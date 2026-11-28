@@ -1,0 +1,52 @@
+#include "botw/runtime_tag_query.h"
+
+using runtime_tag_query::Pointer;
+using runtime_tag_query::Token;
+
+extern "C" unsigned data_1048880c;
+extern "C" RuntimeTag data_10488810;
+extern "C" const RuntimeVTable data_1004b758;
+extern "C" unsigned data_10488804;
+extern "C" RuntimeTag data_10488808;
+extern "C" const RuntimeVTable data_1004b748;
+extern "C" unsigned data_10487e58;
+extern "C" RuntimeTag data_10487e5c;
+extern "C" const RuntimeVTable data_1004b738;
+extern "C" unsigned data_10485ed4;
+extern "C" RuntimeTag data_10486d3c;
+extern "C" const RuntimeVTable data_1004b728;
+extern "C" unsigned data_10485ed0;
+extern "C" RuntimeTag data_10486d38;
+extern "C" const RuntimeVTable data_1004b718;
+
+typedef Pointer<&data_1048880c, &data_10488810, &data_1004b758> Type0;
+typedef Pointer<&data_10488804, &data_10488808, &data_1004b748> Type1;
+typedef Pointer<&data_10487e58, &data_10487e5c, &data_1004b738> Type2;
+typedef Token<&data_10485ed4, &data_10486d3c, &data_1004b728> Type3;
+typedef Token<&data_10485ed0, &data_10486d38, &data_1004b718> Type4;
+
+static inline int level4(const RuntimeTag* other) {
+    return other == &Type4::get();
+}
+
+static inline unsigned level3(const RuntimeTag* other) {
+    if (other == &Type3::get())
+        return 1u;
+    return level4(other);
+}
+
+static inline bool level2(const RuntimeTag* other) {
+    const RuntimeTag* cls = Type2::get();
+    if (other == cls)
+        return true;
+    return level3(other);
+}
+
+static inline unsigned level1(const RuntimeTag* other) {
+    unsigned result = other == Type1::get() ? 1u : level2(other);
+    return result & 0xffu;
+}
+
+extern "C" bool fn_021e5528(const void*, const RuntimeTag* other) {
+    return other == Type0::get() ? 1u : level1(other) != 0;
+}
