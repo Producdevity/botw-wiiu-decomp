@@ -1,1 +1,3 @@
-extern "C" void fn_033ea150(void*) {}
+extern "C" char* fn_033ea150(void* object) {
+    return (char*)object;
+}
