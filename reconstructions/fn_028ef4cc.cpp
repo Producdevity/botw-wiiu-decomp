@@ -1,3 +1,0 @@
-extern "C" bool fn_028ef4cc(const unsigned char* object) {
-    return (object[11] & 1) != 0;
-}
