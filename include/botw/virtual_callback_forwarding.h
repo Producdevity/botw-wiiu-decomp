@@ -13,6 +13,10 @@ struct Receiver {
     unsigned char storage[12];
     const CallbackTable* table;
 };
+
+inline bool forward_to_dispatch(void* receiver, void* input) {
+    return static_cast<Receiver*>(receiver)->table->dispatch(receiver, input, false);
+}
 }
 
 #endif
