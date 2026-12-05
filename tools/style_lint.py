@@ -14,7 +14,8 @@ are judged like existing code.
    -Werror=old-style-cast. Only diagnostics located in the file itself count.
 3. No placeholder names in src/ files (token check, see placeholder_findings).
 4. At most MAX_IDENTICAL changed reconstructions or unit files may be identical once
-   addresses and ids are normalised.
+   addresses and ids are normalised, unless they were all already identical to each other
+   before the change and every one got shorter.
 """
 
 from __future__ import annotations
@@ -336,16 +337,26 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", ADDRESS.sub("ID", text)).strip()
 
 
-def check_duplicates(texts: dict[str, str]) -> list[Failure]:
-    """Fail when more than MAX_IDENTICAL files are the same text apart from addresses and ids."""
+def check_duplicates(texts: dict[str, str], before: dict[str, str] | None = None) -> list[Failure]:
+    """Fail when more than MAX_IDENTICAL files are the same text apart from addresses and ids.
+
+    A group whose files all existed, were already identical to each other and all got shorter
+    is existing duplication being reduced, so it passes.
+    """
+    before = before or {}
     groups: dict[str, list[str]] = {}
     for path, text in texts.items():
         groups.setdefault(hashlib.sha256(normalise(text).encode()).hexdigest(), []).append(path)
+
+    def existing(paths: list[str]) -> bool:
+        return (all(path in before and len(normalise(texts[path])) < len(normalise(before[path])) for path in paths)
+                and len({normalise(before[path]) for path in paths}) == 1)
+
     return [Failure(4, sorted(paths)[0], None,
                     f"{len(paths)} changed files are identical apart from addresses and ids "
                     f"(more than {MAX_IDENTICAL}); write one macro or template and one line per use, see "
                     f"docs/style.md. Examples: {', '.join(sorted(paths)[:3])}")
-            for paths in groups.values() if len(paths) > MAX_IDENTICAL]
+            for paths in groups.values() if len(paths) > MAX_IDENTICAL and not existing(paths)]
 
 
 def run(trusted: Path, candidate: Path, cxx: str, clang_format: str = "clang-format") -> list[Failure]:
@@ -371,7 +382,8 @@ def run(trusted: Path, candidate: Path, cxx: str, clang_format: str = "clang-for
             if change.path.endswith(".cpp") and (change.in_src or change.path.startswith("reconstructions/"))
             and (change.added is None or change.added)
             and (text := read_text(candidate, change.path)) is not None}
-    failures += check_duplicates(bulk)
+    before = {path: text for path in bulk if (text := read_text(trusted, path)) is not None}
+    failures += check_duplicates(bulk, before)
     return sorted(failures, key=lambda failure: (failure.path, failure.gate, failure.line or 0))
 
 

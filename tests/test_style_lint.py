@@ -336,6 +336,22 @@ class RunTests(RepositoryCase):
             self.change(f"src/units/unit_{0x03000010 + 4 * index:08x}.cpp", f'extern "C" int {name}() {{ return 1; }}\n')
         self.assertEqual(self.run_gates(), [])
 
+    def test_existing_identical_files_rewritten_identically_pass(self):
+        for index in range(11):
+            name = f"fn_{0x03000010 + 4 * index:08x}"
+            self.seed(f"src/units/unit_{name[3:]}.cpp", f'extern "C" int {name}() {{ return 1 + 1; }}\n')
+            self.change(f"src/units/unit_{name[3:]}.cpp", f'extern "C" int {name}() {{ return 2; }}\n')
+        self.assertEqual(self.run_gates(), [])
+        self.change("src/units/unit_03000100.cpp", 'extern "C" int fn_03000100() { return 2; }\n')
+        self.assertEqual({failure.gate for failure in self.run_gates()}, {4})
+
+    def test_existing_identical_files_that_grow_fail(self):
+        for index in range(11):
+            name = f"fn_{0x03000010 + 4 * index:08x}"
+            self.seed(f"src/units/unit_{name[3:]}.cpp", f'extern "C" int {name}() {{ return 2; }}\n')
+            self.change(f"src/units/unit_{name[3:]}.cpp", f'extern "C" int {name}() {{ return 1 + 1; }}\n')
+        self.assertEqual({failure.gate for failure in self.run_gates()}, {4})
+
     def test_base_revision_compares_with_a_commit(self):
         identity = ["-c", "user.name=t", "-c", "user.email=t@t"]
         self.git(self.head, *identity, "commit", "-qm", "base")
