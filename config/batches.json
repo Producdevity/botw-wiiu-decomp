@@ -146993,6 +146993,15 @@
         "fn_04345c60"
       ],
       "id": "discovered-2026-11-25"
+    },
+    {
+      "functions": [
+        "fn_03503d10",
+        "fn_03503d14",
+        "fn_03503d30",
+        "fn_03503f24"
+      ],
+      "id": "vtable-slot-helpers-2026-12-05"
     }
   ],
   "schema_version": 1

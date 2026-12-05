@@ -1,6 +1,9 @@
 """Validate trusted per-field dependencies on original data addresses."""
+import re
+
 DATA_PROFILE = "cafe-data-address-v1"
 WIDTHS = {1: 4, 4: 2, 5: 2, 6: 2}
+VTABLE = re.compile(r"__vtbl__(?:Q[2-9]_)?[1-9][A-Za-z0-9_]*\Z")
 
 
 def contract(size: int, bindings: dict, relocations: list) -> tuple[tuple, ...]:
@@ -8,7 +11,8 @@ def contract(size: int, bindings: dict, relocations: list) -> tuple[tuple, ...]:
         raise ValueError("invalid data relocation contract")
     for name, value in bindings.items():
         if (not isinstance(name, str) or type(value) is not int or
-                not 0 <= value <= 0xFFFFFFFF or name != f"data_{value:08x}"):
+                not 0 <= value <= 0xFFFFFFFF or
+                (name != f"data_{value:08x}" and not (VTABLE.fullmatch(name) and len(name) <= 1024))):
             raise ValueError("invalid data binding")
     result, occupied, used = [], set(), set()
     for item in relocations:

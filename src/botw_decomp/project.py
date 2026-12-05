@@ -6,12 +6,15 @@ import re
 from bisect import bisect_right
 
 from .code_relocations import PROFILES, code_contract
-from .data_relocations import contract
+from .data_relocations import VTABLE, contract
 from .import_relocations import import_contract
 from .sources import is_unit_source, valid_source
 
 ROOT = Path(__file__).resolve().parents[2]
 FUNCTION_ID = re.compile(r"fn_[0-9a-f]{8}\Z")
+# A GHS (EDG/Cfront-style) mangled function name, e.g. isFailed__Q4_4ksys3act2ai10ActionBaseCFv.
+MANGLED = re.compile(r"(?!__vtbl__)[A-Za-z_][A-Za-z0-9_]*?__(?:[CSV]*F|Q[2-9]_|[1-9])[A-Za-z0-9_]*\Z")
+MAX_SYMBOL = 1024
 HASH = re.compile(r"[0-9a-f]{64}\Z")
 SOURCE_PRIMITIVES = (
     "void", "bool", "char", "signed char", "unsigned char", "short",
@@ -39,6 +42,34 @@ def validate_source_contract(value):
                 or not SOURCE_TYPE.fullmatch(spelling)
                 or (position and spelling == "void")):
             raise ValueError("invalid or unsupported source_contract type")
+
+
+def is_mangled(name) -> bool:
+    return isinstance(name, str) and len(name) <= MAX_SYMBOL and bool(MANGLED.fullmatch(name))
+
+
+def is_vtable(name) -> bool:
+    return isinstance(name, str) and len(name) <= MAX_SYMBOL and bool(VTABLE.fullmatch(name))
+
+
+def validate_vtables(row: dict) -> dict[str, dict]:
+    """Each `__vtbl__` data binding carries the original table's size, hash and slot bindings."""
+    entries = row.get("vtables", {})
+    names = {name for name in row.get("data_bindings", {}) if is_vtable(name)}
+    if not isinstance(entries, dict) or set(entries) != names or ("vtables" in row and not entries):
+        raise ValueError("vtable data bindings need exactly one vtables entry each")
+    for entry in entries.values():
+        if (not isinstance(entry, dict) or not set(entry) <= {"size", "sha256", "bindings"}
+                or {"size", "sha256"} - set(entry) or type(entry["size"]) is not int
+                or not 0 < entry["size"] <= 0x10000 or entry["size"] % 4
+                or not isinstance(entry["sha256"], str) or not HASH.fullmatch(entry["sha256"])
+                or not isinstance(entry.get("bindings", {}), dict)):
+            raise ValueError("invalid vtables entry")
+        for name, value in entry.get("bindings", {}).items():
+            if (not isinstance(value, str) or not re.fullmatch(r"0x[0-9a-f]{8}", value) or int(value, 16) % 4
+                    or (name != f"fn_{int(value, 16):08x}" and not is_mangled(name))):
+                raise ValueError("invalid vtable slot binding")
+    return entries
 
 
 def read_json(path: Path):
@@ -134,8 +165,11 @@ def functions(root: Path = ROOT) -> dict[str, dict]:
             raise ValueError(f"invalid address or size: {key}")
         if address + size > 0x100000000 or not HASH.fullmatch(row["sha256"]):
             raise ValueError(f"invalid range or hash: {key}")
-        if row["symbol"] != key or not valid_source(key, row["source"]):
+        if not valid_source(key, row["source"]) or (
+                row["symbol"] != key and not (is_mangled(row["symbol"]) and is_unit_source(row["source"]))):
             raise ValueError(f"invalid source/symbol convention: {key}")
+        if row["symbol"] != key and "source_contract" in row:
+            raise ValueError(f"source contracts only describe C-linkage symbols: {key}")
         if row["status"] not in ("matched", "unmatched"):
             raise ValueError(f"invalid status: {key}")
         if "source_contract" in row:
@@ -152,7 +186,7 @@ def functions(root: Path = ROOT) -> dict[str, dict]:
             raise ValueError(f"invalid compiler profile: {key}")
         for name, value in row.get("bindings", {}).items():
             number = int(value, 16)
-            if not FUNCTION_ID.fullmatch(name) or name != f"fn_{number:08x}" or number % 4:
+            if number % 4 or (name != f"fn_{number:08x}" and not is_mangled(name)):
                 raise ValueError(f"invalid external binding: {key}")
         profile = row.get("original_profile", "unrelocated")
         if not isinstance(profile, str) or profile not in PROFILES:
@@ -166,8 +200,12 @@ def functions(root: Path = ROOT) -> dict[str, dict]:
         for name, value in data_bindings.items():
             if (not isinstance(name, str) or not isinstance(value, str) or
                     not re.fullmatch(r"0x[0-9a-f]{8}", value) or
-                    name != f"data_{int(value, 16):08x}"):
+                    (name != f"data_{int(value, 16):08x}" and not (is_vtable(name) and int(value, 16) % 4 == 0))):
                 raise ValueError(f"invalid data binding: {key}")
+        try:
+            validate_vtables(row)
+        except ValueError as error:
+            raise ValueError(f"{error}: {key}") from None
         relocations = row.get("data_relocations", [])
         if ("data_bindings" in row or "data_relocations" in row) and not has_data:
             raise ValueError(f"data contract requires the data-address profile: {key}")
@@ -200,6 +238,16 @@ def functions(root: Path = ROOT) -> dict[str, dict]:
     ranges.sort()
     if any(a[1] > b[0] for a, b in zip(ranges, ranges[1:])):
         raise ValueError("overlapping function ranges")
+    unit_symbols, unit_vtables = {}, {}
+    for key, row in result.items():
+        if row["symbol"] != key:
+            if unit_symbols.setdefault((row["source"], row["symbol"]), key) != key:
+                raise ValueError(f"two rows of one unit bind the same symbol: {key}")
+        for name, value in row.get("data_bindings", {}).items():
+            if is_vtable(name):
+                entry = json.dumps([value, row["vtables"][name]], sort_keys=True)
+                if unit_vtables.setdefault((row["source"], name), entry) != entry:
+                    raise ValueError(f"conflicting vtable bindings in one unit: {key}")
     starts = [start for start, _ in ranges]
     for key, row in result.items():
         for item in row.get("code_relocations", []):

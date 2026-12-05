@@ -7,9 +7,9 @@ import struct
 from .code_relocations import code_contract
 from .data_relocations import contract
 from .import_relocations import import_contract
-from .elf import (ElfError, ElfObject, Relocation, SHF_ALLOC, SHF_EXECINSTR,
-                  SHN_ABS, SHN_COMMON, SHN_UNDEF, SHT_PROGBITS, STT_FUNC,
-                  Symbol, parse_object)
+from .elf import (ElfError, ElfObject, Relocation, SHF_ALLOC, SHF_EXECINSTR, SHF_WRITE,
+                  SHN_ABS, SHN_COMMON, SHN_UNDEF, SHT_PROGBITS, STT_FUNC, STT_OBJECT,
+                  STT_SECTION, Symbol, parse_object)
 
 
 _WIDTHS = {0: 0, 1: 4, 4: 2, 5: 2, 6: 2, 10: 4, 11: 4, 26: 4}
@@ -29,9 +29,13 @@ def _address(value: int, label: str) -> int:
 def _symbol_address(obj: ElfObject, symbol: Symbol, addend: int,
                     selected: Symbol, original_address: int,
                     bindings: dict[str, int], data_bindings: dict[str, int],
-                    relocation_type: int, function_scope: dict | None = None) -> int:
+                    relocation_type: int, function_scope: dict | None = None,
+                    emitted_vtables: dict[int, int] | None = None) -> int:
     if symbol.name in data_bindings:
-        if (symbol.section_index != SHN_UNDEF or symbol.value != 0 or
+        if emitted_vtables and symbol.index in emitted_vtables:
+            if emitted_vtables[symbol.index] != data_bindings[symbol.name]:
+                raise ElfError("emitted vtable binding disagrees with the unit's binding")
+        elif (symbol.section_index != SHN_UNDEF or symbol.value != 0 or
                 symbol.type not in (0, 1) or symbol.binding not in (1, 2)):
             raise ElfError("data binding requires an undefined object or untyped symbol")
         if relocation_type not in (1, 4, 5, 6):
@@ -57,6 +61,8 @@ def _symbol_address(obj: ElfObject, symbol: Symbol, addend: int,
                 return original_address + destination - selected.value
         if symbol.type != STT_FUNC:
             raise ElfError(f"unverified local dependency: {symbol.name or section.name}")
+        if symbol.index != selected.index:
+            raise ElfError(f"unverified local function: {symbol.name}")
     if not symbol.name or symbol.name not in bindings:
         raise ElfError(f"unresolved dependency: {symbol.name or '<unnamed symbol>'}")
     return _address(bindings[symbol.name] + addend,
@@ -68,21 +74,101 @@ def _ghs_file_marker(symbol: Symbol) -> bool:
     return symbol.type == STT_FUNC and symbol.size == 0 and symbol.name.startswith(("..bof.", "..eof."))
 
 
-def _validate_function_set(obj: ElfObject, scope: dict) -> None:
-    """A unit scope (sizes None) checks sizes per compared function and tolerates non-`fn_` helpers.
+def _ghs_local_aliases(definitions: list[Symbol]) -> dict[int, str]:
+    """GHS -g gives each local function a global copy named "<name>...<encoded source path>".
 
-    Helpers stay unverified but unreachable: relocations resolve only through `fn_` bindings.
+    Returns alias symbol index -> local name for copies with the same section, value and size.
+    """
+    spans = {(symbol.name, symbol.section_index, symbol.value, symbol.size)
+             for symbol in definitions if symbol.binding == 0}
+    result = {}
+    for symbol in definitions:
+        name = symbol.name.split("...", 1)[0]
+        if symbol.binding == 1 and "..." in symbol.name and (
+                name, symbol.section_index, symbol.value, symbol.size) in spans:
+            result[symbol.index] = name
+    return result
+
+
+def _vtable_slot(obj: ElfObject, relocation: Relocation, text_index: int, scope: dict,
+                 aliases: dict[int, str], slot_bindings: dict[str, int]) -> int:
+    """Absolute address of one vtable slot: a function the unit verifies, or a trusted slot binding."""
+    symbol = obj.symbols[relocation.symbol_index]
+    name = aliases.get(symbol.index, symbol.name)
+    if relocation.type != 1 or relocation.addend or not name:
+        raise ElfError("vtable slots must be plain absolute function addresses")
+    if symbol.section_index == SHN_UNDEF:
+        if name in slot_bindings:
+            return slot_bindings[name]
+        if name in scope:
+            return scope[name]["address"]
+    elif symbol.section_index == text_index and symbol.type == STT_FUNC and name in scope:
+        return scope[name]["address"]
+    raise ElfError(f"unverified vtable slot: {name}")
+
+
+def _bound_vtables(obj: ElfObject, section, vtables: dict[str, dict], accepted: dict[int, int],
+                   text_index: int, scope: dict, aliases: dict[int, str]) -> bool:
+    """True when a read-only data section holds only vtables the unit binds, each equal to the original.
+
+    Slots resolve to absolute addresses through verified unit functions and the vtable's trusted slot
+    bindings; the linked bytes must hash to the manifest's original size and SHA-256.
+    """
+    if (not vtables or section.type != SHT_PROGBITS or section.flags & (SHF_WRITE | SHF_EXECINSTR)):
+        return False
+    members = [symbol for symbol in obj.symbols if symbol.section_index == section.index
+               and symbol.type != STT_SECTION]
+    spans = []
+    for symbol in members:
+        if (symbol.name not in vtables or symbol.type != STT_OBJECT or symbol.size != vtables[symbol.name]["size"]
+                or symbol.value % 4 or symbol.value + symbol.size > section.size):
+            return False
+        spans.append((symbol.value, symbol.value + symbol.size, symbol))
+    spans.sort(key=lambda item: item[0])
+    end = 0
+    for start, stop, _ in [*spans, (section.size, section.size, None)]:
+        if start < end or len(section.data[end:start]) >= 4 or any(section.data[end:start]):
+            return False
+        end = stop
+    linked = bytearray(section.data)
+    for relocation in obj.relocations:
+        if relocation.target_section != section.index:
+            continue
+        owner = next((symbol for start, stop, symbol in spans
+                      if start <= relocation.offset and relocation.offset + 4 <= stop), None)
+        if owner is None or relocation.offset % 4:
+            raise ElfError(f"unaccounted relocation in {section.name}")
+        entry = vtables[owner.name]
+        slot_bindings = {name: int(value, 16) for name, value in entry.get("bindings", {}).items()}
+        value = _vtable_slot(obj, relocation, text_index, scope, aliases, slot_bindings)
+        linked[relocation.offset:relocation.offset + 4] = value.to_bytes(4, "big")
+    for start, stop, symbol in spans:
+        if _sha(bytes(linked[start:stop])) != vtables[symbol.name]["sha256"]:
+            raise ElfError(f"emitted vtable differs from the original: {symbol.name}")
+        accepted[symbol.index] = vtables[symbol.name]["address"]
+    return True
+
+
+def _validate_function_set(obj: ElfObject, scope: dict, vtables: dict[str, dict] | None = None) -> dict[int, int]:
+    """A unit scope (sizes None) checks sizes per compared function and tolerates unbound helpers.
+
+    Helpers stay unverified but unreachable: relocations resolve only through trusted bindings. Every
+    required scope symbol must be emitted exactly once; a bound row that is not required may be
+    missing. Returns the emitted vtables the unit binds, by symbol index.
     """
     unit = all(entry["size"] is None for entry in scope.values())
     definitions = [symbol for symbol in obj.symbols if symbol.type == STT_FUNC and
                    symbol.section_index != SHN_UNDEF and not _ghs_file_marker(symbol)]
+    aliases = _ghs_local_aliases(definitions) if unit else {}
+    definitions = [symbol for symbol in definitions if symbol.index not in aliases]
     names = [symbol.name for symbol in definitions]
     if unit:
-        names = [name for name in names if FUNCTION_NAME.fullmatch(name)]
-        if len(names) != len(set(names)) or set(names) != set(scope):
+        names = [name for name in names if FUNCTION_NAME.fullmatch(name) or name in scope]
+        required = {name for name, entry in scope.items() if entry.get("required", True)}
+        if len(names) != len(set(names)) or not required <= set(names) <= set(scope):
             unknown = sorted(set(names) - set(scope))
-            missing = sorted(set(scope) - set(names))
-            raise ElfError("compiled fn_ definitions differ from the source's explicit definitions"
+            missing = sorted(required - set(names))
+            raise ElfError("compiled definitions differ from the unit's explicit and bound definitions"
                            + (f"; unassigned or macro-generated: {', '.join(unknown)}" if unknown else "")
                            + (f"; not emitted: {', '.join(missing)}" if missing else ""))
     elif len(definitions) != len(scope) or set(names) != set(scope):
@@ -102,9 +188,20 @@ def _validate_function_set(obj: ElfObject, scope: dict) -> None:
     spans.sort()
     if any(left[1] > right[0] for left, right in zip(spans, spans[1:])):
         raise ElfError("overlapping supporting function bodies")
+    accepted: dict[int, int] = {}
+    vtable_sections = set()
     for other in obj.sections:
-        if other.index != section.index and other.flags & SHF_ALLOC and other.size:
+        if other.index == section.index or not other.flags & SHF_ALLOC or not other.size:
+            continue
+        if not (unit and _bound_vtables(obj, other, vtables or {}, accepted, section.index, scope, aliases)):
             raise ElfError(f"unverified allocated section: {other.name}")
+        vtable_sections.add(other.index)
+    for relocation in obj.relocations:
+        target = obj.symbols[relocation.symbol_index]
+        if (target.section_index in vtable_sections and relocation.target_section not in vtable_sections
+                and obj.sections[relocation.target_section].flags & SHF_ALLOC
+                and (relocation.target_section != section.index or target.index not in accepted)):
+            raise ElfError(f"unaccounted reference to vtable data: {target.name or 'section symbol'}")
     for symbol in obj.symbols:
         if symbol.section_index == SHN_COMMON:
             raise ElfError(f"unverified common data: {symbol.name}")
@@ -123,12 +220,13 @@ def _validate_function_set(obj: ElfObject, scope: dict) -> None:
         width = _WIDTHS[relocation.type]
         if not any(start <= relocation.offset and relocation.offset + width <= stop for start, stop in spans):
             raise ElfError("relocation writes outside or across supporting functions")
+    return accepted
 
 
-def _validate_scope(obj: ElfObject, selected: Symbol, function_scope: dict | None = None) -> None:
+def _validate_scope(obj: ElfObject, selected: Symbol, function_scope: dict | None = None,
+                    vtables: dict[str, dict] | None = None) -> dict[int, int]:
     if function_scope is not None:
-        _validate_function_set(obj, function_scope)
-        return
+        return _validate_function_set(obj, function_scope, vtables)
     section = obj.sections[selected.section_index]
     for other in obj.sections:
         if other.index != section.index and other.flags & SHF_ALLOC and other.size:
@@ -156,6 +254,7 @@ def _validate_scope(obj: ElfObject, selected: Symbol, function_scope: dict | Non
             continue
         if not selected.value <= relocation.offset < selected.value + selected.size:
             raise ElfError("relocation writes outside selected function")
+    return {}
 
 
 def _apply(code: bytearray, offset: int, relocation: Relocation,
@@ -200,7 +299,8 @@ def _resolve_function(object_bytes: bytes, symbol_name: str, expected_size: int,
                       function_scope: dict | None = None,
                       import_relocations: list | None = None,
                       unrelocated: list | None = None,
-                      code_relocations: list | None = None) -> tuple[dict, bytes | None]:
+                      code_relocations: list | None = None,
+                      vtables: dict[str, dict] | None = None) -> tuple[dict, bytes | None]:
     result = {"matched": False, "status": "rejected", "reason": ""}
     try:
         if not isinstance(object_bytes, bytes):
@@ -256,7 +356,7 @@ def _resolve_function(object_bytes: bytes, symbol_name: str, expected_size: int,
             if unrelocated is not None:
                 unrelocated.append(bytes(section.data[selected.value:selected.value + selected.size]))
             return result, None
-        _validate_scope(obj, selected, function_scope)
+        emitted_vtables = _validate_scope(obj, selected, function_scope, vtables)
         code = bytearray(section.data[selected.value:selected.value + selected.size])
         occupied = set()
         count = 0
@@ -285,7 +385,8 @@ def _resolve_function(object_bytes: bytes, symbol_name: str, expected_size: int,
             occupied.update(covered)
             symbol = obj.symbols[relocation.symbol_index]
             destination = _symbol_address(obj, symbol, relocation.addend, selected,
-                                          original_address, symbol_bindings, data_bindings, relocation.type, function_scope)
+                                          original_address, symbol_bindings, data_bindings, relocation.type, function_scope,
+                                          emitted_vtables)
             if symbol.name in data_bindings:
                 actual_data.append((offset, relocation.type, symbol.name, destination))
             elif relocation.type in (1, 4, 5, 6):
@@ -318,6 +419,7 @@ def compare_function(object_bytes: bytes, symbol_name: str, expected: bytes,
                      import_relocations: list | None = None,
                      code_relocations: list | None = None,
                      function_scope: dict | None = None,
+                     vtables: dict[str, dict] | None = None,
                      differences: dict[str, tuple[bytes, bytes]] | None = None) -> dict:
     if not isinstance(expected, bytes):
         return {"matched": False, "status": "rejected", "reason": "reference input must be bytes"}
@@ -325,7 +427,7 @@ def compare_function(object_bytes: bytes, symbol_name: str, expected: bytes,
     result, actual = _resolve_function(object_bytes, symbol_name, len(expected),
                                        original_address, symbol_bindings, data_bindings, data_relocations,
                                        function_scope, import_relocations=import_relocations, unrelocated=unrelocated,
-                                       code_relocations=code_relocations)
+                                       code_relocations=code_relocations, vtables=vtables)
     if unrelocated:
         differences[symbol_name] = (expected, unrelocated[0])
     result["expected_sha256"] = _sha(expected)
@@ -347,14 +449,15 @@ def compare_function_hash(object_bytes: bytes, symbol_name: str, expected_sha256
                           data_relocations: list | None = None,
                           import_relocations: list | None = None,
                           code_relocations: list | None = None,
-                          function_scope: dict | None = None) -> dict:
+                          function_scope: dict | None = None,
+                          vtables: dict[str, dict] | None = None) -> dict:
     if (not isinstance(expected_sha256, str) or len(expected_sha256) != 64 or
             any(char not in "0123456789abcdef" for char in expected_sha256)):
         return {"matched": False, "status": "rejected", "reason": "invalid reference SHA-256"}
     result, actual = _resolve_function(object_bytes, symbol_name, expected_size,
                                        original_address, symbol_bindings, data_bindings, data_relocations,
                                        function_scope, import_relocations=import_relocations,
-                                       code_relocations=code_relocations)
+                                       code_relocations=code_relocations, vtables=vtables)
     result["expected_sha256"] = expected_sha256
     if actual is not None:
         if result["actual_sha256"] == expected_sha256:

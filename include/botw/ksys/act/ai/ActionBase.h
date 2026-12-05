@@ -56,7 +56,7 @@ class ActionBase {
 
     virtual bool checkDerivedRuntimeTypeInfo(const RuntimeTag* type) const;
     virtual const RuntimeTag* getRuntimeTypeInfo() const;
-    virtual ~ActionBase();
+    virtual ~ActionBase() {}
 
     virtual bool isFailed() const { return (mFlags & Flag_Failed) != 0; }
     virtual bool isFinished() const { return (mFlags & Flag_Finished) != 0; }
@@ -65,7 +65,7 @@ class ActionBase {
     virtual bool hasPreDeleteCb() { return false; }
     virtual bool hasUpdateForPreDeleteCb() { return false; }
 
-    virtual void applyParams() {}
+    virtual void applyParams();
 
     virtual bool oneShot_() { return true; }
     virtual bool init_(sead::Heap* heap) { return true; }

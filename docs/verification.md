@@ -67,8 +67,9 @@ A manifest row's `source` is either `reconstructions/fn_XXXXXXXX.cpp`, which
 holds exactly that function, or a unit file under `src/` (outside
 `src/botw_decomp/`) that many rows share. The checker compiles a unit file
 once per needed profile and checks every selected row by its symbol, each
-under its own allowed profiles. All explicit `fn_` definitions in the file
-are placed at their original addresses, so calls between them resolve.
+under its own allowed profiles. All explicit `fn_` definitions and bound
+mangled symbols in the file are placed at their original addresses, so calls
+between them resolve.
 
 - A row counts as implemented when its unit file defines it by name at
   namespace scope. Tools without a compiler (claims, coverage map, auto-merge)
@@ -80,11 +81,46 @@ are placed at their original addresses, so calls between them resolve.
 - A unit file may only define its own rows. `static`, `inline` and
   anonymous-namespace helpers are allowed; a helper body that is still
   emitted is not verified, and a checked function that calls it fails because
-  relocations resolve only through `fn_` bindings.
+  relocations resolve only through trusted bindings.
 - File-scope declarations, types and constants are shared by the whole file.
   Emitted data sections still fail closed: data must be declared `extern` and
   bound through `data_bindings`.
 - `compile_with` applies only to one-function sources.
+
+#### Mangled bindings
+
+A unit row's `symbol` may be a GHS-mangled C++ name instead of its id, such
+as `__ct__Q3_4ksys3snd25ListenerFixPositionActionFRCQ5_4ksys3act2ai10ActionBase7InitArg`.
+Only maintainers change the manifest, so the binding is trusted.
+
+- A bound row counts as defined while its unit file, or a `botw/` header the
+  file includes, names the method outside comments and strings (the class name
+  for `__ct__`/`__dt__`). That claim feeds the claims, coverage map, CI
+  selection, the definition-removal check and auto-merge. It is cheap, not
+  proof: verification compiles the unit, and a bound row the object does not
+  emit is reported `unimplemented` for that row alone. A row whose status is
+  `matched` must be emitted, or the whole unit fails. A local copy, such as an
+  inline virtual the vtable pulls in, counts; under `-g` its global
+  `...<path>` alias, at the same section, value and size, is ignored. Two rows
+  of one unit cannot bind the same symbol.
+- `bindings` keys may be mangled names (`"__nw__FUi": "0x0308e578"`). A
+  `fn_` binding to a row that binds a mangled name also resolves that name. A
+  name that would resolve to two addresses resolves to neither.
+- `data_bindings` may name a vtable, `__vtbl__<class>`, at its original
+  address. Data relocations to it are compared by field, kind and destination.
+  Each such binding needs a `vtables` entry with the original table's `size`,
+  `sha256` and optional slot `bindings` (mangled or `fn_` name to address).
+  Maintainers compute them from the RPX when they bind the vtable, like a
+  row's `sha256`; `setup` and `doctor` recheck them against the RPX.
+- In unit mode a read-only data section is accepted only when it holds bound
+  vtables of the declared sizes. Each slot relocation must be a plain absolute
+  address of a function the unit verifies or of a slot binding; anything else,
+  including a pointer to data, is rejected. The slots are resolved to absolute
+  addresses and the linked bytes must hash to the entry. Code may refer to
+  vtable data only through an accepted vtable symbol. One unit binds each
+  vtable to one address and entry.
+- Mangled rows cannot carry a `source_contract`, and the declaration audit
+  covers only C-linkage `fn_` definitions and bindings.
 
 ### Supporting compilation
 
@@ -145,7 +181,8 @@ one run at a time. A PR is eligible when:
 - every changed file is a new `reconstructions/fn_XXXXXXXX.cpp` for a
   trusted reference that has no source on master yet; a unit file named by
   the manifest that keeps every existing line in order, keeps every existing
-  definition and only adds definitions of its own references; or an
+  definition and only adds definitions of its own references (a new unit file
+  adds its rows bound to mangled names as well); or an
   `include/botw/*.h` header that is new or keeps every existing line in order
   and only inserts lines;
 - `## Functions` lists exactly the newly defined function IDs across the new

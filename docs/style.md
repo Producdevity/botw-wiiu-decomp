@@ -30,13 +30,20 @@ could have written. Reviewers reject matching code that fails these rules.
   `src/ksys/snd/ListenerFixPositionAction.cpp`.
 - GHS puts the vtable pointer after the first polymorphic base's data members, not at +0.
   Vtable entries are 8 bytes (`{delta, function}`) after an 8-byte header.
-- Until rows can bind mangled names, each function is an `extern "C"` `fn_` wrapper around the
-  named method, e.g. `return action->ActionBase::isFailed();`. Header inline virtuals match
-  this way directly.
+- Bind the method directly: write `bool ListenerFixPositionAction::init_(sead::Heap* heap)`,
+  constructors and destructors as real C++, and set the row's `symbol` to the GHS-mangled name
+  (`init___Q3_4ksys3snd25ListenerFixPositionActionFPQ2_4sead4Heap`). Inline virtuals from headers
+  bind to the local copies the vtable pulls in. `extern "C"` `fn_` wrappers remain for rows in
+  one-function sources and for units that are not converted yet.
+- Bind callees by mangled name too (`"__nw__FUi": "0x0308e578"`) and vtables through
+  `data_bindings` (`"__vtbl__Q3_4ksys3snd25ListenerFixPositionAction": "0x102d215c"`) plus a
+  `vtables` entry: size, SHA-256 and slot bindings, computed from the RPX by a maintainer.
 - Declare each callee exactly as its published definition does.
-- A unit file counts every `fn_` definition as implemented: keep near misses in `candidates/`.
-- In units with speed-debug (`-g`) rows, put non-trivial bodies in the `fn_` function itself;
-  `-g` emits inline helpers out of line.
+- A unit file counts every `fn_` definition, and every bound row whose method (or class, for a
+  constructor or destructor) the file or its `botw/` headers name, as implemented. A bound row
+  that is not emitted is reported unimplemented; keep near misses in `candidates/`.
+- In units with speed-debug (`-g`) rows, `-g` emits inline helpers out of line; bind them or
+  keep non-trivial bodies in the bound function itself.
 - Switch-side evidence (ZeldaRET/botw, no licence) gives names, field order and virtual order
   only; cite it in the PR and never copy its code. Wii U offsets are 32-bit and big-endian.
 

@@ -441,9 +441,9 @@ def reference_bytes(image: Rpx, row: dict) -> bytes:
             expected = contract(size, data_bindings, row.get("data_relocations", []))
         except ValueError as exc:
             raise RpxError(str(exc)) from exc
-        actual = tuple((item["site"] - address, item["type"], f"data_{item['destination']:08x}",
-                        item["destination"]) for item in original_data)
-        if actual != expected:
+        # Vtable bindings name the data by its symbol; the field and its destination must still agree.
+        actual = tuple((item["site"] - address, item["type"], item["destination"]) for item in original_data)
+        if actual != tuple((offset, kind, destination) for offset, kind, _, destination in expected):
             raise RpxError("trusted data relocation contract disagrees with original fields")
     if "code" in components:
         try:
@@ -456,3 +456,18 @@ def reference_bytes(image: Rpx, row: dict) -> bytes:
             raise RpxError("trusted code relocation contract disagrees with original fields")
     section = image._code_section(address, size)
     return section.data[address - section.address:address - section.address + size]
+
+
+def vtable_bytes(image: Rpx, address: int, size: int) -> bytes:
+    """Linked bytes of an original vtable: its slots hold absolute function addresses."""
+    section = image._data_section(address)
+    if address + size > section.address + section.size:
+        raise RpxError("vtable extends past its data section")
+    return section.data[address - section.address:address - section.address + size]
+
+
+def check_vtables(image: Rpx, row: dict) -> None:
+    for name, entry in row.get("vtables", {}).items():
+        data = vtable_bytes(image, int(row["data_bindings"][name], 16), entry["size"])
+        if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            raise RpxError(f"vtable reference disagrees with original: {name} in {row['id']}")

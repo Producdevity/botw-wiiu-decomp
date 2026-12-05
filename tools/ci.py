@@ -103,14 +103,17 @@ def inspect_candidate(trusted: Path, candidate: Path, rows: dict[str, dict]) -> 
         if name not in head_files:
             present = set()
         elif source_files.is_unit_source(name):
-            present = source_files.read_definitions(candidate / name)
+            present = source_files.unit_definitions(name, (candidate / name).read_text(encoding="utf-8"), group,
+                                                    source_files.header_reader(candidate / "include"))
             foreign = sorted(present - {row["id"] for row in group})
             if not present or foreign:
                 raise VerificationError(
                     f"A unit file must define only its own references, explicitly: {name}"
                     + (f" (assigned elsewhere: {', '.join(foreign)})" if foreign else " (no definitions found)"))
             if name in base_files:
-                removed = sorted(source_files.read_definitions(trusted / name) - present)
+                before = source_files.unit_definitions(name, (trusted / name).read_text(encoding="utf-8"), group,
+                                                       source_files.header_reader(trusted / "include"))
+                removed = sorted(before - present)
                 if removed:
                     raise VerificationError(f"An existing definition cannot be removed from {name}: {', '.join(removed)}")
         else:
