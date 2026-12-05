@@ -129,6 +129,9 @@ Candidate scripts never run.
   `verify-shard` jobs (one for PR checks, four in parallel for full verifies)
   and the other checks in `verify-checks`; `verify` passes only when both pass
   and the shard results cover every selected function exactly once.
+- `verify-checks` also runs the [source-style gates](style.md#ci-gates)
+  (`tools/ci.py --style`) on the files the PR changes. Auto-merge repeats them, so a
+  style failure blocks the merge.
 - `pr-metadata` requires the `## Functions` list and a complete model table.
 
 Every master push and every auto-merge rebuilds all implementations and publishes

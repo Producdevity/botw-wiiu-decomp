@@ -19,6 +19,11 @@ A reconstruction is accepted when:
 2. The strict declaration audit finds no conflict with published callers, callees
    and pinned interfaces.
 3. The PR description lists the functions and the models used.
+4. New-style files pass the source-style gates in [docs/style.md](docs/style.md): clang-format,
+   C++ casts, no placeholder names under `src/`, no bulk of near-identical files.
+
+Every PR also gets an independent reviewer-agent pass against the
+[review checklist](docs/review-checklist.md) before merge.
 
 PRs that only add new files under `reconstructions/`, only add function
 definitions to unit files under `src/`, add new headers under

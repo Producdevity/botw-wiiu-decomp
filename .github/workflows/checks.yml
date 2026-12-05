@@ -113,6 +113,11 @@ jobs:
           sudo apt-get install --no-install-recommends -y clang-18 llvm-18 libclang1-18 libzstd-dev lld-18
       - name: Install hash-pinned GHS toolchain
         run: python3 trusted/tools/toolchain.py
+      - name: Install pinned clang-format
+        run: |
+          python3 -m venv "$RUNNER_TEMP/style-venv"
+          "$RUNNER_TEMP/style-venv/bin/pip" install --quiet --require-hashes -r trusted/tools/requirements-style.txt
+          echo "$RUNNER_TEMP/style-venv/bin" >> "$GITHUB_PATH"
       - name: Test trusted verifier
         working-directory: trusted
         env:
@@ -121,6 +126,9 @@ jobs:
       - name: Check candidate C++ declarations
         working-directory: trusted
         run: python3 tools/contract_audit.py --root "$GITHUB_WORKSPACE/candidate" --reference-root "$GITHUB_WORKSPACE/trusted" --compiler clang++-18 --strict --summary
+      - name: Check source style of the changes
+        working-directory: trusted
+        run: python3 tools/ci.py --candidate "$GITHUB_WORKSPACE/candidate" --compiler clang++-18 --style
       - name: Check semantic-name catalog
         working-directory: trusted
         run: python3 tools/symbols.py --root "$GITHUB_WORKSPACE/candidate" check
