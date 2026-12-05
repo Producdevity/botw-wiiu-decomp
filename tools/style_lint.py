@@ -369,6 +369,7 @@ def run(trusted: Path, candidate: Path, cxx: str, clang_format: str = "clang-for
             failures += check_names(text, change)
     bulk = {change.path: text for change in changed
             if change.path.endswith(".cpp") and (change.in_src or change.path.startswith("reconstructions/"))
+            and (change.added is None or change.added)
             and (text := read_text(candidate, change.path)) is not None}
     failures += check_duplicates(bulk)
     return sorted(failures, key=lambda failure: (failure.path, failure.gate, failure.line or 0))
