@@ -13,7 +13,7 @@ from pathlib import Path
 from .compiler import check_source
 from .compiler import locate as locate_compiler
 from .project import FUNCTION_ID, MANIFEST_DIRECTORY, ROOT, functions, manifest_files, validate_source_contract
-from .sources import binds_symbol, published as published_sources
+from .sources import binds_symbol, is_unit_source, published as published_sources, valid_source
 
 
 def published(root, rows):
@@ -614,17 +614,36 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
         for name, data in manifest_bytes.items():
             (snapshot_root / MANIFEST_DIRECTORY / name).write_bytes(data)
         rows = functions(snapshot_root)
-    defined = published(root, rows)
+    # Contracts come from the trusted manifest. A candidate may only move a row into a unit file,
+    # and there bind it to a mangled method instead of its fn_ definition.
+    candidate_rows = rows
+    if reference_root != root:
+        candidate_rows = dict(rows)
+        try:
+            candidate_manifest = functions(root)
+        except ValueError:
+            candidate_manifest = {}
+        for key, row in candidate_manifest.items():
+            if key not in rows:
+                continue
+            source = row["source"] if valid_source(key, row["source"]) else rows[key]["source"]
+            moved = dict(rows[key], source=source)
+            if is_unit_source(source) and binds_symbol(row):
+                moved["symbol"] = row["symbol"]
+            if moved != rows[key]:
+                candidate_rows[key] = moved
+    defined = published(root, candidate_rows)
     callers = {key for key in defined if rows[key].get("bindings")}
     all_edges = sorted(
         (key, callee) for key in callers for callee in rows[key]["bindings"]
-        if FUNCTION_ID.fullmatch(callee) and not (callee in rows and binds_symbol(rows[callee]))
+        if FUNCTION_ID.fullmatch(callee) and not (callee in rows and binds_symbol(candidate_rows[callee]))
     )
     edges = [(caller, callee) for caller, callee in all_edges if callee in defined]
     unknown = sorted({callee for caller, callee in all_edges if callee not in defined})
     trusted_defined = published(reference_root, rows)
     pinned = {key for key in defined | trusted_defined if "source_contract" in rows[key]}
-    baselined = trusted_defined - pinned
+    rebound = {key for key in trusted_defined if binds_symbol(candidate_rows[key])}
+    baselined = trusted_defined - pinned - rebound
     selected = sorted(callers | {callee for caller, callee in edges} | pinned | baselined)
     def headers_at(base):
         include = base / "include"
@@ -647,7 +666,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
     watched = {manifest_prefix + path.name: path for path in manifest_paths}
     snapshot = {manifest_prefix + name: hashlib.sha256(data).hexdigest()
                 for name, data in manifest_bytes.items()}
-    inputs = [(root, "", [root / rows[key]["source"] for key in selected] + headers)]
+    inputs = [(root, "", [root / candidate_rows[key]["source"] for key in selected] + headers)]
     if reference_root != root:
         inputs.append((reference_root, "<reference>/",
                        [reference_root / rows[key]["source"] for key in baselined] + trusted_headers))
@@ -669,7 +688,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
 
         def parse(base, key):
             # A unit file is one translation unit for all of its functions.
-            path = base / rows[key]["source"]
+            path = base / (candidate_rows if base == root else rows)[key]["source"]
             if path not in parsed:
                 parsed[path] = clang.parse(path, base / "include")
             return parsed[path]
@@ -682,7 +701,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
             definitions = [d for d in units[key]["declarations"]
                            if d["symbol"] == key and d["definition"]
                            and Path(d["location"]["file"]).resolve()
-                           == (root / rows[key]["source"]).resolve()]
+                           == (root / candidate_rows[key]["source"]).resolve()]
             if units[key]["errors"]:
                 item["reason"] = "translation unit parse/type error"
             elif len(definitions) != 1:
@@ -705,12 +724,13 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
             item = {"symbol": key, "status": "unsupported", "comparisons": []}
             definitions = {}
             contracts = {}
-            for role, base, unit in (("trusted", reference_root, trusted_units[key]),
-                                     ("candidate", root, units[key])):
+            for role, base, unit, source_rows in (
+                    ("trusted", reference_root, trusted_units[key], rows),
+                    ("candidate", root, units[key], candidate_rows)):
                 found = [d for d in unit["declarations"]
                          if d["symbol"] == key and d["definition"]
                          and Path(d["location"]["file"]).resolve()
-                         == (base / rows[key]["source"]).resolve()]
+                         == (base / source_rows[key]["source"]).resolve()]
                 if unit["errors"]:
                     item["reason"] = role + " translation unit parse/type error"
                     break
@@ -719,7 +739,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
                     break
                 try:
                     contracts[role] = baseline_contract(
-                        found[0]["contract"], rows[key]["source"], base / rows[key]["source"])
+                        found[0]["contract"], source_rows[key]["source"], base / source_rows[key]["source"])
                 except ValueError as error:
                     item["reason"] = role + " " + str(error)
                     break
@@ -764,7 +784,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
                     if d["symbol"] == callee
                     and d["definition"]
                     and Path(d["location"]["file"]).resolve()
-                    == (root / rows[callee]["source"]).resolve()
+                    == (root / candidate_rows[callee]["source"]).resolve()
                 ]
                 if len(definitions) != 1:
                     item["reason"] = "missing unique published definition"
@@ -791,7 +811,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
     repeated = []
     first_per_source = {}
     for key in selected:
-        first_per_source.setdefault(rows[key]["source"], key)
+        first_per_source.setdefault(candidate_rows[key]["source"], key)
     for symbol in unknown:
         declarations = {}
         for unit_id in first_per_source.values():
@@ -875,11 +895,11 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
         if path.is_symlink() or not path.is_file()
         or hashlib.sha256(path.read_bytes()).hexdigest() != snapshot[key]
     ]
-    for base, prefix, before_headers, before_sources in (
-        (root, "", headers, defined),
-        (reference_root, "<reference>/", trusted_headers, trusted_defined),
+    for base, prefix, before_headers, before_sources, base_rows in (
+        (root, "", headers, defined, candidate_rows),
+        (reference_root, "<reference>/", trusted_headers, trusted_defined, rows),
     ):
-        after_sources = published(base, rows)
+        after_sources = published(base, base_rows)
         if after_sources != before_sources:
             drift.append(prefix + "<source inventory changed during audit>")
         if headers_at(base) != before_headers:
@@ -894,7 +914,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
     if vcs_before != vcs_after:
         drift.append("<git state changed during audit>")
     errors = [
-        {"function": key, "source": rows[key]["source"], "errors": units[key]["errors"]}
+        {"function": key, "source": candidate_rows[key]["source"], "errors": units[key]["errors"]}
         for key in first_per_source.values()
         if units[key]["errors"]
     ]

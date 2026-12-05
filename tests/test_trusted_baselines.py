@@ -90,6 +90,31 @@ class TrustedDefinitionBaselines(unittest.TestCase):
         (self.candidate / self.row['source']).unlink()
         self.assertEqual(self.strict(), 2)
 
+    def move_to_unit(self, definition, **changes):
+        (self.candidate / self.row['source']).unlink()
+        (self.candidate / 'src').mkdir()
+        (self.candidate / 'src/unit.cpp').write_text(definition)
+        self.manifest(self.candidate, source='src/unit.cpp', **changes)
+
+    def test_row_moved_into_a_unit_file_keeps_its_baseline(self):
+        self.move_to_unit('extern "C" int ' + SYMBOL + '() { return 7; }')
+        report = self.audit()
+        self.assertEqual(report['trusted_definition_contracts'][0]['status'], 'matches_trusted_definition')
+        self.assertEqual(self.strict(), 0)
+        (self.candidate / 'src/unit.cpp').write_text('extern "C" long ' + SYMBOL + '() { return 7; }')
+        self.assertEqual(self.strict(), 1)
+
+    def test_row_rebound_to_a_method_in_a_unit_file_leaves_the_baseline(self):
+        self.move_to_unit('int value() { return 7; }', symbol='value__Fv')
+        report = self.audit()
+        self.assertEqual(report['trusted_definition_contracts'], [])
+        self.assertEqual(self.strict(), 0)
+
+    def test_rebinding_outside_a_unit_file_keeps_the_baseline(self):
+        self.manifest(self.candidate, symbol='value__Fv')
+        self.source(self.candidate, 'int value() { return 7; }')
+        self.assertEqual(self.strict(), 2)
+
     def test_explicit_trusted_metadata_has_priority_over_trusted_definition(self):
         self.manifest(self.trusted, source_contract={'return_type': 'long', 'parameter_types': [], 'variadic': False})
         self.source(self.candidate, 'extern "C" long ' + SYMBOL + '() { return 7; }')
