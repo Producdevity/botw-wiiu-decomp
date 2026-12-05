@@ -693,15 +693,37 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
                 parsed[path] = clang.parse(path, base / "include")
             return parsed[path]
 
+        # Unit files hold hundreds of definitions; linear scans per symbol made the audit quadratic.
+        symbol_index = {}
+        resolved_files = {}
+
+        def declared(unit, symbol):
+            index = symbol_index.get(id(unit))
+            if index is None:
+                index = symbol_index[id(unit)] = {}
+                for declaration in unit["declarations"]:
+                    index.setdefault(declaration["symbol"], []).append(declaration)
+            return index.get(symbol, [])
+
+        def published_at(unit, symbol, path):
+            target = path.resolve()
+            found = []
+            for declaration in declared(unit, symbol):
+                if not declaration["definition"]:
+                    continue
+                file = declaration["location"]["file"]
+                if file not in resolved_files:
+                    resolved_files[file] = Path(file).resolve()
+                if resolved_files[file] == target:
+                    found.append(declaration)
+            return found
+
         units = {key: parse(root, key) for key in selected}
         trusted_units = {key: parse(reference_root, key) for key in sorted(baselined)}
         source_contracts = []
         for key in sorted(pinned):
             item = {"symbol": key, "status": "unsupported", "comparisons": []}
-            definitions = [d for d in units[key]["declarations"]
-                           if d["symbol"] == key and d["definition"]
-                           and Path(d["location"]["file"]).resolve()
-                           == (root / candidate_rows[key]["source"]).resolve()]
+            definitions = published_at(units[key], key, root / candidate_rows[key]["source"])
             if units[key]["errors"]:
                 item["reason"] = "translation unit parse/type error"
             elif len(definitions) != 1:
@@ -727,10 +749,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
             for role, base, unit, source_rows in (
                     ("trusted", reference_root, trusted_units[key], rows),
                     ("candidate", root, units[key], candidate_rows)):
-                found = [d for d in unit["declarations"]
-                         if d["symbol"] == key and d["definition"]
-                         and Path(d["location"]["file"]).resolve()
-                         == (base / source_rows[key]["source"]).resolve()]
+                found = published_at(unit, key, base / source_rows[key]["source"])
                 if unit["errors"]:
                     item["reason"] = role + " translation unit parse/type error"
                     break
@@ -767,9 +786,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
         if units[caller]["errors"] or (callee in units and units[callee]["errors"]):
             item["reason"] = "translation unit parse/type error"
         else:
-            declarations = [
-                d for d in units[caller]["declarations"] if d["symbol"] == callee
-            ]
+            declarations = list(declared(units[caller], callee))
             if not declarations:
                 item["reason"] = (
                     "bound symbol has no parsed C-linkage declaration in caller"
@@ -778,14 +795,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
                 item["status"] = "definition_unavailable"
                 item["declarations"] = declarations
             else:
-                definitions = [
-                    d
-                    for d in units[callee]["declarations"]
-                    if d["symbol"] == callee
-                    and d["definition"]
-                    and Path(d["location"]["file"]).resolve()
-                    == (root / candidate_rows[callee]["source"]).resolve()
-                ]
+                definitions = published_at(units[callee], callee, root / candidate_rows[callee]["source"])
                 if len(definitions) != 1:
                     item["reason"] = "missing unique published definition"
                 else:
@@ -812,24 +822,26 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
     first_per_source = {}
     for key in selected:
         first_per_source.setdefault(candidate_rows[key]["source"], key)
-    for symbol in unknown:
-        declarations = {}
-        for unit_id in first_per_source.values():
-            if units[unit_id]["errors"]:
+    unknown_declarations = {symbol: {} for symbol in unknown}
+    for unit_id in first_per_source.values():
+        if units[unit_id]["errors"]:
+            continue
+        for declaration in units[unit_id]["declarations"]:
+            declarations = unknown_declarations.get(declaration["symbol"])
+            if declarations is None or declaration["definition"]:
                 continue
-            for declaration in units[unit_id]["declarations"]:
-                if declaration["symbol"] != symbol or declaration["definition"]:
-                    continue
-                key = json.dumps(
-                    {
-                        "location": declaration["location"],
-                        "contract": type_identity(declaration["contract"]),
-                    },
-                    sort_keys=True,
-                )
-                if key not in declarations:
-                    declarations[key] = dict(declaration, translation_units=[])
-                declarations[key]["translation_units"].append(unit_id)
+            key = json.dumps(
+                {
+                    "location": declaration["location"],
+                    "contract": type_identity(declaration["contract"]),
+                },
+                sort_keys=True,
+            )
+            if key not in declarations:
+                declarations[key] = dict(declaration, translation_units=[])
+            declarations[key]["translation_units"].append(unit_id)
+    for symbol in unknown:
+        declarations = unknown_declarations[symbol]
         entries = sorted(
             declarations.values(),
             key=lambda d: (

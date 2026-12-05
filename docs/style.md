@@ -72,7 +72,9 @@ python3 tools/style_lint.py --base origin/master
 New-style files are every changed `.cpp` or `.h` under `src/` (not `src/botw_decomp/`) and every
 added file under `reconstructions/` or `include/`. Existing files are not reformatted: in a
 modified file only the added lines are judged. A modified legacy reconstruction is exempt
-from everything except gate 4.
+from everything except gate 4. In an added `src/` file, a top-level declaration or definition
+that the same change moves out of a deleted reconstruction or unit file (equal apart from
+comments and whitespace) counts as existing code.
 
 1. **Format.** `clang-format --dry-run --Werror` with the repo `.clang-format` (`SortIncludes: Never`),
    pinned to clang-format 23.1.4. `clang-format -i FILE` fixes it.

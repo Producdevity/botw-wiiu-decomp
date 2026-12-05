@@ -5,7 +5,9 @@ The candidate checkout (staged or committed files) is compared with a trusted on
 `--trusted DIR`, or `--base REV` for a git revision such as origin/master.
 "New-style files" are every changed .cpp or .h under src/ (outside src/botw_decomp/)
 and every added .cpp or .h under reconstructions/ or include/. Existing files are
-never reformatted: in a modified file only the added lines are judged.
+never reformatted: in a modified file only the added lines are judged, and in an
+added src/ file, top-level blocks moved unchanged from a file the same change deletes
+are judged like existing code.
 
 1. clang-format with the trusted .clang-format, at the pinned version.
 2. No C-style casts: the file is compiled with the project flags and
@@ -55,6 +57,7 @@ TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|::|\S")
 ADDRESS = re.compile(r"\b0[xX][0-9a-fA-F]+\b|\b[A-Za-z][A-Za-z0-9_]*_[0-9a-f]{8}\b")
 CLANG_FORMAT_ERROR = re.compile(r"^(.+?):([0-9]+):[0-9]+: error: code should be clang-formatted", re.M)
 OLD_STYLE_CAST = re.compile(r"^(.+?):([0-9]+):[0-9]+: error: use of old-style cast", re.M)
+STATEMENT_END = re.compile(r"[ \t]*;")
 FATAL_ERROR = re.compile(r"^.+?:[0-9]+:[0-9]+: fatal error: .*$", re.M)
 
 
@@ -118,9 +121,76 @@ def added_lines(old: str, new: str) -> frozenset[int]:
                      for line in range(start + 1, end + 1))
 
 
+def top_level_blocks(text: str) -> list[tuple[int, int, str]]:
+    """Declarations, definitions and preprocessor lines at file scope as (first line, last line, key).
+
+    The key ignores comments and whitespace, so reformatting keeps it."""
+    found = []
+    index, length, start, depth = 0, len(text), 0, 0
+
+    def flush(end: int) -> None:
+        nonlocal start
+        piece = text[start:end]
+        key = re.sub(r"\s+", "", LITERAL.sub(lambda match: "" if match[0][0] == "/" else match[0], piece))
+        if key:
+            offset = start + len(piece) - len(piece.lstrip())
+            found.append((text.count("\n", 0, offset) + 1, text.count("\n", 0, end - 1) + 1, key))
+        start = end
+
+    while index < length:
+        char = text[index]
+        if depth == 0 and char == "#" and not text[start:index].strip():
+            end = index
+            while True:
+                end = text.find("\n", end)
+                if end < 0:
+                    end = length
+                    break
+                if text[end - 1] != "\\":
+                    break
+                end += 1
+            flush(index)
+            index = end
+            flush(index)
+            continue
+        literal = LITERAL.match(text, index)
+        if literal:
+            index = literal.end()
+            continue
+        if char in "{(":
+            depth += 1
+        elif char in "})":
+            depth -= 1
+            if depth == 0 and char == "}":
+                following = STATEMENT_END.match(text, index + 1)
+                if following:
+                    index = following.end() - 1
+                    continue
+                index += 1
+                flush(index)
+                continue
+        elif char == ";" and depth == 0:
+            index += 1
+            flush(index)
+            continue
+        index += 1
+    flush(length)
+    return found
+
+
+def unmoved_lines(text: str, moved: set[str]) -> frozenset[int]:
+    return frozenset(line for first, last, key in top_level_blocks(text) if key not in moved
+                     for line in range(first, last + 1))
+
+
 def changes(trusted: Path, candidate: Path) -> list[Change]:
-    """Changed .cpp and .h files; modified files carry the line numbers they added."""
+    """Changed .cpp and .h files; modified files carry the line numbers they added.
+
+    An added src/ file carries the lines outside blocks moved from deleted reconstructions or units."""
     before, after = blobs(trusted), blobs(candidate)
+    moved = {key for name in before if name not in after and name.endswith(".cpp")
+             and (name.startswith("reconstructions/") or UNIT_FILE.fullmatch(name))
+             for _, _, key in top_level_blocks(read_text(trusted, name) or "")}
     result = []
     for name, blob in sorted(after.items()):
         if before.get(name) == blob or not name.endswith((".cpp", ".h")):
@@ -130,6 +200,8 @@ def changes(trusted: Path, candidate: Path) -> list[Change]:
             added = added_lines(old or "", new or "")
             if added:
                 result.append(Change(name, "M", added))
+        elif moved and UNIT_FILE.fullmatch(name):
+            result.append(Change(name, "A", unmoved_lines(read_text(candidate, name) or "", moved)))
         else:
             result.append(Change(name, "A", None))
     return result
@@ -279,14 +351,15 @@ def run(trusted: Path, candidate: Path, cxx: str, clang_format: str = "clang-for
     changed = changes(trusted, candidate)
     styled = [change for change in changed if change.new_style]
     failures: list[Failure] = []
-    if styled:
+    judged = [change for change in styled if change.added is None or change.added]
+    if judged:
         binary = locate_clang_format(clang_format)
         with ThreadPoolExecutor(max_workers=4) as pool:
-            formats = pool.map(lambda change: check_format(binary, config, candidate, change), styled)
-            casts = pool.map(lambda change: check_casts(cxx, candidate, change), styled)
+            formats = pool.map(lambda change: check_format(binary, config, candidate, change), judged)
+            casts = pool.map(lambda change: check_casts(cxx, candidate, change), judged)
             for result in (*formats, *casts):
                 failures += result
-    for change in styled:
+    for change in judged:
         text = read_text(candidate, change.path)
         if change.in_src and text is not None:
             failures += check_names(text, change)

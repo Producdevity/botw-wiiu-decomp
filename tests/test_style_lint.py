@@ -170,6 +170,23 @@ class ChangeTests(RepositoryCase):
         self.stage(self.head)
         self.assertEqual(self.changes(), {})
 
+    def test_code_moved_from_a_deleted_reconstruction_is_judged_as_existing(self):
+        (self.head / "reconstructions/fn_03000000.cpp").unlink()
+        self.change("src/units/unit_03000000.cpp",
+                    "// moved\nextern \"C\" int fn_03000000() {\n    return (int)1;\n}\n\n"
+                    "extern \"C\" int fn_03000004() { return (int)2; }\n")
+        change = self.changes()["src/units/unit_03000000.cpp"]
+        self.assertEqual(change.added, frozenset({6}))
+
+    def test_moved_code_needs_its_source_deleted(self):
+        self.change("src/units/unit_03000000.cpp", "extern \"C\" int fn_03000000(){return (int)1;}\n")
+        self.assertIsNone(self.changes()["src/units/unit_03000000.cpp"].added)
+
+    def test_top_level_blocks_ignore_comments_and_layout(self):
+        text = "#include <a.h>\nstruct A {\n  int x; // x\n};\n/* c */ int f(int (*g)(int)) { return g(1); }\n"
+        self.assertEqual(style_lint.top_level_blocks(text),
+                         [(1, 1, "#include<a.h>"), (2, 4, "structA{intx;};"), (5, 5, "intf(int(*g)(int)){returng(1);}")])
+
 
 class NameGateTests(RepositoryCase):
     def test_added_src_file_is_checked_entirely(self):
