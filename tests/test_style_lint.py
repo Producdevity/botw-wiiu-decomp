@@ -178,6 +178,17 @@ class ChangeTests(RepositoryCase):
         change = self.changes()["src/units/unit_03000000.cpp"]
         self.assertEqual(change.added, frozenset({6}))
 
+    def test_code_moved_into_an_existing_unit_file_is_judged_as_existing(self):
+        self.seed("src/units/unit_03000000.cpp", "int a;\n")
+        (self.head / "reconstructions/fn_03000000.cpp").unlink()
+        self.change("src/units/unit_03000000.cpp",
+                    "int a;\nextern \"C\" int fn_03000000() { return (int)1; }\nint b = (int)2;\n")
+        self.assertEqual(self.changes()["src/units/unit_03000000.cpp"].added, frozenset({3}))
+
+    def test_block_keys_keep_string_contents(self):
+        keys = [key for _, _, key in style_lint.top_level_blocks('const char* a = "x y";\nconst char* b = "xy";\n')]
+        self.assertEqual(keys, ['constchar*a="x y";', 'constchar*b="xy";'])
+
     def test_moved_code_needs_its_source_deleted(self):
         self.change("src/units/unit_03000000.cpp", "extern \"C\" int fn_03000000(){return (int)1;}\n")
         self.assertIsNone(self.changes()["src/units/unit_03000000.cpp"].added)

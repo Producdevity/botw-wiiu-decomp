@@ -52,7 +52,7 @@ PADDING_NAME = re.compile(
 UNKNOWN_FIELD = re.compile(r"unknown_[0-9a-f]+\Z")
 RECORD_KEYWORDS = {"struct", "class", "union"}
 NOT_A_MEMBER = RECORD_KEYWORDS | {"enum", "using", "typename", "namespace", "friend"}
-LITERAL = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*[\s\S]*?\*/')
+LITERAL = re.compile(r'("(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*[\s\S]*?\*/)')
 TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|::|\S")
 ADDRESS = re.compile(r"\b0[xX][0-9a-fA-F]+\b|\b[A-Za-z][A-Za-z0-9_]*_[0-9a-f]{8}\b")
 CLANG_FORMAT_ERROR = re.compile(r"^(.+?):([0-9]+):[0-9]+: error: code should be clang-formatted", re.M)
@@ -131,7 +131,8 @@ def top_level_blocks(text: str) -> list[tuple[int, int, str]]:
     def flush(end: int) -> None:
         nonlocal start
         piece = text[start:end]
-        key = re.sub(r"\s+", "", LITERAL.sub(lambda match: "" if match[0][0] == "/" else match[0], piece))
+        key = "".join(part if LITERAL.fullmatch(part) else re.sub(r"\s+", "", part)
+                      for part in LITERAL.split(piece) if not part.startswith(("//", "/*")))
         if key:
             offset = start + len(piece) - len(piece.lstrip())
             found.append((text.count("\n", 0, offset) + 1, text.count("\n", 0, end - 1) + 1, key))
@@ -186,7 +187,7 @@ def unmoved_lines(text: str, moved: set[str]) -> frozenset[int]:
 def changes(trusted: Path, candidate: Path) -> list[Change]:
     """Changed .cpp and .h files; modified files carry the line numbers they added.
 
-    An added src/ file carries the lines outside blocks moved from deleted reconstructions or units."""
+    In src/ files, lines inside blocks moved from deleted reconstructions or units are not added."""
     before, after = blobs(trusted), blobs(candidate)
     moved = {key for name in before if name not in after and name.endswith(".cpp")
              and (name.startswith("reconstructions/") or UNIT_FILE.fullmatch(name))
@@ -198,7 +199,10 @@ def changes(trusted: Path, candidate: Path) -> list[Change]:
         if name in before:
             old, new = read_text(trusted, name), read_text(candidate, name)
             added = added_lines(old or "", new or "")
-            if added:
+            if added and moved and UNIT_FILE.fullmatch(name):
+                added &= unmoved_lines(new or "", moved)
+                result.append(Change(name, "M", added))
+            elif added:
                 result.append(Change(name, "M", added))
         elif moved and UNIT_FILE.fullmatch(name):
             result.append(Change(name, "A", unmoved_lines(read_text(candidate, name) or "", moved)))
