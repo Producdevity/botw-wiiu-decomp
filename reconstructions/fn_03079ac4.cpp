@@ -1,5 +1,0 @@
-extern "C" void* data_1046bdd8;
-
-extern "C" int fn_03079ac4() {
-    return *(int*)((char*)data_1046bdd8 + 160);
-}

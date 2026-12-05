@@ -1,10 +1,13 @@
 # Source units
 
 `config/units.json` splits `.text` into 6,115 inferred source units. The
-coverage map groups tiles by unit. A manifest row's `source` may name a unit
-file under `src/` instead of `reconstructions/fn_XXXXXXXX.cpp`; see
-[unit files](verification.md#unit-files). Rows move to unit files by
-maintainer PRs, one unit at a time.
+coverage map groups tiles by unit. Each unit has one source file: a class
+unit under `src/<namespace>/` once its classes are named, otherwise
+`src/units/unit_XXXXXXXX.cpp` (split into `_partN` files at 200 KB, by
+address). Manifest rows of a unit, implemented or not, name that file as
+`source`; see [unit files](verification.md#unit-files). Units whose functions
+did not all compile together keep some rows in `reconstructions/fn_XXXXXXXX.cpp`
+until a maintainer PR moves them.
 
 ## Result
 

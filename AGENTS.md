@@ -98,9 +98,11 @@ python3 tools/decomp.py packet FUNCTION
 
 The private packet in `.local/packets/FUNCTION/` has the disassembly, callers,
 callees, data bindings and `task.json`. Start from `draft.cpp` when the packet has
-one (it is a guess to edit, not a match). Write the file named by `write_to`: a new
-`reconstructions/FUNCTION.cpp`, or a unit file under `src/` that holds several
-functions. In a unit file, add your function and keep every existing line;
+one (it is a guess to edit, not a match). Write the file named by `write_to`: usually the unit file
+`src/units/unit_XXXXXXXX.cpp` (one per inferred source unit, `_partN` past
+200 KB) or a class unit under `src/<namespace>/`; rows outside any unit file
+still use a new `reconstructions/FUNCTION.cpp`. In a unit file, add your
+function in address order and keep every existing line;
 shared declarations and `static` or anonymous-namespace helpers may sit at file
 scope, but every `fn_` function must be defined by name, not by a macro:
 

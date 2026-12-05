@@ -1,3 +1,0 @@
-extern "C" void * fn_02152cb4(const void *) {
-    return 0;
-}
