@@ -1,6 +1,7 @@
 """Exact function comparison; unsupported dependencies fail closed."""
 
 import hashlib
+import re
 import struct
 
 from .code_relocations import code_contract
@@ -12,6 +13,7 @@ from .elf import (ElfError, ElfObject, Relocation, SHF_ALLOC, SHF_EXECINSTR,
 
 
 _WIDTHS = {0: 0, 1: 4, 4: 2, 5: 2, 6: 2, 10: 4, 11: 4, 26: 4}
+FUNCTION_NAME = re.compile(r"fn_[0-9a-f]{8}\Z")
 
 
 def _sha(data: bytes) -> str:
@@ -67,9 +69,23 @@ def _ghs_file_marker(symbol: Symbol) -> bool:
 
 
 def _validate_function_set(obj: ElfObject, scope: dict) -> None:
+    """A unit scope (sizes None) checks sizes per compared function and tolerates non-`fn_` helpers.
+
+    Helpers stay unverified but unreachable: relocations resolve only through `fn_` bindings.
+    """
+    unit = all(entry["size"] is None for entry in scope.values())
     definitions = [symbol for symbol in obj.symbols if symbol.type == STT_FUNC and
                    symbol.section_index != SHN_UNDEF and not _ghs_file_marker(symbol)]
-    if (len(definitions) != len(scope) or {s.name for s in definitions} != set(scope)):
+    names = [symbol.name for symbol in definitions]
+    if unit:
+        names = [name for name in names if FUNCTION_NAME.fullmatch(name)]
+        if len(names) != len(set(names)) or set(names) != set(scope):
+            unknown = sorted(set(names) - set(scope))
+            missing = sorted(set(scope) - set(names))
+            raise ElfError("compiled fn_ definitions differ from the source's explicit definitions"
+                           + (f"; unassigned or macro-generated: {', '.join(unknown)}" if unknown else "")
+                           + (f"; not emitted: {', '.join(missing)}" if missing else ""))
+    elif len(definitions) != len(scope) or set(names) != set(scope):
         raise ElfError("defined functions differ from the trusted compilation set")
     sections = {symbol.section_index for symbol in definitions}
     if len(sections) != 1 or not 0 < next(iter(sections)) < len(obj.sections):
@@ -79,7 +95,7 @@ def _validate_function_set(obj: ElfObject, scope: dict) -> None:
         raise ElfError("supporting functions require allocated executable PROGBITS")
     spans = []
     for symbol in definitions:
-        if (symbol.size != scope[symbol.name]["size"] or not symbol.size or
+        if ((not unit and symbol.size != scope[symbol.name]["size"]) or not symbol.size or
                 symbol.value % 4 or symbol.size % 4 or symbol.value + symbol.size > section.size):
             raise ElfError(f"supporting function size or range differs: {symbol.name}")
         spans.append((symbol.value, symbol.value + symbol.size))
@@ -301,13 +317,14 @@ def compare_function(object_bytes: bytes, symbol_name: str, expected: bytes,
                      data_relocations: list | None = None,
                      import_relocations: list | None = None,
                      code_relocations: list | None = None,
+                     function_scope: dict | None = None,
                      differences: dict[str, tuple[bytes, bytes]] | None = None) -> dict:
     if not isinstance(expected, bytes):
         return {"matched": False, "status": "rejected", "reason": "reference input must be bytes"}
     unrelocated = [] if differences is not None else None
     result, actual = _resolve_function(object_bytes, symbol_name, len(expected),
                                        original_address, symbol_bindings, data_bindings, data_relocations,
-                                       import_relocations=import_relocations, unrelocated=unrelocated,
+                                       function_scope, import_relocations=import_relocations, unrelocated=unrelocated,
                                        code_relocations=code_relocations)
     if unrelocated:
         differences[symbol_name] = (expected, unrelocated[0])
@@ -329,13 +346,14 @@ def compare_function_hash(object_bytes: bytes, symbol_name: str, expected_sha256
                           data_bindings: dict[str, int] | None = None,
                           data_relocations: list | None = None,
                           import_relocations: list | None = None,
-                          code_relocations: list | None = None) -> dict:
+                          code_relocations: list | None = None,
+                          function_scope: dict | None = None) -> dict:
     if (not isinstance(expected_sha256, str) or len(expected_sha256) != 64 or
             any(char not in "0123456789abcdef" for char in expected_sha256)):
         return {"matched": False, "status": "rejected", "reason": "invalid reference SHA-256"}
     result, actual = _resolve_function(object_bytes, symbol_name, expected_size,
                                        original_address, symbol_bindings, data_bindings, data_relocations,
-                                       import_relocations=import_relocations,
+                                       function_scope, import_relocations=import_relocations,
                                        code_relocations=code_relocations)
     result["expected_sha256"] = expected_sha256
     if actual is not None:

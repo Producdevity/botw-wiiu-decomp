@@ -8,6 +8,7 @@ from bisect import bisect_right
 from .code_relocations import PROFILES, code_contract
 from .data_relocations import contract
 from .import_relocations import import_contract
+from .sources import is_unit_source, valid_source
 
 ROOT = Path(__file__).resolve().parents[2]
 FUNCTION_ID = re.compile(r"fn_[0-9a-f]{8}\Z")
@@ -133,7 +134,7 @@ def functions(root: Path = ROOT) -> dict[str, dict]:
             raise ValueError(f"invalid address or size: {key}")
         if address + size > 0x100000000 or not HASH.fullmatch(row["sha256"]):
             raise ValueError(f"invalid range or hash: {key}")
-        if row["symbol"] != key or row["source"] != f"reconstructions/{key}.cpp":
+        if row["symbol"] != key or not valid_source(key, row["source"]):
             raise ValueError(f"invalid source/symbol convention: {key}")
         if row["status"] not in ("matched", "unmatched"):
             raise ValueError(f"invalid status: {key}")
@@ -222,6 +223,9 @@ def compilation_members(row: dict, rows: dict[str, dict]) -> list[dict]:
         if len(selected) > 8:
             raise ValueError("supporting compilation exceeds eight functions")
         dependencies = member.get("compile_with", [])
+        if dependencies and (is_unit_source(member["source"]) or
+                             any(is_unit_source(rows[name]["source"]) for name in dependencies if name in rows)):
+            raise ValueError(f"compile_with is only for one-function sources; a unit file is one compilation: {key}")
         if (not isinstance(dependencies, list) or
                 any(not isinstance(name, str) or not FUNCTION_ID.fullmatch(name) or
                     name == key or name not in rows for name in dependencies) or

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Merge pull requests that only add exact, audited reconstructions.
 
-Eligible changes are new sources for trusted references and purely additive
+Eligible changes are new one-function sources for trusted references, unit
+files that only add definitions of their own references, and purely additive
 header changes: new `include/botw/` headers, or edits that keep every existing
-line in order. `select` runs with a read-only token. It re-verifies every
+line in order. Unit files must also keep every existing line in order. `select` runs with a read-only token. It re-verifies every
 eligible PR on top of the current default branch (all published functions when a
 header changes) and writes a merge plan. `merge`
 runs with write access, compiles nothing, and merges the plan only while the
@@ -26,12 +27,13 @@ import tempfile
 import ci
 import community
 import pr_metadata
+from botw_decomp import sources as source_files
 
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 SOURCE = re.compile(r"reconstructions/(fn_[0-9a-f]{8})\.cpp\Z")
 HEADER = re.compile(r"include/botw/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.h\Z")
 REQUIRED_CHECKS = ("verify", "pr-metadata")
-MAX_SOURCE_BYTES = 64 * 1024
+MAX_SOURCE_BYTES = 256 * 1024
 MAX_PULLS = 10
 
 
@@ -42,24 +44,46 @@ def declared_functions(body: str) -> list[str]:
     return sorted(line.strip() for line in sections[0].splitlines() if line.strip())
 
 
-def eligible_sources(files: list[dict], rows: dict[str, dict], published: set[str]) -> dict[str, str] | None:
-    """Return {path: blob_sha} when every change adds a new source or touches a project header.
+def eligible_sources(files: list[dict], rows: dict[str, dict], published: set[str],
+                     taken: set[str] = frozenset()) -> dict[str, str] | None:
+    """Return {path: blob_sha} when every change adds a new source or touches a unit file or project header.
 
-    Header edits are only candidates here; `additive` checks their content later.
+    `published` is master's tracked files; `taken` holds paths an earlier PR in this batch changes.
+    Unit and header edits are only candidates here; `candidates` checks their content later.
     """
+    units = {row.get("source", "") for row in rows.values()}
+    units = {name for name in units if source_files.is_unit_source(name)}
     result = {}
     for entry in files:
         name = entry.get("filename")
         if not isinstance(name, str) or not isinstance(entry.get("sha"), str) or not SHA.fullmatch(entry["sha"]):
             return None
+        status = entry.get("status")
         match = SOURCE.fullmatch(name)
+        if name in taken:
+            return None
         if match is not None:
-            if entry.get("status") != "added" or match.group(1) not in rows or name in published:
+            if status != "added" or match.group(1) not in rows or name in published:
                 return None
-        elif not (HEADER.fullmatch(name) and entry.get("status") in ("added", "modified")) or name in published:
+        elif name in units:
+            if status != ("modified" if name in published else "added"):
+                return None
+        elif not (HEADER.fullmatch(name) and status in ("added", "modified")):
             return None
         result[name] = entry["sha"]
     return result or None
+
+
+def unit_additions(name: str, old: bytes | None, new: bytes, rows: dict[str, dict]) -> set[str] | None:
+    """Functions a unit-file change adds, or None unless it keeps every line and definition and adds only its own."""
+    if not additive(old, new):
+        return None
+    before = source_files.defined_functions(old.decode("utf-8")) if old is not None else set()
+    after = source_files.defined_functions(new.decode("utf-8"))
+    own = {key for key, row in rows.items() if row.get("source") == name}
+    if not before <= after or not after <= own:
+        return None
+    return after - before
 
 
 def additive(old: bytes | None, new: bytes) -> bool:
@@ -107,15 +131,11 @@ def candidates(api: community.GitHub, rows: dict[str, dict], published: set[str]
         if pull.get("draft") or base.get("ref") != "master" or not SHA.fullmatch(head.get("sha", "")):
             continue
         files = api.pages(api.route(f"pulls/{pull['number']}/files"))
-        sources = eligible_sources(files, rows, published - set(filter(HEADER.fullmatch, published)) | taken)
+        sources = eligible_sources(files, rows, published, taken)
         if sources is None:
             continue
-        functions = sorted(SOURCE.fullmatch(name).group(1) for name in sources if SOURCE.fullmatch(name))
         body = pull.get("body") or ""
-        if (not pr_metadata.validate_body(body)[0]
-                or declared_functions(body) not in ((functions,) if functions else ([], ["none"]))):
-            continue
-        if not checks_passed(api, head["sha"]):
+        if not pr_metadata.validate_body(body)[0] or not checks_passed(api, head["sha"]):
             continue
         repository = (head.get("repo") or {}).get("full_name")
         if not isinstance(repository, str):
@@ -127,6 +147,15 @@ def candidates(api: community.GitHub, rows: dict[str, dict], published: set[str]
         headers = [name for name in contents if HEADER.fullmatch(name)]
         if not all(additive((root / name).read_bytes() if (root / name).is_file() else None, contents[name])
                    for name in headers):
+            continue
+        units = [unit_additions(name, (root / name).read_bytes() if (root / name).is_file() else None,
+                                contents[name], rows)
+                 for name in contents if source_files.is_unit_source(name)]
+        if None in units:
+            continue
+        functions = sorted({SOURCE.fullmatch(name).group(1) for name in contents if SOURCE.fullmatch(name)}
+                           .union(*units))
+        if declared_functions(body) not in ((functions,) if functions else ([], ["none"])):
             continue
         taken.update(contents)
         selected.append({"number": pull["number"], "head": head["sha"], "functions": functions,
@@ -140,7 +169,7 @@ def overlay(root: Path, pulls: list[dict]) -> None:
         for name, data in pull["contents"].items():
             path = root / name
             if path.exists():
-                if not HEADER.fullmatch(name):
+                if not (HEADER.fullmatch(name) or source_files.is_unit_source(name)):
                     raise ValueError(f"{name} already exists")
                 pull["replaced"].append(name)
             path.parent.mkdir(parents=True, exist_ok=True)

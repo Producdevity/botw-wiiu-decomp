@@ -7,7 +7,7 @@ judges whether two implementations are equivalent.
 
 1. Setup verifies the whole RPX SHA-256, then every reference span in
    [the manifest](../config/functions/).
-2. The checker compiles one source to a big-endian PowerPC ELF object. It rejects
+2. The checker compiles one source file to a big-endian PowerPC ELF object. It rejects
    assembly, pragma overrides, non-project includes and unsupported object
    dependencies.
 3. It places the function at its original address and resolves supported
@@ -61,6 +61,28 @@ relocation. A reviewed reference can opt into one of these profiles:
   `cafe-data-import-rel24-v1` (data and imports), `cafe-data-code-address-v1`,
   `cafe-code-import-rel24-v1` and `cafe-data-code-import-rel24-v1`.
 
+### Unit files
+
+A manifest row's `source` is either `reconstructions/fn_XXXXXXXX.cpp`, which
+holds exactly that function, or a unit file under `src/` (outside
+`src/botw_decomp/`) that many rows share. The checker compiles a unit file
+once per needed profile and checks every selected row by its symbol, each
+under its own allowed profiles. All explicit `fn_` definitions in the file
+are placed at their original addresses, so calls between them resolve.
+
+- A row counts as implemented when its unit file defines it by name at
+  namespace scope. Tools without a compiler (claims, coverage map, auto-merge)
+  use the same text scan, and the checker rejects any compiled `fn_`
+  definition the scan misses, such as one a macro generates.
+- A unit file may only define its own rows. `static`, `inline` and
+  anonymous-namespace helpers are allowed; a helper body that is still
+  emitted is not verified, and a checked function that calls it fails because
+  relocations resolve only through `fn_` bindings.
+- File-scope declarations, types and constants are shared by the whole file.
+  Emitted data sections still fail closed: data must be declared `extern` and
+  bound through `data_bindings`.
+- `compile_with` applies only to one-function sources.
+
 ### Supporting compilation
 
 Some GHS output only matches when related functions share a translation unit.
@@ -98,7 +120,8 @@ Candidate scripts never run.
 - `verify` compiles the reconstructions whose sources changed, plus their
   supporting-compilation partners. It rebuilds everything when a header changes.
   It then runs the strict audit on the whole tree and the symbol catalog and
-  linked-component checks. Changes outside `reconstructions/`, `include/botw/`
+  linked-component checks. Changes outside `reconstructions/`, manifest unit
+  files, `include/botw/`
   and documentation fail as maintainer-only changes. Compilation runs in
   `verify-shard` jobs (one for PR checks, four in parallel for full verifies)
   and the other checks in `verify-checks`; `verify` passes only when both pass
@@ -113,12 +136,15 @@ the [coverage badge](https://github.com/Producdevity/botw-wiiu-decomp/blob/progr
 The `automerge` workflow runs after each check completes and every 30 minutes,
 one run at a time. A PR is eligible when:
 
-- every changed file is either a new `reconstructions/fn_XXXXXXXX.cpp` for a
-  trusted reference that has no source on master yet, or an
+- every changed file is a new `reconstructions/fn_XXXXXXXX.cpp` for a
+  trusted reference that has no source on master yet; a unit file named by
+  the manifest that keeps every existing line in order, keeps every existing
+  definition and only adds definitions of its own references; or an
   `include/botw/*.h` header that is new or keeps every existing line in order
   and only inserts lines;
-- `## Functions` lists exactly the new source IDs (`none` for a header-only PR)
-  and the model table is complete;
+- `## Functions` lists exactly the newly defined function IDs across the new
+  sources and unit files (`none` for a header-only PR) and the model table is
+  complete;
 - `verify` and `pr-metadata` passed on the PR head.
 
 The selection job re-checks eligible PRs on top of current master, with a

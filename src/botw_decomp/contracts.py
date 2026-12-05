@@ -13,6 +13,7 @@ from pathlib import Path
 from .compiler import check_source
 from .compiler import locate as locate_compiler
 from .project import MANIFEST_DIRECTORY, ROOT, functions, manifest_files, validate_source_contract
+from .sources import published
 
 SHIMS = """typedef float __vec2x32float__ __attribute__((vector_size(8)));
 #define __bytereversed
@@ -608,15 +609,14 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
         for name, data in manifest_bytes.items():
             (snapshot_root / MANIFEST_DIRECTORY / name).write_bytes(data)
         rows = functions(snapshot_root)
-    defined = {key for key, row in rows.items() if (root / row["source"]).is_file()}
+    defined = published(root, rows)
     callers = {key for key in defined if rows[key].get("bindings")}
     all_edges = sorted(
         (key, callee) for key in callers for callee in rows[key]["bindings"]
     )
     edges = [(caller, callee) for caller, callee in all_edges if callee in defined]
     unknown = sorted({callee for caller, callee in all_edges if callee not in defined})
-    trusted_defined = {key for key, row in rows.items()
-                       if (reference_root / row["source"]).is_file()}
+    trusted_defined = published(reference_root, rows)
     pinned = {key for key in defined | trusted_defined if "source_contract" in rows[key]}
     baselined = trusted_defined - pinned
     selected = sorted(callers | {callee for caller, callee in edges} | pinned | baselined)
@@ -624,7 +624,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
         include = base / "include"
         if include.is_symlink():
             raise ValueError("header directory symlinks are not accepted")
-        if (base / "reconstructions").is_symlink():
+        if (base / "reconstructions").is_symlink() or (base / "src").is_symlink():
             raise ValueError("source directory symlinks are not accepted")
         headers = []
         for header in sorted(include.rglob("*")):
@@ -659,15 +659,17 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
     with ClangParser(libclang, compiler, root) as clang:
         clang_version = clang.text(clang.lib.clang_getClangVersion())
         library_path = clang.library_path
-        units = {
-            key: clang.parse(root / rows[key]["source"], root / "include")
-            for key in selected
-        }
-        trusted_units = {
-            key: units[key] if reference_root == root else clang.parse(
-                reference_root / rows[key]["source"], reference_root / "include")
-            for key in sorted(baselined)
-        }
+        parsed = {}
+
+        def parse(base, key):
+            # A unit file is one translation unit for all of its functions.
+            path = base / rows[key]["source"]
+            if path not in parsed:
+                parsed[path] = clang.parse(path, base / "include")
+            return parsed[path]
+
+        units = {key: parse(root, key) for key in selected}
+        trusted_units = {key: parse(reference_root, key) for key in sorted(baselined)}
         source_contracts = []
         for key in sorted(pinned):
             item = {"symbol": key, "status": "unsupported", "comparisons": []}
@@ -781,9 +783,12 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
                     )
         checked.append(item)
     repeated = []
+    first_per_source = {}
+    for key in selected:
+        first_per_source.setdefault(rows[key]["source"], key)
     for symbol in unknown:
         declarations = {}
-        for unit_id in selected:
+        for unit_id in first_per_source.values():
             if units[unit_id]["errors"]:
                 continue
             for declaration in units[unit_id]["declarations"]:
@@ -868,7 +873,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
         (root, "", headers, defined),
         (reference_root, "<reference>/", trusted_headers, trusted_defined),
     ):
-        after_sources = {key for key, row in rows.items() if (base / row["source"]).is_file()}
+        after_sources = published(base, rows)
         if after_sources != before_sources:
             drift.append(prefix + "<source inventory changed during audit>")
         if headers_at(base) != before_headers:
@@ -884,14 +889,14 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
         drift.append("<git state changed during audit>")
     errors = [
         {"function": key, "source": rows[key]["source"], "errors": units[key]["errors"]}
-        for key in selected
+        for key in first_per_source.values()
         if units[key]["errors"]
     ]
     errors += [
         {"function": key, "source": "<reference>/" + rows[key]["source"],
          "errors": trusted_units[key]["errors"]}
-        for key in sorted(baselined) if trusted_units[key]["errors"]
-        and reference_root != root
+        for key in {rows[key]["source"]: key for key in sorted(baselined, reverse=True)}.values()
+        if trusted_units[key]["errors"] and reference_root != root
     ]
     audited_contracts = checked + source_contracts + trusted_definition_contracts
     incomplete = bool(

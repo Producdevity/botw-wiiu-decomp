@@ -4,6 +4,7 @@ import hashlib
 import struct
 from pathlib import Path
 
+from . import sources
 from .disassembly import disassemble
 from .inventory import branch_target
 from .project import write_json
@@ -56,7 +57,7 @@ def _source(root: Path, path: str) -> dict:
 
 def _reference(root: Path, row: dict) -> dict:
     return {"id": row["id"], "address": row["address"], "size": row["size"],
-            **_source(root, row["source"])}
+            "source": row["source"], "source_exists": sources.defines(root, row)}
 
 
 def direct_caller_context(root: Path, path: Path, target: int,

@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -16,7 +15,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from botw_decomp import cli, compiler, project, verification_report
+from botw_decomp import cli, compiler, project, sources as source_files, verification_report
 
 
 class VerificationError(ValueError):
@@ -65,9 +64,11 @@ def is_document(name: str) -> bool:
 
 def inspect_candidate(trusted: Path, candidate: Path, rows: dict[str, dict]) -> list[dict]:
     base_files, head_files = tracked_files(trusted), tracked_files(candidate)
-    sources = {row["source"]: row for row in rows.values()}
+    sources: dict[str, list[dict]] = {}
+    for row in rows.values():
+        sources.setdefault(row["source"], []).append(row)
     for name in sorted(base_files.keys() | head_files.keys()):
-        if name.startswith("reconstructions/") and name not in sources:
+        if (name.startswith("reconstructions/") or source_files.is_unit_source(name)) and name not in sources:
             raise VerificationError(f"Reconstruction has no trusted reference: {name}")
         if name.startswith("include/") and not is_header(name):
             raise VerificationError(f"Project headers must be include/botw/*.h: {name}")
@@ -80,7 +81,7 @@ def inspect_candidate(trusted: Path, candidate: Path, rows: dict[str, dict]) -> 
                 f"Maintainer-only verification change: {name}. "
                 "Submit reference, tooling, test and workflow changes separately for maintainer review."
             )
-    for directory in ("reconstructions", "include"):
+    for directory in ("reconstructions", "include", "src"):
         top = candidate / directory
         if top.is_symlink():
             raise VerificationError(f"Symlinks are not accepted: {directory}")
@@ -92,14 +93,27 @@ def inspect_candidate(trusted: Path, candidate: Path, rows: dict[str, dict]) -> 
                 name = path.relative_to(candidate).as_posix()
                 if path.is_symlink():
                     raise VerificationError(f"Symlinks are not accepted: {name}")
-                if path.is_file() and name not in head_files:
+                if (path.is_file() and name not in head_files
+                        and (directory != "src" or source_files.is_unit_source(name))):
                     raise VerificationError(f"Untracked compiler input is not accepted: {name}")
     selected = []
-    for name, row in sorted(sources.items()):
-        if name in head_files:
-            selected.append(row)
-        elif row["status"] == "matched":
-            raise VerificationError(f"A matched reference is missing its reconstruction: {name}")
+    for name, group in sorted(sources.items()):
+        if name not in head_files:
+            present = set()
+        elif source_files.is_unit_source(name):
+            present = source_files.read_definitions(candidate / name)
+            foreign = sorted(present - {row["id"] for row in group})
+            if not present or foreign:
+                raise VerificationError(
+                    f"A unit file must define only its own references, explicitly: {name}"
+                    + (f" (assigned elsewhere: {', '.join(foreign)})" if foreign else " (no definitions found)"))
+        else:
+            present = {row["id"] for row in group}
+        for row in sorted(group, key=lambda item: item["id"]):
+            if row["id"] in present:
+                selected.append(row)
+            elif row["status"] == "matched":
+                raise VerificationError(f"A matched reference is missing its reconstruction: {row['id']} in {name}")
     if not selected:
         raise VerificationError("No reconstructions were selected; an empty verification cannot pass")
     return selected
@@ -127,17 +141,21 @@ def parse_shard(value: str) -> tuple[int, int]:
     return int(match[1]), int(match[2])
 
 
+def shard_rows(selected: list[dict], index: int, count: int) -> list[dict]:
+    """Deal whole sources round-robin so a unit file compiles in one shard."""
+    groups: dict[str, list[dict]] = {}
+    for row in selected:
+        groups.setdefault(row["source"], []).append(row)
+    return [row for position, group in enumerate(groups.values()) if position % count == index for row in group]
+
+
 def verify_candidate(trusted: Path, candidate: Path, cxx: str, *, rows: dict | None = None,
                      changed_only: bool = False, shard: tuple[int, int] = (0, 1)) -> list[dict]:
     rows = project.functions(trusted) if rows is None else rows
     index, count = shard
-    selected = select_candidate(trusted, candidate, rows, changed_only)[index::count]
-
-    def verify(row):
-        return cli.verify(row, cxx, root=candidate, image=None, references=rows)
-
-    with ThreadPoolExecutor(max_workers=min(os.cpu_count() or 1, 4)) as workers:
-        return list(workers.map(verify, selected))
+    selected = shard_rows(select_candidate(trusted, candidate, rows, changed_only), index, count)
+    return cli.verify_many(selected, cxx, root=candidate, image=None, references=rows,
+                           workers=min(os.cpu_count() or 1, 4))
 
 
 def git_output(root: Path, *args: str) -> str:
@@ -186,8 +204,11 @@ def write_github_report(candidate: Path, rows: dict, target: dict, results: list
     if summary_path:
         baseline = None
         if base_run:
-            names = set(git_output(ROOT, "ls-files", "-z", "--", "reconstructions/").split("\0"))
-            baseline = {key for key, row in rows.items() if row["source"] in names}
+            names = set(git_output(ROOT, "ls-files", "-z", "--", "reconstructions/", "src/").split("\0"))
+            defined = source_files.published(ROOT, {key: row for key, row in rows.items()
+                                                    if source_files.is_unit_source(row["source"])})
+            baseline = {key for key, row in rows.items() if row["source"] in names
+                        and (key in defined or not source_files.is_unit_source(row["source"]))}
         with open(summary_path, "a", encoding="utf-8") as summary:
             summary.write(verification_report.github_summary(report, failures, matched, baseline, base_run, rows))
     if output_path and not failures:

@@ -16,6 +16,8 @@ import time
 
 REPO = "Producdevity/botw-wiiu-decomp"
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from botw_decomp import sources as source_files  # noqa: E402
 LEASE_HOURS = 6
 MAX_CLAIMS = 8
 MAX_REMOTE_MANIFEST_BYTES = 1_000_000_000
@@ -53,6 +55,12 @@ def iso(value: dt.datetime) -> str:
     return value.astimezone(dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+def completion_key(row: dict) -> str:
+    """One-function sources complete by existing; a unit file completes each function it defines."""
+    source = row["source"]
+    return f"{source}#{row['id']}" if source_files.is_unit_source(source) else source
+
+
 def parse_functions(value, completed_sources: set[str] | None = None) -> dict[str, dict]:
     rows = value.get("functions") if isinstance(value, dict) else value
     if not isinstance(rows, list):
@@ -76,10 +84,10 @@ def parse_functions(value, completed_sources: set[str] | None = None) -> dict[st
         if completed_sources is not None:
             row["status"] = "unmatched"
         if "source" in row:
-            if row["source"] != f"reconstructions/{key}.cpp":
+            if not isinstance(row["source"], str) or not source_files.valid_source(key, row["source"]):
                 raise QueueError(f"Invalid source path for {key}")
             if completed_sources is not None:
-                row["status"] = "matched" if row["source"] in completed_sources else "unmatched"
+                row["status"] = "matched" if completion_key(row) in completed_sources else "unmatched"
         result[key] = row
     return result
 
@@ -117,7 +125,9 @@ def read_functions(path: Path, root: Path | None = None) -> dict[str, dict]:
         source = root / row["source"]
         if (root / "reconstructions").is_symlink() or source.is_symlink():
             raise QueueError("Reconstruction symlinks are not accepted")
-        row["status"] = "matched" if source.is_file() else "unmatched"
+    published = source_files.published(root, {key: row for key, row in result.items() if "source" in row})
+    for key, row in result.items():
+        row["status"] = "matched" if key in published else "unmatched"
     return result
 
 
@@ -162,6 +172,17 @@ def git_snapshot(url: str, branch: str, root: Path = ROOT) -> tuple[str, list[di
         if not metadata.startswith((b"100644 blob ", b"100755 blob ")) or name.count("/") != 1:
             raise QueueError("Remote reconstructions must be regular files")
         sources.add(name)
+    for line in git(root, "ls-tree", "-r", "-z", commit, "src/").split(b"\0"):
+        if not line:
+            continue
+        metadata, path = line.split(b"\t", 1)
+        name = path.decode()
+        if not source_files.is_unit_source(name):
+            continue
+        if not metadata.startswith((b"100644 blob ", b"100755 blob ")):
+            raise QueueError("Remote unit sources must be regular files")
+        text = git(root, "cat-file", "blob", f"{commit}:{name}").decode("utf-8", errors="replace")
+        sources.update(f"{name}#{key}" for key in source_files.defined_functions(text))
     return commit, manifest, sources
 
 
@@ -450,7 +471,7 @@ def queue_summary(api: GitHub, functions: dict[str, dict], claims: dict[str, dic
         category["implemented_functions"] += row["status"] == "matched"
         category["available_functions"] += row["status"] == "unmatched" and row["id"] not in claims
     return {"scope": "Published reference functions only; not whole-game completion",
-            "snapshot": api.snapshot, "implementation_basis": "Regular reconstruction source present in the pinned default-branch tree; exact-byte CI results are separate",
+            "snapshot": api.snapshot, "implementation_basis": "Regular reconstruction source, or an explicit definition in its unit file, present in the pinned default-branch tree; exact-byte CI results are separate",
             "reference_functions": len(functions),
             "reference_bytes": sum(row.get("size", 0) for row in functions.values()),
             "implemented_functions": len(implemented),
