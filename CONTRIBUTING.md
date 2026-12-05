@@ -20,7 +20,8 @@ A reconstruction is accepted when:
    and pinned interfaces.
 3. The PR description lists the functions and the models used.
 
-PRs that only add new files under `reconstructions/`, add new headers under
+PRs that only add new files under `reconstructions/`, only add function
+definitions to unit files under `src/`, add new headers under
 `include/botw/` or add lines to existing ones merge automatically. They need
 these checks to pass and a re-check against current master to succeed; a header
 change rebuilds every published function. Everything else needs maintainer

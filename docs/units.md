@@ -1,8 +1,10 @@
 # Source units
 
 `config/units.json` splits `.text` into 6,115 inferred source units. The
-coverage map groups tiles by unit. Contributions still add one source file per
-function; this data does not change that.
+coverage map groups tiles by unit. A manifest row's `source` may name a unit
+file under `src/` instead of `reconstructions/fn_XXXXXXXX.cpp`; see
+[unit files](verification.md#unit-files). Rows move to unit files by
+maintainer PRs, one unit at a time.
 
 ## Result
 
@@ -98,10 +100,9 @@ every unit holds its initializer.
 - Claims: one claim would cover a whole unit, or per-function claims would
   have to edit one shared file. Units average 18 manifest references; the
   largest holds 2,321.
-- Auto-merge: it only accepts new reconstruction files. Adding a function to
-  an existing unit file is an edit and would wait for a maintainer.
-- `compile_with` caps a compilation at eight functions (the reference plus
-  seven). Whole-unit compilation needs a separate verifier path that compiles
-  one file and checks each emitted body.
+- Auto-merge accepts a unit-file change that keeps every existing line and
+  only adds definitions of that file's own references.
+- A unit file compiles as one translation unit and each row is checked by its
+  symbol, so `compile_with` is not used for unit rows.
 - Unit boundaries must be stable first. Medium and low cuts can move as
   evidence improves, which would move functions between files.

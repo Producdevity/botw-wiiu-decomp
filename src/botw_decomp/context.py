@@ -4,6 +4,7 @@ import hashlib
 import struct
 from pathlib import Path
 
+from . import sources
 from .disassembly import disassemble
 from .inventory import branch_target
 from .project import write_json
@@ -56,7 +57,7 @@ def _source(root: Path, path: str) -> dict:
 
 def _reference(root: Path, row: dict) -> dict:
     return {"id": row["id"], "address": row["address"], "size": row["size"],
-            **_source(root, row["source"])}
+            "source": row["source"], "source_exists": sources.defines(root, row)}
 
 
 def direct_caller_context(root: Path, path: Path, target: int,
@@ -166,7 +167,7 @@ def write_context(root: Path, path: Path, row: dict, rows: dict[str, dict], imag
     result = {"schema_version": 1, "function": row["id"],
               "private": "Do not publish this context or any packet bytes/disassembly.",
               "scope": "Manifest links and bounded raw direct-call windows; callers/callees are incomplete. Context is agent input, not machine proof. Names and types remain inferred.",
-              "source": _source(root, row["source"]),
+              "source": {"source": row["source"], "source_exists": sources.defines(root, row)},
               "shared_headers": [str(p.relative_to(root)) for p in sorted((root / "include/botw").rglob("*.h")) if p.is_file()],
               "callers": sorted(callers, key=lambda item: item["id"]), "callees": callees}
     try:

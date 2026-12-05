@@ -9,7 +9,9 @@ import shutil
 import subprocess
 import sys
 
-from . import compiler, private_storage, symbols
+from concurrent.futures import ThreadPoolExecutor
+
+from . import compiler, private_storage, sources, symbols
 from .game_input import resolve_game
 from .context import write_context
 from .draft import write_draft
@@ -25,6 +27,8 @@ def emit(value):
 
 def verify(row: dict, cxx: str, root: Path = ROOT, image=None, source: Path | None = None,
            references: dict | None = None, *, diffs: dict | None = None) -> dict:
+    if sources.is_unit_source(row["source"]):
+        return verify_unit([row], cxx, root, image, source, references, diffs=diffs)[0]
     attempts = []
     for profile in compiler.profiles(row):
         differences = None if diffs is None else {}
@@ -78,6 +82,118 @@ def verify_profile(row: dict, cxx: str, root: Path, image, source: Path | None, 
                 "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
     except (ValueError, OSError, subprocess.TimeoutExpired) as error:
         return {**result, "status": "rejected", "matched": False, "reason": str(error)}
+
+
+def verify_unit(selected: list[dict], cxx: str, root: Path = ROOT, image=None, source: Path | None = None,
+                references: dict | None = None, *, diffs: dict | None = None) -> list[dict]:
+    """Compile a unit file once per needed profile and check each selected row by its symbol.
+
+    Every explicit `fn_` definition in the file is placed at its original address, so calls
+    between them resolve; a row only matches under one of its own allowed profiles.
+    """
+    unit = selected[0]["source"]
+    if any(row["source"] != unit for row in selected):
+        raise ValueError("verify_unit needs rows from one source")
+    references = functions(root) if references is None else references
+    path = source or root / unit
+    results = {}
+    pending = []
+    if not path.is_file():
+        defined = set()
+    else:
+        try:
+            compiler.check_source(path)
+            defined = sources.read_definitions(path)
+        except (ValueError, OSError) as error:
+            return [{"function": row["id"], "compiler_profile": compiler.profiles(row)[0],
+                     "status": "rejected", "matched": False, "reason": str(error)} for row in selected]
+    members = [references[key] for key in sorted(defined) if key in references
+               and references[key]["source"] == unit]
+    foreign = sorted(defined - {member["id"] for member in members})
+    for row in selected:
+        if row["id"] not in defined:
+            results[row["id"]] = {"function": row["id"], "compiler_profile": compiler.profiles(row)[0],
+                                  "status": "unimplemented", "matched": False}
+        elif foreign:
+            results[row["id"]] = {"function": row["id"], "compiler_profile": compiler.profiles(row)[0],
+                                  "status": "rejected", "matched": False,
+                                  "reason": "unit defines functions assigned to other sources: " + ", ".join(foreign)}
+        else:
+            pending.append(row)
+    scope = {member["symbol"]: {"address": int(member["address"], 16), "size": None} for member in members}
+    order = []
+    for row in pending:
+        order.extend(profile for profile in compiler.profiles(row) if profile not in order)
+    attempts = {row["id"]: [] for row in pending}
+    for profile in order:
+        wanted = [row for row in pending if row["id"] not in results and profile in compiler.profiles(row)]
+        if not wanted:
+            continue
+        differences = None if diffs is None else {}
+        try:
+            obj = compiler.compile_source(cxx, path, root / "include", profile)
+            common = {"compiler": compiler.identity(cxx, profile),
+                      "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                      "unit_source": unit, "unit_functions": len(members)}
+            compared = {}
+            for row in wanted:
+                bindings = {key: int(value, 16) for key, value in row.get("bindings", {}).items()}
+                options = {"data_bindings": {key: int(value, 16) for key, value in row.get("data_bindings", {}).items()},
+                           "data_relocations": row.get("data_relocations", []),
+                           "import_relocations": row.get("import_relocations"),
+                           "code_relocations": row.get("code_relocations"), "function_scope": scope}
+                address = int(row["address"], 16)
+                if image is not None:
+                    original = reference_bytes(image, row)
+                    if hashlib.sha256(original).hexdigest() != row["sha256"]:
+                        raise ValueError("reference manifest disagrees with supplied RPX")
+                    diagnostic = {} if differences is None else {"differences": differences}
+                    compared[row["id"]] = compare_function(obj, row["symbol"], original, address, bindings,
+                                                           **options, **diagnostic)
+                else:
+                    compared[row["id"]] = compare_function_hash(obj, row["symbol"], row["sha256"], row["size"],
+                                                                address, bindings, **options)
+        except (ValueError, OSError, subprocess.TimeoutExpired) as error:
+            common = {}
+            compared = {row["id"]: {"status": "rejected", "matched": False, "reason": str(error)} for row in wanted}
+        if differences:
+            diffs[profile] = differences
+        for row in wanted:
+            result = {"function": row["id"], "compiler_profile": profile, **compared[row["id"]], **common}
+            if result.get("matched"):
+                results[row["id"]] = result
+            else:
+                attempts[row["id"]].append(result)
+    for row in pending:
+        if row["id"] not in results:
+            tried = attempts[row["id"]]
+            results[row["id"]] = {**tried[-1], "attempts": tried} if len(tried) > 1 else tried[0]
+    return [results[row["id"]] for row in selected]
+
+
+def verify_many(selected: list[dict], cxx: str, root: Path = ROOT, image=None,
+                references: dict | None = None, workers: int = 1) -> list[dict]:
+    """Verify rows in order; rows that share a unit file compile together."""
+    groups: dict[str, list[dict]] = {}
+    tasks = []
+    for row in selected:
+        if sources.is_unit_source(row["source"]):
+            if row["source"] not in groups:
+                groups[row["source"]] = []
+                tasks.append(groups[row["source"]])
+            groups[row["source"]].append(row)
+        else:
+            tasks.append([row])
+
+    def run(task):
+        if sources.is_unit_source(task[0]["source"]):
+            return verify_unit(task, cxx, root, image, references=references)
+        return [verify(task[0], cxx, root=root, image=image, references=references)]
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        found = {row["id"]: result for task, batch in zip(tasks, pool.map(run, tasks))
+                 for row, result in zip(task, batch)}
+    return [found[row["id"]] for row in selected]
 
 
 def write_diffs(root: Path, function: str, diffs: dict, rows: dict) -> list[str]:
@@ -242,7 +358,8 @@ def main(argv=None) -> int:
         if all_requested:
             if getattr(args, "function", None) or getattr(args, "source", None):
                 raise ValueError("--all cannot be combined with a function or source override")
-            selected = [r for r in rows.values() if (ROOT / r["source"]).is_file()]
+            published = sources.published(ROOT, rows)
+            selected = [r for r in rows.values() if r["id"] in published]
         else:
             if not args.function or args.function not in rows:
                 raise ValueError("select a function or --all")
@@ -252,8 +369,11 @@ def main(argv=None) -> int:
         batch_path = ROOT / "config/batches.json"
         batches = read_json(batch_path) if batch_path.is_file() else None
         diffs = {} if diff_requested else None
-        results = [verify(row, cxx, root=ROOT, image=image, source=getattr(args, "source", None),
-                          references=rows, diffs=diffs) for row in selected]
+        if all_requested:
+            results = verify_many(selected, cxx, root=ROOT, image=image, references=rows)
+        else:
+            results = [verify(selected[0], cxx, root=ROOT, image=image, source=getattr(args, "source", None),
+                              references=rows, diffs=diffs)]
         profiles = {p for r in selected for p in compiler.profiles(r)}
         report = {"target": target["id"], "compilers": {p: compiler.identity(cxx, p) for p in sorted(profiles)},
                   "reference": "public SHA-256" if hash_only else "local original bytes", **summary(rows, results, batches)}

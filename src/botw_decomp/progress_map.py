@@ -5,7 +5,7 @@ from __future__ import annotations
 from bisect import bisect_right
 from pathlib import Path
 
-from . import units as unit_data
+from . import sources, units as unit_data
 
 REGION = 1 << 20
 BLOCK = 1 << 15
@@ -154,6 +154,6 @@ def render(target: dict, rows: dict, published: set[str], units: list[dict] = ()
 
 
 def write_map(directory: Path, target: dict, rows: dict, root: Path) -> None:
-    published = {key for key, row in rows.items() if (root / row["source"]).is_file()}
+    published = sources.published(root, rows)
     units = unit_data.read(root, target)
     (directory / "progress-map.svg").write_text(render(target, rows, published, units), encoding="utf-8")

@@ -5,7 +5,7 @@ on:
     types: [opened, reopened, edited, closed]
   push:
     branches: [master]
-    paths: ['reconstructions/**']
+    paths: ['reconstructions/**', 'src/**.cpp']
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
