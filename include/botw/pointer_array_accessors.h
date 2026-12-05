@@ -20,9 +20,7 @@ struct Holder {
 
 BOTW_CHECK_SIZE(Holder, 32);
 
-inline int count(const void* object) {
-    return static_cast<const Holder*>(object)->array.count;
-}
+inline int count(const void* object) { return static_cast<const Holder*>(object)->array.count; }
 
 inline void* at(const void* object, unsigned int index) {
     const Holder* holder = static_cast<const Holder*>(object);

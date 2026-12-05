@@ -11,8 +11,7 @@ struct Singleton {
 typedef void (*Slot)(Singleton*);
 
 // Calls virtual slot Index on the singleton, then reads its value.
-template <Singleton* Instance, unsigned Index>
-inline int refresh_and_read() {
+template <Singleton* Instance, unsigned Index> inline int refresh_and_read() {
     reinterpret_cast<Slot>(Instance->vtable[Index])(Instance);
     return Instance->value;
 }

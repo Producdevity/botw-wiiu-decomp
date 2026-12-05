@@ -16,6 +16,6 @@ inline void initialize() {
     *InitConstant = 0x8004efu;
 }
 
-}
+} // namespace sentinel_record
 
 #endif
