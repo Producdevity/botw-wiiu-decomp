@@ -8,6 +8,7 @@ namespace sead {
 template <typename T> class SafeStringBase {
   public:
     SafeStringBase();
+    explicit SafeStringBase(const T* string);
     virtual ~SafeStringBase() {}
     virtual SafeStringBase& operator=(const SafeStringBase& other);
     virtual void assureTerminationImpl_() const {}
