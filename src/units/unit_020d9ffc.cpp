@@ -1,22 +1,15 @@
+#include "botw/flag_byte.h"
 #include "botw/teardown.h"
 #include "botw/virtual_callback_forwarding.h"
 #include "botw/runtime_type_chain.h"
-
-extern "C" void* fn_0308e578(unsigned size);
+#include "botw/vtable_construction.h"
 
 extern "C" void* fn_0379468c(void* storage, const void* source);
 
 extern "C" unsigned char data_1001af74[];
 
 extern "C" void* fn_020d9f30(void* storage, const void* arg) {
-    if (!storage) {
-        storage = fn_0308e578(16);
-        if (!storage)
-            return storage;
-    }
-    fn_0379468c(storage, arg);
-    *(const void**)((char*)storage + 12) = data_1001af74;
-    return storage;
+    return vtable_construction::construct<fn_0379468c, 16, data_1001af74>(storage, arg);
 }
 
 extern "C" void fn_030eb73c(void* object, unsigned flags);
@@ -27,11 +20,11 @@ extern "C" void fn_020d9f94(void* object, unsigned flags) {
 
 extern "C" bool fn_020d9ff0(void*, void*) { return true; }
 
-extern "C" bool fn_020da210(const unsigned char* object) { return (object[11] & 2) != 0; }
+extern "C" bool fn_020da210(const unsigned char* object) { return flag_byte::is_set<2>(object); }
 
-extern "C" bool fn_020da21c(const unsigned char* object) { return (object[11] & 1) != 0; }
+extern "C" bool fn_020da21c(const unsigned char* object) { return flag_byte::is_set<1>(object); }
 
-extern "C" bool fn_020da228(const unsigned char* object) { return (object[11] & 4) != 0; }
+extern "C" bool fn_020da228(const unsigned char* object) { return flag_byte::is_set<4>(object); }
 
 extern "C" bool fn_020da234(void*) { return false; }
 
@@ -56,8 +49,7 @@ extern "C" bool fn_020da278(void*, void*, void*) { return true; }
 extern "C" void* fn_020da280(const void*) { return 0; }
 
 extern "C" bool fn_020da288(void* receiver, void* input, void*) {
-    return static_cast<virtual_callback_forwarding::Receiver*>(receiver)->table->dispatch(
-        receiver, input, false);
+    return virtual_callback_forwarding::forward_to_dispatch(receiver, input);
 }
 
 extern "C" void fn_020da29c(void*) {}

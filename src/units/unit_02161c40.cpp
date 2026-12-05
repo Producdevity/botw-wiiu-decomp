@@ -1,22 +1,16 @@
 #include "botw/teardown.h"
 #include "botw/virtual_callback_forwarding.h"
 #include "botw/runtime_type_chain.h"
-
-extern "C" void* fn_0308e578(unsigned size);
+#include "botw/flag_byte.h"
+#include "botw/sentinel_record.h"
+#include "botw/vtable_construction.h"
 
 extern "C" void* fn_0379468c(void* storage, const void* source);
 
 extern "C" unsigned char data_100323bc[];
 
 extern "C" void* fn_02161b60(void* storage, const void* arg) {
-    if (!storage) {
-        storage = fn_0308e578(16);
-        if (!storage)
-            return storage;
-    }
-    fn_0379468c(storage, arg);
-    *(const void**)((char*)storage + 12) = data_100323bc;
-    return storage;
+    return vtable_construction::construct<fn_0379468c, 16, data_100323bc>(storage, arg);
 }
 
 extern "C" void fn_030eb73c(void* object, unsigned flags);
@@ -40,17 +34,15 @@ extern "C" const float data_100323b4;
 extern "C" const float data_100323b8;
 
 extern "C" void fn_02161c40() {
-    data_104a31fc = 0;
-    data_104a3200 = data_100323b4;
-    data_104a3204 = data_100323b8;
-    data_104a3208 = 0x8004efu;
+    sentinel_record::initialize<&data_104a31fc, &data_104a3200, &data_104a3204, &data_104a3208,
+                                &data_100323b4, &data_100323b8>();
 }
 
-extern "C" bool fn_02161c80(const unsigned char* object) { return (object[11] & 2) != 0; }
+extern "C" bool fn_02161c80(const unsigned char* object) { return flag_byte::is_set<2>(object); }
 
-extern "C" bool fn_02161c8c(const unsigned char* object) { return (object[11] & 1) != 0; }
+extern "C" bool fn_02161c8c(const unsigned char* object) { return flag_byte::is_set<1>(object); }
 
-extern "C" bool fn_02161c98(const unsigned char* object) { return (object[11] & 4) != 0; }
+extern "C" bool fn_02161c98(const unsigned char* object) { return flag_byte::is_set<4>(object); }
 
 extern "C" bool fn_02161ca4(void*) { return false; }
 
@@ -75,8 +67,7 @@ extern "C" bool fn_02161ce8(void*, void*, void*) { return true; }
 extern "C" void* fn_02161cf0(const void*) { return 0; }
 
 extern "C" bool fn_02161cf8(void* receiver, void* input, void*) {
-    return static_cast<virtual_callback_forwarding::Receiver*>(receiver)->table->dispatch(
-        receiver, input, false);
+    return virtual_callback_forwarding::forward_to_dispatch(receiver, input);
 }
 
 extern "C" void fn_02161d0c(void*) {}
