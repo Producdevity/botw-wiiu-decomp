@@ -104,6 +104,19 @@ class TrustedDefinitionBaselines(unittest.TestCase):
         (self.candidate / 'src/unit.cpp').write_text('extern "C" long ' + SYMBOL + '() { return 7; }')
         self.assertEqual(self.strict(), 1)
 
+    def test_row_moved_into_a_unit_file_keeps_its_tu_local_records(self):
+        for value in ['namespace { struct Local { int value; }; }\nextern "C" int ' + SYMBOL + '(Local *v) { return v->value; }',
+                      'typedef struct { int value; } Local;\nextern "C" int ' + SYMBOL + '(Local *v) { return v->value; }']:
+            with self.subTest(source=value):
+                self.source(self.trusted, value)
+                self.move_to_unit('namespace { struct Other { int value; }; }\n' + value)
+                self.assertEqual(self.strict(), 0)
+                (self.candidate / 'src/unit.cpp').write_text(value.replace('Local', 'Other'))
+                self.assertEqual(self.strict(), 1)
+                shutil.rmtree(self.candidate / 'src')
+                self.source(self.candidate, value)
+                self.manifest(self.candidate)
+
     def test_row_rebound_to_a_method_in_a_unit_file_leaves_the_baseline(self):
         self.move_to_unit('int value() { return 7; }', symbol='value__Fv')
         report = self.audit()
