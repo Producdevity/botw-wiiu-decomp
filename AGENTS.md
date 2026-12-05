@@ -79,7 +79,11 @@ and hard tasks waste fewer attempts on strong ones.
   - open blocker issues (`gh issue list --label blocker`);
   - large tasks (`--min-size 128`);
   - shared types: declarations in `include/botw/` that make whole groups of
-    functions easier to reconstruct.
+    functions easier to reconstruct;
+  - class units: a whole unit written as its class, with a header under
+    `include/botw/<namespace path>/` and the unit file under `src/<namespace path>/`
+    (example: `src/ksys/snd/ListenerFixPositionAction.cpp`). Names and layouts
+    need evidence; see [source style](docs/style.md#classes).
 
   Header PRs merge automatically when they only add lines: new headers, or new
   lines in existing headers with every existing line kept in order. Every
@@ -105,8 +109,13 @@ scope, but every `fn_` function must be defined by name, not by a macro:
 - When `task.json` has a `source_contract`, match it exactly. Otherwise infer
   arguments from register use (r3–r10, f1–f8) and the return value from how
   callers use r3 or f1. A callee that ignores r3 does not prove a `void` return.
-- Reuse shared declarations from `include/botw/`. Keep unknown layouts behind
-  opaque pointers with local casts. Assert `sizeof` for any record you define.
+- Reuse shared declarations from `include/botw/`, and the unit's class header
+  when it has one. Name fields where the evidence allows; keep only unknown
+  layouts behind opaque pointers, accessed with C++ casts. Check the size of any
+  record you define with `BOTW_CHECK_SIZE` (`botw/check_size.h`).
+- Families of near-identical functions use one shared template (for example
+  `botw/runtime_type_chain.h`) and a short explicit definition per function, not
+  generated copies.
 - GHS 5.3.22 needs `0`, not `nullptr`. Intrinsics such as `__RLWINM` are in
   `botw/ghs_intrinsics.h`. See [toolchain](docs/toolchain.md).
 
