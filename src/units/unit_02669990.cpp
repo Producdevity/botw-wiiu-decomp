@@ -1,3 +1,5 @@
+#include "botw/sentinel_record.h"
+
 extern "C" unsigned data_104da87c;
 
 extern "C" float data_104da880;
@@ -11,8 +13,6 @@ extern "C" const float data_10104700;
 extern "C" const float data_10104704;
 
 extern "C" void fn_02669990() {
-    data_104da87c = 0;
-    data_104da880 = data_10104700;
-    data_104da884 = data_10104704;
-    data_104da888 = 0x8004efu;
+    sentinel_record::initialize<&data_104da87c, &data_104da880, &data_104da884, &data_104da888,
+                                &data_10104700, &data_10104704>();
 }
