@@ -22,7 +22,8 @@ could have written. Reviewers reject matching code that fails these rules.
 - Function ids (`fn_XXXXXXXX`) stay the manifest identity. In source, prefer a named function or
   method bound to the id; keep `fn_` names only while the function is unnamed.
 - Repeated shapes (runtime-type checks, accessors, destructors) are one macro or template in a
-  header plus one line per use. Do not commit generator output as many near-identical files.
+  header plus one line per use, collected in a family file in address order (reference:
+  `src/runtime_type/`). Do not commit generator output as many near-identical files.
 
 ## Classes
 
