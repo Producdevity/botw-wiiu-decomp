@@ -36,10 +36,12 @@ could have written. Reviewers reject matching code that fails these rules.
   bind to the local copies the vtable pulls in. `extern "C"` `fn_` wrappers remain for rows in
   one-function sources and for units that are not converted yet.
 - Bind callees by mangled name too (`"__nw__FUi": "0x0308e578"`) and vtables through
-  `data_bindings` (`"__vtbl__Q3_4ksys3snd25ListenerFixPositionAction": "0x102d215c"`).
+  `data_bindings` (`"__vtbl__Q3_4ksys3snd25ListenerFixPositionAction": "0x102d215c"`) plus a
+  `vtables` entry: size, SHA-256 and slot bindings, computed from the RPX by a maintainer.
 - Declare each callee exactly as its published definition does.
-- A unit file counts every `fn_` definition and every row bound to a mangled name as
-  implemented: keep near misses in `candidates/`.
+- A unit file counts every `fn_` definition, and every bound row whose method (or class, for a
+  constructor or destructor) the file or its `botw/` headers name, as implemented. A bound row
+  that is not emitted is reported unimplemented; keep near misses in `candidates/`.
 - In units with speed-debug (`-g`) rows, `-g` emits inline helpers out of line; bind them or
   keep non-trivial bodies in the bound function itself.
 - Switch-side evidence (ZeldaRET/botw, no licence) gives names, field order and virtual order

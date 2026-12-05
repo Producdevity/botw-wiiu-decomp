@@ -16,9 +16,10 @@ from .game_input import resolve_game
 from .context import write_context
 from .draft import write_draft
 from .disassembly import disassemble
+from .elf import SHN_UNDEF, STT_FUNC, parse_object
 from .matching import compare_function, compare_function_hash, compare_function_set
-from .project import ROOT, compilation_members, functions, is_vtable, local_config, read_json, write_json
-from .rpx import load, reference_bytes
+from .project import ROOT, compilation_members, functions, local_config, read_json, write_json
+from .rpx import check_vtables, load, reference_bytes
 
 
 def emit(value):
@@ -122,7 +123,8 @@ def verify_unit(selected: list[dict], cxx: str, root: Path = ROOT, image=None, s
     else:
         try:
             compiler.check_source(path)
-            defined = sources.unit_definitions(unit, path.read_text(encoding="utf-8"), unit_rows)
+            defined = sources.unit_definitions(unit, path.read_text(encoding="utf-8"), unit_rows,
+                                               sources.header_reader(root / "include"))
         except (ValueError, OSError) as error:
             return [{"function": row["id"], "compiler_profile": compiler.profiles(row)[0],
                      "status": "rejected", "matched": False, "reason": str(error)} for row in selected]
@@ -139,9 +141,15 @@ def verify_unit(selected: list[dict], cxx: str, root: Path = ROOT, image=None, s
                                   "reason": "unit defines functions assigned to other sources: " + ", ".join(foreign)}
         else:
             pending.append(row)
-    scope = {member["symbol"]: {"address": int(member["address"], 16), "size": None} for member in members}
-    vtables = {name: int(value, 16) for row in unit_rows for name, value in row.get("data_bindings", {}).items()
-               if is_vtable(name)}
+    # A bound row the unit does not emit is unimplemented; one whose status is matched must be emitted.
+    scope = {member["symbol"]: {"address": int(member["address"], 16), "size": None,
+                                "required": not sources.binds_symbol(member) or member["status"] == "matched"}
+             for member in members}
+    vtables = {name: {**entry, "address": int(row["data_bindings"][name], 16)}
+               for row in unit_rows for name, entry in row.get("vtables", {}).items()}
+    if image is not None:
+        for row in unit_rows:
+            check_vtables(image, row)
     order = []
     for row in pending:
         order.extend(profile for profile in compiler.profiles(row) if profile not in order)
@@ -157,7 +165,13 @@ def verify_unit(selected: list[dict], cxx: str, root: Path = ROOT, image=None, s
                       "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                       "unit_source": unit, "unit_functions": len(members)}
             compared = {}
+            emitted = {symbol.name for symbol in parse_object(obj).symbols
+                       if symbol.type == STT_FUNC and symbol.section_index != SHN_UNDEF}
             for row in wanted:
+                if row["symbol"] not in emitted and not scope[row["symbol"]]["required"]:
+                    compared[row["id"]] = {"status": "unimplemented", "matched": False,
+                                           "reason": f"not emitted: {row['symbol']}"}
+                    continue
                 bindings = resolution_bindings(row, references)
                 options = {"vtables": vtables, "data_bindings": {key: int(value, 16) for key, value in row.get("data_bindings", {}).items()},
                            "data_relocations": row.get("data_relocations", []),
@@ -318,6 +332,7 @@ def main(argv=None) -> int:
             for row in rows.values():
                 if hashlib.sha256(reference_bytes(image, row)).hexdigest() != row["sha256"]:
                     raise ValueError(f"reference disagrees with original: {row['id']}")
+                check_vtables(image, row)
             cxx = compiler.locate(args.compiler)
             identity = compiler.version(cxx)
             profiles = {p for r in rows.values() for p in compiler.profiles(r)}
@@ -339,6 +354,7 @@ def main(argv=None) -> int:
             for row in rows.values():
                 if hashlib.sha256(reference_bytes(image, row)).hexdigest() != row["sha256"]:
                     raise ValueError(f"reference disagrees with original: {row['id']}")
+                check_vtables(image, row)
             emit({"status": "ready", "target": target["id"], "compilers": identities,
                   "reference_functions": len(rows), "gh_available": shutil.which("gh") is not None,
                   "historical_ghs_version": "unconfirmed"})

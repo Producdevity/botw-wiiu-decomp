@@ -75,32 +75,86 @@ def binds_symbol(row: dict) -> bool:
     return row.get("symbol", row["id"]) != row["id"]
 
 
-def unit_definitions(unit: str, text: str | None, rows) -> set[str]:
-    """Row ids a unit file defines: its explicit `fn_` definitions, plus every row bound to a mangled symbol.
+MANGLED_PARTS = re.compile(r"([A-Za-z_][A-Za-z0-9_]*?)__((?:[CSV]*F|Q[2-9]_|[1-9])[A-Za-z0-9_]*)\Z")
+PROJECT_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]+"(botw/[A-Za-z0-9_/.-]+\.h)"', re.M)
+MAX_HEADERS = 256
 
-    A mangled binding is the manifest's declaration that the unit defines that symbol; it is not read
-    from the text. Verification rejects the unit unless the object defines every bound symbol.
+
+def bound_name(symbol: str) -> str | None:
+    """The name a unit's text must mention for a mangled symbol: the method, or the class of a ctor/dtor."""
+    match = MANGLED_PARTS.fullmatch(symbol)
+    if not match:
+        return None
+    name, rest = match.groups()
+    if name not in ("__ct", "__dt"):
+        return name
+    count = 1
+    if rest.startswith("Q"):
+        count, rest = int(rest[1]), rest[3:]
+    for _ in range(count):
+        digits = re.match(r"[1-9][0-9]*", rest)
+        if not digits:
+            return None
+        length = int(digits[0])
+        name, rest = rest[len(digits[0]):len(digits[0]) + length], rest[len(digits[0]) + length:]
+    return name if IDENTIFIER.fullmatch(name) else None
+
+
+def header_reader(include: Path):
+    """Reads project headers below include/ for the mention check; missing or irregular files read as None."""
+    def read(name: str) -> str | None:
+        path = include / name
+        if ".." in name.split("/") or path.is_symlink() or not path.is_file():
+            return None
+        return path.read_text(encoding="utf-8", errors="replace")
+    return read
+
+
+def _code_words(text: str, read_header) -> set[str]:
+    """Identifiers outside comments and string literals in a file and the project headers it includes."""
+    words, pending, seen = set(), [text], set()
+    while pending:
+        current = pending.pop()
+        for token in TOKEN.findall(current):
+            if IDENTIFIER.fullmatch(token):
+                words.add(token)
+        for name in PROJECT_INCLUDE.findall(current) if read_header else ():
+            if name not in seen and len(seen) < MAX_HEADERS:
+                seen.add(name)
+                header = read_header(name)
+                if header is not None:
+                    pending.append(header)
+    return words
+
+
+def unit_definitions(unit: str, text: str | None, rows, read_header=None) -> set[str]:
+    """Row ids a unit file defines: its explicit `fn_` definitions, plus rows bound to a mangled symbol
+    whose method (or, for a constructor or destructor, class) the file or its project headers name.
+
+    The mention is a cheap claim, not proof: verification compiles the unit and reports a bound row
+    the object does not define as unimplemented.
     """
     if text is None:
         return set()
-    return defined_functions(text) | {row["id"] for row in rows if row.get("source") == unit and binds_symbol(row)}
+    bound = [row for row in rows if row.get("source") == unit and binds_symbol(row)]
+    words = _code_words(text, read_header) if bound else set()
+    return defined_functions(text) | {row["id"] for row in bound if bound_name(row["symbol"]) in words}
 
 
 def published(root: Path, rows: dict[str, dict]) -> set[str]:
     """References whose source defines them: a one-function file that exists, or a definition in a unit file."""
-    result, units = set(), {}
+    result, groups = set(), {}
     for key, row in rows.items():
         source = row["source"]
-        if not is_unit_source(source):
-            if (root / source).is_file():
-                result.add(key)
-            continue
-        if source not in units:
-            path = root / source
-            units[source] = (read_definitions(path), path.is_file())
-        explicit, exists = units[source]
-        if key in explicit or (exists and binds_symbol(row)):
+        if is_unit_source(source):
+            groups.setdefault(source, []).append(row)
+        elif (root / source).is_file():
             result.add(key)
+    read_header = header_reader(root / "include")
+    for source, group in groups.items():
+        path = root / source
+        text = path.read_text(encoding="utf-8") if path.is_file() else None
+        result |= unit_definitions(source, text, group, read_header) & {row["id"] for row in group}
     return result
 
 

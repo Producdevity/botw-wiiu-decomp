@@ -65,7 +65,7 @@ class ActionBase {
     virtual bool hasPreDeleteCb() { return false; }
     virtual bool hasUpdateForPreDeleteCb() { return false; }
 
-    virtual void applyParams() {}
+    virtual void applyParams();
 
     virtual bool oneShot_() { return true; }
     virtual bool init_(sead::Heap* heap) { return true; }

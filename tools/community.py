@@ -172,6 +172,20 @@ def git_snapshot(url: str, branch: str, root: Path = ROOT) -> tuple[str, list[di
         if not metadata.startswith((b"100644 blob ", b"100755 blob ")) or name.count("/") != 1:
             raise QueueError("Remote reconstructions must be regular files")
         sources.add(name)
+    headers = {}
+    for line in git(root, "ls-tree", "-r", "-z", commit, "include/botw/").split(b"\0"):
+        if line:
+            metadata, path = line.split(b"\t", 1)
+            if metadata.startswith((b"100644 blob ", b"100755 blob ")):
+                headers[path.decode().removeprefix("include/")] = None
+
+    def read_header(name: str) -> str | None:
+        if name not in headers:
+            return None
+        if headers[name] is None:
+            headers[name] = git(root, "cat-file", "blob", f"{commit}:include/{name}").decode("utf-8", errors="replace")
+        return headers[name]
+
     for line in git(root, "ls-tree", "-r", "-z", commit, "src/").split(b"\0"):
         if not line:
             continue
@@ -183,7 +197,8 @@ def git_snapshot(url: str, branch: str, root: Path = ROOT) -> tuple[str, list[di
             raise QueueError("Remote unit sources must be regular files")
         text = git(root, "cat-file", "blob", f"{commit}:{name}").decode("utf-8", errors="replace")
         sources.update(f"{name}#{key}" for key in source_files.unit_definitions(
-            name, text, [row for row in manifest if isinstance(row, dict) and isinstance(row.get("id"), str)]))
+            name, text, [row for row in manifest if isinstance(row, dict) and isinstance(row.get("id"), str)],
+            read_header))
     return commit, manifest, sources
 
 

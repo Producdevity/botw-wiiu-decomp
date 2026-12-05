@@ -75,13 +75,26 @@ def eligible_sources(files: list[dict], rows: dict[str, dict], published: set[st
     return result or None
 
 
-def unit_additions(name: str, old: bytes | None, new: bytes, rows: dict[str, dict]) -> set[str] | None:
-    """Functions a unit-file change adds, or None unless it keeps every line and definition and adds only its own."""
+def unit_additions(name: str, old: bytes | None, new: bytes, rows: dict[str, dict], root: Path | None = None,
+                   headers: dict[str, bytes] | None = None) -> set[str] | None:
+    """Functions a unit-file change adds, or None unless it keeps every line and definition and adds only its own.
+
+    Bound rows count as defined when the unit or its project headers name them: `root` headers before the
+    change, overlaid with the pull's changed `headers` after it.
+    """
     if not additive(old, new):
         return None
+    base = source_files.header_reader(root / "include") if root is not None else None
+    changed = {path.removeprefix("include/"): data for path, data in (headers or {}).items()}
+
+    def read_changed(header: str) -> str | None:
+        if header in changed:
+            return changed[header].decode("utf-8", errors="replace")
+        return base(header) if base is not None else None
+
     own_rows = [row for row in rows.values() if row.get("source") == name]
-    before = source_files.unit_definitions(name, old.decode("utf-8") if old is not None else None, own_rows)
-    after = source_files.unit_definitions(name, new.decode("utf-8"), own_rows)
+    before = source_files.unit_definitions(name, old.decode("utf-8") if old is not None else None, own_rows, base)
+    after = source_files.unit_definitions(name, new.decode("utf-8"), own_rows, read_changed)
     own = {row["id"] for row in own_rows}
     if not before <= after or not after <= own:
         return None
@@ -153,7 +166,7 @@ def candidates(api: community.GitHub, rows: dict[str, dict], published: set[str]
                    for name in headers):
             continue
         units = [unit_additions(name, (root / name).read_bytes() if (root / name).is_file() else None,
-                                contents[name], rows)
+                                contents[name], rows, root, {header: contents[header] for header in headers})
                  for name in contents if source_files.is_unit_source(name)]
         if None in units:
             continue

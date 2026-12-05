@@ -52,6 +52,26 @@ def is_vtable(name) -> bool:
     return isinstance(name, str) and len(name) <= MAX_SYMBOL and bool(VTABLE.fullmatch(name))
 
 
+def validate_vtables(row: dict) -> dict[str, dict]:
+    """Each `__vtbl__` data binding carries the original table's size, hash and slot bindings."""
+    entries = row.get("vtables", {})
+    names = {name for name in row.get("data_bindings", {}) if is_vtable(name)}
+    if not isinstance(entries, dict) or set(entries) != names or ("vtables" in row and not entries):
+        raise ValueError("vtable data bindings need exactly one vtables entry each")
+    for entry in entries.values():
+        if (not isinstance(entry, dict) or not set(entry) <= {"size", "sha256", "bindings"}
+                or {"size", "sha256"} - set(entry) or type(entry["size"]) is not int
+                or not 0 < entry["size"] <= 0x10000 or entry["size"] % 4
+                or not isinstance(entry["sha256"], str) or not HASH.fullmatch(entry["sha256"])
+                or not isinstance(entry.get("bindings", {}), dict)):
+            raise ValueError("invalid vtables entry")
+        for name, value in entry.get("bindings", {}).items():
+            if (not isinstance(value, str) or not re.fullmatch(r"0x[0-9a-f]{8}", value) or int(value, 16) % 4
+                    or (name != f"fn_{int(value, 16):08x}" and not is_mangled(name))):
+                raise ValueError("invalid vtable slot binding")
+    return entries
+
+
 def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -182,6 +202,10 @@ def functions(root: Path = ROOT) -> dict[str, dict]:
                     not re.fullmatch(r"0x[0-9a-f]{8}", value) or
                     (name != f"data_{int(value, 16):08x}" and not (is_vtable(name) and int(value, 16) % 4 == 0))):
                 raise ValueError(f"invalid data binding: {key}")
+        try:
+            validate_vtables(row)
+        except ValueError as error:
+            raise ValueError(f"{error}: {key}") from None
         relocations = row.get("data_relocations", [])
         if ("data_bindings" in row or "data_relocations" in row) and not has_data:
             raise ValueError(f"data contract requires the data-address profile: {key}")
@@ -220,8 +244,10 @@ def functions(root: Path = ROOT) -> dict[str, dict]:
             if unit_symbols.setdefault((row["source"], row["symbol"]), key) != key:
                 raise ValueError(f"two rows of one unit bind the same symbol: {key}")
         for name, value in row.get("data_bindings", {}).items():
-            if is_vtable(name) and unit_vtables.setdefault((row["source"], name), value) != value:
-                raise ValueError(f"conflicting vtable bindings in one unit: {key}")
+            if is_vtable(name):
+                entry = json.dumps([value, row["vtables"][name]], sort_keys=True)
+                if unit_vtables.setdefault((row["source"], name), entry) != entry:
+                    raise ValueError(f"conflicting vtable bindings in one unit: {key}")
     starts = [start for start, _ in ranges]
     for key, row in result.items():
         for item in row.get("code_relocations", []):

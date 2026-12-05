@@ -93,22 +93,32 @@ A unit row's `symbol` may be a GHS-mangled C++ name instead of its id, such
 as `__ct__Q3_4ksys3snd25ListenerFixPositionActionFRCQ5_4ksys3act2ai10ActionBase7InitArg`.
 Only maintainers change the manifest, so the binding is trusted.
 
-- The binding is the manifest's declaration that the unit defines the symbol;
-  the text scan does not read C++ definitions. While the unit file exists the
-  row counts as implemented for the claims, coverage map, CI selection and
-  auto-merge. The checker rejects the whole unit unless the object emits every
-  bound symbol exactly once. A local copy, such as an inline virtual the
-  vtable pulls in, counts; under `-g` its global `...<path>` alias is ignored.
-  Two rows of one unit cannot bind the same symbol.
+- A bound row counts as defined while its unit file, or a `botw/` header the
+  file includes, names the method outside comments and strings (the class name
+  for `__ct__`/`__dt__`). That claim feeds the claims, coverage map, CI
+  selection, the definition-removal check and auto-merge. It is cheap, not
+  proof: verification compiles the unit, and a bound row the object does not
+  emit is reported `unimplemented` for that row alone. A row whose status is
+  `matched` must be emitted, or the whole unit fails. A local copy, such as an
+  inline virtual the vtable pulls in, counts; under `-g` its global
+  `...<path>` alias, at the same section, value and size, is ignored. Two rows
+  of one unit cannot bind the same symbol.
 - `bindings` keys may be mangled names (`"__nw__FUi": "0x0308e578"`). A
   `fn_` binding to a row that binds a mangled name also resolves that name. A
   name that would resolve to two addresses resolves to neither.
 - `data_bindings` may name a vtable, `__vtbl__<class>`, at its original
   address. Data relocations to it are compared by field, kind and destination.
-  The unit may emit a vtable it binds: in unit mode a read-only data section is
-  accepted when it holds only bound vtables. Their contents are not verified;
-  code reaches them only through the bound address. One unit binds each vtable
-  to one address.
+  Each such binding needs a `vtables` entry with the original table's `size`,
+  `sha256` and optional slot `bindings` (mangled or `fn_` name to address).
+  Maintainers compute them from the RPX when they bind the vtable, like a
+  row's `sha256`; `setup` and `doctor` recheck them against the RPX.
+- In unit mode a read-only data section is accepted only when it holds bound
+  vtables of the declared sizes. Each slot relocation must be a plain absolute
+  address of a function the unit verifies or of a slot binding; anything else,
+  including a pointer to data, is rejected. The slots are resolved to absolute
+  addresses and the linked bytes must hash to the entry. Code may refer to
+  vtable data only through an accepted vtable symbol. One unit binds each
+  vtable to one address and entry.
 - Mangled rows cannot carry a `source_contract`, and the declaration audit
   covers only C-linkage `fn_` definitions and bindings.
 
