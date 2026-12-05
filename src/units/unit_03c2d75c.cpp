@@ -66,9 +66,73 @@ extern "C" void* fn_03c13370(void* object) { return (char*)object + (*(int*)((ch
 
 extern "C" void* fn_03c136f8(void* object) { return (char*)object + (*(int*)((char*)object + 60)); }
 
+namespace {
+struct SizedHeader {
+    unsigned char unknown_00[8];
+    unsigned size;
+};
+} // namespace
+
+extern "C" int fn_03c13704(void* object) {
+    SizedHeader* header = static_cast<SizedHeader*>(object);
+    return header->size >= 0x20200u;
+}
+
+namespace {
+struct OffsetRecordAt4 {
+    unsigned char unknown_00[4];
+    unsigned short type;
+    unsigned char unknown_06[2];
+    int offset;
+};
+} // namespace
+
+extern "C" void* fn_03c1384c(void* object) {
+    OffsetRecordAt4* record = static_cast<OffsetRecordAt4*>(object);
+    char* result = 0;
+    if (record->type == 0x101)
+        result = reinterpret_cast<char*>(record) + record->offset;
+    return result;
+}
+
 extern "C" void* fn_03c1386c(void* object) { return (char*)object + (*(int*)((char*)object + 20)); }
 
+extern "C" int fn_03c138ac(void* object) {
+    SizedHeader* header = static_cast<SizedHeader*>(object);
+    return header->size >= 0x20100u;
+}
+
+extern "C" int fn_03c138c8(void* object) {
+    SizedHeader* header = static_cast<SizedHeader*>(object);
+    return header->size >= 0x20100u;
+}
+
 extern "C" void* fn_03c13d54(void* object) { return (char*)object + (*(int*)((char*)object + 16)); }
+
+namespace {
+struct LookupEntry {
+    unsigned short id;
+    unsigned short unknown_02;
+    int first;
+    int second;
+};
+} // namespace
+
+extern "C" LookupEntry* fn_03c149d0(void* table, unsigned id);
+
+extern "C" int fn_03c14104(void* object) {
+    unsigned short type = *static_cast<unsigned short*>(object);
+    switch (type) {
+    case 0x220C:
+        return 0;
+    case 0x220D:
+        return 1;
+    default:
+        return 2;
+    }
+}
+
+extern "C" int fn_03c14a00(void* table) { return fn_03c149d0(table, 0x2002)->first; }
 
 extern "C" void fn_03c14a58(unsigned int* output) {
     output[14] = 0u;
@@ -151,15 +215,58 @@ extern "C" void fn_03c14eb4(void* object) {
     }
 }
 
+namespace {
+struct FreeNode {
+    FreeNode* next;
+};
+struct FreeStack {
+    FreeNode* head;
+};
+} // namespace
+
+extern "C" void fn_03c1596c(void* stack_ptr, void* node_ptr) {
+    FreeStack* stack = static_cast<FreeStack*>(stack_ptr);
+    FreeNode* node = static_cast<FreeNode*>(node_ptr);
+    node->next = stack->head;
+    stack->head = node;
+}
+
 extern "C" int fn_03c15b94() { return 5376; }
 
+extern "C" int fn_03c1638c(void* table) { return fn_03c149d0(table, 0x2001)->first; }
+
+extern "C" int fn_03c163b4(void* table) { return fn_03c149d0(table, 0x2001)->second; }
+
 extern "C" void fn_03c165a4(void* object, int value) { *(int*)((char*)object + 60) = value + 8; }
+
+extern "C" int fn_03c16698(void* table) { return fn_03c149d0(table, 0x2000)->first; }
+
+extern "C" int fn_03c166c0(void* table) { return fn_03c149d0(table, 0x2000)->second; }
 
 extern "C" void fn_03c166e8(void* object, int value) { *(int*)((char*)object + 56) = value + 8; }
 
 extern "C" unsigned fn_03c16988(void* p) { return *(unsigned*)((char*)p + 140); }
 
 extern "C" void fn_03c124a4(void*, void*);
+
+namespace {
+struct IdPair {
+    unsigned char unknown_00[0x90];
+    int value_90;
+    int value_94;
+    int value_98;
+    int value_9c;
+};
+} // namespace
+
+extern "C" void fn_03c16ba0(void* object, int first, int second) {
+    IdPair* pair = static_cast<IdPair*>(object);
+    int invalid = -1;
+    pair->value_90 = first;
+    pair->value_94 = second;
+    pair->value_98 = invalid;
+    pair->value_9c = invalid;
+}
 
 extern "C" void fn_03c16db0(void* object, int flags) {
     if (object != 0) {
@@ -259,6 +366,35 @@ extern "C" int data_105a3f58;
 
 extern "C" int data_105a3f50;
 
+namespace {
+struct SlotRecord {
+    unsigned char unknown_00[248];
+};
+struct SlotTable {
+    unsigned char unknown_00[0x60];
+    SlotRecord slots[1];
+};
+} // namespace
+
+namespace {
+struct ThreeBytes {
+    unsigned char first;
+    unsigned char unknown_01;
+    unsigned char third;
+};
+} // namespace
+
+extern "C" unsigned char fn_03c1c6f0(void* object) {
+    ThreeBytes* bytes = static_cast<ThreeBytes*>(object);
+    if (bytes->first != 0)
+        return bytes->third;
+    return 0;
+}
+
+extern "C" void* fn_03c1c9d4(void* table, int index) {
+    return &static_cast<SlotTable*>(table)->slots[index];
+}
+
 extern "C" void* fn_03c1ca68(void) {
     int needsInit = data_105a3f50 == 0;
     if (needsInit) {
@@ -270,6 +406,21 @@ extern "C" void* fn_03c1ca68(void) {
 }
 
 extern "C" int data_1047f1d8;
+
+namespace {
+struct WeightedSum {
+    unsigned char unknown_00[8];
+    int value_8;
+    int value_c;
+    unsigned char unknown_10[8];
+    int value_18;
+};
+} // namespace
+
+extern "C" int fn_03c1ce10(void* object) {
+    WeightedSum* sum = static_cast<WeightedSum*>(object);
+    return sum->value_8 + sum->value_18 + sum->value_c * 3;
+}
 
 extern "C" void fn_03c1d434(int value) { data_1047f1d8 = value; }
 
@@ -289,6 +440,12 @@ extern "C" void* fn_03c1d670(void) {
     return &data_10598388;
 }
 
+#include "botw/owned_list.h"
+
+extern "C" void fn_03c0e68c(OwnedList* list, OwnedListNode* node);
+
+extern "C" void fn_03c1d790(OwnedList* list, OwnedListNode* node) { fn_03c0e68c(list, node); }
+
 extern "C" void fn_03c1d7d4(void*) {}
 
 extern "C" void fn_03c1e214(void*);
@@ -296,6 +453,29 @@ extern "C" void fn_03c1e214(void*);
 extern "C" int data_10598394;
 
 extern "C" int data_105a439c;
+
+extern "C" int fn_03c1d7d8(int value, unsigned kind) {
+    int result = -1;
+    switch (kind) {
+    case 0:
+        result = value;
+        break;
+    case 1:
+        result = value + 3;
+        break;
+    }
+    return result;
+}
+
+extern "C" int fn_03c1d800(int value) {
+    int remainder = value % 3;
+    return remainder;
+}
+
+extern "C" int fn_03c1d820(int value) {
+    int third = value / 3;
+    return third;
+}
 
 extern "C" void* fn_03c1e2e4(void) {
     if (data_105a439c == 0) {
@@ -314,6 +494,24 @@ extern "C" int data_105991f0;
 
 extern "C" int data_105a43a4;
 
+namespace {
+struct StatusFlags {
+    unsigned char unknown_00[0x375];
+    char value_375;
+    unsigned char unknown_376;
+    char value_377;
+    unsigned char unknown_378[8];
+    unsigned short flags;
+};
+} // namespace
+
+extern "C" void fn_03c1e330(void* object) {
+    StatusFlags* status = static_cast<StatusFlags*>(object);
+    status->value_375 = 1;
+    status->value_377 = 0;
+    status->flags |= 1;
+}
+
 extern "C" void* fn_03c1e3a8(void) {
     if (data_105a43a4 == 0) {
         data_105a43a4 = 1;
@@ -323,6 +521,32 @@ extern "C" void* fn_03c1e3a8(void) {
         fn_0420ce6c(list);
     }
     return &data_105991f0;
+}
+
+namespace {
+struct StateNode {
+    unsigned char unknown_00[0x18];
+    int state;
+    StateNode* next;
+};
+struct StateList {
+    unsigned char unknown_00[0x1A4];
+    StateNode* head;
+    int count;
+};
+} // namespace
+
+extern "C" void fn_03c1e400(void* object) {
+    StateList* list = static_cast<StateList*>(object);
+    StateNode* node = list->head;
+    if (node != 0) {
+        do {
+            node->state = 3;
+            node = node->next;
+        } while (node != 0);
+    }
+    list->head = 0;
+    list->count = 0;
 }
 
 extern "C" void fn_03c1e780(unsigned int* bits, unsigned int index) {
@@ -336,6 +560,14 @@ extern "C" struct ListNode data_1047f14c;
 extern "C" int data_10598870;
 
 extern "C" int data_105a5038;
+
+extern "C" void fn_03c1ea3c(void* object, unsigned char value) {
+    StatusFlags* status = static_cast<StatusFlags*>(object);
+    if (static_cast<unsigned char>(status->value_377) != value) {
+        status->value_377 = value;
+        status->flags |= 2;
+    }
+}
 
 extern "C" void* fn_03c1f97c(void) {
     if (data_105a5038 == 0) {
@@ -354,6 +586,10 @@ extern "C" struct ListNode data_1047f158;
 extern "C" int data_105996b0;
 
 extern "C" int data_105a503c;
+
+extern "C" void fn_03c20314(void* object);
+
+extern "C" void fn_03c205cc(void* object) { fn_03c20314(object); }
 
 extern "C" void* fn_03c20a08(void) {
     if (data_105a503c == 0) {
@@ -408,6 +644,23 @@ extern "C" int data_1059e0b8;
 
 extern "C" int data_105a5044;
 
+extern "C" void fn_0421820c(void* list, int first, int second);
+
+namespace {
+struct ListOwner {
+    unsigned char unknown_00[0x28];
+    char flag;
+    unsigned char unknown_29[0x33];
+    char list_5c;
+};
+} // namespace
+
+extern "C" void fn_03c218d4(void* owner_ptr) {
+    ListOwner* owner = static_cast<ListOwner*>(owner_ptr);
+    owner->flag = 1;
+    fn_0421820c(&owner->list_5c, 0, 1);
+}
+
 extern "C" void* fn_03c21a74(void) {
     int initialized = data_105a5044;
     int needsInit = initialized == 0;
@@ -417,6 +670,24 @@ extern "C" void* fn_03c21a74(void) {
         fn_0420ce6c(&data_1047f170);
     }
     return &data_1059e0b8;
+}
+
+namespace {
+struct LatchedByte {
+    unsigned char unknown_00[0x97C];
+    unsigned char latched;
+    unsigned char unknown_97d;
+    char value;
+};
+} // namespace
+
+extern "C" int fn_03c21acc(void* object, char value) {
+    LatchedByte* latch = static_cast<LatchedByte*>(object);
+    if (latch->latched == 0) {
+        latch->value = value;
+        latch->latched = 1;
+    }
+    return 1;
 }
 
 extern "C" int fn_03c21bb4(unsigned int kind) {
@@ -510,6 +781,15 @@ extern "C" void fn_03c2619c(void* object, int value, int index) {
     }
 }
 
+extern "C" unsigned data_1047f17c;
+
+extern "C" unsigned fn_03c26ba0() {
+    unsigned* state = &data_1047f17c;
+    unsigned seed = *state * 0x19660D + 0x3C6EF35F;
+    *state = seed;
+    return seed >> 16;
+}
+
 extern "C" float fn_03c28908(void* object, int value) {
     return *(float*)((char*)object + (value << 2) + 140);
 }
@@ -574,6 +854,21 @@ extern "C" void fn_03c2c408(void* object, int flags) {
             fn_0308e6d0(object);
         }
     }
+}
+
+namespace {
+struct RangeBlock {
+    unsigned char unknown_00[16];
+    char* end;
+};
+struct RangeRef {
+    RangeBlock* block;
+};
+} // namespace
+
+extern "C" int fn_03c2c960(void* ref_ptr) {
+    RangeRef* ref = static_cast<RangeRef*>(ref_ptr);
+    return ref->block->end - reinterpret_cast<char*>(ref->block);
 }
 
 extern "C" void fn_03c2c970(void* object) {
@@ -659,6 +954,35 @@ extern "C" void fn_03c2ea94(void*) {}
 
 extern "C" bool fn_03c2ea9c(void* p) { return true; }
 
+namespace {
+struct SlotArray {
+    unsigned char unknown_00[0x1C8];
+    int slots[16];
+};
+} // namespace
+
+namespace {
+struct ActiveFlags {
+    unsigned char unknown_00[0x2F5];
+    unsigned char blocked;
+    unsigned char unknown_2f6[0x8A];
+    int pending;
+};
+} // namespace
+
+extern "C" int fn_03c2fab0(void* object) {
+    ActiveFlags* flags = static_cast<ActiveFlags*>(object);
+    if (flags->blocked == 0 && flags->pending != 0)
+        return 1;
+    return 0;
+}
+
+extern "C" int fn_03c30818(void* object, int index) {
+    if (index <= 15)
+        return static_cast<SlotArray*>(object)->slots[index];
+    return 0;
+}
+
 extern "C" void fn_03c30838(void* object, int value, float x) {
     *(unsigned char*)((char*)object + 182) = value;
     *(float*)((char*)object + 196) = x;
@@ -669,6 +993,10 @@ extern "C" void fn_03c31394(void* object) {
     *(int*)((char*)object + 564) = 0;
 }
 
+extern "C" int fn_04217ff4(void* flag);
+
+extern "C" int fn_03c31568(void* object) { return fn_04217ff4(static_cast<char*>(object) + 8) ^ 1; }
+
 extern "C" unsigned fn_03c31a74(void* p) { return *(unsigned*)((char*)p + 4); }
 
 extern "C" void fn_03c31c28(void* object, int value, int index) {
@@ -676,9 +1004,90 @@ extern "C" void fn_03c31c28(void* object, int value, int index) {
     *(int*)((char*)object + 260) = value + index;
 }
 
+namespace {
+struct CursorState {
+    unsigned char unknown_00[0x2C];
+    int value_2c;
+    unsigned char unknown_30[0x20];
+    int value_50;
+    int value_54;
+    unsigned unknown_58;
+    char flag_5c;
+};
+} // namespace
+
+namespace {
+struct ModeState {
+    unsigned char unknown_00;
+    char enabled;
+    unsigned char unknown_02[0x15A];
+    char value_15c;
+    unsigned char unknown_15d[3];
+    int value_160;
+    char value_164;
+};
+} // namespace
+
+extern "C" void fn_03c31c38(void* object) {
+    ModeState* state = static_cast<ModeState*>(object);
+    int zero = 0;
+    state->value_15c = zero;
+    state->enabled = 1;
+    state->value_164 = zero;
+    state->value_160 = zero;
+}
+
+namespace {
+struct TimerState {
+    unsigned char unknown_00[0xB3];
+    char flag;
+    unsigned char unknown_b4[0x13C];
+    float value_1f0;
+    int position;
+    int limit;
+};
+} // namespace
+
+extern "C" LookupEntry* fn_03c31d88(void* table, unsigned id);
+
+extern "C" int fn_03c31db8(void* table) { return fn_03c31d88(table, 0x6800)->first; }
+
+extern "C" int fn_03c31e08(void* table) { return fn_03c31d88(table, 0x6801)->first; }
+
+extern "C" void fn_03c320fc(void* object, int delta) {
+    TimerState* state = static_cast<TimerState*>(object);
+    int limit = state->limit;
+    state->position += delta;
+    if (state->position > limit)
+        state->position = limit;
+}
+
+extern "C" int fn_03c33144(void* object) { return fn_04217ff4(static_cast<char*>(object) + 8) ^ 1; }
+
+extern "C" void fn_03c333e4(void* object) {
+    CursorState* state = static_cast<CursorState*>(object);
+    state->value_2c = 0;
+    state->flag_5c = 0;
+    state->value_54 = 0;
+    state->value_50 = 0;
+}
+
 extern "C" void* fn_03c3380c(void* object) { return (char*)object + (*(int*)((char*)object + 12)); }
 
 extern "C" bool fn_03c33818(char** self) { return *(unsigned*)(*self + 8) >= 0x10200; }
+
+extern "C" float data_103dc0c0[];
+
+namespace {
+struct ScaleHolder {
+    unsigned char unknown_00[0x10];
+    float scale;
+};
+} // namespace
+
+extern "C" void fn_03c33a08(void* object, int index) {
+    static_cast<ScaleHolder*>(object)->scale = data_103dc0c0[index];
+}
 
 extern "C" void fn_03c33a64(void* p, unsigned char v) { *((unsigned char*)p + 24) = v; }
 
@@ -711,6 +1120,33 @@ extern "C" void fn_03c3516c(void* object) { fn_03c350b4(*(int*)((char*)object + 
 
 extern "C" unsigned char data_103dc378[];
 
+namespace {
+struct BackReference {
+    unsigned char unknown_00[0x29C];
+    void* owner_slot;
+};
+} // namespace
+
+extern "C" void fn_03c3531c(void* slot_ptr) {
+    void** slot = static_cast<void**>(slot_ptr);
+    BackReference* owner = static_cast<BackReference*>(*slot);
+    if (owner != 0) {
+        if (owner->owner_slot == slot)
+            owner->owner_slot = 0;
+        *slot = 0;
+    }
+}
+
+extern "C" void fn_03c354c4(void* slot_ptr) {
+    void** slot = static_cast<void**>(slot_ptr);
+    BackReference* owner = static_cast<BackReference*>(*slot);
+    if (owner != 0) {
+        if (owner->owner_slot == slot)
+            owner->owner_slot = 0;
+        *slot = 0;
+    }
+}
+
 extern "C" short fn_03c354ec(int value) {
     const int offset = value << 1;
     return *(short*)(data_103dc378 + offset);
@@ -735,6 +1171,21 @@ struct Entity {
 
 extern "C" void fn_03c289b0(void*, void*);
 
+namespace {
+struct TaggedRecord {
+    unsigned char unknown_00[4];
+    int type;
+    char payload;
+};
+} // namespace
+
+extern "C" void* fn_03c363b8(void* object) {
+    TaggedRecord* record = static_cast<TaggedRecord*>(object);
+    if (record->type == 0x21F)
+        return &record->payload;
+    return 0;
+}
+
 extern "C" void fn_03c36c48(void* object, s8 flag) {
     Entity* entity = (Entity*)object;
     void* parent = entity->parent;
@@ -748,6 +1199,18 @@ extern "C" void fn_03c36c48(void* object, s8 flag) {
 extern "C" void fn_03c37dc8(void* p) { *((unsigned char*)p + 232) = 1; }
 
 extern "C" void fn_03c383cc(void* p, unsigned v) { *(unsigned*)((char*)p + 260) = v; }
+
+namespace {
+struct KindByte {
+    unsigned char unknown_00[0xF5];
+    unsigned char kind;
+};
+} // namespace
+
+extern "C" unsigned char fn_03c385ac(void* object) {
+    KindByte* record = static_cast<KindByte*>(object);
+    return record->kind == 1 || record->kind == 2;
+}
 
 extern "C" void fn_03c385d0(void* object, int value, int index) {
     *(unsigned char*)((char*)object + 238) = value;
@@ -784,6 +1247,80 @@ extern "C" void fn_03c389e0(void* p, unsigned v) { *(unsigned*)((char*)p + 20) =
 
 extern "C" void fn_03c389e8(void* p) { *(int*)((char*)p + 20) = 0; }
 
+namespace {
+struct OffsetRecordAt0 {
+    unsigned short type;
+    unsigned char unknown_02[2];
+    int offset;
+};
+} // namespace
+
+extern "C" LookupEntry* fn_03c38b08(void* table, unsigned id);
+
+extern "C" int fn_03c38b40(void* table) { return fn_03c38b08(table, 0x4001) != 0; }
+
+extern "C" int fn_03c38b6c(void* table) { return fn_03c38b08(table, 0x4003) != 0; }
+
+extern "C" int fn_03c38b98(void* table) { return fn_03c38b08(table, 0x4000)->second; }
+
+extern "C" int fn_03c38bc0(void* table) { return fn_03c38b08(table, 0x4000)->first; }
+
+extern "C" int fn_03c38be8(void* table) { return fn_03c38b08(table, 0x4001)->first; }
+
+extern "C" int fn_03c38c10(void* table) { return fn_03c38b08(table, 0x4002)->first; }
+
+extern "C" int fn_03c38c38(void* table) { return fn_03c38b08(table, 0x4003)->first; }
+
+extern "C" void* fn_03c38c60(void* object) {
+    OffsetRecordAt0* record = static_cast<OffsetRecordAt0*>(object);
+    char* result = 0;
+    if (record->type == 0x4100)
+        result = reinterpret_cast<char*>(record) + record->offset;
+    return result;
+}
+
+namespace {
+struct OffsetRecordAt8 {
+    unsigned char unknown_00[8];
+    unsigned short type;
+    unsigned char unknown_0a[2];
+    int offset;
+};
+} // namespace
+
+extern "C" void* fn_03c38c80(void* object) {
+    OffsetRecordAt8* record = static_cast<OffsetRecordAt8*>(object);
+    char* result = 0;
+    if (record->type == 0x101)
+        result = reinterpret_cast<char*>(record) + record->offset;
+    return result;
+}
+
+namespace {
+struct OffsetRecordAt10 {
+    unsigned char unknown_00[16];
+    unsigned short type;
+    unsigned char unknown_12[2];
+    int offset;
+};
+} // namespace
+
+extern "C" void* fn_03c38ca0(void* object) {
+    OffsetRecordAt10* record = static_cast<OffsetRecordAt10*>(object);
+    char* result = 0;
+    if (record->type == 0x101)
+        result = reinterpret_cast<char*>(record) + record->offset;
+    return result;
+}
+
+extern "C" void* fn_03c38d28(void* object) {
+    OffsetRecordAt0* record = static_cast<OffsetRecordAt0*>(object);
+    char* result = 0;
+    if (record->type == 0x300)
+        result = reinterpret_cast<char*>(record) + record->offset;
+    return result;
+}
+
 extern "C" void* fn_03c39580(void* object) { return (char*)object + (*(int*)((char*)object + 16)); }
 
 extern "C" void fn_03c3958c() {}
@@ -805,7 +1342,31 @@ extern "C" void* fn_03c3a148(void* object) { return (char*)object + (*(int*)((ch
 
 extern "C" bool fn_03c3ac10(void* object) { return (*(int*)((char*)object + 668)) != 0; }
 
+namespace {
+struct EnabledByte {
+    unsigned char unknown_00[0xEC];
+    unsigned char enabled;
+    unsigned char unknown_ed[0x3D4];
+    unsigned char value;
+};
+} // namespace
+
+extern "C" unsigned char fn_03c3b2ec(void* object) {
+    EnabledByte* bytes = static_cast<EnabledByte*>(object);
+    if (bytes->enabled != 0)
+        return bytes->value;
+    return 0;
+}
+
 extern "C" bool fn_03c3b8dc(void* object) { return (*(int*)((char*)object + 668)) != 0; }
+
+extern "C" void fn_03c3c358(void* object, int count, char flag, float value) {
+    TimerState* state = static_cast<TimerState*>(object);
+    state->value_1f0 = value;
+    state->limit = count;
+    state->position = 0;
+    state->flag = flag;
+}
 
 extern "C" void* fn_03c3c470(void* context) {
     if (!context)
@@ -840,6 +1401,31 @@ extern "C" int fn_03c3db68() { return 0; }
 
 extern "C" void fn_03c40120(void* p, int v);
 
+extern "C" int fn_03c3eea4(void* self, int first, void* second, int third, int fourth, int fifth);
+
+namespace {
+struct LastIndexHolder {
+    unsigned char unknown_00[0x2E4];
+    unsigned count;
+};
+} // namespace
+
+extern "C" unsigned char fn_03c3df4c(void* object, unsigned index) {
+    LastIndexHolder* holder = static_cast<LastIndexHolder*>(object);
+    return holder->count != 0 && index == holder->count - 1;
+}
+
+extern "C" int fn_03c3fd24(void* self, int first, void* second) {
+    return fn_03c3eea4(self, first, second, 0, 0, 0);
+}
+
+extern "C" short data_105b87fe[];
+
+extern "C" void fn_03c40028() {
+    for (int i = 1; i <= 16; i++)
+        data_105b87fe[i] = -1;
+}
+
 extern "C" void fn_03c40460(void* p) { *((unsigned char*)p + 37) = 1; }
 
 extern "C" void fn_03c40588(void* object, int value, int index) {
@@ -853,8 +1439,46 @@ extern "C" void fn_03c40688(void* p, unsigned char v) { *((unsigned char*)p + 42
 
 extern "C" void fn_03c40690(void* p, unsigned char v) { *((unsigned char*)p + 400) = v; }
 
+extern "C" short data_105b8800[];
+
+extern "C" void fn_03c40cd8(int index, short value) { data_105b8800[index] = value; }
+
 extern "C" void fn_03c410c4(void* p) { *((unsigned char*)p + 37) = 1; }
 
 extern "C" void fn_03c41118(void* p, unsigned char v) { *((unsigned char*)p + 402) = v; }
 
 extern "C" void fn_03c41120(void* p, unsigned char v) { *((unsigned char*)p + 401) = v; }
+
+namespace {
+struct PooledNode {
+    unsigned char unknown_00[0x218];
+    PooledNode* free_head;
+    unsigned char unknown_21c[0x20];
+    PooledNode* next_free;
+};
+} // namespace
+
+namespace {
+struct FourWords {
+    int word_0;
+    int word_4;
+    int word_8;
+    int word_c;
+};
+} // namespace
+
+extern "C" void fn_03c41164(void* object) {
+    FourWords* words = static_cast<FourWords*>(object);
+    int zero = 0;
+    words->word_0 = zero;
+    words->word_4 = zero;
+    words->word_8 = zero;
+    words->word_c = zero;
+}
+
+extern "C" void fn_03c4140c(void* pool_ptr, void* node_ptr) {
+    PooledNode* pool = static_cast<PooledNode*>(pool_ptr);
+    PooledNode* node = static_cast<PooledNode*>(node_ptr);
+    node->next_free = pool->free_head;
+    pool->free_head = node;
+}
