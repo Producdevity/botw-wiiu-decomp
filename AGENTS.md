@@ -114,8 +114,9 @@ scope, but every `fn_` function must be defined by name, not by a macro:
   layouts behind opaque pointers, accessed with C++ casts. Check the size of any
   record you define with `BOTW_CHECK_SIZE` (`botw/check_size.h`).
 - Families of near-identical functions use one shared template (for example
-  `botw/runtime_type_chain.h`) and a short explicit definition per function, not
-  generated copies.
+  `botw/runtime_type_chain.h`) and a short explicit definition per function, in
+  one family file (for example `src/runtime_type/chain4_*.cpp`), not generated
+  copies or one file per function.
 - GHS 5.3.22 needs `0`, not `nullptr`. Intrinsics such as `__RLWINM` are in
   `botw/ghs_intrinsics.h`. See [toolchain](docs/toolchain.md).
 
