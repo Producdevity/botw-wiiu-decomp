@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "run_id": 47471535253,
+  "run_id": 47477704141,
   "target": "wiiu-usa-v208",
-  "base_commit": "d936d353949365955a5eba4f1857b96c665b5cdb",
-  "commit": "d936d353949365955a5eba4f1857b96c665b5cdb",
+  "base_commit": "b78ed26f13ca4e4b2061acd78b58d86e876044a3",
+  "commit": "b78ed26f13ca4e4b2061acd78b58d86e876044a3",
   "text_bytes": 36994060,
-  "matched_bytes": 3438608,
-  "matched_functions": 90224,
+  "matched_bytes": 3468892,
+  "matched_functions": 90291,
   "failed_functions": 0
 }
