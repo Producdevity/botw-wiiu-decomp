@@ -1,7 +1,6 @@
 #include "botw/teardown.h"
 #include "botw/virtual_callback_forwarding.h"
 #include "botw/runtime_type_chain.h"
-#include "botw/flag_byte.h"
 
 extern "C" int data_102d3384;
 
@@ -44,11 +43,11 @@ extern "C" void fn_0350a528(void* object, unsigned flags) {
 
 extern "C" bool fn_0350a5b4(void* p) { return true; }
 
-extern "C" bool fn_0350a7ac(const unsigned char* object) { return flag_byte::is_set<2>(object); }
+extern "C" bool fn_0350a7ac(const unsigned char* object) { return (object[11] & 2) != 0; }
 
-extern "C" bool fn_0350a7b8(const unsigned char* object) { return flag_byte::is_set<1>(object); }
+extern "C" bool fn_0350a7b8(const unsigned char* object) { return (object[11] & 1) != 0; }
 
-extern "C" bool fn_0350a7c4(const unsigned char* object) { return flag_byte::is_set<4>(object); }
+extern "C" bool fn_0350a7c4(const unsigned char* object) { return (object[11] & 4) != 0; }
 
 extern "C" bool fn_0350a7d0(void* p) { return false; }
 
@@ -69,7 +68,8 @@ extern "C" bool fn_0350a814(void* p) { return true; }
 extern "C" void* fn_0350a81c(const void*) { return 0; }
 
 extern "C" bool fn_0350a824(void* receiver, void* input, void*) {
-    return virtual_callback_forwarding::forward_to_dispatch(receiver, input);
+    return static_cast<virtual_callback_forwarding::Receiver*>(receiver)->table->dispatch(
+        receiver, input, false);
 }
 
 extern "C" void fn_0350a838(void*) {}
