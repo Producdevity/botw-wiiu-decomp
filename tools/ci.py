@@ -14,8 +14,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from botw_decomp import cli, compiler, project, sources as source_files, verification_report
+import style_lint
 
 
 class VerificationError(ValueError):
@@ -162,6 +164,16 @@ def verify_candidate(trusted: Path, candidate: Path, cxx: str, *, rows: dict | N
                            workers=min(os.cpu_count() or 1, 4))
 
 
+def check_style(trusted: Path, candidate: Path, cxx: str, clang_format: str = "clang-format") -> None:
+    """Raise unless the changes between the trusted and candidate trees pass the source-style gates."""
+    try:
+        failures = style_lint.run(trusted, candidate, cxx, clang_format)
+    except style_lint.StyleError as error:
+        raise VerificationError(str(error)) from error
+    if failures:
+        raise VerificationError("Source style gates failed (docs/style.md):\n" + "\n".join(map(str, failures)))
+
+
 def git_output(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True,
                           text=True, timeout=30).stdout
@@ -266,6 +278,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="compile only functions whose sources changed; headers changes still rebuild everything")
     parser.add_argument("--shard", help="verify only every COUNT-th selected function starting at INDEX (INDEX/COUNT)")
     parser.add_argument("--results", type=Path, help="with --shard, write this shard's results to a file")
+    parser.add_argument("--style", action="store_true",
+                        help="check the source-style gates of the changes against this checkout instead of compiling")
     parser.add_argument("--combine", type=Path,
                         help="report from the shard result files in this directory instead of compiling")
     parser.add_argument("--shards", type=int, help="with --combine, the number of shard result files expected")
@@ -278,6 +292,12 @@ def main(argv: list[str] | None = None) -> int:
         if bool(args.shard) != bool(args.results):
             raise VerificationError("--shard and --results are used together")
         candidate = args.candidate.resolve(strict=True)
+        if args.style:
+            if args.combine or args.shard or args.results:
+                raise VerificationError("--style excludes --combine, --shard and --results")
+            check_style(ROOT, candidate, compiler.locate(args.compiler))
+            print(json.dumps({"status": "passed", "style": "passed"}))
+            return 0
         rows = project.functions(ROOT)
         target = project.read_json(ROOT / "config/target.json")
         if args.combine:

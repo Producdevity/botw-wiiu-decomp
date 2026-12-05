@@ -156,6 +156,15 @@ class AutomergeTests(unittest.TestCase):
             status = subprocess.run(["git", "-C", str(root), "status", "--porcelain"], capture_output=True, text=True)
             self.assertEqual(status.stdout, "")
 
+    def test_style_failure_rejects_the_pull_before_verification(self):
+        pulls = [{"number": 7, "contents": {}}]
+        with unittest.mock.patch.object(automerge, "overlay"), unittest.mock.patch.object(automerge, "remove"), \
+                unittest.mock.patch.object(automerge.ci, "check_style",
+                                           side_effect=automerge.ci.VerificationError("style")), \
+                unittest.mock.patch.object(automerge.ci, "verify_candidate") as verify:
+            self.assertFalse(automerge.passes(Path("."), Path("."), "clang++", {}, pulls))
+        verify.assert_not_called()
+
     def test_merge_stops_when_master_moved(self):
         with tempfile.TemporaryDirectory() as directory:
             plan = Path(directory) / "plan.json"

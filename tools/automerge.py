@@ -6,7 +6,7 @@ files that only add definitions of their own references, and purely additive
 header changes: new `include/botw/` headers, or edits that keep every existing
 line in order. Unit files must also keep every existing line in order. `select` runs with a read-only token. It re-verifies every
 eligible PR on top of the current default branch (all published functions when a
-header changes) and writes a merge plan. `merge`
+header changes) and checks the source-style gates, then writes a merge plan. `merge`
 runs with write access, compiles nothing, and merges the plan only while the
 default branch is still the verified commit.
 """
@@ -196,6 +196,7 @@ def passes(root: Path, trusted: Path, cxx: str, rows: dict[str, dict], pulls: li
     overlay(root, pulls)
     try:
         try:
+            ci.check_style(trusted, root, cxx)
             results = ci.verify_candidate(trusted, root, cxx, rows=rows, changed_only=True)
         except ci.VerificationError as error:
             print(json.dumps({"pulls": [pull["number"] for pull in pulls], "rejected": str(error)}), flush=True)

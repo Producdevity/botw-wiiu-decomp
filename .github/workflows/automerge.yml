@@ -36,6 +36,11 @@ jobs:
           sudo apt-get install --no-install-recommends -y clang-18 llvm-18 libclang1-18 libzstd-dev lld-18
       - name: Install hash-pinned GHS toolchain
         run: python3 tools/toolchain.py
+      - name: Install pinned clang-format
+        run: |
+          python3 -m venv "$RUNNER_TEMP/style-venv"
+          "$RUNNER_TEMP/style-venv/bin/pip" install --quiet --require-hashes -r tools/requirements-style.txt
+          echo "$RUNNER_TEMP/style-venv/bin" >> "$GITHUB_PATH"
       - name: Re-verify eligible PRs on current master
         id: plan
         env:
