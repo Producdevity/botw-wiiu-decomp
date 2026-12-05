@@ -74,7 +74,7 @@ added file under `reconstructions/` or `include/`. Existing files are not reform
 modified file only the added lines are judged. A modified legacy reconstruction is exempt
 from everything except gate 4. In an added or modified `src/` file, a top-level declaration or definition
 that the same change moves out of a deleted reconstruction or unit file (equal apart from
-comments and whitespace outside string literals) counts as existing code. Moved code must sit at
+comments and whitespace outside string literals) counts as existing code, also for gate 4. Moved code must sit at
 file scope, not inside a new `namespace` or `extern "C"` block.
 
 1. **Format.** `clang-format --dry-run --Werror` with the repo `.clang-format` (`SortIncludes: Never`),
