@@ -1,1 +1,0 @@
-extern "C" bool fn_02ba7e08(void* p) { return true; }
