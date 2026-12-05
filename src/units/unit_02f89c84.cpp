@@ -9,10 +9,6 @@ extern "C" void fn_036000d0(void*, int);
 
 extern "C" void fn_02f882f8(int value) { fn_036000d0((void*)value, 0); }
 
-extern "C" int data_1053fa2c;
-
-extern "C" int fn_02f894f0(void) { return data_1053fa2c; }
-
 extern "C" void fn_02f8a11c(void* object, unsigned flags) {
     if (object && (flags & 1))
         fn_0308e6d0(object);
