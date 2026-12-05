@@ -18,6 +18,16 @@ struct Token {
         }
         return token;
     }
+
+    // &get() without the extra inline level, which changes the generated code.
+    static const RuntimeTag* address() {
+        RuntimeTag& token = *Slot;
+        if (!*Guard) {
+            *Guard = 1;
+            token.vtable = VTable;
+        }
+        return &token;
+    }
 };
 
 // Same guarded initialization as Token, but yields the slot address after the
@@ -30,6 +40,10 @@ struct Pointer {
             Slot->vtable = VTable;
         }
         return Slot;
+    }
+
+    static const RuntimeTag* address() {
+        return get();
     }
 
     static bool is(const RuntimeTag* other) {

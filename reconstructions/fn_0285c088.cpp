@@ -1,52 +1,12 @@
-#include "botw/runtime_tag_query.h"
+#include "botw/runtime_type_chain.h"
 
-using runtime_tag_query::Pointer;
-using runtime_tag_query::Token;
-
-extern "C" unsigned data_1048d710;
-extern "C" RuntimeTag data_1048d714;
-extern "C" const RuntimeVTable data_10147b9c;
-extern "C" unsigned data_1048d610;
-extern "C" RuntimeTag data_1048d614;
-extern "C" const RuntimeVTable data_10147b7c;
-extern "C" unsigned data_1048a240;
-extern "C" RuntimeTag data_1048b98c;
-extern "C" const RuntimeVTable data_10147b6c;
-extern "C" unsigned data_10485ed8;
-extern "C" RuntimeTag data_10486e88;
-extern "C" const RuntimeVTable data_10147b5c;
-extern "C" unsigned data_10485ed0;
-extern "C" RuntimeTag data_10486d38;
-extern "C" const RuntimeVTable data_10147b4c;
-
-typedef Pointer<&data_1048d710, &data_1048d714, &data_10147b9c> Type0;
-typedef Pointer<&data_1048d610, &data_1048d614, &data_10147b7c> Type1;
-typedef Pointer<&data_1048a240, &data_1048b98c, &data_10147b6c> Type2;
-typedef Token<&data_10485ed8, &data_10486e88, &data_10147b5c> Type3;
-typedef Token<&data_10485ed0, &data_10486d38, &data_10147b4c> Type4;
-
-static inline int level4(const RuntimeTag* other) {
-    return other == &Type4::get();
-}
-
-static inline unsigned level3(const RuntimeTag* other) {
-    if (other == &Type3::get())
-        return 1u;
-    return level4(other);
-}
-
-static inline bool level2(const RuntimeTag* other) {
-    const RuntimeTag* cls = Type2::get();
-    if (other == cls)
-        return true;
-    return level3(other);
-}
-
-static inline unsigned level1(const RuntimeTag* other) {
-    unsigned result = other == Type1::get() ? 1u : level2(other);
-    return result & 0xffu;
-}
+DECLARE_RUNTIME_TYPE_CHAIN5(Chain,
+                            Pointer, data_1048d710, data_1048d714, data_10147b9c,
+                            Pointer, data_1048d610, data_1048d614, data_10147b7c,
+                            Pointer, data_1048a240, data_1048b98c, data_10147b6c,
+                            Token, data_10485ed8, data_10486e88, data_10147b5c,
+                            Token, data_10485ed0, data_10486d38, data_10147b4c);
 
 extern "C" bool fn_0285c088(const void*, const RuntimeTag* other) {
-    return other == Type0::get() ? 1u : level1(other) != 0;
+    return Chain::isDerivedFrom(other);
 }
