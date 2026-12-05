@@ -33,7 +33,8 @@ SHA = re.compile(r"[0-9a-f]{40}\Z")
 SOURCE = re.compile(r"reconstructions/(fn_[0-9a-f]{8})\.cpp\Z")
 HEADER = re.compile(r"include/botw/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.h\Z")
 REQUIRED_CHECKS = ("verify", "pr-metadata")
-MAX_SOURCE_BYTES = 256 * 1024
+MAX_SOURCE_BYTES = 64 * 1024
+MAX_UNIT_SOURCE_BYTES = 256 * 1024
 MAX_PULLS = 10
 
 
@@ -108,10 +109,10 @@ def checks_passed(api: community.GitHub, head: str) -> bool:
     return all(latest.get(name, {}).get("conclusion") == "success" for name in REQUIRED_CHECKS)
 
 
-def read_blob(api: community.GitHub, repository: str, sha: str) -> bytes:
+def read_blob(api: community.GitHub, repository: str, sha: str, limit: int = MAX_SOURCE_BYTES) -> bytes:
     blob = api.call("GET", f"repos/{repository}/git/blobs/{sha}")
     if (not isinstance(blob, dict) or blob.get("sha") != sha or blob.get("encoding") != "base64"
-            or type(blob.get("size")) is not int or not 0 < blob["size"] <= MAX_SOURCE_BYTES):
+            or type(blob.get("size")) is not int or not 0 < blob["size"] <= limit):
         raise ValueError("invalid or oversized source blob")
     data = base64.b64decode("".join(blob["content"].splitlines()), validate=True)
     if len(data) != blob["size"]:
@@ -141,7 +142,9 @@ def candidates(api: community.GitHub, rows: dict[str, dict], published: set[str]
         if not isinstance(repository, str):
             continue
         try:
-            contents = {name: read_blob(api, repository, sha) for name, sha in sources.items()}
+            contents = {name: read_blob(api, repository, sha,
+                                         MAX_UNIT_SOURCE_BYTES if source_files.is_unit_source(name) else MAX_SOURCE_BYTES)
+                        for name, sha in sources.items()}
         except (ValueError, community.QueueError):
             continue
         headers = [name for name in contents if HEADER.fullmatch(name)]

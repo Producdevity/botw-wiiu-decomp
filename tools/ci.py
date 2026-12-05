@@ -107,6 +107,10 @@ def inspect_candidate(trusted: Path, candidate: Path, rows: dict[str, dict]) -> 
                 raise VerificationError(
                     f"A unit file must define only its own references, explicitly: {name}"
                     + (f" (assigned elsewhere: {', '.join(foreign)})" if foreign else " (no definitions found)"))
+            if name in base_files:
+                removed = sorted(source_files.read_definitions(trusted / name) - present)
+                if removed:
+                    raise VerificationError(f"An existing definition cannot be removed from {name}: {', '.join(removed)}")
         else:
             present = {row["id"] for row in group}
         for row in sorted(group, key=lambda item: item["id"]):

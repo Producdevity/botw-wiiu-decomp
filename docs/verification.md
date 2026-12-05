@@ -74,6 +74,9 @@ are placed at their original addresses, so calls between them resolve.
   namespace scope. Tools without a compiler (claims, coverage map, auto-merge)
   use the same text scan, and the checker rejects any compiled `fn_`
   definition the scan misses, such as one a macro generates.
+  Write each definition plainly (`extern "C" R fn_X(...) {`), outside `#if`
+  blocks and without trailing specifiers such as `noexcept`. A PR may not
+  remove an existing definition from a unit file.
 - A unit file may only define its own rows. `static`, `inline` and
   anonymous-namespace helpers are allowed; a helper body that is still
   emitted is not verified, and a checked function that calls it fails because

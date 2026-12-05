@@ -198,6 +198,10 @@ class UnitCiTests(unittest.TestCase):
         with self.assertRaisesRegex(ci.VerificationError, "fn_00001008"):
             self.inspect('extern "C" void fn_00001000() {}\n')
 
+    def test_existing_unit_definition_cannot_be_removed(self):
+        with self.assertRaisesRegex(ci.VerificationError, "cannot be removed.*fn_00001000"):
+            self.inspect('extern "C" void fn_00001008() {}\n')
+
     def test_unassigned_unit_path_is_rejected(self):
         self.write(self.head, "src/other.cpp", 'extern "C" void fn_00001000() {}\n')
         with self.assertRaisesRegex(ci.VerificationError, "no trusted reference"):
