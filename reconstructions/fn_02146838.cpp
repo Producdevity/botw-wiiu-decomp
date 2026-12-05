@@ -1,23 +1,12 @@
-#include "botw/runtime_tag_query.h"
+#include "botw/runtime_type_chain.h"
 
-using runtime_tag_query::Token;
-
-extern "C" unsigned data_10487cd0;
-extern "C" RuntimeTag data_10487cd4;
-extern "C" const RuntimeVTable data_1002c9ec;
-extern "C" unsigned data_10485ed4;
-extern "C" RuntimeTag data_10486d3c;
-extern "C" const RuntimeVTable data_1002c9dc;
-extern "C" unsigned data_10485ed0;
-extern "C" RuntimeTag data_10486d38;
-extern "C" const RuntimeVTable data_1002c9cc;
-
-typedef Token<&data_10487cd0, &data_10487cd4, &data_1002c9ec> Type0;
-typedef Token<&data_10485ed4, &data_10486d3c, &data_1002c9dc> Type1;
-typedef Token<&data_10485ed0, &data_10486d38, &data_1002c9cc> Type2;
+DECLARE_RUNTIME_TYPE_CHAIN3(Chain,
+                            Token, data_10487cd0, data_10487cd4, data_1002c9ec,
+                            Token, data_10485ed4, data_10486d3c, data_1002c9dc,
+                            Token, data_10485ed0, data_10486d38, data_1002c9cc);
 
 extern "C" bool fn_02146838(const void*, const RuntimeTag* other) {
-    if (other == &Type0::get())
+    if (other == Chain::Class0::address())
         return true;
-    return other == &Type1::get() ? 1u : (other == &Type2::get()) & 0xffu;
+    return other == Chain::Class1::address() ? 1u : (other == Chain::Class2::address()) & 0xffu;
 }
