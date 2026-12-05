@@ -7,7 +7,7 @@ from botw_decomp.elf import ElfError, parse_object
 def make_object(code=b"\x38\x60\x00\x07\x4e\x80\x00\x20", *,
                 relocations=(), extra_symbols=(), rodata=None,
                 symbol_size=None, symbol_value=0, target_type=2, text_flags=6,
-                text_alignment=4, metadata=False):
+                text_alignment=4, metadata=False, metadata_relocations=()):
     """Build synthetic ELF fixtures; no bytes originate from a game."""
     sections = [("", 0, 0, b"", 0, 0, 0, 0),
                 (".text", 1, text_flags, code, 0, 0, text_alignment, 0)]
@@ -43,7 +43,9 @@ def make_object(code=b"\x38\x60\x00\x07\x4e\x80\x00\x20", *,
                           for offset, kind, name, addend in relocations)
         sections.append((".rela.text", 4, 0, relocs, symtab_index, 1, 4, 12))
     if metadata:
-        sections.append((".rela.ghsinfo", 4, 0, b"", symtab_index, metadata_index, 4, 12))
+        relocs = b"".join(struct.pack(">IIi", offset, (symbol_indices[name] << 8) | kind, addend)
+                          for offset, kind, name, addend in metadata_relocations)
+        sections.append((".rela.ghsinfo", 4, 0, relocs, symtab_index, metadata_index, 4, 12))
     shstrndx = len(sections)
     sections.append((".shstrtab", 3, 0, b"", 0, 0, 1, 0))
     section_names = bytearray(b"\0")
@@ -91,6 +93,17 @@ class ElfTests(unittest.TestCase):
         obj = parse_object(make_object(metadata=True))
         self.assertEqual(next(s for s in obj.sections if s.name == ".ghsinfo").type, 7)
         self.assertEqual(obj.relocations, ())
+
+    def test_reads_relocations_into_nonallocated_ghs_metadata(self):
+        obj = parse_object(make_object(metadata=True, metadata_relocations=[(4, 1, "target", 0)]))
+        metadata = next(s for s in obj.sections if s.name == ".ghsinfo")
+        self.assertEqual([(r.target_section, r.offset) for r in obj.relocations],
+                         [(metadata.index, 4)])
+
+    def test_rejects_relocations_into_allocated_non_progbits_section(self):
+        raw = make_object(metadata=True, metadata_relocations=[(4, 1, "target", 0)])
+        with self.assertRaises(ElfError):
+            parse_object(section_field(raw, ".ghsinfo", 8, 2))
 
     def test_reads_function_and_relocation(self):
         raw = make_object(relocations=[(0, 1, "outside", 4)],

@@ -15,13 +15,30 @@ could have written. Reviewers reject matching code that fails these rules.
 
 - Model a class as a class: named fields, methods, virtual functions and inheritance. Use
   `unsigned char pad[N]` only for a gap whose fields are not yet known, and name it `unknown_XX`
-  with its offset. Add `static_assert(sizeof(T) == N)` when the size is known.
+  with its offset. Add `BOTW_CHECK_SIZE(T, N)` (`botw/check_size.h`) when the size is known; GHS
+  5.3.22 is C++03, so no `static_assert`, `override`, `nullptr` or `enum class`.
 - Names follow `docs/naming.md`: an original name needs evidence; otherwise a descriptive name of
   the observed behaviour. No `Object`, `Storage`, `Type0`, `level1`, `arg0`, `var_r31`.
 - Function ids (`fn_XXXXXXXX`) stay the manifest identity. In source, prefer a named function or
   method bound to the id; keep `fn_` names only while the function is unnamed.
 - Repeated shapes (runtime-type checks, accessors, destructors) are one macro or template in a
   header plus one line per use. Do not commit generator output as many near-identical files.
+
+## Classes
+
+- Reference layout: `include/botw/ksys/act/ai/ActionBase.h` and
+  `src/ksys/snd/ListenerFixPositionAction.cpp`.
+- GHS puts the vtable pointer after the first polymorphic base's data members, not at +0.
+  Vtable entries are 8 bytes (`{delta, function}`) after an 8-byte header.
+- Until rows can bind mangled names, each function is an `extern "C"` `fn_` wrapper around the
+  named method, e.g. `return action->ActionBase::isFailed();`. Header inline virtuals match
+  this way directly.
+- Declare each callee exactly as its published definition does.
+- A unit file counts every `fn_` definition as implemented: keep near misses in `candidates/`.
+- In units with speed-debug (`-g`) rows, put non-trivial bodies in the `fn_` function itself;
+  `-g` emits inline helpers out of line.
+- Switch-side evidence (ZeldaRET/botw, no licence) gives names, field order and virtual order
+  only; cite it in the PR and never copy its code. Wii U offsets are 32-bit and big-endian.
 
 ## Code
 

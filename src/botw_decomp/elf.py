@@ -190,7 +190,9 @@ def parse_object(data: bytes) -> ElfObject:
         if not 0 < section.info < shnum:
             raise ElfError("relocation table has an invalid target section")
         target = sections[section.info]
-        if target.type != SHT_PROGBITS and (section.size or target.flags & SHF_ALLOC):
+        # Relocations into unallocated metadata, such as GHS unused-virtual-function records,
+        # never reach loaded bytes; checks only apply relocations that target the checked code.
+        if target.type != SHT_PROGBITS and target.flags & SHF_ALLOC:
             raise ElfError("relocation target is not a PROGBITS section")
         for offset in range(0, section.size, 12):
             place, info, addend = struct.unpack_from(">IIi", section.data, offset)
