@@ -562,20 +562,25 @@ def compare_contracts(declaration, definition):
     return findings
 
 
-def baseline_contract(contract, source, unit_path):
+def baseline_contract(contract, unit_path):
     """Normalize only the corresponding main TU's internal type scope across roots."""
     if isinstance(contract, list):
-        return [baseline_contract(value, source, unit_path) for value in contract]
+        return [baseline_contract(value, unit_path) for value in contract]
     if not isinstance(contract, dict):
         return contract
+    unit_path = Path(unit_path).resolve()
     normalized = {}
+    internal = contract.get("identity_scope", "external") != "external"
     for key, value in contract.items():
-        if key == "identity_scope" and value != "external":
-            if value != str(Path(unit_path).resolve()):
+        if key == "identity_scope" and internal:
+            if value != str(unit_path):
                 raise ValueError("unexpected internal type identity scope: " + str(value))
-            normalized[key] = "<published>/" + source
+            # Moving a definition into a unit file keeps its TU-local types.
+            normalized[key] = "<published>"
+        elif key == "usr" and internal and value.startswith("c:" + unit_path.name + "@"):
+            normalized[key] = "c:<published>" + value[len("c:" + unit_path.name):]
         else:
-            normalized[key] = baseline_contract(value, source, unit_path)
+            normalized[key] = baseline_contract(value, unit_path)
     return normalized
 
 
@@ -758,7 +763,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
                     break
                 try:
                     contracts[role] = baseline_contract(
-                        found[0]["contract"], source_rows[key]["source"], base / source_rows[key]["source"])
+                        found[0]["contract"], base / source_rows[key]["source"])
                 except ValueError as error:
                     item["reason"] = role + " " + str(error)
                     break
@@ -1035,7 +1040,8 @@ def main(argv=None):
         subprocess.SubprocessError,
     ) as error:
         result = {"schema_version": 1, "status": "incomplete", "error": str(error)}
-    rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
+    # Comparisons share parsed contracts; the full rendering of a whole-tree report is many gigabytes.
+    rendered = json.dumps(result, indent=2, sort_keys=True) + "\n" if args.output or not args.summary else None
     if args.output:
         try:
             args.output.parent.mkdir(parents=True, exist_ok=True)
