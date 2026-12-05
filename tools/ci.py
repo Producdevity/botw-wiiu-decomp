@@ -103,7 +103,7 @@ def inspect_candidate(trusted: Path, candidate: Path, rows: dict[str, dict]) -> 
         if name not in head_files:
             present = set()
         elif source_files.is_unit_source(name):
-            present = source_files.read_definitions(candidate / name)
+            present = source_files.unit_definitions(name, (candidate / name).read_text(encoding="utf-8"), group)
             foreign = sorted(present - {row["id"] for row in group})
             if not present or foreign:
                 raise VerificationError(

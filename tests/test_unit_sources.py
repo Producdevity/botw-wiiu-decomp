@@ -139,7 +139,7 @@ class UnitVerificationTests(unittest.TestCase):
                              'extern "C" int fn_00001038() { return 2; }\n')
         self.assertTrue(results["fn_00001038"]["matched"])
         self.assertFalse(results["fn_00001010"]["matched"])
-        self.assertIn("unresolved dependency", results["fn_00001010"]["reason"])
+        self.assertIn("unverified local function", results["fn_00001010"]["reason"])
 
     def test_definitions_the_scan_cannot_see_are_rejected(self):
         results = self.check('#define DEFINE(name, value) extern "C" int name() { return value; }\n'

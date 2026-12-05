@@ -70,6 +70,22 @@ def read_definitions(path: Path) -> set[str]:
     return defined_functions(path.read_text(encoding="utf-8")) if path.is_file() else set()
 
 
+def binds_symbol(row: dict) -> bool:
+    """True when the row binds a mangled C++ symbol instead of its own `fn_` id."""
+    return row.get("symbol", row["id"]) != row["id"]
+
+
+def unit_definitions(unit: str, text: str | None, rows) -> set[str]:
+    """Row ids a unit file defines: its explicit `fn_` definitions, plus every row bound to a mangled symbol.
+
+    A mangled binding is the manifest's declaration that the unit defines that symbol; it is not read
+    from the text. Verification rejects the unit unless the object defines every bound symbol.
+    """
+    if text is None:
+        return set()
+    return defined_functions(text) | {row["id"] for row in rows if row.get("source") == unit and binds_symbol(row)}
+
+
 def published(root: Path, rows: dict[str, dict]) -> set[str]:
     """References whose source defines them: a one-function file that exists, or a definition in a unit file."""
     result, units = set(), {}
@@ -80,8 +96,10 @@ def published(root: Path, rows: dict[str, dict]) -> set[str]:
                 result.add(key)
             continue
         if source not in units:
-            units[source] = read_definitions(root / source)
-        if key in units[source]:
+            path = root / source
+            units[source] = (read_definitions(path), path.is_file())
+        explicit, exists = units[source]
+        if key in explicit or (exists and binds_symbol(row)):
             result.add(key)
     return result
 

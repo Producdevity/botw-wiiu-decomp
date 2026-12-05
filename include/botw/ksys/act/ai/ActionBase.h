@@ -56,7 +56,7 @@ class ActionBase {
 
     virtual bool checkDerivedRuntimeTypeInfo(const RuntimeTag* type) const;
     virtual const RuntimeTag* getRuntimeTypeInfo() const;
-    virtual ~ActionBase();
+    virtual ~ActionBase() {}
 
     virtual bool isFailed() const { return (mFlags & Flag_Failed) != 0; }
     virtual bool isFinished() const { return (mFlags & Flag_Finished) != 0; }

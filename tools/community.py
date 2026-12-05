@@ -182,7 +182,8 @@ def git_snapshot(url: str, branch: str, root: Path = ROOT) -> tuple[str, list[di
         if not metadata.startswith((b"100644 blob ", b"100755 blob ")):
             raise QueueError("Remote unit sources must be regular files")
         text = git(root, "cat-file", "blob", f"{commit}:{name}").decode("utf-8", errors="replace")
-        sources.update(f"{name}#{key}" for key in source_files.defined_functions(text))
+        sources.update(f"{name}#{key}" for key in source_files.unit_definitions(
+            name, text, [row for row in manifest if isinstance(row, dict) and isinstance(row.get("id"), str)]))
     return commit, manifest, sources
 
 

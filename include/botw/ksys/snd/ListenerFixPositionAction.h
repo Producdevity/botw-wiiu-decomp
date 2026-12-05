@@ -3,7 +3,7 @@
 
 #include "botw/check_size.h"
 #include "botw/ksys/act/ai/Action.h"
-#include "botw/safe_string.h"
+#include "botw/sead/SafeString.h"
 
 namespace ksys {
 namespace snd {
@@ -12,15 +12,15 @@ class ListenerFixPositionAction : public act::ai::Action {
   public:
     explicit ListenerFixPositionAction(const InitArg& arg);
 
+    // No declared destructor: the original is the implicit one, emitted locally with the vtable.
     virtual bool checkDerivedRuntimeTypeInfo(const RuntimeTag* type) const;
     virtual const RuntimeTag* getRuntimeTypeInfo() const;
-    virtual ~ListenerFixPositionAction();
 
     virtual bool oneShot_();
     virtual bool init_(sead::Heap* heap);
     virtual void loadParams_();
 
-    SafeString mFixType_d;
+    sead::SafeString mFixType_d;
 };
 BOTW_CHECK_SIZE(ListenerFixPositionAction, 0x18);
 

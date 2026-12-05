@@ -12,8 +12,13 @@ from pathlib import Path
 
 from .compiler import check_source
 from .compiler import locate as locate_compiler
-from .project import MANIFEST_DIRECTORY, ROOT, functions, manifest_files, validate_source_contract
-from .sources import published
+from .project import FUNCTION_ID, MANIFEST_DIRECTORY, ROOT, functions, manifest_files, validate_source_contract
+from .sources import binds_symbol, published as published_sources
+
+
+def published(root, rows):
+    """Published rows that define C-linkage `fn_` symbols; rows bound to mangled C++ symbols are out of scope."""
+    return {key for key in published_sources(root, rows) if not binds_symbol(rows[key])}
 
 SHIMS = """typedef float __vec2x32float__ __attribute__((vector_size(8)));
 #define __bytereversed
@@ -613,6 +618,7 @@ def audit_contracts(root=ROOT, libclang=None, compiler=None, reference_root=None
     callers = {key for key in defined if rows[key].get("bindings")}
     all_edges = sorted(
         (key, callee) for key in callers for callee in rows[key]["bindings"]
+        if FUNCTION_ID.fullmatch(callee) and not (callee in rows and binds_symbol(rows[callee]))
     )
     edges = [(caller, callee) for caller, callee in all_edges if callee in defined]
     unknown = sorted({callee for caller, callee in all_edges if callee not in defined})

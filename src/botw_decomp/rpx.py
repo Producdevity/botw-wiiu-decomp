@@ -441,9 +441,9 @@ def reference_bytes(image: Rpx, row: dict) -> bytes:
             expected = contract(size, data_bindings, row.get("data_relocations", []))
         except ValueError as exc:
             raise RpxError(str(exc)) from exc
-        actual = tuple((item["site"] - address, item["type"], f"data_{item['destination']:08x}",
-                        item["destination"]) for item in original_data)
-        if actual != expected:
+        # Vtable bindings name the data by its symbol; the field and its destination must still agree.
+        actual = tuple((item["site"] - address, item["type"], item["destination"]) for item in original_data)
+        if actual != tuple((offset, kind, destination) for offset, kind, _, destination in expected):
             raise RpxError("trusted data relocation contract disagrees with original fields")
     if "code" in components:
         try:

@@ -79,9 +79,10 @@ def unit_additions(name: str, old: bytes | None, new: bytes, rows: dict[str, dic
     """Functions a unit-file change adds, or None unless it keeps every line and definition and adds only its own."""
     if not additive(old, new):
         return None
-    before = source_files.defined_functions(old.decode("utf-8")) if old is not None else set()
-    after = source_files.defined_functions(new.decode("utf-8"))
-    own = {key for key, row in rows.items() if row.get("source") == name}
+    own_rows = [row for row in rows.values() if row.get("source") == name]
+    before = source_files.unit_definitions(name, old.decode("utf-8") if old is not None else None, own_rows)
+    after = source_files.unit_definitions(name, new.decode("utf-8"), own_rows)
+    own = {row["id"] for row in own_rows}
     if not before <= after or not after <= own:
         return None
     return after - before

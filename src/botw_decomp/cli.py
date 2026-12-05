@@ -17,12 +17,30 @@ from .context import write_context
 from .draft import write_draft
 from .disassembly import disassemble
 from .matching import compare_function, compare_function_hash, compare_function_set
-from .project import ROOT, compilation_members, functions, local_config, read_json, write_json
+from .project import ROOT, compilation_members, functions, is_vtable, local_config, read_json, write_json
 from .rpx import load, reference_bytes
 
 
 def emit(value):
     print(json.dumps(value, indent=2, sort_keys=True))
+
+
+def resolution_bindings(row: dict, references: dict) -> dict[str, int]:
+    """Callee names a row may reference: its bindings, plus the mangled symbol each bound row defines.
+
+    A name that would resolve to two addresses is dropped, so a reference to it fails as unresolved.
+    """
+    names, ambiguous = {}, set()
+    for key, value in row.get("bindings", {}).items():
+        address = int(value, 16)
+        bound = references.get(key)
+        aliases = [key]
+        if bound is not None and bound["symbol"] != key and int(bound["address"], 16) == address:
+            aliases.append(bound["symbol"])
+        for name in aliases:
+            if names.setdefault(name, address) != address:
+                ambiguous.add(name)
+    return {name: address for name, address in names.items() if name not in ambiguous}
 
 
 def verify(row: dict, cxx: str, root: Path = ROOT, image=None, source: Path | None = None,
@@ -65,7 +83,7 @@ def verify_profile(row: dict, cxx: str, root: Path, image, source: Path | None, 
                     "supporting_checks": [item for item in group["results"] if item["symbol"] != row["symbol"]]}
         obj = compiler.compile_source(cxx, source, root / "include", profile)
         address = int(row["address"], 16)
-        bindings = {key: int(value, 16) for key, value in row.get("bindings", {}).items()}
+        bindings = resolution_bindings(row, references or {})
         data_bindings = {key: int(value, 16) for key, value in row.get("data_bindings", {}).items()}
         if image is not None:
             original = reference_bytes(image, row)
@@ -88,13 +106,14 @@ def verify_unit(selected: list[dict], cxx: str, root: Path = ROOT, image=None, s
                 references: dict | None = None, *, diffs: dict | None = None) -> list[dict]:
     """Compile a unit file once per needed profile and check each selected row by its symbol.
 
-    Every explicit `fn_` definition in the file is placed at its original address, so calls
-    between them resolve; a row only matches under one of its own allowed profiles.
+    Every explicit `fn_` definition and every bound mangled symbol is placed at its original
+    address, so calls between them resolve; a row only matches under one of its own allowed profiles.
     """
     unit = selected[0]["source"]
     if any(row["source"] != unit for row in selected):
         raise ValueError("verify_unit needs rows from one source")
     references = functions(root) if references is None else references
+    unit_rows = [row for row in references.values() if row["source"] == unit]
     path = source or root / unit
     results = {}
     pending = []
@@ -103,7 +122,7 @@ def verify_unit(selected: list[dict], cxx: str, root: Path = ROOT, image=None, s
     else:
         try:
             compiler.check_source(path)
-            defined = sources.read_definitions(path)
+            defined = sources.unit_definitions(unit, path.read_text(encoding="utf-8"), unit_rows)
         except (ValueError, OSError) as error:
             return [{"function": row["id"], "compiler_profile": compiler.profiles(row)[0],
                      "status": "rejected", "matched": False, "reason": str(error)} for row in selected]
@@ -121,6 +140,8 @@ def verify_unit(selected: list[dict], cxx: str, root: Path = ROOT, image=None, s
         else:
             pending.append(row)
     scope = {member["symbol"]: {"address": int(member["address"], 16), "size": None} for member in members}
+    vtables = {name: int(value, 16) for row in unit_rows for name, value in row.get("data_bindings", {}).items()
+               if is_vtable(name)}
     order = []
     for row in pending:
         order.extend(profile for profile in compiler.profiles(row) if profile not in order)
@@ -137,8 +158,8 @@ def verify_unit(selected: list[dict], cxx: str, root: Path = ROOT, image=None, s
                       "unit_source": unit, "unit_functions": len(members)}
             compared = {}
             for row in wanted:
-                bindings = {key: int(value, 16) for key, value in row.get("bindings", {}).items()}
-                options = {"data_bindings": {key: int(value, 16) for key, value in row.get("data_bindings", {}).items()},
+                bindings = resolution_bindings(row, references)
+                options = {"vtables": vtables, "data_bindings": {key: int(value, 16) for key, value in row.get("data_bindings", {}).items()},
                            "data_relocations": row.get("data_relocations", []),
                            "import_relocations": row.get("import_relocations"),
                            "code_relocations": row.get("code_relocations"), "function_scope": scope}
