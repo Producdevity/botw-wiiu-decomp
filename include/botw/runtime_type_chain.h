@@ -123,6 +123,28 @@ template <class Class, class Base> struct SelectBoolResult {
     }
 };
 
+template <class Class, class Base> struct SelectBoolCached {
+    static bool isDerivedFrom(const RuntimeTag* other) {
+        const RuntimeTag* cls = Class::address();
+        return other == cls ? true : Base::isDerivedFrom(other);
+    }
+};
+
+template <class Class, class Base> struct SelectBoolResultCached {
+    static bool isDerivedFrom(const RuntimeTag* other) {
+        const RuntimeTag* cls = Class::address();
+        bool result = other == cls ? true : Base::isDerivedFrom(other);
+        return result;
+    }
+};
+
+template <class Class, class Base> struct SelectBoolMasked {
+    static bool isDerivedFrom(const RuntimeTag* other) {
+        const RuntimeTag* cls = Class::address();
+        return other == cls ? true : Base::isDerivedFrom(other) & 0xffu;
+    }
+};
+
 // Class0 is the queried class and the last class the root of the hierarchy.
 // TypeChain3 only names the three classes: its query is written inline in the
 // function, because any wrapper level around it changes the code.
@@ -146,6 +168,19 @@ struct TypeChain4
 template <class Class0, class Class1, class Class2, class Class3, class Class4>
 struct TypeChain5
     : SelectNonZero<Class0, Masked<Class1, Cached<Class2, Early<Class3, Leaf<Class4> > > > > {};
+
+template <class Class0, class Class1, class Class2, class Class3, class Class4, class Class5,
+          class Class6>
+struct TypeChain7
+    : SelectNonZero<
+          Class0,
+          SelectBoolCached<
+              Class1,
+              SelectBoolResultCached<
+                  Class2,
+                  SelectBoolMasked<Class3,
+                                   EarlyBoolNonZero<Class4, Early<Class5, Leaf<Class6> > > > > > > {
+};
 
 template <class Class0, class Class1, class Class2, class Class3, class Class4, class Class5,
           class Class6, class Class7>
@@ -223,6 +258,21 @@ struct TypeChain8
     typedef ::runtime_type_chain::TypeChain5<                                                      \
         RUNTIME_TYPE(k0, g0, s0, v0), RUNTIME_TYPE(k1, g1, s1, v1), RUNTIME_TYPE(k2, g2, s2, v2),  \
         RUNTIME_TYPE(k3, g3, s3, v3), RUNTIME_TYPE(k4, g4, s4, v4)>                                \
+        Chain
+
+#define DECLARE_RUNTIME_TYPE_CHAIN7(Chain, k0, g0, s0, v0, k1, g1, s1, v1, k2, g2, s2, v2, k3, g3, \
+                                    s3, v3, k4, g4, s4, v4, k5, g5, s5, v5, k6, g6, s6, v6)        \
+    RUNTIME_TYPE_DATA(g0, s0, v0)                                                                  \
+    RUNTIME_TYPE_DATA(g1, s1, v1)                                                                  \
+    RUNTIME_TYPE_DATA(g2, s2, v2)                                                                  \
+    RUNTIME_TYPE_DATA(g3, s3, v3)                                                                  \
+    RUNTIME_TYPE_DATA(g4, s4, v4)                                                                  \
+    RUNTIME_TYPE_DATA(g5, s5, v5)                                                                  \
+    RUNTIME_TYPE_DATA(g6, s6, v6)                                                                  \
+    typedef ::runtime_type_chain::TypeChain7<                                                      \
+        RUNTIME_TYPE(k0, g0, s0, v0), RUNTIME_TYPE(k1, g1, s1, v1), RUNTIME_TYPE(k2, g2, s2, v2),  \
+        RUNTIME_TYPE(k3, g3, s3, v3), RUNTIME_TYPE(k4, g4, s4, v4), RUNTIME_TYPE(k5, g5, s5, v5),  \
+        RUNTIME_TYPE(k6, g6, s6, v6)>                                                              \
         Chain
 
 #define DECLARE_RUNTIME_TYPE_CHAIN8(Chain, k0, g0, s0, v0, k1, g1, s1, v1, k2, g2, s2, v2, k3, g3, \
