@@ -91,4 +91,5 @@ file scope, not inside a new `namespace` or `extern "C"` block.
 4. **Bulk.** If a PR adds or modifies more than 10 `reconstructions/` or `src/` `.cpp` files
    that are identical once hex numbers and ids (`0x...`, `fn_XXXXXXXX`, `data_XXXXXXXX`,
    `Name_XXXXXXXX`) are normalised and whitespace is collapsed, it fails. Write one macro or
-   template and one line per use.
+   template and one line per use. A group whose files all existed, were already identical to each other before
+   the change and all got shorter passes: that is existing duplication being reduced to template uses.
