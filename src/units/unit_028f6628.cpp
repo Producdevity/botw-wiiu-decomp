@@ -44,7 +44,7 @@ struct Entry {
     u8 flags;
 };
 
-struct Object {
+struct OwnerEnableContext {
     void* owner;
     unsigned char unknown_4[0x3C];
     u8* enabled;
@@ -52,8 +52,9 @@ struct Object {
 } // namespace
 
 extern "C" s32 fn_028f655c(void* object_ptr) {
-    if (*((Object*)object_ptr)->enabled != 0) {
-        Entry* entry = (Entry*)fn_02b5c8fc(((Object*)object_ptr)->owner);
+    if (*static_cast<OwnerEnableContext*>(object_ptr)->enabled != 0) {
+        Entry* entry = reinterpret_cast<Entry*>(
+            fn_02b5c8fc(static_cast<OwnerEnableContext*>(object_ptr)->owner));
         if (entry != 0) {
             return (entry->flags >> 6U) & 1;
         }

@@ -14,7 +14,7 @@ struct DualInterfaceObject;
 extern "C" void fn_039883bc(DualInterfaceObject*, unsigned);
 
 namespace {
-struct Object {
+struct DualInterfaceOwner {
     unsigned char unknown_0[0x1A4];
     unsigned char dual_interface[1];
 };
@@ -22,7 +22,9 @@ struct Object {
 
 extern "C" void fn_028a727c(void* object, s32 flags) {
     if (object != 0) {
-        fn_039883bc((DualInterfaceObject*)((Object*)object)->dual_interface, 2U);
+        fn_039883bc(reinterpret_cast<DualInterfaceObject*>(
+                        static_cast<DualInterfaceOwner*>(object)->dual_interface),
+                    2U);
         fn_037b7d90(object, 0U);
         if (flags & 1) {
             fn_0308e6d0(object);

@@ -22,7 +22,7 @@ extern "C" f32 data_10150df4;
 extern "C" s32 data_10150df8;
 
 namespace {
-struct Object {
+struct FloatValueTarget {
     char unknown_0[0x24];
     f32 value;
 };
@@ -30,7 +30,7 @@ struct Object {
 
 extern "C" void fn_02896c58(void* object, void* argument) {
     fn_037b8284(object, &data_10150df8, argument);
-    ((Object*)object)->value = data_10150df4;
+    static_cast<FloatValueTarget*>(object)->value = data_10150df4;
 }
 
 extern "C" void fn_02896d98(void*) {}

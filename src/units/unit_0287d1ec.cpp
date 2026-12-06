@@ -36,7 +36,7 @@ struct Source;
 extern "C" void fn_0398863c(Binding*, Source*, const unsigned int*);
 
 namespace {
-struct Object {
+struct ValueSourceContext {
     char unknown_0[0x28];
     float* value_source;
     char key[0x50 - 0x2C];
@@ -48,7 +48,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0287c600(void* object) {
-    Object* self = (Object*)object;
+    ValueSourceContext* self = static_cast<ValueSourceContext*>(object);
     fn_0398863c((Binding*)self->binding, self->source,
                 (const unsigned int*)&self->key[0x30 - 0x2C]);
     self->value = *self->value_source;

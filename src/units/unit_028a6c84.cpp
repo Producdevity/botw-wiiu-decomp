@@ -59,7 +59,7 @@ extern "C" void fn_028a68b4(void* self) {
 extern "C" float fn_02b6bce4(void*, void*);
 
 namespace {
-struct Object {
+struct OwnerKeyScaleSource {
     void* owner;
     char unknown_4[0x20];
     void** key;
@@ -70,10 +70,11 @@ struct Object {
 } // namespace
 
 extern "C" float fn_028a6930(void* object) {
-    void*** keyRef = &((Object*)object)->key;
-    float** scaleRef = &((Object*)object)->scale;
-    float* base = ((Object*)object)->base;
-    return fn_02b6bce4(((Object*)object)->owner, **keyRef) * **scaleRef + *base;
+    void*** keyRef = &static_cast<OwnerKeyScaleSource*>(object)->key;
+    float** scaleRef = &static_cast<OwnerKeyScaleSource*>(object)->scale;
+    float* base = static_cast<OwnerKeyScaleSource*>(object)->base;
+    return fn_02b6bce4(static_cast<OwnerKeyScaleSource*>(object)->owner, **keyRef) * **scaleRef +
+           *base;
 }
 
 extern "C" bool fn_028a6eac(const unsigned char* object) { return (object[11] & 2) != 0; }

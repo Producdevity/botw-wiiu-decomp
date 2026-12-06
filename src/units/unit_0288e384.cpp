@@ -32,7 +32,7 @@ typedef int s32;
 typedef float f32;
 
 namespace {
-struct Object {
+struct IdFlagContext {
     s32 id;
     char unknown_4[0x30];
     s8 flag;
@@ -50,7 +50,7 @@ extern "C" void fn_02950880(int);
 extern "C" void* fn_02b757a8(int);
 
 extern "C" void fn_0288dfec(void* self) {
-    Object* object = (Object*)self;
+    IdFlagContext* object = static_cast<IdFlagContext*>(self);
     object->flag = 0;
     fn_02950880(object->id);
     Target* target = (Target*)fn_02b757a8(object->id);

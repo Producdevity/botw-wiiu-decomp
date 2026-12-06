@@ -6,7 +6,7 @@ typedef int s32;
 extern "C" void fn_0286322c(void*);
 
 namespace {
-struct Object {
+struct VirtualSlotDispatchTarget {
     char unknown_0[0xC];
     void* const* vtable;
 };
@@ -14,7 +14,8 @@ struct Object {
 
 extern "C" void fn_0286b4b0(void* object) {
     fn_0286322c(object);
-    ((s32 (*)(void*, s32))((Object*)object)->vtable[71])(object, 0);
+    reinterpret_cast<s32 (*)(void*, s32)>(
+        static_cast<VirtualSlotDispatchTarget*>(object)->vtable[71])(object, 0);
 }
 
 extern "C" void fn_037b8284(void*, const void*, void*);

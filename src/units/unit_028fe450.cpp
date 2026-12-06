@@ -87,7 +87,7 @@ struct Owner {
     void* manager;
 };
 
-struct Object {
+struct OwnerFlagContext {
     Owner* owner;
     char unknown_4[0x98];
     unsigned char flag;
@@ -95,10 +95,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_028fe258(void* object) {
-    fn_02b74ac8(((Object*)object)->owner);
-    void* manager = ((Object*)object)->owner->manager;
+    fn_02b74ac8(static_cast<OwnerFlagContext*>(object)->owner);
+    void* manager = static_cast<OwnerFlagContext*>(object)->owner->manager;
     if (manager != 0) {
-        fn_0348e0e0(manager, (void*)((Object*)object)->flag);
+        fn_0348e0e0(manager, reinterpret_cast<void*>(static_cast<OwnerFlagContext*>(object)->flag));
     }
     fn_028fd050(object, (void*)1);
 }

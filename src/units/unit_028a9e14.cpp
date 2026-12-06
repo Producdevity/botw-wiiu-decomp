@@ -17,7 +17,7 @@ typedef int s32;
 extern "C" void fn_028c3be0(void*);
 
 namespace {
-struct Object {
+struct VtableFlagOwner {
     char unknown_0[0xC];
     void* const* vtable;
     char unknown_10[0x381];
@@ -26,7 +26,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_028a9c10(void* object) {
-    Object* self = (Object*)object;
+    VtableFlagOwner* self = static_cast<VtableFlagOwner*>(object);
     fn_028c3be0(object);
     if (self->flag == 0) {
         ((s32 (*)(void*))self->vtable[85])(object);

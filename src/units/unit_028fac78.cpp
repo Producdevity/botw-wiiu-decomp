@@ -66,7 +66,7 @@ struct Type {
     void* resource;
 };
 
-struct Object {
+struct TypeEnabledContext {
     Type* type;
     char unknown_4[0x71 - 4];
     u8 enabled;
@@ -74,7 +74,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_028f9f94(void* object) {
-    Object* self = (Object*)object;
+    TypeEnabledContext* self = static_cast<TypeEnabledContext*>(object);
 
     if (self->enabled != 0) {
         void* resource = self->type->resource;

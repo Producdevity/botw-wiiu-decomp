@@ -14,7 +14,7 @@ extern "C" int fn_0378c7b0(void*);
 extern "C" void fn_0378c840(void*);
 
 namespace {
-struct Object {
+struct HandleValidTarget {
     char unknown_0[0x38];
     s32 handle;
     u8 valid;
@@ -22,7 +22,8 @@ struct Object {
 } // namespace
 
 extern "C" void fn_028d8dfc(void* object) {
-    if (((Object*)object)->handle != 0 || ((Object*)object)->valid != 0) {
+    if (static_cast<HandleValidTarget*>(object)->handle != 0 ||
+        static_cast<HandleValidTarget*>(object)->valid != 0) {
         if (fn_0378c7b0((char*)object + 0x38) != 0) {
             fn_0378c840((char*)object + 0x38);
             fn_028d8bd8(object);
