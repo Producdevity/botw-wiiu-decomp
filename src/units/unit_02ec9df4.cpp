@@ -81,14 +81,14 @@ typedef int s32;
 extern "C" int fn_03c91c08(void*);
 
 namespace {
-struct Object {
+struct TypeQueryGate {
     char unknown_0[0x48];
     s32 type;
 };
 } // namespace
 
 extern "C" u8 fn_02ec9aa4(void* object) {
-    Object* self = (Object*)object;
+    TypeQueryGate* self = static_cast<TypeQueryGate*>(object);
     s32 result = 0;
 
     if (self->type == 7 && fn_03c91c08(self) == 2) {

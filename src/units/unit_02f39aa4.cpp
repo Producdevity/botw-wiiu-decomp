@@ -16,7 +16,7 @@ extern "C" int data_1022b1d0;
 extern "C" int data_1022b1e8;
 
 namespace {
-struct Object {
+struct TripleVtableDestroyTarget {
     char unknown_0[0x10];
     void* vtable_10;
     char unknown_14[0x90];

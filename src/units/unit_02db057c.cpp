@@ -34,16 +34,16 @@ extern "C" void fn_02db047c(void* object, unsigned flags) {
 extern "C" int data_101e99b0;
 
 namespace {
-struct Object {
+struct ValueTablePair {
     int value;
     int* table;
 };
 } // namespace
 
 extern "C" void fn_02db05d0(void* storage) {
-    Object* object = (Object*)storage;
+    ValueTablePair* object = static_cast<ValueTablePair*>(storage);
 
-    if (object != 0 || (object = (Object*)fn_0308e578(8U), object != 0)) {
+    if (object != 0 || (object = static_cast<ValueTablePair*>(fn_0308e578(8U)), object != 0)) {
         object->value = 0;
         object->table = &data_101e99b0;
     }

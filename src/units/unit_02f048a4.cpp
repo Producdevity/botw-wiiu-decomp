@@ -96,7 +96,7 @@ extern "C" void fn_02ef7c98(void*);
 extern "C" const unsigned char data_10263a00[];
 
 namespace {
-struct Object {
+struct ByteStoreTarget {
     char unknown_0[0x10];
     u8* target;
 };
@@ -105,7 +105,7 @@ struct Object {
 extern "C" void fn_02ef7ce8(void* object) {
     if (fn_02ef7b08(object) != 0) {
         fn_02ef7c98(object);
-        *((Object*)object)->target = data_10263a00[0];
+        *static_cast<ByteStoreTarget*>(object)->target = data_10263a00[0];
         fn_02ef7ba0(object, 6U);
     }
 }

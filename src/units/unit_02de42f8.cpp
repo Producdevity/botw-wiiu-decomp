@@ -57,7 +57,7 @@ extern "C" s32 data_101ee44c;
 extern "C" s32 data_101ee474;
 
 namespace {
-struct Object {
+struct DualVtableDestroyTarget {
     s32* vtable;
     char unknown_4[0x130];
     s32* vtable_134;
@@ -66,8 +66,8 @@ struct Object {
 
 extern "C" void fn_02de3778(void* object, s32 flags) {
     if (object != 0) {
-        ((Object*)object)->vtable = &data_101ee44c;
-        ((Object*)object)->vtable_134 = &data_101ee474;
+        static_cast<DualVtableDestroyTarget*>(object)->vtable = &data_101ee44c;
+        static_cast<DualVtableDestroyTarget*>(object)->vtable_134 = &data_101ee474;
         fn_02de5ab8((char*)object + 0x1C8, 2);
         fn_02de5ab8((char*)object + 0x1BC, 2);
         fn_02de6728((char*)object + 4, 0U);
