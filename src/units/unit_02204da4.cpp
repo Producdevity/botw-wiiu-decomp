@@ -23,9 +23,9 @@ extern "C" float fn_03c6fcf0(const float*);
 namespace {
 struct Object {
     s32 base;
-    char padding_4[7];
+    char unknown_4[7];
     u8 flags;
-    char padding_c[0x28];
+    char unknown_c[0x28];
     f32 scale_x;
     f32 scale_y;
 };

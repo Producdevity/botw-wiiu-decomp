@@ -79,7 +79,7 @@ extern "C" bool fn_0265e398(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -98,7 +98,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

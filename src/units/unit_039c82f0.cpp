@@ -465,12 +465,12 @@ extern "C" void fn_039ce9f8(void* object, unsigned flags) {
 
 namespace {
 struct Inner {
-    unsigned char padding_0[0x2B08];
+    unsigned char unknown_0[0x2B08];
     int value;
 };
 
 struct Object {
-    unsigned char padding_0[0x1C];
+    unsigned char unknown_0[0x1C];
     Inner* inner;
 };
 } // namespace

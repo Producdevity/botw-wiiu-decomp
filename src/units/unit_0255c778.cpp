@@ -48,9 +48,9 @@ extern "C" bool fn_0255b98c(void* p) { return true; }
 namespace {
 struct Object {
     void* source;
-    char padding_4[0x1C];
+    char unknown_4[0x1C];
     void** slot_20;
-    char padding_24[8];
+    char unknown_24[8];
     float* base_2c;
 };
 } // namespace

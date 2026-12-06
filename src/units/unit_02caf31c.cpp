@@ -62,13 +62,13 @@ extern "C" const unsigned char data_10549dd0[];
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0xA5C];
+    unsigned char unknown_0[0xA5C];
     unsigned char state[1];
 };
 
 struct Request {
     Owner* owner;
-    unsigned char padding_4[0x35];
+    unsigned char unknown_4[0x35];
     unsigned char slot;
 };
 } // namespace

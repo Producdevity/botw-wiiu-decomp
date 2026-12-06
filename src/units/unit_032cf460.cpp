@@ -19,7 +19,7 @@ extern "C" bool fn_032cf4e0(const void*, const RuntimeTag* other) {
 
 namespace {
 struct Owner {
-    char padding_0[0x123C];
+    char unknown_0[0x123C];
     unsigned char* flag;
 };
 } // namespace
@@ -38,7 +38,7 @@ extern "C" int* fn_032cf8fc(void* object) {
 
 namespace {
 struct Object {
-    char padding_0[0x123C];
+    char unknown_0[0x123C];
     unsigned char* flag;
 };
 } // namespace

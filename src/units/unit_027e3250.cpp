@@ -55,7 +55,7 @@ extern "C" s32 data_10135788;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x3C];
+    unsigned char unknown_0[0x3C];
     unsigned char member[1];
 };
 

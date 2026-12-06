@@ -41,10 +41,10 @@ extern "C" void fn_02bd0a14(void*, void*, float);
 
 namespace {
 struct Object {
-    char padding_0[0x6C];
+    char unknown_0[0x6C];
     char field_6c[4];
     float value_70;
-    char padding_74[4];
+    char unknown_74[4];
     float value_78;
     float value_7c;
 };

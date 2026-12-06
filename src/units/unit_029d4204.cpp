@@ -11,7 +11,7 @@ extern "C" void fn_0294f720(void*, int, void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x10];
+    char unknown_4[0x10];
     char field_14[0x14];
     char field_28[0x14];
     char field_3c;

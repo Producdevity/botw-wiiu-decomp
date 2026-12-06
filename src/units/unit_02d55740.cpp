@@ -4,7 +4,7 @@ extern "C" void fn_0370e494(void*, void*, int, int, void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x394];
+    char unknown_0[0x394];
     void* node;
 };
 } // namespace
@@ -31,9 +31,9 @@ extern "C" f32 data_101e4b64;
 
 namespace {
 struct Owner {
-    char padding_0[0x8DC];
+    char unknown_0[0x8DC];
     unsigned int flags;
-    char padding_8E0[0x20];
+    char unknown_8e0[0x20];
     unsigned char active;
 };
 } // namespace

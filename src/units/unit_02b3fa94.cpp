@@ -4,7 +4,7 @@ extern "C" bool fn_0378dacc(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     char slot;
 };
 } // namespace

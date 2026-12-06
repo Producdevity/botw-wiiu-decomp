@@ -88,9 +88,9 @@ extern "C" void* fn_028b62d0(void* p) { return (char*)p + 104; }
 namespace {
 
 struct Object {
-    char pad[104];
+    char unknown_0[104];
     float vector[3];
-    char pad2[72];
+    char unknown_74[72];
     float result;
 };
 

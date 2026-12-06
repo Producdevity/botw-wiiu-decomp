@@ -100,7 +100,7 @@ extern "C" int data_1027a75d;
 
 namespace {
 struct Owner {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     void* defaultTarget;
     void* target;
 };

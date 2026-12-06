@@ -9,7 +9,7 @@ extern "C" void* fn_0312534c(void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x18];
+    unsigned char unknown_0[0x18];
     void* component;
 };
 } // namespace

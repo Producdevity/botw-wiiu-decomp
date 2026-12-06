@@ -33,12 +33,12 @@ extern "C" bool fn_027f9a28(void*, void*) { return true; }
 
 namespace {
 struct Vtable {
-    char padding_0[0x2BC];
+    char unknown_0[0x2BC];
     int* (*getSlot)(void*);
 };
 
 struct Target {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     Vtable* vtable;
 };
 } // namespace
@@ -58,11 +58,11 @@ extern "C" void fn_027f9a70(void** object) {
 
 namespace {
 struct ClassInfo {
-    char padding_0[0x2BC];
+    char unknown_0[0x2BC];
     int* (*get_slot)(void*);
 };
 struct Owner {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     ClassInfo* info;
 };
 } // namespace

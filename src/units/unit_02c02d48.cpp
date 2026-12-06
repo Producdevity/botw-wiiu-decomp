@@ -19,7 +19,7 @@ extern "C" void* fn_02c02d00(void* p) { return (char*)p + 1372; }
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x53C];
+    unsigned char unknown_0[0x53C];
     int value;
 };
 } // namespace

@@ -13,7 +13,7 @@ extern "C" int fn_037e5ec0(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     int value_10;
     int value_14;
     char member[1];

@@ -150,7 +150,7 @@ extern "C" s32 data_10062b68;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0xF0];
+    unsigned char unknown_0[0xF0];
     unsigned char member_f0[1];
 };
 

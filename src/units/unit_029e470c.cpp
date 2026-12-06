@@ -31,22 +31,22 @@ struct Vec3 {
 };
 
 struct Source {
-    char padding_0[0x40];
+    char unknown_0[0x40];
     f32 x;
-    char padding_44[0xC];
+    char unknown_44[0xC];
     f32 y;
-    char padding_54[0xC];
+    char unknown_54[0xC];
     f32 z;
 };
 
 struct Owner {
-    char padding_0[0x204];
+    char unknown_0[0x204];
     f32 x;
-    char padding_208[0xC];
+    char unknown_208[0xC];
     f32 y;
-    char padding_218[0xC];
+    char unknown_218[0xC];
     f32 z;
-    char padding_228[0x108];
+    char unknown_228[0x108];
     Source* source;
 };
 } // namespace

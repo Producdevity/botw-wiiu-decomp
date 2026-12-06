@@ -8,7 +8,7 @@ typedef unsigned char u8;
 
 namespace {
 struct Node {
-    unsigned char padding_0[0x30];
+    unsigned char unknown_0[0x30];
     u8* active;
 };
 } // namespace

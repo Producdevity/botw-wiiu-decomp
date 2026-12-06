@@ -11,7 +11,7 @@ extern "C" void* fn_037966a8(void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x6C];
+    char unknown_4[0x6C];
     char field_70;
 };
 } // namespace
@@ -39,7 +39,7 @@ extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9aa8(const void*, void*, const void*);
 
 struct Fn024131c0Self {
-    unsigned char base[92];
+    unsigned char unknown_0[92];
     void* params[4];
 };
 

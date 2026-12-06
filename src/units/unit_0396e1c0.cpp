@@ -78,7 +78,7 @@ extern "C" bool fn_0396d5ac(const void* data);
 
 namespace {
 struct ByamlHeader {
-    unsigned char pad0[12];
+    unsigned char unknown_0[12];
     unsigned int dataOffset;
 };
 struct ByamlView {
@@ -146,7 +146,7 @@ extern "C" void fn_0396d03c(void*, void*);
 
 namespace {
 struct Root {
-    int padding_0;
+    int unknown_0;
     int offset;
 };
 } // namespace

@@ -71,13 +71,13 @@ extern "C" void fn_030bb69c(void* state);
 
 namespace {
 struct ActiveEntry {
-    char padding_0[8];
+    char unknown_0[8];
     int state;
 };
 struct Manager {
-    char padding_0[16];
+    char unknown_0[16];
     char lock[60];
-    char padding_4C[0x37E98 - 0x4C];
+    char unknown_4c[0x37E98 - 0x4C];
     ActiveEntry* active;
 };
 } // namespace

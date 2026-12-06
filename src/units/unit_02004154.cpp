@@ -8,9 +8,9 @@ extern "C" bool fn_0378da88(void*);
 
 namespace {
 struct Actor {
-    char padding_0[0x3A0];
+    char unknown_0[0x3A0];
     void* target;
-    char padding_3A4[0x844 - 0x3A4];
+    char unknown_3a4[0x844 - 0x3A4];
     char slots[1];
 };
 } // namespace

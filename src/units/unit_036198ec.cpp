@@ -36,9 +36,9 @@ extern "C" FastMutexSection* fn_030bb49c(FastMutexSection*);
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     s8 enabled;
-    char padding_11[3];
+    char unknown_11[3];
     char mutex[0x3C];
 };
 } // namespace

@@ -14,7 +14,7 @@ struct InferredInner {
 };
 
 struct InferredObject {
-    unsigned char padding_0[460];
+    unsigned char unknown_0[460];
     InferredInner* inner;
 };
 } // namespace

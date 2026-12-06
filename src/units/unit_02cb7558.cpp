@@ -43,7 +43,7 @@ extern "C" unsigned int fn_02d82148(const void*);
 namespace {
 struct Object {
     InferredObject* target;
-    char padding_4[0x58];
+    char unknown_4[0x58];
     unsigned char flag;
 };
 } // namespace

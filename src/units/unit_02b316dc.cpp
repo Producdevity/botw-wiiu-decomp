@@ -28,9 +28,9 @@ extern "C" void fn_02b31208(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x30];
+    char unknown_0[0x30];
     u8 initialised;
-    char padding_31[0x1F];
+    char unknown_31[0x1F];
     u8 value;
 };
 } // namespace

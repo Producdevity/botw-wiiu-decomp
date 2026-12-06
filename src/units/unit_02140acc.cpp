@@ -26,7 +26,7 @@ extern "C" void fn_021409b8(void* object, unsigned flags) {
 
 namespace {
 struct Actor {
-    char padding_0[1079];
+    char unknown_0[1079];
     unsigned char flag;
 };
 } // namespace

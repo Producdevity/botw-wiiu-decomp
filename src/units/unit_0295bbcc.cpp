@@ -49,12 +49,12 @@ extern "C" StatefulEntry* fn_0378af4c(void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[8];
+    char unknown_4[8];
     u8* vtable;
 };
 
 struct EntryView {
-    char padding_0[0x54];
+    char unknown_0[0x54];
     u8 state;
 };
 } // namespace

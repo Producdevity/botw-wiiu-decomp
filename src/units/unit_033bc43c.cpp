@@ -39,7 +39,7 @@ extern "C" void fn_0379c1b4(void*, void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x610];
+    char unknown_0[0x610];
     char field_610[0xC];
     char field_61c;
 };
@@ -61,14 +61,14 @@ typedef int s32;
 
 namespace {
 struct Linked {
-    unsigned char padding_0[0x61C];
+    unsigned char unknown_0[0x61C];
     s8 flag;
 };
 
 struct Entity {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     void* const* vtable;
-    unsigned char padding_EC[0x63C];
+    unsigned char unknown_ec[0x63C];
     s8 flag;
 };
 } // namespace

@@ -39,11 +39,11 @@ extern "C" int data_102229fc;
 
 namespace {
 struct Vtable {
-    unsigned char padding_0[0xCC];
+    unsigned char unknown_0[0xCC];
     void (*notify)();
 };
 struct Node {
-    unsigned char padding_0[0x14];
+    unsigned char unknown_0[0x14];
     Vtable* vtable;
 };
 struct Holder {

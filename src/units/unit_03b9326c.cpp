@@ -56,12 +56,12 @@ extern "C" ObjectHandlePair fn_03b91224(void* owner, void* key) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     char* value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[24];
+    unsigned char unknown_0[24];
     InferredInner* inner;
 };
 } // namespace
@@ -79,7 +79,7 @@ extern "C" void fn_03b92430(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x6C];
+    char unknown_0[0x6C];
     void* child;
 };
 } // namespace

@@ -33,7 +33,7 @@ extern "C" void fn_0294f828(void*, void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x74];
+    char unknown_4[0x74];
     float value_78;
     float value_7c;
 };

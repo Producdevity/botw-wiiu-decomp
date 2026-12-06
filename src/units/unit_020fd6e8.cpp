@@ -5,12 +5,12 @@ extern "C" bool fn_020fd22c(void* p) { return true; }
 
 namespace {
 struct Vtable {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     void (*method_1c)(void*);
 };
 
 struct Object {
-    char padding_0[0xa0];
+    char unknown_0[0xa0];
     int value_a0;
     Vtable* vtable;
 };

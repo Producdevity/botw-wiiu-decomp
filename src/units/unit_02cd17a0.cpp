@@ -53,7 +53,7 @@ extern "C" unsigned int fn_02d82148(const void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x12A9];
+    unsigned char unknown_0[0x12A9];
     unsigned char enabled;
 };
 } // namespace

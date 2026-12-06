@@ -24,7 +24,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" void fn_030e9c7c(void*, void*, void*);
 
 struct RemainsWaterNormal {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     void* params[4];
 };
 
@@ -72,7 +72,7 @@ extern "C" bool fn_0286b0fc(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -91,7 +91,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

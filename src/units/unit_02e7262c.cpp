@@ -19,7 +19,7 @@ extern "C" void fn_02e715d4(void* object, int value, int index) {
 
 namespace {
 struct ObjectView {
-    unsigned char padding_0[44];
+    unsigned char unknown_0[44];
     const void* vtable;
     unsigned char base48[84];
     unsigned char member132[324];
@@ -73,14 +73,14 @@ extern "C" void fn_02e71720(void* object, unsigned flags) {
 
 namespace {
 struct Child {
-    unsigned char padding_0[0x10];
+    unsigned char unknown_0[0x10];
     void* const* vtable;
 };
 
 struct Parent {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     Child* child;
-    unsigned char padding_8[0x1C0];
+    unsigned char unknown_8[0x1C0];
     signed char pending;
 };
 } // namespace
@@ -97,11 +97,11 @@ extern "C" void fn_02e71d04(void* object) {
 
 namespace {
 struct InferredValue {
-    unsigned char padding[28];
+    unsigned char unknown_0[28];
     float value;
 };
 struct InferredObject {
-    unsigned char padding[816];
+    unsigned char unknown_0[816];
     InferredValue* volatile source;
     float first;
     float second;

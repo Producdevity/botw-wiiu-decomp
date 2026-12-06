@@ -50,10 +50,10 @@ namespace {
 typedef int (*Method)(void*, int);
 
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     unsigned char enabled;
     unsigned char pending;
-    char padding_6[2];
+    char unknown_6[2];
     void* const* vtable;
 };
 } // namespace

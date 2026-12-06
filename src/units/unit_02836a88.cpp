@@ -49,9 +49,9 @@ extern "C" void fn_02836670(void* handle) {
 
 namespace {
 struct Pair {
-    unsigned char padding_0[0x50];
+    unsigned char unknown_0[0x50];
     const float* source;
-    unsigned char padding_54[4];
+    unsigned char unknown_54[4];
     float first;
     float second;
 };

@@ -52,7 +52,7 @@ extern "C" s32 data_1033ff38;
 
 namespace {
 struct Layout {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     s32* vtable;
 };
 } // namespace
@@ -80,7 +80,7 @@ extern "C" s32 data_10340350;
 
 namespace {
 struct Instance {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     s32* vtable;
 };
 } // namespace

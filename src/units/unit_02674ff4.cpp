@@ -58,7 +58,7 @@ extern "C" void* fn_02674b30();
 
 namespace {
 struct Source {
-    char padding_0[60];
+    char unknown_0[60];
     float x;
     float y;
     float z;

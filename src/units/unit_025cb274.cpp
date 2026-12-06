@@ -65,14 +65,14 @@ struct Object;
 typedef void (*Action)(Object*);
 
 struct Table {
-    char pad0[300];
+    char unknown_0[300];
     Action second;
-    char pad304[212];
+    char unknown_130[212];
     Action first;
 };
 
 struct Object {
-    char pad[12];
+    char unknown_0[12];
     Table* table;
 };
 
@@ -131,7 +131,7 @@ extern "C" bool fn_025cb668(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -150,7 +150,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

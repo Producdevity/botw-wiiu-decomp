@@ -70,7 +70,7 @@ extern "C" void fn_037e6fbc(int);
 namespace {
 struct Owner {
     ByteFlags* flags;
-    unsigned char padding_4[8];
+    unsigned char unknown_4[8];
     s32 index;
 };
 } // namespace
@@ -97,7 +97,7 @@ extern "C" const unsigned char data_10263a00[];
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     u8* target;
 };
 } // namespace

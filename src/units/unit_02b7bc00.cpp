@@ -5,7 +5,7 @@
 
 namespace {
 struct InferredObject {
-    unsigned char padding[640];
+    unsigned char unknown_0[640];
     float value;
 };
 } // namespace
@@ -35,7 +35,7 @@ struct Base;
 typedef bool (*DerivedQuery)(const Base* object, const RuntimeTag* type);
 
 struct Base {
-    unsigned char prefix[28];
+    unsigned char unknown_0[28];
     void* const* vtable;
 };
 
@@ -43,7 +43,7 @@ struct Owner;
 typedef Base* (*ComponentGetter)(Owner* owner);
 
 struct Owner {
-    unsigned char prefix[232];
+    unsigned char unknown_0[232];
     void* const* vtable;
 };
 
@@ -131,7 +131,7 @@ extern "C" void fn_02b74e68(void* p) {
 
 namespace {
 struct Object {
-    unsigned char padding_0[24];
+    unsigned char unknown_0[24];
     unsigned state;
 };
 } // namespace
@@ -184,7 +184,7 @@ extern "C" void fn_02b7514c(void* object) {
 
 namespace {
 struct Entry {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     int index;
 };
 } // namespace

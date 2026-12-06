@@ -3,10 +3,10 @@
 #include "botw/runtime_type_chain.h"
 
 struct Counts {
-    unsigned char unknown[112];
+    unsigned char unknown_0[112];
     int first[4];
     int second[4];
-    unsigned char padding[384];
+    unsigned char unknown_90[384];
     int index;
 };
 static inline const int& countAt(const int* values, unsigned index) {
@@ -42,9 +42,9 @@ extern "C" void fn_02865c54(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0x1A8];
+    char unknown_0[0x1A8];
     s32 value_1a8;
-    char padding_1ac[0x30];
+    char unknown_1ac[0x30];
     s32 value_1dc;
 };
 } // namespace
@@ -97,7 +97,7 @@ extern "C" bool fn_028681ec(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -116,7 +116,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

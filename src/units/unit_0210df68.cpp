@@ -31,7 +31,7 @@ extern "C" int fn_033976b4(void*);
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     char member[1];
 };
 } // namespace

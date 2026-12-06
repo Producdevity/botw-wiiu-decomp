@@ -18,7 +18,7 @@ extern "C" s32 data_101154d8;
 namespace {
 struct Listener {
     void* owner;
-    unsigned char padding_4[0x40];
+    unsigned char unknown_4[0x40];
     unsigned char first[8];
     unsigned char second[8];
 };
@@ -49,7 +49,7 @@ extern "C" bool fn_026dc304(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -68,7 +68,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

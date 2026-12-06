@@ -1,5 +1,5 @@
 struct Opaque_02c581dc {
-    unsigned char padding_0[16];
+    unsigned char unknown_0[16];
     unsigned int value;
 };
 
@@ -11,9 +11,9 @@ extern "C" char* data_1047c3d8;
 
 namespace {
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     int value_14;
-    char padding_18[0x140];
+    char unknown_18[0x140];
     int state_158;
 };
 } // namespace

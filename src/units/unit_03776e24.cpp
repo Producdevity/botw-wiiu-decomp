@@ -168,7 +168,7 @@ extern "C" void fn_03743cd0(void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x5F0];
+    unsigned char unknown_0[0x5F0];
     unsigned char lock[1];
 };
 } // namespace

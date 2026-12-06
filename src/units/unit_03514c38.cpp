@@ -9,11 +9,11 @@ extern "C" void fn_0351edbc(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x1A8];
+    char unknown_0[0x1A8];
     s8 flag;
 };
 struct Object {
-    char padding_0[0x70];
+    char unknown_0[0x70];
     Owner* owner;
     void* target;
 };

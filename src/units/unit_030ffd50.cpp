@@ -35,14 +35,14 @@ extern "C" int fn_030ff894() { return 1; }
 
 namespace {
 struct Vtable {
-    char padding_0[0x4C];
+    char unknown_0[0x4C];
     void (*method_4C)(void*);
 };
 
 struct Object {
-    char padding_0[7];
+    char unknown_0[7];
     unsigned char state;
-    char padding_8[4];
+    char unknown_8[4];
     int value_c;
     Vtable* vtable;
 };

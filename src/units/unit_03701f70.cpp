@@ -141,15 +141,15 @@ extern "C" char* data_1047bf14;
 
 namespace {
 struct Entry {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     unsigned bits;
 };
 struct Item {
-    char padding_0[4];
+    char unknown_0[4];
     unsigned flags;
 };
 struct Manager {
-    char padding_0[0x940];
+    char unknown_0[0x940];
     Entry* entry;
 };
 } // namespace
@@ -196,7 +196,7 @@ extern "C" void fn_036ff684(void* object) { fn_035ad164(*(int*)((char*)object + 
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned char value;
 };
 } // namespace

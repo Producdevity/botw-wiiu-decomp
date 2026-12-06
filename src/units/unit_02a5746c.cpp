@@ -54,7 +54,7 @@ extern "C" void fn_0314b334(void*, void*, void*);
 extern "C" void fn_0314b1c8(void*, void*, void*);
 
 struct Fn02a573b8Self {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[4];
 };
 

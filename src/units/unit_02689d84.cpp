@@ -11,13 +11,13 @@ struct Vtable {
 };
 
 struct Target {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     Vtable* vtable;
 };
 
 struct Holder {
     Target* target;
-    unsigned char padding_4[0x3C];
+    unsigned char unknown_4[0x3C];
     unsigned char member[1];
 };
 } // namespace
@@ -45,7 +45,7 @@ extern "C" void fn_0370e02c(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x394];
+    char unknown_0[0x394];
     void* component;
 };
 } // namespace
@@ -93,7 +93,7 @@ extern "C" bool fn_02689e04(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -112,7 +112,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

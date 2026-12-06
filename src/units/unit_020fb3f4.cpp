@@ -11,7 +11,7 @@ extern "C" void fn_020fac08(void* object, unsigned flags) {
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x90];
+    char unknown_4[0x90];
     char member_94[0x3C];
     int value_d0;
 };
@@ -39,7 +39,7 @@ extern "C" float data_100201d0;
 namespace {
 struct Owner {
     void* target;
-    char padding_4[0xCC];
+    char unknown_4[0xCC];
     int state;
 };
 } // namespace

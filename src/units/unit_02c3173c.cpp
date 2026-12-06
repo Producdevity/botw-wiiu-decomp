@@ -35,7 +35,7 @@ extern "C" void fn_02c26104(void* p, const void* q) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[516];
+    unsigned char unknown_0[516];
     unsigned int value;
 };
 } // namespace

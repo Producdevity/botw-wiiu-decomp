@@ -21,12 +21,12 @@ extern "C" bool fn_0285cb78(void* p) { return true; }
 
 namespace {
 struct Inner {
-    unsigned char padding_0[0x10];
+    unsigned char unknown_0[0x10];
     unsigned int flags;
 };
 
 struct Outer {
-    unsigned char padding_0[0x3B0];
+    unsigned char unknown_0[0x3B0];
     Inner* inner;
 };
 } // namespace
@@ -66,7 +66,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

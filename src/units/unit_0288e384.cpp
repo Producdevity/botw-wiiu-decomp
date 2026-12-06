@@ -33,12 +33,12 @@ typedef float f32;
 namespace {
 struct Object {
     s32 id;
-    char padding_4[0x30];
+    char unknown_4[0x30];
     s8 flag;
 };
 
 struct Target {
-    char padding_0[0x6C];
+    char unknown_0[0x6C];
     f32 current;
     f32 previous;
 };
@@ -80,7 +80,7 @@ extern "C" bool fn_0288e804(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -99,7 +99,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

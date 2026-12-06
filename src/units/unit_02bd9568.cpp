@@ -9,13 +9,13 @@ extern "C" void* fn_02c0378c(void* holder);
 
 namespace {
 struct Source {
-    char padding_0[0x9E8];
+    char unknown_0[0x9E8];
     float position[3];
 };
 struct Owner {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     char holder;
-    char padding_11[0x2F];
+    char unknown_11[0x2F];
     float first[3];
     float second[3];
     float third[3];

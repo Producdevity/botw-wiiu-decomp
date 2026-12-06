@@ -98,7 +98,7 @@ extern "C" void fn_03bd3e6c(void* object, unsigned flags) {
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x2C];
+    unsigned char unknown_0[0x2C];
     void* buffer;
 };
 } // namespace
@@ -139,10 +139,10 @@ extern "C" void fn_030bb69c(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     int value_c;
     int value_10;
-    char padding_14[0x38];
+    char unknown_14[0x38];
     char lock_4c[1];
 };
 } // namespace
@@ -158,7 +158,7 @@ extern "C" void fn_03bd3fcc(void* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[36];
+    unsigned char unknown_0[36];
     unsigned short value;
 };
 } // namespace
@@ -175,9 +175,9 @@ typedef signed char s8;
 
 namespace {
 struct Buffer {
-    char padding_0[8];
+    char unknown_0[8];
     s32 size;
-    char padding_C[4];
+    char unknown_c[4];
     char lock[1];
 };
 } // namespace

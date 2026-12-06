@@ -32,7 +32,7 @@ extern "C" void fn_02c4fe90();
 namespace {
 struct Object {
     int id;
-    char padding_4[0x4C];
+    char unknown_4[0x4C];
     unsigned char* flag;
 };
 } // namespace

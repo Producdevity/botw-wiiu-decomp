@@ -9,11 +9,11 @@ extern "C" bool fn_029d5218(void* p) { return true; }
 
 namespace {
 struct InferredState {
-    unsigned char padding[28];
+    unsigned char unknown_0[28];
     int value;
 };
 struct InferredOwner {
-    unsigned char padding[944];
+    unsigned char unknown_0[944];
     InferredState* state;
 };
 struct InferredObject {

@@ -10,7 +10,7 @@ extern "C" bool fn_0379b9c0(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x1D94];
+    char unknown_0[0x1D94];
     char block_1d94[0x6A4];
     char block_2438[0x74];
     char block_24ac[1];
@@ -69,7 +69,7 @@ extern "C" const unsigned char data_10549dd0[];
 
 namespace {
 struct Owner {
-    char padding_0[0x1AE4];
+    char unknown_0[0x1AE4];
     f32 scaleX;
     f32 scaleY;
 };
@@ -106,7 +106,7 @@ extern "C" s32 fn_02d6e288(void) {
 
 namespace {
 struct State {
-    unsigned char padding[24];
+    unsigned char unknown_0[24];
     unsigned flags;
 };
 } // namespace

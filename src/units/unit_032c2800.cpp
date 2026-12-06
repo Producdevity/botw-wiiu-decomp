@@ -27,7 +27,7 @@ extern "C" bool fn_032c2008(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -46,7 +46,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace
@@ -75,20 +75,20 @@ extern "C" void fn_032c2130(void*);
 
 namespace {
 struct Source {
-    char padding_0[0x204];
+    char unknown_0[0x204];
     f32 x;
-    char padding_208[0xC];
+    char unknown_208[0xC];
     f32 y;
-    char padding_218[0xC];
+    char unknown_218[0xC];
     f32 z;
 };
 struct Object {
     Source* source;
-    char padding_4[0x30];
+    char unknown_4[0x30];
     f32 x;
     f32 y;
     f32 z;
-    char padding_40[0xC];
+    char unknown_40[0xC];
     s32 state;
 };
 } // namespace

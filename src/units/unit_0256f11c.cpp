@@ -38,7 +38,7 @@ extern "C" void fn_0308e6d0(void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     const void* vtable;
 };
 } // namespace

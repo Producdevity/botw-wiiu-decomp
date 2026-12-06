@@ -10,7 +10,7 @@ struct Allocator {
 };
 
 struct ThreadContext {
-    unsigned char padding_0[0x2C];
+    unsigned char unknown_0[0x2C];
     Allocator* allocator;
 };
 } // namespace

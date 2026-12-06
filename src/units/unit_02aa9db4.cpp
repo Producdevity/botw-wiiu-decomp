@@ -36,7 +36,7 @@ extern "C" const unsigned char data_101a19dc[];
 namespace {
 
 struct Object {
-    unsigned char base[12];
+    unsigned char unknown_0[12];
     const void* vtable;
 };
 

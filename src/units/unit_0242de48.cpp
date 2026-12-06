@@ -18,19 +18,19 @@ extern "C" f32 data_100b3374;
 
 namespace {
 struct Resource {
-    unsigned char padding_0[0x58];
+    unsigned char unknown_0[0x58];
     s32 ready;
 };
 
 struct Holder {
-    unsigned char padding_0[0x68];
+    unsigned char unknown_0[0x68];
     Resource* resource;
 };
 
 struct Object {
-    unsigned char padding_0[0x2C];
+    unsigned char unknown_0[0x2C];
     f32 value;
-    unsigned char padding_30[0x84 - 0x30];
+    unsigned char unknown_30[0x84 - 0x30];
     Holder* holder;
 };
 } // namespace
@@ -61,7 +61,7 @@ extern "C" void fn_03485f68(void*);
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x84];
+    unsigned char unknown_0[0x84];
     void* resource;
 };
 } // namespace

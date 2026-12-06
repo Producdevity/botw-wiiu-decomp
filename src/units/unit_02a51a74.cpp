@@ -67,7 +67,7 @@ typedef int s32;
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* const* vtable;
 };
 } // namespace

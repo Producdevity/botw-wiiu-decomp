@@ -16,12 +16,12 @@ typedef int s32;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x44];
+    char unknown_4[0x44];
     void* entry;
 };
 
 struct Entry {
-    char padding_0[8];
+    char unknown_0[8];
     s32 state;
 };
 } // namespace
@@ -65,7 +65,7 @@ extern "C" bool fn_0298a55c(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -84,7 +84,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

@@ -34,9 +34,9 @@ extern "C" void fn_0378a24c(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x125C];
+    char unknown_0[0x125C];
     void* component;
-    char padding_1260[0x1448 - 0x1260];
+    char unknown_1260[0x1448 - 0x1260];
     s8 active;
 };
 } // namespace

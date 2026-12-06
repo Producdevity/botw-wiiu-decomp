@@ -9,7 +9,7 @@ extern "C" int fn_037e5ec0(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     s32 state;
     char member[0x30];
 };

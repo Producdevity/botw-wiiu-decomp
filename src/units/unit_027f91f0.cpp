@@ -15,7 +15,7 @@ extern "C" unsigned char data_1057f3c4[];
 
 namespace {
 struct ContextView {
-    unsigned char prefix[108];
+    unsigned char unknown_0[108];
     void* field0;
 };
 } // namespace
@@ -78,7 +78,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

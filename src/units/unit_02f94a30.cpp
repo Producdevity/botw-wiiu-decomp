@@ -17,7 +17,7 @@ typedef int s32;
 
 namespace {
 struct Registry {
-    unsigned char padding_0[0x1B94];
+    unsigned char unknown_0[0x1B94];
     int slot;
 };
 } // namespace

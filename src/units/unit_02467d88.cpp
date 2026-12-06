@@ -19,12 +19,12 @@ extern "C" float data_100bd0bc;
 
 namespace {
 struct Owner {
-    char padding_0[0x260];
+    char unknown_0[0x260];
     float value;
 };
 
 struct Object {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     unsigned char flag;
 };
 } // namespace

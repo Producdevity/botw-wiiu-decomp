@@ -57,7 +57,7 @@ typedef unsigned char u8;
 namespace {
 struct Owner {
     void* entity;
-    unsigned char padding_4[0x2A8];
+    unsigned char unknown_4[0x2A8];
     u8* enabled;
 };
 } // namespace

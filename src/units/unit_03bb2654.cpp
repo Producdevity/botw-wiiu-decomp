@@ -4,7 +4,7 @@ extern "C" void* data_1047f05c;
 
 namespace {
 struct Instance {
-    unsigned char padding_0[0x1C];
+    unsigned char unknown_0[0x1C];
     void* member;
 };
 } // namespace
@@ -18,7 +18,7 @@ extern "C" void* fn_03bb14c0(void) {
 
 namespace {
 struct Singleton {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     void* member;
 };
 } // namespace
@@ -34,7 +34,7 @@ extern "C" void* fn_03bb14d8(void) {
 
 namespace {
 struct Holder {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     void* field_28;
 };
 } // namespace

@@ -83,17 +83,17 @@ typedef unsigned int u32;
 
 namespace {
 struct OwnerVtable {
-    void* padding_0[195];
+    void* unknown_0[195];
     void* (*getInfo)(void*);
 };
 
 struct Owner {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     const OwnerVtable* vtable;
 };
 
 struct Info {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     u32 flags;
 };
 } // namespace

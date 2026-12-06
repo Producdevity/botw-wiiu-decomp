@@ -13,12 +13,12 @@ extern "C" void fn_02af0df4(void*);
 
 namespace {
 struct VTable {
-    char padding_0[0x134];
+    char unknown_0[0x134];
     void (*method_134)(void*);
 };
 
 struct Other {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     VTable* vtable;
 };
 } // namespace

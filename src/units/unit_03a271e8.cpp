@@ -63,7 +63,7 @@ extern "C" void fn_03a27554(void*);
 
 namespace {
 struct Part {
-    unsigned char padding_0[0x14];
+    unsigned char unknown_0[0x14];
     void* const* vtable;
 };
 } // namespace

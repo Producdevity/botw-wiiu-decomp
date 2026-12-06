@@ -107,9 +107,9 @@ extern "C" void fn_03ac5978(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x360];
+    char unknown_0[0x360];
     void* resource;
-    char padding_364[0x684 - 0x364];
+    char unknown_364[0x684 - 0x364];
     char pool[1];
 };
 } // namespace

@@ -23,7 +23,7 @@ extern "C" void fn_026b40f0(void*);
 extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 
 struct Fn02991a38Self {
-    unsigned char base[124];
+    unsigned char unknown_0[124];
     void* params[4];
 };
 
@@ -79,7 +79,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

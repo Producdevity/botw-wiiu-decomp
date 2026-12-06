@@ -6,12 +6,12 @@ extern "C" void* fn_02af86c0(void* p) { return (char*)p + 1344; }
 
 namespace {
 struct Vtable {
-    unsigned char padding_0[108];
+    unsigned char unknown_0[108];
     void (*notify)(void*, int);
 };
 
 struct Object {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     Vtable* vtable;
 };
 } // namespace
@@ -27,17 +27,17 @@ extern "C" void fn_02af8f60(void* object) {
 }
 
 struct StateSource {
-    char pad0[0x90];
+    char unknown_0[0x90];
     void* state;
 };
 
 struct StateLink {
-    char pad0[0x39c];
+    char unknown_0[0x39c];
     StateSource* source;
 };
 
 struct StateContext {
-    char pad0[0x4];
+    char unknown_0[0x4];
     StateLink* link;
 };
 

@@ -102,7 +102,7 @@ struct Handle {
 };
 
 struct Object {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     Handle current;
     Handle first;
     Handle second;
@@ -156,7 +156,7 @@ extern "C" bool fn_029ab058(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -175,7 +175,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

@@ -5,7 +5,7 @@
 
 namespace {
 struct Target {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     unsigned int id;
 };
 

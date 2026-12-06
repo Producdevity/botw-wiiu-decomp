@@ -4,7 +4,7 @@
 
 namespace {
 struct Selection {
-    unsigned char prefix[16];
+    unsigned char unknown_0[16];
     unsigned short current;
     unsigned short previous;
     unsigned short pending;
@@ -32,7 +32,7 @@ struct WordPair {
 };
 
 struct Object {
-    unsigned char base[12];
+    unsigned char unknown_0[12];
     const unsigned char* vtable;
     unsigned short slots[4];
     WordPair pair;

@@ -67,7 +67,7 @@ extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9d18(const void* action, void* value, const void* key);
 
 struct Fn0297fabcSelf {
-    unsigned char base[60];
+    unsigned char unknown_0[60];
     void* params[4];
 };
 

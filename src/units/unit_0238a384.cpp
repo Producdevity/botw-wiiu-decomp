@@ -17,7 +17,7 @@ struct Triple {
 };
 
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     int* vtable;
     Triple list;
     int flag;
@@ -55,9 +55,9 @@ extern "C" void fn_03796ed8(void*);
 
 namespace {
 struct Target {
-    char padding_0[0x54];
+    char unknown_0[0x54];
     unsigned char state;
-    char padding_55[0xF];
+    char unknown_55[0xF];
     int flags;
 };
 } // namespace
@@ -86,7 +86,7 @@ extern "C" bool fn_030e9d18(const void* action, void* value, const void* key);
 extern "C" void fn_030ea0cc(void*, void*, void*);
 
 struct ReuseActorDelete {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[4];
 };
 

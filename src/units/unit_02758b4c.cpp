@@ -34,7 +34,7 @@ extern "C" int data_1012532c;
 
 namespace {
 struct VirtualObject {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 struct Polymorphic {

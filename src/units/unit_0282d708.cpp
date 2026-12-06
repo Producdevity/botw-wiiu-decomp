@@ -28,12 +28,12 @@ extern "C" void fn_0282d00c(void* object, unsigned flags) {
 
 namespace {
 struct ClassInfo {
-    char padding_0[0x15C];
+    char unknown_0[0x15C];
     int (*update)(void*);
 };
 struct Object {
     void* target;
-    char padding_4[8];
+    char unknown_4[8];
     ClassInfo* info;
 };
 } // namespace

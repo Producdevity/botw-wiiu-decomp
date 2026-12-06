@@ -20,9 +20,9 @@ extern "C" unsigned char data_1035e9b4[];
 
 namespace {
 struct Object {
-    char padding_0[8];
+    char unknown_0[8];
     const void* table;
-    char padding_c[0xCC];
+    char unknown_c[0xCC];
     int value_d8;
     char flag_dc;
 };

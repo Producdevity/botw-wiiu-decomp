@@ -14,7 +14,7 @@ extern "C" unsigned fn_041fdd7c(void* p) { return *(unsigned*)((char*)p + 4); }
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned int value;
 };
 } // namespace

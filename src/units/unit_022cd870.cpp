@@ -15,7 +15,7 @@ extern "C" void fn_037946f0(void*, int, int, int, int, float);
 namespace {
 struct Object {
     void* actor;
-    char padding_4[0x28];
+    char unknown_4[0x28];
     char block_2c[0x24];
     float matrix[9];
     int value_74;

@@ -14,12 +14,12 @@ extern "C" void fn_03983fa4(void* p) { *(int*)((char*)p + 752) = 0; }
 
 namespace {
 struct Vtable {
-    unsigned char padding_0[0x34];
+    unsigned char unknown_0[0x34];
     int (*check)(void*);
 };
 
 struct Object {
-    unsigned char padding_0[0xC];
+    unsigned char unknown_0[0xC];
     Vtable* vtable;
 };
 } // namespace
@@ -42,7 +42,7 @@ extern "C" void fn_0398b244(void*);
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0xA4];
+    unsigned char unknown_0[0xA4];
     void* child;
 };
 } // namespace
@@ -115,7 +115,7 @@ extern "C" const unsigned char data_1034a1b4[];
 extern "C" const unsigned char data_1034a1d4[];
 
 struct DualInterfaceObject {
-    unsigned char unknown0[4];
+    unsigned char unknown_0[4];
     unsigned char member[20];
     const void* secondaryVtable;
     const void* primaryVtable;

@@ -5401,7 +5401,7 @@ extern "C" int data_101a7e44;
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     int* table_10;
     int* table_14;
 };

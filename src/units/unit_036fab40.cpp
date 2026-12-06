@@ -12,12 +12,12 @@ extern "C" void fn_036f3bfc(void* object) { fn_036e87a8(*(int*)((char*)object + 
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[176];
+    unsigned char unknown_0[176];
     unsigned int value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[696];
+    unsigned char unknown_0[696];
     InferredInner* inner;
 };
 } // namespace

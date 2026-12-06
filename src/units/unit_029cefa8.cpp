@@ -21,7 +21,7 @@ extern "C" void fn_030ff7a8(void*, void*, void*);
 extern "C" void fn_030ff810(void*, void*, const SafeString*);
 
 struct Fn029ced10Self {
-    unsigned char base[20];
+    unsigned char unknown_0[20];
     void* params[4];
 };
 

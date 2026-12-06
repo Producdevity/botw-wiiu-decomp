@@ -51,7 +51,7 @@ extern "C" s32 data_10339848;
 
 namespace {
 struct Instance {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     s32* vtable;
 };
 } // namespace
@@ -86,7 +86,7 @@ extern "C" int data_1033994c;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x20];
+    unsigned char unknown_0[0x20];
     int* vtable;
     int first;
     int second;

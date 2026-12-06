@@ -10,9 +10,9 @@ extern "C" void fn_0293df3c(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x38];
+    char unknown_0[0x38];
     unsigned char* source;
-    char padding_3C[0x5];
+    char unknown_3c[0x5];
     char flag;
 };
 } // namespace
@@ -50,7 +50,7 @@ extern "C" bool fn_030e9d18(const void* action, void* value, const void* key);
 extern "C" void fn_030ea0cc(void*, void*, void*);
 
 struct TreasureBoxRoot {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     void* params[8];
 };
 
@@ -113,7 +113,7 @@ extern "C" bool fn_0293ef28(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -132,7 +132,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

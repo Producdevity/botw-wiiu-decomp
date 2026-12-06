@@ -32,7 +32,7 @@ namespace {
 struct Object {
     int start;
     int size;
-    char padding_8[4];
+    char unknown_8[4];
     int value_c;
     unsigned char flags;
 };
@@ -87,7 +87,7 @@ extern "C" void* data_1047ed58;
 
 namespace {
 struct Registry {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     void* current;
 };
 } // namespace
@@ -205,7 +205,7 @@ extern "C" s32 data_103624d4;
 
 namespace {
 struct Layout {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     s32* vtable;
 };
 } // namespace
@@ -438,9 +438,9 @@ extern "C" void fn_03a7c648(void* object, unsigned flags) {
 }
 
 struct TypedValue {
-    char pad0[0x18];
+    char unknown_0[0x18];
     int type;
-    char pad1c[0x4];
+    char unknown_1c[0x4];
     int value;
 };
 

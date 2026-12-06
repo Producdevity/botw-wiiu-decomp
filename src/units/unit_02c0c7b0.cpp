@@ -61,18 +61,18 @@ extern "C" float fn_02c0f358(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x550];
+    char unknown_0[0x550];
     char source[0x34];
     float value_584;
-    char padding_588[0x34];
+    char unknown_588[0x34];
     float value_5bc;
-    char padding_5c0[0x34];
+    char unknown_5c0[0x34];
     float value_5f4;
-    char padding_5f8[0x34];
+    char unknown_5f8[0x34];
     float value_62c;
-    char padding_630[0x34];
+    char unknown_630[0x34];
     float value_664;
-    char padding_668[0x34];
+    char unknown_668[0x34];
     float value_69c;
 };
 } // namespace

@@ -94,7 +94,7 @@ extern "C" f32 data_1002328c;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x7C];
+    char unknown_4[0x7C];
     f32* value;
 };
 } // namespace

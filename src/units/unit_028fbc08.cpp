@@ -44,13 +44,13 @@ namespace {
 typedef s32 (*QueryFn)(void*);
 
 struct Owner {
-    char padding_0[0xF4];
+    char unknown_0[0xF4];
     void* component;
 };
 
 struct Object {
     Owner* owner;
-    char padding_4[8];
+    char unknown_4[8];
     void* const* vtable;
 };
 } // namespace

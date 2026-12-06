@@ -9,9 +9,9 @@ namespace {
 typedef int (*Method)(void*, int, int);
 
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     Method* vtable;
-    char padding_10[0xD4];
+    char unknown_10[0xD4];
     char field_e4;
 };
 } // namespace
@@ -140,7 +140,7 @@ extern "C" void fn_0308e7e8(ListLink* predecessor, ListLink* link);
 namespace {
 
 struct OwnerView {
-    unsigned char padding[20];
+    unsigned char unknown_0[20];
     ListLink sentinel;
     unsigned count;
     unsigned linkOffset;

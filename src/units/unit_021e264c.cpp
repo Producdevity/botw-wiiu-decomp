@@ -26,7 +26,7 @@ extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 extern "C" void fn_030ea03c(void*, void*, void*);
 
 struct ForkAddCalcScaleMapUnit {
-    unsigned char base[24];
+    unsigned char unknown_0[24];
     void* params[4];
 };
 

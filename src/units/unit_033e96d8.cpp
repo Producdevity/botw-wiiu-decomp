@@ -220,7 +220,7 @@ extern "C" void fn_033ec8c8(int, void*, int, int);
 
 namespace {
 struct Node {
-    char padding_0[116];
+    char unknown_0[116];
     char* vtable;
 };
 } // namespace

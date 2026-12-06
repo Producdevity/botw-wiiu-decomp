@@ -17,7 +17,7 @@ extern "C" bool fn_0378da58(const HandleSlot*, const HandleTarget*);
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     char slot[1];
 };
 } // namespace

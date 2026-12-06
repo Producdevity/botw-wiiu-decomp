@@ -2,7 +2,7 @@ extern "C" int fn_02b000a0(void* object) { return (*(int*)((char*)object + 8)) &
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned int value;
 };
 } // namespace

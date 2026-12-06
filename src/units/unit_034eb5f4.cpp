@@ -81,7 +81,7 @@ extern "C" s32 data_102cf708;
 
 namespace {
 struct Layout {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     s32* vtable;
 };
 } // namespace

@@ -36,7 +36,7 @@ extern "C" void fn_02e38dfc(int value) { fn_037e7300(value + 1192); }
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[20];
+    unsigned char unknown_0[20];
     unsigned int value;
 };
 } // namespace

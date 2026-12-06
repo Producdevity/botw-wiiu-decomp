@@ -9,14 +9,14 @@ extern "C" void fn_02befa7c(unsigned char* object, unsigned int bits) {
 
 namespace {
 struct Vtable {
-    char padding_0[0x154];
+    char unknown_0[0x154];
     void (*method_154)(void*, int);
 };
 
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     Vtable* vtable;
-    char padding_10[0x12C];
+    char unknown_10[0x12C];
     unsigned char state[1];
 };
 } // namespace

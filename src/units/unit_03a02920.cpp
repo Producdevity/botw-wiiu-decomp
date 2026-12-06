@@ -14,7 +14,7 @@ extern "C" void fn_0308e7e8(ListLink* predecessor, ListLink* link);
 namespace {
 
 struct OwnerView {
-    unsigned char padding[436];
+    unsigned char unknown_0[436];
     ListLink sentinel;
     unsigned count;
     unsigned linkOffset;
@@ -307,11 +307,11 @@ typedef int s32;
 
 namespace {
 struct Table {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     s32 count;
-    unsigned char padding_8[0xC];
+    unsigned char unknown_8[0xC];
     s32 entries;
-    unsigned char padding_18[0x54 - 0x18];
+    unsigned char unknown_18[0x54 - 0x18];
     unsigned char lock[4];
 };
 } // namespace

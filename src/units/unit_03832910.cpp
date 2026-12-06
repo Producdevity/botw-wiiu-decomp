@@ -86,9 +86,9 @@ extern "C" void* fn_0382e32c(void* storage) {
 
 namespace {
 struct Object {
-    char padding_0[0xE];
+    char unknown_0[0xE];
     unsigned short flags_e;
-    char padding_10[2];
+    char unknown_10[2];
     unsigned short mask;
 };
 } // namespace

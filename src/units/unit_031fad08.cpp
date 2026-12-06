@@ -26,7 +26,7 @@ extern "C" void fn_031fa0b4(void* object, unsigned flags) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding[992];
+    unsigned char unknown_0[992];
     unsigned int value;
 };
 } // namespace

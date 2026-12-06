@@ -93,7 +93,7 @@ extern "C" void* fn_03ae8654(void* heap) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding[252];
+    unsigned char unknown_0[252];
     unsigned char value;
 };
 } // namespace
@@ -110,9 +110,9 @@ extern "C" void fn_03aea324(char* object) { fn_030bb69c(object + 816); }
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* first;
-    char padding_10[0x10];
+    char unknown_10[0x10];
     void* second;
 };
 } // namespace
@@ -145,9 +145,9 @@ extern "C" void fn_03bf6638(void*);
 
 namespace {
 struct Instance {
-    char padding_0[2];
+    char unknown_0[2];
     short flags;
-    char padding_4[0x40];
+    char unknown_4[0x40];
     char member[1];
 };
 } // namespace

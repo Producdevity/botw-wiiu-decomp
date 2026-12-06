@@ -14,10 +14,10 @@ extern "C" bool fn_0378dacc(void*, void*);
 extern "C" const float data_100c38d0;
 
 struct Opaque_fn_02498830 {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned char key[140];
     float value;
-    unsigned char padding_94[4];
+    unsigned char unknown_94[4];
     unsigned char member_98[36];
     unsigned char slot_bc[52];
     bool blocked;

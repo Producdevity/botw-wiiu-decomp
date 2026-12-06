@@ -9,16 +9,16 @@ extern "C" void* fn_02c0378c(void* holder);
 
 namespace {
 struct Source {
-    unsigned char padding_0[0x798];
+    unsigned char unknown_0[0x798];
     f32 x;
-    unsigned char padding_79c[0xC];
+    unsigned char unknown_79c[0xC];
     f32 y;
-    unsigned char padding_7ac[0xC];
+    unsigned char unknown_7ac[0xC];
     f32 z;
 };
 
 struct Object {
-    unsigned char padding_0[0x10];
+    unsigned char unknown_0[0x10];
     unsigned char holder[0x18];
     f32 x;
     f32 y;
@@ -38,7 +38,7 @@ extern "C" void fn_02bd55c8(void* object_ptr, void* unused) {
 
 namespace {
 struct Node {
-    unsigned char padding_0[0xB];
+    unsigned char unknown_0[0xB];
     unsigned char flags;
 };
 } // namespace

@@ -25,7 +25,7 @@ extern "C" void fn_029a326c(void* object, unsigned flags) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[372];
+    unsigned char unknown_0[372];
     unsigned short value;
 };
 } // namespace
@@ -50,7 +50,7 @@ extern "C" bool fn_029a43cc(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -69,7 +69,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

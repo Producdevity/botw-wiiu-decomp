@@ -136,7 +136,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" void fn_030ea084(void*, void*, void*);
 
 struct MergedDungeonPartsRoot {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     void* params[32];
 };
 
@@ -410,7 +410,7 @@ extern "C" int fn_037b84ec(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0xB];
+    char unknown_0[0xB];
     u8 flags;
 };
 } // namespace
@@ -433,7 +433,7 @@ extern "C" s32 data_10127298;
 
 namespace {
 struct Fn027618d0Self {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     char member_24[1];
 };
 

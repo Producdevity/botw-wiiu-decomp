@@ -10,11 +10,11 @@ extern "C" void fn_0299e4f0(void* object, unsigned flags) {
 
 namespace {
 struct ClassInfo {
-    char padding_0[0x16C];
+    char unknown_0[0x16C];
     void* (*get_target)(void*);
 };
 struct Owner {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     ClassInfo* info;
 };
 } // namespace
@@ -55,7 +55,7 @@ extern "C" bool fn_0299fa60(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -74,7 +74,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

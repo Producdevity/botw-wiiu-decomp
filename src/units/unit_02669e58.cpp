@@ -37,7 +37,7 @@ extern "C" void fn_02669a9c(void* object) {
 
 namespace {
 struct Object {
-    char padding_0[0x98];
+    char unknown_0[0x98];
     signed char value_98;
     signed char value_99;
 };

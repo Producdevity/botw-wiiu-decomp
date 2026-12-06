@@ -9,7 +9,7 @@ extern "C" int fn_02b68d54(void*, void*, float);
 
 struct Opaque_fn_025bf414 {
     void* owner;
-    unsigned char padding_4[60];
+    unsigned char unknown_4[60];
     float* value;
 };
 
@@ -44,7 +44,7 @@ extern "C" bool fn_025c15f8(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -63,7 +63,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

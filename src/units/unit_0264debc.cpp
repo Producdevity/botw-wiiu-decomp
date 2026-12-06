@@ -23,13 +23,13 @@ extern "C" void fn_0317be7c(void*);
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x38C];
+    unsigned char unknown_0[0x38C];
     void* component;
 };
 
 struct Object {
     Owner* owner;
-    unsigned char padding_4[0x68];
+    unsigned char unknown_4[0x68];
     s8 active;
 };
 } // namespace
@@ -86,7 +86,7 @@ extern "C" bool fn_0264e150(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -105,7 +105,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

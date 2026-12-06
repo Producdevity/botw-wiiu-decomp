@@ -52,12 +52,12 @@ extern "C" void fn_03308924(void);
 
 namespace {
 struct Target {
-    unsigned char padding_0[0x104];
+    unsigned char unknown_0[0x104];
     s32 state;
 };
 
 struct Entity {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     void* const* vtable;
 };
 } // namespace

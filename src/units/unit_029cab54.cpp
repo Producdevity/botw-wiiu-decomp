@@ -70,13 +70,13 @@ extern "C" void fn_029caa70(void* self) {
 
 namespace {
 struct VTable {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     void (*method_1c)(void*);
 };
 
 struct Object {
     void* owner;
-    char padding_4[0x14];
+    char unknown_4[0x14];
     int value;
     VTable* vtable;
 };

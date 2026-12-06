@@ -20,7 +20,7 @@ extern "C" void fn_033a18f0(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0xB8];
+    char unknown_0[0xB8];
     int value_b8;
     int value_bc;
 };

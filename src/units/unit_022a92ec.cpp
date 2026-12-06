@@ -45,7 +45,7 @@ extern "C" bool fn_022a9074(void* p) { return true; }
 
 namespace {
 struct Registry {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     char table[8];
     void** key;
 };

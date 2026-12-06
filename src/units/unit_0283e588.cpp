@@ -24,7 +24,7 @@ extern "C" bool fn_0283e964(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -43,7 +43,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace
@@ -69,7 +69,7 @@ extern "C" void* fn_0283ec20(void* p) { return (char*)p + 16; }
 extern "C" void fn_0378da14(void* handle);
 
 struct Prefix_0283ec28 {
-    unsigned char bytes[16];
+    unsigned char unknown_0[16];
 };
 struct Tail_0283ec28 {
     unsigned char unknown_00[4];

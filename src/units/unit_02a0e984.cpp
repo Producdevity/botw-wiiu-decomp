@@ -37,9 +37,9 @@ extern "C" f32 data_10186ca4;
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     s32 flags;
-    char padding_1c[0x10];
+    char unknown_1c[0x10];
     void* child;
 };
 } // namespace

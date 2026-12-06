@@ -51,7 +51,7 @@ extern "C" s32 data_101267b8;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x4C];
+    char unknown_4[0x4C];
     f32 value_50;
 };
 } // namespace

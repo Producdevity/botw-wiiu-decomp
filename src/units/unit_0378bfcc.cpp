@@ -57,12 +57,12 @@ extern "C" void* data_1047c244;
 
 namespace {
 struct Table {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     void (*callback)(void*, int);
 };
 
 struct Object {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     Table* table;
 };
 } // namespace
@@ -79,12 +79,12 @@ extern "C" void fn_0378a864(void* object, int mode) {
 }
 
 struct StatefulEntry {
-    char pad0[0x54];
+    char unknown_0[0x54];
     unsigned char state;
 };
 
 struct EntryOwner {
-    char pad0[0x6c];
+    char unknown_0[0x6c];
     StatefulEntry* entry;
 };
 

@@ -21,11 +21,11 @@ struct Triple {
 };
 
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     int* vtable;
-    char padding_10[0x40];
+    char unknown_10[0x40];
     Triple list;
-    char padding_5C[0x3FC];
+    char unknown_5c[0x3FC];
     unsigned char flag;
 };
 } // namespace

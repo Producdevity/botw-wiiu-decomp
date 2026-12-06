@@ -6,7 +6,7 @@ extern "C" void fn_0286322c(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* const* vtable;
 };
 } // namespace
@@ -74,7 +74,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

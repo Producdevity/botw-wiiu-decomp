@@ -18,14 +18,14 @@ struct Object;
 typedef void (*Action)(Object*);
 
 struct Table {
-    char pad0[260];
+    char unknown_0[260];
     Action second;
-    char pad264[20];
+    char unknown_108[20];
     Action first;
 };
 
 struct Object {
-    char pad[12];
+    char unknown_0[12];
     Table* table;
 };
 

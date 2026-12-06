@@ -77,13 +77,13 @@ extern "C" void fn_0317be7c(void*);
 
 namespace {
 struct Type {
-    char padding_0[0x38C];
+    char unknown_0[0x38C];
     void* resource;
 };
 
 struct Object {
     Type* type;
-    char padding_4[0x74 - 4];
+    char unknown_4[0x74 - 4];
     char member[9];
     s8 ready;
 };
@@ -137,7 +137,7 @@ extern "C" bool fn_0255a7c4(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -156,7 +156,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

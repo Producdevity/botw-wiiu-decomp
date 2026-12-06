@@ -28,7 +28,7 @@ extern "C" void fn_030ea23c(void*, void*, void*);
 extern "C" void fn_030ea284(void*, void*, void*);
 
 struct ForkGanonBeastWeakPoint {
-    unsigned char base[24];
+    unsigned char unknown_0[24];
     void* params[4];
 };
 

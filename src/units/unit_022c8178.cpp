@@ -33,9 +33,9 @@ extern "C" bool fn_022c7f00(void* p) { return true; }
 
 namespace {
 struct Object {
-    unsigned char padding_0[85];
+    unsigned char unknown_0[85];
     unsigned char second;
-    unsigned char padding_56[22];
+    unsigned char unknown_56[22];
     unsigned char first;
 };
 } // namespace

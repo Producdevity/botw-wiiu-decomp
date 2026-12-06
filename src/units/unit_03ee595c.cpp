@@ -10,7 +10,7 @@ struct Allocator {
 };
 
 struct ThreadContext {
-    unsigned char padding_0[0x2C];
+    unsigned char unknown_0[0x2C];
     Allocator* allocator;
 };
 } // namespace
@@ -26,12 +26,12 @@ extern "C" void fn_03ee3790(int object) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[24];
+    unsigned char unknown_0[24];
     unsigned int value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[28];
+    unsigned char unknown_0[28];
     InferredInner* inner;
 };
 } // namespace

@@ -9,7 +9,7 @@ typedef int s32;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0xB];
+    unsigned char unknown_0[0xB];
     u8 flags;
     void* const* vtable;
 };
@@ -56,7 +56,7 @@ extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9d18(const void* action, void* value, const void* key);
 
 struct Fn0246c84cSelf {
-    unsigned char base[220];
+    unsigned char unknown_0[220];
     void* params[4];
 };
 

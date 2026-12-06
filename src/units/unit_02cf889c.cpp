@@ -20,7 +20,7 @@ extern "C" void* fn_037966a8(void*);
 
 namespace {
 struct Inner {
-    char padding_0[0x12B8];
+    char unknown_0[0x12B8];
     float value;
 };
 } // namespace

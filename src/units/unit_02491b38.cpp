@@ -30,7 +30,7 @@ extern "C" void fn_03485e4c(void*);
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     s32 state;
     void* handle;
 };
@@ -49,7 +49,7 @@ extern "C" void fn_02491a88(void* object, s32 state) {
 
 namespace {
 struct Handle {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     int id;
     void* resource;
 };

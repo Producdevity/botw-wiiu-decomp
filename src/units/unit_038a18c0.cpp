@@ -27,7 +27,7 @@ extern "C" void fn_038a0afc(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     u8 flag_c;
 };
 } // namespace

@@ -50,7 +50,7 @@ extern "C" int fn_02957ee8(void*, void*, float);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x4C];
+    char unknown_4[0x4C];
     float* limit;
 };
 } // namespace
@@ -96,7 +96,7 @@ extern "C" bool fn_026d63a8(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -115,7 +115,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

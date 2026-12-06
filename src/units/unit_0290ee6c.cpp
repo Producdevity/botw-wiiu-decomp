@@ -74,7 +74,7 @@ extern "C" void fn_0378c840(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     s32 record;
     u8 valid;
 };

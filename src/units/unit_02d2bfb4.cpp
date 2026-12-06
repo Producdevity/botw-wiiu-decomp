@@ -37,7 +37,7 @@ extern "C" void fn_037b7e9c(void*, unsigned int, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     u16 value;
 };
 } // namespace

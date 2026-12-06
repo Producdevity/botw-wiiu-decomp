@@ -36,7 +36,7 @@ extern "C" int data_101570dc;
 
 namespace {
 struct Owner {
-    char padding_0[0x38C];
+    char unknown_0[0x38C];
     void* child;
 };
 } // namespace

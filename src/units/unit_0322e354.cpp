@@ -281,7 +281,7 @@ extern "C" int fn_0324d61c(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[8];
+    char unknown_0[8];
     char member[1];
 };
 } // namespace

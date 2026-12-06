@@ -42,7 +42,7 @@ extern "C" void fn_02874030(void*) {}
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -61,7 +61,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace
@@ -111,7 +111,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" bool fn_030e9d18(const void* action, void* value, const void* key);
 
 struct ReturnFromReactionSelect {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     void* params[4];
 };
 

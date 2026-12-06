@@ -31,14 +31,14 @@ typedef unsigned int u32;
 
 namespace {
 struct Manager {
-    char padding_0[0x45C];
+    char unknown_0[0x45C];
     u32 count;
-    char padding_460[4];
+    char unknown_460[4];
     void* entries;
 };
 
 struct Entry {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     void* object;
 };
 } // namespace

@@ -42,7 +42,7 @@ extern "C" int data_10171380;
 namespace {
 struct Owner {
     int id;
-    unsigned char padding_4[0x1C];
+    unsigned char unknown_4[0x1C];
     int* otherId;
 };
 inline int matchesId(int a, int b) { return fn_0294d674(a, b); }

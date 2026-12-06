@@ -23,9 +23,9 @@ extern "C" const unsigned char data_100c6ab8;
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     const void* vtable;
-    char padding_10[0x74];
+    char unknown_10[0x74];
     char member_84[1];
 };
 } // namespace

@@ -34,7 +34,7 @@ extern "C" void fn_02b33e4c(void*);
 extern "C" bool fn_0378dacc(void*, void*);
 
 struct Opaque_Vtable_fn_0262a4f4 {
-    unsigned char padding_0[28];
+    unsigned char unknown_0[28];
     void (*release)(void*);
 };
 
@@ -43,12 +43,12 @@ struct Opaque_Owner_fn_0262a4f4 {
 };
 
 struct Opaque_fn_0262a4f4 {
-    unsigned char padding_0[48];
+    unsigned char unknown_0[48];
     void* source;
-    unsigned char padding_34[32];
+    unsigned char unknown_34[32];
     unsigned char slot[28];
     bool pending;
-    unsigned char padding_71[3];
+    unsigned char unknown_71[3];
     Opaque_Vtable_fn_0262a4f4* owner;
 };
 
@@ -86,7 +86,7 @@ extern "C" bool fn_0262a7c8(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -105,7 +105,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

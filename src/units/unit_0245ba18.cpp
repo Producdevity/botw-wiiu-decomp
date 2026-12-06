@@ -52,7 +52,7 @@ extern "C" void fn_02b744a0(void*, float);
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     float* value;
 };
 } // namespace

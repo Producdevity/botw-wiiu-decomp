@@ -8,7 +8,7 @@ extern "C" bool fn_03485c18(const void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x50];
+    unsigned char unknown_0[0x50];
     void* target;
 };
 } // namespace

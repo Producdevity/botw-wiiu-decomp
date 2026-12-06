@@ -18,12 +18,12 @@ extern "C" void fn_03489294(void*, int);
 
 namespace {
 struct Target {
-    char padding_0[0xF4];
+    char unknown_0[0xF4];
     void* extra;
 };
 struct Owner {
     Target* target;
-    char padding_4[0x18];
+    char unknown_4[0x18];
     void* resource;
 };
 } // namespace

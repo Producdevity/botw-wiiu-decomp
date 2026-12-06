@@ -30,13 +30,13 @@ extern "C" int fn_0378db34(void*);
 
 namespace {
 struct Vtable {
-    unsigned char padding_0[0x174];
+    unsigned char unknown_0[0x174];
     int (*handle)(void*, int, void*);
 };
 
 struct Object {
     int id;
-    unsigned char padding_4[8];
+    unsigned char unknown_4[8];
     Vtable* vtable;
 };
 } // namespace

@@ -13,9 +13,9 @@ struct Entry {
 };
 
 struct Object {
-    char padding_0[0xE8C];
+    char unknown_0[0xE8C];
     char block_e8c[1];
-    char padding_e8d[0x1854 - 0xE8D];
+    char unknown_e8d[0x1854 - 0xE8D];
     Entry entries[5];
 };
 } // namespace
@@ -179,12 +179,12 @@ extern "C" unsigned char fn_020175c4(void) { return data_10462c20; }
 namespace {
 struct EntryView {
     short status;
-    unsigned char reserved[6];
+    unsigned char unknown_2[6];
     void* value;
-    unsigned char trailing[16];
+    unsigned char unknown_c[16];
 };
 struct TableView {
-    unsigned char reserved[48];
+    unsigned char unknown_0[48];
     unsigned count;
     EntryView* entries;
     const EntryView* at(unsigned index) const { return index < count ? entries + index : entries; }

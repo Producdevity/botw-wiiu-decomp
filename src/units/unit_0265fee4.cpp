@@ -45,9 +45,9 @@ typedef unsigned char u8;
 
 namespace {
 struct Object {
-    char padding_0[0x9C];
+    char unknown_0[0x9C];
     f32 value;
-    char padding_A0[8];
+    char unknown_a0[8];
     char target[1];
 };
 } // namespace
@@ -67,7 +67,7 @@ extern "C" u8 fn_0265ed80(void* object, void* other) {
 
 namespace {
 struct Actor {
-    unsigned char padding_0[0x364];
+    unsigned char unknown_0[0x364];
     int flags;
 };
 } // namespace
@@ -98,7 +98,7 @@ extern "C" bool fn_02660164(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -117,7 +117,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

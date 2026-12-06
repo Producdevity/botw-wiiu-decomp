@@ -8,9 +8,9 @@ extern "C" void fn_03581858(void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x40];
+    unsigned char unknown_0[0x40];
     u8 active;
-    unsigned char padding_41[0x27D9];
+    unsigned char unknown_41[0x27D9];
     u16 counter;
 };
 } // namespace

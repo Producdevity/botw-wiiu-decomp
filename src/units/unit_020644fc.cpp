@@ -11,7 +11,7 @@ extern "C" bool fn_0205e168(char* self, char* other) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[128];
+    unsigned char unknown_0[128];
     unsigned int value;
 };
 } // namespace
@@ -259,7 +259,7 @@ extern "C" unsigned char* fn_020659bc(unsigned char* base, unsigned index) {
 
 namespace {
 struct Record {
-    unsigned char storage[48];
+    unsigned char unknown_0[48];
 };
 } // namespace
 

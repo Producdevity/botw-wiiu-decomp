@@ -86,7 +86,7 @@ extern "C" void fn_03195a10(void*);
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x1A0];
+    unsigned char unknown_0[0x1A0];
     void* child;
 };
 } // namespace
@@ -105,7 +105,7 @@ extern "C" void fn_03196528(void* p, unsigned v) { *(unsigned*)((char*)p + 12) =
 
 namespace {
 struct Object {
-    char padding_0[0x1B8];
+    char unknown_0[0x1B8];
     void* resource;
 };
 } // namespace
@@ -123,7 +123,7 @@ extern "C" void fn_031966b4(void* object) {
 }
 
 struct Opaque_031983b0 {
-    unsigned char padding_0[134];
+    unsigned char unknown_0[134];
     unsigned char value;
 };
 
@@ -133,7 +133,7 @@ extern "C" unsigned int fn_031983b0(const Opaque_031983b0* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[134];
+    unsigned char unknown_0[134];
     unsigned char value;
 };
 } // namespace

@@ -20,9 +20,9 @@ extern "C" void fn_02a35368() {
 
 namespace {
 struct Object {
-    unsigned char padding_0[40];
+    unsigned char unknown_0[40];
     unsigned char first;
-    unsigned char padding_29[4];
+    unsigned char unknown_29[4];
     unsigned char second;
 };
 } // namespace

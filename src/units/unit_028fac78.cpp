@@ -61,13 +61,13 @@ extern "C" s32 data_1015e498;
 
 namespace {
 struct Type {
-    char padding_0[0x38C];
+    char unknown_0[0x38C];
     void* resource;
 };
 
 struct Object {
     Type* type;
-    char padding_4[0x71 - 4];
+    char unknown_4[0x71 - 4];
     u8 enabled;
 };
 } // namespace
@@ -92,12 +92,12 @@ extern "C" int fn_0294e318(void*);
 
 namespace {
 struct Target {
-    char padding_0[568];
+    char unknown_0[568];
     int state;
 };
 
 struct Entity {
-    char padding_0[908];
+    char unknown_0[908];
     Target* target;
 };
 } // namespace
@@ -171,7 +171,7 @@ extern "C" bool fn_028faed8(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -190,7 +190,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

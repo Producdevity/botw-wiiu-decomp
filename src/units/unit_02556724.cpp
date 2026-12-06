@@ -16,11 +16,11 @@ extern "C" void* fn_031979fc(void*, void*, void*, void*, void*, void*);
 
 namespace {
 struct Owner {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     char* vtable;
 };
 struct Target {
-    char padding_0[0x88];
+    char unknown_0[0x88];
     unsigned char state;
 };
 } // namespace
@@ -87,7 +87,7 @@ extern "C" bool fn_02557154(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -106,7 +106,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

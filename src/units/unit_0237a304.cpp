@@ -48,12 +48,12 @@ extern "C" bool fn_0237a134(void* p) { return true; }
 
 namespace {
 struct Owner {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     void (*notify)(void*);
 };
 
 struct Fields {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     unsigned char* kind;
     int id;
     Owner* owner;

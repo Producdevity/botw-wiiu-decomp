@@ -35,13 +35,13 @@ extern "C" void* data_10463748;
 
 namespace {
 struct Inner {
-    unsigned char padding_0[0x3A0];
+    unsigned char unknown_0[0x3A0];
     void* target;
 };
 
 struct Object {
     Inner* inner;
-    unsigned char padding_4[0x28 - 4];
+    unsigned char unknown_4[0x28 - 4];
     s32 state;
 };
 } // namespace
@@ -70,7 +70,7 @@ extern "C" void fn_03485f68(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x30];
+    char unknown_0[0x30];
     void* first;
     void* second;
     void* third;

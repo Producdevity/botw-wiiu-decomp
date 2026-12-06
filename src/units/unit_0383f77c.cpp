@@ -5,7 +5,7 @@ extern "C" int fn_0383e664(void* p) { return 28; }
 namespace {
 
 struct Target {
-    unsigned char unknown00[0xC];
+    unsigned char unknown_0[0xC];
     unsigned int serial;
 };
 

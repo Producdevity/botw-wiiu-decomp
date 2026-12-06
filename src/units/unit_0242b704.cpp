@@ -19,7 +19,7 @@ extern "C" f32 data_100b2ae0;
 
 namespace {
 struct Object {
-    char padding_68[0x68];
+    char unknown_0[0x68];
     f32 value;
 };
 } // namespace

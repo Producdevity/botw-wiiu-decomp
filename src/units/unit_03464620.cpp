@@ -38,7 +38,7 @@ extern "C" unsigned* fn_0345879c(unsigned* const* values) { return values ? valu
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[38];
+    unsigned char unknown_0[38];
     unsigned short value;
 };
 } // namespace
@@ -48,7 +48,7 @@ extern "C" unsigned int fn_03458964(const InferredObject* object) {
 }
 
 struct Opaque_03458ca8 {
-    unsigned char padding_0[38];
+    unsigned char unknown_0[38];
     unsigned short value;
 };
 
@@ -64,7 +64,7 @@ extern "C" void fn_034588ec(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x26];
+    char unknown_0[0x26];
     unsigned short flags;
     char block_28[1];
 };

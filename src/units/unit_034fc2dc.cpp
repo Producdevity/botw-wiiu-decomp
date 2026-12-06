@@ -16,7 +16,7 @@ extern "C" unsigned int fn_034fb8f8(const InferredObject* object) {
 }
 
 struct Opaque_034fbaa8 {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned char value;
 };
 

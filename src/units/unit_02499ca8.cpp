@@ -10,7 +10,7 @@ extern "C" void fn_033222a8(void* object, void* other);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x558];
+    unsigned char unknown_0[0x558];
     void* resource;
 };
 } // namespace

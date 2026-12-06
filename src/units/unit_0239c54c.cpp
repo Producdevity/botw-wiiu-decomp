@@ -38,7 +38,7 @@ extern "C" void fn_0339a0c4(void*);
 namespace {
 struct Object {
     void* target;
-    unsigned char padding_4[0x10];
+    unsigned char unknown_4[0x10];
     s32* flag;
 };
 } // namespace

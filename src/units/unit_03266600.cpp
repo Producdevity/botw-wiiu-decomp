@@ -41,7 +41,7 @@ extern "C" void* data_1047b444;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x10];
+    unsigned char unknown_0[0x10];
     void** slot;
 };
 } // namespace

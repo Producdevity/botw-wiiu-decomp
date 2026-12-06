@@ -6,7 +6,7 @@
 extern "C" bool fn_037eca40(void* p) { return *(unsigned*)(*(char**)((char*)p + 260) + 28) == 6u; }
 
 struct Opaque_037ed488 {
-    unsigned char padding_0[208];
+    unsigned char unknown_0[208];
     unsigned int value;
 };
 
@@ -24,9 +24,9 @@ extern "C" unsigned int fn_037d7204(const void*);
 
 namespace {
 struct Object {
-    char padding_0[0xE0];
+    char unknown_0[0xE0];
     InferredObject* first;
-    char padding_e4[8];
+    char unknown_e4[8];
     InferredObject* second;
 };
 } // namespace

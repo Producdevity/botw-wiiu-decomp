@@ -22,7 +22,7 @@ extern "C" s32 data_10150df8;
 
 namespace {
 struct Object {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     f32 value;
 };
 } // namespace

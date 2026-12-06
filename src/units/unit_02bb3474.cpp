@@ -7,9 +7,9 @@ struct State {
     unsigned value;
 };
 struct Object {
-    unsigned char padding_0[448];
+    unsigned char unknown_0[448];
     const State* state;
-    unsigned char padding_1c4[83];
+    unsigned char unknown_1c4[83];
     unsigned char mode;
 };
 } // namespace

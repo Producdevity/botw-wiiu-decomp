@@ -49,7 +49,7 @@ extern "C" void fn_027393a8(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     s32* state;
 };
 } // namespace

@@ -44,7 +44,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" void fn_030ff7a8(void*, void*, void*);
 
 struct Fn029affc0Self {
-    unsigned char base[20];
+    unsigned char unknown_0[20];
     void* params[4];
 };
 

@@ -87,7 +87,7 @@ extern "C" bool fn_025edc98(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -106,7 +106,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace
@@ -140,7 +140,7 @@ extern "C" bool fn_025edf44(const void*, const RuntimeTag* other) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned int value;
 };
 } // namespace

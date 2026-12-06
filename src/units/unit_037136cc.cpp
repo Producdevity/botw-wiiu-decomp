@@ -16,7 +16,7 @@ extern "C" void fn_0370bf10(void* p) { *((unsigned char*)p + 16) = 0; }
 extern "C" unsigned fn_0370d854(const unsigned* value) { return *value; }
 
 struct FlaggedEntry {
-    char pad0[0x28];
+    char unknown_0[0x28];
     unsigned short flags;
 };
 
@@ -65,18 +65,18 @@ extern "C" void fn_03711d64(void*, int, int, void*, int, int);
 
 namespace {
 struct Node {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     unsigned char payload[8];
     int value;
     Node* next;
 };
 
 struct Owner {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     int first;
-    unsigned char padding_8[0x9C];
+    unsigned char unknown_8[0x9C];
     int second;
-    unsigned char padding_A8[84];
+    unsigned char unknown_a8[84];
     Node* head;
 };
 } // namespace
@@ -96,17 +96,17 @@ extern "C" void fn_0398a8b0(void*, int);
 
 namespace {
 struct Child {
-    unsigned char padding_0[0x54];
+    unsigned char unknown_0[0x54];
     void* owner;
 };
 
 struct Parent {
-    unsigned char padding_0[0xA4];
+    unsigned char unknown_0[0xA4];
     Child* child;
 };
 
 struct Object {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     Parent* parent;
 };
 } // namespace

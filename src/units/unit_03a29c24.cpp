@@ -8,9 +8,9 @@ extern "C" int data_1035b7c4;
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     int* vtable;
-    char padding_14[0xA];
+    char unknown_14[0xA];
     unsigned short flags;
 };
 } // namespace

@@ -49,7 +49,7 @@ extern "C" void* fn_0434c000(void* dst, int value, unsigned size);
 
 namespace {
 struct Object {
-    char padding_0[0xAC0];
+    char unknown_0[0xAC0];
     int value_ac0;
     int value_ac4;
 };

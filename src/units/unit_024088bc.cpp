@@ -7,7 +7,7 @@ extern "C" void fn_02408408(int a0) {}
 
 namespace {
 struct Object {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     float* value;
 };
 } // namespace

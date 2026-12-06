@@ -27,9 +27,9 @@ extern "C" void fn_020ebafc(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x74];
+    char unknown_0[0x74];
     signed char flag_74;
-    char padding_75[3];
+    char unknown_75[3];
     void* const* vtable_78;
 };
 } // namespace

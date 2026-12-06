@@ -22,15 +22,15 @@ extern "C" void* fn_037966a8(void*);
 
 namespace {
 struct Source {
-    unsigned char padding_0[0xE0];
+    unsigned char unknown_0[0xE0];
     f32 scale;
 };
 
 struct Object {
     void* owner;
-    unsigned char padding_4[7];
+    unsigned char unknown_4[7];
     u8 flags;
-    unsigned char padding_C[0x28];
+    unsigned char unknown_c[0x28];
     f32 scale;
     s8 dirty;
 };
@@ -67,7 +67,7 @@ extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9d18(const void* action, void* value, const void* key);
 
 struct ForkAerialAcrobatics {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[6];
 };
 

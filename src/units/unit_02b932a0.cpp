@@ -12,9 +12,9 @@ struct State {
     unsigned value;
 };
 struct Object {
-    unsigned char padding_0[496];
+    unsigned char unknown_0[496];
     const State* state;
-    unsigned char padding_1f4[12];
+    unsigned char unknown_1f4[12];
     unsigned char mode;
 };
 } // namespace

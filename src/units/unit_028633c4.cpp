@@ -62,7 +62,7 @@ extern "C" int fn_033aa78c(void* owner, int value);
 namespace {
 struct Request {
     int owner;
-    char padding_4[28];
+    char unknown_4[28];
     int* idPtr;
     unsigned char* flagPtr;
     unsigned char enabled;
@@ -88,7 +88,7 @@ extern "C" int data_10148db0;
 
 namespace {
 struct Owner {
-    char padding_0[0xF4];
+    char unknown_0[0xF4];
     void* child;
 };
 } // namespace

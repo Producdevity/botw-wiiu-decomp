@@ -12,7 +12,7 @@ extern "C" s32 data_1030227c;
 
 namespace {
 struct Layout {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     s32* vtable;
 };
 } // namespace
@@ -33,7 +33,7 @@ extern "C" void fn_036661d0(void*);
 
 namespace {
 struct Manager {
-    unsigned char padding_0[0x530];
+    unsigned char unknown_0[0x530];
     s32 state;
 };
 } // namespace
@@ -49,7 +49,7 @@ extern "C" void fn_036662ec(void* object) {
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x370];
+    unsigned char unknown_0[0x370];
     int count;
 };
 } // namespace

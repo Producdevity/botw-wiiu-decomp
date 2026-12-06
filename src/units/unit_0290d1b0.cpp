@@ -58,7 +58,7 @@ extern "C" void fn_0290cb30(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x30];
+    char unknown_0[0x30];
     f32 value_30;
     s32 value_34;
 };
@@ -84,7 +84,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 
 struct SwarmRangeKeepCircleMove {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     void* params[4];
 };
 

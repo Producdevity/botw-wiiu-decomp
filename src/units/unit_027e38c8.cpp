@@ -39,11 +39,11 @@ extern "C" void fn_02756a20(void*);
 
 namespace {
 struct Target {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* const* vtable;
 };
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* const* vtable;
 };
 } // namespace

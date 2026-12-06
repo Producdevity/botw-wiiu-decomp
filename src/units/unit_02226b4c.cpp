@@ -34,7 +34,7 @@ extern "C" float data_1005b0f8;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[8];
+    char unknown_4[8];
     char* table_c;
 };
 } // namespace

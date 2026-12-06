@@ -5,13 +5,13 @@ struct InferredVector {
     float z;
 };
 struct InferredInner {
-    unsigned char padding[108];
+    unsigned char unknown_0[108];
     float x;
     float y;
     float z;
 };
 struct InferredObject {
-    unsigned char padding[4];
+    unsigned char unknown_0[4];
     InferredInner* inner;
 };
 } // namespace

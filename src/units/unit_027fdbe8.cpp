@@ -10,12 +10,12 @@ extern "C" void fn_03797a04(void*, int, void*, void*);
 
 namespace {
 struct Component {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     s32 state;
 };
 
 struct Entity {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     void* const* vtable;
 };
 } // namespace
@@ -45,7 +45,7 @@ extern "C" bool fn_027fdf54(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -64,7 +64,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

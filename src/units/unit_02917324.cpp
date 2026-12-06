@@ -10,7 +10,7 @@ struct ListHead {
 };
 
 struct Object {
-    char padding_0[0x5C];
+    char unknown_0[0x5C];
     ListHead* list;
 };
 } // namespace
@@ -46,7 +46,7 @@ extern "C" bool fn_030e9d18(const void* action, void* value, const void* key);
 extern "C" void fn_030e9ff4(void*, void*, const SafeString*);
 
 struct SwitchWheel {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     void* params[6];
 };
 
@@ -117,7 +117,7 @@ extern "C" bool fn_0291739c(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -136,7 +136,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

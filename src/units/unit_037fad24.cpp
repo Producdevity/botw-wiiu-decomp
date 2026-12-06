@@ -21,7 +21,7 @@ extern "C" unsigned fn_037f56e8(void* p) { return *(unsigned*)((char*)p + 12); }
 
 namespace {
 struct InferredObject {
-    unsigned char padding[168];
+    unsigned char unknown_0[168];
     unsigned int value;
 };
 } // namespace
@@ -29,7 +29,7 @@ struct InferredObject {
 extern "C" bool fn_037f5718(const InferredObject* object) { return object->value == 1u; }
 
 struct Opaque_037f599c {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned int value;
 };
 
@@ -57,7 +57,7 @@ extern "C" void fn_037f61cc(int value) { fn_037d88b8(value + 140); }
 extern "C" void fn_037f61dc(void*, void* q) { *(int*)((char*)q + 8) = 0; }
 
 struct Opaque_037f61f8 {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned int value;
 };
 
@@ -71,9 +71,9 @@ extern "C" int fn_037f59d8(void*);
 
 namespace {
 struct Object {
-    char padding_0[8];
+    char unknown_0[8];
     unsigned flags;
-    char padding_c[0x14 - 0xC];
+    char unknown_c[0x14 - 0xC];
     void* owner;
 };
 } // namespace

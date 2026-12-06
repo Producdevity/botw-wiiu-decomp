@@ -8,7 +8,7 @@
 
 namespace {
 struct Owner {
-    char padding_0[0x6C];
+    char unknown_0[0x6C];
     int override_value;
 };
 } // namespace
@@ -164,7 +164,7 @@ extern "C" void fn_03094ef4(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x68];
+    char unknown_0[0x68];
     int override_value;
 };
 } // namespace
@@ -464,12 +464,12 @@ extern "C" int fn_030a078c(void* object) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[64];
+    unsigned char unknown_0[64];
     unsigned int value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[92];
+    unsigned char unknown_0[92];
     InferredInner* inner;
 };
 } // namespace
@@ -647,12 +647,12 @@ extern "C" void fn_030a9e4c(void* object) {
 }
 
 struct ThreadRegistry {
-    unsigned char unknown[0x60];
+    unsigned char unknown_0[0x60];
     int threadSlot;
 };
 
 struct RegisteredThread {
-    unsigned char unknown[0x70];
+    unsigned char unknown_0[0x70];
     void* currentHeap;
 };
 

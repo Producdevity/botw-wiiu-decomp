@@ -10,11 +10,11 @@ extern "C" void fn_03bb5814(LinearRamp*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned char member_4;
-    unsigned char padding_5[7];
+    unsigned char unknown_5[7];
     f32 value_c;
-    unsigned char padding_10[4];
+    unsigned char unknown_10[4];
     f32 value_14;
 };
 } // namespace

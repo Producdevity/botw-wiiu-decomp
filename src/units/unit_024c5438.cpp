@@ -11,7 +11,7 @@ extern "C" void fn_024c4ad8(void* object, unsigned flags) {
 extern "C" bool fn_024c4b2c(void*, void*) { return true; }
 
 struct ActorMatrix {
-    unsigned char before_row1_col3[532];
+    unsigned char unknown_0[532];
     float row1Col3;
 };
 
@@ -96,7 +96,7 @@ extern "C" void fn_024c5510(void*) {}
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -115,7 +115,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

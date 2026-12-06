@@ -1,6 +1,6 @@
 namespace {
 struct Object {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     char* table_e8;
 };
 } // namespace

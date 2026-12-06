@@ -4,11 +4,11 @@ typedef int s32;
 
 namespace {
 struct Task {
-    char padding_0[8];
+    char unknown_0[8];
     s32 (*callback)();
     s32* resultTarget;
     s32 result;
-    char padding_14[1];
+    char unknown_14[1];
     s8 finished;
 };
 } // namespace

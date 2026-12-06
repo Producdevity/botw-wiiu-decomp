@@ -28,11 +28,11 @@ extern "C" void fn_03b64ef4(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x4B4];
+    char unknown_0[0x4B4];
     s32 value_4b4;
-    char padding_4b8[4];
+    char unknown_4b8[4];
     s8 flag_4bc;
-    char padding_4bd[3];
+    char unknown_4bd[3];
     s32 value_4c0;
 };
 } // namespace
@@ -86,7 +86,7 @@ extern "C" void fn_03b6757c(void* object, void* other) {
 namespace {
 struct Block {
     signed char flag;
-    char padding_1[3];
+    char unknown_1[3];
     int values[15];
 };
 } // namespace
@@ -126,11 +126,11 @@ extern "C" void fn_03b68320(void*, float, float);
 
 namespace {
 struct Settings {
-    char padding_0[8];
+    char unknown_0[8];
     u8 value_8;
     u8 value_9;
     u8 value_a;
-    char padding_b[1];
+    char unknown_b[1];
     f32 value_c;
     f32 value_10;
 };

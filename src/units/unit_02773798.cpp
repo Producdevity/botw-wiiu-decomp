@@ -72,7 +72,7 @@ extern "C" int fn_033aa78c(void* owner, int value);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x9C];
+    char unknown_4[0x9C];
     int value_a0;
 };
 } // namespace

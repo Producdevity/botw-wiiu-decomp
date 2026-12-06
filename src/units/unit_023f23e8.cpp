@@ -35,7 +35,7 @@ extern "C" int data_100a8140;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x11C];
+    char unknown_4[0x11C];
     char member[1];
 };
 } // namespace

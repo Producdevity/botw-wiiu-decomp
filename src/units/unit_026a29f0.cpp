@@ -55,12 +55,12 @@ extern "C" s32 data_1010c9d4;
 
 namespace {
 struct Info {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     s32 kind;
 };
 
 struct Entity {
-    char padding_0[0xF4];
+    char unknown_0[0xF4];
     void* component;
 };
 } // namespace
@@ -101,7 +101,7 @@ extern "C" void fn_030ea0cc(void*, void*, void*);
 extern "C" void fn_030ea1f4(void*, void*, void*);
 
 struct Fn026a27e4Self {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     void* params[2];
 };
 
@@ -134,7 +134,7 @@ extern "C" bool fn_026a2d5c(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -153,7 +153,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

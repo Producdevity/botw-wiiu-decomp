@@ -34,7 +34,7 @@ extern "C" void fn_021574c4(void* object, unsigned flags) {
 
 namespace {
 struct Actor {
-    unsigned char padding_0[0x364];
+    unsigned char unknown_0[0x364];
     int flags;
 };
 } // namespace

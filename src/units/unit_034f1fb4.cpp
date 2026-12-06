@@ -73,9 +73,9 @@ extern "C" void* fn_037e61a8(LinkedHolder*);
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     void* fallback;
-    char padding_8[4];
+    char unknown_8[4];
     char holder;
 };
 } // namespace

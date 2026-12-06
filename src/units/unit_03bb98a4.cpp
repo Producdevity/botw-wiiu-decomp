@@ -4,10 +4,10 @@ extern "C" void fn_03bb4e28(void*, void*);
 
 namespace {
 struct Node {
-    char padding_0[8];
+    char unknown_0[8];
     char link[0x15];
     s8 linked;
-    char padding_1E[0xF8 - 0x1E];
+    char unknown_1e[0xF8 - 0x1E];
     void* list;
 };
 } // namespace
@@ -24,7 +24,7 @@ extern "C" void fn_03bb80b4(void* node) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[260];
+    unsigned char unknown_0[260];
     unsigned int value;
 };
 } // namespace
@@ -50,16 +50,16 @@ extern "C" void fn_03bb8fdc(void*);
 
 namespace {
 struct Manager {
-    unsigned char padding_0[64];
+    unsigned char unknown_0[64];
     int handle;
 };
 
 struct Request {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned char payload[21];
     signed char result;
     signed char failed;
-    unsigned char padding_1F[0xF8 - 0x1F];
+    unsigned char unknown_1f[0xF8 - 0x1F];
     int handle;
 };
 } // namespace

@@ -90,11 +90,11 @@ extern "C" void fn_03984eb0(int, int, int, int);
 
 namespace {
 struct Settings {
-    char padding_0[228];
+    char unknown_0[228];
     int mode;
 };
 struct Entry {
-    char padding_0[32];
+    char unknown_0[32];
     int id;
 };
 } // namespace

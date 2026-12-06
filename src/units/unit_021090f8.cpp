@@ -38,7 +38,7 @@ extern "C" s32 data_10022628;
 
 namespace {
 struct Object {
-    char padding_0[0x78];
+    char unknown_0[0x78];
     char member_78[1];
 };
 
@@ -63,7 +63,7 @@ struct InferredInner {
 };
 
 struct InferredObject {
-    unsigned char padding_0[120];
+    unsigned char unknown_0[120];
     InferredInner* inner;
 };
 } // namespace

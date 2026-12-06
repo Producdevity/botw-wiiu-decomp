@@ -5,17 +5,17 @@ extern "C" int fn_02b47fe8(void* p) { return 2; }
 
 namespace {
 struct VTable {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     void (*method_3c)();
 };
 
 struct Target {
-    char padding_0[0x150];
+    char unknown_0[0x150];
     VTable* vtable;
 };
 
 struct Object {
-    char padding_0[0x70];
+    char unknown_0[0x70];
     Target* target;
 };
 } // namespace

@@ -229,9 +229,9 @@ extern "C" void fn_03a3bc0c(void*, void*);
 
 namespace {
 struct Node {
-    char padding_0[0x44];
+    char unknown_0[0x44];
     void* handle;
-    char padding_48[0xD];
+    char unknown_48[0xD];
     u8 state;
 };
 } // namespace

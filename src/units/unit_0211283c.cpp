@@ -5,9 +5,9 @@ extern "C" int fn_02112388(void* p) { return 2; }
 
 namespace {
 struct Object {
-    char padding_0[0xB];
+    char unknown_0[0xB];
     unsigned char flags;
-    char padding_c[0x58];
+    char unknown_c[0x58];
     char member_64[1];
 };
 } // namespace

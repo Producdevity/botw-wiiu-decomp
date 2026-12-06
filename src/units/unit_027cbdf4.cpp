@@ -52,9 +52,9 @@ extern "C" s32 data_10132884;
 namespace {
 struct Object {
     void* owner;
-    unsigned char padding_4[0x19C];
+    unsigned char unknown_4[0x19C];
     unsigned char member_1a0;
-    unsigned char padding_1a1[0xAB];
+    unsigned char unknown_1a1[0xAB];
     signed char value_24c;
 };
 } // namespace

@@ -30,7 +30,7 @@ extern "C" void fn_0246c188(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x78];
+    char unknown_0[0x78];
     unsigned char* flag;
 };
 } // namespace

@@ -29,19 +29,19 @@ extern "C" void fn_021cce40(void*);
 
 namespace {
 struct Target {
-    char padding_0[0x12];
+    char unknown_0[0x12];
     unsigned char flags;
 };
 
 struct Owner {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     int linked;
-    char padding_20[4];
+    char unknown_20[4];
     Target** targets;
 };
 
 struct Object {
-    char padding_0[0x330];
+    char unknown_0[0x330];
     Owner* owner;
 };
 } // namespace

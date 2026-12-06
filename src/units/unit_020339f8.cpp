@@ -9,12 +9,12 @@ extern "C" void fn_03804564(void*);
 
 namespace {
 struct Component {
-    char padding_0[0x7C];
+    char unknown_0[0x7C];
     void* model;
 };
 
 struct Actor {
-    char padding_0[0x3A0];
+    char unknown_0[0x3A0];
     Component* component;
 };
 } // namespace

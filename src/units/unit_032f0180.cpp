@@ -16,11 +16,11 @@ extern "C" void fn_03485f68(void*);
 
 namespace {
 struct Entry {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     unsigned short flags;
 };
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     void* handle;
     Entry* entry;
 };

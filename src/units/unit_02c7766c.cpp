@@ -23,18 +23,18 @@ extern "C" float data_101cb9b4;
 
 namespace {
 struct Owner {
-    char padding_0[0x12B8];
+    char unknown_0[0x12B8];
     float scale;
 };
 
 struct Class {
-    char padding_0[0x104];
+    char unknown_0[0x104];
     void (*method)(void*);
 };
 
 struct Object {
     void* owner;
-    char padding_4[8];
+    char unknown_4[8];
     Class* klass;
 };
 } // namespace

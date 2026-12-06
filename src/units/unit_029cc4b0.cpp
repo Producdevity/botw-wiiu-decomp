@@ -57,13 +57,13 @@ extern "C" void fn_029cc394(void* object, unsigned flags) {
 
 namespace {
 struct Vtable {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     void (*method_1c)(void*);
 };
 
 struct Object {
     void* owner;
-    char padding_4[0x14];
+    char unknown_4[0x14];
     int value_18;
     Vtable* vtable;
     unsigned char* flag_20;

@@ -30,15 +30,15 @@ extern "C" void fn_0308f090(void*);
 
 namespace {
 struct DelegateVtable {
-    char padding_0[44];
+    char unknown_0[44];
     int (*notify)(void*, int);
 };
 struct DelegateBase {
-    char padding_0[12];
+    char unknown_0[12];
     DelegateVtable* vtable;
 };
 struct Object {
-    char padding_0[32];
+    char unknown_0[32];
     DelegateBase* delegate;
     unsigned char enabled;
 };

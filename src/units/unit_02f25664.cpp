@@ -105,7 +105,7 @@ extern "C" void fn_02f25290(void*, void*);
 
 namespace {
 struct Source {
-    char padding_0[8];
+    char unknown_0[8];
     void* value_8;
 };
 } // namespace

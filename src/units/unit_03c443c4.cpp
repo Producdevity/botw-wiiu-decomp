@@ -8,7 +8,7 @@ extern "C" s32 data_103ddce0;
 
 namespace {
 struct Instance {
-    char padding_0[0x21C];
+    char unknown_0[0x21C];
     s32* vtable;
 };
 } // namespace
@@ -33,14 +33,14 @@ extern "C" void fn_03c1596c(void* list, void* entry);
 
 namespace {
 struct Table {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     Method method_c;
 };
 
 struct Entry {
-    char padding_0[0x214];
+    char unknown_0[0x214];
     int value_214;
-    char padding_218[4];
+    char unknown_218[4];
     Table* table_21c;
 };
 } // namespace

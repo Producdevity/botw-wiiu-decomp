@@ -8,7 +8,7 @@ extern "C" void fn_02c19bfc(void* resource);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x28];
+    char unknown_4[0x28];
     void* resource_2c;
 };
 } // namespace

@@ -32,7 +32,7 @@ extern "C" void fn_031a3c9c(char* self, float* value) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[184];
+    unsigned char unknown_0[184];
     unsigned int value;
 };
 } // namespace

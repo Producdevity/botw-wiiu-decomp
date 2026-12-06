@@ -32,7 +32,7 @@ extern "C" void* data_1047eb9c;
 
 namespace {
 struct Object {
-    char padding_0[0x5B8];
+    char unknown_0[0x5B8];
     void* resource;
 };
 } // namespace
@@ -51,7 +51,7 @@ extern "C" void fn_03a05198(void* object) {
 
 namespace {
 struct Owner {
-    char padding_0[0x5B0];
+    char unknown_0[0x5B0];
     void* resource;
 };
 } // namespace
@@ -68,7 +68,7 @@ extern "C" void fn_03a05230(void* owner) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[1272];
+    unsigned char unknown_0[1272];
     unsigned int value;
 };
 } // namespace

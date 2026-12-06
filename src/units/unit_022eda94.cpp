@@ -22,7 +22,7 @@ typedef int s32;
 
 namespace {
 struct VirtualObject {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void** vtable;
 };
 } // namespace

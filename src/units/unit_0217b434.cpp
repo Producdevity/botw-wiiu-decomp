@@ -36,7 +36,7 @@ struct ListHead {
 };
 
 struct Object {
-    char padding_0[0x54];
+    char unknown_0[0x54];
     ListHead* list;
 };
 } // namespace

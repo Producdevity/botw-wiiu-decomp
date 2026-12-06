@@ -16,9 +16,9 @@ extern "C" f32 data_1025b218;
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     f32 time;
-    char padding_10[4];
+    char unknown_10[4];
     unsigned char pending;
 };
 

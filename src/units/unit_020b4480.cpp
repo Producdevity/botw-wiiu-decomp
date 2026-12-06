@@ -21,7 +21,7 @@ extern "C" void* data_10463578;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x20];
+    char unknown_4[0x20];
     u8 registered;
 };
 } // namespace

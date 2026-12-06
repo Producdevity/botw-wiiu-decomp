@@ -33,7 +33,7 @@ typedef int (*Method)(void*);
 
 struct Object {
     void* owner;
-    char padding_4[8];
+    char unknown_4[8];
     void* const* vtable;
 };
 } // namespace

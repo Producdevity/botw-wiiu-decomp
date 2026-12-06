@@ -46,7 +46,7 @@ extern "C" bool fn_02e86820(const unsigned* value) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[64];
+    unsigned char unknown_0[64];
     unsigned int value;
 };
 } // namespace
@@ -64,12 +64,12 @@ struct Block {
     float g;
     float h;
     unsigned char flag;
-    char padding_21[3];
+    char unknown_21[3];
     int tail;
 };
 
 struct Dest {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     Block data;
 };
 } // namespace

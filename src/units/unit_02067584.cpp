@@ -20,9 +20,9 @@ extern "C" float data_1000a720;
 
 namespace {
 struct Object {
-    char padding_0[0xB];
+    char unknown_0[0xB];
     unsigned char flags;
-    char padding_c[0x30];
+    char unknown_c[0x30];
     char block_3c[1];
 };
 } // namespace

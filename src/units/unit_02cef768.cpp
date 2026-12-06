@@ -80,12 +80,12 @@ extern "C" void* data_10463708;
 
 namespace {
 struct Table {
-    unsigned char padding_0[0xB54];
+    unsigned char unknown_0[0xB54];
     Method method_b54;
 };
 
 struct Owner {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     Table* table;
 };
 } // namespace

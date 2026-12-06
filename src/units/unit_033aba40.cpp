@@ -12,7 +12,7 @@ extern "C" void fn_033a57e4(void* context) {
 }
 
 struct Opaque_033a5e98 {
-    unsigned char padding_0[60];
+    unsigned char unknown_0[60];
     unsigned int value;
 };
 
@@ -24,7 +24,7 @@ extern "C" void fn_033a5f20(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     char transform[0xC];
     float value;
     void* target;

@@ -40,7 +40,7 @@ extern "C" void fn_0386cf00(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     char block_14[0xD4];
     char block_e8[1];
 };
@@ -104,7 +104,7 @@ struct Vec3 {
     float z;
 };
 struct Source {
-    char padding_0[0x34];
+    char unknown_0[0x34];
     Vec3 value;
 };
 } // namespace
@@ -133,7 +133,7 @@ extern "C" void* data_1046cf88;
 
 namespace {
 struct Entry {
-    unsigned char padding_0[0x68];
+    unsigned char unknown_0[0x68];
     f32 value;
 };
 } // namespace

@@ -23,7 +23,7 @@ extern "C" void fn_02a30804() {
 
 namespace {
 struct InferredObject {
-    unsigned char padding[258];
+    unsigned char unknown_0[258];
     unsigned char value;
 };
 } // namespace
@@ -39,17 +39,17 @@ extern "C" bool fn_0378da88(void*);
 extern "C" bool fn_0378dacc(void*, void*);
 
 struct Opaque_Table_fn_02a32e08 {
-    unsigned char padding_0[1044];
+    unsigned char unknown_0[1044];
     void* (*lookup)(void*);
 };
 
 struct Opaque_Key_fn_02a32e08 {
-    unsigned char padding_0[232];
+    unsigned char unknown_0[232];
     Opaque_Table_fn_02a32e08* table;
 };
 
 struct Opaque_fn_02a32e08 {
-    unsigned char padding_0[20];
+    unsigned char unknown_0[20];
     unsigned char slot[1];
 };
 

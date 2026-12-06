@@ -9,7 +9,7 @@ extern "C" void* fn_03605df8(void*);
 
 namespace {
 struct Actor {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     s32 flags;
 };
 } // namespace
@@ -30,7 +30,7 @@ extern "C" bool fn_03a3e4dc(const SignedStateBytes*);
 
 namespace {
 struct StateView {
-    unsigned char padding_0[0x180];
+    unsigned char unknown_0[0x180];
     u8 valid;
 };
 } // namespace

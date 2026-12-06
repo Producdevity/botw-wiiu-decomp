@@ -38,7 +38,7 @@ extern "C" s32 data_10100330;
 
 namespace {
 struct Fn02650d9cSelf {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     char member_24[1];
 };
 

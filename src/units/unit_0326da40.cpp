@@ -53,12 +53,12 @@ extern "C" void fn_0326d2ec(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     int flags;
 };
 
 struct Singleton {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     int state;
 };
 } // namespace

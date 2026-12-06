@@ -49,12 +49,12 @@ extern "C" void fn_0360119c(void* object, unsigned flags) {
 
 namespace {
 struct Component {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     int* table_10;
-    char padding_14[0x90];
+    char unknown_14[0x90];
     int* table_a4;
     int* table_a8;
-    char padding_ac[0x120];
+    char unknown_ac[0x120];
     char member[1];
 };
 } // namespace
@@ -86,7 +86,7 @@ extern "C" void fn_036011f4(void* storage, int flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x21C];
+    char unknown_0[0x21C];
     int flags;
 };
 } // namespace

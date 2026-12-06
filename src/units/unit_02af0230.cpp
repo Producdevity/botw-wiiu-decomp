@@ -4,18 +4,18 @@ extern "C" void* fn_02c1974c(void*, int);
 
 namespace {
 struct Entry {
-    char padding_0[0xC8];
+    char unknown_0[0xC8];
     int value;
 };
 
 struct Object {
-    char padding_0[8];
+    char unknown_0[8];
     void* manager;
-    char padding_C[0x34];
+    char unknown_c[0x34];
     unsigned int state;
-    char padding_44[0xC];
+    char unknown_44[0xC];
     int slot;
-    char padding_54[0x13A];
+    char unknown_54[0x13A];
     unsigned short flags;
 };
 } // namespace

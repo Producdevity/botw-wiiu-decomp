@@ -24,16 +24,16 @@ extern "C" void fn_0272c5b8(void* object, unsigned flags) { destroy(object, flag
 
 namespace {
 struct ClassInfo {
-    char padding_0[0x2BC];
+    char unknown_0[0x2BC];
     int* (*get_value)(void*);
 };
 struct Owner {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     ClassInfo* info;
 };
 struct Object {
     Owner* owner;
-    char padding_4[0x38];
+    char unknown_4[0x38];
     char member[0x174];
     int value;
     unsigned char skip_init;

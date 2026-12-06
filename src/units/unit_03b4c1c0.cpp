@@ -221,7 +221,7 @@ extern "C" void* data_1047eb9c;
 
 namespace {
 struct Owner {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     void* resource;
 };
 } // namespace

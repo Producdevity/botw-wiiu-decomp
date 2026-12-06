@@ -27,11 +27,11 @@ extern "C" void fn_02b85948(void*, int, int, int);
 
 namespace {
 struct Provider {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     int (*callback)(void*);
 };
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     int* source;
     int value;
     Provider* provider;

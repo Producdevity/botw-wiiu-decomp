@@ -32,12 +32,12 @@ extern "C" int data_1046d3ac;
 
 namespace {
 struct Owner {
-    char padding_0[0x16C];
+    char unknown_0[0x16C];
     void* handle;
 };
 
 struct Pool {
-    char padding_0[0x175C4];
+    char unknown_0[0x175C4];
     void* allocator;
 };
 } // namespace
@@ -61,7 +61,7 @@ extern "C" void fn_031e083c(void*, int, int);
 
 namespace {
 struct Object {
-    char padding_0[364];
+    char unknown_0[364];
     int value_16c;
     int value_170;
 };

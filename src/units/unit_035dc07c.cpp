@@ -96,7 +96,7 @@ extern "C" s32 data_102ed448;
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     s32 value;
     s32* table;
 };
@@ -121,7 +121,7 @@ extern "C" void* fn_0396bdd8(void*, const void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     ByamlView* view;
 };
 } // namespace
@@ -142,7 +142,7 @@ extern "C" int fn_0396ce3c(const ByamlIter* iter);
 extern "C" void fn_035d6320(void* object) { fn_0396ce3c(*(const ByamlIter**)((char*)object + 16)); }
 
 struct Format_035d6b18 {
-    unsigned char padding_0[576];
+    unsigned char unknown_0[576];
     int kind;
     unsigned int format;
 };

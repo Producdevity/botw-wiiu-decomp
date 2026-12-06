@@ -10,9 +10,9 @@ extern "C" const unsigned char data_1012602c;
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     const void* vtable;
-    char padding_10[0x10];
+    char unknown_10[0x10];
     char member_20[1];
 };
 } // namespace

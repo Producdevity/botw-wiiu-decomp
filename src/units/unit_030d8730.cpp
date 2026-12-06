@@ -344,7 +344,7 @@ extern "C" void* fn_030d3cc4();
 
 namespace {
 struct Owner {
-    char padding_0[132];
+    char unknown_0[132];
     void* heap;
 };
 } // namespace
@@ -399,7 +399,7 @@ extern "C" void fn_030d733c(int, int);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x79];
+    unsigned char unknown_0[0x79];
     s8 mode;
 };
 } // namespace

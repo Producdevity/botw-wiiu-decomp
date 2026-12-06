@@ -60,9 +60,9 @@ extern "C" float fn_02b6bce4(void*, void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x20];
+    char unknown_4[0x20];
     void** key;
-    char padding_28[0x94];
+    char unknown_28[0x94];
     float* base;
     float* scale;
 };

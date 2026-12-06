@@ -30,11 +30,11 @@ extern "C" int fn_03185930(void*, void*);
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x3B4];
+    unsigned char unknown_0[0x3B4];
     void* slot;
 };
 struct Target {
-    unsigned char padding_0[0x60];
+    unsigned char unknown_0[0x60];
     unsigned short flags;
 };
 } // namespace
@@ -79,7 +79,7 @@ extern "C" bool fn_026f603c(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -98,7 +98,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

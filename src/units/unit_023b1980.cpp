@@ -24,7 +24,7 @@ extern "C" void fn_0378c734(ProcLink*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned char member_4[0x24];
     unsigned char member_28[1];
 };

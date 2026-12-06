@@ -44,14 +44,14 @@ extern "C" void* data_10467bfc;
 
 namespace {
 struct Manager {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     void* resource;
 };
 
 struct Owner {
-    char padding_0[0x394];
+    char unknown_0[0x394];
     void* target;
-    char padding_398[0x848 - 0x398];
+    char unknown_398[0x848 - 0x398];
     s32 used;
     s32 limit;
 };

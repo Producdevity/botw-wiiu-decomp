@@ -6,10 +6,10 @@ extern "C" void fn_03bc35f0(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x44];
+    char unknown_0[0x44];
     void* argument;
     char mutex[1];
-    char padding_49[0x88 - 0x49];
+    char unknown_49[0x88 - 0x49];
     void* target;
 };
 } // namespace

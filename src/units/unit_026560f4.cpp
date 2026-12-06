@@ -84,7 +84,7 @@ extern "C" bool fn_02655324(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     void* target;
 };
 

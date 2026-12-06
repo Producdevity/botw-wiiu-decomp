@@ -5,7 +5,7 @@ extern "C" unsigned char data_1028b514[];
 extern "C" void fn_0317f8b8(void* owner, void* node);
 
 struct OwnedNode {
-    char pad0[0xc];
+    char unknown_0[0xc];
     void* owner;
     void* vtable;
 };

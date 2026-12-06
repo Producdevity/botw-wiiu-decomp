@@ -11,18 +11,18 @@ extern "C" void fn_02104dd4(void* object, unsigned flags) {
 
 namespace {
 struct VTable {
-    char padding_0[0x35C];
+    char unknown_0[0x35C];
     void (*method_35c)(void*);
 };
 
 struct Owner {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     VTable* vtable;
 };
 
 struct Object {
     Owner* owner;
-    char padding_4[0x34];
+    char unknown_4[0x34];
     signed char flag;
 };
 } // namespace

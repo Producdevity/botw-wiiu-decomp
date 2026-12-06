@@ -12,13 +12,13 @@ extern "C" void fn_020d0028(void* object, unsigned flags) {
 
 namespace {
 struct Source {
-    char padding_0[0x26C];
+    char unknown_0[0x26C];
     float value_26c;
 };
 
 struct Object {
     Source* source;
-    char padding_4[0x3C];
+    char unknown_4[0x3C];
     char member_40[0x24];
     float value_64;
 };

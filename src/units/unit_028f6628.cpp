@@ -39,13 +39,13 @@ extern "C" int fn_02b5c8fc(void*);
 
 namespace {
 struct Entry {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     u8 flags;
 };
 
 struct Object {
     void* owner;
-    unsigned char padding_4[0x3C];
+    unsigned char unknown_4[0x3C];
     u8* enabled;
 };
 } // namespace
@@ -62,7 +62,7 @@ extern "C" s32 fn_028f655c(void* object_ptr) {
 
 namespace {
 struct Source {
-    char padding_0[0x44];
+    char unknown_0[0x44];
     int x;
     int y;
     int z;
@@ -102,7 +102,7 @@ extern "C" bool fn_028f66bc(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -121,7 +121,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

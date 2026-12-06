@@ -27,7 +27,7 @@ extern "C" void fn_030ea03c(void*, void*, void*);
 extern "C" void fn_030ea0cc(void*, void*, void*);
 
 struct KorokPotRootAI {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     void* param0;
     void* param1;
     void* param2;
@@ -75,7 +75,7 @@ extern "C" bool fn_026ee174(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -94,7 +94,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

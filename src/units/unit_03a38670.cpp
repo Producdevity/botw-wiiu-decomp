@@ -16,7 +16,7 @@ extern "C" unsigned char data_1035ce70[];
 
 namespace {
 struct Object {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned char* vtable;
 };
 } // namespace

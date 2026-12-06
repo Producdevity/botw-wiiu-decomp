@@ -16,14 +16,14 @@ extern "C" int fn_0366b708(int);
 
 namespace {
 struct Slot {
-    char padding_0[12];
+    char unknown_0[12];
     int id;
 };
 
 struct Manager {
-    char padding_0[1116];
+    char unknown_0[1116];
     unsigned int count;
-    char padding_460[4];
+    char unknown_460[4];
     Slot* slots;
 };
 } // namespace
@@ -57,7 +57,7 @@ extern "C" s32 data_10134f1c;
 
 namespace {
 struct Object {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 } // namespace
@@ -90,7 +90,7 @@ extern "C" bool fn_027e06e0(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -109,7 +109,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

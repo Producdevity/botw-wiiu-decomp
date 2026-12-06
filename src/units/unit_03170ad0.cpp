@@ -26,7 +26,7 @@ extern "C" void* fn_0316e878(void* storage) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned int value;
 };
 } // namespace
@@ -35,14 +35,14 @@ extern "C" unsigned int fn_0316eb88(const InferredObject* object) { return objec
 
 namespace {
 struct Source {
-    unsigned char padding_0[0x34];
+    unsigned char unknown_0[0x34];
     unsigned char value;
 };
 
 struct Object {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     Source* source;
-    unsigned char padding_8[0x3C];
+    unsigned char unknown_8[0x3C];
     unsigned char value;
 };
 } // namespace

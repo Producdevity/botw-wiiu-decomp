@@ -14,7 +14,7 @@ extern "C" bool fn_023bfa40(void* p) { return true; }
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x2C];
+    char unknown_4[0x2C];
     unsigned char flag;
 };
 } // namespace

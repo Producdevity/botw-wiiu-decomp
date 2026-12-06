@@ -35,9 +35,9 @@ extern "C" void fn_030ea2cc(void* object);
 namespace {
 struct Object {
     int id;
-    char padding_4[7];
+    char unknown_4[7];
     unsigned char flags;
-    char padding_c[4];
+    char unknown_c[4];
     unsigned char* value;
 };
 } // namespace

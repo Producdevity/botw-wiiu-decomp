@@ -13,7 +13,7 @@ struct Message {
     void* const* vtable;
 };
 struct Object {
-    char padding_0[72];
+    char unknown_0[72];
     int value_48;
 };
 } // namespace

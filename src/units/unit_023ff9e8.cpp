@@ -32,7 +32,7 @@ extern "C" float fn_02950a5c(void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x30];
+    char unknown_4[0x30];
     s32 value_34;
     f32 value_38;
     f32 value_3c;

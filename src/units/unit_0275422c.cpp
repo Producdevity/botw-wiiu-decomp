@@ -21,7 +21,7 @@ extern "C" void fn_02753db4(void*);
 
 namespace {
 struct Vtable {
-    void* padding_0[9];
+    void* unknown_0[9];
     u32* (*get_type)(void**);
 };
 
@@ -61,7 +61,7 @@ extern "C" bool fn_02754458(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -80,7 +80,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

@@ -34,11 +34,11 @@ extern "C" void* data_10463578;
 
 namespace {
 struct Actor {
-    char padding_0[0x204];
+    char unknown_0[0x204];
     float x;
-    char padding_208[0xC];
+    char unknown_208[0xC];
     float y;
-    char padding_218[0xC];
+    char unknown_218[0xC];
     float z;
 };
 } // namespace

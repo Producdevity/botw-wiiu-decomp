@@ -17,7 +17,7 @@ extern "C" void fn_0308e7e8(ListLink* predecessor, ListLink* link);
 namespace {
 
 struct OwnerView {
-    unsigned char padding[288];
+    unsigned char unknown_0[288];
     ListLink sentinel;
     unsigned count;
     unsigned linkOffset;
@@ -68,7 +68,7 @@ extern "C" void fn_03bc2f14(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     s32 value;
 };
 } // namespace
@@ -85,12 +85,12 @@ extern "C" void fn_03bc2ff8(void* p) { *(int*)((char*)p + 20) = 0; }
 
 namespace {
 struct OutputView {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     float field_4;
     float field_8;
     float field_c;
     unsigned field_10;
-    unsigned char padding_14[24];
+    unsigned char unknown_14[24];
     unsigned field_2c;
 };
 struct InputView {

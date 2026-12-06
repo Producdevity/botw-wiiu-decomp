@@ -18,7 +18,7 @@ extern "C" void fn_035480d8(int, void*);
 
 namespace {
 struct Owner {
-    char padding_0[176];
+    char unknown_0[176];
     char key[44];
     int handle;
 };

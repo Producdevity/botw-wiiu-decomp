@@ -16,9 +16,9 @@ struct Triple {
 };
 
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     int* vtable;
-    char padding_10[0x1C];
+    char unknown_10[0x1C];
     Triple list;
     unsigned char flag;
 };

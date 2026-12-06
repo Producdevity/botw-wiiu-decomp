@@ -71,7 +71,7 @@ extern "C" s32 fn_02c20984(void) {
 
 namespace {
 struct Object {
-    char padding_0[0x224];
+    char unknown_0[0x224];
     unsigned int counter;
 };
 } // namespace

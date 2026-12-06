@@ -11,19 +11,19 @@ extern "C" void fn_03ba78d4(void*, int, void*, void*, void*);
 
 namespace {
 struct Entry {
-    char padding_0[4];
+    char unknown_0[4];
     void* value_4;
-    char padding_8[4];
+    char unknown_8[4];
     void* value_c;
 };
 
 struct Source {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* table;
 };
 
 struct Holder {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     Source* source;
 };
 } // namespace

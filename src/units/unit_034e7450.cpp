@@ -112,7 +112,7 @@ extern "C" void* fn_034e430c(void* storage) {
 
 namespace {
 struct Object {
-    unsigned char padding_0[0xFC];
+    unsigned char unknown_0[0xFC];
     int value;
 };
 } // namespace

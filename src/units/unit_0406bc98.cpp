@@ -1,13 +1,13 @@
 namespace {
 struct Linked {
-    char padding_0[0x13];
+    char unknown_0[0x13];
     signed char value;
 };
 
 struct Owner {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     signed char value;
-    char padding_1d[0x13];
+    char unknown_1d[0x13];
     Linked* linked;
 };
 } // namespace

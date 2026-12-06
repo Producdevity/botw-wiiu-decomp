@@ -13,7 +13,7 @@ struct InferredInner {
     char* pointer;
 };
 struct InferredObject {
-    unsigned char padding[948];
+    unsigned char unknown_0[948];
     InferredInner* inner;
 };
 } // namespace
@@ -45,7 +45,7 @@ struct Base;
 typedef bool (*DerivedQuery)(const Base* object, const RuntimeTag* type);
 
 struct Base {
-    unsigned char prefix[232];
+    unsigned char unknown_0[232];
     void* const* vtable;
 };
 
@@ -110,11 +110,11 @@ extern "C" float data_1016d398;
 
 namespace {
 struct VirtualObject {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 struct Target {
-    char padding_0[0x180];
+    char unknown_0[0x180];
     float value;
 };
 } // namespace
@@ -149,7 +149,7 @@ extern "C" int fn_0294feb8(int context, int other) {
 }
 
 struct Opaque_029505d0 {
-    unsigned char padding_0[948];
+    unsigned char unknown_0[948];
     void** value;
 };
 
@@ -199,17 +199,17 @@ extern "C" int fn_033943e0(void*, int);
 
 namespace {
 struct ActorVtable {
-    unsigned char padding_0[804];
+    unsigned char unknown_0[804];
     int (*getHandle)(void*);
 };
 
 struct Actor {
-    unsigned char padding_0[232];
+    unsigned char unknown_0[232];
     ActorVtable* vtable;
 };
 
 struct Source {
-    unsigned char padding_0[504];
+    unsigned char unknown_0[504];
     unsigned char data[1];
 };
 } // namespace

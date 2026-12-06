@@ -124,7 +124,7 @@ extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 extern "C" void fn_030ea23c(void*, void*, void*);
 
 struct BeamMove {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[4];
 };
 

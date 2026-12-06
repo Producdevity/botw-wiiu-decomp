@@ -36,7 +36,7 @@ extern "C" f32 data_100e87b0;
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x38C];
+    unsigned char unknown_0[0x38C];
     void* effect;
 };
 } // namespace

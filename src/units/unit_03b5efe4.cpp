@@ -29,9 +29,9 @@ extern "C" void fn_03b65500(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x174];
+    char unknown_0[0x174];
     void* child;
-    char padding_178[0x2C0 - 0x178];
+    char unknown_178[0x2C0 - 0x178];
     char first[0x5C];
     char second[1];
 };
@@ -50,12 +50,12 @@ extern "C" void fn_03b56a0c(void* object) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[22];
+    unsigned char unknown_0[22];
     unsigned char value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[392];
+    unsigned char unknown_0[392];
     InferredInner* inner;
 };
 } // namespace

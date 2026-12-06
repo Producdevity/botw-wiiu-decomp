@@ -41,10 +41,10 @@ extern "C" void fn_03557dbc(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     char member_c[0x12C];
     int state_138;
-    char padding_13c[4];
+    char unknown_13c[4];
     char member_140[1];
 };
 } // namespace

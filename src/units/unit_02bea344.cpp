@@ -35,21 +35,21 @@ extern "C" float data_101bbd7c;
 
 namespace {
 struct Rider {
-    char padding_0[0x748];
+    char unknown_0[0x748];
     float value;
-    char padding_74c[0x27];
+    char unknown_74c[0x27];
     char flag;
 };
 struct Target {
-    char padding_0[0x550];
+    char unknown_0[0x550];
     Rider rider;
 };
 struct Owner {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     char holder;
-    char padding_11[0x47];
+    char unknown_11[0x47];
     float value;
-    char padding_5c[0x166];
+    char unknown_5c[0x166];
     unsigned char mode;
 };
 } // namespace

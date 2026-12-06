@@ -38,7 +38,7 @@ extern "C" s32 data_1008db20;
 
 namespace {
 struct Owner {
-    char padding_0[0x394];
+    char unknown_0[0x394];
     void* handle;
 };
 } // namespace
@@ -60,9 +60,9 @@ extern "C" void fn_02357d14(void** object) {
 
 namespace {
 struct Actor {
-    char padding_0[0x364];
+    char unknown_0[0x364];
     s32 flags;
-    char padding_368[0x38];
+    char unknown_368[0x38];
     void* component;
 };
 } // namespace

@@ -36,7 +36,7 @@ typedef unsigned int u32;
 
 namespace {
 struct Target {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     signed char value_20;
 };
 

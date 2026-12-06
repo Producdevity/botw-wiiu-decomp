@@ -22,15 +22,15 @@ extern "C" void fn_03a5f970(void* object, unsigned flags) {
 
 namespace {
 struct OutputView {
-    unsigned char padding_0[436];
+    unsigned char unknown_0[436];
     unsigned field_1b4;
     unsigned char field_1b8;
     unsigned char field_1b9;
-    unsigned char padding_1ba[578];
+    unsigned char unknown_1ba[578];
     unsigned field_3fc;
-    unsigned char padding_400[12];
+    unsigned char unknown_400[12];
     unsigned char field_40c;
-    unsigned char padding_40d[15];
+    unsigned char unknown_40d[15];
     unsigned char field_41c;
 };
 } // namespace

@@ -18,7 +18,7 @@ extern "C" bool fn_030e9b44(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9aa8(const void*, void*, const void*);
 
 struct Fn028b1154Self {
-    unsigned char base[144];
+    unsigned char unknown_0[144];
     void* params[4];
 };
 
@@ -60,7 +60,7 @@ extern "C" bool fn_028b1468(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -79,7 +79,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

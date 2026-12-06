@@ -196,7 +196,7 @@ struct VTable {
 };
 
 struct DestroyableObject {
-    unsigned char padding_0[0xC];
+    unsigned char unknown_0[0xC];
     VTable* vtable;
 };
 } // namespace

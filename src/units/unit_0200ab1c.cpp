@@ -19,7 +19,7 @@ extern "C" s32 data_10002820;
 namespace {
 struct Object {
     s32* vtable;
-    char padding_4[0xE8];
+    char unknown_4[0xE8];
     s32* vtable_EC;
     s32* vtable_F0;
 };
@@ -44,7 +44,7 @@ extern "C" void fn_031984b4(void*, void*);
 
 namespace {
 struct VirtualObject {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 } // namespace

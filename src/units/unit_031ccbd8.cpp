@@ -57,9 +57,9 @@ extern "C" void fn_0388bb4c(int);
 
 namespace {
 struct Object {
-    char padding_0[0x174A8];
+    char unknown_0[0x174A8];
     s32 resource;
-    char padding_174ac[4];
+    char unknown_174ac[4];
     void* child;
 };
 } // namespace

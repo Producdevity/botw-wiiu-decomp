@@ -1,5 +1,5 @@
 struct Opaque_03b9b7b4 {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned int value;
 };
 
@@ -50,12 +50,12 @@ extern "C" const char* fn_03b8f48c(Accessor* self, const AssetCallTable* assetCa
 
 namespace {
 struct Vtable {
-    unsigned char padding_0[0x5C];
+    unsigned char unknown_0[0x5C];
     unsigned int (*getFlags)();
 };
 
 struct Object {
-    unsigned char padding_0[0xC];
+    unsigned char unknown_0[0xC];
     Vtable* vtable;
 };
 } // namespace

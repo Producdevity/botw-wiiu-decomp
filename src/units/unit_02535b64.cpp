@@ -2,12 +2,12 @@
 
 namespace {
 struct VTable {
-    char padding_0[0x4C];
+    char unknown_0[0x4C];
     void (*method_4c)(void*);
 };
 
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     VTable* vtable;
 };
 } // namespace
@@ -48,7 +48,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

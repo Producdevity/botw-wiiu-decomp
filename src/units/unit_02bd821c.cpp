@@ -19,7 +19,7 @@ extern "C" void fn_0378da14(void* handle);
 
 namespace {
 struct Object {
-    char padding_0[0x104];
+    char unknown_0[0x104];
     HandleSlot slot;
 };
 } // namespace

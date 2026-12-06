@@ -8,16 +8,16 @@ extern "C" void fn_033645c8(void*);
 
 namespace {
 struct Child {
-    char unknown[8];
+    char unknown_0[8];
     void* handle;
 };
 
 struct Object {
-    char unknown0[8];
+    char unknown_0[8];
     void* handle;
-    char unknown1[0x64];
+    char unknown_c[0x64];
     Child* child;
-    char unknown2[0xC];
+    char unknown_74[0xC];
     char member[1];
 };
 } // namespace
@@ -33,7 +33,7 @@ extern "C" void fn_0335ae08(Object* self) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[176];
+    unsigned char unknown_0[176];
     unsigned int value;
 };
 } // namespace

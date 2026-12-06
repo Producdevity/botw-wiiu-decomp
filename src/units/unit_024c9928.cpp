@@ -24,7 +24,7 @@ extern "C" void fn_02b7f998(float*, void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x174 - 4];
+    char unknown_4[0x174 - 4];
     float vector[1];
 };
 } // namespace
@@ -65,7 +65,7 @@ extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 extern "C" void fn_030ea284(void*, void*, void*);
 
 struct Fn024c88b4Self {
-    unsigned char base[304];
+    unsigned char unknown_0[304];
     void* params[4];
 };
 

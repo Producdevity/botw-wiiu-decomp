@@ -16,7 +16,7 @@ extern "C" void fn_0240a0c8(void* object) {
 
 namespace {
 struct Source {
-    char padding_0[0xA4];
+    char unknown_0[0xA4];
     int x;
     int y;
     int z;

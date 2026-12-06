@@ -103,16 +103,16 @@ extern "C" f32 data_100dfcec;
 
 namespace {
 struct Manager {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     s32 side;
-    char padding_18[0xA80 - 0x18];
+    char unknown_18[0xA80 - 0x18];
     u32 flags[2];
-    char padding_a88[0xA98 - 0xA88];
+    char unknown_a88[0xA98 - 0xA88];
     f32 value;
 };
 
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     u8* state;
 };
 } // namespace

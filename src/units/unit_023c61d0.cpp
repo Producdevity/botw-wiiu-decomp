@@ -5,7 +5,7 @@
 
 namespace {
 struct Object {
-    char padding_0[0xDD];
+    char unknown_0[0xDD];
     unsigned char flag;
 };
 } // namespace

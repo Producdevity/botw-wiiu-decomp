@@ -15,12 +15,12 @@ typedef float f32;
 
 namespace {
 struct Timer {
-    unsigned char padding_0[0x3C];
+    unsigned char unknown_0[0x3C];
     float value;
 };
 
 struct Slot {
-    unsigned char padding_0[0x4C];
+    unsigned char unknown_0[0x4C];
     float scale;
 };
 } // namespace
@@ -62,7 +62,7 @@ extern "C" bool fn_02882304(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -81,7 +81,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

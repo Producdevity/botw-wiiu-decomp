@@ -12,7 +12,7 @@ extern "C" int fn_02848d04() { return 1; }
 
 namespace {
 struct Inner {
-    unsigned char padding_0[0x7CC];
+    unsigned char unknown_0[0x7CC];
     int value;
 };
 } // namespace
@@ -57,7 +57,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

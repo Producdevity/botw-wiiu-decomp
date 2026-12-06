@@ -110,17 +110,17 @@ extern "C" void fn_03589e68(int);
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     int value_18;
     int value_1c;
-    char padding_20[8];
+    char unknown_20[8];
     int value_28;
-    char padding_2c[0x1C];
+    char unknown_2c[0x1C];
     int value_48;
     int value_4c;
-    char padding_50[0x24];
+    char unknown_50[0x24];
     int state;
-    char padding_78[0xD4];
+    char unknown_78[0xD4];
     unsigned char flags;
 };
 } // namespace
@@ -142,7 +142,7 @@ extern "C" void fn_0359a918(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     void* first;
     void* second;
 };
@@ -161,12 +161,12 @@ extern "C" void fn_037dce28(void* object) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned int value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[44];
+    unsigned char unknown_0[44];
     InferredInner* inner;
 };
 } // namespace
@@ -177,16 +177,16 @@ extern "C" void fn_0351380c(void*);
 
 namespace {
 struct Counter {
-    char unknown[0x24];
+    char unknown_0[0x24];
     int count;
 };
 
 struct Holder {
-    char unknown0[0x14];
+    char unknown_0[0x14];
     bool active;
-    char unknown1[3];
+    char unknown_15[3];
     void* source;
-    char unknown2[0x1C];
+    char unknown_1c[0x1C];
     Counter* counter;
 };
 } // namespace

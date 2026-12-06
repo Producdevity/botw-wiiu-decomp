@@ -61,7 +61,7 @@ extern "C" void fn_0248751c(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0xF00];
+    char unknown_0[0xF00];
     u32 flags;
 };
 } // namespace

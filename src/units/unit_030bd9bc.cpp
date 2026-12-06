@@ -71,7 +71,7 @@ extern "C" void fn_030bb79c(void* object, unsigned flags) {
 }
 
 struct MutexOwner {
-    char pad0[0x10];
+    char unknown_0[0x10];
     unsigned char mutex[0x2c];
 };
 
@@ -133,7 +133,7 @@ extern "C" s32 data_1027ad2c;
 
 namespace {
 struct Layout {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     s32* vtable;
 };
 } // namespace

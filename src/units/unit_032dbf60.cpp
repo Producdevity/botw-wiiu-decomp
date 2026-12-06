@@ -11,7 +11,7 @@ extern "C" void fn_032da538(void* object, unsigned flags) {
 }
 
 struct Prefix_032da688 {
-    unsigned char bytes[40];
+    unsigned char unknown_0[40];
 };
 struct Range_032da688 {
     int first;
@@ -103,7 +103,7 @@ extern "C" bool fn_032dc14c(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -122,7 +122,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

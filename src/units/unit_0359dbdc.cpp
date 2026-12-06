@@ -4,12 +4,12 @@ typedef float f32;
 
 namespace {
 struct Inner {
-    unsigned char padding_0[0x44];
+    unsigned char unknown_0[0x44];
     void* target;
 };
 
 struct Owner {
-    unsigned char padding_0[0x398];
+    unsigned char unknown_0[0x398];
     Inner* inner;
 };
 } // namespace
@@ -32,12 +32,12 @@ extern "C" void fn_03b9fc80(void*, unsigned int, int);
 
 namespace {
 struct Slots {
-    char padding_0[0x44];
+    char unknown_0[0x44];
     void* target;
 };
 
 struct Object {
-    char padding_0[0x398];
+    char unknown_0[0x398];
     Slots* slots;
 };
 } // namespace
@@ -70,7 +70,7 @@ extern "C" f32 data_102e8934;
 
 namespace {
 struct Settings {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     f32 value;
 };
 } // namespace

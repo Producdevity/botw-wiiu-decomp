@@ -28,7 +28,7 @@ extern "C" bool fn_024701d0(void* p) { return true; }
 
 namespace {
 struct ObjectView {
-    unsigned char prefix[44];
+    unsigned char unknown_0[44];
     const void* nested;
 };
 } // namespace

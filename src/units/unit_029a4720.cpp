@@ -59,7 +59,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" int data_101777d0;
 
 struct Fn029a46ccSelf {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     char member_20[1];
 };
 

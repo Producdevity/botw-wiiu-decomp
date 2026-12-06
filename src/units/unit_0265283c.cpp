@@ -36,9 +36,9 @@ extern "C" s32 data_10100858;
 
 namespace {
 struct Inner {
-    unsigned char padding_0[0xF4];
+    unsigned char unknown_0[0xF4];
     void* source;
-    unsigned char padding_F8[0x3A0 - 0xF8];
+    unsigned char unknown_f8[0x3A0 - 0xF8];
     void* target;
 };
 } // namespace

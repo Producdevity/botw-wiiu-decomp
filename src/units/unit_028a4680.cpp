@@ -3,7 +3,7 @@
 #include "botw/teardown.h"
 
 struct Prefix_028a410c {
-    unsigned char bytes[40];
+    unsigned char unknown_0[40];
 };
 struct Tail_028a410c {
     unsigned char unknown_00[4];
@@ -72,7 +72,7 @@ extern "C" bool fn_028a4820(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -91,7 +91,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

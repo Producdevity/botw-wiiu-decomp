@@ -14,7 +14,7 @@ extern "C" void fn_03a4d5b0(void* object, unsigned flags) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     unsigned char value;
 };
 } // namespace
@@ -99,7 +99,7 @@ namespace {
 typedef int (*Method)(void*, int);
 
 struct VirtualObject {
-    char padding_0[0x88];
+    char unknown_0[0x88];
     void* const* vtable;
 };
 } // namespace
@@ -221,7 +221,7 @@ extern "C" void fn_0308eacc(void*, int, void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     int value;
 };
 } // namespace
@@ -267,7 +267,7 @@ extern "C" void* fn_03a74684(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     void* instance;
 };
 } // namespace

@@ -15,7 +15,7 @@ extern "C" char* data_10463798;
 
 namespace {
 struct Owner {
-    char padding_0[0x1CDC];
+    char unknown_0[0x1CDC];
     void* value_1cdc;
 };
 } // namespace

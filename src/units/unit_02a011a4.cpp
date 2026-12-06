@@ -70,7 +70,7 @@ extern "C" void fn_029fb77c() {
 
 namespace {
 struct InferredObject {
-    unsigned char padding[40];
+    unsigned char unknown_0[40];
     unsigned int value;
 };
 } // namespace

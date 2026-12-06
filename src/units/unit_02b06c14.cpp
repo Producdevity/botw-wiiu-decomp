@@ -1,14 +1,14 @@
 namespace {
 struct Inner {
-    unsigned char padding_0[0x5DC];
+    unsigned char unknown_0[0x5DC];
     unsigned char value;
 };
 struct Mid {
-    unsigned char padding_0[0x90];
+    unsigned char unknown_0[0x90];
     Inner* inner;
 };
 struct Owner {
-    unsigned char padding_0[0x39C];
+    unsigned char unknown_0[0x39C];
     Mid* mid;
 };
 } // namespace
@@ -30,7 +30,7 @@ extern "C" void fn_02b05390(void* object) {
 
 namespace {
 struct State {
-    unsigned char padding[2108];
+    unsigned char unknown_0[2108];
     int value;
 };
 } // namespace
@@ -96,15 +96,15 @@ extern "C" void fn_03197fb8(void*, int);
 extern "C" void fn_03198230(void*, int);
 
 struct Opaque_Table_fn_02b06b7c {
-    unsigned char padding_0[780];
+    unsigned char unknown_0[780];
     void* (*acquire)(void*);
 };
 struct Opaque_Owner_fn_02b06b7c {
-    unsigned char padding_0[232];
+    unsigned char unknown_0[232];
     Opaque_Table_fn_02b06b7c* table;
 };
 struct Opaque_fn_02b06b7c {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     Opaque_Owner_fn_02b06b7c* owner;
 };
 extern "C" void fn_02b06b7c(Opaque_fn_02b06b7c* object, int enable) {

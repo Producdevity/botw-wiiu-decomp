@@ -41,9 +41,9 @@ extern "C" bool fn_0378da88(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     char member[1];
-    char padding_19[0xB];
+    char unknown_19[0xB];
     int state;
 };
 } // namespace

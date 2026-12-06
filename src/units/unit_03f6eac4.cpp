@@ -16,7 +16,7 @@ struct Allocator {
 };
 
 struct Context {
-    char padding_0[0x2C];
+    char unknown_0[0x2C];
     Allocator* allocator;
 };
 

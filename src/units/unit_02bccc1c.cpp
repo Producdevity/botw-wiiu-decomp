@@ -66,9 +66,9 @@ extern "C" void* fn_02bcc2c4(void* storage, const void* arg) {
 
 namespace {
 struct Object {
-    char padding_0[0xC0];
+    char unknown_0[0xC0];
     int* source_c0;
-    char padding_c4[0x38];
+    char unknown_c4[0x38];
     int value_fc;
 };
 } // namespace

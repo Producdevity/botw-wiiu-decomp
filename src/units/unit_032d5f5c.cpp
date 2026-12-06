@@ -36,16 +36,16 @@ extern "C" void fn_030ea2cc(void* object);
 
 namespace {
 struct VTable {
-    char padding_0[0x414];
+    char unknown_0[0x414];
     void* (*get_entry)(void*);
 };
 struct Owner {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     VTable* vtable;
 };
 struct Object {
     Owner* owner;
-    char padding_4[0xC];
+    char unknown_4[0xC];
     void* value;
 };
 } // namespace

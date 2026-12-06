@@ -53,12 +53,12 @@ extern "C" bool fn_0243bbdc(void* p) { return true; }
 
 namespace {
 struct Vtable {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     int (*method_1c)(void*);
 };
 
 struct Object {
-    char padding_0[0x60];
+    char unknown_0[0x60];
     int value_60;
     Vtable* vtable;
 };

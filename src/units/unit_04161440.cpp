@@ -2,7 +2,7 @@
 
 namespace {
 struct Object {
-    unsigned char padding[16];
+    unsigned char unknown_0[16];
     int value;
 };
 } // namespace

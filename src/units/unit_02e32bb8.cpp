@@ -49,7 +49,7 @@ extern "C" void fn_02e2b8dc() {
 
 namespace {
 struct Object {
-    unsigned char padding_0[40];
+    unsigned char unknown_0[40];
     int state;
 };
 } // namespace

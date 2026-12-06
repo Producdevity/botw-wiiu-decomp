@@ -35,7 +35,7 @@ extern "C" bool fn_030e9d18(const void* action, void* value, const void* key);
 extern "C" void fn_030ea0cc(void*, void*, void*);
 
 struct DominoRoot {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     void* params[8];
 };
 
@@ -100,7 +100,7 @@ extern "C" bool fn_0256b590(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -119,7 +119,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

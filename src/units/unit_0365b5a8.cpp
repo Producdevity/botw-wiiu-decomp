@@ -33,7 +33,7 @@ extern "C" void fn_0365aa10(void*);
 
 namespace {
 struct Globals {
-    unsigned char padding_0[1328];
+    unsigned char unknown_0[1328];
     int mode;
 };
 } // namespace

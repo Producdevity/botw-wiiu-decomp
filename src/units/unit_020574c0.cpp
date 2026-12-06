@@ -4,7 +4,7 @@
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[244];
+    unsigned char unknown_0[244];
     unsigned int value;
 };
 

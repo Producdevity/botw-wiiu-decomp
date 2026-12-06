@@ -119,7 +119,7 @@ extern "C" void fn_0271d590(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* const* vtable;
 };
 } // namespace

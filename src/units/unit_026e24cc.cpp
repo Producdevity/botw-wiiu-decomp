@@ -9,7 +9,7 @@ typedef int s32;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x304];
+    char unknown_4[0x304];
     s32 handle;
     char list[1];
 };
@@ -77,7 +77,7 @@ extern "C" bool fn_026e26cc(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -96,7 +96,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

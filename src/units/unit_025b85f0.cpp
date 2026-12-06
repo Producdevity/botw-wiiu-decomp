@@ -27,9 +27,9 @@ namespace {
 const s32 kFlagMask = 0x40000000;
 
 struct Owner {
-    unsigned char padding_0[0x364];
+    unsigned char unknown_0[0x364];
     s32 flags;
-    unsigned char padding_368[0x38];
+    unsigned char unknown_368[0x38];
     void* component;
 };
 } // namespace
@@ -57,7 +57,7 @@ extern "C" bool fn_025b8950(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -76,7 +76,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

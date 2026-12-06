@@ -132,7 +132,7 @@ extern "C" void fn_0258a104(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     char* flag_28;
 };
 } // namespace

@@ -22,7 +22,7 @@ extern "C" int fn_02f03a14(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x1B68];
+    char unknown_0[0x1B68];
     void* child;
 };
 } // namespace
@@ -44,7 +44,7 @@ extern "C" int fn_02f5d864(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x1FD5];
+    char unknown_0[0x1FD5];
     u8 flag_1fd5;
 };
 } // namespace
@@ -80,7 +80,7 @@ extern "C" void fn_02f63160(void*, void*);
 
 namespace {
 struct Other {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     void* const* vtable;
 };
 } // namespace

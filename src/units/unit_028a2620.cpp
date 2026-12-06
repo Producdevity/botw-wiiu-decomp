@@ -47,13 +47,13 @@ extern "C" s32 data_1015332c;
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0xF4];
+    unsigned char unknown_0[0xF4];
     s32 value;
 };
 
 struct Object {
     Owner* owner;
-    unsigned char padding_4[0x24];
+    unsigned char unknown_4[0x24];
     s32 value;
     void* handle;
 };

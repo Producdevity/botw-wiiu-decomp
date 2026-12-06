@@ -8,10 +8,10 @@ namespace {
 typedef void (*Method)(void*);
 
 struct Object {
-    char padding_0[0x68C];
+    char unknown_0[0x68C];
     char block_68c[0x1C];
     Method* vtable;
-    char padding_6ac[0x17C];
+    char unknown_6ac[0x17C];
     char block_828[1];
 };
 } // namespace

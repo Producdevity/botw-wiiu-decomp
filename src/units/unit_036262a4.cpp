@@ -20,7 +20,7 @@ extern "C" void fn_03626148(void* object, unsigned flags) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding[20];
+    unsigned char unknown_0[20];
     signed char* value;
 };
 } // namespace
@@ -37,7 +37,7 @@ extern "C" bool fn_03626228(void* object) { return (*(int*)((char*)object + 24))
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x14];
+    unsigned char unknown_0[0x14];
     signed char* buffer;
 };
 } // namespace

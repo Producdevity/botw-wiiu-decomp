@@ -48,13 +48,13 @@ extern "C" void fn_022a82e0(void* self) {
 
 namespace {
 struct Child {
-    unsigned char padding_0[24];
+    unsigned char unknown_0[24];
     int flags;
 };
 
 struct Owner {
     void* first;
-    unsigned char padding_4[16];
+    unsigned char unknown_4[16];
     Child* child;
 };
 

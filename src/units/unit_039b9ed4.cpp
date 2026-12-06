@@ -8,7 +8,7 @@ extern "C" void fn_039a5f70(void* p, unsigned v) { *(unsigned*)((char*)p + 12) =
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[18136];
+    unsigned char unknown_0[18136];
     unsigned int value;
 };
 } // namespace
@@ -19,7 +19,7 @@ extern "C" bool fn_039a5f78(const void* raw) {
 }
 
 struct Opaque_039a5f88 {
-    unsigned char padding_0[16868];
+    unsigned char unknown_0[16868];
     unsigned int value;
 };
 

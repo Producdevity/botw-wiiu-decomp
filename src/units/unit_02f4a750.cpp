@@ -13,10 +13,10 @@ extern "C" int fn_02f47e18(void*, int, void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0x1BF4];
+    char unknown_0[0x1BF4];
     char primary_buffer[0x2376 - 0x1BF4];
     unsigned char has_secondary;
-    char padding_2377[0x2378 - 0x2377];
+    char unknown_2377[0x2378 - 0x2377];
     int primary_id;
     int primary_result;
     int secondary_id;

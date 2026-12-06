@@ -3,7 +3,7 @@
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[2296];
+    unsigned char unknown_0[2296];
     unsigned int value;
 };
 } // namespace
@@ -30,7 +30,7 @@ extern "C" s32 data_100340c0;
 
 namespace {
 struct Object {
-    char padding_0[0x7D4];
+    char unknown_0[0x7D4];
     char member_7d4[1];
 };
 

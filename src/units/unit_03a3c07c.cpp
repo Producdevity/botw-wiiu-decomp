@@ -14,15 +14,15 @@ extern "C" float data_1035d3f8;
 
 namespace {
 struct Inner {
-    char padding_0[0x4C];
+    char unknown_0[0x4C];
     void* target;
 };
 struct Object {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     int active;
-    char padding_28[4];
+    char unknown_28[4];
     float value;
-    char padding_30[4];
+    char unknown_30[4];
     Inner* inner;
 };
 } // namespace

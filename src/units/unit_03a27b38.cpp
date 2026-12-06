@@ -11,15 +11,15 @@ extern "C" void fn_03a272ac(void* object, unsigned flags) {
 
 namespace {
 struct Vtable {
-    char padding_0[0xAC];
+    char unknown_0[0xAC];
     void (*slot_ac)(void*);
-    char padding_b0[0x3C];
+    char unknown_b0[0x3C];
     void (*slot_ec)(void*, int);
 };
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     Vtable* vtable;
-    char padding_14[8];
+    char unknown_14[8];
     unsigned char state;
 };
 } // namespace

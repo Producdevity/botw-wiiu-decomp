@@ -35,12 +35,12 @@ extern "C" float fn_02e58b64(float);
 
 namespace {
 struct Object {
-    char padding_0[364];
+    char unknown_0[364];
     float* source_16c;
     float* source_170;
     float* source_174;
     float* source_178;
-    char padding_17c[92];
+    char unknown_17c[92];
     float result_1d8;
     float result_1dc;
     float result_1e0;
@@ -78,21 +78,21 @@ extern "C" float data_101bcab4;
 
 namespace {
 struct Rider {
-    char padding_0[0x748];
+    char unknown_0[0x748];
     float value;
-    char padding_74c[0x27];
+    char unknown_74c[0x27];
     char flag;
 };
 struct Target {
-    char padding_0[0x550];
+    char unknown_0[0x550];
     Rider rider;
 };
 struct Owner {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     char holder;
-    char padding_11[0x47];
+    char unknown_11[0x47];
     float value;
-    char padding_5c[0x18E];
+    char unknown_5c[0x18E];
     unsigned char mode;
 };
 } // namespace

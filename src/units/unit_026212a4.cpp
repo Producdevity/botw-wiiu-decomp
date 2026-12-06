@@ -19,7 +19,7 @@ extern "C" s32 data_100f90ec;
 
 namespace {
 struct Object {
-    char padding_2A4[0x2A4];
+    char unknown_0[0x2A4];
     char member;
 };
 } // namespace
@@ -62,7 +62,7 @@ extern "C" bool fn_02621610(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -81,7 +81,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

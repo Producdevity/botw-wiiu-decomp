@@ -7,7 +7,7 @@ extern "C" void fn_0317f700(void*, int);
 
 namespace {
 struct Target {
-    char padding_0[0x38C];
+    char unknown_0[0x38C];
     void* handle;
 };
 struct Holder {
@@ -45,7 +45,7 @@ extern "C" bool fn_026e0bac(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -64,7 +64,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

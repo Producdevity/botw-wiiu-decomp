@@ -4,7 +4,7 @@ extern "C" unsigned char fn_03860c54(void* p) { return *((unsigned char*)p + 4);
 
 namespace {
 struct Object {
-    unsigned char padding_0[6];
+    unsigned char unknown_0[6];
     short value;
 };
 } // namespace

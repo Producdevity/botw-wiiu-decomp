@@ -107,12 +107,12 @@ extern "C" bool fn_0232fda8(const void*, const RuntimeTag* other) {
 
 namespace {
 struct Vtable {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     void (*method_1c)(void*);
 };
 
 struct Object {
-    char padding_0[0x44];
+    char unknown_0[0x44];
     int value_44;
     Vtable* vtable_48;
 };

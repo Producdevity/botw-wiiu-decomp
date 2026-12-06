@@ -40,12 +40,12 @@ extern "C" f32 data_10232c90;
 
 namespace {
 struct Target {
-    unsigned char padding_0[0x14];
+    unsigned char unknown_0[0x14];
     void* const* vtable;
 };
 
 struct Owner {
-    unsigned char padding_0[0x1B6C];
+    unsigned char unknown_0[0x1B6C];
     Target* target;
     void* const* vtable;
 };

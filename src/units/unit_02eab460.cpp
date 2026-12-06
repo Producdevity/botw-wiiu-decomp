@@ -66,7 +66,7 @@ extern "C" void* fn_02e90c7c(void* p) { return (char*)p + 80; }
 extern "C" void* fn_02e90d6c(void* p) { return (char*)p + 96; }
 
 struct Opaque_02e90d74 {
-    unsigned char padding_0[1600];
+    unsigned char unknown_0[1600];
     unsigned int value;
 };
 
@@ -120,7 +120,7 @@ extern "C" void fn_02e912fc(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     void* const* vtable;
 };
 } // namespace
@@ -135,7 +135,7 @@ extern "C" bool fn_02e922a0(int value, void* object) { return (*(int*)object) ==
 
 namespace {
 struct InferredObject {
-    unsigned char padding[52];
+    unsigned char unknown_0[52];
     unsigned int value;
 };
 } // namespace
@@ -275,7 +275,7 @@ namespace {
 typedef int (*Method)(void*, int);
 
 struct VirtualObject {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     void* const* vtable;
 };
 } // namespace
@@ -370,12 +370,12 @@ extern "C" void* data_1046bdd8;
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x348];
+    unsigned char unknown_0[0x348];
     void* child;
 };
 
 struct Globals {
-    unsigned char padding_0[0x40818];
+    unsigned char unknown_0[0x40818];
     s32 state;
 };
 } // namespace
@@ -422,7 +422,7 @@ extern "C" void fn_02ea4594(void* object) {
 }
 
 struct Opaque_02ea48dc {
-    unsigned char padding[1600];
+    unsigned char unknown_0[1600];
     unsigned int value;
 };
 
@@ -556,7 +556,7 @@ extern "C" int fn_03060e78(void*, void*);
 extern "C" int fn_02ea9ad8(char* object, void* other) { return fn_03060e78(object + 12600, other); }
 
 struct Opaque_02ea9b5c {
-    unsigned char padding_0[12636];
+    unsigned char unknown_0[12636];
     unsigned int value;
 };
 

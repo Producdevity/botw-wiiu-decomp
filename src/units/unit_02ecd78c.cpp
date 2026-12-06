@@ -36,7 +36,7 @@ extern "C" float fn_02a2c410(void* p);
 
 namespace {
 struct Object {
-    char padding_0[0xC0];
+    char unknown_0[0xC0];
     float value_c0;
 };
 } // namespace

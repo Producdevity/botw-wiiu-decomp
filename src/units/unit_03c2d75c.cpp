@@ -14,9 +14,9 @@ extern "C" int data_103dbba0;
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     char member_c[1];
-    char padding_d[0x207];
+    char unknown_d[0x207];
     int* value_214;
 };
 } // namespace
@@ -167,7 +167,7 @@ extern "C" s32 data_103dba70;
 namespace {
 struct LargeVtableHolder {
     s32 value;
-    unsigned char padding_4[0x204];
+    unsigned char unknown_4[0x204];
     s32* vtable;
 };
 } // namespace
@@ -288,13 +288,13 @@ extern "C" void fn_03c0e660(void*, void*, void*);
 
 namespace {
 struct Entry {
-    char padding_0[4];
+    char unknown_0[4];
     void* owner;
-    char padding_8[0x10];
+    char unknown_8[0x10];
     char link[1];
 };
 struct Owner {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     char list[4];
     char link[0x1C];
     s32 count;
@@ -341,7 +341,7 @@ extern "C" s32 data_103dba98;
 
 namespace {
 struct Layout {
-    char padding_0[0x34];
+    char unknown_0[0x34];
     s32* vtable;
 };
 } // namespace
@@ -604,7 +604,7 @@ extern "C" void* fn_03c20a08(void) {
 
 namespace {
 struct Table {
-    unsigned char padding_0[0x2D0];
+    unsigned char unknown_0[0x2D0];
     int entries[1];
 };
 } // namespace
@@ -709,20 +709,20 @@ extern "C" int fn_03c226f0(int value) { return value & 0xffff; }
 
 namespace {
 struct Link {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     int field_10;
-    char padding_14[4];
+    char unknown_14[4];
     int field_18;
 };
 
 struct Source {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     Link* link;
-    char padding_10[0x15C];
+    char unknown_10[0x15C];
     int field_16C;
-    char padding_170[0x16C];
+    char unknown_170[0x16C];
     int field_2DC;
-    char padding_2E0[0x10];
+    char unknown_2e0[0x10];
     int field_2F0;
 };
 
@@ -1160,11 +1160,11 @@ typedef signed char s8;
 
 namespace {
 struct Entity {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* parent;
-    char padding_10[0xDE];
+    char unknown_10[0xDE];
     s8 flag;
-    char padding_EF[0x1A9];
+    char unknown_ef[0x1A9];
     void** vtable;
 };
 } // namespace

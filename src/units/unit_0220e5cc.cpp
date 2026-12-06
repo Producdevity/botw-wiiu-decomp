@@ -46,7 +46,7 @@ extern "C" void* fn_037966a8(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x4C];
+    char unknown_0[0x4C];
     char member[1];
 };
 } // namespace

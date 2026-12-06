@@ -9,7 +9,7 @@ extern "C" void fn_02b541ac(void*, int, int);
 namespace {
 struct Holder {
     void* target;
-    unsigned char padding_4[0x60];
+    unsigned char unknown_4[0x60];
     unsigned char member[1];
 };
 } // namespace

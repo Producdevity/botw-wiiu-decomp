@@ -41,9 +41,9 @@ extern "C" void fn_03670f78(void*, void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0xC];
+    unsigned char unknown_0[0xC];
     const void* vtable;
-    unsigned char padding_10[0x4C];
+    unsigned char unknown_10[0x4C];
     unsigned char member[1];
 };
 } // namespace
@@ -70,7 +70,7 @@ struct InferredInner {
 };
 
 struct InferredObject {
-    unsigned char padding_0[16];
+    unsigned char unknown_0[16];
     InferredInner* inner;
 };
 } // namespace

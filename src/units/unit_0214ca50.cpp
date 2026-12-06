@@ -22,10 +22,10 @@ extern "C" void* data_1046fe50;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x140];
+    unsigned char unknown_0[0x140];
     s32 linkHead;
     u8 linkFlag;
-    unsigned char padding_145[3];
+    unsigned char unknown_145[3];
     void* entry;
 };
 } // namespace
@@ -57,7 +57,7 @@ extern "C" bool fn_030e9b44(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 
 struct CreateEpona {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[4];
 };
 

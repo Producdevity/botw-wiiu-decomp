@@ -63,7 +63,7 @@ extern "C" void fn_02ed7088(int value) { fn_02ed6da0(value); }
 extern "C" void fn_02ed9cb0(void* p) { *(int*)((char*)p + 44) = 0; }
 
 struct Opaque_02ee2dec {
-    unsigned char padding_0[680];
+    unsigned char unknown_0[680];
     unsigned int value;
 };
 
@@ -79,7 +79,7 @@ extern "C" float data_1021f548;
 
 namespace {
 struct Object {
-    char padding_0[0x25C];
+    char unknown_0[0x25C];
     char block_25c[1];
 };
 } // namespace

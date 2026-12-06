@@ -8,7 +8,7 @@ struct InferredInner {
 };
 
 struct InferredObject {
-    unsigned char padding_0[92];
+    unsigned char unknown_0[92];
     InferredInner* inner;
 };
 } // namespace
@@ -19,7 +19,7 @@ extern "C" void fn_0294f720(void*, int, void*);
 
 namespace {
 struct Target {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 } // namespace
@@ -34,7 +34,7 @@ namespace {
 typedef unsigned int* (*Method)(void**);
 
 struct Object {
-    char padding_0[0x74];
+    char unknown_0[0x74];
     int count;
 };
 } // namespace
@@ -65,7 +65,7 @@ extern "C" bool fn_0268b380(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -84,7 +84,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

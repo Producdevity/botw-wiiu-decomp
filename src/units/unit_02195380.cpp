@@ -34,7 +34,7 @@ extern "C" void fn_021952e0(void* object, unsigned flags) {
 
 namespace {
 struct Entry {
-    unsigned char padding_0[0x6C];
+    unsigned char unknown_0[0x6C];
     int state;
 };
 } // namespace

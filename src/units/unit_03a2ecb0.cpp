@@ -54,7 +54,7 @@ extern "C" void fn_03a2db70(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     unsigned int first;
     unsigned int second;
 };

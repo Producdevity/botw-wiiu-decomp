@@ -59,7 +59,7 @@ extern "C" void fn_02f74348(int);
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     s32 state;
 };
 } // namespace

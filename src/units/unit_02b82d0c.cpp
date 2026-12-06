@@ -8,15 +8,15 @@ extern "C" void* data_1046378c;
 
 namespace {
 struct Singleton {
-    unsigned char padding_0[0x5C0];
+    unsigned char unknown_0[0x5C0];
     unsigned char registry[4];
 };
 
 struct Object {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     s32 state;
     s8 flag;
-    unsigned char padding_d[0xA3];
+    unsigned char unknown_d[0xA3];
     void* handle;
 };
 } // namespace

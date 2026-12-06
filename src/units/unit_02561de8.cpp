@@ -22,7 +22,7 @@ extern "C" void fn_025619d8(void*) {}
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -41,7 +41,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace
@@ -115,12 +115,12 @@ extern "C" void* data_10463748;
 
 namespace {
 struct Manager {
-    char padding_0[0xA70];
+    char unknown_0[0xA70];
     float value;
 };
 struct Object {
     void* entry;
-    char padding_4[0x24];
+    char unknown_4[0x24];
     float* output;
 };
 } // namespace

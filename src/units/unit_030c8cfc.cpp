@@ -4,9 +4,9 @@
 
 namespace {
 struct Object {
-    char padding_0[8];
+    char unknown_0[8];
     char member[1];
-    char padding_9[0x64B];
+    char unknown_9[0x64B];
     int value_654;
 };
 } // namespace

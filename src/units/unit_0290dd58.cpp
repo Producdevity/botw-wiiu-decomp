@@ -38,12 +38,12 @@ extern "C" void* fn_02b62bc8(void*);
 
 namespace {
 struct TargetVtable {
-    void* padding_0[17];
+    void* unknown_0[17];
     s32 (*getId)();
 };
 
 struct Target {
-    unsigned char padding_0[0x1C];
+    unsigned char unknown_0[0x1C];
     const TargetVtable* vtable;
 };
 } // namespace

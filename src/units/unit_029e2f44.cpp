@@ -32,7 +32,7 @@ extern "C" void fn_029e29cc(void* object, unsigned flags) {
 }
 
 struct Prefix_029e2bb0 {
-    unsigned char bytes[28];
+    unsigned char unknown_0[28];
 };
 struct Tail_029e2bb0 {
     unsigned char unknown_00[16];

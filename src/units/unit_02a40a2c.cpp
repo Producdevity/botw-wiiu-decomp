@@ -26,7 +26,7 @@ extern "C" bool fn_0378da88(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     char member[0x2C];
     s32 state;
 };
@@ -44,7 +44,7 @@ extern "C" u8 fn_02a3ff00(void* object) {
 
 namespace {
 struct Node {
-    unsigned char padding_0[0x14];
+    unsigned char unknown_0[0x14];
     unsigned char list[0x2C];
     int state;
 };

@@ -16,18 +16,18 @@ extern "C" void fn_02b63234(void*, void*, int);
 
 namespace {
 struct Child {
-    char padding_0[0x26];
+    char unknown_0[0x26];
     unsigned short flags;
 };
 struct Owner {
-    char padding_0[0x3B0];
+    char unknown_0[0x3B0];
     Child* child;
 };
 struct Object {
     Owner* owner;
-    char padding_4[0x18];
+    char unknown_4[0x18];
     unsigned char* mode;
-    char padding_20[0x18];
+    char unknown_20[0x18];
     char member[1];
 };
 } // namespace

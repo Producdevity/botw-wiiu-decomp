@@ -33,24 +33,24 @@ typedef s32 (*ResetFn)(void*);
 typedef s32 (*SetValueFn)(void*, f32);
 
 struct Primary {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     void* const* vtable;
 };
 
 struct Secondary {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     void* const* vtable;
 };
 
 struct Object {
-    char padding_0[0x2280];
+    char unknown_0[0x2280];
     Primary* primary;
     Secondary* reset;
     Secondary* value;
     s32 active;
-    char padding_2290[0xC];
+    char unknown_2290[0xC];
     s32 modeA;
-    char padding_22A0[0x1C];
+    char unknown_22a0[0x1C];
     s32 modeB;
 };
 } // namespace

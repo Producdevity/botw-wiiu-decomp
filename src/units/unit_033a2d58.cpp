@@ -183,7 +183,7 @@ extern "C" unsigned fn_0339ab74(void* p) {
 
 namespace {
 struct Object {
-    char padding_0[0x6C];
+    char unknown_0[0x6C];
     int* table;
 };
 } // namespace
@@ -216,7 +216,7 @@ extern "C" void* fn_037966a8(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0xF4];
+    char unknown_0[0xF4];
     void* child;
 };
 } // namespace

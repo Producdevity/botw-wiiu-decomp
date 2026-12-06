@@ -36,7 +36,7 @@ extern "C" bool fn_032718e4(void*, void*) { return true; }
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x1C];
+    char unknown_4[0x1C];
     signed char value_20;
 };
 } // namespace

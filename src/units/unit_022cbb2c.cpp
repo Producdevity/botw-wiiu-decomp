@@ -13,7 +13,7 @@ extern "C" void fn_022cab04(void* object, unsigned flags) {
 namespace {
 struct Object {
     void* target;
-    char padding_4[0x60];
+    char unknown_4[0x60];
     char position[0x10];
     float scale;
 };

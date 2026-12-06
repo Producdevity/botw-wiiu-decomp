@@ -319,7 +319,7 @@ typedef unsigned char u8;
 
 namespace {
 struct Node {
-    unsigned char padding_0[0xB];
+    unsigned char unknown_0[0xB];
     unsigned char flags;
 };
 } // namespace

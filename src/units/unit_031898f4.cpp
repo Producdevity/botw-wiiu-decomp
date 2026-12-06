@@ -10,11 +10,11 @@ extern "C" f32 data_1028be64;
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     f32 value_4;
-    char padding_8[4];
+    char unknown_8[4];
     char member_c[1];
-    char padding_d[0xAB];
+    char unknown_d[0xAB];
     char member_b8[1];
 };
 } // namespace

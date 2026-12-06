@@ -9,7 +9,7 @@ extern "C" void fn_0327b808(void* object, void* other);
 
 namespace {
 struct Object {
-    char padding_0[0xA8];
+    char unknown_0[0xA8];
     unsigned char flag;
 };
 } // namespace
@@ -50,7 +50,7 @@ extern "C" bool fn_02760a00(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -69,7 +69,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

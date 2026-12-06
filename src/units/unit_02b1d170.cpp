@@ -10,7 +10,7 @@ extern "C" f32 data_101abd38;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x24];
+    unsigned char unknown_0[0x24];
     unsigned char lock[0xB8];
     f32 value;
 };
@@ -47,7 +47,7 @@ extern "C" bool fn_0378da88(void* handle);
 namespace {
 
 struct Entry {
-    unsigned char bytes[16];
+    unsigned char unknown_0[16];
 };
 
 typedef char EntrySize[sizeof(Entry) == 16 ? 1 : -1];
@@ -62,10 +62,10 @@ template <typename T, int N> struct SafeArray {
 };
 
 struct Owner {
-    unsigned char prefix[0x14];
+    unsigned char unknown_0[0x14];
     unsigned char handle[12];
     void* active;
-    unsigned char middle[0x6c - 0x24];
+    unsigned char unknown_24[0x6c - 0x24];
     SafeArray<Entry, 3> entries;
 };
 

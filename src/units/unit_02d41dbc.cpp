@@ -48,17 +48,17 @@ extern "C" int fn_02d33c48() { return (*(int*)(data_10463798 + 80)) & 1; }
 
 namespace {
 struct Inner {
-    char padding_0[0x5C];
+    char unknown_0[0x5C];
     int flags;
 };
 struct Handle {
-    char padding_0[0x6C];
+    char unknown_0[0x6C];
     Inner* inner;
 };
 struct Object {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
-    char padding_ec[0x7F4];
+    char unknown_ec[0x7F4];
     unsigned int state;
 };
 } // namespace
@@ -133,7 +133,7 @@ struct Base;
 typedef bool (*DerivedQuery)(const Base* object, const RuntimeTag* type);
 
 struct Base {
-    unsigned char prefix[232];
+    unsigned char unknown_0[232];
     const RuntimeVTable* vtable;
 };
 

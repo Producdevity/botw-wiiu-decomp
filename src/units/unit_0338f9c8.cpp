@@ -74,7 +74,7 @@ extern "C" bool fn_0338da04(void* p) { return false; }
 
 namespace {
 struct VTable {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     int (*isFinished)();
 };
 } // namespace

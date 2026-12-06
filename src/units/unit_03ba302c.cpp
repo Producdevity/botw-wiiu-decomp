@@ -7,7 +7,7 @@ extern "C" void fn_03ba25d8(void* object, unsigned flags) {
 
 namespace {
 struct OutputView {
-    unsigned char padding_0[16];
+    unsigned char unknown_0[16];
     unsigned field_10;
     unsigned field_14;
     unsigned field_18;

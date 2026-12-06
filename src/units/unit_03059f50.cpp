@@ -54,7 +54,7 @@ extern "C" int data_1025a7ec;
 
 namespace {
 struct Object {
-    char padding_0[0x4079C];
+    char unknown_0[0x4079C];
     char block_4079c[1];
 };
 } // namespace

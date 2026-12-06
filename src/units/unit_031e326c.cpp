@@ -29,7 +29,7 @@ extern "C" void fn_031e5afc(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0x38];
+    char unknown_0[0x38];
     char lock[1];
 };
 } // namespace

@@ -44,12 +44,12 @@ extern "C" void fn_037946f0(void*, int, int, int, int, float);
 
 namespace {
 struct Handler {
-    char padding_0[28];
+    char unknown_0[28];
     int (*callback)(void*);
 };
 
 struct Object {
-    char padding_0[24];
+    char unknown_0[24];
     unsigned char* kind;
     int value_1c;
     Handler* handler;

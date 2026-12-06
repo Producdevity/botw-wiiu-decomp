@@ -11,16 +11,16 @@ extern "C" void fn_032d07d8(void* object, unsigned flags) {
 namespace {
 struct Owner;
 struct ClassInfo {
-    char padding_0[0x16C];
+    char unknown_0[0x16C];
     void* (*get_target)(void*);
 };
 struct Owner {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     ClassInfo* info;
 };
 struct Object {
     Owner* owner;
-    char padding_4[0x28];
+    char unknown_4[0x28];
     void* pending;
     unsigned char registered;
 };

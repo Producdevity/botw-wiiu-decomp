@@ -24,16 +24,16 @@ extern "C" void fn_03467dbc(unsigned char*);
 namespace {
 typedef unsigned char* (*GetTarget)(void*);
 struct Table {
-    char padding_0[0x16C];
+    char unknown_0[0x16C];
     GetTarget getTarget;
 };
 struct Owner {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     Table* table;
 };
 struct Object {
     void* owner;
-    char padding_4[0x2C];
+    char unknown_4[0x2C];
     int value_30;
 };
 } // namespace
@@ -72,7 +72,7 @@ extern "C" bool fn_02d09e80(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -91,7 +91,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

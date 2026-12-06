@@ -181,7 +181,7 @@ extern "C" s32 data_10361278;
 
 namespace {
 struct Instance {
-    char padding_0[8];
+    char unknown_0[8];
     s32* vtable;
 };
 } // namespace

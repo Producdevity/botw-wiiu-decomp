@@ -35,7 +35,7 @@ extern "C" void* fn_02cf7574(void* storage, const void* arg) {
 
 namespace {
 struct Inner {
-    char padding_0[0x394];
+    char unknown_0[0x394];
     void* value_394;
 };
 } // namespace

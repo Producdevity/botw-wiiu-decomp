@@ -49,7 +49,7 @@ extern "C" void fn_02e37ea8(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x98];
+    char unknown_0[0x98];
     float x_98;
     float y_9c;
     float z_a0;

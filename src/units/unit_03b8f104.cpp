@@ -31,9 +31,9 @@ extern "C" float data_103c5d50;
 
 namespace {
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     int state;
-    char padding_18[0x34 - 0x18];
+    char unknown_18[0x34 - 0x18];
     char vector[1];
 };
 } // namespace

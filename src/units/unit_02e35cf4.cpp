@@ -103,7 +103,7 @@ extern "C" u32 data_105296b4;
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     signed char active;
 };
 } // namespace
@@ -119,7 +119,7 @@ extern "C" void fn_02e350b4(void* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned int value;
 };
 } // namespace
@@ -130,7 +130,7 @@ extern "C" void fn_02e2a248(void*, unsigned char);
 
 namespace {
 struct Global {
-    char padding_0[0x113];
+    char unknown_0[0x113];
     signed char value;
 };
 } // namespace

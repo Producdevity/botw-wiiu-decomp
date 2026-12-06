@@ -28,7 +28,7 @@ extern "C" void fn_0434bff8(int, int, int, int);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x2E8];
+    unsigned char unknown_0[0x2E8];
     unsigned char dirty;
 };
 } // namespace

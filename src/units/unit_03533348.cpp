@@ -27,7 +27,7 @@ extern "C" s32 data_10555f40;
 
 namespace {
 struct Owner {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     char anchor[0x170];
     void* target;
 };
@@ -50,11 +50,11 @@ extern "C" float data_102d9810;
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     char block_c[1];
-    char padding_d[0x12B];
+    char unknown_d[0x12B];
     int value_138;
-    char padding_13c[0x30];
+    char unknown_13c[0x30];
     int value_16c;
     int value_170;
     float value_174;

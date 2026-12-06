@@ -55,13 +55,13 @@ extern "C" void fn_02810504(void* object, unsigned flags) {
 
 namespace {
 struct Vtable {
-    char padding_0[0x15C];
+    char unknown_0[0x15C];
     int (*onReady)(void*);
 };
 
 struct Owner {
     void* handle;
-    char padding_4[8];
+    char unknown_4[8];
     Vtable* vtable;
 };
 } // namespace
@@ -95,7 +95,7 @@ extern "C" s32 data_1013c6ac;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x50];
+    unsigned char unknown_0[0x50];
     unsigned char member[1];
 };
 
@@ -136,7 +136,7 @@ extern "C" bool fn_02811244(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -155,7 +155,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

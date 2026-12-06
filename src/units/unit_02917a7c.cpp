@@ -44,7 +44,7 @@ extern "C" s32 data_101641dc;
 
 namespace {
 struct Fn029176e4Self {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     char member_20[1];
 };
 

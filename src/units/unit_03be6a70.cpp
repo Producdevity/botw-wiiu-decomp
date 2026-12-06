@@ -8,9 +8,9 @@ extern "C" unsigned char fn_03c2dabc(void);
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     u8 flag;
-    char padding_5[0x887];
+    char unknown_5[0x887];
     char member[1];
 };
 } // namespace

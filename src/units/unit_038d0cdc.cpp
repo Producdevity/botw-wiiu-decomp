@@ -6,9 +6,9 @@ extern "C" void fn_038d15dc(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[64];
+    char unknown_0[64];
     char mutex[1];
-    char padding_41[276 - 64 - 1];
+    char unknown_41[276 - 64 - 1];
     char member[1];
 };
 } // namespace

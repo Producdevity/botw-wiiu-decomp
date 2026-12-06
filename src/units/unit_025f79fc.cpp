@@ -17,12 +17,12 @@ extern "C" bool fn_0370e3bc(void*, int, int);
 
 namespace {
 struct Owner {
-    char padding_0[0x394];
+    char unknown_0[0x394];
     void* component;
 };
 struct Object {
     Owner* owner;
-    char padding_4[0x20];
+    char unknown_4[0x20];
     s32* key;
 };
 } // namespace
@@ -76,7 +76,7 @@ extern "C" bool fn_025f7a80(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -95,7 +95,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

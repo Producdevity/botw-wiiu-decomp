@@ -36,12 +36,12 @@ extern "C" void* fn_021da19c(void* storage, const void* arg) {
 
 namespace {
 struct Vtable {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     int (*method_1c)(void*);
 };
 
 struct Object {
-    char padding_0[0x8c];
+    char unknown_0[0x8c];
     int value_8c;
     Vtable* vtable;
 };

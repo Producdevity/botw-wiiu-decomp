@@ -1,8 +1,8 @@
 struct HandleSlot {
     bool locked;
-    unsigned char pad1[15];
+    unsigned char unknown_1[15];
     unsigned int handle;
-    unsigned char pad20[4];
+    unsigned char unknown_14[4];
     short first;
     short second;
 };
@@ -23,11 +23,11 @@ extern "C" void* fn_03124edc(void* p) { return (char*)p + 24; }
 namespace {
 struct Node;
 struct NodeVtable {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     int (*visit)(void*, int);
 };
 struct Node {
-    char padding_0[8];
+    char unknown_0[8];
     void* next;
     NodeVtable* vtable;
 };

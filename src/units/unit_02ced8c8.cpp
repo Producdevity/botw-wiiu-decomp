@@ -52,7 +52,7 @@ extern "C" int data_101dbb68;
 
 namespace {
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     char member_20[1];
 };
 

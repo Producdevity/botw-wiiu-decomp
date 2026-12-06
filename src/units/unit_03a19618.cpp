@@ -10,7 +10,7 @@ extern "C" void fn_03a122f8(void* p, float v) { *(float*)((char*)p + 852) = v; }
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[780];
+    unsigned char unknown_0[780];
     unsigned int value;
 };
 } // namespace
@@ -35,10 +35,10 @@ extern "C" void fn_030a5ab4(void* object, unsigned flags);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x1C];
+    unsigned char unknown_0[0x1C];
     unsigned char member[0xC];
     const void* second_vtable;
-    unsigned char padding_2C[0x24];
+    unsigned char unknown_2c[0x24];
     const void* vtable;
 };
 } // namespace

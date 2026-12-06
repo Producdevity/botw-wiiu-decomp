@@ -40,7 +40,7 @@ extern "C" void fn_03b22da8(unsigned* object) {
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     void* member;
     int* vtable;
 };
@@ -135,14 +135,14 @@ extern "C" void fn_03b39bb4(void*);
 
 namespace {
 struct Dispatch {
-    char unknown[0xFC];
+    char unknown_0[0xFC];
     void (*handler)(void*);
 };
 
 struct Owner {
-    char unknown0[0x18];
+    char unknown_0[0x18];
     Dispatch* dispatch;
-    char unknown1[0x14];
+    char unknown_1c[0x14];
     bool active;
 };
 } // namespace

@@ -35,7 +35,7 @@ extern "C" void fn_0378dc60(int, int);
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     char handle_slot[0x20];
     char member_24[0x14];
     int state;

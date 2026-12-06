@@ -7,9 +7,9 @@ extern "C" void fn_02d4b3d4(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0x854];
+    char unknown_0[0x854];
     s32 flags;
-    char padding_858[0x115C];
+    char unknown_858[0x115C];
     s32 value_19b4;
 };
 } // namespace

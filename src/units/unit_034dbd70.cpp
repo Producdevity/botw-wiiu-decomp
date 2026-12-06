@@ -47,9 +47,9 @@ extern "C" void fn_034dbf6c(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x60];
+    char unknown_0[0x60];
     unsigned char active;
-    char padding_61[0x57];
+    char unknown_61[0x57];
     char link[1];
 };
 } // namespace

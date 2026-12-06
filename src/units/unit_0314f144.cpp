@@ -41,7 +41,7 @@ extern "C" float fn_0314d6c0(void* p) { return *(float*)((char*)p + 60); }
 extern "C" float fn_0314d6c8(void* p) { return *(float*)((char*)p + 64); }
 
 struct FieldOwner {
-    char pad0[0xc];
+    char unknown_0[0xc];
     void* value;
 };
 
@@ -50,7 +50,7 @@ extern "C" void* fn_0314dae8(const FieldOwner* owner) { return owner->value; }
 namespace {
 
 struct Owner {
-    unsigned char prefix[12];
+    unsigned char unknown_0[12];
     PtrArray items;
 };
 
@@ -112,7 +112,7 @@ extern "C" s32 data_10286b78;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x1C];
+    unsigned char unknown_0[0x1C];
     s32* vtable;
 };
 } // namespace

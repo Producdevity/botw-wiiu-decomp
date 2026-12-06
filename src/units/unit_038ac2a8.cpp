@@ -120,7 +120,7 @@ namespace {
 struct Heap;
 typedef void (*HeapFree)(Heap* heap, void* address);
 struct Heap {
-    unsigned char disposer[12];
+    unsigned char unknown_0[12];
     void* const* vtable;
 };
 

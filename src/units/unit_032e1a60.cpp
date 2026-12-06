@@ -10,7 +10,7 @@ extern "C" bool fn_03485c18(const void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     void* child;
 };
 } // namespace
@@ -32,12 +32,12 @@ extern "C" bool fn_032e0390(void* p) { return true; }
 
 namespace {
 struct Context {
-    char padding_0[0x394];
+    char unknown_0[0x394];
     void* field_394;
 };
 
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     Context* context;
     char sub[0xEC];
     int first;

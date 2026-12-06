@@ -9,7 +9,7 @@ extern "C" void fn_030bb614(void*, unsigned);
 
 namespace {
 struct Object {
-    char padding_0[0x64];
+    char unknown_0[0x64];
     char block_64[1];
 };
 } // namespace

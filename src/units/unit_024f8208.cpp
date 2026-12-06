@@ -20,7 +20,7 @@ extern "C" void fn_025989a4(void*);
 extern "C" bool fn_030e9aa8(const void* action, void* value, const void* key);
 
 struct AssassinCallSelect {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     SafeString strings[2];
 };
 
@@ -55,7 +55,7 @@ extern "C" bool fn_024f8960(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -74,7 +74,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

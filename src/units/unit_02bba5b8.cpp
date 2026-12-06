@@ -34,7 +34,7 @@ extern "C" void fn_02bb64a0(void* self, unsigned int* value, unsigned char* out)
 
 namespace {
 struct Object {
-    char padding_0[0x140];
+    char unknown_0[0x140];
     short value_140;
     short value_142;
 };
@@ -61,10 +61,10 @@ extern "C" void fn_02bb64bc(void* self, unsigned char* state);
 
 namespace {
 struct Holder {
-    char padding_0[0x220];
+    char unknown_0[0x220];
     unsigned int* first;
     unsigned int* second;
-    char padding_228[0x6D];
+    char unknown_228[0x6D];
     unsigned char first_state;
     unsigned char second_state;
 };

@@ -45,13 +45,13 @@ extern "C" f32 data_10176024;
 
 namespace {
 struct Target {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     void* const* vtable;
 };
 
 struct Holder {
     Target* target;
-    unsigned char padding_4[0x100];
+    unsigned char unknown_4[0x100];
     unsigned char member[1];
 };
 } // namespace
@@ -78,7 +78,7 @@ extern "C" bool fn_0299a608(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -97,7 +97,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

@@ -312,7 +312,7 @@ extern "C" void fn_0380d630(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x64];
+    char unknown_0[0x64];
     unsigned int flags;
 };
 } // namespace
@@ -327,12 +327,12 @@ extern "C" int fn_0380f978(void* owner) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[24];
+    unsigned char unknown_0[24];
     unsigned int value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     InferredInner* inner;
 };
 } // namespace
@@ -513,7 +513,7 @@ extern "C" s32 data_10322108;
 
 namespace {
 struct Layout {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     s32* vtable;
 };
 } // namespace

@@ -50,7 +50,7 @@ extern "C" bool fn_032c3d84(const void*, const RuntimeTag* other) { return other
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[632];
+    unsigned char unknown_0[632];
     float value;
 };
 

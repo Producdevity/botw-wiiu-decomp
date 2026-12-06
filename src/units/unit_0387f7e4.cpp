@@ -81,14 +81,14 @@ struct Vec3 {
     float z;
 };
 struct Owner {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     char area;
-    char padding_11[0xB];
+    char unknown_11[0xB];
     unsigned char limited;
-    char padding_1d[3];
+    char unknown_1d[3];
     float limit;
     signed char hasPoint;
-    char padding_25[3];
+    char unknown_25[3];
     Vec3 point;
     char lock;
 };

@@ -39,7 +39,7 @@ extern "C" void fn_030ea2cc(void*);
 
 namespace {
 struct Object {
-    char padding_0[16];
+    char unknown_0[16];
     int state;
 };
 } // namespace

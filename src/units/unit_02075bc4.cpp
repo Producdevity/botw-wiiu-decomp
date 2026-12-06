@@ -37,9 +37,9 @@ struct Source {
 };
 
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     float* source;
-    char padding_1c[0x670 - 0x1C];
+    char unknown_1c[0x670 - 0x1C];
     char state[0x3C];
     float value_6ac;
 };

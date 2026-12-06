@@ -14,7 +14,7 @@ extern "C" void fn_039883bc(DualInterfaceObject*, unsigned);
 
 namespace {
 struct Object {
-    char padding_1E0[0x1E0];
+    char unknown_0[0x1E0];
     char dual_interface;
 };
 } // namespace

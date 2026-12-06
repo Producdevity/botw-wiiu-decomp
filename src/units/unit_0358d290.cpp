@@ -2,7 +2,7 @@ typedef int s32;
 
 namespace {
 struct ObjectView {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     s32* vtable;
 };
 } // namespace

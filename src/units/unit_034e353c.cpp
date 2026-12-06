@@ -107,7 +107,7 @@ extern "C" void fn_034e1194(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x94];
+    char unknown_0[0x94];
     unsigned short flags;
 };
 } // namespace

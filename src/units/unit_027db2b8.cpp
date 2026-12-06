@@ -74,7 +74,7 @@ extern "C" void fn_027db084(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     u8* flag;
 };
 } // namespace

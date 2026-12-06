@@ -21,17 +21,17 @@ extern "C" int data_1046d3ac;
 
 namespace {
 struct Source {
-    unsigned char padding_0[0x10];
+    unsigned char unknown_0[0x10];
     int* value;
 };
 
 struct Table {
-    unsigned char padding_0[0x264];
+    unsigned char unknown_0[0x264];
     Method method_264;
 };
 
 struct Target {
-    unsigned char padding_0[0xC];
+    unsigned char unknown_0[0xC];
     Table* table;
 };
 } // namespace

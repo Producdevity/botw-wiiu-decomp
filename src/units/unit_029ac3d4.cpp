@@ -29,9 +29,9 @@ extern "C" void fn_029ac200(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x64];
+    char unknown_0[0x64];
     signed char value_64;
-    char padding_65[3];
+    char unknown_65[3];
     int value_68;
 };
 } // namespace
@@ -52,7 +52,7 @@ extern "C" void fn_0370d910(void*, void*, void*, int);
 
 namespace {
 struct Target {
-    char padding_0[0x394];
+    char unknown_0[0x394];
     void* node;
 };
 struct Holder {

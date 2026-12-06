@@ -8,7 +8,7 @@ extern "C" struct InferredObject* data_10469900;
 
 namespace {
 struct Owner {
-    char padding_0[0xEC];
+    char unknown_0[0xEC];
     s32 value;
 };
 } // namespace

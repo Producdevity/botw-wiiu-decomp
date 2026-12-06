@@ -71,7 +71,7 @@ extern "C" unsigned char fn_02a2c0d4(void* p) { return *((unsigned char*)p + 476
 
 namespace {
 struct Object {
-    unsigned char padding_0[480];
+    unsigned char unknown_0[480];
     int value;
 };
 } // namespace
@@ -120,7 +120,7 @@ extern "C" void fn_02a38cec(int value, int result);
 extern "C" void fn_02a2c600(int value, int index) { fn_02a38cec(value + 556, index); }
 
 struct Opaque_02a2d920 {
-    unsigned char padding[468];
+    unsigned char unknown_0[468];
     unsigned int value;
 };
 

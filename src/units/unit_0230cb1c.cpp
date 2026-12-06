@@ -28,18 +28,18 @@ extern "C" void fn_03467dd8(void);
 
 namespace {
 struct Vtable {
-    unsigned char padding_0[0x16C];
+    unsigned char unknown_0[0x16C];
     int (*check)(void*);
 };
 
 struct Target {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     Vtable* vtable;
 };
 
 struct Object {
     Target* target;
-    unsigned char padding_4[0x20];
+    unsigned char unknown_4[0x20];
     signed char flag_24;
 };
 } // namespace

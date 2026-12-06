@@ -6,7 +6,7 @@
 
 namespace {
 struct Slot {
-    unsigned char padding_0[681];
+    unsigned char unknown_0[681];
     signed char active;
 };
 } // namespace

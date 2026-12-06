@@ -50,7 +50,7 @@ extern "C" void fn_03c73b08(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0xEC];
+    char unknown_0[0xEC];
     s32 value_ec;
 };
 } // namespace
@@ -144,7 +144,7 @@ extern "C" void fn_03c9212c(int value) { fn_03c92ab8(value); }
 extern "C" unsigned fn_03c92138(unsigned value) { return value == 0 ? -2 : -1; }
 
 struct SeekableRange {
-    unsigned char header[8];
+    unsigned char unknown_0[8];
     long long position;
     long long start;
     long long size;
@@ -176,11 +176,11 @@ extern "C" long long fn_03c92e3c(void* object, int offset, unsigned origin) {
 namespace {
 struct OutputView {
     unsigned field_0;
-    unsigned char padding_4[4];
+    unsigned char unknown_4[4];
     unsigned field_8;
     unsigned field_c;
     unsigned char field_10;
-    unsigned char padding_11[3];
+    unsigned char unknown_11[3];
     unsigned field_14;
     unsigned field_18;
     unsigned field_1c;
@@ -300,7 +300,7 @@ extern "C" void* fn_03c9a80c(unsigned int, void* storage) { return storage; }
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[74];
+    unsigned char unknown_0[74];
     unsigned short value;
 };
 } // namespace
@@ -323,7 +323,7 @@ extern "C" void fn_03ca1b24(void* object) {
 
 namespace {
 struct Owner {
-    char padding_0[0x470];
+    char unknown_0[0x470];
     int id1;
     int id2;
     int id3;
@@ -402,7 +402,7 @@ extern "C" int fn_03ca2fc4(void*, void*);
 
 namespace {
 struct Entry {
-    char padding_0[0x388];
+    char unknown_0[0x388];
     int id;
 };
 } // namespace
@@ -421,7 +421,7 @@ extern "C" int fn_03ca9244(void* key, void* table) {
 
 namespace {
 struct Source {
-    char padding_0[0x78];
+    char unknown_0[0x78];
     int first;
     int second;
 };
@@ -568,7 +568,7 @@ extern "C" s32 data_103e6408;
 
 namespace {
 struct OutputObject {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     s32* vtable;
 };
 } // namespace
@@ -640,7 +640,7 @@ extern "C" int fn_03cd7d24(int value) { return (value + 131072) - 29712; }
 
 namespace {
 struct Block {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     int value_c;
     char member_10[0xA0];
     int value_b0;

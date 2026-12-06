@@ -21,9 +21,9 @@ typedef int s32;
 
 namespace {
 struct Object {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     s32* bitIndex;
-    char padding_20[0x1C];
+    char unknown_20[0x1C];
     u8* flagA;
     u8* flagB;
 };

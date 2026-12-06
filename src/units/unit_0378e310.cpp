@@ -17,11 +17,11 @@ extern "C" void* fn_0378d87c(void* context) {
 
 namespace {
 struct State {
-    unsigned char padding[84];
+    unsigned char unknown_0[84];
     unsigned char category;
 };
 struct Object {
-    unsigned char padding[60];
+    unsigned char unknown_0[60];
     unsigned generation;
     State* state;
 };
@@ -48,7 +48,7 @@ extern "C" void fn_0378d9e0(void* context) {
 }
 
 struct HandleTarget {
-    char pad0[0x50];
+    char unknown_0[0x50];
     int index;
 };
 

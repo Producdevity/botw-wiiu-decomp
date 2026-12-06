@@ -41,12 +41,12 @@ extern "C" void fn_03c457c8(void* object, unsigned flags) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned short value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     InferredInner* inner;
 };
 } // namespace
@@ -67,12 +67,12 @@ extern "C" int fn_03c45ca4() { return 0; }
 
 namespace {
 struct Node {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     int offset;
 };
 
 struct Owner {
-    char padding_0[8];
+    char unknown_0[8];
     Node* node;
 };
 } // namespace
@@ -87,11 +87,11 @@ extern "C" void* fn_03c46fcc(void* owner) {
 
 namespace {
 struct Inner {
-    char padding_0[0xA];
+    char unknown_0[0xA];
     unsigned short value;
 };
 struct Object {
-    char padding_0[8];
+    char unknown_0[8];
     Inner* inner;
 };
 } // namespace
@@ -193,7 +193,7 @@ extern "C" int fn_03c49d28(void* object) {
 namespace {
 
 struct Container {
-    unsigned char unknown00[16];
+    unsigned char unknown_0[16];
     OwnedList list;
 };
 

@@ -36,7 +36,7 @@ extern "C" void* fn_02a16e10(void* heap) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[32];
+    unsigned char unknown_0[32];
     unsigned int value;
 };
 } // namespace

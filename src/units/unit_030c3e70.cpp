@@ -22,20 +22,20 @@ extern "C" void fn_030c0b7c(int value) { fn_04348690(value + 108); }
 
 namespace {
 struct Table {
-    char padding_0[0x5C];
+    char unknown_0[0x5C];
     int (*prepare)(void*, void*);
-    char padding_60[4];
+    char unknown_60[4];
     int (*run)(void*, void*, void*, int);
 };
 
 struct Object {
     unsigned char pending;
     unsigned char running;
-    char padding_2[2];
+    char unknown_2[2];
     char first_region[0x40];
     char second_region[0x40];
     int value_84;
-    char padding_88[8];
+    char unknown_88[8];
     Table* table;
 };
 

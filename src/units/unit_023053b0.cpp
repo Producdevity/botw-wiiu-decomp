@@ -189,7 +189,7 @@ extern "C" void* fn_037966a8(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x7C];
+    char unknown_0[0x7C];
     char member[1];
 };
 } // namespace

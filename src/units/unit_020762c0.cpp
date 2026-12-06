@@ -41,11 +41,11 @@ extern "C" void* data_10463748;
 
 namespace {
 struct Vtable {
-    char padding_0[0x104];
+    char unknown_0[0x104];
     s32 (*slot_104)(void*);
 };
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     Vtable* vtable;
     s8 flag;
 };

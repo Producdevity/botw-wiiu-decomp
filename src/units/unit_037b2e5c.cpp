@@ -3,12 +3,12 @@
 #include "botw/runtime_type_chain.h"
 
 struct LinkedState {
-    char pad0[0x50];
+    char unknown_0[0x50];
     void* value;
 };
 
 struct StateOwner {
-    char pad0[0x3a0];
+    char unknown_0[0x3a0];
     LinkedState* state;
 };
 
@@ -23,7 +23,7 @@ extern "C" void* fn_037966a8(void* context) {
 namespace {
 
 struct Object {
-    unsigned char prefix[0x328];
+    unsigned char unknown_0[0x328];
     void* value;
 };
 
@@ -40,7 +40,7 @@ extern "C" void* fn_037988bc(void* p) { return (char*)p + 652; }
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[924];
+    unsigned char unknown_0[924];
     unsigned int value;
 };
 } // namespace
@@ -58,11 +58,11 @@ extern "C" void fn_0380fa5c(void*, int);
 
 namespace {
 struct Child {
-    char padding_0[0x58];
+    char unknown_0[0x58];
     void* target;
 };
 struct Owner {
-    char padding_0[0x3A0];
+    char unknown_0[0x3A0];
     Child* child;
 };
 } // namespace
@@ -103,7 +103,7 @@ extern "C" unsigned fn_0344c5c4(void* p);
 
 namespace {
 struct Actor {
-    char padding_0[0xF4];
+    char unknown_0[0xF4];
     int value;
 };
 } // namespace
@@ -126,7 +126,7 @@ extern "C" void fn_03798f68(void* context);
 extern "C" void fn_03798fa4(void* context);
 
 struct Opaque_fn_03798fb0 {
-    unsigned char padding_0[248];
+    unsigned char unknown_0[248];
     unsigned int field_f8;
 };
 
@@ -248,12 +248,12 @@ extern "C" bool fn_0379b9c0(void* context) {
 
 namespace {
 struct Source {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     unsigned value_10;
 };
 
 struct Target {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     unsigned value_50;
 };
 } // namespace

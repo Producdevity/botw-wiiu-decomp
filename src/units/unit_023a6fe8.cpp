@@ -27,7 +27,7 @@ extern "C" void fn_023a6f68(void* object, unsigned flags) {
 
 namespace {
 struct Owner {
-    char padding_0[0x364];
+    char unknown_0[0x364];
     int flags;
 };
 } // namespace

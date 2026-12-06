@@ -1,8 +1,8 @@
 struct HandleSlot {
     bool locked;
-    unsigned char pad1[15];
+    unsigned char unknown_1[15];
     unsigned int handle;
-    unsigned char pad20[4];
+    unsigned char unknown_14[4];
     short first;
     short second;
 };

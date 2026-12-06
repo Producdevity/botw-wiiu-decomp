@@ -25,7 +25,7 @@ struct State {
     unsigned value;
 };
 struct Object {
-    unsigned char padding_0[20];
+    unsigned char unknown_0[20];
     const State* state;
     unsigned char mode;
 };

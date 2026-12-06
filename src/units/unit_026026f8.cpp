@@ -49,13 +49,13 @@ extern "C" bool fn_02b33a1c(void*);
 extern "C" bool fn_0378dacc(void*, void*);
 
 struct Opaque_fn_0260252c {
-    unsigned char padding_0[76];
+    unsigned char unknown_0[76];
     void* key;
-    unsigned char padding_50[28];
+    unsigned char unknown_50[28];
     unsigned char member_6c[36];
     unsigned char member_90[28];
     int state;
-    unsigned char padding_b0[28];
+    unsigned char unknown_b0[28];
     bool ready;
 };
 
@@ -92,7 +92,7 @@ extern "C" bool fn_02602b3c(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -111,7 +111,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

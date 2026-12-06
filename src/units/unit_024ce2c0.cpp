@@ -70,7 +70,7 @@ extern "C" s32 data_100c945c;
 namespace {
 struct Object {
     s32 id;
-    char padding_4[0x1C];
+    char unknown_4[0x1C];
     s8 flag;
 };
 

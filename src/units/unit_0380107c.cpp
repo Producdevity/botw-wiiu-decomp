@@ -13,7 +13,7 @@ extern "C" s32 data_103206c4;
 
 namespace {
 struct Layout {
-    char padding_0[0x38];
+    char unknown_0[0x38];
     s32* vtable;
 };
 } // namespace
@@ -53,7 +53,7 @@ extern "C" void fn_037ffce4(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0x41];
+    char unknown_0[0x41];
     unsigned char flag;
 };
 } // namespace

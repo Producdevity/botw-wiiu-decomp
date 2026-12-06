@@ -15,13 +15,13 @@ typedef int s32;
 
 namespace {
 struct VirtualObject {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     void** vtable;
 };
 
 struct Object {
     void* owner;
-    char padding_4[0x88];
+    char unknown_4[0x88];
     s8 flag;
 };
 } // namespace
@@ -73,7 +73,7 @@ extern "C" void fn_030e9ff4(void*, void*, const SafeString*);
 extern "C" void fn_030ea0cc(void*, void*, void*);
 
 struct Fn026f2ab8Self {
-    unsigned char base[124];
+    unsigned char unknown_0[124];
     void* params[4];
 };
 
@@ -119,7 +119,7 @@ extern "C" bool fn_026f2de0(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -138,7 +138,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

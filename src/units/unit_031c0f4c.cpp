@@ -139,7 +139,7 @@ extern "C" void fn_031bec8c(void* p) { *(int*)((char*)p + 172) = 26; }
 
 namespace {
 struct Object {
-    char padding_0[0xAC];
+    char unknown_0[0xAC];
     int state;
 };
 } // namespace

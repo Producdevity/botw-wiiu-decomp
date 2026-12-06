@@ -38,7 +38,7 @@ extern "C" bool fn_0251c1e8(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -57,7 +57,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace
@@ -104,7 +104,7 @@ extern "C" void fn_0378c734(ProcLink*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x38 - 4];
+    char unknown_4[0x38 - 4];
     char link[1];
 };
 } // namespace

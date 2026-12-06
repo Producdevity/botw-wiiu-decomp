@@ -30,7 +30,7 @@ typedef int s32;
 
 namespace {
 struct Object {
-    char padding_0[0x38];
+    char unknown_0[0x38];
     s32* vtable;
 };
 } // namespace
@@ -85,7 +85,7 @@ extern "C" void fn_03bc2170(void*, void*);
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0xCC];
+    unsigned char unknown_0[0xCC];
     void* child;
 };
 } // namespace

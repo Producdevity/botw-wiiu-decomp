@@ -11,7 +11,7 @@ extern "C" void fn_0294f828(void*, void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x17C];
+    char unknown_4[0x17C];
     char field_180;
 };
 } // namespace
@@ -39,7 +39,7 @@ extern "C" bool fn_0288c3cc(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -58,7 +58,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

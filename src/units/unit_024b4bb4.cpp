@@ -157,7 +157,7 @@ extern "C" void fn_03485f68(void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x9A0];
+    unsigned char unknown_0[0x9A0];
     void* first;
     void* second;
     void* third;

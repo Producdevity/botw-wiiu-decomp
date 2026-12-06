@@ -11,7 +11,7 @@ extern "C" void fn_030bb614(void*, unsigned);
 
 namespace {
 struct Object {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     char block_3c[1];
 };
 } // namespace

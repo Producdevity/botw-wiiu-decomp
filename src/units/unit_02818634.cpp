@@ -58,12 +58,12 @@ extern "C" int fn_02b62a40();
 
 namespace {
 struct VTable {
-    char padding_0[0x17C];
+    char unknown_0[0x17C];
     void (*method_17c)(void*, int);
 };
 
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     VTable* vtable;
 };
 } // namespace

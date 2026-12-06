@@ -20,7 +20,7 @@ extern "C" f32 data_100e6adc;
 
 namespace {
 struct Entry {
-    char padding_0[0x4C];
+    char unknown_0[0x4C];
     f32 value;
 };
 } // namespace
@@ -48,7 +48,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 
 struct DungeonRotateTagWaterChemical {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     void* params[4];
 };
 
@@ -92,7 +92,7 @@ extern "C" bool fn_0258bb3c(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -111,7 +111,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

@@ -31,11 +31,11 @@ extern "C" void fn_023fe96c(void*);
 
 namespace {
 struct Target {
-    char padding_0[8];
+    char unknown_0[8];
     void* const* vtable;
 };
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* const* vtable;
 };
 } // namespace

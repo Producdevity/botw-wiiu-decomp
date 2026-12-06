@@ -20,7 +20,7 @@ extern "C" void fn_02e563e4(Opaque_02e563e4* self, int source) {
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     int value;
     int mode;
 };
@@ -37,7 +37,7 @@ extern "C" void fn_02e56548(int object, int other, int value) {
 
 namespace {
 struct Pair {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     int first;
     int second;
 };

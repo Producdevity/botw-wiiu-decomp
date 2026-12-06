@@ -43,11 +43,11 @@ extern "C" void fn_03c49ea8(void*, OwnedListNode*);
 
 namespace {
 struct Entry {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     OwnedListNode* node;
 };
 struct Node {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     Container* container;
 };
 } // namespace

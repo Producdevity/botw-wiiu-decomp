@@ -35,9 +35,9 @@ extern "C" float fn_02bfeb50(void* p) { return *(float*)(*(char**)((char*)p + 64
 
 namespace {
 struct Object {
-    char padding_0[0x44];
+    char unknown_0[0x44];
     int* source_44;
-    char padding_48[4];
+    char unknown_48[4];
     int value_4c;
 };
 } // namespace

@@ -12,16 +12,16 @@ struct Pair {
     int second;
 };
 struct Sub {
-    unsigned char padding_0[0x18];
+    unsigned char unknown_0[0x18];
     int* vtable;
 };
 struct Object {
     unsigned char flag;
-    unsigned char padding_1[3];
+    unsigned char unknown_1[3];
     Pair pair;
     int count;
     Sub sub;
-    unsigned char padding_2c[0x10];
+    unsigned char unknown_2c[0x10];
 };
 } // namespace
 

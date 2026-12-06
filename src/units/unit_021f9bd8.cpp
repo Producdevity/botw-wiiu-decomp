@@ -10,9 +10,9 @@ extern "C" void fn_021f96b8(void* object, unsigned flags) {
 
 namespace {
 struct Follower {
-    unsigned char padding_0[0x68];
+    unsigned char unknown_0[0x68];
     void* target;
-    unsigned char padding_6c[4];
+    unsigned char unknown_6c[4];
     float amount;
 };
 } // namespace

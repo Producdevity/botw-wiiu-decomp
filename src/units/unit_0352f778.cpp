@@ -23,10 +23,10 @@ extern "C" void* fn_0308e578(unsigned size);
 namespace {
 struct Object {
     signed char flag;
-    char padding_1[3];
+    char unknown_1[3];
     const void* table;
     int first;
-    char padding_c[8];
+    char unknown_c[8];
     int second;
 };
 } // namespace

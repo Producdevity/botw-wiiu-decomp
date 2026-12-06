@@ -1,6 +1,6 @@
 namespace {
 struct Entry {
-    char padding_0[4];
+    char unknown_0[4];
     unsigned short key;
 };
 } // namespace

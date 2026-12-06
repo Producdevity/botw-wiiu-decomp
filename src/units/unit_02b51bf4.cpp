@@ -1,10 +1,10 @@
 namespace {
 struct Inner {
-    unsigned char padding_0[0x10];
+    unsigned char unknown_0[0x10];
     unsigned int flags;
 };
 struct Owner {
-    unsigned char padding_0[0x3A0];
+    unsigned char unknown_0[0x3A0];
     Inner* inner;
 };
 } // namespace

@@ -94,7 +94,7 @@ struct FlagIndex {
 typedef char FlagIndexSize[sizeof(FlagIndex) == 4 ? 1 : -1];
 
 struct FlagWords {
-    unsigned char unknown[0x48];
+    unsigned char unknown_0[0x48];
     unsigned words[2];
 };
 
@@ -158,7 +158,7 @@ extern "C" void fn_0333bcec(void*, unsigned);
 
 namespace {
 struct Object {
-    char padding_0[0x58];
+    char unknown_0[0x58];
     char member[1];
 };
 } // namespace

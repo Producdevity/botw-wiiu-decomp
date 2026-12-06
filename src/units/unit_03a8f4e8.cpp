@@ -16,7 +16,7 @@ extern "C" float fn_03a8a708(int value, void* object) { return *(float*)((char*)
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     char member_4[0xB8];
     char member_bc[0x90];
     char member_14c[0xC];

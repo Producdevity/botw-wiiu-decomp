@@ -16,7 +16,7 @@ extern "C" void fn_0354eebc(unsigned char* object, float value) {
 
 namespace {
 struct Request {
-    char padding_0[4];
+    char unknown_0[4];
     void* target;
 };
 } // namespace

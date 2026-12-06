@@ -46,14 +46,14 @@ extern "C" u8 fn_02e3b23c(void) { return fn_0307cb54() == 7 || fn_0307cb54() == 
 
 namespace {
 struct Manager {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     int value_1c;
 };
 
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     void* value_20;
-    char padding_24[4];
+    char unknown_24[4];
     int mode;
 };
 } // namespace

@@ -163,7 +163,7 @@ extern "C" void fn_0308ead0(OwnedBuffer*);
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     char first[8];
     int first_count;
     char second[8];

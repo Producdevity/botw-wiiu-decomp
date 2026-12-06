@@ -33,7 +33,7 @@ typedef float f32;
 namespace {
 struct ObjectView {
     s32* vtable;
-    unsigned char padding_4[8];
+    unsigned char unknown_4[8];
     f32 value;
 };
 } // namespace

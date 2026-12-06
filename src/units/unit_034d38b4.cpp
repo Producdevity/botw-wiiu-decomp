@@ -128,7 +128,7 @@ extern "C" unsigned char data_102cd310[];
 
 namespace {
 struct Object {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     const void* table;
     int value_40;
 };

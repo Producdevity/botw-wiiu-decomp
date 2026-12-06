@@ -36,11 +36,11 @@ extern "C" void fn_0398863c(Binding*, Source*, const unsigned int*);
 
 namespace {
 struct Object {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     float* value_source;
     char key[0x50 - 0x2C];
     Source* source;
-    char padding_54[0x58 - 0x54];
+    char unknown_54[0x58 - 0x54];
     char binding[0x74 - 0x58];
     float value;
 };
@@ -80,7 +80,7 @@ extern "C" bool fn_0287d60c(void* p) { return true; }
 
 namespace {
 struct PointerArrayCount {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     int count;
 };
 } // namespace
@@ -99,7 +99,7 @@ struct PointerArray {
 };
 
 struct ObjectFields {
-    unsigned char storage[24];
+    unsigned char unknown_0[24];
     PointerArray array;
 };
 } // namespace

@@ -16,17 +16,17 @@ extern "C" void fn_0221d9f4(char*);
 
 namespace {
 struct Source {
-    char padding_0[0x204];
+    char unknown_0[0x204];
     f32 x;
-    char padding_208[0xC];
+    char unknown_208[0xC];
     f32 y;
-    char padding_218[0xC];
+    char unknown_218[0xC];
     f32 z;
 };
 
 struct Target {
     Source* source;
-    char padding_4[0x18];
+    char unknown_4[0x18];
     f32 x;
     f32 y;
     f32 z;
@@ -55,7 +55,7 @@ extern "C" s32 data_10055f00;
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     char member_18[1];
 };
 

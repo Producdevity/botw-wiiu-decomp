@@ -4,11 +4,11 @@ namespace {
 struct Slot {
     char data[0x16C];
     int active;
-    char padding_170[4];
+    char unknown_170[4];
 };
 
 struct Object {
-    char padding_0[0xEE8];
+    char unknown_0[0xEE8];
     Slot slots[3];
 };
 } // namespace

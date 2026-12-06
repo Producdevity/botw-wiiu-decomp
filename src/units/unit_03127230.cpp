@@ -53,7 +53,7 @@ extern "C" void fn_031268bc(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     s32 value;
 };
 } // namespace
@@ -74,7 +74,7 @@ extern "C" void fn_0378da14(void* handle);
 
 namespace {
 struct Entry {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     char handle_10[1];
 };
 } // namespace
