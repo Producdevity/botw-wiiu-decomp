@@ -89,7 +89,7 @@ struct Manager {
     char unknown_0[0xA70];
     float value;
 };
-struct Object {
+struct EntryOutputContext {
     void* entry;
     char unknown_4[0x24];
     float* output;
@@ -99,10 +99,11 @@ struct Object {
 extern "C" void fn_02561d60(void* object) {
     void* manager = data_10463748;
     if (manager != 0) {
-        void* entry = ((Object*)object)->entry;
+        void* entry = static_cast<EntryOutputContext*>(object)->entry;
         if (entry != 0) {
             fn_02a19850(manager, entry, 0);
-            *((Object*)object)->output = ((Manager*)manager)->value;
+            *static_cast<EntryOutputContext*>(object)->output =
+                reinterpret_cast<Manager*>(manager)->value;
         }
     }
 }

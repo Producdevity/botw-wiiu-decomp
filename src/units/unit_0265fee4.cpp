@@ -45,7 +45,7 @@ extern "C" void fn_0265ed34(void** object) {
 typedef unsigned char u8;
 
 namespace {
-struct Object {
+struct FloatTargetOwner {
     char unknown_0[0x9C];
     f32 value;
     char unknown_a0[8];
@@ -59,8 +59,8 @@ extern "C" f32 data_10102f9c;
 
 extern "C" u8 fn_0265ed80(void* object, void* other) {
     s32 result = 0;
-    if (fn_0378dacc(static_cast<Object*>(object)->target, other) != 0 &&
-        static_cast<Object*>(object)->value > data_10102f9c) {
+    if (fn_0378dacc(static_cast<FloatTargetOwner*>(object)->target, other) != 0 &&
+        static_cast<FloatTargetOwner*>(object)->value > data_10102f9c) {
         result = 1;
     }
     return result;

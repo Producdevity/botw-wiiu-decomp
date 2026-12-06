@@ -20,7 +20,7 @@ extern "C" void fn_037b8284(void*, const void*, void*);
 extern "C" s32 data_100e5bac;
 
 namespace {
-struct Object {
+struct CurrentNextOwner {
     unsigned char unknown_0[0x2C];
     void* current;
     void* next;
@@ -28,7 +28,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_025878b8(void* object_ptr) {
-    Object* object = (Object*)object_ptr;
+    CurrentNextOwner* object = static_cast<CurrentNextOwner*>(object_ptr);
     void* next = object->next;
     object->current = next;
     fn_025877f0(object, next);

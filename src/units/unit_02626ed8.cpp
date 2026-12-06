@@ -6,7 +6,7 @@
 #include "botw/runtime_type_chain.h"
 
 namespace {
-struct Object {
+struct OwnerStateSource {
     void* owner;
 };
 } // namespace
@@ -16,7 +16,7 @@ extern "C" void* fn_037966a8(void* context);
 extern "C" void fn_0344ba94(void* context, const unsigned* mode);
 
 extern "C" void fn_02625b7c(void* context) {
-    void* state = fn_037966a8(static_cast<Object*>(context)->owner);
+    void* state = fn_037966a8(static_cast<OwnerStateSource*>(context)->owner);
     if (state) {
         unsigned mode = 2;
         fn_0344ba94(state, &mode);

@@ -9,7 +9,7 @@ extern "C" void fn_02635828(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct FlagGroupOwner {
     char unknown_0[0xB];
     unsigned char flags;
     char unknown_c[0x1DC];
@@ -21,7 +21,7 @@ struct Object {
 extern "C" void fn_027233b4(void*);
 
 extern "C" void fn_02635880(void* self) {
-    Object* object = (Object*)self;
+    FlagGroupOwner* object = static_cast<FlagGroupOwner*>(self);
     fn_027233b4(self);
     object->flag_1e9 = 0;
     object->flag_1e8 = 0;

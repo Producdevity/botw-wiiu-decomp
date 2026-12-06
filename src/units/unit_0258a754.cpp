@@ -31,7 +31,7 @@ extern "C" void fn_0258a528(void);
 extern "C" int fn_0339a0d0(void*);
 
 namespace {
-struct Object {
+struct OwnerValueContext {
     void* owner;
     unsigned char unknown_4[0x1C];
     char value_20;
@@ -39,8 +39,8 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0258a538(void* self) {
-    void* owner = ((Object*)self)->owner;
-    ((Object*)self)->value_20 = 0;
+    void* owner = static_cast<OwnerValueContext*>(self)->owner;
+    static_cast<OwnerValueContext*>(self)->value_20 = 0;
     int active = fn_0339a0d0(owner);
     void* target = self;
     if (active != 0) {

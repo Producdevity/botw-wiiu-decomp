@@ -34,7 +34,7 @@ extern "C" void fn_025e8858(void** object) {
 }
 
 namespace {
-struct Object {
+struct OwnerChainContext {
     void* owner;
     char unknown_4[0x68];
     void** chain;
@@ -48,7 +48,7 @@ extern "C" void fn_037b8284(void*, const void*, void*);
 extern "C" int data_100f1648;
 
 extern "C" void fn_025e88bc(void* object) {
-    Object* view = (Object*)object;
+    OwnerChainContext* view = static_cast<OwnerChainContext*>(object);
     fn_02b7b4fc(view->owner, *view->chain);
     fn_037b8284(object, &data_100f1648, 0);
 }

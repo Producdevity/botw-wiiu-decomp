@@ -19,7 +19,7 @@ extern "C" void fn_02592c40(void*);
 extern "C" void fn_02950880(int);
 
 namespace {
-struct Object {
+struct ValueFlagsOwner {
     s32 value;
     char unknown_4[0x78];
     s32 flags;
@@ -27,8 +27,8 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02592d54(void* object) {
-    fn_02950880(((Object*)object)->value);
-    ((Object*)object)->flags &= ~4;
+    fn_02950880(static_cast<ValueFlagsOwner*>(object)->value);
+    static_cast<ValueFlagsOwner*>(object)->flags &= ~4;
     fn_02592c40(object);
 }
 

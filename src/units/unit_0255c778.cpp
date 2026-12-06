@@ -47,7 +47,7 @@ extern "C" void fn_0255b938(void* object, unsigned flags) {
 extern "C" bool fn_0255b98c(void* p) { return true; }
 
 namespace {
-struct Object {
+struct SourceSlotContext {
     void* source;
     char unknown_4[0x1C];
     void** slot_20;
@@ -59,7 +59,7 @@ struct Object {
 extern "C" float fn_02b6bce4(void*, void*);
 
 extern "C" float fn_0255bafc(void* self) {
-    Object* object = (Object*)self;
+    SourceSlotContext* object = static_cast<SourceSlotContext*>(self);
     float* base = object->base_2c;
     void*** slot = &object->slot_20;
     float offset = fn_02b6bce4(object->source, **slot);

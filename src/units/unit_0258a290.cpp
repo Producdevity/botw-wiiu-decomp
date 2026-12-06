@@ -102,7 +102,7 @@ extern "C" void fn_0258a104(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct FlagPointerTarget {
     char unknown_0[0x28];
     char* flag_28;
 };
@@ -111,7 +111,7 @@ struct Object {
 extern "C" int fn_0258a510(void);
 
 extern "C" int fn_0258a158(void* self) {
-    Object* object = (Object*)self;
+    FlagPointerTarget* object = static_cast<FlagPointerTarget*>(self);
     if (fn_0258a510() == 0) {
         return 0;
     }

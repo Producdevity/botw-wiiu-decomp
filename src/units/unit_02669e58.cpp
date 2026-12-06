@@ -37,7 +37,7 @@ extern "C" void fn_02669a9c(void* object) {
 }
 
 namespace {
-struct Object {
+struct FlagPairClearTarget {
     char unknown_0[0x98];
     signed char value_98;
     signed char value_99;
@@ -52,8 +52,8 @@ extern "C" int data_10104768;
 
 extern "C" void fn_02669b4c(void* object) {
     fn_02512d14(object);
-    ((Object*)object)->value_99 = 0;
-    ((Object*)object)->value_98 = 0;
+    static_cast<FlagPairClearTarget*>(object)->value_99 = 0;
+    static_cast<FlagPairClearTarget*>(object)->value_98 = 0;
     fn_037b8284(object, &data_10104768, 0);
 }
 

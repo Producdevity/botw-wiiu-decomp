@@ -82,7 +82,7 @@ struct Manager {
     f32 value;
 };
 
-struct Object {
+struct StatePointerGate {
     char unknown_0[0x20];
     u8* state;
 };
@@ -91,8 +91,9 @@ struct Object {
 extern "C" s32 fn_02560bd8(void* object) {
     Manager* manager = (Manager*)data_10463748;
 
-    if ((manager == 0) || (*((Object*)object)->state == 0) || (fn_02b62774(object) != 0) ||
-        ((manager->flags[manager->side ^ 1] >> 2U) & 1) || !(manager->value > data_100dfcec)) {
+    if ((manager == 0) || (*static_cast<StatePointerGate*>(object)->state == 0) ||
+        (fn_02b62774(object) != 0) || ((manager->flags[manager->side ^ 1] >> 2U) & 1) ||
+        !(manager->value > data_100dfcec)) {
         return 1;
     }
     return 0;

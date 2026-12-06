@@ -32,15 +32,16 @@ struct InferredObject;
 extern "C" unsigned int fn_03486c10(const void*);
 
 namespace {
-struct Object {
+struct TargetCheckOwner {
     char unknown_0[0x88];
     InferredObject* target;
 };
 } // namespace
 
 extern "C" void fn_0260c56c(void* object) {
-    if (fn_03485c18(((Object*)object)->target) || fn_03486c10(((Object*)object)->target) != 0) {
-        fn_03485f68(((Object*)object)->target);
+    if (fn_03485c18(static_cast<TargetCheckOwner*>(object)->target) ||
+        fn_03486c10(static_cast<TargetCheckOwner*>(object)->target) != 0) {
+        fn_03485f68(static_cast<TargetCheckOwner*>(object)->target);
     }
 }
 
