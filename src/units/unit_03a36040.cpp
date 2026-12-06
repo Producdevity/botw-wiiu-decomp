@@ -15,7 +15,7 @@ extern "C" unsigned char data_1035c894[];
 
 namespace {
 struct Object {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned char* vtable;
 };
 } // namespace
@@ -109,7 +109,7 @@ extern "C" void fn_03c4952c(void*, int, int);
 
 namespace {
 struct Instance {
-    char padding_0[8];
+    char unknown_0[8];
     const void* table;
 };
 } // namespace

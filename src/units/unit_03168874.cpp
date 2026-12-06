@@ -69,7 +69,7 @@ extern "C" void* data_1047c3c8;
 
 namespace {
 struct Object {
-    char padding_0[0x7C];
+    char unknown_0[0x7C];
     char member_7c[0x30];
     int value_ac;
     int value_b0;

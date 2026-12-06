@@ -32,13 +32,13 @@ extern "C" void fn_0355b2d0(void* object, unsigned flags) {
 
 namespace {
 struct Target {
-    char padding_0[0x90];
+    char unknown_0[0x90];
     int flags;
 };
 struct Owner {
-    char padding_0[0x398];
+    char unknown_0[0x398];
     Target* target;
-    char padding_39c[0x544 - 0x39C];
+    char unknown_39c[0x544 - 0x39C];
     signed char state;
     unsigned char enabled;
 };

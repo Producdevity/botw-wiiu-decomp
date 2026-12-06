@@ -22,11 +22,11 @@ namespace {
 struct Entry {
     s32 value;
     void* const* vtable;
-    unsigned char padding_8[0x44];
+    unsigned char unknown_8[0x44];
 };
 
 struct Table {
-    unsigned char padding_0[0x15C];
+    unsigned char unknown_0[0x15C];
     Entry* entries;
 };
 } // namespace

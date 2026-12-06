@@ -214,9 +214,9 @@ extern "C" void fn_0434ac38(void*, unsigned int);
 
 namespace {
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     unsigned int first_size;
-    char padding_24[4];
+    char unknown_24[4];
     unsigned int second_size;
 };
 } // namespace

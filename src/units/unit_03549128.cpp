@@ -73,9 +73,9 @@ extern "C" void fn_03bb6048(int);
 
 namespace {
 struct Object {
-    char padding_0[0x6C];
+    char unknown_0[0x6C];
     int value_6c;
-    char padding_70[0xB2];
+    char unknown_70[0xB2];
     unsigned char flag_122;
 };
 } // namespace

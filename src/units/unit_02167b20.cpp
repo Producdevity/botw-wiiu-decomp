@@ -7,9 +7,9 @@ typedef float f32;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x14];
+    char unknown_4[0x14];
     f32* time;
-    char padding_1C[0x88 - 0x1C];
+    char unknown_1c[0x88 - 0x1C];
     char state[1];
 };
 } // namespace
@@ -35,9 +35,9 @@ extern "C" int fn_037a4ed8(void*);
 
 namespace {
 struct Target {
-    unsigned char padding_0[0x60];
+    unsigned char unknown_0[0x60];
     unsigned short flags_60;
-    unsigned char padding_62[0x46];
+    unsigned char unknown_62[0x46];
     unsigned int flags_a8;
 };
 } // namespace

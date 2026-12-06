@@ -7,7 +7,7 @@ extern "C" void fn_0312da60(int value) { fn_0312d9e8(value); }
 
 namespace {
 struct Object {
-    char padding_0[0x1F0];
+    char unknown_0[0x1F0];
     char member_1f0[0x6C];
     int value_25c;
 };

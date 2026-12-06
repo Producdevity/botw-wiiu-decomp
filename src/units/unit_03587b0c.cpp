@@ -42,7 +42,7 @@ extern "C" void* data_104722b0;
 
 namespace {
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     s32 value_14;
 };
 } // namespace

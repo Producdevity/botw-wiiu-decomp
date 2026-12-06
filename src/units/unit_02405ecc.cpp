@@ -33,15 +33,15 @@ extern "C" float data_100ab5f0;
 
 namespace {
 struct Target {
-    char padding_0[0x114];
+    char unknown_0[0x114];
     float value;
 };
 struct VTable {
-    char padding_0[0x30C];
+    char unknown_0[0x30C];
     void* (*get_target)(void*);
 };
 struct Object {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     VTable* vtable;
 };
 } // namespace

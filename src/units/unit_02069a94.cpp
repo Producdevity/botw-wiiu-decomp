@@ -3,10 +3,11 @@
 #include "botw/buffered_safe_string.h"
 #include "botw/virtual_callback_forwarding.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 namespace {
 struct Slot {
-    unsigned char padding_0[681];
+    unsigned char unknown_0[681];
     signed char active;
 };
 } // namespace
@@ -138,28 +139,7 @@ extern "C" void* fn_0206a7a8(const void*, unsigned int) { return 0; }
 
 extern "C" bool fn_0206a7b0(void*, const void*) { return true; }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_0206a7b8(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_0206a7b8(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN3(Chain, Token, data_10486d58, data_10486d54, data_1000a9e0, Token,
                             data_10485ed4, data_10486d3c, data_1000a948, Token, data_10485ed0,

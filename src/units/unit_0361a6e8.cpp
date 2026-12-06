@@ -112,7 +112,7 @@ extern "C" void fn_0361a3e0(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    unsigned char padding[16];
+    unsigned char unknown_0[16];
     unsigned first;
     unsigned second;
     unsigned third;

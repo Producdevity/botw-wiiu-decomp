@@ -112,15 +112,15 @@ extern "C" float data_101af6a0;
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     char flag_4;
     char flag_5;
-    char padding_6[2];
+    char unknown_6[2];
     void* first;
-    char padding_C[0x21C];
+    char unknown_c[0x21C];
     void* second;
     void* third;
-    char padding_230[4];
+    char unknown_230[4];
     float value_234;
     float value_238;
 };

@@ -16,12 +16,12 @@ extern "C" bool fn_029c604c(void* p) { return true; }
 
 namespace {
 struct Vtable {
-    char padding_0[0x74];
+    char unknown_0[0x74];
     void (*method_74)(void*);
 };
 
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     Vtable* vtable;
     unsigned char* flag_14;
 };
@@ -52,7 +52,7 @@ extern "C" void fn_030ff810(void*, void*, const SafeString*);
 extern "C" void fn_030ff740(void*, void*, const SafeString*);
 
 struct Fn029c61d8Self {
-    unsigned char base[20];
+    unsigned char unknown_0[20];
     void* params[4];
 };
 

@@ -1,4 +1,5 @@
 #include "botw/teardown.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" bool fn_02a993c4(void* p) { return false; }
 
@@ -10,26 +11,7 @@ extern "C" bool fn_02a993dc(void* p) { return true; }
 
 extern "C" void* fn_0308e578(unsigned size);
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02a993e8(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02a993e8(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void* fn_0314b124(void*, const void*);
 
@@ -83,17 +65,17 @@ typedef unsigned int u32;
 
 namespace {
 struct OwnerVtable {
-    void* padding_0[195];
+    void* unknown_0[195];
     void* (*getInfo)(void*);
 };
 
 struct Owner {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     const OwnerVtable* vtable;
 };
 
 struct Info {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     u32 flags;
 };
 } // namespace

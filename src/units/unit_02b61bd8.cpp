@@ -12,7 +12,7 @@ extern "C" f32 data_101afcb0;
 
 namespace {
 struct Object {
-    char padding_0[8];
+    char unknown_0[8];
     f32 value;
     s32 count;
 };

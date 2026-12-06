@@ -11,7 +11,7 @@ extern "C" void fn_02bfa158(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xC0];
+    char unknown_0[0xC0];
     s8 flag;
 };
 } // namespace

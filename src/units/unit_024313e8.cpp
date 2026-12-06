@@ -115,16 +115,16 @@ extern "C" void fn_02430d9c(void* object, unsigned flags) {
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x74];
+    char unknown_4[0x74];
     char position[0x24];
     f32 radius;
     f32 maxRadius;
-    char padding_A4[4];
+    char unknown_a4[4];
     s32 state;
 };
 
 struct Owner {
-    char padding_0[0x268];
+    char unknown_0[0x268];
     char bounds[1];
 };
 } // namespace

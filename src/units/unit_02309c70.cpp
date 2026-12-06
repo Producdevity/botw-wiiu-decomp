@@ -9,7 +9,7 @@ extern "C" void fn_03793fcc(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* const* vtable_c;
 };
 } // namespace

@@ -6,12 +6,12 @@ extern "C" bool fn_0227ed4c(void* p) { return true; }
 
 namespace {
 struct Vtable {
-    char padding_0[0x43C];
+    char unknown_0[0x43C];
     unsigned char* (*getFlag)(void*);
 };
 
 struct Target {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     Vtable* vtable;
 };
 } // namespace

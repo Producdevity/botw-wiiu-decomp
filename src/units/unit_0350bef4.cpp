@@ -32,12 +32,12 @@ extern "C" void fn_03be1738(void*);
 
 namespace {
 struct Target {
-    char padding_0[0x53C];
+    char unknown_0[0x53C];
     void* resource;
 };
 
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     Target* target;
 };
 } // namespace

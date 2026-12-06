@@ -34,7 +34,7 @@ extern "C" int fn_0339a0d0(void* owner);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[7];
+    char unknown_4[7];
     unsigned char flags;
 };
 } // namespace

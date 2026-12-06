@@ -46,7 +46,7 @@ extern "C" bool fn_02c47164(void* p) { return true; }
 
 namespace {
 struct Object {
-    char padding_0[0x11C];
+    char unknown_0[0x11C];
     void* value_11c;
     signed char flag;
 };
@@ -176,7 +176,7 @@ extern "C" bool fn_02c48528(void* p) { return false; }
 
 namespace {
 struct Vtable {
-    unsigned char padding_0[0xC];
+    unsigned char unknown_0[0xC];
     int (*check)();
 };
 } // namespace

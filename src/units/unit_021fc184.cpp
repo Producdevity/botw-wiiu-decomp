@@ -27,7 +27,7 @@ extern "C" void fn_021fc058(void* object, unsigned flags) {
 
 namespace {
 struct Item {
-    char padding_0[0x34];
+    char unknown_0[0x34];
     char member[1];
 };
 } // namespace

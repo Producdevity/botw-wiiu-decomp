@@ -87,9 +87,9 @@ extern "C" void fn_02344914(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     signed char flag_28;
-    char padding_29[3];
+    char unknown_29[3];
     void* const* vtable_2c;
 };
 } // namespace

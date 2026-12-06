@@ -46,7 +46,7 @@ extern "C" void fn_0356fc30(void*, int);
 
 namespace {
 struct Root {
-    unsigned char padding_0[0x1C];
+    unsigned char unknown_0[0x1C];
     void* child;
 };
 } // namespace

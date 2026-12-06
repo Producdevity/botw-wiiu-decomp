@@ -16,16 +16,16 @@ extern "C" void fn_036de330(void*, void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     char lock;
-    char padding_51[0x1147];
+    char unknown_51[0x1147];
     char list;
-    char padding_1199[0x21A0 - 0x1199];
+    char unknown_1199[0x21A0 - 0x1199];
     int count;
     int linkOffset;
 };
 struct Node {
-    char padding_0[0x2C];
+    char unknown_0[0x2C];
     unsigned flags;
 };
 } // namespace

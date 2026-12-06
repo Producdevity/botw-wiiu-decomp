@@ -1,3 +1,5 @@
+#include "botw/zeroed_pair.h"
+
 extern "C" void* fn_0308e5a0(unsigned int, void*, int);
 
 extern "C" void* fn_02755c0c(void*, const void*);
@@ -5372,26 +5374,7 @@ extern "C" void* fn_02adbdf0(const void* descriptor, void* allocator) {
 
 extern "C" void* fn_0308e578(unsigned size);
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02adbe34(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02adbe34(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void* fn_0308e578(unsigned size);
 
@@ -5401,7 +5384,7 @@ extern "C" int data_101a7e44;
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     int* table_10;
     int* table_14;
 };

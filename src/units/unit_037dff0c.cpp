@@ -21,7 +21,7 @@ extern "C" s32 data_1031e554;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x2C];
+    unsigned char unknown_0[0x2C];
     s32* vtable;
 };
 } // namespace
@@ -46,7 +46,7 @@ extern "C" void fn_037ddac4(void* object, unsigned flags) {
 extern "C" unsigned fn_037dddc4(void* p) { return *(unsigned*)((char*)p + 48); }
 
 struct Opaque_037dddcc {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     unsigned int value;
 };
 
@@ -79,7 +79,7 @@ extern "C" void fn_037de010(void* object, unsigned flags) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned char value;
 };
 } // namespace

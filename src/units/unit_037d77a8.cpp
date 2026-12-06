@@ -95,10 +95,10 @@ extern "C" void fn_030a5ab4(void* object, unsigned flags);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x1C];
+    unsigned char unknown_0[0x1C];
     unsigned char member[0xC];
     const void* second_vtable;
-    unsigned char padding_2C[0x24];
+    unsigned char unknown_2c[0x24];
     const void* vtable;
 };
 } // namespace
@@ -243,7 +243,7 @@ extern "C" void fn_037d71ec(void* object, int) { fn_03627ddc(*(char**)((char*)ob
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[152];
+    unsigned char unknown_0[152];
     unsigned char value;
 };
 } // namespace

@@ -31,7 +31,7 @@ extern "C" void fn_02b27414(void*);
 namespace {
 struct Holder {
     void* target;
-    unsigned char padding_4[0x10];
+    unsigned char unknown_4[0x10];
     unsigned char first[8];
     unsigned char second[8];
     unsigned char member[1];

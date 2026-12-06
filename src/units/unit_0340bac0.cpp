@@ -9,9 +9,9 @@ typedef int s32;
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x1E4];
+    unsigned char unknown_0[0x1E4];
     void* first;
-    unsigned char padding_1E8[0x8BC - 0x1E8];
+    unsigned char unknown_1e8[0x8BC - 0x1E8];
     void* second;
 };
 } // namespace
@@ -39,7 +39,7 @@ extern "C" void fn_030bb69c(void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0xBDC];
+    unsigned char unknown_0[0xBDC];
     unsigned char lock[0x3D];
     s8 flag;
 };
@@ -113,13 +113,13 @@ struct InferredVector {
     float z;
 };
 struct InferredInner {
-    unsigned char padding[272];
+    unsigned char unknown_0[272];
     float x;
     float y;
     float z;
 };
 struct InferredObject {
-    unsigned char padding[2264];
+    unsigned char unknown_0[2264];
     InferredInner* inner;
 };
 } // namespace
@@ -133,7 +133,7 @@ extern "C" void fn_0340a728(void* context, const void* valueContext) {
 }
 
 struct Opaque_0340a748 {
-    unsigned char padding_0[352];
+    unsigned char unknown_0[352];
     unsigned int value;
 };
 

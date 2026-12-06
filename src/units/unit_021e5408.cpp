@@ -49,7 +49,7 @@ extern "C" int fn_02b61950(void*, void*);
 namespace {
 struct Holder {
     void* target;
-    unsigned char padding_4[0x7C];
+    unsigned char unknown_4[0x7C];
     unsigned char member[1];
 };
 } // namespace

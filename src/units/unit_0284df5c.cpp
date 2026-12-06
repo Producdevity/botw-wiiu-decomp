@@ -1,3 +1,4 @@
+#include "botw/pointer_array_accessors.h"
 #include "botw/teardown.h"
 #include "botw/runtime_type_chain.h"
 #include "botw/safe_string.h"
@@ -22,40 +23,10 @@ extern "C" bool fn_0284c67c(void* p) { return false; }
 
 extern "C" bool fn_0284c684(void* p) { return true; }
 
-namespace {
-struct PointerArrayCount {
-    unsigned char storage[24];
-    int count;
-};
-} // namespace
-
-extern "C" int fn_0284c69c(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
-
-namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-} // namespace
+extern "C" int fn_0284c69c(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_0284c6a4(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_0284c6c4(void*, const void*) { return false; }
@@ -132,18 +103,10 @@ extern "C" bool fn_0284cda0(void* p) { return false; }
 
 extern "C" bool fn_0284cda8(void* p) { return true; }
 
-extern "C" int fn_0284cdc0(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
+extern "C" int fn_0284cdc0(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_0284cdc8(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_0284cde8(void*, const void*) { return false; }
@@ -193,7 +156,7 @@ extern "C" s32 data_10145560;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x2C];
+    unsigned char unknown_0[0x2C];
     unsigned char member[1];
 };
 
@@ -226,18 +189,10 @@ extern "C" bool fn_0284d0e0(void*) { return true; }
 
 extern "C" void fn_0284d0e8(void*) {}
 
-extern "C" int fn_0284d0f8(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
+extern "C" int fn_0284d0f8(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_0284d100(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_0284d120(void*, const void*) { return false; }
@@ -285,18 +240,10 @@ extern "C" bool fn_0284d6a8(void* p) { return false; }
 
 extern "C" bool fn_0284d6b0(void* p) { return true; }
 
-extern "C" int fn_0284d6c8(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
+extern "C" int fn_0284d6c8(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_0284d6d0(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_0284d6f0(void*, const void*) { return false; }
@@ -327,18 +274,10 @@ extern "C" bool fn_0284e190(void* p) { return false; }
 
 extern "C" bool fn_0284e198(void* p) { return true; }
 
-extern "C" int fn_0284e48c(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
+extern "C" int fn_0284e48c(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_0284e494(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_0284e4b4(void*, const void*) { return false; }

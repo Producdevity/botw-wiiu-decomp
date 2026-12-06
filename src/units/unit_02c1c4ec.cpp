@@ -94,7 +94,7 @@ extern "C" bool fn_0378dacc(void*, void*);
 extern "C" void* fn_02c11ffc(void*, int);
 
 struct Opaque_fn_02c1b27c {
-    unsigned char padding_0[1204];
+    unsigned char unknown_0[1204];
     unsigned char slot[1];
 };
 
@@ -110,7 +110,7 @@ extern "C" bool fn_02c1b27c(Opaque_fn_02c1b27c* object, void* key) {
 
 namespace {
 struct Object {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     void* const* vtable;
 };
 

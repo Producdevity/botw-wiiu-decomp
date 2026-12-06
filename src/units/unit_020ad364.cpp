@@ -1,6 +1,7 @@
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_0312a6d0(void* object, unsigned flags);
 
@@ -20,7 +21,7 @@ extern "C" void fn_03c6fe5c(void*, int);
 
 namespace {
 struct Source {
-    unsigned char padding_0[0x8C];
+    unsigned char unknown_0[0x8C];
     unsigned char matrix[0x6C];
     float x;
     float y;
@@ -28,11 +29,11 @@ struct Source {
 };
 
 struct Destination {
-    unsigned char padding_0[0xC];
+    unsigned char unknown_0[0xC];
     float x;
-    unsigned char padding_10[0xC];
+    unsigned char unknown_10[0xC];
     float y;
-    unsigned char padding_20[0xC];
+    unsigned char unknown_20[0xC];
     float z;
 };
 } // namespace
@@ -56,9 +57,9 @@ extern "C" f32 data_1001344c;
 
 namespace {
 struct Object {
-    char padding_0[0xA38];
+    char unknown_0[0xA38];
     f32 input;
-    char padding_A3C[0x1F8];
+    char unknown_a3c[0x1F8];
     s32 state;
 };
 } // namespace
@@ -88,7 +89,7 @@ extern "C" void fn_0209bd28(void* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[2940];
+    unsigned char unknown_0[2940];
     unsigned int value;
 };
 } // namespace
@@ -131,26 +132,7 @@ extern "C" void* fn_020ae060(void* context) {
     return context;
 }
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_020ae08c(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_020ae08c(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" float data_100137a0;
 

@@ -20,9 +20,9 @@ extern "C" s32 data_1031ee38;
 
 namespace {
 struct ObjectLayout {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     s32* vtable_18;
-    char padding_1C[4];
+    char unknown_1c[4];
     s32* vtable_20;
 };
 } // namespace

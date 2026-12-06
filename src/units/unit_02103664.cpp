@@ -8,7 +8,7 @@ struct State {
     unsigned char value;
 };
 struct Object {
-    unsigned char padding_0[80];
+    unsigned char unknown_0[80];
     State* state;
 };
 } // namespace

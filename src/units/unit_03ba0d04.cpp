@@ -1,14 +1,14 @@
 #include "botw/ghs_intrinsics.h"
 
 struct ReadyFlagged {
-    char pad0[0x50];
+    char unknown_0[0x50];
     unsigned char ready;
 };
 
 struct DependentNode {
-    char pad0[0x18];
+    char unknown_0[0x18];
     void* source;
-    char pad1c[0x3c - 0x1c];
+    char unknown_1c[0x3c - 0x1c];
     unsigned char notifier[0x50 - 0x3c];
     unsigned char flags;
 };
@@ -64,7 +64,7 @@ extern "C" void fn_03b9fbc4(DependentNode* node, int index) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[72];
+    unsigned char unknown_0[72];
     unsigned int value;
 };
 } // namespace
@@ -77,7 +77,7 @@ extern "C" void fn_03b9f188(void*, void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     void* value_18;
 };
 } // namespace

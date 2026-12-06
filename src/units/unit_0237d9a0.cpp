@@ -11,9 +11,9 @@ extern "C" void fn_0237c9cc(void* object, unsigned flags) {
 extern "C" bool fn_0237ca20(void* p) { return true; }
 
 struct AxisOffset {
-    char padding[16];
+    char unknown_0[16];
     const unsigned* axis;
-    char padding2[16];
+    char unknown_14[16];
     const float* base;
     const float* offset;
 };

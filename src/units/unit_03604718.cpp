@@ -42,10 +42,10 @@ extern "C" void fn_03a3e24c(void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     const void* first;
     const void* second;
-    unsigned char padding_14[0x8C];
+    unsigned char unknown_14[0x8C];
     int value;
 };
 } // namespace

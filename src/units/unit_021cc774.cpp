@@ -10,7 +10,7 @@ extern "C" void fn_0362a47c(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0x4];
+    char unknown_0[0x4];
     char block_4[0x1C];
     char block_20[1];
 };
@@ -41,7 +41,7 @@ extern "C" bool fn_030e9b44(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 
 struct ExpandSensor {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[4];
 };
 

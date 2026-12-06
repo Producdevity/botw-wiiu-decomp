@@ -1,3 +1,5 @@
+#include "botw/zeroed_pair.h"
+
 extern "C" bool fn_0330928c(void* p) { return false; }
 
 extern "C" bool fn_03309294(void* p) { return false; }
@@ -6,28 +8,7 @@ extern "C" bool fn_0330929c(void* p) { return false; }
 
 extern "C" void fn_033092a4(void* p, float v) { *(float*)((char*)p + 444) = v; }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_033092e0(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_033092e0(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void fn_033093b4(int value, void* object, float x) {
     *(float*)((char*)object + 468) = x;
@@ -52,12 +33,12 @@ extern "C" void fn_03308924(void);
 
 namespace {
 struct Target {
-    unsigned char padding_0[0x104];
+    unsigned char unknown_0[0x104];
     s32 state;
 };
 
 struct Entity {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     void* const* vtable;
 };
 } // namespace

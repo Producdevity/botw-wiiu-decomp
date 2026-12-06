@@ -31,7 +31,7 @@ extern "C" unsigned* fn_03a38bf4(unsigned* context);
 
 namespace {
 struct Object {
-    unsigned char padding_0[24];
+    unsigned char unknown_0[24];
     int handle;
 };
 } // namespace

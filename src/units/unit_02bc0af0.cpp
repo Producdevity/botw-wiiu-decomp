@@ -8,13 +8,13 @@ extern "C" void fn_02c0f270(void*, float);
 
 namespace {
 struct Owner {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     char holder[8];
     float* value;
 };
 
 struct Target {
-    char padding_0[0x550];
+    char unknown_0[0x550];
     char state[1];
 };
 } // namespace

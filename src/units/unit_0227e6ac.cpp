@@ -7,7 +7,7 @@ extern "C" void fn_03177734(void*, void*);
 
 namespace {
 struct Target {
-    char padding_0[0x388];
+    char unknown_0[0x388];
     void* component;
 };
 struct Holder {

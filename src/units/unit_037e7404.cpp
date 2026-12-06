@@ -126,7 +126,7 @@ struct Opaque_037e5bfc {
         const void* vtable;
     };
 
-    unsigned char base[0x10];
+    unsigned char unknown_0[0x10];
     const void* vtable;
     bool flag_14;
     bool flag_15;
@@ -209,13 +209,13 @@ extern "C" void fn_037e5f5c(void* p, const void* q) {
 }
 
 struct LinkedTarget {
-    char pad0[0x20];
+    char unknown_0[0x20];
     void* value;
 };
 
 struct LinkedHolder {
     ByteFlags state;
-    char pad1[0x7];
+    char unknown_1[0x7];
     LinkedTarget* target;
 };
 
@@ -235,12 +235,12 @@ extern "C" bool fn_037e6128(LinkedHolder* holder) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[32];
+    unsigned char unknown_0[32];
     unsigned int value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     InferredInner* inner;
 };
 } // namespace

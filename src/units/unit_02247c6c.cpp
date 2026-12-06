@@ -9,7 +9,7 @@ extern "C" void fn_0378da14(void* handle);
 extern "C" void fn_030eb73c(void* object, unsigned flags);
 
 struct Prefix_02247144 {
-    unsigned char bytes[52];
+    unsigned char unknown_0[52];
 };
 struct Tail_02247144 {
     unsigned char unknown_00[24];

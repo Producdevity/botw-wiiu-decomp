@@ -1,6 +1,7 @@
 #include "botw/ghs_intrinsics.h"
 #include "botw/lookup_payload.h"
 #include "botw/lookup_copy.h"
+#include "botw/pointer_array_accessors.h"
 #include "botw/runtime_type_chain.h"
 
 extern "C" void fn_0287c468(void*, int);
@@ -36,11 +37,11 @@ extern "C" void fn_0398863c(Binding*, Source*, const unsigned int*);
 
 namespace {
 struct Object {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     float* value_source;
     char key[0x50 - 0x2C];
     Source* source;
-    char padding_54[0x58 - 0x54];
+    char unknown_54[0x58 - 0x54];
     char binding[0x74 - 0x58];
     float value;
 };
@@ -78,40 +79,10 @@ extern "C" bool fn_0287d604(void* p) { return false; }
 
 extern "C" bool fn_0287d60c(void* p) { return true; }
 
-namespace {
-struct PointerArrayCount {
-    unsigned char storage[24];
-    int count;
-};
-} // namespace
-
-extern "C" int fn_0287d900(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
-
-namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-} // namespace
+extern "C" int fn_0287d900(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_0287d908(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_0287d928(void*, const void*) { return false; }

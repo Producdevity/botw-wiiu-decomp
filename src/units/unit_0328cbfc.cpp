@@ -68,12 +68,12 @@ extern "C" void fn_0339f71c(void*, void*);
 
 namespace {
 struct Target {
-    unsigned char padding_0[0x90];
+    unsigned char unknown_0[0x90];
     s32 flags;
 };
 
 struct Owner {
-    unsigned char padding_0[0x398];
+    unsigned char unknown_0[0x398];
     Target* target;
 };
 } // namespace

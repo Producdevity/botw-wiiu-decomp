@@ -37,7 +37,7 @@ extern "C" void fn_03ab85d8(void*) {}
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x4A4];
+    unsigned char unknown_0[0x4A4];
     void* buffer;
 };
 } // namespace
@@ -229,9 +229,9 @@ extern "C" void* data_1047eb9c;
 
 namespace {
 struct Object {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     void* handle_3c;
-    char padding_40[0x11];
+    char unknown_40[0x11];
     unsigned char flag_51;
 };
 } // namespace

@@ -26,7 +26,7 @@ extern "C" void fn_02950ad8(void*, int, float);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x5C];
+    char unknown_4[0x5C];
     float* first;
     float* second;
 };

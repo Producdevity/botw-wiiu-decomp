@@ -17,7 +17,7 @@ extern "C" float data_100637e0;
 
 namespace {
 struct Object {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     float value;
 };
 } // namespace

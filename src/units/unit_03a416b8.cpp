@@ -74,7 +74,7 @@ extern "C" void fn_03a3e1d4(void* object, unsigned flags) {
 }
 
 struct SignedStateBytes {
-    char pad0[0x95];
+    char unknown_0[0x95];
     signed char level;
     signed char mode;
 };

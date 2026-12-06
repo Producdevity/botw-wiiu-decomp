@@ -17,7 +17,7 @@ extern "C" int fn_0339a0d0(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 } // namespace

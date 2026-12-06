@@ -4,11 +4,11 @@
 
 namespace {
 struct Object {
-    char padding_0[104];
+    char unknown_0[104];
     float value_68;
-    char padding_6c[8];
+    char unknown_6c[8];
     float value_74;
-    char padding_78[8];
+    char unknown_78[8];
     float value_80;
 };
 } // namespace

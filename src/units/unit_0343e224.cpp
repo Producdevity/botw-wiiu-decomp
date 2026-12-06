@@ -54,7 +54,7 @@ extern "C" void fn_03431054(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x19];
+    char unknown_0[0x19];
     s8 flag_19;
 };
 } // namespace

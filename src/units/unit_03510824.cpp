@@ -20,10 +20,10 @@ extern "C" void fn_03bb5814(LinearRamp*);
 
 namespace {
 struct Owner {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     char anchor[0x134];
     f32 ramp;
-    char padding_144[0x10];
+    char unknown_144[0x10];
     void* target;
 };
 } // namespace
@@ -40,7 +40,7 @@ extern "C" void fn_03510450(void* owner) {
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     char member_c[0x12C];
     int state;
 };

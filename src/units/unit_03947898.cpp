@@ -28,10 +28,10 @@ typedef float f32;
 
 namespace {
 struct Range {
-    unsigned char padding_0[0x10];
+    unsigned char unknown_0[0x10];
     f32 start;
     f32 end;
-    unsigned char padding_18[4];
+    unsigned char unknown_18[4];
     f32 alt;
 };
 } // namespace
@@ -140,7 +140,7 @@ namespace {
 struct Heap;
 typedef void (*HeapFree)(Heap* heap, void* address);
 struct Heap {
-    unsigned char disposer[12];
+    unsigned char unknown_0[12];
     void* const* vtable;
 };
 

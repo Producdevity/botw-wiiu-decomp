@@ -56,7 +56,7 @@ extern "C" void fn_03695380(void* object, unsigned flags) {
 
 namespace {
 struct Node {
-    unsigned char padding[24];
+    unsigned char unknown_0[24];
     Node* next;
 };
 } // namespace

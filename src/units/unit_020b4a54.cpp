@@ -28,7 +28,7 @@ extern "C" void fn_030ea03c(void*, void*, void*);
 extern "C" void fn_030ea23c(void*, void*, void*);
 
 struct Fn020b49a0Self {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[4];
 };
 

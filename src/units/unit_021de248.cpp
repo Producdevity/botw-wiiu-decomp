@@ -50,7 +50,7 @@ extern "C" const unsigned char data_10549dd0[];
 namespace {
 struct Owner {
     void* target;
-    char padding_4[0x44];
+    char unknown_4[0x44];
     int state;
 };
 } // namespace
@@ -80,7 +80,7 @@ extern "C" s32 data_10049ad8;
 
 namespace {
 struct Object {
-    char padding_0[0x40];
+    char unknown_0[0x40];
     char member_40[1];
 };
 

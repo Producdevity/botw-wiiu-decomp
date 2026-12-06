@@ -29,7 +29,7 @@ extern "C" void fn_0348799c(void*);
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0xF4];
+    unsigned char unknown_0[0xF4];
     void* resource;
 };
 } // namespace

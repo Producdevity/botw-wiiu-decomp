@@ -10,7 +10,7 @@ extern "C" int data_1017e0a8;
 
 namespace {
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     char member_20[1];
 };
 

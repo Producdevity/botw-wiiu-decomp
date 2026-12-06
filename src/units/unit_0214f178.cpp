@@ -27,7 +27,7 @@ extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9aa8(const void*, void*, const void*);
 
 struct Fn0214f0c4Self {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[4];
 };
 

@@ -20,7 +20,7 @@ extern "C" void fn_02b54b50(void* owner);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x14];
+    char unknown_4[0x14];
     unsigned char* flag;
 };
 } // namespace

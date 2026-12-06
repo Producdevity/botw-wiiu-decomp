@@ -8,10 +8,10 @@ extern "C" s32 data_10510a28;
 
 namespace {
 struct Settings {
-    char padding_0[0x98];
+    char unknown_0[0x98];
     f32 default_x, default_y, default_z;
     u8 use_override;
-    char padding_a5[3];
+    char unknown_a5[3];
     f32 override_x, override_y, override_z;
 };
 

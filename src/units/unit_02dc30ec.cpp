@@ -1,6 +1,7 @@
 #include "botw/buffered_safe_string.h"
 #include "botw/teardown.h"
 #include "botw/ghs_intrinsics.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_0434bff8(int, int, int, int);
 
@@ -71,26 +72,7 @@ extern "C" void fn_02dc0d74(void* object, unsigned flags) {
 
 extern "C" void* fn_0308e578(unsigned size);
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02dc0d88(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02dc0d88(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void fn_0308e6d0(void*);
 
@@ -114,7 +96,7 @@ extern "C" void fn_031b8de0(void*, void*, void*);
 
 namespace {
 struct Source {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     void* value_1c;
 };
 } // namespace
@@ -213,19 +195,7 @@ extern "C" BufferedSafeString* fn_02dc3ee4(BufferedSafeString* self, const SafeS
     return self;
 }
 
-extern "C" void* fn_02dc3fb8(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02dc3fb8(void* storage) { return zeroed_pair::construct(storage); }
 
 // Observed behavior: read a 32-bit word. Original type and symbol names are unknown.
 extern "C" unsigned fn_02dc3ff8(const unsigned* value) { return *value; }

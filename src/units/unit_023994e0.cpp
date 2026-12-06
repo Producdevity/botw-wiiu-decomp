@@ -12,15 +12,15 @@ extern "C" int data_10098830;
 
 namespace {
 struct Owner {
-    char padding_0[0x26C];
+    char unknown_0[0x26C];
     float value_26c;
-    char padding_270[0x124];
+    char unknown_270[0x124];
     void* target;
 };
 
 struct Object {
     Owner* owner;
-    char padding_4[0x14];
+    char unknown_4[0x14];
     float* source;
     float value_1c;
 };

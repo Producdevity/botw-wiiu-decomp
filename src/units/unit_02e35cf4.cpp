@@ -1,28 +1,8 @@
 #include "botw/heap_manager.h"
 #include "botw/teardown.h"
+#include "botw/zeroed_pair.h"
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02e34ba4(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02e34ba4(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void* fn_0308e5b4(unsigned size, void* heap, int alignment);
 
@@ -103,7 +83,7 @@ extern "C" u32 data_105296b4;
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     signed char active;
 };
 } // namespace
@@ -119,7 +99,7 @@ extern "C" void fn_02e350b4(void* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned int value;
 };
 } // namespace
@@ -130,7 +110,7 @@ extern "C" void fn_02e2a248(void*, unsigned char);
 
 namespace {
 struct Global {
-    char padding_0[0x113];
+    char unknown_0[0x113];
     signed char value;
 };
 } // namespace

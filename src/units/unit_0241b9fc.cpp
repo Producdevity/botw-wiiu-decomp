@@ -8,10 +8,10 @@ extern "C" void fn_0294f720(void*, int, void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[7];
+    char unknown_4[7];
     unsigned char flags_b;
     char* table_c;
-    char padding_10[0x54];
+    char unknown_10[0x54];
     char member_64[1];
 };
 } // namespace

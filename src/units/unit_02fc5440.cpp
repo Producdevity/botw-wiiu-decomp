@@ -9,7 +9,7 @@ extern "C" void* fn_02fbb228() { return data_10542190; }
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[7116];
+    unsigned char unknown_0[7116];
     unsigned int value;
 };
 } // namespace
@@ -18,11 +18,11 @@ extern "C" bool fn_02fbcb84(const InferredObject* object) { return object->value
 
 namespace {
 struct State {
-    unsigned char padding_0[180];
+    unsigned char unknown_0[180];
     unsigned value;
 };
 struct Object {
-    unsigned char padding_0[7052];
+    unsigned char unknown_0[7052];
     State* state;
 };
 } // namespace

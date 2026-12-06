@@ -1,29 +1,11 @@
 #include "botw/virtual_callback_forwarding.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" bool fn_02ced560(const unsigned char*) { return false; }
 
 extern "C" void* fn_0308e578(unsigned size);
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02ced568(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02ced568(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void* fn_02c8cc68(void*, const void*);
 
@@ -52,7 +34,7 @@ extern "C" int data_101dbb68;
 
 namespace {
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     char member_20[1];
 };
 

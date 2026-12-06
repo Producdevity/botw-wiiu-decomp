@@ -20,11 +20,11 @@ extern "C" void fn_02c18e58(void*, void*, void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[8];
+    char unknown_4[8];
     void* first;
     char firstA[8];
     char firstB[8];
-    char padding_20[4];
+    char unknown_20[4];
     void* second;
     char secondA[8];
     char secondB[8];
@@ -51,7 +51,7 @@ extern "C" void fn_02c1320c(void* object) {
 namespace {
 
 struct Record {
-    unsigned char bytes[76];
+    unsigned char unknown_0[76];
 };
 
 typedef char RecordSize[sizeof(Record) == 76 ? 1 : -1];
@@ -71,7 +71,7 @@ struct RecordList {
 };
 
 struct Owner {
-    unsigned char prefix[12];
+    unsigned char unknown_0[12];
     RecordList* list;
 };
 

@@ -56,9 +56,9 @@ extern "C" void fn_03bcb110(void*);
 
 namespace {
 struct List {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     char link[1];
-    char padding_1D[0x7];
+    char unknown_1d[0x7];
     int count;
     int link_offset;
 };
@@ -83,7 +83,7 @@ extern "C" void fn_0308e7e8(ListLink* predecessor, ListLink* link);
 namespace {
 
 struct OwnerView {
-    unsigned char padding[8];
+    unsigned char unknown_0[8];
     ListLink sentinel;
     unsigned count;
     unsigned linkOffset;
@@ -105,7 +105,7 @@ extern "C" void fn_03bcb2e8(void* context, void* object) {
 
 namespace {
 struct Object {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     int count;
     int offset;
 };

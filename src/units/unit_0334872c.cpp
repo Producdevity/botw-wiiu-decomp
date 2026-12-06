@@ -171,7 +171,7 @@ extern "C" int fn_033445d8(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0x184];
+    char unknown_0[0x184];
     unsigned char flag;
 };
 } // namespace

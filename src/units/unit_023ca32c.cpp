@@ -51,7 +51,7 @@ extern "C" s32 data_100a2280;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x7C];
+    unsigned char unknown_0[0x7C];
     unsigned char member_7c[1];
 };
 

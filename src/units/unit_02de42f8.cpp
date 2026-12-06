@@ -59,7 +59,7 @@ extern "C" s32 data_101ee474;
 namespace {
 struct Object {
     s32* vtable;
-    char padding_4[0x130];
+    char unknown_4[0x130];
     s32* vtable_134;
 };
 } // namespace
@@ -96,7 +96,7 @@ extern "C" void fn_0308e808(ListLink* link);
 namespace {
 
 struct OwnerView {
-    unsigned char padding[16];
+    unsigned char unknown_0[16];
     ListLink sentinel;
     unsigned count;
     unsigned linkOffset;

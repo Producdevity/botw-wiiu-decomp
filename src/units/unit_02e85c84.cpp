@@ -13,7 +13,7 @@ extern "C" s32 data_1021837c;
 
 namespace {
 struct Object {
-    char padding_0[0x74];
+    char unknown_0[0x74];
     s32* vtable;
 };
 } // namespace
@@ -30,12 +30,12 @@ extern "C" void fn_02e834f8(void* object, s32 flags) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     float value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[40];
+    unsigned char unknown_0[40];
     InferredInner* inner;
 };
 } // namespace

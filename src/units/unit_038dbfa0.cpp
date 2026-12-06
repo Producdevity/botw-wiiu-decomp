@@ -79,7 +79,7 @@ extern "C" void fn_038d4b4c(int value) { fn_038d4d34(value); }
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     char member_10[1];
 };
 } // namespace
@@ -252,7 +252,7 @@ extern "C" void fn_038dadbc(void* object, unsigned flags) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned int value;
 };
 } // namespace

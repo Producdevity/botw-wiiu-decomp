@@ -40,7 +40,7 @@ extern "C" void fn_02e899b0(int);
 extern "C" void fn_02e899c4(int value) { fn_02e899b0(value); }
 
 struct State {
-    char padding[79];
+    char unknown_0[79];
     unsigned char flags;
 };
 
@@ -78,11 +78,11 @@ extern "C" int fn_02e89b4c(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     s32 value_18;
     s32 value_1c;
     s32 value_20;
-    char padding_24[0x29];
+    char unknown_24[0x29];
     s8 flag;
 };
 } // namespace
@@ -96,7 +96,7 @@ extern "C" void fn_02e8b630(void* object) {
 
 namespace {
 struct Stream {
-    unsigned char padding_0[56];
+    unsigned char unknown_0[56];
     int position;
 };
 } // namespace

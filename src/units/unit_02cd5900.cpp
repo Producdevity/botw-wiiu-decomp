@@ -22,13 +22,13 @@ extern "C" int fn_02de42bc(void*, int);
 
 namespace {
 struct Context {
-    char padding_0[0x1298];
+    char unknown_0[0x1298];
     void* manager;
 };
 
 struct Object {
     Context* context;
-    char padding_4[0xC];
+    char unknown_4[0xC];
     u8 forced;
 };
 } // namespace
@@ -64,7 +64,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 
 struct PlayerSlide {
-    unsigned char base[20];
+    unsigned char unknown_0[20];
     void* params[8];
 };
 

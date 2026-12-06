@@ -43,7 +43,7 @@ extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9b44(const void* action, void* value, const void* key);
 
 struct PlayerCutHorseJump {
-    unsigned char base[20];
+    unsigned char unknown_0[20];
     void* params[12];
 };
 

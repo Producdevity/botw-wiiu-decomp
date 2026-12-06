@@ -48,14 +48,14 @@ extern "C" void fn_0326182c(void*);
 
 namespace {
 struct Target {
-    char padding_0[0x274];
+    char unknown_0[0x274];
     f32 x;
     f32 y;
     f32 z;
 };
 struct Object {
     Target* target;
-    char padding_4[0x8C];
+    char unknown_4[0x8C];
     f32 x;
     f32 y;
     f32 z;

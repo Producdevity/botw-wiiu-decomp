@@ -14,11 +14,11 @@ extern "C" bool fn_021682bc(void* p) { return true; }
 
 namespace {
 struct ClassInfo {
-    char padding_0[0x30C];
+    char unknown_0[0x30C];
     void* (*get_target)(void*);
 };
 struct Owner {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     ClassInfo* info;
 };
 } // namespace

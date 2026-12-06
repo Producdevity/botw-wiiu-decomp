@@ -36,13 +36,13 @@ extern "C" s32 data_100480f0;
 
 namespace {
 struct Inner {
-    unsigned char padding_0[0x394];
+    unsigned char unknown_0[0x394];
     void* target;
 };
 
 struct Object {
     Inner* inner;
-    unsigned char padding_4[8];
+    unsigned char unknown_4[8];
     void* const* vtable;
 };
 } // namespace
@@ -76,7 +76,7 @@ extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9d18(const void* action, void* value, const void* key);
 
 struct FlyingCharacterFreeFallBase {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[4];
 };
 

@@ -109,8 +109,8 @@ typedef float f32;
 
 namespace {
 struct Matrix {
-    f32 value_0, value_4, value_8, padding_c;
-    f32 value_10, value_14, value_18, padding_1c;
+    f32 value_0, value_4, value_8, unknown_c;
+    f32 value_10, value_14, value_18, unknown_1c;
     f32 value_20, value_24, value_28;
 };
 

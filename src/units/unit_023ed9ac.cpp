@@ -21,7 +21,7 @@ extern "C" f32 data_100a7c94;
 
 namespace {
 struct Object {
-    char padding_0[0x9C];
+    char unknown_0[0x9C];
     void* source;
     char member[1];
 };

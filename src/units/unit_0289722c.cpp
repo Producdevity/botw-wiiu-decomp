@@ -1,3 +1,4 @@
+#include "botw/pointer_array_accessors.h"
 #include "botw/teardown.h"
 #include "botw/safe_string.h"
 #include "botw/runtime_type_chain.h"
@@ -22,7 +23,7 @@ extern "C" s32 data_10150df8;
 
 namespace {
 struct Object {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     f32 value;
 };
 } // namespace
@@ -67,40 +68,10 @@ extern "C" bool fn_02896e1c(void*) { return true; }
 
 extern "C" void fn_02896e24(void*) {}
 
-namespace {
-struct PointerArrayCount {
-    unsigned char storage[24];
-    int count;
-};
-} // namespace
-
-extern "C" int fn_02896e34(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
-
-namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-} // namespace
+extern "C" int fn_02896e34(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_02896e3c(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_02896e5c(void*, const void*) { return false; }
@@ -199,18 +170,10 @@ extern "C" bool fn_028972ac(void*) { return true; }
 
 extern "C" void fn_028972b4(void*) {}
 
-extern "C" int fn_028972c4(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
+extern "C" int fn_028972c4(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_028972cc(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_028972ec(void*, const void*) { return false; }

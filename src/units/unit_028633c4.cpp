@@ -1,3 +1,4 @@
+#include "botw/pointer_array_accessors.h"
 #include "botw/teardown.h"
 #include "botw/safe_string.h"
 #include "botw/runtime_type_chain.h"
@@ -62,7 +63,7 @@ extern "C" int fn_033aa78c(void* owner, int value);
 namespace {
 struct Request {
     int owner;
-    char padding_4[28];
+    char unknown_4[28];
     int* idPtr;
     unsigned char* flagPtr;
     unsigned char enabled;
@@ -88,7 +89,7 @@ extern "C" int data_10148db0;
 
 namespace {
 struct Owner {
-    char padding_0[0xF4];
+    char unknown_0[0xF4];
     void* child;
 };
 } // namespace
@@ -119,29 +120,8 @@ extern "C" bool fn_02863618(void* p) { return true; }
 
 extern "C" unsigned fn_02863630(void* p) { return *(unsigned*)((char*)p + 24); }
 
-namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-} // namespace
-
 extern "C" void* fn_02863638(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_02863658(void* p) { return false; }

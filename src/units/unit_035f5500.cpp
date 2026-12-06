@@ -20,9 +20,9 @@ extern "C" s32 data_102f60dc;
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     void* vtable_10;
-    char padding_14[0x90];
+    char unknown_14[0x90];
     void* vtable_A4;
     void* vtable_A8;
 };

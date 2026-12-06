@@ -21,7 +21,7 @@ extern "C" void* fn_03c6d5c0(void* storage) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding[12];
+    unsigned char unknown_0[12];
     unsigned short value;
 };
 } // namespace

@@ -1,4 +1,5 @@
 #include "botw/ghs_intrinsics.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void* data_10463834;
 
@@ -26,7 +27,7 @@ extern "C" bool fn_0378da88(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     char member[0x2C];
     s32 state;
 };
@@ -44,7 +45,7 @@ extern "C" u8 fn_02a3ff00(void* object) {
 
 namespace {
 struct Node {
-    unsigned char padding_0[0x14];
+    unsigned char unknown_0[0x14];
     unsigned char list[0x2C];
     int state;
 };
@@ -61,25 +62,4 @@ extern "C" unsigned char fn_02a3ff4c(void* object) {
     return result;
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02a414e4(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02a414e4(void* storage) { return zeroed_pair::construct(storage); }

@@ -1,6 +1,6 @@
 namespace {
 struct InferredObject {
-    unsigned char padding_0[2284];
+    unsigned char unknown_0[2284];
     unsigned int value;
 };
 } // namespace

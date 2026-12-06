@@ -12,7 +12,7 @@ extern "C" s32 data_10302a38;
 
 namespace {
 struct Layout {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     s32* vtable;
 };
 } // namespace
@@ -44,13 +44,13 @@ extern "C" void fn_03661a58(void*);
 namespace {
 struct Entry {
     void* first;
-    char padding_4[0x14];
+    char unknown_4[0x14];
     void* seventh;
 };
 struct Object {
-    char padding_0[0x45C];
+    char unknown_0[0x45C];
     unsigned count;
-    char padding_460[4];
+    char unknown_460[4];
     char* entries;
 };
 } // namespace

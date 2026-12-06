@@ -1,6 +1,6 @@
 namespace {
 struct InferredObject {
-    unsigned char padding_0[312];
+    unsigned char unknown_0[312];
     unsigned char value;
 };
 } // namespace
@@ -39,7 +39,7 @@ extern "C" unsigned char fn_02e55060(void);
 
 namespace {
 struct Object {
-    char padding_0[0x138];
+    char unknown_0[0x138];
     u8 flags;
 };
 } // namespace

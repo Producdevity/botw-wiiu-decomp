@@ -29,11 +29,11 @@ extern "C" void fn_03b9f5f0(void*);
 
 namespace {
 struct Child {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     unsigned char flags;
 };
 struct Object {
-    char padding_0[0x40];
+    char unknown_0[0x40];
     Child* child;
 };
 } // namespace

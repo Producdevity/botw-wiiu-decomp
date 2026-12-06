@@ -72,7 +72,7 @@ extern "C" float data_102e0a7c;
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     char base[0x1B4];
     int value_1c0;
     float value_1c4;

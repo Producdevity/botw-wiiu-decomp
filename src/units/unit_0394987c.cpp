@@ -27,7 +27,7 @@ extern "C" void fn_03628168(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* target;
 };
 } // namespace

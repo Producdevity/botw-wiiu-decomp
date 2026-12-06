@@ -14,9 +14,9 @@ extern "C" void fn_02b143d0(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xB];
+    char unknown_0[0xB];
     unsigned char flags;
-    char padding_c[0x54 - 0xC];
+    char unknown_c[0x54 - 0xC];
     char member[1];
 };
 } // namespace

@@ -36,19 +36,19 @@ extern "C" void fn_034c44a4(void*, int);
 
 namespace {
 struct Component {
-    unsigned char padding_0[0xD0];
+    unsigned char unknown_0[0xD0];
     s32 first;
     s32 second;
 };
 
 struct Owner {
-    unsigned char padding_0[0x3A0];
+    unsigned char unknown_0[0x3A0];
     Component* component;
 };
 
 struct Object {
     Owner* owner;
-    unsigned char padding_4[0x14];
+    unsigned char unknown_4[0x14];
     u8* enabled;
 };
 } // namespace

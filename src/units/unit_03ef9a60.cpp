@@ -1,9 +1,9 @@
 namespace {
 struct OutputView {
-    unsigned char padding_0[32];
+    unsigned char unknown_0[32];
     unsigned field_20;
     unsigned field_24;
-    unsigned char padding_28[4];
+    unsigned char unknown_28[4];
     unsigned char field_2c;
 };
 } // namespace

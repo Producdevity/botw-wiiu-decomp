@@ -66,7 +66,7 @@ extern "C" void fn_03172914(void* p, unsigned v) { *(unsigned*)((char*)p + 1708)
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[2061];
+    unsigned char unknown_0[2061];
     unsigned char value;
 };
 } // namespace
@@ -82,7 +82,7 @@ extern "C" void fn_031729d8(void* p, unsigned char mask) { *((unsigned char*)p +
 
 namespace {
 struct Object {
-    char padding_0[12];
+    char unknown_0[12];
     float value;
 };
 } // namespace
@@ -152,7 +152,7 @@ extern "C" unsigned fn_0317097c(const unsigned*);
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x6B0];
+    unsigned char unknown_0[0x6B0];
     s32 (*callback)();
 };
 } // namespace

@@ -153,12 +153,12 @@ extern "C" void fn_02308610(void* self) {
 
 namespace {
 struct Vtable {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     void (*method_1c)(void*);
 };
 
 struct Object {
-    char padding_0[0x78];
+    char unknown_0[0x78];
     int value_78;
     Vtable* vtable;
 };

@@ -1,6 +1,7 @@
 #include "botw/heap_manager.h"
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void* fn_0308e5b4(unsigned size, void* heap, int alignment);
 
@@ -46,14 +47,14 @@ extern "C" u8 fn_02e3b23c(void) { return fn_0307cb54() == 7 || fn_0307cb54() == 
 
 namespace {
 struct Manager {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     int value_1c;
 };
 
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     void* value_20;
-    char padding_24[4];
+    char unknown_24[4];
     int mode;
 };
 } // namespace
@@ -254,25 +255,4 @@ extern "C" BufferedSafeString* fn_02e442bc(BufferedSafeString* self, const SafeS
     return self;
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02e44850(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02e44850(void* storage) { return zeroed_pair::construct(storage); }

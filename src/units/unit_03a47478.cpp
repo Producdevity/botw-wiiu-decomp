@@ -37,9 +37,9 @@ typedef int s32;
 
 namespace {
 struct ObjectView {
-    unsigned char padding_0[0x130];
+    unsigned char unknown_0[0x130];
     s32* firstVtable;
-    unsigned char padding_134[0xC];
+    unsigned char unknown_134[0xC];
     s32* secondVtable;
 };
 } // namespace

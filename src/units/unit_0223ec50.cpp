@@ -39,7 +39,7 @@ extern "C" void fn_02b7580c(void* owner);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0xC];
+    char unknown_4[0xC];
     unsigned char* enabled;
 };
 } // namespace

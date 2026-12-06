@@ -18,16 +18,16 @@ extern "C" bool fn_020414f4(void* context) { return fn_02041390(context) >= 0; }
 
 namespace {
 struct Table {
-    unsigned char padding[576];
+    unsigned char unknown_0[576];
     unsigned count;
     char** entries;
 };
 struct Owner {
-    unsigned char padding[120];
+    unsigned char unknown_0[120];
     Table* table;
 };
 struct Object {
-    unsigned char padding[924];
+    unsigned char unknown_0[924];
     Owner* owner;
 };
 } // namespace
@@ -61,7 +61,7 @@ extern "C" char* fn_0204151c(void*);
 
 namespace {
 struct Data {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     u32 mode;
 };
 } // namespace

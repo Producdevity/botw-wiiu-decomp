@@ -12,12 +12,12 @@ extern "C" void fn_034aa0f8(void* object, unsigned flags) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     float value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[140];
+    unsigned char unknown_0[140];
     InferredInner* inner;
 };
 } // namespace
@@ -85,9 +85,9 @@ typedef float f32;
 
 namespace {
 struct Source {
-    char padding_0[4];
+    char unknown_0[4];
     f32 first_x, first_y, first_z;
-    char padding_10[4];
+    char unknown_10[4];
     f32 second_x, second_y, second_z;
 };
 
@@ -213,7 +213,7 @@ extern "C" void fn_0308e7e8(ListLink* predecessor, ListLink* link);
 namespace {
 
 struct OwnerView {
-    unsigned char padding[12];
+    unsigned char unknown_0[12];
     ListLink sentinel;
     unsigned count;
     unsigned linkOffset;
@@ -281,7 +281,7 @@ extern "C" void fn_03449d44(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     void* resource;
     s32 flag;
 };

@@ -167,7 +167,7 @@ struct Source {
     void* const* vtable;
 };
 struct Owner {
-    char padding_0[4];
+    char unknown_0[4];
     char record[8];
     s32 value;
 };

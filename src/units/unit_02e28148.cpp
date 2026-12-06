@@ -1,29 +1,9 @@
 #include "botw/heap_manager.h"
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02e26364(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02e26364(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void* fn_0308e5b4(unsigned size, void* heap, int alignment);
 
@@ -61,7 +41,7 @@ extern "C" void* fn_02e26c2c(void* heap) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[316];
+    unsigned char unknown_0[316];
     unsigned int value;
 };
 } // namespace
@@ -121,16 +101,4 @@ extern "C" void fn_02e28d60(void* object, unsigned flags) {
         fn_0308e6d0(object);
 }
 
-extern "C" void* fn_02e28d78(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02e28d78(void* storage) { return zeroed_pair::construct(storage); }

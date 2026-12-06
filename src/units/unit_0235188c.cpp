@@ -49,13 +49,13 @@ extern "C" void fn_0370e02c(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x394];
+    char unknown_0[0x394];
     void* handle;
 };
 
 struct Object {
     Owner* owner;
-    char padding_4[0x30];
+    char unknown_4[0x30];
     char member[0x10];
     u8 enabled;
 };

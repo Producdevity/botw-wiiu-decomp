@@ -1,5 +1,6 @@
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_0387cfb0(void* object, unsigned flags) {
     if (object && (flags & 1))
@@ -45,28 +46,7 @@ extern "C" BufferedSafeString* fn_0387d0ac(BufferedSafeString* self, const SafeS
     return self;
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_0387d194(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_0387d194(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void fn_030bb668(void*);
 
@@ -81,14 +61,14 @@ struct Vec3 {
     float z;
 };
 struct Owner {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     char area;
-    char padding_11[0xB];
+    char unknown_11[0xB];
     unsigned char limited;
-    char padding_1d[3];
+    char unknown_1d[3];
     float limit;
     signed char hasPoint;
-    char padding_25[3];
+    char unknown_25[3];
     Vec3 point;
     char lock;
 };

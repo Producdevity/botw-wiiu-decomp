@@ -74,7 +74,7 @@ extern "C" void* fn_038e36e8(void* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     unsigned int value;
 };
 } // namespace
@@ -140,7 +140,7 @@ extern "C" s32 data_1033463c;
 
 namespace {
 struct Layout {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     s32* vtable;
 };
 } // namespace

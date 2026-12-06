@@ -135,10 +135,10 @@ extern "C" unsigned char fn_03c2dabc(void);
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     char member[0x178];
     void* handler;
-    char padding_180[4];
+    char unknown_180[4];
     char lock[0x3C];
     u8 locked;
 };

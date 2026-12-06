@@ -36,7 +36,7 @@ extern "C" void fn_038feb08(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x6C];
+    char unknown_0[0x6C];
     u8 flag_6c;
 };
 } // namespace
@@ -72,14 +72,14 @@ extern "C" void fn_03901180(void*, void*);
 
 namespace {
 struct Source {
-    char padding_0[0x55C];
+    char unknown_0[0x55C];
     char field_55c;
-    char padding_55d[0xF];
+    char unknown_55d[0xF];
     int value;
 };
 
 struct Destination {
-    char padding_0[0xD0];
+    char unknown_0[0xD0];
     int value;
 };
 } // namespace

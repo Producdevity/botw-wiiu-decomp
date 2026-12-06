@@ -12,7 +12,7 @@ extern "C" void* fn_03aac6ec(void* p) { return (char*)p + 64; }
 
 namespace {
 struct Object {
-    char padding_0[0xA58];
+    char unknown_0[0xA58];
     char member_a58[0x1C];
     char member_a74[1];
 };

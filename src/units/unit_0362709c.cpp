@@ -15,7 +15,7 @@ extern "C" s32 data_102fd2b4;
 namespace {
 struct Object {
     s8 kind;
-    char padding_1[3];
+    char unknown_1[3];
     s32 counter;
     char member[0x34];
     s32* vtable;

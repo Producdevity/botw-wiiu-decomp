@@ -6,7 +6,7 @@ typedef int s32;
 
 namespace {
 struct Object {
-    char padding_0[0xA4];
+    char unknown_0[0xA4];
     s32* vtable;
 };
 } // namespace

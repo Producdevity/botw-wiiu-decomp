@@ -11,7 +11,7 @@ struct ListHead {
 };
 
 struct Object {
-    char padding_0[0xDC];
+    char unknown_0[0xDC];
     ListHead* list;
 };
 } // namespace
@@ -45,7 +45,7 @@ extern "C" void fn_030e9ff4(void*, void*, const SafeString*);
 extern "C" void fn_030ea03c(void*, void*, void*);
 
 struct DungeonRotateGyro {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[4];
 };
 

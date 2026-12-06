@@ -65,11 +65,11 @@ typedef int s32;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x24];
+    unsigned char unknown_0[0x24];
     u8* enabled;
-    unsigned char padding_28[0x20];
+    unsigned char unknown_28[0x20];
     s32* counter;
-    unsigned char padding_4c[0x10];
+    unsigned char unknown_4c[0x10];
     s32 state;
     u8 counted;
 };

@@ -1,19 +1,19 @@
 namespace {
 struct Node;
 struct NodeClass {
-    char padding_0[0x34];
+    char unknown_0[0x34];
     void (*visit)(Node*);
 };
 struct Node {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     Node* next;
-    char padding_10[4];
+    char unknown_10[4];
     NodeClass* node_class;
 };
 struct Owner {
-    char padding_0[8];
+    char unknown_0[8];
     Node* first;
-    char padding_c[4];
+    char unknown_c[4];
     int count;
 };
 } // namespace

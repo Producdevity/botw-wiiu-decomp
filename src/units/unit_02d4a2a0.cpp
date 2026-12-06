@@ -92,7 +92,7 @@ extern "C" void fn_0378dc60(int value, int result);
 extern "C" void fn_02d497bc(int value, int index) { fn_0378dc60(value + 64, index); }
 
 struct ResourceHolder {
-    char pad0[0x30];
+    char unknown_0[0x30];
     void* resource;
 };
 
@@ -111,11 +111,11 @@ extern "C" void* fn_02d497c4(ResourceHolder* holder) {
 
 namespace {
 struct State {
-    unsigned char padding_0[4896];
+    unsigned char unknown_0[4896];
     unsigned value;
 };
 struct Object {
-    unsigned char padding_0[48];
+    unsigned char unknown_0[48];
     State* state;
 };
 } // namespace
@@ -127,7 +127,7 @@ extern "C" void fn_02d498f4(Object* object, unsigned value) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding[100];
+    unsigned char unknown_0[100];
     float value;
 };
 } // namespace

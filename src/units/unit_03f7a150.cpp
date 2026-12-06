@@ -7,9 +7,9 @@ extern "C" unsigned fn_03f7885c(void* p) { return *(unsigned*)((char*)p + 4); }
 
 namespace {
 struct Node {
-    unsigned reserved;
+    unsigned unknown_0;
     const Node* next;
-    unsigned reserved2;
+    unsigned unknown_8;
     int value;
 };
 } // namespace

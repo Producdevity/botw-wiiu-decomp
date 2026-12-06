@@ -6,7 +6,7 @@ extern "C" void fn_0333bcec(void*, unsigned);
 
 namespace {
 struct Object {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     char member[1];
 };
 } // namespace

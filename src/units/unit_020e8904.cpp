@@ -22,7 +22,7 @@ extern "C" void fn_020e45dc(void* object);
 
 namespace {
 struct Object {
-    char padding_0[0x100];
+    char unknown_0[0x100];
     unsigned char* flag;
 };
 } // namespace

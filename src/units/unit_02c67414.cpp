@@ -28,11 +28,11 @@ extern "C" int fn_0378dce8(int, void*, void*);
 
 namespace {
 struct VirtualObject {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 struct Provider {
-    char padding_0[0xFC];
+    char unknown_0[0xFC];
     void* const* vtable;
 };
 } // namespace

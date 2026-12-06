@@ -1,7 +1,7 @@
 #include "botw/runtime_tag_query.h"
 
 struct Opaque_03177ba0 {
-    unsigned char padding_0[92];
+    unsigned char unknown_0[92];
     unsigned int value;
 };
 

@@ -21,9 +21,9 @@ extern "C" float data_1004c328;
 
 namespace {
 struct Object {
-    char padding_0[0xB];
+    char unknown_0[0xB];
     unsigned char flags;
-    char padding_c[0x1C];
+    char unknown_c[0x1C];
     char block_28[1];
 };
 } // namespace

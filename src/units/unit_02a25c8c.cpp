@@ -22,12 +22,12 @@ extern "C" void* data_10463f6c;
 
 namespace {
 struct Table {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     void* handler;
 };
 
 struct Object {
-    char padding_0[0xE4];
+    char unknown_0[0xE4];
     s32 link;
     u8 valid;
 };
@@ -72,7 +72,7 @@ extern "C" void fn_03626870(void*, void*, void*, void*, int);
 
 namespace {
 struct Owner {
-    char padding_0[0x58];
+    char unknown_0[0x58];
     char sender[0x94];
     char key[1];
 };

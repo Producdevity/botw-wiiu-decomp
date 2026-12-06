@@ -50,19 +50,19 @@ extern "C" void fn_03b9fe0c(void*, int, float);
 
 namespace {
 struct Manager {
-    char padding_0[0x40];
+    char unknown_0[0x40];
     void* first;
     void* second;
 };
 
 struct Owner {
-    char padding_0[0x398];
+    char unknown_0[0x398];
     Manager* manager;
 };
 
 struct Object {
     Owner* owner;
-    char padding_4[0x14];
+    char unknown_4[0x14];
     float value;
 };
 } // namespace

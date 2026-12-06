@@ -1,3 +1,4 @@
+#include "botw/pointer_array_accessors.h"
 #include "botw/runtime_type_chain.h"
 
 extern "C" void* fn_0308e578(unsigned size);
@@ -10,9 +11,9 @@ extern "C" const unsigned char data_1012602c;
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     const void* vtable;
-    char padding_10[0x10];
+    char unknown_10[0x10];
     char member_20[1];
 };
 } // namespace
@@ -48,40 +49,10 @@ extern "C" bool fn_0275d0dc(void* p) { return false; }
 
 extern "C" bool fn_0275d0e4(void* p) { return true; }
 
-namespace {
-struct PointerArrayCount {
-    unsigned char storage[24];
-    int count;
-};
-} // namespace
-
-extern "C" int fn_0275d0fc(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
-
-namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-} // namespace
+extern "C" int fn_0275d0fc(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_0275d104(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_0275d124(void*, const void*) { return false; }

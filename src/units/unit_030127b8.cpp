@@ -20,7 +20,7 @@ extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
 struct Object {
-    char padding_0[44];
+    char unknown_0[44];
     const void* vtable;
     char first[72];
     char second[1];

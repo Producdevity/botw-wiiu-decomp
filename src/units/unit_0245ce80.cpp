@@ -13,7 +13,7 @@ extern "C" void* fn_037966a8(void*);
 namespace {
 struct Holder {
     void* target;
-    unsigned char padding_4[0x28];
+    unsigned char unknown_4[0x28];
     unsigned char member[1];
 };
 } // namespace
@@ -44,7 +44,7 @@ extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9d18(const void* action, void* value, const void* key);
 
 struct WaterFloatBase {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[6];
 };
 

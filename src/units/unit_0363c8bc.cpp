@@ -4,7 +4,7 @@ extern "C" float fn_0363af8c(void* p) { return data_102fecfc; }
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     int* vtable;
 };
 } // namespace

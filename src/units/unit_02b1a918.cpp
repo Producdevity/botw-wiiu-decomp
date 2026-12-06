@@ -22,11 +22,11 @@ extern "C" void fn_02b18140(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     char field_4;
-    char padding_5[0xF];
+    char unknown_5[0xF];
     char flag_14;
-    char padding_15[0x8B];
+    char unknown_15[0x8B];
     char flag_a0;
 };
 } // namespace

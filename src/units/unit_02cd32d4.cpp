@@ -38,7 +38,7 @@ extern "C" const unsigned char data_10549dd0[];
 
 namespace {
 struct Inner {
-    char padding_0[0x394];
+    char unknown_0[0x394];
     void* value_394;
 };
 } // namespace

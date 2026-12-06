@@ -137,11 +137,11 @@ extern "C" void fn_023fe5b0(void*);
 
 namespace {
 struct Target {
-    char padding_0[0x26C];
+    char unknown_0[0x26C];
     u8 flags;
 };
 struct TargetHolder {
-    char padding_0[0x38C];
+    char unknown_0[0x38C];
     Target* target;
 };
 struct Holder {
@@ -163,7 +163,7 @@ extern "C" void fn_023fe894(void*);
 
 namespace {
 struct FlaggedObject {
-    unsigned char unknown[0x26C];
+    unsigned char unknown_0[0x26C];
     unsigned char otherFlags : 6;
     unsigned char clearedFlag : 1;
     unsigned char lowFlag : 1;

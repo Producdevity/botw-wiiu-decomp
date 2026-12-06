@@ -8,7 +8,7 @@ extern "C" void fn_030bb69c(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x54];
+    char unknown_0[0x54];
     char lock[0x3C];
     unsigned short flags;
 };

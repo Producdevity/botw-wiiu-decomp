@@ -8,7 +8,7 @@ extern "C" void fn_032bd71c(int value) { data_1046d6d0 = value; }
 
 namespace {
 struct Timer {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     int value;
 };
 } // namespace
@@ -36,7 +36,7 @@ extern "C" void* fn_037966a8(void*);
 namespace {
 struct Source {
     void* owner;
-    unsigned char padding_4[0x70];
+    unsigned char unknown_4[0x70];
     s32 value;
 };
 } // namespace

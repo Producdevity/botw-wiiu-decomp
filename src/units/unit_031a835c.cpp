@@ -6,11 +6,11 @@ extern "C" void fn_031a77c4(int value) { fn_0308ed3c((void*)(value + 388)); }
 
 namespace {
 struct Node {
-    char padding_0[8];
+    char unknown_0[8];
     Node* next;
 };
 struct Object {
-    char padding_0[0x188];
+    char unknown_0[0x188];
     Node* head;
 };
 } // namespace
@@ -29,7 +29,7 @@ extern "C" void fn_031a77cc(void* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[356];
+    unsigned char unknown_0[356];
     unsigned int value;
 };
 } // namespace
@@ -46,7 +46,7 @@ extern "C" void fn_031a7f98(void* p, unsigned v) { *(unsigned*)((char*)p + 364) 
 
 namespace {
 struct State {
-    unsigned char padding[372];
+    unsigned char unknown_0[372];
     unsigned flags;
 };
 } // namespace

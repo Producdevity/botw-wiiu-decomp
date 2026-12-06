@@ -33,7 +33,7 @@ extern "C" bool fn_0370e3bc(void*, int, int);
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x394];
+    unsigned char unknown_0[0x394];
     void* component;
 };
 } // namespace

@@ -41,12 +41,12 @@ extern "C" ObjectHandlePair fn_03b88404(void* owner, void* key) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     char* value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[24];
+    unsigned char unknown_0[24];
     InferredInner* inner;
 };
 } // namespace
@@ -70,14 +70,14 @@ extern "C" ReadyFlagged* fn_03b9e7e0(void* source);
 
 namespace {
 struct Table {
-    char padding_0[0x54];
+    char unknown_0[0x54];
     Method method_54;
 };
 
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     void* source_18;
-    char padding_1c[0x44];
+    char unknown_1c[0x44];
     Table* table_60;
 };
 } // namespace

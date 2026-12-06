@@ -1,5 +1,5 @@
 struct Metadata {
-    unsigned char storage[280];
+    unsigned char unknown_0[280];
 };
 
 extern "C" void* fn_031cf5fc(Metadata*, const void*, const void*, const void*);

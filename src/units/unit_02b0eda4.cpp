@@ -8,7 +8,7 @@ extern "C" void fn_02b0d858(void* object) {
 
 namespace {
 struct State {
-    unsigned char padding[2028];
+    unsigned char unknown_0[2028];
     int value;
 };
 } // namespace
@@ -31,7 +31,7 @@ struct Opaque_fn_02b0d9e8 {
     unsigned char unknown_00[32];
     unsigned char handle[28];
     unsigned char flag;
-    unsigned char unknown_pad[3];
+    unsigned char unknown_3d[3];
     Opaque_fn_02b0d9e8_vtable* vtable;
 };
 extern "C" void fn_0378da14(void* handle);

@@ -37,9 +37,9 @@ extern "C" void fn_023b7e78(void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0xB];
+    unsigned char unknown_0[0xB];
     unsigned char flags;
-    unsigned char padding_c[0x6C];
+    unsigned char unknown_c[0x6C];
     float value_78;
     float value_7c;
     char value_80;

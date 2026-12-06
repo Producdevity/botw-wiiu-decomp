@@ -10,7 +10,7 @@ extern "C" bool fn_035194a4(void* p) { return false; }
 
 namespace {
 struct State {
-    unsigned char prefix[24];
+    unsigned char unknown_0[24];
     char* value;
 };
 } // namespace

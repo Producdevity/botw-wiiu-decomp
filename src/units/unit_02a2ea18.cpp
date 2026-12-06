@@ -1,6 +1,7 @@
 #include "botw/heap_manager.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/teardown.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" const float data_10187fb0;
 
@@ -10,28 +11,7 @@ extern "C" int fn_02a2bbc8() { return 0; }
 
 extern "C" int fn_02a2bbd0() { return 10; }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02a2bbd8(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02a2bbd8(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void* fn_0308e5b4(unsigned size, void* heap, int alignment);
 
@@ -71,7 +51,7 @@ extern "C" unsigned char fn_02a2c0d4(void* p) { return *((unsigned char*)p + 476
 
 namespace {
 struct Object {
-    unsigned char padding_0[480];
+    unsigned char unknown_0[480];
     int value;
 };
 } // namespace
@@ -120,7 +100,7 @@ extern "C" void fn_02a38cec(int value, int result);
 extern "C" void fn_02a2c600(int value, int index) { fn_02a38cec(value + 556, index); }
 
 struct Opaque_02a2d920 {
-    unsigned char padding[468];
+    unsigned char unknown_0[468];
     unsigned int value;
 };
 

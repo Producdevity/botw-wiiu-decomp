@@ -63,7 +63,7 @@ extern "C" void fn_02c1c560(void*);
 
 namespace {
 struct Owner {
-    char padding_0[8];
+    char unknown_0[8];
     void* first;
     void* second;
     void* third;
@@ -95,18 +95,18 @@ extern "C" void fn_02c1c560(void*);
 
 namespace {
 struct VTable {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     int (*method)(void*, void*);
 };
 
 struct Target {
-    char padding_0[0x1E4];
+    char unknown_0[0x1E4];
     VTable* vtable;
 };
 
 struct Object {
     void* context;
-    char padding_4[4];
+    char unknown_4[4];
     Target* second;
     Target* first;
     Target* third;
@@ -137,12 +137,12 @@ extern "C" void fn_02c11cd4(void* self) {
 }
 
 struct Opaque_02c11f30_State {
-    unsigned char padding_0[480];
+    unsigned char unknown_0[480];
     int value;
 };
 
 struct Opaque_02c11f30 {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     const Opaque_02c11f30_State* state;
 };
 

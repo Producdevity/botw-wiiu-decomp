@@ -36,14 +36,14 @@ extern "C" void* data_10469978;
 
 namespace {
 struct Vtable {
-    char padding_0[0x724];
+    char unknown_0[0x724];
     void (*handler)(void*, int);
 };
 
 struct Object {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     Vtable* vtable;
-    char padding_ec[0x815];
+    char unknown_ec[0x815];
     unsigned char flag;
 };
 } // namespace

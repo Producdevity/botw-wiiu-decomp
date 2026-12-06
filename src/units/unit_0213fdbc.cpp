@@ -5,7 +5,7 @@ extern "C" int fn_0213ee88(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x64];
+    char unknown_0[0x64];
     void** slot_64;
 };
 } // namespace

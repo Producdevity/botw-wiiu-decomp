@@ -15,7 +15,7 @@ extern "C" void fn_03463194(void* resource);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x30];
+    unsigned char unknown_0[0x30];
     void* first;
     void* second;
 };

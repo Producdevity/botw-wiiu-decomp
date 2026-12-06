@@ -47,7 +47,7 @@ extern "C" BufferedSafeString* fn_03717b34(BufferedSafeString* self, const SafeS
 
 namespace {
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     short* target;
 };
 } // namespace
@@ -61,7 +61,7 @@ extern "C" void fn_03717e34(void* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding[50];
+    unsigned char unknown_0[50];
     unsigned char value;
 };
 } // namespace

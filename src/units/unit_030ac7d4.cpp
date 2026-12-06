@@ -44,7 +44,7 @@ extern "C" void fn_0308e6d4(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     void* child;
 };
 } // namespace
@@ -63,7 +63,7 @@ extern "C" void fn_030ac96c(void* object, s32 flags) {
 
 namespace {
 struct Manager {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     unsigned char active;
 };
 } // namespace

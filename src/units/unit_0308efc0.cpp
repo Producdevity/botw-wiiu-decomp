@@ -171,7 +171,7 @@ extern "C" void fn_0308edcc(void*);
 
 namespace {
 struct Node {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     Node* child;
     Node* next;
 };

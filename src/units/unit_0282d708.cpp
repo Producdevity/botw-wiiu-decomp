@@ -1,3 +1,4 @@
+#include "botw/pointer_array_accessors.h"
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/lookup_copy.h"
@@ -28,12 +29,12 @@ extern "C" void fn_0282d00c(void* object, unsigned flags) {
 
 namespace {
 struct ClassInfo {
-    char padding_0[0x15C];
+    char unknown_0[0x15C];
     int (*update)(void*);
 };
 struct Object {
     void* target;
-    char padding_4[8];
+    char unknown_4[8];
     ClassInfo* info;
 };
 } // namespace
@@ -101,40 +102,10 @@ extern "C" bool fn_0282dae0(void*) { return true; }
 
 extern "C" void fn_0282dae8(void*) {}
 
-namespace {
-struct PointerArrayCount {
-    unsigned char storage[24];
-    int count;
-};
-} // namespace
-
-extern "C" int fn_0282dc44(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
-
-namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-} // namespace
+extern "C" int fn_0282dc44(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_0282dc4c(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_0282dc6c(void*, const void*) { return false; }

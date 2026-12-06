@@ -31,12 +31,12 @@ extern "C" void fn_0350e33c(void*);
 
 namespace {
 struct Target {
-    unsigned char padding_0[0x2C0];
+    unsigned char unknown_0[0x2C0];
     s32 flags;
 };
 
 struct Object {
-    unsigned char padding_0[0x24];
+    unsigned char unknown_0[0x24];
     Target* target;
 };
 } // namespace

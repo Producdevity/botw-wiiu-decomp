@@ -18,7 +18,7 @@ extern "C" void* fn_032f8c34(void* storage) {
 
 namespace {
 struct Object {
-    char padding_0[0x21];
+    char unknown_0[0x21];
     unsigned char flag;
 };
 } // namespace
@@ -31,7 +31,7 @@ extern "C" void fn_032ffb5c(void* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[54];
+    unsigned char unknown_0[54];
     unsigned short value;
 };
 } // namespace
@@ -39,7 +39,7 @@ struct InferredObject {
 extern "C" void fn_032ffb74(InferredObject* object) { object->value |= 0x20u; }
 
 struct Opaque_0330008c {
-    unsigned char padding_0[54];
+    unsigned char unknown_0[54];
     unsigned short value;
 };
 

@@ -13,7 +13,7 @@ extern "C" void fn_034852c8(void* object, unsigned flags) {
 extern "C" unsigned char fn_03485a48(void* p) { return *((unsigned char*)p + 124); }
 
 struct FlagWordOwner {
-    char pad0[0x50];
+    char unknown_0[0x50];
     unsigned int flags;
 };
 
@@ -27,7 +27,7 @@ extern "C" unsigned fn_03485c84(void* p) { return *(unsigned*)((char*)p + 128); 
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[84];
+    unsigned char unknown_0[84];
     unsigned int value;
 };
 } // namespace
@@ -60,12 +60,12 @@ extern "C" unsigned fn_03488464(void* p) { return *(unsigned*)((char*)p + 128); 
 
 namespace {
 struct Vtable {
-    unsigned char padding_0[0xC4];
+    unsigned char unknown_0[0xC4];
     void (*callback)();
 };
 
 struct Object {
-    unsigned char padding_0[0xC];
+    unsigned char unknown_0[0xC];
     Vtable* vtable;
 };
 } // namespace
@@ -145,13 +145,13 @@ extern "C" const float data_102c9b24;
 
 namespace {
 struct OwnerView {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     int flags;
-    char padding_54[0x2C];
+    char unknown_54[0x2C];
     int value_80;
 };
 struct BodyView {
-    char padding_0[0x84];
+    char unknown_0[0x84];
     float value;
 };
 } // namespace
@@ -201,7 +201,7 @@ extern "C" void fn_03490c8c() {}
 extern "C" bool fn_03490c90(void* p) { return false; }
 
 struct Opaque_03490e00 {
-    unsigned char padding_0[140];
+    unsigned char unknown_0[140];
     unsigned int value;
 };
 
@@ -259,7 +259,7 @@ extern "C" s32 data_102ca24c;
 
 namespace {
 struct Layout {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     s32* vtable;
 };
 } // namespace

@@ -17,9 +17,9 @@ namespace {
 struct Object {
     s32* vtable;
     s32* secondaryVtable;
-    char padding_8[0x124];
+    char unknown_8[0x124];
     s32 guard;
-    char padding_130[0x90];
+    char unknown_130[0x90];
     void* resource;
 };
 } // namespace
@@ -43,7 +43,7 @@ extern "C" void fn_03552348(void* object, s32 flags) {
 
 namespace {
 struct State {
-    char padding_0[8];
+    char unknown_0[8];
     float value;
     char enabled;
 };

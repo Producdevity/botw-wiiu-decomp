@@ -33,7 +33,7 @@ extern "C" void* fn_02cdca20(void* storage, const void* arg) {
 
 namespace {
 struct Owner {
-    char padding_0[0x900];
+    char unknown_0[0x900];
     unsigned char flag_900;
 };
 } // namespace

@@ -176,7 +176,7 @@ typedef int s32;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x7];
+    unsigned char unknown_0[0x7];
     unsigned char member[1];
 };
 } // namespace
@@ -240,7 +240,7 @@ extern "C" void* fn_03249d64(void* p) { return (char*)p + 20; }
 
 namespace {
 struct Vtable {
-    unsigned char padding_0[0x8C];
+    unsigned char unknown_0[0x8C];
     int (*getValue)();
 };
 } // namespace
@@ -416,7 +416,7 @@ typedef float f32;
 
 namespace {
 struct Target {
-    char padding_0[8];
+    char unknown_0[8];
     f32 values[9];
 };
 } // namespace
@@ -568,11 +568,11 @@ extern "C" void* fn_0434c000(void*, int, unsigned);
 
 namespace {
 struct Buffer {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     int busy;
-    char padding_20[0x924 - 0x20];
+    char unknown_20[0x924 - 0x20];
     unsigned size;
-    char padding_928[0xA70 - 0x928];
+    char unknown_928[0xA70 - 0x928];
     void* data;
 };
 } // namespace

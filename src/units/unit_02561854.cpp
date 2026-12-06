@@ -16,11 +16,11 @@ extern "C" unsigned char data_100e0250[];
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     u8* vtable;
-    char padding_10[0x24];
+    char unknown_10[0x24];
     u8* secondaryVtable;
-    char padding_38[0x28];
+    char unknown_38[0x28];
     void* resource;
 };
 } // namespace

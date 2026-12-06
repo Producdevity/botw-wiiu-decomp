@@ -39,9 +39,9 @@ extern "C" void fn_02b99eb8(void* p, unsigned char mask) { *((unsigned char*)p +
 
 namespace {
 struct Object {
-    char padding_0[0x1BC];
+    char unknown_0[0x1BC];
     unsigned int* source;
-    char padding_1C0[0x22];
+    char unknown_1c0[0x22];
     char flag;
 };
 } // namespace

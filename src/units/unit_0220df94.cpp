@@ -39,7 +39,7 @@ extern "C" s32 data_100547c0;
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     char member_18[1];
 };
 
@@ -62,9 +62,9 @@ typedef unsigned char u8;
 
 namespace {
 struct Node {
-    unsigned char padding_0[0xB];
+    unsigned char unknown_0[0xB];
     unsigned char flags;
-    unsigned char padding_c[4];
+    unsigned char unknown_c[4];
     int* state;
 };
 } // namespace

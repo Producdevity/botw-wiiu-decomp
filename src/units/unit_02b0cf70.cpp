@@ -1652,12 +1652,12 @@ extern "C" void* fn_02b0af4c(const void* descriptor, void* allocator) {
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[168];
+    unsigned char unknown_0[168];
     unsigned char value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     InferredInner* inner;
 };
 } // namespace

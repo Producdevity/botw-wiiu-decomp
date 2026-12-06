@@ -6,10 +6,10 @@ extern "C" void fn_03bf8bd0(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     char member_4[4];
     int flags_8;
-    char padding_c[0x74];
+    char unknown_c[0x74];
     int value_80;
 };
 } // namespace
@@ -214,7 +214,7 @@ typedef unsigned char u8;
 
 namespace {
 struct ObjectView {
-    unsigned char padding_0[0x18];
+    unsigned char unknown_0[0x18];
     s32* vtable;
     u8* data;
 };

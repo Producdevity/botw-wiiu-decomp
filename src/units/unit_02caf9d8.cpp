@@ -39,7 +39,7 @@ extern "C" const unsigned char data_10549dd0[];
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x10];
+    char unknown_4[0x10];
     u8* value;
 };
 } // namespace

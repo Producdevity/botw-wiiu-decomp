@@ -38,7 +38,7 @@ extern "C" void fn_030bb69c(void*);
 namespace {
 struct Object {
     s32 active;
-    unsigned char padding_4[0x54];
+    unsigned char unknown_4[0x54];
     unsigned char lock[0x3C];
     s32 state;
 };

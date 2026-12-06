@@ -53,7 +53,7 @@ extern "C" void* fn_03b14da4(void* storage) {
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x144];
+    unsigned char unknown_0[0x144];
     void* buffer;
 };
 } // namespace
@@ -85,7 +85,7 @@ extern "C" int fn_03b193c8(int value, int index, int count) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[972];
+    unsigned char unknown_0[972];
     unsigned int value;
 };
 } // namespace

@@ -1,33 +1,13 @@
 #include "botw/teardown.h"
 #include "botw/proc_accessor.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_030ff64c(void* object, unsigned flags) {
     if (object && (flags & 1))
         fn_0308e6d0(object);
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_030ff660(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_030ff660(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" int fn_030ff844() { return 1; }
 
@@ -35,14 +15,14 @@ extern "C" int fn_030ff894() { return 1; }
 
 namespace {
 struct Vtable {
-    char padding_0[0x4C];
+    char unknown_0[0x4C];
     void (*method_4C)(void*);
 };
 
 struct Object {
-    char padding_0[7];
+    char unknown_0[7];
     unsigned char state;
-    char padding_8[4];
+    char unknown_8[4];
     int value_c;
     Vtable* vtable;
 };

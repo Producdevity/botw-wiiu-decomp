@@ -36,12 +36,12 @@ extern "C" void fn_02c097f4(void);
 
 namespace {
 struct VTable {
-    void* padding_0[87];
+    void* unknown_0[87];
     int (*callback)(void*);
 };
 
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     VTable* vtable;
     char holder[1];
 };

@@ -81,7 +81,7 @@ extern "C" int fn_030b0fd4(int, int, const char*, GhsArgumentList*);
 namespace {
 struct String {
     int first;
-    unsigned char padding_4[4];
+    unsigned char unknown_4[4];
     int second;
 };
 } // namespace

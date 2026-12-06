@@ -20,7 +20,7 @@ extern "C" void fn_02ece2fc(void* object, unsigned flags) {
 
 namespace {
 struct State {
-    unsigned char padding_0[85];
+    unsigned char unknown_0[85];
     unsigned char value;
 };
 struct Object {

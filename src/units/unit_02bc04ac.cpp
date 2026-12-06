@@ -4,13 +4,13 @@
 
 namespace {
 struct Source {
-    unsigned char padding_0[0x10];
+    unsigned char unknown_0[0x10];
     unsigned char holder[8];
     const float* amount;
 };
 
 struct Target {
-    unsigned char padding_0[0x550];
+    unsigned char unknown_0[0x550];
     unsigned char gauge[1];
 };
 } // namespace

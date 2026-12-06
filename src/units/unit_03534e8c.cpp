@@ -27,11 +27,11 @@ extern "C" int data_104722a8;
 
 namespace {
 struct Child {
-    char padding_0[0x70];
+    char unknown_0[0x70];
     int value;
 };
 struct Manager {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     Child* child;
 };
 } // namespace

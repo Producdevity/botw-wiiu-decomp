@@ -1,32 +1,12 @@
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_0316e878(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_0316e878(void* storage) { return zeroed_pair::construct(storage); }
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned int value;
 };
 } // namespace
@@ -35,14 +15,14 @@ extern "C" unsigned int fn_0316eb88(const InferredObject* object) { return objec
 
 namespace {
 struct Source {
-    unsigned char padding_0[0x34];
+    unsigned char unknown_0[0x34];
     unsigned char value;
 };
 
 struct Object {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     Source* source;
-    unsigned char padding_8[0x3C];
+    unsigned char unknown_8[0x3C];
     unsigned char value;
 };
 } // namespace

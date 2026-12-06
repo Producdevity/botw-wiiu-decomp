@@ -8,7 +8,7 @@ extern "C" void* data_1047c184;
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x94C];
+    unsigned char unknown_0[0x94C];
     void* child;
 };
 } // namespace

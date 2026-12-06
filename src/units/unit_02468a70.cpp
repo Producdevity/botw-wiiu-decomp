@@ -9,7 +9,7 @@ extern "C" void fn_037988ac(void*, void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x10 - 4];
+    char unknown_4[0x10 - 4];
     unsigned char entry[0x9C];
     char member[1];
 };
@@ -48,7 +48,7 @@ extern "C" bool fn_030e9d18(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9aa8(const void* action, void* value, const void* key);
 
 struct WindControl {
-    unsigned char base[132];
+    unsigned char unknown_0[132];
     void* params[8];
 };
 

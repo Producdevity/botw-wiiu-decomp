@@ -274,11 +274,11 @@ extern "C" bool fn_022e620c(void* p) { return true; }
 
 namespace {
 struct Object {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 struct Target {
-    char padding_0[8];
+    char unknown_0[8];
     unsigned flags;
 };
 } // namespace

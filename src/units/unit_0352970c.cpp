@@ -15,10 +15,10 @@ extern "C" s32 data_10555e84;
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     char member[0x13C];
     u8 alternate;
-    char padding_141[3];
+    char unknown_141[3];
     void* result;
 };
 } // namespace

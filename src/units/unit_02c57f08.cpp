@@ -18,7 +18,7 @@ extern "C" void fn_0308e6d0(void*);
 
 namespace {
 struct Base {
-    char padding_0[12];
+    char unknown_0[12];
     void* vtable;
 };
 

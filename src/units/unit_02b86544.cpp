@@ -25,7 +25,7 @@ extern "C" BufferedSafeString* fn_02b85774(BufferedSafeString* self, const SafeS
 }
 
 struct Opaque_02b85cf0 {
-    unsigned char padding_0[64];
+    unsigned char unknown_0[64];
     unsigned int value;
 };
 

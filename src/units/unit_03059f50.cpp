@@ -3,6 +3,7 @@
 #include "botw/ghs_intrinsics.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" int data_1046bd90;
 
@@ -54,7 +55,7 @@ extern "C" int data_1025a7ec;
 
 namespace {
 struct Object {
-    char padding_0[0x4079C];
+    char unknown_0[0x4079C];
     char block_4079c[1];
 };
 } // namespace
@@ -440,26 +441,7 @@ extern "C" int fn_0305cb8c(void* p) { return 208; }
 
 extern "C" int fn_0305cb94(void* p) { return 8192; }
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_0305cd18(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_0305cd18(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" unsigned fn_0305d268(void* p) { return *(unsigned*)((char*)p + 20); }
 

@@ -12,7 +12,7 @@ extern "C" void* fn_0308e578(unsigned);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x2BC];
+    unsigned char unknown_0[0x2BC];
     int value_2bc;
     int value_2c0;
     char value_2c4;

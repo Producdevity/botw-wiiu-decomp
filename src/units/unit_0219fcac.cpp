@@ -31,7 +31,7 @@ extern "C" void fn_0219f99c(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     void** target;
     unsigned char* flag;
 };

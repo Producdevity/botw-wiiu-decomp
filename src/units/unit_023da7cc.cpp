@@ -9,13 +9,13 @@ extern "C" int fn_023da2e4(void* object) {
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x364];
+    unsigned char unknown_0[0x364];
     unsigned int flags;
 };
 
 struct Object {
     Owner* owner;
-    unsigned char padding_4[0x3D];
+    unsigned char unknown_4[0x3D];
     unsigned char active;
 };
 } // namespace

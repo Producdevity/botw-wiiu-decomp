@@ -43,12 +43,12 @@ extern "C" void fn_023e8a08(void* object, unsigned flags) {
 
 namespace {
 struct Vtable {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     int (*method_1c)(void*);
 };
 
 struct Object {
-    char padding_0[0x80];
+    char unknown_0[0x80];
     int value_80;
     Vtable* vtable;
 };

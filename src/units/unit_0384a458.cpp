@@ -129,7 +129,7 @@ extern "C" void* fn_03840178(void* heap) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[24];
+    unsigned char unknown_0[24];
     unsigned char value;
 };
 } // namespace
@@ -140,12 +140,12 @@ namespace {
 typedef int (*Method)(void*);
 
 struct VirtualObject {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* const* vtable;
 };
 
 struct Binding {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     int result;
     void* source;
     int index;
@@ -228,7 +228,7 @@ extern "C" void fn_030bb69c(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x140];
+    char unknown_0[0x140];
     char lock[0x5C8];
     int count;
     int flags;

@@ -2,20 +2,20 @@
 
 namespace {
 struct InferredTable {
-    unsigned char padding[576];
+    unsigned char unknown_0[576];
     unsigned count;
     char** entries;
 };
 struct InferredOwner {
-    unsigned char padding[120];
+    unsigned char unknown_0[120];
     InferredTable* table;
 };
 struct InferredActor {
-    unsigned char padding[924];
+    unsigned char unknown_0[924];
     InferredOwner* owner;
 };
 struct InferredObject {
-    unsigned char padding[4];
+    unsigned char unknown_0[4];
     InferredActor* actor;
 };
 } // namespace

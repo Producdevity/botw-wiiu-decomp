@@ -6,7 +6,7 @@ extern "C" void fn_04064b10(int value, int index, int count) {
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     void (*handler)();
     int value;
 };

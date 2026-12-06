@@ -57,7 +57,7 @@ extern "C" void* data_1046bdd8;
 
 namespace {
 struct Globals {
-    unsigned char padding_0[0x40688];
+    unsigned char unknown_0[0x40688];
     void* context;
 };
 } // namespace

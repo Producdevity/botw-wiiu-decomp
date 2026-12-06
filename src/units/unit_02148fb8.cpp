@@ -41,7 +41,7 @@ extern "C" void* data_10463fe8;
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     s32 value;
     void* argument;
 };

@@ -9,7 +9,7 @@ extern "C" void fn_0313d928(void*, void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     void* child;
 };
 } // namespace
@@ -159,7 +159,7 @@ extern "C" unsigned char* fn_0313cca0(unsigned char* base, unsigned index) {
 
 namespace {
 struct Record {
-    unsigned char storage[12];
+    unsigned char unknown_0[12];
 };
 } // namespace
 

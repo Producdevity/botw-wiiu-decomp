@@ -72,7 +72,7 @@ extern "C" void* fn_02f30588(void* p) { return (char*)p + 76; }
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[268];
+    unsigned char unknown_0[268];
     unsigned char value;
 };
 } // namespace

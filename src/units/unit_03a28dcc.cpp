@@ -15,7 +15,7 @@ extern "C" int data_1035b580;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x10];
+    unsigned char unknown_0[0x10];
     int* vtable;
 };
 } // namespace

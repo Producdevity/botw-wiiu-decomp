@@ -8,7 +8,7 @@ extern "C" int fn_0378c7b0(void*);
 
 namespace {
 struct Object {
-    char padding_0[8];
+    char unknown_0[8];
     char first[8];
     char second[1];
 };

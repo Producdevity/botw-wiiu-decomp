@@ -28,7 +28,7 @@ extern "C" bool fn_030e9b44(const void* action, void* value, const void* key);
 extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 
 struct LastBossChemicalPillarAttack {
-    unsigned char base[16];
+    unsigned char unknown_0[16];
     void* params[4];
 };
 

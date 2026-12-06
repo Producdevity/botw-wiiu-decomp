@@ -28,10 +28,10 @@ extern "C" float data_102d66ec;
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     char base[0x12C];
     int value_138;
-    char padding_13C[0x40];
+    char unknown_13c[0x40];
     float value_17c;
 };
 } // namespace

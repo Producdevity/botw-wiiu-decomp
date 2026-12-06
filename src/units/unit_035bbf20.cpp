@@ -122,7 +122,7 @@ extern "C" float data_102e95ec;
 
 namespace {
 struct Object {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     int flags;
 };
 } // namespace

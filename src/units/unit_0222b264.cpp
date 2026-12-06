@@ -19,7 +19,7 @@ extern "C" void* fn_037966a8(void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x70 - 4];
+    char unknown_4[0x70 - 4];
     int value;
 };
 } // namespace

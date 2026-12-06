@@ -8,7 +8,7 @@ extern "C" void fn_0370e02c(void*);
 
 namespace {
 struct Owner {
-    unsigned char padding_0[916];
+    unsigned char unknown_0[916];
     void* queue;
 };
 } // namespace

@@ -5,11 +5,11 @@ struct Handle {
     void* object;
 };
 struct Object {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 struct Target {
-    char padding_0[0x88];
+    char unknown_0[0x88];
     unsigned char kind;
 };
 } // namespace
@@ -26,7 +26,7 @@ extern "C" int fn_02035bf8(void** holder) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned short value;
 };
 } // namespace

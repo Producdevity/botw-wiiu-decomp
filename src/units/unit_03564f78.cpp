@@ -20,7 +20,7 @@ extern "C" void fn_035625a4(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     f32 limit;
     u8 enabled;
 };

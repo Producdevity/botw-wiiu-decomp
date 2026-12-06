@@ -209,10 +209,10 @@ extern "C" void fn_030bb69c(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x54];
+    char unknown_0[0x54];
     char lock[0x3C];
     u16 flags;
-    char padding_92[6];
+    char unknown_92[6];
     char outerList[0x10];
     char innerList[0x10];
 };

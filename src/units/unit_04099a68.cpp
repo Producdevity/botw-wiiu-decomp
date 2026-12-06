@@ -1,11 +1,11 @@
 namespace {
 struct InferredInner {
-    unsigned char padding_0[24];
+    unsigned char unknown_0[24];
     float value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     InferredInner* inner;
 };
 } // namespace
@@ -26,7 +26,7 @@ struct Allocator {
 };
 
 struct ThreadContext {
-    char padding_0[0x2C];
+    char unknown_0[0x2C];
     Allocator* allocator;
 };
 } // namespace

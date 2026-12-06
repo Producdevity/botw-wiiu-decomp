@@ -3,6 +3,7 @@
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_0378da14(void* handle);
 
@@ -48,17 +49,17 @@ extern "C" int fn_02d33c48() { return (*(int*)(data_10463798 + 80)) & 1; }
 
 namespace {
 struct Inner {
-    char padding_0[0x5C];
+    char unknown_0[0x5C];
     int flags;
 };
 struct Handle {
-    char padding_0[0x6C];
+    char unknown_0[0x6C];
     Inner* inner;
 };
 struct Object {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
-    char padding_ec[0x7F4];
+    char unknown_ec[0x7F4];
     unsigned int state;
 };
 } // namespace
@@ -133,7 +134,7 @@ struct Base;
 typedef bool (*DerivedQuery)(const Base* object, const RuntimeTag* type);
 
 struct Base {
-    unsigned char prefix[232];
+    unsigned char unknown_0[232];
     const RuntimeVTable* vtable;
 };
 
@@ -241,28 +242,7 @@ extern "C" bool fn_02d42f90(void* p) { return false; }
 
 extern "C" bool fn_02d42fa0(void* p) { return false; }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02d430a4(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02d430a4(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" const float data_101e2f4c;
 

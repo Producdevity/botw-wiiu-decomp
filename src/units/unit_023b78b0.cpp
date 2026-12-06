@@ -31,7 +31,7 @@ extern "C" void fn_0294f720(void*, int, void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x54];
+    char unknown_4[0x54];
     char member[0x3C];
     f32 value_94;
     f32 value_98;

@@ -58,19 +58,19 @@ extern "C" void* data_1047be88;
 
 namespace {
 struct Slot {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     void* resource;
 };
 
 struct Manager {
-    char padding_0[0x45C];
+    char unknown_0[0x45C];
     u32 count;
-    char padding_460[4];
+    char unknown_460[4];
     Slot* slots;
 };
 
 struct Object {
-    char padding_0[0x128];
+    char unknown_0[0x128];
     s32 width;
     s32 height;
 };

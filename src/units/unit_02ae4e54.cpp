@@ -34,7 +34,7 @@ extern "C" void fn_02ae06f4(Opaque_02ae06f4* self, unsigned flags) {
 
 namespace {
 struct State {
-    unsigned char padding[1644];
+    unsigned char unknown_0[1644];
     int value;
 };
 } // namespace
@@ -64,15 +64,15 @@ extern "C" void fn_03197fb8(void*, int);
 extern "C" void fn_03198230(void*, int);
 
 struct Opaque_Table_fn_02ae3624 {
-    unsigned char padding_0[780];
+    unsigned char unknown_0[780];
     void* (*acquire)(void*);
 };
 struct Opaque_Owner_fn_02ae3624 {
-    unsigned char padding_0[232];
+    unsigned char unknown_0[232];
     Opaque_Table_fn_02ae3624* table;
 };
 struct Opaque_fn_02ae3624 {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     Opaque_Owner_fn_02ae3624* owner;
 };
 extern "C" void fn_02ae3624(Opaque_fn_02ae3624* object, int enable) {
@@ -94,12 +94,12 @@ extern "C" void* fn_02af8fd8(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xD8];
+    char unknown_0[0xD8];
     unsigned char flags_d8;
 };
 
 struct Target {
-    char padding_0[0x7DC];
+    char unknown_0[0x7DC];
     unsigned char value_7dc;
 };
 } // namespace

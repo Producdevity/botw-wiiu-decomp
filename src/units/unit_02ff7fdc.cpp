@@ -23,7 +23,7 @@ extern "C" void fn_02fecd0c(void* p) { *(int*)((char*)p + 7912) = 1; }
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[7912];
+    unsigned char unknown_0[7912];
     unsigned int value;
 };
 } // namespace
@@ -36,11 +36,11 @@ extern "C" int fn_02fed1dc();
 
 namespace {
 struct Object {
-    char padding_0[0x1B78];
+    char unknown_0[0x1B78];
     int count;
-    char padding_1b7c[8];
+    char unknown_1b7c[8];
     int flag_1b84;
-    char padding_1b88[0x34];
+    char unknown_1b88[0x34];
     int flag_1bbc;
 };
 } // namespace
@@ -87,12 +87,12 @@ extern "C" void* data_10467bfc;
 
 namespace {
 struct Source {
-    char padding_0[0x1DB8];
+    char unknown_0[0x1DB8];
     s32 mode;
 };
 
 struct Target {
-    char padding_0[0xB0];
+    char unknown_0[0xB0];
     s32 state;
 };
 } // namespace

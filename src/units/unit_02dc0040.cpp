@@ -157,7 +157,7 @@ extern "C" int fn_02dbeeb0(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     int count;
 };
 } // namespace

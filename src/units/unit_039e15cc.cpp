@@ -9,11 +9,11 @@ extern "C" void fn_039cf500(void* object, unsigned flags) {
 
 namespace {
 struct State {
-    unsigned char padding_0[1188];
+    unsigned char unknown_0[1188];
     unsigned char value;
 };
 struct Object {
-    unsigned char padding_0[560];
+    unsigned char unknown_0[560];
     const State* state;
 };
 } // namespace
@@ -36,18 +36,18 @@ extern "C" void fn_03a5b498(void*, void*, int, void*, void*);
 
 namespace {
 struct Target {
-    unsigned char padding_0[0x4A4];
+    unsigned char unknown_0[0x4A4];
     u8 pending;
 };
 
 struct Owner {
-    unsigned char padding_0[0x230];
+    unsigned char unknown_0[0x230];
     Target* target;
 };
 
 struct Request {
     u8 kind;
-    unsigned char padding_1[0x1AF];
+    unsigned char unknown_1[0x1AF];
     void* payload;
 };
 } // namespace
@@ -155,7 +155,7 @@ extern "C" void fn_0308e808(ListLink* link);
 namespace {
 
 struct OwnerView {
-    unsigned char padding[436];
+    unsigned char unknown_0[436];
     ListLink sentinel;
     unsigned count;
     unsigned linkOffset;
@@ -377,7 +377,7 @@ extern "C" void fn_039d89bc(void* p) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[552];
+    unsigned char unknown_0[552];
     unsigned int value;
 };
 } // namespace

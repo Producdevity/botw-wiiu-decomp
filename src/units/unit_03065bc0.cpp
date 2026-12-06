@@ -91,7 +91,7 @@ extern "C" int fn_030635c4(int value, int index) { return index; }
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned int value;
 };
 } // namespace

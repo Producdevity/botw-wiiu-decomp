@@ -45,7 +45,7 @@ extern "C" unsigned char fn_02e2a0cc(void* p) { return *((unsigned char*)p + 707
 
 namespace {
 struct Source {
-    char padding_0[0xF8];
+    char unknown_0[0xF8];
     float x;
     float y;
 };

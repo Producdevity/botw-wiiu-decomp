@@ -8,7 +8,7 @@ extern "C" void fn_03714238(void* object) { *(unsigned char*)(*(char**)object + 
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[112];
+    unsigned char unknown_0[112];
     float value;
 };
 
@@ -29,7 +29,7 @@ extern "C" f32 data_1030afec;
 
 namespace {
 struct Settings {
-    char padding_0[4];
+    char unknown_0[4];
     f32 value;
 };
 } // namespace

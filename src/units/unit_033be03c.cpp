@@ -12,7 +12,7 @@ extern "C" void fn_033bcd9c(void*, void*);
 
 namespace {
 struct Target {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 } // namespace

@@ -1,3 +1,4 @@
+#include "botw/pointer_array_accessors.h"
 #include "botw/runtime_type_chain.h"
 
 typedef int s32;
@@ -6,7 +7,7 @@ extern "C" void fn_0286322c(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* const* vtable;
 };
 } // namespace
@@ -64,29 +65,8 @@ extern "C" bool fn_0286bba4(void* p) { return true; }
 
 extern "C" unsigned fn_0286bbbc(void* p) { return *(unsigned*)((char*)p + 24); }
 
-namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-} // namespace
-
 extern "C" void* fn_0286bbc4(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_0286bbe4(void* p) { return false; }

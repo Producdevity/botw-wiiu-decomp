@@ -38,7 +38,7 @@ extern "C" void* data_1047be88;
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     void** value_10;
 };
 } // namespace

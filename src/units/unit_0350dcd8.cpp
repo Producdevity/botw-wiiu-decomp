@@ -10,11 +10,11 @@ extern "C" int fn_03580de8(void*);
 
 namespace {
 struct Target {
-    char padding_0[0x270];
+    char unknown_0[0x270];
     s8 flag;
 };
 struct Object {
-    char padding_0[0x74];
+    char unknown_0[0x74];
     Target* target;
 };
 } // namespace

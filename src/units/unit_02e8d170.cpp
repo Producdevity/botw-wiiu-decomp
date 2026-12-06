@@ -44,10 +44,10 @@ extern "C" void fn_02e8c314(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     unsigned char flags;
     char value_15;
-    char padding_16[2];
+    char unknown_16[2];
     int value_18;
 };
 } // namespace

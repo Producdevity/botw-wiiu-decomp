@@ -25,9 +25,9 @@ extern "C" bool fn_03bde168(char** self) {
 
 namespace {
 struct Header {
-    char padding_0[6];
+    char unknown_0[6];
     unsigned short version;
-    char padding_8[0xC];
+    char unknown_8[0xC];
     int offsetA;
     int offsetB;
 };
@@ -207,9 +207,9 @@ extern "C" void fn_030bb69c(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x6C];
+    char unknown_0[0x6C];
     char list;
-    char padding_6d[7];
+    char unknown_6d[7];
     int count;
     int linkOffset;
     char lock;
@@ -249,7 +249,7 @@ extern "C" float data_103cf490;
 
 namespace {
 struct Output {
-    char padding_0[0xB8];
+    char unknown_0[0xB8];
     float x;
     float y;
     float z;

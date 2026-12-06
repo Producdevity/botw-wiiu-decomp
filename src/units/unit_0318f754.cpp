@@ -1,5 +1,5 @@
 struct Opaque_0318ada0 {
-    unsigned char padding_0[96];
+    unsigned char unknown_0[96];
     unsigned short value;
 };
 

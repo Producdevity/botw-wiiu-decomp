@@ -1,3 +1,4 @@
+#include "botw/pointer_array_accessors.h"
 #include "botw/teardown.h"
 #include "botw/safe_string.h"
 #include "botw/runtime_type_chain.h"
@@ -136,7 +137,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" void fn_030ea084(void*, void*, void*);
 
 struct MergedDungeonPartsRoot {
-    unsigned char base[32];
+    unsigned char unknown_0[32];
     void* params[32];
 };
 
@@ -318,40 +319,10 @@ extern "C" bool fn_0276145c(void* p) { return false; }
 
 extern "C" bool fn_02761464(void* p) { return true; }
 
-namespace {
-struct PointerArrayCount {
-    unsigned char storage[24];
-    int count;
-};
-} // namespace
-
-extern "C" int fn_0276147c(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
-
-namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-} // namespace
+extern "C" int fn_0276147c(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_02761484(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_027614a4(void*, const void*) { return false; }
@@ -410,7 +381,7 @@ extern "C" int fn_037b84ec(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0xB];
+    char unknown_0[0xB];
     u8 flags;
 };
 } // namespace
@@ -433,7 +404,7 @@ extern "C" s32 data_10127298;
 
 namespace {
 struct Fn027618d0Self {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     char member_24[1];
 };
 
@@ -466,18 +437,10 @@ extern "C" bool fn_02761b6c(void* p) { return false; }
 
 extern "C" bool fn_02761b74(void* p) { return true; }
 
-extern "C" int fn_02761b80(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
+extern "C" int fn_02761b80(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_02761b88(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_02761ba8(void*, const void*) { return false; }

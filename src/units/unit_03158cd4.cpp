@@ -1,4 +1,5 @@
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_0434bff8(int, int, int, int);
 
@@ -36,26 +37,7 @@ extern "C" BufferedSafeString* fn_03158890(BufferedSafeString* self, const SafeS
 
 extern "C" void* fn_0308e578(unsigned size);
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_03158978(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_03158978(void* storage) { return zeroed_pair::construct(storage); }
 
 typedef int s32;
 

@@ -21,7 +21,7 @@ struct Float3 {
     float z;
 };
 struct InferredObject {
-    unsigned char padding_0[40];
+    unsigned char unknown_0[40];
     const Float3* source;
 };
 } // namespace

@@ -4,14 +4,14 @@
 
 namespace {
 struct Vtable {
-    char padding_0[0x6C];
+    char unknown_0[0x6C];
     int (*method_6c)(void*, int);
 };
 
 struct Object {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     Vtable* vtable;
-    char padding_24[0x168];
+    char unknown_24[0x168];
     char member_18c[1];
 };
 } // namespace

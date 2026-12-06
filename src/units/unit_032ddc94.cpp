@@ -18,25 +18,25 @@ extern "C" void fn_0379884c(void* owner, void* data);
 
 namespace {
 struct Vtable {
-    char padding_0[0x414];
+    char unknown_0[0x414];
     void* (*getEntry_414)(void*);
 };
 
 struct Owner {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     Vtable* vtable_e8;
 };
 
 struct ObjectVtable {
-    char padding_0[0x11C];
+    char unknown_0[0x11C];
     int (*predicate_11c)(void*);
 };
 
 struct Object {
     void* owner_0;
-    char padding_4[8];
+    char unknown_4[8];
     ObjectVtable* vtable_c;
-    char padding_10[0x10];
+    char unknown_10[0x10];
     char member_20[1];
 };
 } // namespace

@@ -39,7 +39,7 @@ extern "C" s32 data_100ab940;
 
 namespace {
 struct Object {
-    char padding_E0[0xE0];
+    char unknown_0[0xE0];
     char member;
 };
 } // namespace

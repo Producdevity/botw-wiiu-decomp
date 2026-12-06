@@ -12,7 +12,7 @@ extern "C" void fn_0308e7e8(ListLink* predecessor, ListLink* link);
 namespace {
 
 struct OwnerView {
-    unsigned char padding[32];
+    unsigned char unknown_0[32];
     ListLink sentinel;
     unsigned count;
     unsigned linkOffset;
@@ -120,7 +120,7 @@ extern "C" void fn_03bc7400(void*, void*, int);
 
 namespace {
 struct Buffer {
-    int padding_0;
+    int unknown_0;
     char data[1];
 };
 } // namespace
@@ -151,7 +151,7 @@ extern "C" unsigned char data_103cdf9c[];
 namespace {
 struct Object {
     unsigned char* table;
-    char padding_4[0x18];
+    char unknown_4[0x18];
     int value_1c;
 };
 } // namespace

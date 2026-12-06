@@ -1,5 +1,6 @@
 #include "botw/teardown.h"
 #include "botw/ghs_intrinsics.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void* fn_0308e578(unsigned);
 
@@ -46,7 +47,7 @@ extern "C" bool fn_02e86820(const unsigned* value) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[64];
+    unsigned char unknown_0[64];
     unsigned int value;
 };
 } // namespace
@@ -64,12 +65,12 @@ struct Block {
     float g;
     float h;
     unsigned char flag;
-    char padding_21[3];
+    char unknown_21[3];
     int tail;
 };
 
 struct Dest {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     Block data;
 };
 } // namespace
@@ -115,23 +116,4 @@ extern "C" void fn_02e8821c(void* p, unsigned char v) { *((unsigned char*)p + 28
 
 extern "C" void* fn_0308e578(unsigned size);
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02e88c94(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02e88c94(void* storage) { return zeroed_pair::construct(storage); }

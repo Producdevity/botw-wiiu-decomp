@@ -20,14 +20,14 @@ union Word {
 };
 
 struct Record {
-    char padding[6776];
+    char unknown_0[6776];
     Word kind;
     float values[16];
     char tail[60];
 };
 
 struct Records {
-    char padding[8];
+    char unknown_0[8];
     unsigned count;
     const Record* records;
 
@@ -132,13 +132,13 @@ extern "C" void fn_030bb69c(void*);
 
 namespace {
 struct Base {
-    char padding_0[0x54];
+    char unknown_0[0x54];
     void (*callback)(void*);
 };
 struct Object {
-    char padding_0[0x3C];
+    char unknown_0[0x3C];
     int value_3c;
-    char padding_40[8];
+    char unknown_40[8];
     Base* base;
 };
 } // namespace
@@ -162,9 +162,9 @@ extern "C" const float data_10331a10;
 
 namespace {
 struct Owner {
-    char padding_0[0x40];
+    char unknown_0[0x40];
     s32 base;
-    char padding_44[0x78];
+    char unknown_44[0x78];
     void* entry;
     f32 value;
 };

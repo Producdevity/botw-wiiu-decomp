@@ -26,11 +26,11 @@ extern "C" int fn_037fbff0(void);
 
 namespace {
 struct Owner {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     void* object;
 };
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     void* const* vtable;
 };
 } // namespace

@@ -18,17 +18,17 @@ extern "C" void* fn_03baa330(int);
 
 namespace {
 struct Settings {
-    unsigned char padding_0[44];
+    unsigned char unknown_0[44];
     float scale;
 };
 
 struct Globals {
-    unsigned char padding_0[32];
+    unsigned char unknown_0[32];
     Settings* settings;
 };
 
 struct Entry {
-    unsigned char padding_0[104];
+    unsigned char unknown_0[104];
     float value;
 };
 } // namespace

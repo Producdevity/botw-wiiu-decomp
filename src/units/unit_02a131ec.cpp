@@ -10,11 +10,11 @@ extern "C" bool fn_0378da88(void* context);
 
 namespace {
 struct Object {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     char lock[1];
-    char padding_1d[0x267];
+    char unknown_1d[0x267];
     char state[1];
-    char padding_285[0xB];
+    char unknown_285[0xB];
     void* child;
 };
 } // namespace
@@ -36,7 +36,7 @@ extern "C" int fn_02a0f520(char* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[2020];
+    unsigned char unknown_0[2020];
     unsigned int value;
 };
 } // namespace

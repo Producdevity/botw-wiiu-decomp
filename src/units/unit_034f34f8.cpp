@@ -18,7 +18,7 @@ extern "C" int fn_03a64738(void*, void*);
 
 namespace {
 struct First {
-    char padding_0[4];
+    char unknown_0[4];
     void* value;
 };
 struct Second {

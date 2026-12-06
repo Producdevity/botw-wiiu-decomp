@@ -1,6 +1,6 @@
 namespace {
 struct InferredInner {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned int value;
 };
 

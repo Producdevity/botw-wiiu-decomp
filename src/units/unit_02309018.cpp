@@ -14,7 +14,7 @@ extern "C" void* fn_037966a8(void*);
 namespace {
 struct Component {
     void* owner;
-    unsigned char padding_4[0x80];
+    unsigned char unknown_4[0x80];
     unsigned char listener[4];
 };
 } // namespace

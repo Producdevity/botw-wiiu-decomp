@@ -42,7 +42,7 @@ extern "C" bool fn_0378f190(const void* self, int bit) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[280];
+    unsigned char unknown_0[280];
     unsigned short value;
 };
 } // namespace
@@ -63,7 +63,7 @@ extern "C" void fn_0378fd38(void* object) { fn_03949674(*(int*)((char*)object + 
 
 namespace {
 struct Object {
-    char padding_0[0x117];
+    char unknown_0[0x117];
     unsigned char counter;
 };
 } // namespace

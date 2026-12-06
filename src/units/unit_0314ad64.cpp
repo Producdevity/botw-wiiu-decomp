@@ -66,7 +66,7 @@ extern "C" void* data_1047c244;
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x6A8];
+    unsigned char unknown_0[0x6A8];
     void* child;
 };
 } // namespace

@@ -1,3 +1,4 @@
+#include "botw/pointer_array_accessors.h"
 #include "botw/runtime_tag_query.h"
 #include "botw/teardown.h"
 
@@ -29,19 +30,6 @@ extern "C" RuntimeTag data_10486d38;
 extern "C" const RuntimeVTable data_100fa618;
 
 namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-
 typedef Pointer<&data_1048c064, &data_1048c068, &data_100fa648> Type0;
 typedef Pointer<&data_1048b1e4, &data_1048b1e8, &data_100fa638> Type1;
 typedef Pointer<&data_10485ed8, &data_10486e88, &data_100fa628> Type2;
@@ -58,7 +46,7 @@ inline unsigned level2(const RuntimeTag* other) {
 inline unsigned level1(const RuntimeTag* other) {
     return other == Type1::get() ? 1u : level2(other) != 0;
 }
-}
+} // namespace
 
 extern "C" void* fn_02628a3c(void* storage, const void* arg) {
     if (!storage) {
@@ -93,13 +81,7 @@ extern "C" bool fn_02628b60(void* p) { return true; }
 extern "C" unsigned fn_02628b78(void* p) { return *(unsigned*)((char*)p + 24); }
 
 extern "C" void* fn_02628b80(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_02628ba0(void* p) { return false; }

@@ -1,29 +1,11 @@
 #include "botw/ghs_intrinsics.h"
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void* fn_0308e578(unsigned size);
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_037bfffc(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_037bfffc(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void* data_1047c31c;
 
@@ -61,7 +43,7 @@ extern "C" void fn_037c1d68(unsigned char* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[376];
+    unsigned char unknown_0[376];
     unsigned int value;
 };
 } // namespace
@@ -80,12 +62,12 @@ extern "C" void* data_1046e110;
 
 namespace {
 struct Object {
-    char padding_0[0x63C];
+    char unknown_0[0x63C];
     void* owner;
 };
 
 struct Manager {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     void* owner;
 };
 } // namespace

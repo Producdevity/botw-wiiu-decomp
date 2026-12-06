@@ -1,5 +1,6 @@
 #include "botw/ghs_intrinsics.h"
 #include "botw/descriptor_predicate.h"
+#include "botw/pointer_array_accessors.h"
 #include "botw/runtime_type_chain.h"
 
 extern "C" bool fn_0283c368(const unsigned char* object) { return (object[11] & 2) != 0; }
@@ -16,40 +17,10 @@ extern "C" bool fn_0283c398(void* p) { return false; }
 
 extern "C" bool fn_0283c3a0(void* p) { return true; }
 
-namespace {
-struct PointerArrayCount {
-    unsigned char storage[24];
-    int count;
-};
-} // namespace
-
-extern "C" int fn_0283c3b8(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
-
-namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-} // namespace
+extern "C" int fn_0283c3b8(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_0283c3c0(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_0283c3e0(void*, const void*) { return false; }

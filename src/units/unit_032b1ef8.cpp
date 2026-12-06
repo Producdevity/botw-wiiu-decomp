@@ -31,7 +31,7 @@ extern "C" void fn_0339227c(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     s32* value;
 };
 } // namespace

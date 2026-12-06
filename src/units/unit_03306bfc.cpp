@@ -14,7 +14,7 @@ extern "C" f32 data_102ad7b4;
 
 namespace {
 struct Object {
-    char padding_0[0xFC];
+    char unknown_0[0xFC];
     void* const* vtable;
 };
 } // namespace
@@ -42,9 +42,9 @@ extern "C" void* data_1046d780;
 
 namespace {
 struct Owner {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     void* key;
-    unsigned char padding_8[0xFC];
+    unsigned char unknown_8[0xFC];
     s32 state;
 };
 } // namespace

@@ -6,7 +6,7 @@ extern "C" void* data_1046fe50;
 
 namespace {
 struct Object {
-    char padding_0[0x294];
+    char unknown_0[0x294];
     void* resource;
 };
 } // namespace

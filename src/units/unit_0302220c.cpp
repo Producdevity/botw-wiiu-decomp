@@ -7,12 +7,12 @@ extern "C" void* fn_030217d4() { return data_10546114; }
 
 namespace {
 struct Component {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     int* table_10;
-    char padding_14[0x90];
+    char unknown_14[0x90];
     int* table_a4;
     int* table_a8;
-    char padding_ac[0x1AC0];
+    char unknown_ac[0x1AC0];
     char member[1];
 };
 } // namespace
@@ -48,7 +48,7 @@ extern "C" void fn_03a3fd18(void*);
 
 namespace {
 struct Owner {
-    unsigned char padding_0[0x1B68];
+    unsigned char unknown_0[0x1B68];
     void* slot;
 };
 } // namespace

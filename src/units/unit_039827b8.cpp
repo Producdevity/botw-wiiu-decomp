@@ -177,10 +177,10 @@ extern "C" s32 data_103486d4;
 
 namespace {
 struct Object {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     s32* vtable;
     s32* secondaryVtable;
-    char padding_14[0xB70];
+    char unknown_14[0xB70];
     void* resource;
     char member[1];
 };
@@ -260,18 +260,18 @@ extern "C" void fn_0397cc84(void* self) {
 
 namespace {
 struct VTable {
-    char padding_0[0x8C];
+    char unknown_0[0x8C];
     int (*check)(void*);
 };
 
 struct Fields {
-    char padding_0[0x48];
+    char unknown_0[0x48];
     int state;
-    char padding_4C[0x10];
+    char unknown_4c[0x10];
     char member_5C[8];
     VTable* vtable;
     void* handle;
-    char padding_6C[4];
+    char unknown_6c[4];
     char flag;
 };
 } // namespace
@@ -294,7 +294,7 @@ extern "C" void fn_0397dd34(int value) { fn_0397dc74(value + 116); }
 
 namespace {
 struct InferredObject {
-    unsigned char padding[40];
+    unsigned char unknown_0[40];
     unsigned int value;
 };
 } // namespace

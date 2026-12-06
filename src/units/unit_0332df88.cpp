@@ -10,7 +10,7 @@ extern "C" bool fn_03485c18(const void*);
 
 namespace {
 struct Owner {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     void* child;
 };
 } // namespace

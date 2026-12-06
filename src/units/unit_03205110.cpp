@@ -83,7 +83,7 @@ extern "C" s32 data_1046d618;
 
 namespace {
 struct Owner {
-    char padding_0[0x724];
+    char unknown_0[0x724];
     void* source;
 };
 } // namespace
@@ -100,7 +100,7 @@ extern "C" void fn_03201fac(void* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[1840];
+    unsigned char unknown_0[1840];
     unsigned int value;
 };
 } // namespace
@@ -111,9 +111,9 @@ extern "C" void fn_0320b6a0(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x728];
+    char unknown_0[0x728];
     void* buffer;
-    char padding_72c[4];
+    char unknown_72c[4];
     unsigned int flags;
 };
 } // namespace

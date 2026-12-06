@@ -72,7 +72,7 @@ extern "C" long long fn_0434c458();
 extern "C" unsigned char data_103a4d40[];
 
 struct Opaque_fn_03b4ff10 {
-    unsigned char base_0[28];
+    unsigned char unknown_0[28];
     const void* vtable;
     unsigned int field_20;
     unsigned int field_24;

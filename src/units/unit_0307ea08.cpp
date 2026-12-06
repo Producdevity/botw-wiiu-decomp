@@ -146,7 +146,7 @@ extern "C" bool fn_03070fc4() { return (*(int*)&data_1046bdd8) != 0; }
 
 namespace {
 struct Object {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     char value;
 };
 } // namespace
@@ -241,7 +241,7 @@ extern "C" int fn_030770b4(int, void*);
 
 namespace {
 struct State {
-    unsigned char padding_0[0x1B98];
+    unsigned char unknown_0[0x1B98];
     signed char value_1b98;
 };
 } // namespace
@@ -349,7 +349,7 @@ extern "C" void* data_1047b054;
 
 namespace {
 struct Service {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     void* name;
     void* const* vtable;
 };
@@ -404,7 +404,7 @@ extern "C" s32 data_10549db0;
 
 namespace {
 struct Singleton {
-    char padding_0[0x20];
+    char unknown_0[0x20];
     char member[0x50];
     s32 value;
 };

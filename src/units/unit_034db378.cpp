@@ -6,7 +6,7 @@ extern "C" char* data_1047c3d8;
 
 namespace {
 struct Object {
-    char padding_0[0x14C];
+    char unknown_0[0x14C];
     void* resource;
 };
 } // namespace
@@ -75,7 +75,7 @@ extern "C" void fn_0406f4b8(int, void*);
 
 namespace {
 struct Source {
-    char padding_0[92];
+    char unknown_0[92];
     int id;
 };
 } // namespace

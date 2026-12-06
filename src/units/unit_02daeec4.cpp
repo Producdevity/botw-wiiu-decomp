@@ -64,7 +64,7 @@ struct Child {
 };
 
 struct Owner {
-    char padding_0[0x38];
+    char unknown_0[0x38];
     Child* child;
 };
 } // namespace
@@ -78,7 +78,7 @@ extern "C" void fn_02dae838(void* owner) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[28];
+    unsigned char unknown_0[28];
     unsigned int value;
 };
 } // namespace
@@ -134,9 +134,9 @@ extern "C" void fn_030a5ab4(void* object, unsigned flags);
 
 namespace {
 struct Object {
-    char padding_0[40];
+    char unknown_0[40];
     const void* vtable_28;
-    char padding_2c[36];
+    char unknown_2c[36];
     const void* vtable_50;
 };
 } // namespace

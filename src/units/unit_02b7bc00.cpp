@@ -2,10 +2,11 @@
 #include "botw/ghs_intrinsics.h"
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
 namespace {
 struct InferredObject {
-    unsigned char padding[640];
+    unsigned char unknown_0[640];
     float value;
 };
 } // namespace
@@ -35,7 +36,7 @@ struct Base;
 typedef bool (*DerivedQuery)(const Base* object, const RuntimeTag* type);
 
 struct Base {
-    unsigned char prefix[28];
+    unsigned char unknown_0[28];
     void* const* vtable;
 };
 
@@ -43,7 +44,7 @@ struct Owner;
 typedef Base* (*ComponentGetter)(Owner* owner);
 
 struct Owner {
-    unsigned char prefix[232];
+    unsigned char unknown_0[232];
     void* const* vtable;
 };
 
@@ -131,7 +132,7 @@ extern "C" void fn_02b74e68(void* p) {
 
 namespace {
 struct Object {
-    unsigned char padding_0[24];
+    unsigned char unknown_0[24];
     unsigned state;
 };
 } // namespace
@@ -184,7 +185,7 @@ extern "C" void fn_02b7514c(void* object) {
 
 namespace {
 struct Entry {
-    char padding_0[0x50];
+    char unknown_0[0x50];
     int index;
 };
 } // namespace
@@ -357,28 +358,7 @@ extern "C" BufferedSafeString* fn_02b7cdd8(BufferedSafeString* self, const SafeS
     return self;
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02b7cec0(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02b7cec0(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" unsigned char data_101b0094[];
 

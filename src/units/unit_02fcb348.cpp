@@ -13,7 +13,7 @@ extern "C" void* fn_0308e578(unsigned);
 
 namespace {
 struct Object {
-    char padding_0[0x54];
+    char unknown_0[0x54];
     s32 first;
     s32 second;
 };

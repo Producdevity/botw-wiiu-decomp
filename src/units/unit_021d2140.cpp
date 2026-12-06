@@ -47,7 +47,7 @@ typedef int s32;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x1C];
+    char unknown_4[0x1C];
     s32 value;
 };
 } // namespace

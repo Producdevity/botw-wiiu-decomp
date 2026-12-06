@@ -1,7 +1,9 @@
+#include "botw/pointer_array_accessors.h"
 #include "botw/safe_string.h"
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" bool fn_027fb758(char* self, unsigned mask);
 
@@ -97,40 +99,10 @@ extern "C" bool fn_026e8ec4(void* p) { return false; }
 
 extern "C" bool fn_026e8ecc(void* p) { return true; }
 
-namespace {
-struct PointerArrayCount {
-    unsigned char storage[24];
-    int count;
-};
-} // namespace
-
-extern "C" int fn_026e8ee4(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
-
-namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-} // namespace
+extern "C" int fn_026e8ee4(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_026e8eec(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_026e8f0c(void*, const void*) { return false; }
@@ -139,28 +111,7 @@ extern "C" void fn_037b7cd4(void*, unsigned short);
 
 extern "C" void fn_026e8f14(void* receiver) { fn_037b7cd4(receiver, 0xffff); }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_026e8f20(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_026e8f20(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN4(Chain, Pointer, data_1048c7d4, data_1048c7d8, data_10117620, Pointer,
                             data_1048bb18, data_1048bb1c, data_101175d8, Pointer, data_10485ed8,

@@ -20,7 +20,7 @@ extern "C" float data_101ddc54;
 
 namespace {
 struct Inner {
-    char padding_0[0x260];
+    char unknown_0[0x260];
     float value;
 };
 } // namespace

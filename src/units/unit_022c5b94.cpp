@@ -79,7 +79,7 @@ extern "C" s32 data_1007565c;
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x1C];
+    unsigned char unknown_0[0x1C];
     unsigned char member_1c[1];
 };
 
@@ -175,11 +175,11 @@ extern "C" void* data_1047be88;
 
 namespace {
 struct Flags {
-    char padding_0[6];
+    char unknown_0[6];
     u8 bits;
 };
 struct Owner {
-    char padding_0[0x444];
+    char unknown_0[0x444];
     Flags* flags;
 };
 } // namespace

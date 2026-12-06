@@ -27,9 +27,9 @@ extern "C" void fn_037d71ec(void*, int);
 
 namespace {
 struct Object {
-    char padding_0[1];
+    char unknown_0[1];
     unsigned char flags;
-    char padding_2[0x26];
+    char unknown_2[0x26];
     void* target;
 };
 } // namespace
@@ -54,7 +54,7 @@ extern "C" unsigned int fn_030c5d30(const char*);
 
 namespace {
 struct Vtable {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     s32 (*slot_1c)(void*);
 };
 struct Source {

@@ -18,9 +18,9 @@ extern "C" float data_1004770c;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x90];
+    char unknown_4[0x90];
     float* source;
-    char padding_98[4];
+    char unknown_98[4];
     float value_9C;
     float value_A0;
     float value_A4;

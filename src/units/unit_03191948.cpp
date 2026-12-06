@@ -2,7 +2,7 @@
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[92];
+    unsigned char unknown_0[92];
     unsigned int value;
 };
 } // namespace
@@ -20,7 +20,7 @@ extern "C" void fn_03192288(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x30];
+    char unknown_0[0x30];
     void* const* vtable;
 };
 } // namespace

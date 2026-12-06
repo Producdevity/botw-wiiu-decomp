@@ -118,7 +118,7 @@ extern "C" int data_1046d3ac;
 
 namespace {
 struct Object {
-    char padding_0[0xB];
+    char unknown_0[0xB];
     u8 flags;
 };
 } // namespace

@@ -20,7 +20,7 @@ extern "C" float data_101dd848;
 
 namespace {
 struct Inner {
-    char padding_0[0x260];
+    char unknown_0[0x260];
     float value;
 };
 } // namespace
@@ -45,7 +45,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" bool fn_030e9be0(const void* action, void* value, const void* key);
 
 struct PlayerWaterFallJump {
-    unsigned char base[20];
+    unsigned char unknown_0[20];
     void* params[4];
 };
 

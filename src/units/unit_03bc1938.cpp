@@ -122,21 +122,21 @@ extern "C" bool fn_03bbf094(const void*, const RuntimeTag* other) { return other
 namespace {
 struct Child;
 struct ChildClass {
-    char padding_0[0x44];
+    char unknown_0[0x44];
     void (*visit)(Child*, int);
 };
 struct Child {
-    char padding_0[8];
+    char unknown_0[8];
     ChildClass* child_class;
 };
 struct Node {
-    char padding_0[8];
+    char unknown_0[8];
     Node* next;
-    char padding_c[4];
+    char unknown_c[4];
     Child* child;
 };
 struct Object {
-    char padding_0[0x40];
+    char unknown_0[0x40];
     Node* first;
 };
 } // namespace

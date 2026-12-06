@@ -1,6 +1,7 @@
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_0378da14(void*);
 
@@ -61,18 +62,18 @@ extern "C" float fn_02c0f358(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x550];
+    char unknown_0[0x550];
     char source[0x34];
     float value_584;
-    char padding_588[0x34];
+    char unknown_588[0x34];
     float value_5bc;
-    char padding_5c0[0x34];
+    char unknown_5c0[0x34];
     float value_5f4;
-    char padding_5f8[0x34];
+    char unknown_5f8[0x34];
     float value_62c;
-    char padding_630[0x34];
+    char unknown_630[0x34];
     float value_664;
-    char padding_668[0x34];
+    char unknown_668[0x34];
     float value_69c;
 };
 } // namespace
@@ -175,28 +176,7 @@ extern "C" BufferedSafeString* fn_02c0da40(BufferedSafeString* self, const SafeS
     return self;
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02c0db28(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02c0db28(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN3(Chain, Token, data_10486c40, data_1048e520, data_101bf648, Token,
                             data_10485cd8, data_10485cdc, data_101bf638, Token, data_10485cd0,

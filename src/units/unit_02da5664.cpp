@@ -8,11 +8,11 @@ extern "C" void* data_1046ce48;
 
 namespace {
 struct Vtable {
-    char padding_0[0x704];
+    char unknown_0[0x704];
     s32 (*slot_704)(void*);
 };
 struct Object {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     Vtable* vtable;
 };
 } // namespace

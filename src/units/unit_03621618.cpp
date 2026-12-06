@@ -47,9 +47,9 @@ extern "C" void fn_0361eae4(void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     u8 active;
-    char padding_15[3];
+    char unknown_15[3];
     char* cursor;
 };
 } // namespace

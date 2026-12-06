@@ -33,7 +33,7 @@ extern "C" void fn_034ced48(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x540];
+    char unknown_0[0x540];
     void* first;
     void* second;
 };
@@ -56,7 +56,7 @@ extern "C" void fn_03283c60(void* object) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding[1385];
+    unsigned char unknown_0[1385];
     unsigned char value;
 };
 } // namespace

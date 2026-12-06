@@ -14,7 +14,7 @@ extern "C" unsigned* fn_03a38bf4(unsigned* context);
 
 namespace {
 struct Object {
-    char padding_0[0xB0];
+    char unknown_0[0xB0];
     int handle;
 };
 

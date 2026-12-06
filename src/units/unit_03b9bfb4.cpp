@@ -12,11 +12,11 @@ extern "C" void fn_03ba745c(void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     void* owner;
-    unsigned char padding_8[0x38];
+    unsigned char unknown_8[0x38];
     signed char initialized;
-    unsigned char padding_41[0x47];
+    unsigned char unknown_41[0x47];
     void* resource;
 };
 } // namespace
@@ -41,7 +41,7 @@ extern "C" void fn_03b9b334(void* object, int value) {
 }
 
 struct Opaque_03b9b7b4 {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned int value;
 };
 

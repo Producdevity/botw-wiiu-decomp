@@ -180,7 +180,7 @@ extern "C" int fn_0378dce8(int, void*, void*);
 
 namespace {
 struct Object {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     s32 state;
 };
 } // namespace

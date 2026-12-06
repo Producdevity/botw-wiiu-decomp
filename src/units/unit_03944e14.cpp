@@ -47,26 +47,26 @@ extern "C" void fn_03941870(void* object, unsigned flags) {
 
 namespace {
 struct Callbacks {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     void (*finish)(void*);
 };
 
 struct Child {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     Callbacks* callbacks;
 };
 
 struct Owner;
 
 struct OwnerVtable {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     int (*notify)(void*, int);
 };
 
 struct Owner {
-    char padding_0[0x74];
+    char unknown_0[0x74];
     OwnerVtable* vtable;
-    char padding_78[0xC];
+    char unknown_78[0xC];
     Child* first;
     Child* second;
 };

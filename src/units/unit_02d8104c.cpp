@@ -50,20 +50,20 @@ extern "C" void* fn_02d81444(void* p) { return (char*)p + 60; }
 
 namespace {
 struct InferredTable {
-    unsigned char padding[576];
+    unsigned char unknown_0[576];
     unsigned count;
     char** entries;
 };
 struct InferredOwner {
-    unsigned char padding[120];
+    unsigned char unknown_0[120];
     InferredTable* table;
 };
 struct InferredObject {
-    unsigned char padding[924];
+    unsigned char unknown_0[924];
     InferredOwner* owner;
 };
 struct InferredResult {
-    unsigned char padding[1900];
+    unsigned char unknown_0[1900];
     float value;
 };
 } // namespace

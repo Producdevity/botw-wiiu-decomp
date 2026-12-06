@@ -10,9 +10,9 @@ extern "C" void fn_030bb69c(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xC8];
+    char unknown_0[0xC8];
     unsigned int flags;
-    char padding_cc[0xD4 - 0xCC];
+    char unknown_cc[0xD4 - 0xCC];
     char lock[1];
 };
 } // namespace
@@ -28,12 +28,12 @@ extern "C" int fn_0399f6a8(void* self) {
 }
 
 struct Opaque_0399f780_Inner {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     unsigned int value;
 };
 
 struct Opaque_0399f780 {
-    unsigned char padding_0[28];
+    unsigned char unknown_0[28];
     Opaque_0399f780_Inner* inner;
 };
 

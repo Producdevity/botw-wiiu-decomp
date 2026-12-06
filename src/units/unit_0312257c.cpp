@@ -47,9 +47,9 @@ extern "C" void fn_0311f3ac(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    unsigned char padding_0[6];
+    unsigned char unknown_0[6];
     unsigned short flags;
-    unsigned char padding_8[0x24];
+    unsigned char unknown_8[0x24];
     int value;
 };
 } // namespace

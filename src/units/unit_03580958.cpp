@@ -196,7 +196,7 @@ extern "C" void fn_03b9f3f4(void*);
 namespace {
 struct Container {
     DependentNode* node;
-    unsigned char padding_4[8];
+    unsigned char unknown_4[8];
     s32 count;
 };
 } // namespace
@@ -217,7 +217,7 @@ extern "C" void fn_0357fecc(void*, void*);
 
 namespace {
 struct Binding {
-    unsigned char padding_0[0x64];
+    unsigned char unknown_0[0x64];
     void* owner;
     void* resource;
 };
@@ -240,16 +240,16 @@ extern "C" const unsigned char data_10263a00[];
 
 namespace {
 struct Entry {
-    char padding_0[0xC];
+    char unknown_0[0xC];
     unsigned int value_c;
 };
 
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     unsigned char* flag_4;
-    char padding_8[0x48];
+    char unknown_8[0x48];
     unsigned char flag_50;
-    char padding_51[0xB];
+    char unknown_51[0xB];
     Entry* entry_5c;
     unsigned int value_60;
 };

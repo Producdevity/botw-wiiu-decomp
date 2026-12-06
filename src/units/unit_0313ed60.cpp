@@ -26,7 +26,7 @@ extern "C" u8 fn_0313da64(void** objectSlot) {
 
 namespace {
 struct Owner {
-    char padding_0[4];
+    char unknown_0[4];
     void* child;
 };
 } // namespace
@@ -48,7 +48,7 @@ extern "C" void fn_0313dea8(void*, void*, void*, int) {}
 
 namespace {
 struct Object {
-    unsigned char padding_0[48];
+    unsigned char unknown_0[48];
     int state;
 };
 } // namespace

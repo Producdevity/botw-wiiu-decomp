@@ -6,12 +6,12 @@ struct Allocator {
 };
 
 struct AllocatorContext {
-    char padding_0[0x2C];
+    char unknown_0[0x2C];
     Allocator* allocator;
 };
 
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     s32 value;
 };
 } // namespace

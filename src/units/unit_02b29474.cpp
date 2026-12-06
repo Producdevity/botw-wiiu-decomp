@@ -4,12 +4,12 @@ typedef int s32;
 
 namespace {
 struct VirtualObject {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 
 struct Info {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     u16 flags;
 };
 } // namespace

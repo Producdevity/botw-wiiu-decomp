@@ -34,12 +34,12 @@ namespace {
 typedef bool (*FallbackMethod)(void*, const void*);
 
 struct DispatchTable {
-    unsigned char beforeFallback[220];
+    unsigned char unknown_0[220];
     FallbackMethod fallback;
 };
 
 struct Node {
-    unsigned char storage[12];
+    unsigned char unknown_0[12];
     const DispatchTable* table;
 };
 } // namespace
@@ -218,7 +218,7 @@ namespace {
 struct Entry {
     Entry* next;
     unsigned hash;
-    unsigned unk08;
+    unsigned unknown_8;
     void* payload;
     unsigned short kind;
     unsigned char marked;

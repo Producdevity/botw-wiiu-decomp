@@ -17,7 +17,7 @@ typedef signed char s8;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0xA0];
+    char unknown_4[0xA0];
     s8 flag;
 };
 } // namespace

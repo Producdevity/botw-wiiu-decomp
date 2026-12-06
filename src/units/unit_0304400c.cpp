@@ -45,15 +45,15 @@ extern "C" void fn_03043dcc(void*);
 
 namespace {
 struct Child {
-    char padding_0[1440];
+    char unknown_0[1440];
     float value;
 };
 struct Owner {
-    char padding_0[0x1B68];
+    char unknown_0[0x1B68];
     Child* child;
 };
 struct Settings {
-    char padding_0[88];
+    char unknown_0[88];
     int level;
 };
 } // namespace

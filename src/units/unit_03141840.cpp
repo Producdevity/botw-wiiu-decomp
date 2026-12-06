@@ -32,7 +32,7 @@ extern "C" void fn_0308ead0(OwnedBuffer*);
 
 namespace {
 struct Object {
-    char padding_0[0x34];
+    char unknown_0[0x34];
     char block_34[1];
 };
 } // namespace

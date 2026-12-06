@@ -7,7 +7,7 @@ typedef unsigned char u8;
 
 namespace {
 struct Node {
-    unsigned char padding_0[0xB];
+    unsigned char unknown_0[0xB];
     unsigned char flags;
 };
 } // namespace
@@ -31,7 +31,7 @@ struct ListHead {
 };
 
 struct Object {
-    char padding_0[0x48];
+    char unknown_0[0x48];
     ListHead* list;
 };
 } // namespace

@@ -30,7 +30,7 @@ extern "C" bool fn_0221a2f4(void*, void*) { return true; }
 namespace {
 struct Object {
     void* owner;
-    char padding_4[7];
+    char unknown_4[7];
     unsigned char flags;
 };
 } // namespace

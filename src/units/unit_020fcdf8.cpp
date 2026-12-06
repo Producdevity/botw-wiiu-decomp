@@ -38,7 +38,7 @@ extern "C" s32 data_100205fc;
 
 namespace {
 struct Object {
-    char padding_0[0x84];
+    char unknown_0[0x84];
     char member_84[1];
 };
 

@@ -89,7 +89,7 @@ typedef unsigned short u16;
 
 namespace {
 struct Object {
-    char padding_0[0x54];
+    char unknown_0[0x54];
     char lock[0x3C];
     u16 flags;
 };

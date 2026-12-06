@@ -9,7 +9,7 @@ extern "C" unsigned int fn_030c5d30(const char*);
 
 namespace {
 struct Vtable {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     s32 (*slot_1c)(void*);
 };
 struct Source {

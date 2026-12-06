@@ -110,7 +110,7 @@ extern "C" void fn_031d20a0(void* object, unsigned flags) {
 }
 
 struct Opaque_031d20b4 {
-    unsigned char padding_0[236];
+    unsigned char unknown_0[236];
     unsigned int value;
 };
 

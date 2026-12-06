@@ -13,10 +13,10 @@ extern "C" s32 data_10036318;
 
 namespace {
 struct Object {
-    char padding_0[4];
+    char unknown_0[4];
     char base[8];
     s32* vtable;
-    char padding_10[0x50];
+    char unknown_10[0x50];
     void* first;
     void* second;
 };

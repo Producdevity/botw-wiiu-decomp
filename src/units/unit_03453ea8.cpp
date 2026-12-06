@@ -5,11 +5,11 @@ extern "C" void fn_03448a5c(void* object, int value) {
 }
 
 struct EnableTreeNode {
-    unsigned char pad0[4];
+    unsigned char unknown_0[4];
     void* primary;
-    unsigned char pad8[0xE4 - 8];
+    unsigned char unknown_8[0xE4 - 8];
     unsigned short flags;
-    unsigned char padE6[0x228 - 0xE6];
+    unsigned char unknown_e6[0x228 - 0xE6];
     PtrArray children;
 };
 typedef char EnableTreeNodeSize[sizeof(EnableTreeNode) == 0x230 ? 1 : -1];
@@ -46,7 +46,7 @@ extern "C" unsigned fn_0415a468(void*);
 
 namespace {
 struct Object {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     void* owner;
 };
 } // namespace
@@ -68,12 +68,12 @@ extern "C" bool fn_03449cb8(void* object) { return fn_03485c18(*(char**)((char*)
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[96];
+    unsigned char unknown_0[96];
     unsigned int value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     InferredInner* inner;
 };
 } // namespace
@@ -151,7 +151,7 @@ extern "C" void fn_0344a4e0(int);
 extern "C" void fn_0344a508(int value) { fn_0344a4e0(value); }
 
 struct Opaque_0344a50c {
-    unsigned char padding_0[230];
+    unsigned char unknown_0[230];
     unsigned short value;
 };
 
@@ -233,9 +233,9 @@ struct Listener {
 };
 
 struct Notifier {
-    unsigned char unknown000[4];
+    unsigned char unknown_0[4];
     void* target;
-    unsigned char unknown008[0x200 - 8];
+    unsigned char unknown_8[0x200 - 8];
     Listener* listener;
 };
 
@@ -255,7 +255,7 @@ extern "C" void fn_0344bafc(void* object) {
 }
 
 struct Opaque_0344bf90 {
-    unsigned char padding_0[32];
+    unsigned char unknown_0[32];
     unsigned int value;
 };
 
@@ -278,7 +278,7 @@ extern "C" void fn_0344e698(void* object, void* arg1) {
 }
 
 struct Opaque_0344e73c {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned int value;
 };
 
@@ -376,7 +376,7 @@ extern "C" s32 data_102c7efc;
 
 namespace {
 struct Layout {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     s32* vtable;
 };
 } // namespace

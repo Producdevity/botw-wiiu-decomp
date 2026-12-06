@@ -16,19 +16,19 @@ extern "C" f32 data_102e3360;
 
 namespace {
 struct Player {
-    char padding_0[0x58];
+    char unknown_0[0x58];
     u8 locked;
-    char padding_59[0x8C - 0x59];
+    char unknown_59[0x8C - 0x59];
     f32 charge;
 };
 
 struct Manager {
-    char padding_0[0x1C];
+    char unknown_0[0x1C];
     Player* player;
 };
 
 struct Object {
-    char padding_0[0x458];
+    char unknown_0[0x458];
     f32 distance;
 };
 } // namespace

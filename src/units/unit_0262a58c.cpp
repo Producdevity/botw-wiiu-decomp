@@ -1,5 +1,6 @@
 #include "botw/lookup_payload.h"
 #include "botw/lookup_copy.h"
+#include "botw/pointer_array_accessors.h"
 #include "botw/runtime_type_chain.h"
 
 extern "C" bool fn_02629a8c(void* p) { return true; }
@@ -34,7 +35,7 @@ extern "C" void fn_02b33e4c(void*);
 extern "C" bool fn_0378dacc(void*, void*);
 
 struct Opaque_Vtable_fn_0262a4f4 {
-    unsigned char padding_0[28];
+    unsigned char unknown_0[28];
     void (*release)(void*);
 };
 
@@ -43,12 +44,12 @@ struct Opaque_Owner_fn_0262a4f4 {
 };
 
 struct Opaque_fn_0262a4f4 {
-    unsigned char padding_0[48];
+    unsigned char unknown_0[48];
     void* source;
-    unsigned char padding_34[32];
+    unsigned char unknown_34[32];
     unsigned char slot[28];
     bool pending;
-    unsigned char padding_71[3];
+    unsigned char unknown_71[3];
     Opaque_Vtable_fn_0262a4f4* owner;
 };
 
@@ -84,40 +85,10 @@ extern "C" bool fn_0262a7c0(void* p) { return true; }
 
 extern "C" bool fn_0262a7c8(void* p) { return true; }
 
-namespace {
-struct PointerArrayCount {
-    unsigned char storage[24];
-    int count;
-};
-} // namespace
-
-extern "C" int fn_0262aabc(const void* object) {
-    return static_cast<const PointerArrayCount*>(object)->count;
-}
-
-namespace {
-struct PointerArray {
-    unsigned int count;
-    void* const* entries;
-    bool contains(unsigned int index) const {
-        return static_cast<unsigned int>(index) < static_cast<unsigned int>(count);
-    }
-};
-
-struct ObjectFields {
-    unsigned char storage[24];
-    PointerArray array;
-};
-} // namespace
+extern "C" int fn_0262aabc(const void* object) { return pointer_array_accessors::count(object); }
 
 extern "C" void* fn_0262aac4(const void* object, unsigned int index) {
-    const ObjectFields* fields = static_cast<const ObjectFields*>(object);
-    const PointerArray& array = fields->array;
-    void* const* entry = array.entries;
-    if (array.contains(index)) {
-        entry = array.entries + index;
-    }
-    return *entry;
+    return pointer_array_accessors::at(object, index);
 }
 
 extern "C" bool fn_0262aae4(void*, const void*) { return false; }

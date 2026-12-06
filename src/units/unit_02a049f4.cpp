@@ -6,7 +6,7 @@ extern "C" void* data_1047c244;
 
 namespace {
 struct Globals {
-    char padding_0[0x113];
+    char unknown_0[0x113];
     signed char flag;
 };
 } // namespace

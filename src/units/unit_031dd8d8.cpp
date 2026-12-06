@@ -1,32 +1,12 @@
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" float fn_031dc694(void* p) { return *(float*)((char*)p + 1360); }
 
 extern "C" bool fn_031dc69c(void* p) { return false; }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_031dc6a4(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_031dc6a4(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void fn_031de00c(void* object, unsigned flags) {
     if (object && (flags & 1))

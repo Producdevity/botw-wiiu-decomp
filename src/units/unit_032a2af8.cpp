@@ -56,7 +56,7 @@ extern "C" int fn_032a1d50(void*, int);
 extern "C" void* fn_032a12a0(void* table, unsigned int key);
 
 struct Opaque_fn_032a1ea0 {
-    unsigned char padding_0[4];
+    unsigned char unknown_0[4];
     unsigned char lock[4];
 };
 

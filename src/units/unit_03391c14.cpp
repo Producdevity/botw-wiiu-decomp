@@ -29,7 +29,7 @@ extern "C" void fn_037fbc1c(void*);
 
 namespace {
 struct Manager {
-    unsigned char padding_0[0x349];
+    unsigned char unknown_0[0x349];
     u8 flag;
 };
 } // namespace

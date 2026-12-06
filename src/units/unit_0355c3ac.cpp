@@ -8,7 +8,7 @@ extern "C" void fn_0355bd44(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x60];
+    char unknown_0[0x60];
     u8 flag_60;
 };
 } // namespace

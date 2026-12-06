@@ -48,7 +48,7 @@ extern "C" void fn_035ee59c(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     s32 flags;
 };
 } // namespace

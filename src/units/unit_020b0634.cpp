@@ -64,7 +64,7 @@ extern "C" int fn_03799e00(void*);
 
 namespace {
 struct Entity {
-    unsigned char padding_0[0xE8];
+    unsigned char unknown_0[0xE8];
     void* const* vtable;
 };
 } // namespace

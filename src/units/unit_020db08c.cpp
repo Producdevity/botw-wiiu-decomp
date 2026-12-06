@@ -19,12 +19,12 @@ extern "C" int fn_0379a17c(void*);
 
 namespace {
 struct Owner {
-    char padding_0[0xF4];
+    char unknown_0[0xF4];
     int target;
 };
 struct Object {
     Owner* owner;
-    char padding_4[0x28];
+    char unknown_4[0x28];
     unsigned char active;
 };
 } // namespace

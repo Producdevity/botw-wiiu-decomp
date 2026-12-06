@@ -8,9 +8,9 @@ struct Vec3 {
 };
 
 struct Object {
-    unsigned char padding_0[8];
+    unsigned char unknown_0[8];
     void* context;
-    unsigned char padding_C[0x34];
+    unsigned char unknown_c[0x34];
     int state;
 };
 } // namespace

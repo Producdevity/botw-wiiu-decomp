@@ -4,7 +4,7 @@ extern "C" void fn_030bb614(void*, unsigned);
 
 namespace {
 struct Object {
-    char padding_0[0x14];
+    char unknown_0[0x14];
     char member[1];
 };
 } // namespace

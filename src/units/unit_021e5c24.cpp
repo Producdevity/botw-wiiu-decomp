@@ -20,15 +20,15 @@ extern "C" float fn_03c6fcf0(const float*);
 
 namespace {
 struct Source {
-    char padding_0[0x268];
+    char unknown_0[0x268];
     f32 vector[3];
 };
 
 struct Target {
     Source* source;
-    char padding_4[7];
+    char unknown_4[7];
     u8 flags;
-    char padding_C[0x10];
+    char unknown_c[0x10];
     f32 first;
     f32 second;
 };

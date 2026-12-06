@@ -24,13 +24,13 @@ extern "C" unsigned char data_1057f3c4[];
 
 namespace {
 struct Type {
-    char padding_0[0xE8];
+    char unknown_0[0xE8];
     void* const* vtable;
 };
 
 struct Object {
     Type* type;
-    char padding_4[0x30 - 4];
+    char unknown_4[0x30 - 4];
     char member[1];
 };
 } // namespace

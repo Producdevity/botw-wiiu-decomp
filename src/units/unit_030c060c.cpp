@@ -66,7 +66,7 @@ extern "C" void fn_030bea80(void* self, int flags) {
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[20];
+    unsigned char unknown_0[20];
     unsigned int value;
 };
 } // namespace
@@ -75,7 +75,7 @@ extern "C" bool fn_030beb90(const InferredObject* object) { return object->value
 
 namespace {
 struct OutputView {
-    unsigned char padding_0[20];
+    unsigned char unknown_0[20];
     unsigned field_14;
     unsigned field_18;
     unsigned field_1c;

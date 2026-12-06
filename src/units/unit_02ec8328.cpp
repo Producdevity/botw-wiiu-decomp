@@ -62,7 +62,7 @@ extern "C" unsigned char data_10549fec[];
 
 namespace {
 struct Object {
-    char padding_0[0x18];
+    char unknown_0[0x18];
     s32 state;
 };
 } // namespace

@@ -12,7 +12,7 @@ extern "C" void fn_0294f720(void*, int, void*);
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0xCC - 4];
+    char unknown_4[0xCC - 4];
     char entry[0x18];
     signed char flag_e4;
 };

@@ -30,7 +30,7 @@ extern "C" void fn_02b12dbc(void*);
 
 namespace {
 struct Object {
-    char padding_0[0xE4];
+    char unknown_0[0xE4];
     unsigned char flag_e4;
 };
 } // namespace

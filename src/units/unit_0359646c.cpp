@@ -1,6 +1,7 @@
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_03595118(void* object, unsigned flags) {
     if (object && (flags & 1))
@@ -67,28 +68,7 @@ extern "C" void fn_0359552c(void* object, unsigned flags) {
         fn_0308e6d0(object);
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_03595540(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_03595540(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void fn_035955f4(void* p, float v) { *(float*)((char*)p + 0) = v; }
 
@@ -108,7 +88,7 @@ extern "C" void fn_0359562c(void* p, unsigned v) { *(unsigned*)((char*)p + 28) =
 
 namespace {
 struct InferredObject {
-    unsigned char padding_0[100];
+    unsigned char unknown_0[100];
     unsigned int value;
 };
 } // namespace
@@ -127,7 +107,7 @@ extern "C" void fn_030bb69c(void*);
 
 namespace {
 struct Object {
-    char padding_0[0x564];
+    char unknown_0[0x564];
     s32 count;
     char lock;
 };
@@ -192,9 +172,9 @@ extern "C" void fn_0308e7e8(struct ListLink*, struct ListLink*);
 
 namespace {
 struct Owner {
-    char padding_0[4];
+    char unknown_0[4];
     char list;
-    char padding_5[7];
+    char unknown_5[7];
     int count;
     int linkOffset;
     char lock;

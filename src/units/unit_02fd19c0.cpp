@@ -13,9 +13,9 @@ extern "C" void fn_03a31898(void*, void*, void*, int);
 
 namespace {
 struct Object {
-    unsigned char padding_0[0x1B80];
+    unsigned char unknown_0[0x1B80];
     void* child;
-    unsigned char padding_1B84[4];
+    unsigned char unknown_1b84[4];
     s8 pending;
 };
 } // namespace

@@ -77,7 +77,7 @@ extern "C" void fn_02051398(void* object, unsigned flags) {
 
 namespace {
 struct Object {
-    char padding_0[0x1F8];
+    char unknown_0[0x1F8];
     char member_1f8[1];
 };
 } // namespace

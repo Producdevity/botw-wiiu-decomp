@@ -2,12 +2,12 @@ typedef int s32;
 
 namespace {
 struct Entry {
-    char padding_0[8];
+    char unknown_0[8];
     char link[4];
     void* owner;
-    char padding_10[0x14];
+    char unknown_10[0x14];
     s32 state;
-    char padding_28[4];
+    char unknown_28[4];
     s32 index;
 };
 } // namespace

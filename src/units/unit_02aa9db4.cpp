@@ -1,3 +1,5 @@
+#include "botw/zeroed_pair.h"
+
 extern "C" bool fn_02aa9b14(void* p) { return false; }
 
 extern "C" bool fn_02aa9b1c(void* p) { return false; }
@@ -8,26 +10,7 @@ extern "C" bool fn_02aa9b2c(void* p) { return true; }
 
 extern "C" void* fn_0308e578(unsigned size);
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02aa9b38(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02aa9b38(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void* fn_0379468c(void* storage, const void* source);
 
@@ -36,7 +19,7 @@ extern "C" const unsigned char data_101a19dc[];
 namespace {
 
 struct Object {
-    unsigned char base[12];
+    unsigned char unknown_0[12];
     const void* vtable;
 };
 

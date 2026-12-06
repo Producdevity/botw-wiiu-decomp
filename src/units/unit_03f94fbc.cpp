@@ -34,7 +34,7 @@ struct ThreadAllocator {
 };
 
 struct ThreadAllocatorContext {
-    unsigned char unknown[0x2c];
+    unsigned char unknown_0[0x2c];
     ThreadAllocator* allocator;
 };
 
@@ -57,7 +57,7 @@ struct Allocator {
 };
 
 struct Context {
-    unsigned char padding_0[0x2C];
+    unsigned char unknown_0[0x2C];
     Allocator* allocator;
 };
 } // namespace

@@ -316,7 +316,7 @@ extern "C" void fn_030bb79c(void*, unsigned);
 
 namespace {
 struct Object {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     char member[1];
 };
 } // namespace

@@ -6,7 +6,7 @@
 
 namespace {
 struct Object {
-    char padding_0[0x67C];
+    char unknown_0[0x67C];
     int mode;
 };
 } // namespace
@@ -110,7 +110,7 @@ typedef int (*Method)(void*);
 typedef int (*MethodWithValue)(void*, int);
 
 struct VirtualObject {
-    char padding_0[0x94];
+    char unknown_0[0x94];
     void* const* vtable;
 };
 } // namespace
@@ -841,13 +841,13 @@ struct InferredVector {
     float z;
 };
 struct InferredInner {
-    unsigned char padding[188];
+    unsigned char unknown_0[188];
     float x;
     float y;
     float z;
 };
 struct InferredObject {
-    unsigned char padding[412];
+    unsigned char unknown_0[412];
     InferredInner* inner;
 };
 } // namespace

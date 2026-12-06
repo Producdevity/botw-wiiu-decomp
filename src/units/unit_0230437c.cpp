@@ -18,13 +18,13 @@ extern "C" float fn_03c6fcf0(const float*);
 
 namespace {
 struct Owner {
-    char padding_0[0x268];
+    char unknown_0[0x268];
     float value_268[1];
 };
 
 struct Object {
     Owner* owner;
-    char padding_4[0x124];
+    char unknown_4[0x124];
     float value_128[9];
     float value_14c;
 };

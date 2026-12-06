@@ -2,6 +2,7 @@
 #include "botw/buffered_safe_string.h"
 #include "botw/bounded_record_lookup.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_03061c14(void*, unsigned);
 
@@ -17,9 +18,9 @@ extern "C" int data_1025922c;
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     void* vtable_10;
-    char padding_14[0x90];
+    char unknown_14[0x90];
     void* vtable_A4;
     void* vtable_A8;
 };
@@ -112,28 +113,7 @@ extern "C" const float data_10258b50;
 
 extern "C" float fn_030433f8(void* p) { return data_10258b50; }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_03043ac8(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_03043ac8(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN5(Chain, Pointer, data_10490c20, data_104916c0, data_102587ec, Pointer,
                             data_10486708, data_10486fec, data_102587dc, Pointer, data_10486700,

@@ -36,7 +36,7 @@ extern "C" int data_101826bc;
 
 namespace {
 struct Object {
-    char padding_0[0xe4];
+    char unknown_0[0xe4];
     char member_e4[1];
 };
 

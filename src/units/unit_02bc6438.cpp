@@ -10,7 +10,7 @@ typedef int s32;
 
 namespace {
 struct Object {
-    char padding_0[0x28];
+    char unknown_0[0x28];
     s32* source;
     s8 result;
 };

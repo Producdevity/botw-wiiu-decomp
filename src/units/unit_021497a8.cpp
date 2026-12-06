@@ -54,7 +54,7 @@ extern "C" void* data_1046d5b0;
 
 namespace {
 struct Object {
-    char padding_0[0x10];
+    char unknown_0[0x10];
     void** key;
     char payload[1];
 };

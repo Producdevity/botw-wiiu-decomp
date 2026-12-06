@@ -2,7 +2,7 @@ extern "C" bool fn_02afca48(void* p) { return true; }
 
 namespace {
 struct State {
-    unsigned char padding[2028];
+    unsigned char unknown_0[2028];
     int value;
 };
 } // namespace

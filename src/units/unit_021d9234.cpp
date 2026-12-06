@@ -13,13 +13,13 @@ typedef float f32;
 namespace {
 struct Object {
     void* owner;
-    char padding_4[0x4C];
+    char unknown_4[0x4C];
     f32* time;
     f32 savedTime;
 };
 
 struct TimedState {
-    char padding_0[0xE0];
+    char unknown_0[0xE0];
     f32 time;
 };
 } // namespace

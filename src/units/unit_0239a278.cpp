@@ -34,12 +34,12 @@ extern "C" void fn_030ea2cc(void*);
 
 namespace {
 struct Handlers {
-    char padding_0[0x104];
+    char unknown_0[0x104];
     void (*handler)(void*);
 };
 
 struct Object {
-    char padding_0[0xB];
+    char unknown_0[0xB];
     unsigned char flags;
     Handlers* handlers;
     int* value;

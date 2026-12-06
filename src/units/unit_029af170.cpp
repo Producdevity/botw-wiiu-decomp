@@ -76,7 +76,7 @@ extern "C" void fn_039883bc(DualInterfaceObject*, unsigned);
 
 namespace {
 struct Object {
-    char padding_0[0x24];
+    char unknown_0[0x24];
     char block_24[1];
 };
 } // namespace
@@ -105,7 +105,7 @@ extern "C" void fn_030ff7a8(void*, void*, void*);
 extern "C" void fn_030ff810(void*, void*, const SafeString*);
 
 struct Fn029af0bcSelf {
-    unsigned char base[20];
+    unsigned char unknown_0[20];
     void* params[4];
 };
 

@@ -4,12 +4,12 @@
 
 namespace {
 struct InferredInner {
-    unsigned char padding_0[60];
+    unsigned char unknown_0[60];
     unsigned int value;
 };
 
 struct InferredObject {
-    unsigned char padding_0[12];
+    unsigned char unknown_0[12];
     InferredInner* inner;
 };
 } // namespace
@@ -22,24 +22,24 @@ extern "C" int fn_02e73e44(void* object) {
 
 namespace {
 struct Extents {
-    unsigned char pad0[564];
+    unsigned char unknown_0[564];
     int rows;
     int columns;
 };
 struct Stride {
-    unsigned char pad0[12];
+    unsigned char unknown_0[12];
     int bytes;
 };
 struct Layout {
-    unsigned char pad0[4];
+    unsigned char unknown_0[4];
     Extents* extents;
-    unsigned char pad8[20];
+    unsigned char unknown_8[20];
     Stride* stride;
 };
 struct Block {
-    unsigned char pad0[8];
+    unsigned char unknown_0[8];
     Layout* layout;
-    unsigned char pad12[20];
+    unsigned char unknown_c[20];
     unsigned char* base;
 };
 typedef char BlockSize[sizeof(Block) == 36 ? 1 : -1];
@@ -82,7 +82,7 @@ extern "C" void fn_02e7777c(void* object, void* other) {
 
 namespace {
 struct Object {
-    unsigned char padding_0[696];
+    unsigned char unknown_0[696];
     int value;
 };
 } // namespace

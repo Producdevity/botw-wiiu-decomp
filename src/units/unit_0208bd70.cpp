@@ -38,7 +38,7 @@ extern "C" void* fn_037966a8(void*);
 namespace {
 struct Object {
     void* handle;
-    char padding_4[0xD0];
+    char unknown_4[0xD0];
     s8 flag;
 };
 } // namespace
