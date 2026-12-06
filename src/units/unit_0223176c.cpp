@@ -28,7 +28,7 @@ extern "C" void fn_0308e6d0(void*);
 extern "C" void fn_030eb73c(void*, unsigned);
 
 namespace {
-struct Object {
+struct TwoBlockOwner {
     char unknown_0[0x4];
     char block_4[0xC];
     char block_10[1];
@@ -37,8 +37,8 @@ struct Object {
 
 extern "C" void fn_022316e4(void* object, unsigned int flags) {
     if (object != 0) {
-        fn_02b61a14(((Object*)object)->block_10, 2U);
-        fn_030eb73c(((Object*)object)->block_4, 2U);
+        fn_02b61a14(static_cast<TwoBlockOwner*>(object)->block_10, 2U);
+        fn_030eb73c(static_cast<TwoBlockOwner*>(object)->block_4, 2U);
         if (flags & 1) {
             fn_0308e6d0(object);
         }

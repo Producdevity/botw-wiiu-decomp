@@ -27,7 +27,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" s32 data_100693cc;
 
 namespace {
-struct Object {
+struct MemberPairBinder {
     unsigned char unknown_0[0x2C];
     unsigned char member_2c[1];
 };
@@ -44,7 +44,7 @@ extern "C" void fn_022732a8(void* object) {
     fn_023ba6f0(object);
     record.base = &data_10263910;
     record.type = &data_100693cc;
-    fn_030e9b44(object, ((Object*)object)->member_2c, &record.type);
+    fn_030e9b44(object, static_cast<MemberPairBinder*>(object)->member_2c, &record.type);
 }
 
 extern "C" bool fn_022735cc(const unsigned char* object) { return (object[11] & 2) != 0; }
