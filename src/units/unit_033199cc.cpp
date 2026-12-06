@@ -16,15 +16,16 @@ struct HandleTarget;
 extern "C" bool fn_0378da58(const HandleSlot*, const HandleTarget*);
 
 namespace {
-struct Object {
+struct HandleSlotMemberTarget {
     char unknown_0[0x10];
     char slot[1];
 };
 } // namespace
 
 extern "C" int fn_03314cd4(void* object, void* target) {
-    if (target != 0 &&
-        fn_0378da58((const HandleSlot*)((Object*)object)->slot, (const HandleTarget*)target) != 0) {
+    if (target != 0 && fn_0378da58(reinterpret_cast<const HandleSlot*>(
+                                       static_cast<HandleSlotMemberTarget*>(object)->slot),
+                                   reinterpret_cast<const HandleTarget*>(target)) != 0) {
         return 1;
     }
     return 0;

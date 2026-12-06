@@ -43,7 +43,7 @@ struct Owner {
     char unknown_0[0xE8];
     VTable* vtable;
 };
-struct Object {
+struct OwnerEntryTarget {
     Owner* owner;
     char unknown_4[0xC];
     void* value;
@@ -51,10 +51,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_032d5da0(void* object) {
-    Owner* owner = ((Object*)object)->owner;
+    Owner* owner = static_cast<OwnerEntryTarget*>(object)->owner;
     void* entry = owner->vtable->get_entry(owner);
     if (entry != 0) {
-        fn_033053bc(entry, ((Object*)object)->value);
+        fn_033053bc(entry, static_cast<OwnerEntryTarget*>(object)->value);
     }
     fn_030ea2cc(object);
 }

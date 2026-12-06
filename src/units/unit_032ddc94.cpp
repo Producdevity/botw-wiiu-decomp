@@ -32,7 +32,7 @@ struct ObjectVtable {
     int (*predicate_11c)(void*);
 };
 
-struct Object {
+struct OwnerEntryVtableTarget {
     void* owner_0;
     char unknown_4[8];
     ObjectVtable* vtable_c;
@@ -42,13 +42,13 @@ struct Object {
 } // namespace
 
 extern "C" void fn_032ddc08(void* object) {
-    void* owner = static_cast<Object*>(object)->owner_0;
+    void* owner = static_cast<OwnerEntryVtableTarget*>(object)->owner_0;
     void* entry = static_cast<Owner*>(owner)->vtable_e8->getEntry_414(owner);
     if (entry != 0) {
         fn_0330556c(entry);
     }
-    if (static_cast<Object*>(object)->vtable_c->predicate_11c(object) != 0) {
-        fn_0379884c(owner, static_cast<Object*>(object)->member_20);
+    if (static_cast<OwnerEntryVtableTarget*>(object)->vtable_c->predicate_11c(object) != 0) {
+        fn_0379884c(owner, static_cast<OwnerEntryVtableTarget*>(object)->member_20);
     }
 }
 

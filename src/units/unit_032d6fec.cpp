@@ -18,7 +18,7 @@ struct Triple {
     int third;
 };
 
-struct Object {
+struct TripleListFlagInitTarget {
     char unknown_0[0xC];
     int* vtable;
     char unknown_10[0x10];
@@ -31,15 +31,15 @@ struct Object {
 extern "C" void* fn_032d672c(void* self, const void* source) {
     if (self != 0 || (self = fn_0308e578(0x80)) != 0) {
         fn_037b7cf0(self, source);
-        Triple* list = &((Object*)self)->list;
-        ((Object*)self)->vtable = &data_102a9de4;
+        Triple* list = &static_cast<TripleListFlagInitTarget*>(self)->list;
+        static_cast<TripleListFlagInitTarget*>(self)->vtable = &data_102a9de4;
         if (list != 0 || (list = (Triple*)fn_0308e578(sizeof(Triple))) != 0) {
             list->first = 0;
             list->second = 0;
             list->third = 0;
         }
         fn_033a7030((char*)self + 0x2C);
-        ((Object*)self)->flag = 0;
+        static_cast<TripleListFlagInitTarget*>(self)->flag = 0;
     }
     return self;
 }

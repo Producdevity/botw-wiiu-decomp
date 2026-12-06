@@ -37,7 +37,7 @@ extern "C" int* fn_032cf8fc(void* object) {
 }
 
 namespace {
-struct Object {
+struct FlagSelectTarget {
     char unknown_0[0x123C];
     unsigned char* flag;
 };
@@ -48,7 +48,7 @@ extern "C" int data_1054d374;
 extern "C" int data_1054d39c;
 
 extern "C" int* fn_032cf920(void* owner) {
-    Object* object = (Object*)owner;
+    FlagSelectTarget* object = static_cast<FlagSelectTarget*>(owner);
     if (*object->flag != 0) {
         return &data_1054d374;
     }
