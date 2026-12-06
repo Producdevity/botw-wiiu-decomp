@@ -21,7 +21,7 @@ struct Triple {
     int third;
 };
 
-struct Object {
+struct ListSlotOwner {
     char unknown_0[0xC];
     int* vtable;
     char unknown_10[0x40];
@@ -34,8 +34,8 @@ struct Object {
 extern "C" void* fn_0283810c(void* self, const void* source) {
     if (self != 0 || (self = fn_0308e578(0x45C)) != 0) {
         fn_0283417c(self, source);
-        Triple* list = &((Object*)self)->list;
-        ((Object*)self)->vtable = &data_10142134;
+        Triple* list = &static_cast<ListSlotOwner*>(self)->list;
+        static_cast<ListSlotOwner*>(self)->vtable = &data_10142134;
         if (list != 0 || (list = (Triple*)fn_0308e578(sizeof(Triple))) != 0) {
             list->first = 0;
             list->second = 0;
@@ -43,7 +43,7 @@ extern "C" void* fn_0283810c(void* self, const void* source) {
         }
         fn_02b4eb0c((char*)self + 0x5C);
         fn_02b4d8c8((char*)self + 0x2F8);
-        ((Object*)self)->flag = 0;
+        static_cast<ListSlotOwner*>(self)->flag = 0;
     }
     return self;
 }

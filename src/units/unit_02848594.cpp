@@ -24,7 +24,7 @@ extern "C" void* fn_0314dae8(const FieldOwner*);
 extern "C" int fn_033aafe8(void*, void*);
 
 namespace {
-struct Object {
+struct OwnerFieldsContext {
     void* owner;
     unsigned char unknown_4[0x2C];
     s32 fieldOwner;
@@ -33,7 +33,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02847630(void* object_ptr) {
-    Object* object = (Object*)object_ptr;
+    OwnerFieldsContext* object = static_cast<OwnerFieldsContext*>(object_ptr);
     s32 fieldOwner = fn_033aafe8(object->owner, 0);
     object->fieldOwner = fieldOwner;
     if (fieldOwner != 0) {

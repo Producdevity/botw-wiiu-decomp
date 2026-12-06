@@ -20,7 +20,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" s32 data_1013c934;
 
 namespace {
-struct Object {
+struct SubobjectOwner {
     unsigned char unknown_0[0x50];
     unsigned char member[1];
 };
@@ -37,7 +37,7 @@ extern "C" void fn_02811ba0(void* object) {
     fn_0281bfc0(object);
     registration.second = &data_10263910;
     registration.first = &data_1013c934;
-    fn_030e9be0(object, ((Object*)object)->member, &registration.first);
+    fn_030e9be0(object, static_cast<SubobjectOwner*>(object)->member, &registration.first);
 }
 
 extern "C" bool fn_02812050(void* owner, const lookup_copy::FloatTriple& input, const void* key) {

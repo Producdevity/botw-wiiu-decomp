@@ -55,16 +55,16 @@ extern "C" const int data_10263910;
 extern "C" const int data_1013d238;
 
 namespace {
-struct Storage {
+struct PointerPairRecord {
     const void* first;
     const void* second;
 };
 } // namespace
 
 extern "C" void fn_028175f8(void*, void* storage) {
-    Storage* result = static_cast<Storage*>(storage);
+    PointerPairRecord* result = static_cast<PointerPairRecord*>(storage);
     if (!result) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
+        result = static_cast<PointerPairRecord*>(fn_0308e578(sizeof(PointerPairRecord)));
         if (!result)
             return;
     }

@@ -32,7 +32,7 @@ struct ClassInfo {
     char unknown_0[0x15C];
     int (*update)(void*);
 };
-struct Object {
+struct TargetUpdateOwner {
     void* target;
     char unknown_4[8];
     ClassInfo* info;
@@ -49,12 +49,12 @@ extern "C" void fn_0282d064(void* object) {
     unsigned int mode;
     void* handle;
     fn_0281b80c(object);
-    handle = fn_037966a8(((Object*)object)->target);
+    handle = fn_037966a8(static_cast<TargetUpdateOwner*>(object)->target);
     if (handle != 0) {
         mode = 4;
         fn_0344ba94(handle, &mode);
     }
-    ((Object*)object)->info->update(object);
+    static_cast<TargetUpdateOwner*>(object)->info->update(object);
 }
 
 extern "C" void fn_0434bff8(int, int, int, int);

@@ -16,7 +16,7 @@ extern "C" void fn_039883bc(DualInterfaceObject*, unsigned);
 extern "C" s32 data_1012d120;
 
 namespace {
-struct Object {
+struct OwnerVtableContext {
     void* owner;
     char unknown_4[8];
     s32* vtable;
@@ -27,9 +27,9 @@ struct Object {
 
 extern "C" void fn_0278ba5c(void* object, s32 flags) {
     if (object != 0) {
-        void* member = ((Object*)object)->member;
-        ((Object*)object)->vtable = &data_1012d120;
-        fn_037988ac(((Object*)object)->owner, member);
+        void* member = static_cast<OwnerVtableContext*>(object)->member;
+        static_cast<OwnerVtableContext*>(object)->vtable = &data_1012d120;
+        fn_037988ac(static_cast<OwnerVtableContext*>(object)->owner, member);
         if (member != 0) {
             fn_039883bc((DualInterfaceObject*)((char*)member + 0x18), 2U);
         }

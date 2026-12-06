@@ -11,7 +11,7 @@ extern "C" void fn_0281abac(void* object, unsigned flags) {
 namespace {
 typedef int (*Method)(void*);
 
-struct Object {
+struct IdVtableTarget {
     int id;
     char unknown_4[8];
     void* const* vtable;
@@ -23,7 +23,7 @@ extern "C" void fn_028dab84(void*);
 extern "C" void fn_02b50a38(unsigned char, int);
 
 extern "C" void fn_0281b2dc(void* object) {
-    Object* view = (Object*)object;
+    IdVtableTarget* view = static_cast<IdVtableTarget*>(object);
     fn_028dab84(object);
     if (((Method)view->vtable[11])(object) == 0) {
         fn_02b50a38(0U, view->id);

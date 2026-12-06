@@ -49,7 +49,7 @@ extern "C" void fn_030e9fac(void*, void*, void*);
 extern "C" s32 data_1012f550;
 
 namespace {
-struct Object {
+struct SubobjectOwner {
     unsigned char unknown_0[0x1A0];
     unsigned char member[1];
 };
@@ -66,7 +66,7 @@ extern "C" void fn_027a6768(void* object) {
     fn_027bdaac(object);
     registration.second = &data_10263910;
     registration.first = &data_1012f550;
-    fn_030e9fac(object, ((Object*)object)->member, &registration.first);
+    fn_030e9fac(object, static_cast<SubobjectOwner*>(object)->member, &registration.first);
 }
 
 extern "C" unsigned data_104e4d94;

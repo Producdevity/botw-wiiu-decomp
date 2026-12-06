@@ -82,7 +82,7 @@ extern "C" s32 data_104e4d50;
 extern "C" s32 data_104e4d58;
 
 namespace {
-struct Object {
+struct ClearedFlagTarget {
     char unknown_0[0x1A8];
     s8 flag;
 };
@@ -91,7 +91,7 @@ struct Object {
 extern "C" void fn_027a06d8(void* object) {
     fn_02e1cb18(0, &data_104e4d50, 0);
     fn_02e1cb18(0, &data_104e4d58, 0);
-    ((Object*)object)->flag = 0;
+    static_cast<ClearedFlagTarget*>(object)->flag = 0;
     fn_027bd778(object);
 }
 

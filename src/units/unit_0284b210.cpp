@@ -30,7 +30,7 @@ extern "C" void fn_028494ac(void*, int);
 extern "C" void fn_02c4fe90();
 
 namespace {
-struct Object {
+struct IdFlagContext {
     int id;
     char unknown_4[0x4C];
     unsigned char* flag;
@@ -38,7 +38,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0284af10(void* object, int param) {
-    Object* self = (Object*)object;
+    IdFlagContext* self = static_cast<IdFlagContext*>(object);
 
     fn_02c4fe90();
     int second = fn_0247df20();

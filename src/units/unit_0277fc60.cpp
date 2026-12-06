@@ -59,14 +59,14 @@ struct Child {
     int id;
 };
 
-struct Object {
+struct ChildOwner {
     char unknown_0[0x2C];
     Child* child;
 };
 } // namespace
 
 extern "C" void fn_0277f008(void* object) {
-    Child* child = ((Object*)object)->child;
+    Child* child = static_cast<ChildOwner*>(object)->child;
     if (child != 0) {
         child->id = -1;
     }

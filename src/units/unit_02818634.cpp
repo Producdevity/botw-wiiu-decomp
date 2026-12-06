@@ -63,14 +63,14 @@ struct VTable {
     void (*method_17c)(void*, int);
 };
 
-struct Object {
+struct VirtualMethodTarget {
     char unknown_0[0xC];
     VTable* vtable;
 };
 } // namespace
 
 extern "C" void fn_02818504(void* object) {
-    Object* self = (Object*)object;
+    VirtualMethodTarget* self = static_cast<VirtualMethodTarget*>(object);
     void (*method)(void*, int) = self->vtable->method_17c;
     method(object, fn_02b62a40());
 }
@@ -121,16 +121,16 @@ extern "C" const int data_10263910;
 extern "C" const int data_1013d690;
 
 namespace {
-struct Storage {
+struct PointerPairRecord {
     const void* first;
     const void* second;
 };
 } // namespace
 
 extern "C" void fn_02818cd4(void*, void* storage) {
-    Storage* result = static_cast<Storage*>(storage);
+    PointerPairRecord* result = static_cast<PointerPairRecord*>(storage);
     if (!result) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
+        result = static_cast<PointerPairRecord*>(fn_0308e578(sizeof(PointerPairRecord)));
         if (!result)
             return;
     }
