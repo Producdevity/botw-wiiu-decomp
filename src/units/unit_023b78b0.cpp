@@ -29,7 +29,7 @@ extern "C" float fn_023b6e6c(void*);
 extern "C" void fn_0294f720(void*, int, void*);
 
 namespace {
-struct Object {
+struct OwnerValueContext {
     void* owner;
     char unknown_4[0x54];
     char member[0x3C];
@@ -40,9 +40,10 @@ struct Object {
 
 extern "C" void fn_023b6eb4(void* object) {
     fn_023b6db4(object);
-    ((Object*)object)->value_94 = fn_023b6e04(object);
-    ((Object*)object)->value_98 = fn_023b6e6c(object);
-    fn_0294f720(((Object*)object)->owner, 4, ((Object*)object)->member);
+    static_cast<OwnerValueContext*>(object)->value_94 = fn_023b6e04(object);
+    static_cast<OwnerValueContext*>(object)->value_98 = fn_023b6e6c(object);
+    fn_0294f720(static_cast<OwnerValueContext*>(object)->owner, 4,
+                static_cast<OwnerValueContext*>(object)->member);
 }
 
 extern "C" int fn_02c1b6c0(void*, void*);

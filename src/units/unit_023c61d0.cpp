@@ -4,7 +4,7 @@
 #include "botw/runtime_type_chain.h"
 
 namespace {
-struct Object {
+struct FlagGateTarget {
     char unknown_0[0xDD];
     unsigned char flag;
 };
@@ -18,7 +18,7 @@ extern "C" bool fn_02b628fc(void);
 
 extern "C" void fn_023c5efc(void* object) {
     fn_023c72d8(object);
-    if ((fn_02b628fc() != 0) || (((Object*)object)->flag != 0)) {
+    if ((fn_02b628fc() != 0) || (static_cast<FlagGateTarget*>(object)->flag != 0)) {
         fn_023c536c(object);
     }
 }
