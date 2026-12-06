@@ -33,7 +33,7 @@ extern "C" int fn_0383f578(void*, int);
 extern "C" int data_100a8140;
 
 namespace {
-struct Object {
+struct OwnerSubobjectContext {
     void* owner;
     char unknown_4[0x11C];
     char member[1];
@@ -41,9 +41,11 @@ struct Object {
 } // namespace
 
 extern "C" void fn_023f1170(void** object) {
-    if (fn_0383f578(((Object*)object)->member, 1) == 0) {
-        fn_0383e968(((Object*)object)->owner, (int)&data_100a8140, 1,
-                    (int)((Object*)object)->member);
+    if (fn_0383f578(reinterpret_cast<OwnerSubobjectContext*>(object)->member, 1) == 0) {
+        fn_0383e968(
+            reinterpret_cast<OwnerSubobjectContext*>(object)->owner,
+            reinterpret_cast<int>(&data_100a8140), 1,
+            reinterpret_cast<int>(reinterpret_cast<OwnerSubobjectContext*>(object)->member));
     }
 }
 

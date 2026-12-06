@@ -30,7 +30,7 @@ extern "C" float fn_02950a18(void*);
 extern "C" float fn_02950a5c(void*);
 
 namespace {
-struct Object {
+struct OwnerValueContext {
     void* owner;
     char unknown_4[0x30];
     s32 value_34;
@@ -41,9 +41,11 @@ struct Object {
 
 extern "C" void fn_023fedfc(void* object) {
     fn_023415f4(object);
-    ((Object*)object)->value_38 = fn_02950a18(((Object*)object)->owner);
-    ((Object*)object)->value_3c = fn_02950a5c(((Object*)object)->owner);
-    ((Object*)object)->value_34 = 0;
+    static_cast<OwnerValueContext*>(object)->value_38 =
+        fn_02950a18(static_cast<OwnerValueContext*>(object)->owner);
+    static_cast<OwnerValueContext*>(object)->value_3c =
+        fn_02950a5c(static_cast<OwnerValueContext*>(object)->owner);
+    static_cast<OwnerValueContext*>(object)->value_34 = 0;
 }
 
 extern "C" bool fn_023ffa3c(void* owner, void** output, const void* key) {

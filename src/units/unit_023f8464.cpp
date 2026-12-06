@@ -40,21 +40,21 @@ extern "C" void fn_030727cc();
 extern "C" void fn_030ea2cc(void*);
 
 namespace {
-struct Object {
+struct InitFlagOwner {
     char unknown_0[0x10];
     unsigned char initialized;
 };
 } // namespace
 
 extern "C" void fn_023f83f8(void* object) {
-    if (((Object*)object)->initialized != 0) {
+    if (static_cast<InitFlagOwner*>(object)->initialized != 0) {
         fn_03072588();
         fn_030727cc();
         fn_030ea2cc(object);
         return;
     }
     fn_030725e8(1);
-    ((Object*)object)->initialized = 1;
+    static_cast<InitFlagOwner*>(object)->initialized = 1;
 }
 
 extern "C" bool fn_023f8678(const unsigned char* object) { return (object[11] & 2) != 0; }

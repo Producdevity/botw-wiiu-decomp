@@ -73,15 +73,15 @@ extern "C" float data_100b8148;
 extern "C" float data_100b8158;
 
 namespace {
-struct Object {
+struct FloatValueTarget {
     char unknown_0[0x14];
     float value;
 };
 } // namespace
 
 extern "C" void fn_0244ae04(void* object) {
-    fn_0379241c(&((Object*)object)->value, data_100b8158);
-    if (!(((Object*)object)->value > data_100b8148)) {
+    fn_0379241c(&static_cast<FloatValueTarget*>(object)->value, data_100b8158);
+    if (!(static_cast<FloatValueTarget*>(object)->value > data_100b8148)) {
         fn_030ea2cc(object);
     }
 }

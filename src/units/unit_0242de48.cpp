@@ -27,7 +27,7 @@ struct Holder {
     Resource* resource;
 };
 
-struct Object {
+struct FloatHolderContext {
     unsigned char unknown_0[0x2C];
     f32 value;
     unsigned char unknown_30[0x84 - 0x30];
@@ -39,8 +39,8 @@ extern "C" s32 fn_0242d6c0(void* object) {
     Holder* holder;
     Resource* resource;
 
-    if (!(((Object*)object)->value > data_100b3374)) {
-        holder = ((Object*)object)->holder;
+    if (!(static_cast<FloatHolderContext*>(object)->value > data_100b3374)) {
+        holder = static_cast<FloatHolderContext*>(object)->holder;
         if (holder != 0) {
             resource = holder->resource;
             if ((resource != 0) && (resource->ready != 0)) {
