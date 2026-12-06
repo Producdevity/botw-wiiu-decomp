@@ -5,18 +5,18 @@
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ZeroedWord {
     unsigned value;
 };
 } // namespace
 
 extern "C" void* fn_03557ce4(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 
@@ -40,7 +40,7 @@ extern "C" void fn_03548814(void*);
 extern "C" void fn_03557dbc(void*, void*);
 
 namespace {
-struct Object {
+struct StateMemberCallTarget {
     char unknown_0[0xC];
     char member_c[0x12C];
     int state_138;
@@ -50,7 +50,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03557ed0(void* object) {
-    Object* view = (Object*)object;
+    StateMemberCallTarget* view = static_cast<StateMemberCallTarget*>(object);
     if (view->state_138 == 1) {
         fn_03548814(view->member_c);
         fn_03557dbc(object, view->member_140);

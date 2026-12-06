@@ -7,14 +7,14 @@ extern "C" void fn_0355bca0(void*);
 extern "C" void fn_0355bd44(void*);
 
 namespace {
-struct Object {
+struct FlagGateTarget {
     char unknown_0[0x60];
     u8 flag_60;
 };
 } // namespace
 
 extern "C" void fn_0355bde8(void* object) {
-    if (((Object*)object)->flag_60 != 0) {
+    if (static_cast<FlagGateTarget*>(object)->flag_60 != 0) {
         fn_0355bca0(object);
         fn_0355bd44(object);
     }

@@ -13,7 +13,7 @@ struct Target {
     char unknown_0[0x270];
     s8 flag;
 };
-struct Object {
+struct TargetFlagSetTarget {
     char unknown_0[0x74];
     Target* target;
 };
@@ -21,8 +21,8 @@ struct Object {
 
 extern "C" void fn_0350db90(void* object) {
     fn_0327eecc(object);
-    if (fn_03580de8(((Object*)object)->target) == 0) {
-        ((Object*)object)->target->flag = 1;
+    if (fn_03580de8(static_cast<TargetFlagSetTarget*>(object)->target) == 0) {
+        static_cast<TargetFlagSetTarget*>(object)->target->flag = 1;
     }
 }
 

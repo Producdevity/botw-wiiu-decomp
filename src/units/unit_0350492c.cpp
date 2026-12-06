@@ -35,7 +35,7 @@ struct Target {
     s32 flags;
 };
 
-struct Object {
+struct TargetFlagSetTarget {
     unsigned char unknown_0[0x24];
     Target* target;
 };
@@ -43,7 +43,7 @@ struct Object {
 
 extern "C" void fn_035048dc(void* object) {
     fn_0350e33c(object);
-    Target* target = ((Object*)object)->target;
+    Target* target = static_cast<TargetFlagSetTarget*>(object)->target;
     if (target != 0) {
         target->flags |= 0x400;
     }

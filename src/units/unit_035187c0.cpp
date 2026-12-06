@@ -11,7 +11,7 @@ extern "C" void fn_03518088(void* object, unsigned flags) {
 extern "C" void fn_03511f40(void*, void*);
 
 namespace {
-struct Object {
+struct OneShotMemberTarget {
     char unknown_0[4];
     char member_4[0x60];
     unsigned char flag_64;
@@ -19,22 +19,22 @@ struct Object {
 } // namespace
 
 extern "C" void fn_035182b8(void* object, void* argument) {
-    int flag = ((Object*)object)->flag_64;
+    int flag = static_cast<OneShotMemberTarget*>(object)->flag_64;
     if (flag == 0) {
-        void* member = ((Object*)object)->member_4;
+        void* member = static_cast<OneShotMemberTarget*>(object)->member_4;
         fn_03511f40(member, argument);
-        ((Object*)object)->flag_64 = 1;
+        static_cast<OneShotMemberTarget*>(object)->flag_64 = 1;
     }
 }
 
 extern "C" void fn_03511fe4(void*, void*);
 
 extern "C" void fn_035182fc(void* object, void* argument) {
-    int flag = ((Object*)object)->flag_64;
+    int flag = static_cast<OneShotMemberTarget*>(object)->flag_64;
     if (flag != 0) {
-        void* member = ((Object*)object)->member_4;
+        void* member = static_cast<OneShotMemberTarget*>(object)->member_4;
         fn_03511fe4(member, argument);
-        ((Object*)object)->flag_64 = 0;
+        static_cast<OneShotMemberTarget*>(object)->flag_64 = 0;
     }
 }
 

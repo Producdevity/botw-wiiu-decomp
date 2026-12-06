@@ -46,7 +46,7 @@ extern "C" void fn_034dbf6c(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct LinkActiveTarget {
     char unknown_0[0x60];
     unsigned char active;
     char unknown_61[0x57];
@@ -61,7 +61,7 @@ extern "C" void fn_034dbf80(void*);
 extern "C" int data_1046d5b0;
 
 extern "C" void fn_034dc010(void* self) {
-    Object* object = (Object*)self;
+    LinkActiveTarget* object = static_cast<LinkActiveTarget*>(self);
     if (object->active != 0) {
         fn_03205fbc(data_1046d5b0, (int)object->link);
         fn_034dbf80(self);

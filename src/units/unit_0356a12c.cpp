@@ -27,7 +27,7 @@ struct Manager {
     Player* player;
 };
 
-struct Object {
+struct DistanceGateTarget {
     char unknown_0[0x458];
     f32 distance;
 };
@@ -37,7 +37,7 @@ extern "C" s32 fn_03567e24(void* object) {
     Player* player = ((Manager*)data_1047c390)->player;
 
     if (((player != 0) && ((player->locked != 0) || !(player->charge > data_102e3360))) ||
-        !(((Object*)object)->distance < data_102e32b8)) {
+        !(static_cast<DistanceGateTarget*>(object)->distance < data_102e32b8)) {
         return 0;
     }
     return 1;
