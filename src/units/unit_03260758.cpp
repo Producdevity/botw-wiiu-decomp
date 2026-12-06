@@ -57,7 +57,7 @@ struct Vtable {
     void* (*method_104)(void*);
 };
 
-struct Object {
+struct OwnerVtableLookupTarget {
     void* owner;
     char unknown_4[8];
     Vtable* vtable;
@@ -67,10 +67,10 @@ struct Object {
 extern "C" void fn_0379884c(void*, void*);
 
 extern "C" void fn_032602d4(void* self) {
-    Vtable* vtable = ((Object*)self)->vtable;
+    Vtable* vtable = static_cast<OwnerVtableLookupTarget*>(self)->vtable;
     void* target = vtable->method_104(self);
     if (target != 0) {
-        fn_0379884c(((Object*)self)->owner, target);
+        fn_0379884c(static_cast<OwnerVtableLookupTarget*>(self)->owner, target);
     }
 }
 

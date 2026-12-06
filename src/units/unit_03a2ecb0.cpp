@@ -53,7 +53,7 @@ extern "C" void fn_03a2db70(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct MatchClearTarget {
     char unknown_0[0x24];
     unsigned int first;
     unsigned int second;
@@ -63,10 +63,10 @@ struct Object {
 extern "C" void fn_03a2de18(void*, void*);
 
 extern "C" void fn_03a2ec34(void* object, unsigned int value) {
-    if (value == ((Object*)object)->first) {
+    if (value == static_cast<MatchClearTarget*>(object)->first) {
         fn_03a2de18(object, 0);
     }
-    if (value == ((Object*)object)->second) {
-        ((Object*)object)->second = 0U;
+    if (value == static_cast<MatchClearTarget*>(object)->second) {
+        static_cast<MatchClearTarget*>(object)->second = 0U;
     }
 }

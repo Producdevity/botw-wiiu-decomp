@@ -29,7 +29,7 @@ extern "C" void fn_03a745e0(void*, void*);
 extern "C" void fn_04347c50(int, int, int);
 
 namespace {
-struct Object {
+struct StartSizeFlagTarget {
     int start;
     int size;
     char unknown_8[4];
@@ -40,10 +40,10 @@ struct Object {
 
 extern "C" int fn_03a748a4(void* self) {
     fn_03a745e0(self, 0);
-    int start = ((Object*)self)->start;
-    int size = ((Object*)self)->size;
-    fn_04347c50(start + size, ((Object*)self)->value_c, 0);
-    ((Object*)self)->flags |= 8;
+    int start = static_cast<StartSizeFlagTarget*>(self)->start;
+    int size = static_cast<StartSizeFlagTarget*>(self)->size;
+    fn_04347c50(start + size, static_cast<StartSizeFlagTarget*>(self)->value_c, 0);
+    static_cast<StartSizeFlagTarget*>(self)->flags |= 8;
     return 1;
 }
 

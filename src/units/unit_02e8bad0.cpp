@@ -77,7 +77,7 @@ extern "C" int fn_02e89ab4(void*);
 extern "C" int fn_02e89b4c(void*);
 
 namespace {
-struct Object {
+struct ComputedValuesTarget {
     char unknown_0[0x18];
     s32 value_18;
     s32 value_1c;
@@ -88,10 +88,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02e8b630(void* object) {
-    ((Object*)object)->value_18 = fn_02e89a1c(object);
-    ((Object*)object)->value_1c = fn_02e89ab4(object);
-    ((Object*)object)->value_20 = fn_02e89b4c(object);
-    ((Object*)object)->flag = 0;
+    static_cast<ComputedValuesTarget*>(object)->value_18 = fn_02e89a1c(object);
+    static_cast<ComputedValuesTarget*>(object)->value_1c = fn_02e89ab4(object);
+    static_cast<ComputedValuesTarget*>(object)->value_20 = fn_02e89b4c(object);
+    static_cast<ComputedValuesTarget*>(object)->flag = 0;
 }
 
 namespace {

@@ -104,17 +104,17 @@ extern "C" void fn_03195a74(void* object) {
 extern "C" void fn_03196528(void* p, unsigned v) { *(unsigned*)((char*)p + 12) = v; }
 
 namespace {
-struct Object {
+struct ResourceReleaseTarget {
     char unknown_0[0x1B8];
     void* resource;
 };
 } // namespace
 
 extern "C" void fn_031966b4(void* object) {
-    Object* self;
+    ResourceReleaseTarget* self;
     void* resource;
 
-    self = (Object*)object;
+    self = static_cast<ResourceReleaseTarget*>(object);
     resource = self->resource;
     if (resource != 0) {
         fn_031925fc(resource, 1);

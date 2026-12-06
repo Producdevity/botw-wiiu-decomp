@@ -14,7 +14,7 @@ extern "C" s32 data_102e1404;
 extern "C" s32 data_102e1424;
 
 namespace {
-struct Object {
+struct GuardedDestroyTarget {
     s32* vtable;
     s32* secondaryVtable;
     char unknown_8[0x124];
@@ -26,13 +26,13 @@ struct Object {
 
 extern "C" void fn_03552348(void* object, s32 flags) {
     if (object != 0) {
-        void* resource = ((Object*)object)->resource;
-        ((Object*)object)->vtable = &data_102e1404;
-        ((Object*)object)->secondaryVtable = &data_102e1424;
-        ((Object*)object)->guard = 0xDEADCA11;
+        void* resource = static_cast<GuardedDestroyTarget*>(object)->resource;
+        static_cast<GuardedDestroyTarget*>(object)->vtable = &data_102e1404;
+        static_cast<GuardedDestroyTarget*>(object)->secondaryVtable = &data_102e1424;
+        static_cast<GuardedDestroyTarget*>(object)->guard = 0xDEADCA11;
         if (resource != 0) {
             fn_03be1738(resource);
-            ((Object*)object)->resource = 0;
+            static_cast<GuardedDestroyTarget*>(object)->resource = 0;
         }
         fn_035486b0((char*)object + 4, 0U);
         if (flags & 1) {

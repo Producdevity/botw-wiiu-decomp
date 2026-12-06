@@ -38,7 +38,7 @@ extern "C" void fn_0378dc60(int, int);
 extern "C" void fn_0379c1b4(void*, void*, void*);
 
 namespace {
-struct Object {
+struct FieldCopyTarget {
     char unknown_0[0x610];
     char field_610[0xC];
     char field_61c;
@@ -46,7 +46,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_033b8d24(void* object) {
-    Object* self = (Object*)object;
+    FieldCopyTarget* self = static_cast<FieldCopyTarget*>(object);
     fn_0378dc60((int)&self->field_61c, (int)self->field_610);
     fn_0379c1b4(object, (void*)0x2C, (void*)1);
 }

@@ -63,7 +63,7 @@ extern "C" void fn_030bb69c(void*);
 extern "C" void fn_034588ec(void*);
 
 namespace {
-struct Object {
+struct LockedFlagsCallTarget {
     char unknown_0[0x26];
     unsigned short flags;
     char block_28[1];
@@ -71,12 +71,12 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03458e10(void* object) {
-    fn_030bb668(((Object*)object)->block_28);
-    unsigned int flags = ((Object*)object)->flags;
+    fn_030bb668(static_cast<LockedFlagsCallTarget*>(object)->block_28);
+    unsigned int flags = static_cast<LockedFlagsCallTarget*>(object)->flags;
     if ((flags >> 1) & 1) {
         fn_034588ec(object);
     }
-    fn_030bb69c(((Object*)object)->block_28);
+    fn_030bb69c(static_cast<LockedFlagsCallTarget*>(object)->block_28);
 }
 
 extern "C" int fn_0345963c() { return *(int*)(*(char**)(data_1047c3d8 + 268) + 92); }

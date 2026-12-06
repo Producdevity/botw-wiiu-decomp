@@ -30,7 +30,7 @@ extern "C" float data_103c5c40;
 extern "C" float data_103c5d50;
 
 namespace {
-struct Object {
+struct VectorStateTarget {
     char unknown_0[0x14];
     int state;
     char unknown_18[0x34 - 0x18];
@@ -39,8 +39,8 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03b8e788(void* object) {
-    fn_03ba9c84(((Object*)object)->vector, data_103c5d50, data_103c5c40);
-    ((Object*)object)->state = 5;
+    fn_03ba9c84(static_cast<VectorStateTarget*>(object)->vector, data_103c5d50, data_103c5c40);
+    static_cast<VectorStateTarget*>(object)->state = 5;
 }
 
 extern "C" void fn_03b8f138(unsigned short* flags, int bit) {

@@ -104,7 +104,7 @@ struct Target {
     VTable* vtable;
 };
 
-struct Object {
+struct TargetTripleOwner {
     void* context;
     char unknown_4[4];
     Target* second;
@@ -116,23 +116,27 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02c11cd4(void* self) {
-    Target* first = ((Object*)self)->first;
+    Target* first = static_cast<TargetTripleOwner*>(self)->first;
     if (first != 0) {
         fn_02c15cbc(first);
-        Target* current = ((Object*)self)->first;
-        current->vtable->method(current, ((Object*)self)->context);
+        Target* current = static_cast<TargetTripleOwner*>(self)->first;
+        current->vtable->method(current, static_cast<TargetTripleOwner*>(self)->context);
     }
-    Target* second = ((Object*)self)->second;
+    Target* second = static_cast<TargetTripleOwner*>(self)->second;
     if (second != 0) {
         fn_02c1c560(second);
-        Target* current = ((Object*)self)->second;
-        current->vtable->method(current, ((Object*)self)->context);
+        Target* current = static_cast<TargetTripleOwner*>(self)->second;
+        current->vtable->method(current, static_cast<TargetTripleOwner*>(self)->context);
     }
-    Target* third = ((Object*)self)->third;
+    Target* third = static_cast<TargetTripleOwner*>(self)->third;
     if (third != 0) {
-        fn_02c156c4(((Object*)self)->third);
-        fn_02c15a74(((Object*)self)->third, ((Object*)self)->data_1C, ((Object*)self)->context);
-        fn_02c15754(((Object*)self)->third, ((Object*)self)->data_14, ((Object*)self)->context);
+        fn_02c156c4(static_cast<TargetTripleOwner*>(self)->third);
+        fn_02c15a74(static_cast<TargetTripleOwner*>(self)->third,
+                    static_cast<TargetTripleOwner*>(self)->data_1C,
+                    static_cast<TargetTripleOwner*>(self)->context);
+        fn_02c15754(static_cast<TargetTripleOwner*>(self)->third,
+                    static_cast<TargetTripleOwner*>(self)->data_14,
+                    static_cast<TargetTripleOwner*>(self)->context);
     }
 }
 

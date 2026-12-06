@@ -71,7 +71,7 @@ struct Owner {
     void* const* vtable;
 };
 
-struct Object {
+struct IdOwnerTarget {
     Owner* owner;
     char unknown_4[0x10];
     u16 id;
@@ -80,10 +80,10 @@ struct Object {
 
 extern "C" void fn_02d03244(void* object) {
     if (fn_037b7cac(object) != 0) {
-        fn_037b7e9c(object, (u32)((Object*)object)->id, 0);
+        fn_037b7e9c(object, static_cast<u32>(static_cast<IdOwnerTarget*>(object)->id), 0);
         return;
     }
-    Owner* owner = ((Object*)object)->owner;
+    Owner* owner = static_cast<IdOwnerTarget*>(object)->owner;
     if (((QueryFn)owner->vtable[389])(owner) != 0) {
         fn_037b8284(object, &data_101ded30, 0);
         return;

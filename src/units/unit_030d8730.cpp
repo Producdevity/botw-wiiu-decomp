@@ -4,28 +4,28 @@
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ZeroedWord {
     unsigned value;
 };
 } // namespace
 
 extern "C" void* fn_030cb634(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 
 extern "C" void* fn_030cbe50(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 
@@ -398,7 +398,7 @@ extern "C" int fn_030d730c(void*);
 extern "C" void fn_030d733c(int, int);
 
 namespace {
-struct Object {
+struct ModeStoreTarget {
     unsigned char unknown_0[0x79];
     s8 mode;
 };
@@ -407,5 +407,5 @@ struct Object {
 extern "C" void fn_030d7ed8(void* self) {
     s32 mode = fn_030d730c(self);
     fn_030d733c((s32)self, mode);
-    ((Object*)self)->mode = (s8)mode;
+    static_cast<ModeStoreTarget*>(self)->mode = static_cast<s8>(mode);
 }

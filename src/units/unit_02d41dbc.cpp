@@ -56,7 +56,7 @@ struct Handle {
     char unknown_0[0x6C];
     Inner* inner;
 };
-struct Object {
+struct VtableStateFlagTarget {
     char unknown_0[0xE8];
     void* const* vtable;
     char unknown_ec[0x7F4];
@@ -65,7 +65,7 @@ struct Object {
 } // namespace
 
 extern "C" int fn_02d33c5c(void* object) {
-    Object* self = (Object*)object;
+    VtableStateFlagTarget* self = static_cast<VtableStateFlagTarget*>(object);
     Inner* inner;
 
     if ((self->state >> 0x17U) & 1) {

@@ -14,7 +14,7 @@ extern "C" void* fn_0308e578(unsigned);
 extern "C" s32 data_102e9ba8;
 
 namespace {
-struct Object {
+struct ValuePairVtableInitTarget {
     s32* vtable;
     s32 first;
     s32 second;
@@ -22,9 +22,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_035c619c(void* memory, s32 first, s32 second) {
-    Object* object = (Object*)memory;
+    ValuePairVtableInitTarget* object = static_cast<ValuePairVtableInitTarget*>(memory);
 
-    if ((object != 0) || (object = (Object*)fn_0308e578(0xCU), ((object == 0) == 0))) {
+    if ((object != 0) || (object = static_cast<ValuePairVtableInitTarget*>(fn_0308e578(0xCU)),
+                          ((object == 0) == 0))) {
         object->second = second;
         object->first = first;
         object->vtable = &data_102e9ba8;
@@ -34,9 +35,10 @@ extern "C" void fn_035c619c(void* memory, s32 first, s32 second) {
 extern "C" s32 data_102e9bb8;
 
 extern "C" void fn_035c61fc(void* memory, s32 first, s32 second) {
-    Object* object = (Object*)memory;
+    ValuePairVtableInitTarget* object = static_cast<ValuePairVtableInitTarget*>(memory);
 
-    if ((object != 0) || (object = (Object*)fn_0308e578(0xCU), ((object == 0) == 0))) {
+    if ((object != 0) || (object = static_cast<ValuePairVtableInitTarget*>(fn_0308e578(0xCU)),
+                          ((object == 0) == 0))) {
         object->second = second;
         object->first = first;
         object->vtable = &data_102e9bb8;
@@ -46,9 +48,10 @@ extern "C" void fn_035c61fc(void* memory, s32 first, s32 second) {
 extern "C" s32 data_102e9bc8;
 
 extern "C" void fn_035c625c(void* memory, s32 first, s32 second) {
-    Object* object = (Object*)memory;
+    ValuePairVtableInitTarget* object = static_cast<ValuePairVtableInitTarget*>(memory);
 
-    if ((object != 0) || (object = (Object*)fn_0308e578(0xCU), ((object == 0) == 0))) {
+    if ((object != 0) || (object = static_cast<ValuePairVtableInitTarget*>(fn_0308e578(0xCU)),
+                          ((object == 0) == 0))) {
         object->second = second;
         object->first = first;
         object->vtable = &data_102e9bc8;
@@ -58,9 +61,10 @@ extern "C" void fn_035c625c(void* memory, s32 first, s32 second) {
 extern "C" s32 data_102e9be8;
 
 extern "C" void fn_035c632c(void* memory, s32 first, s32 second) {
-    Object* object = (Object*)memory;
+    ValuePairVtableInitTarget* object = static_cast<ValuePairVtableInitTarget*>(memory);
 
-    if ((object != 0) || (object = (Object*)fn_0308e578(0xCU), ((object == 0) == 0))) {
+    if ((object != 0) || (object = static_cast<ValuePairVtableInitTarget*>(fn_0308e578(0xCU)),
+                          ((object == 0) == 0))) {
         object->second = second;
         object->first = first;
         object->vtable = &data_102e9be8;

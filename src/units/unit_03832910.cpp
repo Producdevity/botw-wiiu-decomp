@@ -65,7 +65,7 @@ extern "C" BufferedSafeString* fn_0382e178(BufferedSafeString* self, const SafeS
 extern "C" void* fn_0382e32c(void* storage) { return zeroed_pair::construct(storage); }
 
 namespace {
-struct Object {
+struct MaskedFlagGate {
     char unknown_0[0xE];
     unsigned short flags_e;
     char unknown_10[2];
@@ -75,7 +75,7 @@ struct Object {
 
 extern "C" int fn_0382facc(void* object, int index, int first_flag, int second_flag,
                            int third_flag) {
-    Object* view = (Object*)object;
+    MaskedFlagGate* view = static_cast<MaskedFlagGate*>(object);
     if (!(view->mask & (unsigned short)(1 << index)) &&
         ((first_flag != 0) ||
          ((second_flag == 0) && (third_flag != 0) && ((view->flags_e >> 9U) & 1)))) {

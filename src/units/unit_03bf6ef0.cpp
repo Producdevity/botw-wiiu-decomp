@@ -213,7 +213,7 @@ extern "C" unsigned fn_03bf65a8(void*);
 extern "C" void fn_0434ac38(void*, unsigned int);
 
 namespace {
-struct Object {
+struct SizePairFreeTarget {
     char unknown_0[0x20];
     unsigned int first_size;
     char unknown_24[4];
@@ -222,7 +222,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03bf65b0(void* self) {
-    Object* object = static_cast<Object*>(self);
+    SizePairFreeTarget* object = static_cast<SizePairFreeTarget*>(self);
     void* second;
 
     fn_0434ac38((void*)fn_03bf65a0(object), object->first_size);

@@ -69,16 +69,16 @@ extern "C" void fn_03629268(void* storage) {
 extern "C" s32 data_102fd404;
 
 namespace {
-struct Object {
+struct ValueTablePair {
     s32 value;
     s32* table;
 };
 } // namespace
 
 extern "C" void fn_0362937c(void* memory, s32 value) {
-    Object* object = (Object*)memory;
+    ValueTablePair* object = static_cast<ValueTablePair*>(memory);
 
-    if (object != 0 || (object = (Object*)fn_0308e578(8U), object != 0)) {
+    if (object != 0 || (object = static_cast<ValueTablePair*>(fn_0308e578(8U)), object != 0)) {
         object->value = value;
         object->table = &data_102fd404;
     }

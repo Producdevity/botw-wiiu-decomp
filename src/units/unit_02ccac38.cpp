@@ -40,7 +40,7 @@ struct Vtable {
     void (*handler)(void*, int);
 };
 
-struct Object {
+struct FlaggedHandlerTarget {
     char unknown_0[0xE8];
     Vtable* vtable;
     char unknown_ec[0x815];
@@ -49,14 +49,14 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02cca05c(void** self) {
-    Object* object = static_cast<Object*>(*self);
+    FlaggedHandlerTarget* object = static_cast<FlaggedHandlerTarget*>(*self);
     if (object->flag != 0) {
         if (fn_02d94010(object) != 0) {
             if (data_10469978 != 0) {
                 fn_02ebccb8(data_10469978);
             }
         } else {
-            object = static_cast<Object*>(*self);
+            object = static_cast<FlaggedHandlerTarget*>(*self);
             object->vtable->handler(object, 0);
         }
     }

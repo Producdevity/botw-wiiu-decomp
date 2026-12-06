@@ -41,7 +41,7 @@ struct InferredObject;
 extern "C" unsigned int fn_02d82148(const void*);
 
 namespace {
-struct Object {
+struct TargetFlagGate {
     InferredObject* target;
     char unknown_4[0x58];
     unsigned char flag;
@@ -49,7 +49,7 @@ struct Object {
 } // namespace
 
 extern "C" unsigned char fn_02cb6c80(void* object) {
-    Object* self = (Object*)object;
+    TargetFlagGate* self = static_cast<TargetFlagGate*>(object);
     int result = 1;
 
     if (fn_02d82148(self->target) == 0 && self->flag == 0) {

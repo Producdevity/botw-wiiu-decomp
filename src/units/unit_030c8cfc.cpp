@@ -3,7 +3,7 @@
 #include "botw/buffered_safe_string.h"
 
 namespace {
-struct Object {
+struct MemberResetTarget {
     char unknown_0[8];
     char member[1];
     char unknown_9[0x64B];
@@ -18,10 +18,11 @@ extern "C" bool fn_03c124c0(const void*);
 extern "C" void fn_03c15abc(void*);
 
 extern "C" void fn_030c7888(void* object) {
-    if (fn_03c124c0((const InferredObject*)((Object*)object)->member) != 0) {
-        fn_03c15abc(((Object*)object)->member);
+    if (fn_03c124c0(reinterpret_cast<const InferredObject*>(
+            static_cast<MemberResetTarget*>(object)->member)) != 0) {
+        fn_03c15abc(static_cast<MemberResetTarget*>(object)->member);
     }
-    ((Object*)object)->value_654 = 0;
+    static_cast<MemberResetTarget*>(object)->value_654 = 0;
 }
 
 extern "C" void fn_030c7bc8(void* p, unsigned char v) { *((unsigned char*)p + 1604) = v; }

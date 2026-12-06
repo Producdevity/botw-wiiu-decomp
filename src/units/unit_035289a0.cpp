@@ -16,7 +16,7 @@ extern "C" f32 data_102d7c8c;
 extern "C" s32 data_10555e38;
 
 namespace {
-struct Object {
+struct ScalarInitTarget {
     char unknown_0[0x144];
     f32 value;
 };
@@ -24,7 +24,7 @@ struct Object {
 
 extern "C" void fn_03528630(void* object) {
     fn_0354ed84((char*)object + 4, &data_10555e38);
-    ((Object*)object)->value = data_102d7c8c;
+    static_cast<ScalarInitTarget*>(object)->value = data_102d7c8c;
 }
 
 extern "C" unsigned data_1048b75c;

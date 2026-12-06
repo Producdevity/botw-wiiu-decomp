@@ -134,7 +134,7 @@ extern "C" void fn_03c1942c(void*);
 extern "C" unsigned char fn_03c2dabc(void);
 
 namespace {
-struct Object {
+struct LockedMemberCallTarget {
     char unknown_0[4];
     char member[0x178];
     void* handler;
@@ -146,16 +146,16 @@ struct Object {
 
 extern "C" void fn_030c6c88(void* object, void* first, void* second, void* third, void* fourth) {
     if ((fn_030c66dc(object, first, second, third, fourth) != 0) && (fn_03c2dabc() != 0)) {
-        if ((s32)((Object*)object)->locked != 0) {
-            void* lock = ((Object*)object)->lock;
+        if (static_cast<s32>(static_cast<LockedMemberCallTarget*>(object)->locked) != 0) {
+            void* lock = static_cast<LockedMemberCallTarget*>(object)->lock;
             fn_030bb668(lock);
-            fn_03c1942c(((Object*)object)->member);
+            fn_03c1942c(static_cast<LockedMemberCallTarget*>(object)->member);
             fn_030bb69c(lock);
         } else {
-            fn_03c1942c(((Object*)object)->member);
+            fn_03c1942c(static_cast<LockedMemberCallTarget*>(object)->member);
         }
-        if (((Object*)object)->handler != 0) {
-            fn_030c77d0(((Object*)object)->handler);
+        if (static_cast<LockedMemberCallTarget*>(object)->handler != 0) {
+            fn_030c77d0(static_cast<LockedMemberCallTarget*>(object)->handler);
         }
     }
 }

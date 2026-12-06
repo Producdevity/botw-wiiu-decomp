@@ -9,7 +9,7 @@ struct ListHead {
     int last;
 };
 
-struct Object {
+struct ListHeadAllocTarget {
     char unknown_0[0x1C];
     ListHead* list;
 };
@@ -21,7 +21,7 @@ extern "C" int fn_034ff800(void* object, void* heap) {
         list->first = 0;
         list->last = 0;
     }
-    ((Object*)object)->list = list;
+    static_cast<ListHeadAllocTarget*>(object)->list = list;
     return 1;
 }
 

@@ -29,18 +29,18 @@ struct Owner {
     char unknown_0[0x50];
     void* object;
 };
-struct Object {
+struct VtableSlotCallTarget {
     char unknown_0[0xC];
     void* const* vtable;
 };
 } // namespace
 
 extern "C" void fn_034ee3cc(void* owner) {
-    Object* object;
+    VtableSlotCallTarget* object;
 
     if ((void*)((Owner*)owner)->object != 0) {
         fn_037fbff0();
-        object = (Object*)((Owner*)owner)->object;
+        object = static_cast<VtableSlotCallTarget*>(static_cast<Owner*>(owner)->object);
         ((s32 (*)(void*))(object->vtable)[9])(object);
         ((Owner*)owner)->object = 0;
         fn_037fbff0();

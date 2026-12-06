@@ -109,7 +109,7 @@ extern "C" bool fn_02c1b27c(Opaque_fn_02c1b27c* object, void* key) {
 }
 
 namespace {
-struct Object {
+struct PredicateVtableTarget {
     unsigned char unknown_0[0xE8];
     void* const* vtable;
 };
@@ -119,7 +119,8 @@ typedef int (*Predicate)();
 
 extern "C" unsigned char fn_02c1b300(void* object) {
     int result = 0;
-    if (object != 0 && ((Predicate)((Object*)object)->vtable[253])() != 0) {
+    if (object != 0 && reinterpret_cast<Predicate>(
+                           static_cast<PredicateVtableTarget*>(object)->vtable[253])() != 0) {
         result = 1;
     }
     return result;

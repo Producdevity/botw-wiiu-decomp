@@ -35,7 +35,7 @@ extern "C" void fn_02fedacc() {}
 extern "C" int fn_02fed1dc();
 
 namespace {
-struct Object {
+struct CountFlagGate {
     char unknown_0[0x1B78];
     int count;
     char unknown_1b7c[8];
@@ -46,8 +46,9 @@ struct Object {
 } // namespace
 
 extern "C" int fn_02feed08(void* object) {
-    if (((Object*)object)->count <= 0 || ((Object*)object)->flag_1b84 == 0 ||
-        (((Object*)object)->flag_1bbc != 0 && fn_02fed1dc() == 0)) {
+    if (static_cast<CountFlagGate*>(object)->count <= 0 ||
+        static_cast<CountFlagGate*>(object)->flag_1b84 == 0 ||
+        (static_cast<CountFlagGate*>(object)->flag_1bbc != 0 && fn_02fed1dc() == 0)) {
         return 0;
     }
     return 1;

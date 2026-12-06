@@ -62,14 +62,14 @@ extern "C" void fn_03949674(int);
 extern "C" void fn_0378fd38(void* object) { fn_03949674(*(int*)((char*)object + 264)); }
 
 namespace {
-struct Object {
+struct SaturatingCounterTarget {
     char unknown_0[0x117];
     unsigned char counter;
 };
 } // namespace
 
 extern "C" void fn_0378fd5c(void* self) {
-    Object* object = (Object*)self;
+    SaturatingCounterTarget* object = static_cast<SaturatingCounterTarget*>(self);
     unsigned char counter = object->counter;
     if (counter != 0xFF) {
         object->counter = counter + 1;

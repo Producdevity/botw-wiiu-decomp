@@ -35,14 +35,14 @@ typedef unsigned char u8;
 extern "C" void fn_038feb08(void*);
 
 namespace {
-struct Object {
+struct FlagGateTarget {
     char unknown_0[0x6C];
     u8 flag_6c;
 };
 } // namespace
 
 extern "C" s32 fn_038fef68(void* object) {
-    if (((Object*)object)->flag_6c == 0) {
+    if (static_cast<FlagGateTarget*>(object)->flag_6c == 0) {
         return 0;
     }
     fn_038feb08(object);

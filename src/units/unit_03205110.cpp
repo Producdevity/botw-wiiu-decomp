@@ -110,7 +110,7 @@ extern "C" void fn_03202390(InferredObject* object) { object->value |= 0x4u; }
 extern "C" void fn_0320b6a0(void*);
 
 namespace {
-struct Object {
+struct BufferReleaseTarget {
     char unknown_0[0x728];
     void* buffer;
     char unknown_72c[4];
@@ -119,12 +119,12 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03204db4(void* self) {
-    unsigned int flags = ((Object*)self)->flags;
+    unsigned int flags = static_cast<BufferReleaseTarget*>(self)->flags;
     if (((flags >> 19) & 1) ^ 1) {
-        void* buffer = ((Object*)self)->buffer;
+        void* buffer = static_cast<BufferReleaseTarget*>(self)->buffer;
         if (buffer != 0) {
             fn_0320b6a0(buffer);
-            ((Object*)self)->buffer = 0;
+            static_cast<BufferReleaseTarget*>(self)->buffer = 0;
         }
     }
 }

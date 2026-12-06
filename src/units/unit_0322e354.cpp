@@ -260,14 +260,14 @@ extern "C" int fn_0324d56c(void*);
 extern "C" int fn_0324d61c(void*, void*);
 
 namespace {
-struct Object {
+struct MemberQueryTarget {
     char unknown_0[8];
     char member[1];
 };
 } // namespace
 
 extern "C" s32 fn_0322f74c(void* object) {
-    Object* self = (Object*)object;
+    MemberQueryTarget* self = static_cast<MemberQueryTarget*>(object);
     s32 result = 0;
 
     if (fn_0324d56c(self) != 0) {
@@ -299,7 +299,7 @@ extern "C" void fn_032301e8(char* object, void* arg) {
 extern "C" void* fn_03230644(void* p) { return (char*)p + 8; }
 
 extern "C" s32 fn_03230bdc(void* object) {
-    Object* self = (Object*)object;
+    MemberQueryTarget* self = static_cast<MemberQueryTarget*>(object);
     s32 result = 0;
 
     if (fn_0324d56c(self) != 0) {

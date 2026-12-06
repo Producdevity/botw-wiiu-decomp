@@ -157,7 +157,7 @@ extern "C" void fn_0308e6d0(void*);
 extern "C" void fn_0333bcec(void*, unsigned);
 
 namespace {
-struct Object {
+struct MemberDestroyTarget {
     char unknown_0[0x58];
     char member[1];
 };
@@ -165,7 +165,7 @@ struct Object {
 
 extern "C" void fn_034ca8a0(void* object, unsigned int flags) {
     if (object != 0) {
-        fn_0333bcec(((Object*)object)->member, 2U);
+        fn_0333bcec(static_cast<MemberDestroyTarget*>(object)->member, 2U);
         if (flags & 1) {
             fn_0308e6d0(object);
         }
@@ -175,18 +175,18 @@ extern "C" void fn_034ca8a0(void* object, unsigned int flags) {
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ZeroedWord {
     unsigned value;
 };
 } // namespace
 
 extern "C" void* fn_034cc1b8(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 

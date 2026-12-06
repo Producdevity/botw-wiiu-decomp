@@ -5,7 +5,7 @@
 extern "C" void fn_03bf8bd0(void*, void*);
 
 namespace {
-struct Object {
+struct FlagsMemberCallTarget {
     char unknown_0[4];
     char member_4[4];
     int flags_8;
@@ -15,11 +15,11 @@ struct Object {
 } // namespace
 
 extern "C" void fn_039e2044(void* self, void* argument) {
-    int flags = ((Object*)self)->flags_8;
+    int flags = static_cast<FlagsMemberCallTarget*>(self)->flags_8;
     if (flags & 1) {
-        fn_03bf8bd0(((Object*)self)->member_4, argument);
+        fn_03bf8bd0(static_cast<FlagsMemberCallTarget*>(self)->member_4, argument);
     }
-    int* field = &((Object*)self)->value_80;
+    int* field = &static_cast<FlagsMemberCallTarget*>(self)->value_80;
     *field = 0;
 }
 

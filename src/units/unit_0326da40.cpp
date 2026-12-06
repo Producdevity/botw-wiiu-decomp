@@ -32,7 +32,7 @@ extern "C" void fn_0326d2ec(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct FlagsOrTarget {
     char unknown_0[0x20];
     int flags;
 };
@@ -50,7 +50,7 @@ extern "C" Singleton* data_1047aff0;
 extern "C" void fn_0326d378(void* object) {
     if ((data_1047aff0 == 0) || (data_1047aff0->state != 1)) {
         fn_03417cc4(0);
-        ((Object*)object)->flags |= 1;
+        static_cast<FlagsOrTarget*>(object)->flags |= 1;
     }
 }
 

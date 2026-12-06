@@ -7,7 +7,7 @@ typedef int s32;
 extern "C" void fn_03581858(void*);
 
 namespace {
-struct Object {
+struct ActiveCounterTarget {
     unsigned char unknown_0[0x40];
     u8 active;
     unsigned char unknown_41[0x27D9];
@@ -18,11 +18,11 @@ struct Object {
 extern "C" void fn_03581900(void* object) {
     u16 counter;
 
-    if (((Object*)object)->active != 0) {
+    if (static_cast<ActiveCounterTarget*>(object)->active != 0) {
         fn_03581858(object);
-        counter = ((Object*)object)->counter;
+        counter = static_cast<ActiveCounterTarget*>(object)->counter;
         if (counter != 0) {
-            ((Object*)object)->counter = counter - 1;
+            static_cast<ActiveCounterTarget*>(object)->counter = counter - 1;
         }
     }
 }

@@ -7,14 +7,14 @@ extern "C" void* fn_02e36a68(void* storage) { return zeroed_pair::construct(stor
 extern "C" void fn_0434bff8(int, int, int, int);
 
 namespace {
-struct Object {
+struct DirtyFlagGate {
     unsigned char unknown_0[0x2E8];
     unsigned char dirty;
 };
 } // namespace
 
 extern "C" void fn_02e37038(int base, void* object, int force) {
-    if (force == 0 || static_cast<Object*>(object)->dirty != 0) {
+    if (force == 0 || static_cast<DirtyFlagGate*>(object)->dirty != 0) {
         fn_0434bff8(reinterpret_cast<int>(object), base + 0x3C, 0xC0, 0);
     }
 }

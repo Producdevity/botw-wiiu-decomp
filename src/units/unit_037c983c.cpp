@@ -61,7 +61,7 @@ extern "C" void fn_037bf378(void*, void*, int);
 extern "C" void* data_1046e110;
 
 namespace {
-struct Object {
+struct OwnerNotifyTarget {
     char unknown_0[0x63C];
     void* owner;
 };
@@ -73,7 +73,7 @@ struct Manager {
 } // namespace
 
 extern "C" void fn_037c64cc(void* object) {
-    void* owner = ((Object*)object)->owner;
+    void* owner = static_cast<OwnerNotifyTarget*>(object)->owner;
     if (owner != 0) {
         fn_037bf378(owner, object, 1);
     }

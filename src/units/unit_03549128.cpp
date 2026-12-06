@@ -72,7 +72,7 @@ extern "C" void fn_0354ebac(void*);
 extern "C" void fn_03bb6048(int);
 
 namespace {
-struct Object {
+struct ValueGatedFlagTarget {
     char unknown_0[0x6C];
     int value_6c;
     char unknown_70[0xB2];
@@ -83,7 +83,7 @@ struct Object {
 extern "C" void fn_0354906c(void* object) {
     fn_03bb6048((int)object + 0xEC);
     fn_0354ebac(object);
-    if (((Object*)object)->value_6c == 0) {
-        ((Object*)object)->flag_122 = 0;
+    if (static_cast<ValueGatedFlagTarget*>(object)->value_6c == 0) {
+        static_cast<ValueGatedFlagTarget*>(object)->flag_122 = 0;
     }
 }

@@ -32,13 +32,13 @@ struct WordPair {
     unsigned second;
 };
 
-struct Object {
+struct SlotArrayRecord {
     unsigned char unknown_0[12];
     const unsigned char* vtable;
     unsigned short slots[4];
     WordPair pair;
 };
-typedef char ObjectSize[sizeof(Object) == 32 ? 1 : -1];
+typedef char ObjectSize[sizeof(SlotArrayRecord) == 32 ? 1 : -1];
 
 inline WordPair* construct_pair(WordPair* pair) {
     if (!pair)
@@ -52,9 +52,9 @@ inline WordPair* construct_pair(WordPair* pair) {
 } // namespace
 
 extern "C" void* fn_037b7cf0(void* storage, const void* source) {
-    Object* object = static_cast<Object*>(storage);
+    SlotArrayRecord* object = static_cast<SlotArrayRecord*>(storage);
     if (!object) {
-        object = static_cast<Object*>(fn_0308e578(sizeof(Object)));
+        object = static_cast<SlotArrayRecord*>(fn_0308e578(sizeof(SlotArrayRecord)));
         if (!object)
             return object;
     }

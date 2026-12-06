@@ -135,7 +135,7 @@ extern "C" void* fn_0308e578(unsigned);
 extern "C" void* fn_0378c550(void*);
 
 namespace {
-struct Object {
+struct RecordBoundsInitTarget {
     s32 first;
     char record[8];
     s32 last;
@@ -143,9 +143,10 @@ struct Object {
 } // namespace
 
 extern "C" void* fn_0384be44(void* memory) {
-    Object* object = (Object*)memory;
+    RecordBoundsInitTarget* object = static_cast<RecordBoundsInitTarget*>(memory);
 
-    if ((object != 0) || (object = (Object*)fn_0308e578(0x10U), ((object == 0) == 0))) {
+    if ((object != 0) ||
+        (object = static_cast<RecordBoundsInitTarget*>(fn_0308e578(0x10U)), ((object == 0) == 0))) {
         object->first = 0;
         fn_0378c550(object->record);
         object->last = 0;

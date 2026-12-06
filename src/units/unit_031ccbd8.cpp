@@ -36,7 +36,7 @@ extern "C" void fn_031c438c(void*);
 extern "C" void fn_0388bb4c(int);
 
 namespace {
-struct Object {
+struct ResourceChildReleaseTarget {
     char unknown_0[0x174A8];
     s32 resource;
     char unknown_174ac[4];
@@ -45,7 +45,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_031c8dfc(void* object) {
-    Object* self = (Object*)object;
+    ResourceChildReleaseTarget* self = static_cast<ResourceChildReleaseTarget*>(object);
 
     s32 resource = self->resource;
     if (resource != 0) {

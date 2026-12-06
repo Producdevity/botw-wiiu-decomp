@@ -121,14 +121,14 @@ extern "C" float data_102e94d8;
 extern "C" float data_102e95ec;
 
 namespace {
-struct Object {
+struct FlagsMaskGate {
     unsigned char unknown_0[8];
     int flags;
 };
 } // namespace
 
 extern "C" float fn_035bd048(void* self) {
-    if (static_cast<Object*>(self)->flags & 0x220) {
+    if (static_cast<FlagsMaskGate*>(self)->flags & 0x220) {
         return data_102e95ec;
     }
     return data_102e94d8;

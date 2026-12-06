@@ -36,7 +36,7 @@ struct Target {
     void* resource;
 };
 
-struct Object {
+struct TargetResourceReleaseTarget {
     char unknown_0[0x14];
     Target* target;
 };
@@ -46,12 +46,12 @@ extern "C" void fn_0350b448(void* object) {
     void* resource;
     Target* target;
 
-    target = ((Object*)object)->target;
+    target = static_cast<TargetResourceReleaseTarget*>(object)->target;
     if (target != 0) {
         resource = target->resource;
         if (resource != 0) {
             fn_03596280(target);
-            fn_03595f28(((Object*)object)->target, 0U);
+            fn_03595f28(static_cast<TargetResourceReleaseTarget*>(object)->target, 0U);
             fn_03be1738(resource);
         }
     }

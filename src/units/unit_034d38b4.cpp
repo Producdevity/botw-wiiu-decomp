@@ -50,18 +50,18 @@ extern "C" void fn_034ce720(void* object, unsigned flags) {
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ZeroedWord {
     unsigned value;
 };
 } // namespace
 
 extern "C" void* fn_034cecbc(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 
@@ -81,11 +81,11 @@ extern "C" void fn_034ceea0(void* object, unsigned flags) {
 
 extern "C" void* fn_034cf37c(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 
@@ -127,7 +127,7 @@ extern "C" void fn_034d1090(void*, void*, void*, void*);
 extern "C" unsigned char data_102cd310[];
 
 namespace {
-struct Object {
+struct TableValueInitTarget {
     char unknown_0[0x3C];
     const void* table;
     int value_40;
@@ -137,8 +137,8 @@ struct Object {
 extern "C" void* fn_034d1614(void* self, void* first, void* second, void* third) {
     if (self != 0 || (self = fn_0308e578(0x44)) != 0) {
         fn_034d1090(self, first, second, third);
-        ((Object*)self)->table = data_102cd310;
-        ((Object*)self)->value_40 = 0;
+        static_cast<TableValueInitTarget*>(self)->table = data_102cd310;
+        static_cast<TableValueInitTarget*>(self)->value_40 = 0;
     }
     return self;
 }

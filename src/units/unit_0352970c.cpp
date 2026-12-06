@@ -14,7 +14,7 @@ extern "C" s32 data_10555e7c;
 extern "C" s32 data_10555e84;
 
 namespace {
-struct Object {
+struct MemberResultTarget {
     char unknown_0[4];
     char member[0x13C];
     u8 alternate;
@@ -24,7 +24,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03529428(void* object) {
-    Object* self = (Object*)object;
+    MemberResultTarget* self = static_cast<MemberResultTarget*>(object);
 
     void* member = self->member;
     if (self->alternate != 0) {

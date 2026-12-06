@@ -18,7 +18,7 @@ struct Owner {
     char unknown_0[0xE8];
     ClassInfo* info;
 };
-struct Object {
+struct RegisteredPendingTarget {
     Owner* owner;
     char unknown_4[0x28];
     void* pending;
@@ -39,18 +39,18 @@ extern "C" void fn_032d11e0(void* self) {
     void* target;
     void* pending;
     fn_032d2480(self);
-    if (((Object*)self)->registered != 0) {
-        owner = ((Object*)self)->owner;
+    if (static_cast<RegisteredPendingTarget*>(self)->registered != 0) {
+        owner = static_cast<RegisteredPendingTarget*>(self)->owner;
         target = owner->info->get_target(owner);
         if (target != 0) {
             fn_034666c4(target);
         }
-        ((Object*)self)->registered = 0;
+        static_cast<RegisteredPendingTarget*>(self)->registered = 0;
     }
-    pending = ((Object*)self)->pending;
+    pending = static_cast<RegisteredPendingTarget*>(self)->pending;
     if (pending != 0) {
         fn_03479bc8(data_1046fe50, pending);
-        ((Object*)self)->pending = 0;
+        static_cast<RegisteredPendingTarget*>(self)->pending = 0;
     }
 }
 

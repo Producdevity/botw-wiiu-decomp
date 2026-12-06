@@ -44,7 +44,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" int data_102e70a4;
 
 namespace {
-struct Object {
+struct MemberPairCallTarget {
     char unknown_0[0xe2c];
     char member_e2c[1];
 };
@@ -60,7 +60,7 @@ extern "C" void fn_03593684(void* object) {
     fn_035935b8(object);
     pair.second = &data_10263910;
     pair.first = &data_102e70a4;
-    fn_03593430(object, static_cast<Object*>(object)->member_e2c, &pair, 0, 0);
+    fn_03593430(object, static_cast<MemberPairCallTarget*>(object)->member_e2c, &pair, 0, 0);
 }
 
 extern "C" void fn_0359429c() {}

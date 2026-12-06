@@ -39,7 +39,7 @@ extern "C" void fn_03b22da8(unsigned* object) {
 }
 
 namespace {
-struct Object {
+struct MemberVtableDestroyTarget {
     char unknown_0[4];
     void* member;
     int* vtable;
@@ -51,7 +51,7 @@ extern "C" void fn_0308e6d0(void*);
 extern "C" int data_10372740;
 
 extern "C" void fn_03b2458c(void* object, int flags) {
-    Object* view = (Object*)object;
+    MemberVtableDestroyTarget* view = static_cast<MemberVtableDestroyTarget*>(object);
     if (object != 0) {
         view->vtable = &data_10372740;
         fn_0308e6d0(view->member);

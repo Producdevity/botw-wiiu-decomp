@@ -13,12 +13,14 @@ extern "C" void fn_03a2b1e0(int, void*, int);
 extern "C" unsigned* fn_03a38bf4(unsigned* context);
 
 namespace {
-struct Object {
+struct HandleOwnerTarget {
     char unknown_0[0xB0];
     int handle;
 };
 
-inline Object* fields(void* object) { return reinterpret_cast<Object*>(object); }
+inline HandleOwnerTarget* fields(void* object) {
+    return reinterpret_cast<HandleOwnerTarget*>(object);
+}
 } // namespace
 
 extern "C" void fn_02f0826c(void* object, void* target) {

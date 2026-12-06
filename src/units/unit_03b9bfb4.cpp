@@ -11,7 +11,7 @@ extern "C" void fn_03b9a020(void*, void*);
 extern "C" void fn_03ba745c(void*);
 
 namespace {
-struct Object {
+struct OwnerResourceInitTarget {
     unsigned char unknown_0[4];
     void* owner;
     unsigned char unknown_8[0x38];
@@ -23,7 +23,7 @@ struct Object {
 
 extern "C" void fn_03b9aefc(void* self) {
     void* resource;
-    Object* object = static_cast<Object*>(self);
+    OwnerResourceInitTarget* object = static_cast<OwnerResourceInitTarget*>(self);
 
     fn_03b9a020(object->owner, object);
     resource = object->resource;

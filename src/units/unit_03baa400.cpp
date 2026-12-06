@@ -5,7 +5,7 @@ extern "C" void fn_030bb69c(void*);
 extern "C" void fn_03bc35f0(void*, void*);
 
 namespace {
-struct Object {
+struct LockedTargetCallTarget {
     char unknown_0[0x44];
     void* argument;
     char mutex[1];
@@ -15,11 +15,12 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03ba992c(void* object) {
-    if (((Object*)object)->target != 0) {
-        void* mutex = ((Object*)object)->mutex;
+    if (static_cast<LockedTargetCallTarget*>(object)->target != 0) {
+        void* mutex = static_cast<LockedTargetCallTarget*>(object)->mutex;
 
         fn_030bb668(mutex);
-        fn_03bc35f0(((Object*)object)->target, ((Object*)object)->argument);
+        fn_03bc35f0(static_cast<LockedTargetCallTarget*>(object)->target,
+                    static_cast<LockedTargetCallTarget*>(object)->argument);
         fn_030bb69c(mutex);
     }
 }

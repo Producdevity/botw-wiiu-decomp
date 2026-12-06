@@ -41,7 +41,7 @@ extern "C" void* fn_0308e578(unsigned size);
 extern "C" void fn_03a3e24c(void*);
 
 namespace {
-struct Object {
+struct TwoTableInitTarget {
     unsigned char unknown_0[12];
     const void* first;
     const void* second;
@@ -56,9 +56,9 @@ extern "C" void* fn_03603b10(void* object) {
     result = object;
     if ((result != 0) || (result = fn_0308e578(0xA4U), ((result == 0) == 0))) {
         fn_03a3e24c(result);
-        ((Object*)result)->first = data_102f8d20;
-        ((Object*)result)->second = data_102f8f48;
-        ((Object*)result)->value = 0;
+        static_cast<TwoTableInitTarget*>(result)->first = data_102f8d20;
+        static_cast<TwoTableInitTarget*>(result)->second = data_102f8f48;
+        static_cast<TwoTableInitTarget*>(result)->value = 0;
     }
     return result;
 }

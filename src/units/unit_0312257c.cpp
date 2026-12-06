@@ -46,7 +46,7 @@ extern "C" void fn_0311f3ac(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct FlagsValueSource {
     unsigned char unknown_0[6];
     unsigned short flags;
     unsigned char unknown_8[0x24];
@@ -56,8 +56,8 @@ struct Object {
 
 extern "C" int fn_0311f664(signed char* out_flag, void* source) {
     if (source != 0) {
-        *out_flag = (static_cast<Object*>(source)->flags >> 1) & 1;
-        return static_cast<Object*>(source)->value;
+        *out_flag = (static_cast<FlagsValueSource*>(source)->flags >> 1) & 1;
+        return static_cast<FlagsValueSource*>(source)->value;
     }
     return -1;
 }

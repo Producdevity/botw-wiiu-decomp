@@ -100,7 +100,7 @@ typedef int s32;
 extern "C" void fn_038ccdec(void*);
 
 namespace {
-struct Object {
+struct VtableSlotCallTarget {
     char unknown_0[0xA4];
     void* const* vtable;
 };
@@ -109,7 +109,8 @@ struct Object {
 extern "C" void fn_038cce54(void* object) {
     fn_038ccdec(object);
     if (object != 0) {
-        ((s32 (*)(void*, s32))((Object*)object)->vtable[7])(object, 3);
+        reinterpret_cast<s32 (*)(void*, s32)>(
+            static_cast<VtableSlotCallTarget*>(object)->vtable[7])(object, 3);
     }
 }
 

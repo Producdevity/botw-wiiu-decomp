@@ -1,7 +1,7 @@
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ZeroedWordPair {
     unsigned first;
     unsigned second;
 };
@@ -9,11 +9,11 @@ struct Storage {
 
 extern "C" void* fn_03c5b3c8(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWordPair));
         if (!storage)
             return storage;
     }
-    Storage* result = static_cast<Storage*>(storage);
+    ZeroedWordPair* result = static_cast<ZeroedWordPair*>(storage);
     result->first = 0;
     result->second = 0;
     return result;

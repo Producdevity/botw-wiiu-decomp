@@ -41,7 +41,7 @@ extern "C" void fn_0307104c(void);
 extern "C" void fn_032bd308(void*);
 
 namespace {
-struct Object {
+struct FlagMemberResetTarget {
     char unknown_0[0x18];
     unsigned char flag_18;
     unsigned char flag_19;
@@ -51,7 +51,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02dc705c(void* object) {
-    Object* view = (Object*)object;
+    FlagMemberResetTarget* view = static_cast<FlagMemberResetTarget*>(object);
     view->flag_18 = 0;
     view->flag_19 = 0;
     fn_032bd308(view->member);

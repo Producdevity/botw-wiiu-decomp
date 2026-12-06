@@ -19,7 +19,7 @@ extern "C" void fn_02e563e4(Opaque_02e563e4* self, int source) {
 }
 
 namespace {
-struct Object {
+struct ValueModeSetter {
     char unknown_0[0xC];
     int value;
     int mode;
@@ -29,7 +29,7 @@ struct Object {
 extern "C" void fn_0378dc60(int, int);
 
 extern "C" void fn_02e56548(int object, int other, int value) {
-    Object* self = (Object*)object;
+    ValueModeSetter* self = reinterpret_cast<ValueModeSetter*>(object);
     fn_0378dc60(object, other);
     self->value = value;
     self->mode = 2;

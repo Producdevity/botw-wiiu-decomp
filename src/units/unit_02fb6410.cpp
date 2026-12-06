@@ -43,7 +43,7 @@ struct Secondary {
     void* const* vtable;
 };
 
-struct Object {
+struct PrimarySecondaryResetTarget {
     char unknown_0[0x2280];
     Primary* primary;
     Secondary* reset;
@@ -57,20 +57,20 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02fb2e00(void* object) {
-    Primary* primary = ((Object*)object)->primary;
+    Primary* primary = static_cast<PrimarySecondaryResetTarget*>(object)->primary;
     void* const* primaryVtable = primary->vtable;
     ((SetFlagFn)primaryVtable[13])(primary, 1);
-    if (((Object*)object)->active != 0) {
-        Secondary* reset = ((Object*)object)->reset;
+    if (static_cast<PrimarySecondaryResetTarget*>(object)->active != 0) {
+        Secondary* reset = static_cast<PrimarySecondaryResetTarget*>(object)->reset;
         void* const* resetVtable = reset->vtable;
         ((ResetFn)resetVtable[49])(reset);
-        Secondary* value = ((Object*)object)->value;
+        Secondary* value = static_cast<PrimarySecondaryResetTarget*>(object)->value;
         void* const* valueVtable = value->vtable;
         ((SetValueFn)valueVtable[43])(value, data_102412b8);
-        ((Object*)object)->active = 0;
+        static_cast<PrimarySecondaryResetTarget*>(object)->active = 0;
     }
-    ((Object*)object)->modeB = -1;
-    ((Object*)object)->modeA = -1;
+    static_cast<PrimarySecondaryResetTarget*>(object)->modeB = -1;
+    static_cast<PrimarySecondaryResetTarget*>(object)->modeA = -1;
 }
 
 extern "C" void fn_02fb710c(void* object, unsigned flags) {

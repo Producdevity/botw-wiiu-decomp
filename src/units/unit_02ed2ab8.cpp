@@ -47,14 +47,14 @@ extern "C" void fn_02ed27bc(void*, void*);
 extern "C" int fn_03079898(void*);
 
 namespace {
-struct Object {
+struct ValueQueryGate {
     char unknown_0[0xBC];
     s32 value;
 };
 } // namespace
 
 extern "C" void fn_02ed2850(void* object) {
-    if (fn_03079898(0) != 0 && fn_02ed2778(((Object*)object)->value) != 0) {
+    if (fn_03079898(0) != 0 && fn_02ed2778(static_cast<ValueQueryGate*>(object)->value) != 0) {
         fn_02ed27bc(object, 0);
     }
 }

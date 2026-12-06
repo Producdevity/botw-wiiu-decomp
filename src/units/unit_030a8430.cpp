@@ -163,14 +163,14 @@ extern "C" void fn_03094ef4(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct OverrideValueSource {
     char unknown_0[0x68];
     int override_value;
 };
 } // namespace
 
 extern "C" int fn_0309519c(void* owner) {
-    Object* object = (Object*)owner;
+    OverrideValueSource* object = static_cast<OverrideValueSource*>(owner);
     int value = object->override_value;
     if (value == 0) {
         return data_1046c86c + 0x24;

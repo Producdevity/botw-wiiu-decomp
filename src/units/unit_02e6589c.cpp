@@ -38,14 +38,14 @@ typedef int s32;
 extern "C" unsigned char fn_02e55060(void);
 
 namespace {
-struct Object {
+struct FlagsBitGate {
     char unknown_0[0x138];
     u8 flags;
 };
 } // namespace
 
 extern "C" s32 fn_02e64490(void* object) {
-    if (fn_02e55060() != 0 || (((Object*)object)->flags >> 2 & 1)) {
+    if (fn_02e55060() != 0 || (static_cast<FlagsBitGate*>(object)->flags >> 2 & 1)) {
         return 1;
     }
     return 0;

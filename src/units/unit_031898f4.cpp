@@ -9,7 +9,7 @@ extern "C" void fn_0318bbbc(void*, void*);
 extern "C" f32 data_1028be64;
 
 namespace {
-struct Object {
+struct ComplementValueTarget {
     char unknown_0[4];
     f32 value_4;
     char unknown_8[4];
@@ -22,10 +22,11 @@ struct Object {
 extern "C" void fn_03188b74(void* object) {
     f32 value;
 
-    fn_0318bbbc(static_cast<Object*>(object)->member_c, &static_cast<Object*>(object)->value_4);
-    value = data_1028be64 - static_cast<Object*>(object)->value_4;
-    fn_03187d9c(static_cast<Object*>(object)->member_b8, &value);
-    fn_0318822c(static_cast<Object*>(object)->member_b8);
+    fn_0318bbbc(static_cast<ComplementValueTarget*>(object)->member_c,
+                &static_cast<ComplementValueTarget*>(object)->value_4);
+    value = data_1028be64 - static_cast<ComplementValueTarget*>(object)->value_4;
+    fn_03187d9c(static_cast<ComplementValueTarget*>(object)->member_b8, &value);
+    fn_0318822c(static_cast<ComplementValueTarget*>(object)->member_b8);
 }
 
 extern "C" void fn_03188bd0(float* output, const float* input) {

@@ -17,7 +17,7 @@ struct FastMutexSection;
 extern "C" FastMutexSection* fn_030bb49c(FastMutexSection*);
 
 namespace {
-struct Object {
+struct MutexInitTarget {
     char unknown_0[0x10];
     s8 enabled;
     char unknown_11[3];
@@ -26,9 +26,10 @@ struct Object {
 } // namespace
 
 extern "C" void* fn_03618044(void* memory) {
-    Object* object = (Object*)memory;
+    MutexInitTarget* object = static_cast<MutexInitTarget*>(memory);
 
-    if ((object != 0) || (object = (Object*)fn_0308e578(0x50U), ((object == 0) == 0))) {
+    if ((object != 0) ||
+        (object = static_cast<MutexInitTarget*>(fn_0308e578(0x50U)), ((object == 0) == 0))) {
         object->enabled = 1;
         fn_030bb49c((FastMutexSection*)object->mutex);
     }

@@ -208,7 +208,7 @@ extern "C" void fn_030bb668(void*);
 extern "C" void fn_030bb69c(void*);
 
 namespace {
-struct Object {
+struct LockedListsDestroyTarget {
     char unknown_0[0x54];
     char lock[0x3C];
     u16 flags;
@@ -220,13 +220,15 @@ struct Object {
 
 extern "C" void fn_036252ec(void* object) {
     void* lock = 0;
-    if (((Object*)object)->flags & 1) {
-        lock = ((Object*)object)->lock;
+    if (static_cast<LockedListsDestroyTarget*>(object)->flags & 1) {
+        lock = static_cast<LockedListsDestroyTarget*>(object)->lock;
         fn_030bb668(lock);
     }
     fn_030a9714(object, 0, 0);
-    fn_0308e9e8((IntrusiveList*)((Object*)object)->innerList);
-    fn_0308e9e8((IntrusiveList*)((Object*)object)->outerList);
+    fn_0308e9e8(reinterpret_cast<IntrusiveList*>(
+        static_cast<LockedListsDestroyTarget*>(object)->innerList));
+    fn_0308e9e8(reinterpret_cast<IntrusiveList*>(
+        static_cast<LockedListsDestroyTarget*>(object)->outerList));
     fn_03624e58(object);
     if (lock != 0) {
         fn_030bb69c(lock);

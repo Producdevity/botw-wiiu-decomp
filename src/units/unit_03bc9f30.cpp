@@ -149,7 +149,7 @@ extern "C" void fn_03bc7afc(void*);
 extern "C" unsigned char data_103cdf9c[];
 
 namespace {
-struct Object {
+struct TableValueInitTarget {
     unsigned char* table;
     char unknown_4[0x18];
     int value_1c;
@@ -159,8 +159,8 @@ struct Object {
 extern "C" void* fn_03bc7d0c(void* self) {
     if (self != 0 || (self = fn_0308e578(0x20)) != 0) {
         fn_03bc7afc(self);
-        ((Object*)self)->value_1c = 0;
-        ((Object*)self)->table = data_103cdf9c;
+        static_cast<TableValueInitTarget*>(self)->value_1c = 0;
+        static_cast<TableValueInitTarget*>(self)->table = data_103cdf9c;
     }
     return self;
 }

@@ -12,7 +12,7 @@ extern "C" void fn_02f47e00(int);
 extern "C" int fn_02f47e18(void*, int, void*, int);
 
 namespace {
-struct Object {
+struct DualBufferTarget {
     char unknown_0[0x1BF4];
     char primary_buffer[0x2376 - 0x1BF4];
     unsigned char has_secondary;
@@ -25,7 +25,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02f480b4(void* object) {
-    Object* self = (Object*)object;
+    DualBufferTarget* self = static_cast<DualBufferTarget*>(object);
     fn_02f47e00(self->primary_id);
     self->primary_result = fn_02f47e18(self, self->primary_id, self->primary_buffer, 0x10000);
     if (self->has_secondary != 0) {

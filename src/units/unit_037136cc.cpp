@@ -105,7 +105,7 @@ struct Parent {
     Child* child;
 };
 
-struct Object {
+struct ParentChildOwnerTarget {
     unsigned char unknown_0[4];
     Parent* parent;
 };
@@ -115,7 +115,7 @@ extern "C" void fn_03711eb0(void* object) {
     Parent* parent;
     Child* child;
 
-    parent = ((Object*)object)->parent;
+    parent = static_cast<ParentChildOwnerTarget*>(object)->parent;
     if (parent != 0) {
         child = parent->child;
         if (child != 0) {

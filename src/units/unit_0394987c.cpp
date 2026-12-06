@@ -26,24 +26,24 @@ extern "C" void fn_03948284(void* object, unsigned flags) { destroy(object, flag
 extern "C" void fn_03628168(void*, int);
 
 namespace {
-struct Object {
+struct TargetSequenceCallTarget {
     char unknown_0[0xC];
     void* target;
 };
 } // namespace
 
 extern "C" void fn_0394931c(void* object) {
-    fn_03628168(((Object*)object)->target, 0);
-    fn_03628168(((Object*)object)->target, 1);
-    fn_03628168(((Object*)object)->target, 2);
+    fn_03628168(static_cast<TargetSequenceCallTarget*>(object)->target, 0);
+    fn_03628168(static_cast<TargetSequenceCallTarget*>(object)->target, 1);
+    fn_03628168(static_cast<TargetSequenceCallTarget*>(object)->target, 2);
 }
 
 extern "C" void fn_036282e4(void*, int);
 
 extern "C" void fn_039494a8(void* object) {
-    fn_036282e4(((Object*)object)->target, 2);
-    fn_036282e4(((Object*)object)->target, 1);
-    fn_036282e4(((Object*)object)->target, 0);
+    fn_036282e4(static_cast<TargetSequenceCallTarget*>(object)->target, 2);
+    fn_036282e4(static_cast<TargetSequenceCallTarget*>(object)->target, 1);
+    fn_036282e4(static_cast<TargetSequenceCallTarget*>(object)->target, 0);
 }
 
 extern "C" void fn_0394993c(void* object, unsigned flags) {

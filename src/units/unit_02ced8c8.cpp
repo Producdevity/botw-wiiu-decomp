@@ -33,7 +33,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" int data_101dbb68;
 
 namespace {
-struct Object {
+struct MemberBlockTarget {
     char unknown_0[0x20];
     char member_20[1];
 };
@@ -49,7 +49,7 @@ extern "C" void fn_02ced874(void* object) {
     fn_02c8d6c4(object);
     pair.second = &data_10263910;
     pair.first = &data_101dbb68;
-    fn_030e9be0(object, static_cast<Object*>(object)->member_20, &pair);
+    fn_030e9be0(object, static_cast<MemberBlockTarget*>(object)->member_20, &pair);
 }
 
 extern "C" bool fn_02cedaf0(void* p) { return (*(unsigned char*)((char*)p + 11) >> 1) & 1; }

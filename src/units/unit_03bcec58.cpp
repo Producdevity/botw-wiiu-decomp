@@ -104,7 +104,7 @@ extern "C" void fn_03bcb2e8(void* context, void* object) {
 }
 
 namespace {
-struct Object {
+struct OffsetLinkTarget {
     char unknown_0[0x24];
     int count;
     int offset;
@@ -114,7 +114,7 @@ struct Object {
 extern "C" void fn_0308e808(ListLink*);
 
 extern "C" void fn_03bcbee8(void* object, int base) {
-    Object* view = (Object*)object;
+    OffsetLinkTarget* view = static_cast<OffsetLinkTarget*>(object);
     fn_0308e808((ListLink*)(base + view->offset));
     view->count--;
     fn_03bcb110(object);

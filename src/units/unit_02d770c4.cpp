@@ -9,7 +9,7 @@ extern "C" void fn_037988ac(void*, void*);
 extern "C" bool fn_0379b9c0(void*);
 
 namespace {
-struct Object {
+struct BlockRegionTarget {
     char unknown_0[0x1D94];
     char block_1d94[0x6A4];
     char block_2438[0x74];
@@ -18,10 +18,10 @@ struct Object {
 } // namespace
 
 extern "C" int fn_02d5b0d8(void* object) {
-    fn_037988ac(object, ((Object*)object)->block_2438);
-    fn_037988ac(object, ((Object*)object)->block_24ac);
+    fn_037988ac(object, static_cast<BlockRegionTarget*>(object)->block_2438);
+    fn_037988ac(object, static_cast<BlockRegionTarget*>(object)->block_24ac);
     fn_0379b9c0(object);
-    fn_0328d744(((Object*)object)->block_1d94);
+    fn_0328d744(static_cast<BlockRegionTarget*>(object)->block_1d94);
     return 1;
 }
 

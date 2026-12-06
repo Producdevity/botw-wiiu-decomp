@@ -106,7 +106,7 @@ extern "C" void fn_030bb668(void*);
 extern "C" void fn_030bb69c(void*);
 
 namespace {
-struct Object {
+struct LockedCounterResetTarget {
     char unknown_0[0x564];
     s32 count;
     char lock;
@@ -114,10 +114,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_035963a4(void* object) {
-    Object* self;
+    LockedCounterResetTarget* self;
     void* lock;
 
-    self = (Object*)object;
+    self = static_cast<LockedCounterResetTarget*>(object);
     lock = &self->lock;
     fn_030bb668(lock);
     self->count = 0;

@@ -19,7 +19,7 @@ struct Source {
     unsigned char value;
 };
 
-struct Object {
+struct SourceValueCopyTarget {
     unsigned char unknown_0[4];
     Source* source;
     unsigned char unknown_8[0x3C];
@@ -28,7 +28,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0316fea8(void* self) {
-    Object* object = static_cast<Object*>(self);
+    SourceValueCopyTarget* object = static_cast<SourceValueCopyTarget*>(self);
     Source* source = object->source;
     if (source != 0) {
         object->value = source->value;

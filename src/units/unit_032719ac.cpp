@@ -35,7 +35,7 @@ extern "C" void fn_03271890(void* object, unsigned flags) {
 extern "C" bool fn_032718e4(void*, void*) { return true; }
 
 namespace {
-struct Object {
+struct OwnerValueSnapshotTarget {
     void* owner;
     char unknown_4[0x1C];
     signed char value_20;
@@ -49,7 +49,7 @@ extern "C" void fn_037b8284(void*, const void*, void*);
 extern "C" int data_1029c86c;
 
 extern "C" void fn_032718ec(void* object) {
-    Object* view = (Object*)object;
+    OwnerValueSnapshotTarget* view = static_cast<OwnerValueSnapshotTarget*>(object);
     view->value_20 = fn_0339a0d0(view->owner);
     fn_037b8284(object, &data_1029c86c, 0);
 }

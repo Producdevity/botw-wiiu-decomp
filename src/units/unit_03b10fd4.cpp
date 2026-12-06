@@ -109,7 +109,7 @@ extern "C" void fn_030bb69c(void*);
 extern "C" void fn_03aea324(char* object) { fn_030bb69c(object + 816); }
 
 namespace {
-struct Object {
+struct FirstSecondForwardTarget {
     char unknown_0[0xC];
     void* first;
     char unknown_10[0x10];
@@ -122,8 +122,9 @@ extern "C" void fn_030c078c(void*, void*, void*);
 extern "C" void fn_030c44cc(void*, void*, void*);
 
 extern "C" void fn_03aea874(void* object, void* second, void* third) {
-    fn_030c078c(((Object*)object)->first, second, third);
-    fn_030c44cc(((Object*)object)->second, second, ((Object*)object)->first);
+    fn_030c078c(static_cast<FirstSecondForwardTarget*>(object)->first, second, third);
+    fn_030c44cc(static_cast<FirstSecondForwardTarget*>(object)->second, second,
+                static_cast<FirstSecondForwardTarget*>(object)->first);
 }
 
 extern "C" unsigned fn_03aea8c0(void* p) { return *(unsigned*)((char*)p + 12); }

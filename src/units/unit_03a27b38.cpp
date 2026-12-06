@@ -16,7 +16,7 @@ struct Vtable {
     char unknown_b0[0x3C];
     void (*slot_ec)(void*, int);
 };
-struct Object {
+struct StateVtableDispatchTarget {
     char unknown_0[0x10];
     Vtable* vtable;
     char unknown_14[8];
@@ -25,7 +25,7 @@ struct Object {
 } // namespace
 
 extern "C" int fn_03a27814(void* self) {
-    Object* object = static_cast<Object*>(self);
+    StateVtableDispatchTarget* object = static_cast<StateVtableDispatchTarget*>(self);
     unsigned char state = object->state;
     switch (state) {
     case 0:

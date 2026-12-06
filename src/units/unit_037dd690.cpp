@@ -109,7 +109,7 @@ extern "C" void fn_03586d90(int);
 extern "C" void fn_03589e68(int);
 
 namespace {
-struct Object {
+struct StateFlagsTarget {
     char unknown_0[0x18];
     int value_18;
     int value_1c;
@@ -126,7 +126,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_037dcce4(void* object) {
-    Object* self = reinterpret_cast<Object*>(object);
+    StateFlagsTarget* self = reinterpret_cast<StateFlagsTarget*>(object);
     fn_03589e68(self->value_28);
     fn_03513128(self->value_18);
     fn_0355ec60(self->value_1c);

@@ -69,13 +69,13 @@ extern "C" s32 data_10346370;
 extern "C" s32 data_103463e8;
 
 namespace {
-struct Object {
+struct TwoTableTarget {
     char unknown_0[0xC];
     s32* first_table;
     s32* second_table;
 };
 
-inline Object* fields(void* object) { return reinterpret_cast<Object*>(object); }
+inline TwoTableTarget* fields(void* object) { return reinterpret_cast<TwoTableTarget*>(object); }
 } // namespace
 
 extern "C" void fn_0396b1cc(void* object, s32 flags) {

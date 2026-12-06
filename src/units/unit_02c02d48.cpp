@@ -18,14 +18,14 @@ extern "C" void* fn_02c02cf8(void* p) { return (char*)p + 1372; }
 extern "C" void* fn_02c02d00(void* p) { return (char*)p + 1372; }
 
 namespace {
-struct Object {
+struct OneShotValueTarget {
     unsigned char unknown_0[0x53C];
     int value;
 };
 } // namespace
 
 extern "C" void fn_02c02d08(void* object, int value) {
-    Object* self = static_cast<Object*>(object);
+    OneShotValueTarget* self = static_cast<OneShotValueTarget*>(object);
     if (value != 0 && self->value == 0) {
         self->value = value;
     }

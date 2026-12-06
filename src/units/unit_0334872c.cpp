@@ -170,19 +170,19 @@ extern "C" int fn_03344560(void*, int);
 extern "C" int fn_033445d8(void*, int);
 
 namespace {
-struct Object {
+struct FlagToggleTarget {
     char unknown_0[0x184];
     unsigned char flag;
 };
 } // namespace
 
 extern "C" void fn_03344a50(void* object, int value) {
-    if (((Object*)object)->flag != 0 && fn_03344560(object, value) == 0) {
-        ((Object*)object)->flag = 0;
+    if (static_cast<FlagToggleTarget*>(object)->flag != 0 && fn_03344560(object, value) == 0) {
+        static_cast<FlagToggleTarget*>(object)->flag = 0;
         return;
     }
     if (fn_033445d8(object, value) != 0) {
-        ((Object*)object)->flag = 1;
+        static_cast<FlagToggleTarget*>(object)->flag = 1;
     }
 }
 

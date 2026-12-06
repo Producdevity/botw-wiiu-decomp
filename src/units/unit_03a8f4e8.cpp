@@ -15,7 +15,7 @@ extern "C" float fn_03a8a700(int value, void* object) { return *(float*)((char*)
 extern "C" float fn_03a8a708(int value, void* object) { return *(float*)((char*)object + 440); }
 
 namespace {
-struct Object {
+struct MemberValuesTarget {
     char unknown_0[4];
     char member_4[0xB8];
     char member_bc[0x90];
@@ -32,7 +32,7 @@ extern "C" void fn_03a8c7d0(void*, void*, float, float);
 extern "C" void fn_03a8c8dc(void*, void*, void*);
 
 extern "C" void fn_03a8cc68(void* object, void* argument) {
-    Object* view = (Object*)object;
+    MemberValuesTarget* view = static_cast<MemberValuesTarget*>(object);
     fn_03a8c7d0(view->member_4, argument, view->value_158, view->value_15c);
     fn_03a8c8dc(view->member_bc, view->value_160, view->member_14c);
     view->value_164 = view->value_160;

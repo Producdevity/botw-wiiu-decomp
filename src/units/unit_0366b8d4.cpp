@@ -48,14 +48,14 @@ extern "C" void fn_036662ec(void* object) {
 }
 
 namespace {
-struct Object {
+struct CountDecrementTarget {
     unsigned char unknown_0[0x370];
     int count;
 };
 } // namespace
 
 extern "C" void fn_03669d7c(void* owner) {
-    Object* object = static_cast<Object*>(owner);
+    CountDecrementTarget* object = static_cast<CountDecrementTarget*>(owner);
     if (object->count != 0) {
         object->count--;
     }

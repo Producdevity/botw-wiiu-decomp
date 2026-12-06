@@ -175,7 +175,7 @@ extern "C" void fn_032498fc(void* object, void* other) {
 typedef int s32;
 
 namespace {
-struct Object {
+struct MemberQueryTarget {
     unsigned char unknown_0[0x7];
     unsigned char member[1];
 };
@@ -188,7 +188,7 @@ extern "C" int fn_0324d61c(void*, void*);
 extern "C" s32 fn_03249908(void* object) {
     s32 result = 0;
     if (fn_0324d56c(object) != 0) {
-        result = fn_0324d61c(object, ((Object*)object)->member);
+        result = fn_0324d61c(object, static_cast<MemberQueryTarget*>(object)->member);
     }
     return result;
 }

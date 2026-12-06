@@ -8,16 +8,17 @@ extern "C" void* fn_0308e578(unsigned);
 extern "C" s32 data_1033ec1c;
 
 namespace {
-struct Object {
+struct ValueTableInitTarget {
     s32* table;
     s32 value;
 };
 } // namespace
 
 extern "C" void fn_0393ebbc(void* memory, s32 value) {
-    Object* object = (Object*)memory;
+    ValueTableInitTarget* object = static_cast<ValueTableInitTarget*>(memory);
 
-    if (object != 0 || (object = (Object*)fn_0308e578(8U), object != 0)) {
+    if (object != 0 ||
+        (object = static_cast<ValueTableInitTarget*>(fn_0308e578(8U)), object != 0)) {
         object->value = value;
         object->table = &data_1033ec1c;
     }

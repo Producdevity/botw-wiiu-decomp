@@ -11,7 +11,7 @@ extern "C" bool fn_03aac620(void* p) { return true; }
 extern "C" void* fn_03aac6ec(void* p) { return (char*)p + 64; }
 
 namespace {
-struct Object {
+struct MemberPairCallTarget {
     char unknown_0[0xA58];
     char member_a58[0x1C];
     char member_a74[1];
@@ -24,8 +24,8 @@ extern "C" int fn_03aad2b0(void*);
 
 extern "C" void fn_03aad2f0(void* object) {
     if (fn_03aad2b0(object) != 0) {
-        fn_03a4d9d8(((Object*)object)->member_a74);
-        fn_03a4d9d8(((Object*)object)->member_a58);
+        fn_03a4d9d8(static_cast<MemberPairCallTarget*>(object)->member_a74);
+        fn_03a4d9d8(static_cast<MemberPairCallTarget*>(object)->member_a58);
     }
 }
 

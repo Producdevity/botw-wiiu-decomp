@@ -7,7 +7,7 @@ extern "C" void fn_03489294(void*, int);
 extern "C" void fn_0348dc74(void*);
 
 namespace {
-struct Object {
+struct TargetFlagsClearTarget {
     char unknown_0[8];
     int target;
     char unknown_c[0x38];
@@ -16,12 +16,13 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0336316c(void* object) {
-    unsigned int flags = ((Object*)object)->flags;
+    unsigned int flags = static_cast<TargetFlagsClearTarget*>(object)->flags;
     flags &= ~0x10;
-    ((Object*)object)->flags = flags;
-    if (fn_0348609c(((Object*)object)->target) != 1) {
-        fn_0348dc74((void*)((Object*)object)->target);
-        fn_03489294((void*)((Object*)object)->target, 1);
+    static_cast<TargetFlagsClearTarget*>(object)->flags = flags;
+    if (fn_0348609c(static_cast<TargetFlagsClearTarget*>(object)->target) != 1) {
+        fn_0348dc74(reinterpret_cast<void*>(static_cast<TargetFlagsClearTarget*>(object)->target));
+        fn_03489294(reinterpret_cast<void*>(static_cast<TargetFlagsClearTarget*>(object)->target),
+                    1);
     }
 }
 

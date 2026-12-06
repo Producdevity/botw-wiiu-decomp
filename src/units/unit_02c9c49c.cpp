@@ -33,7 +33,7 @@ extern "C" void* fn_02c9b308(void* storage, const void* arg) {
 }
 
 namespace {
-struct Object {
+struct OwnerModeContext {
     void* owner;
 };
 } // namespace
@@ -43,7 +43,7 @@ extern "C" void* fn_037966a8(void* context);
 extern "C" void fn_0344a898(void*, void*);
 
 extern "C" void fn_02c9c420(void* context) {
-    void* state = fn_037966a8(static_cast<Object*>(context)->owner);
+    void* state = fn_037966a8(static_cast<OwnerModeContext*>(context)->owner);
     if (state) {
         unsigned mode = 1;
         fn_0344a898(state, &mode);

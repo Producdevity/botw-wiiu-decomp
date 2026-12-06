@@ -11,7 +11,7 @@ extern "C" void* fn_0308e578(unsigned);
 extern "C" int data_10337788;
 
 namespace {
-struct Object {
+struct VtableValuePairInitTarget {
     int* vtable;
     int first;
     int second;
@@ -19,9 +19,9 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03906114(void* memory) {
-    Object* self = (Object*)memory;
+    VtableValuePairInitTarget* self = static_cast<VtableValuePairInitTarget*>(memory);
     if (self == 0) {
-        self = (Object*)fn_0308e578(0xC);
+        self = static_cast<VtableValuePairInitTarget*>(fn_0308e578(0xC));
     }
     if (self != 0) {
         self->vtable = &data_10337788;

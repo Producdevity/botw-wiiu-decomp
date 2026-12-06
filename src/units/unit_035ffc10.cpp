@@ -90,7 +90,7 @@ struct Other {
     s32 value;
 };
 
-struct Object {
+struct ValueFallbackTarget {
     unsigned char unknown_0[0x6C];
     s32 value;
 };
@@ -101,7 +101,7 @@ extern "C" s32 fn_035ff1f8(void* object) {
     if (other != 0) {
         return other->value;
     }
-    return ((Object*)object)->value;
+    return static_cast<ValueFallbackTarget*>(object)->value;
 }
 
 extern "C" int fn_035ff6a8() { return 0; }
