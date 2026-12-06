@@ -35,7 +35,7 @@ extern "C" void* fn_02bfe844(void* storage, const void* arg) {
 extern "C" float fn_02bfeb50(void* p) { return *(float*)(*(char**)((char*)p + 64) + 0); }
 
 namespace {
-struct Object {
+struct ValidatedSourceCopy {
     char unknown_0[0x44];
     int* source_44;
     char unknown_48[4];
@@ -46,7 +46,7 @@ struct Object {
 extern "C" int fn_02c10774(int value);
 
 extern "C" void fn_02bfeb80(void* object) {
-    Object* view = (Object*)object;
+    ValidatedSourceCopy* view = static_cast<ValidatedSourceCopy*>(object);
     int value = *view->source_44;
     view->value_4c = value;
     if (fn_02c10774(value) == 0) {

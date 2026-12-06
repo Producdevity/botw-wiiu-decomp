@@ -27,7 +27,7 @@ extern "C" void fn_0378b1f0(void*, void*);
 extern "C" void fn_0379884c(void*, void*);
 
 namespace {
-struct Object {
+struct OwnerBlockFlagTarget {
     void* owner;
     char unknown_4[0x1C];
     char block_20[0x70];
@@ -36,11 +36,12 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02d314d4(void* object) {
-    if (((Object*)object)->flag_90 != 0) {
-        fn_0379884c(((Object*)object)->owner, ((Object*)object)->block_20);
+    if (static_cast<OwnerBlockFlagTarget*>(object)->flag_90 != 0) {
+        fn_0379884c(static_cast<OwnerBlockFlagTarget*>(object)->owner,
+                    static_cast<OwnerBlockFlagTarget*>(object)->block_20);
     }
-    fn_0378b1f0(((Object*)object)->owner, 0);
-    fn_02d75480(((Object*)object)->owner);
+    fn_0378b1f0(static_cast<OwnerBlockFlagTarget*>(object)->owner, 0);
+    fn_02d75480(static_cast<OwnerBlockFlagTarget*>(object)->owner);
 }
 
 extern "C" bool fn_02d31750(const unsigned char* object) { return (object[11] & 2) != 0; }

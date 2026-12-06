@@ -31,7 +31,7 @@ extern "C" void* fn_02c73b64(void* storage, const void* arg) {
 namespace {
 typedef int (*Method)(void*);
 
-struct Object {
+struct OwnerBracketedCall {
     void* owner;
     char unknown_4[8];
     void* const* vtable;
@@ -43,7 +43,7 @@ extern "C" void fn_02d6b514(void*);
 extern "C" void fn_02d7a7d4(void*);
 
 extern "C" void fn_02c73c74(void* object) {
-    Object* view = (Object*)object;
+    OwnerBracketedCall* view = static_cast<OwnerBracketedCall*>(object);
     fn_02d7a7d4(view->owner);
     ((Method)view->vtable[65])(object);
     fn_02d6b514(view->owner);

@@ -45,7 +45,7 @@ extern "C" void fn_02c455e0(void* object, unsigned flags) {
 extern "C" bool fn_02c47164(void* p) { return true; }
 
 namespace {
-struct Object {
+struct HandleResetTarget {
     char unknown_0[0x11C];
     void* value_11c;
     signed char flag;
@@ -59,7 +59,7 @@ extern "C" void fn_03191b40(void*, void*, void*);
 extern "C" void* data_1046cf88;
 
 extern "C" void fn_02c47798(void* object) {
-    Object* view = (Object*)object;
+    HandleResetTarget* view = static_cast<HandleResetTarget*>(object);
     fn_02c56f08(object);
     fn_03191b40(data_1046cf88, 0, view->value_11c);
     view->flag = 0;

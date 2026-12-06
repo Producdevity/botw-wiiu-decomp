@@ -34,7 +34,7 @@ extern "C" float fn_02e58b34(float);
 extern "C" float fn_02e58b64(float);
 
 namespace {
-struct Object {
+struct ConvertedFloatSet {
     char unknown_0[364];
     float* source_16c;
     float* source_170;
@@ -49,10 +49,14 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02bf33d4(void* object) {
-    ((Object*)object)->result_1d8 = fn_02e58b34(*((Object*)object)->source_16c);
-    ((Object*)object)->result_1dc = fn_02e58b34(*((Object*)object)->source_170);
-    ((Object*)object)->result_1e0 = fn_02e58b64(*((Object*)object)->source_174);
-    ((Object*)object)->result_1e4 = fn_02e58b64(*((Object*)object)->source_178);
+    static_cast<ConvertedFloatSet*>(object)->result_1d8 =
+        fn_02e58b34(*static_cast<ConvertedFloatSet*>(object)->source_16c);
+    static_cast<ConvertedFloatSet*>(object)->result_1dc =
+        fn_02e58b34(*static_cast<ConvertedFloatSet*>(object)->source_170);
+    static_cast<ConvertedFloatSet*>(object)->result_1e0 =
+        fn_02e58b64(*static_cast<ConvertedFloatSet*>(object)->source_174);
+    static_cast<ConvertedFloatSet*>(object)->result_1e4 =
+        fn_02e58b64(*static_cast<ConvertedFloatSet*>(object)->source_178);
 }
 
 extern "C" void fn_02bf343c(void* object) {

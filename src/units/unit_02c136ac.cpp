@@ -18,7 +18,7 @@ extern "C" void fn_02c186d8(void*, void*, void*);
 extern "C" void fn_02c18e58(void*, void*, void*);
 
 namespace {
-struct Object {
+struct TwoTargetOwner {
     void* owner;
     char unknown_4[8];
     void* first;
@@ -32,19 +32,25 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02c1320c(void* object) {
-    void* first = ((Object*)object)->first;
+    void* first = static_cast<TwoTargetOwner*>(object)->first;
     if (first != 0) {
         fn_02c1413c(first);
-        fn_02c14a08(((Object*)object)->first, ((Object*)object)->firstB, ((Object*)object)->owner);
-        fn_02c141cc(((Object*)object)->first, ((Object*)object)->firstA, ((Object*)object)->owner);
+        fn_02c14a08(static_cast<TwoTargetOwner*>(object)->first,
+                    static_cast<TwoTargetOwner*>(object)->firstB,
+                    static_cast<TwoTargetOwner*>(object)->owner);
+        fn_02c141cc(static_cast<TwoTargetOwner*>(object)->first,
+                    static_cast<TwoTargetOwner*>(object)->firstA,
+                    static_cast<TwoTargetOwner*>(object)->owner);
     }
-    void* second = ((Object*)object)->second;
+    void* second = static_cast<TwoTargetOwner*>(object)->second;
     if (second != 0) {
         fn_02c18648(second);
-        fn_02c18e58(((Object*)object)->second, ((Object*)object)->secondB,
-                    ((Object*)object)->owner);
-        fn_02c186d8(((Object*)object)->second, ((Object*)object)->secondA,
-                    ((Object*)object)->owner);
+        fn_02c18e58(static_cast<TwoTargetOwner*>(object)->second,
+                    static_cast<TwoTargetOwner*>(object)->secondB,
+                    static_cast<TwoTargetOwner*>(object)->owner);
+        fn_02c186d8(static_cast<TwoTargetOwner*>(object)->second,
+                    static_cast<TwoTargetOwner*>(object)->secondA,
+                    static_cast<TwoTargetOwner*>(object)->owner);
     }
 }
 

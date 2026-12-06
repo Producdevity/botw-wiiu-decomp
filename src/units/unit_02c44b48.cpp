@@ -69,7 +69,7 @@ struct Manager {
     Slot* slots;
 };
 
-struct Object {
+struct ResourceSizeSource {
     char unknown_0[0x128];
     s32 width;
     s32 height;
@@ -79,7 +79,8 @@ struct Object {
 extern "C" void fn_02c44af0(void* object) {
     void* resource;
 
-    fn_0340afac(data_1046f428, ((Object*)object)->width, ((Object*)object)->height);
+    fn_0340afac(data_1046f428, static_cast<ResourceSizeSource*>(object)->width,
+                static_cast<ResourceSizeSource*>(object)->height);
     resource = 0;
     if (((Manager*)data_1047be88)->count > 6U) {
         resource = ((Manager*)data_1047be88)->slots->resource;

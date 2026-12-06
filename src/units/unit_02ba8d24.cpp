@@ -40,7 +40,7 @@ struct VTable {
     int (*callback)(void*);
 };
 
-struct Object {
+struct HolderCallbackTarget {
     char unknown_0[0xC];
     VTable* vtable;
     char holder[1];
@@ -49,10 +49,10 @@ struct Object {
 
 extern "C" void fn_02ba8c70(void* object, void* unused) {
     VTable* vtable;
-    if (fn_02c0378c(((Object*)object)->holder) != 0) {
+    if (fn_02c0378c(static_cast<HolderCallbackTarget*>(object)->holder) != 0) {
         fn_02c097f4();
     }
-    (vtable = ((Object*)object)->vtable)->callback(object);
+    (vtable = static_cast<HolderCallbackTarget*>(object)->vtable)->callback(object);
 }
 
 extern "C" bool fn_02ba8de4(const unsigned char* object) { return (object[11] & 2) != 0; }

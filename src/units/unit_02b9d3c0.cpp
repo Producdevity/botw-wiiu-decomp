@@ -38,7 +38,7 @@ extern "C" bool fn_02b9781c(void* p, unsigned mask) {
 extern "C" void fn_02b99eb8(void* p, unsigned char mask) { *((unsigned char*)p + 0) &= ~mask; }
 
 namespace {
-struct Object {
+struct SourceFlagOwner {
     char unknown_0[0x1BC];
     unsigned int* source;
     char unknown_1c0[0x22];
@@ -47,7 +47,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02b9a028(void* object) {
-    Object* self = (Object*)object;
+    SourceFlagOwner* self = static_cast<SourceFlagOwner*>(object);
     unsigned int value = *self->source;
     if (value < 2) {
         self->flag = value;
