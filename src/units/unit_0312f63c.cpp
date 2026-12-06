@@ -6,7 +6,7 @@ extern "C" void fn_0312d9e8(int);
 extern "C" void fn_0312da60(int value) { fn_0312d9e8(value); }
 
 namespace {
-struct Object {
+struct MemberBlockResetTarget {
     char unknown_0[0x1F0];
     char member_1f0[0x6C];
     int value_25c;
@@ -16,9 +16,10 @@ struct Object {
 extern "C" void fn_037e6fbc(int);
 
 extern "C" void fn_0312da64(void* object) {
-    if (((Object*)object)->value_25c != 0) {
-        fn_037e6fbc((int)((Object*)object)->member_1f0);
-        ((Object*)object)->value_25c = 0;
+    if (static_cast<MemberBlockResetTarget*>(object)->value_25c != 0) {
+        fn_037e6fbc(
+            reinterpret_cast<int>(static_cast<MemberBlockResetTarget*>(object)->member_1f0));
+        static_cast<MemberBlockResetTarget*>(object)->value_25c = 0;
     }
 }
 

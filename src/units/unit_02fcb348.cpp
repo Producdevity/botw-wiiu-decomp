@@ -12,7 +12,7 @@ extern "C" void fn_02f27760(void*);
 extern "C" void* fn_0308e578(unsigned);
 
 namespace {
-struct Object {
+struct FirstSecondInitTarget {
     char unknown_0[0x54];
     s32 first;
     s32 second;
@@ -20,9 +20,10 @@ struct Object {
 } // namespace
 
 extern "C" void* fn_02fc7900(void* memory) {
-    Object* object = (Object*)memory;
+    FirstSecondInitTarget* object = static_cast<FirstSecondInitTarget*>(memory);
 
-    if ((object != 0) || (object = (Object*)fn_0308e578(0x5CU), ((object == 0) == 0))) {
+    if ((object != 0) ||
+        (object = static_cast<FirstSecondInitTarget*>(fn_0308e578(0x5CU)), ((object == 0) == 0))) {
         fn_02f27760(object);
         object->first = 0;
         object->second = -1;

@@ -266,7 +266,7 @@ struct VTable {
     VirtualFn slots[8];
 };
 
-struct Object {
+struct KeyVtableTarget {
     void* key;
     VTable* vtable;
 };
@@ -283,8 +283,8 @@ extern "C" s32 fn_0308812c(void* object) {
     if (manager == 0) {
         return 0;
     }
-    ((Object*)object)->vtable->slots[7](object);
-    s32 result = fn_0310d4b4(manager, ((Object*)object)->key);
+    static_cast<KeyVtableTarget*>(object)->vtable->slots[7](object);
+    s32 result = fn_0310d4b4(manager, static_cast<KeyVtableTarget*>(object)->key);
     return result * fn_024b60f8();
 }
 

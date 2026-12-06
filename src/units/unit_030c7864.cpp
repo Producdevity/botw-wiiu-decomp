@@ -7,14 +7,14 @@ typedef int s32;
 extern "C" int fn_030c65f0(void*);
 
 namespace {
-struct Object {
+struct ZeroCountGate {
     char unknown_0[8];
     s32 count;
 };
 } // namespace
 
 extern "C" u8 fn_030c73b4(void* object) {
-    Object* self = (Object*)object;
+    ZeroCountGate* self = static_cast<ZeroCountGate*>(object);
     s32 result = 1;
 
     if (self->count == 0 && fn_030c65f0(self) == 0) {

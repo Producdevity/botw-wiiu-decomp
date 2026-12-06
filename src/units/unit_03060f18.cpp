@@ -15,14 +15,16 @@ extern "C" int fn_0379253c(void*, float);
 extern "C" f32 data_1025b218;
 
 namespace {
-struct Object {
+struct TimePendingTarget {
     char unknown_0[0xC];
     f32 time;
     char unknown_10[4];
     unsigned char pending;
 };
 
-inline Object* fields(void* object) { return reinterpret_cast<Object*>(object); }
+inline TimePendingTarget* fields(void* object) {
+    return reinterpret_cast<TimePendingTarget*>(object);
+}
 } // namespace
 
 extern "C" s32 fn_03060e78(void* object, void* unused) {

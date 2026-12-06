@@ -28,7 +28,7 @@ struct Table {
     int (*run)(void*, void*, void*, int);
 };
 
-struct Object {
+struct PendingRunTarget {
     unsigned char pending;
     unsigned char running;
     char unknown_2[2];
@@ -39,7 +39,9 @@ struct Object {
     Table* table;
 };
 
-inline Object* fields(void* object) { return reinterpret_cast<Object*>(object); }
+inline PendingRunTarget* fields(void* object) {
+    return reinterpret_cast<PendingRunTarget*>(object);
+}
 } // namespace
 
 extern "C" void fn_030c0f4c(void* object) {
