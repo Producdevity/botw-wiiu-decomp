@@ -47,7 +47,7 @@ struct Entry {
     char unknown_4[0x14];
     void* seventh;
 };
-struct Object {
+struct EntryCountTarget {
     char unknown_0[0x45C];
     unsigned count;
     char unknown_460[4];
@@ -58,14 +58,14 @@ struct Object {
 extern "C" void fn_036732a0(void* self) {
     char* object = (char*)self;
     void* first = 0;
-    if (((Object*)object)->count != 0) {
-        first = ((Entry*)((Object*)self)->entries)->first;
+    if (reinterpret_cast<EntryCountTarget*>(object)->count != 0) {
+        first = reinterpret_cast<Entry*>(static_cast<EntryCountTarget*>(self)->entries)->first;
     }
     void* target = first;
     fn_03661a58(target);
     void* second = 0;
-    if (((Object*)self)->count > 6) {
-        second = ((Entry*)((Object*)self)->entries)->seventh;
+    if (static_cast<EntryCountTarget*>(self)->count > 6) {
+        second = reinterpret_cast<Entry*>(static_cast<EntryCountTarget*>(self)->entries)->seventh;
     }
     fn_0363d0b8(second);
 }

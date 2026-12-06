@@ -95,7 +95,7 @@ extern "C" void* fn_0308e578(unsigned);
 extern "C" s32 data_102ed448;
 
 namespace {
-struct Object {
+struct ValueTableInitTarget {
     char unknown_0[0x10];
     s32 value;
     s32* table;
@@ -103,9 +103,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_035d5cdc(void* storage) {
-    Object* object = (Object*)storage;
+    ValueTableInitTarget* object = static_cast<ValueTableInitTarget*>(storage);
 
-    if (object != 0 || (object = (Object*)fn_0308e578(0x18U), object != 0)) {
+    if (object != 0 ||
+        (object = static_cast<ValueTableInitTarget*>(fn_0308e578(0x18U)), object != 0)) {
         object->value = 0;
         object->table = &data_102ed448;
     }

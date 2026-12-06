@@ -46,7 +46,7 @@ typedef unsigned char u8;
 extern "C" void fn_0361eae4(void*, void*);
 
 namespace {
-struct Object {
+struct CursorAdvanceTarget {
     char unknown_0[0x14];
     u8 active;
     char unknown_15[3];
@@ -55,9 +55,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0361eba4(void* object) {
-    if (((Object*)object)->active != 0) {
-        fn_0361eae4(object, ((Object*)object)->cursor);
-        ((Object*)object)->cursor = ((Object*)object)->cursor + 1;
+    if (static_cast<CursorAdvanceTarget*>(object)->active != 0) {
+        fn_0361eae4(object, static_cast<CursorAdvanceTarget*>(object)->cursor);
+        static_cast<CursorAdvanceTarget*>(object)->cursor =
+            static_cast<CursorAdvanceTarget*>(object)->cursor + 1;
     }
 }
 

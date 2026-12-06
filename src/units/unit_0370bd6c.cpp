@@ -15,7 +15,7 @@ struct Sub {
     unsigned char unknown_0[0x18];
     int* vtable;
 };
-struct Object {
+struct PairSubListInitTarget {
     unsigned char flag;
     unsigned char unknown_1[3];
     Pair pair;
@@ -27,10 +27,10 @@ struct Object {
 
 extern "C" void* fn_0370b660(void* object) {
     void* sub;
-    Object* self;
+    PairSubListInitTarget* self;
     void* pair;
-    self = (Object*)object;
-    if (self != 0 || (self = (Object*)fn_0308e578(0x3C)) != 0) {
+    self = static_cast<PairSubListInitTarget*>(object);
+    if (self != 0 || (self = static_cast<PairSubListInitTarget*>(fn_0308e578(0x3C))) != 0) {
         pair = &self->pair;
         self->flag = 0;
         if (pair != 0 || (pair = fn_0308e578(sizeof(Pair))) != 0) {

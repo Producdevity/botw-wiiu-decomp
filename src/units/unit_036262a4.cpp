@@ -36,7 +36,7 @@ extern "C" bool fn_03626200(const void* context) {
 extern "C" bool fn_03626228(void* object) { return (*(int*)((char*)object + 24)) > 0; }
 
 namespace {
-struct Object {
+struct BufferStoreTarget {
     unsigned char unknown_0[0x14];
     signed char* buffer;
 };
@@ -44,7 +44,7 @@ struct Object {
 
 extern "C" void fn_03626278(void* object, signed char* buffer) {
     if (buffer != 0) {
-        static_cast<Object*>(object)->buffer = buffer;
+        static_cast<BufferStoreTarget*>(object)->buffer = buffer;
         *buffer = 0;
     }
 }

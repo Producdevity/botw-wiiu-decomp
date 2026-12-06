@@ -50,7 +50,7 @@ extern "C" void fn_0308e6d0(void*);
 extern "C" void fn_030bb614(void*, unsigned);
 
 namespace {
-struct Object {
+struct MemberDestroyTarget {
     char unknown_0[0x22C];
     char member[1];
 };
@@ -58,7 +58,7 @@ struct Object {
 
 extern "C" void fn_03580d48(void* object, int flags) {
     if (object != 0) {
-        fn_030bb614(((Object*)object)->member, 2U);
+        fn_030bb614(static_cast<MemberDestroyTarget*>(object)->member, 2U);
         if (flags & 1) {
             fn_0308e6d0(object);
         }

@@ -47,7 +47,7 @@ extern "C" void fn_035ee4b8(void*, int);
 extern "C" void fn_035ee59c(void*);
 
 namespace {
-struct Object {
+struct FlagsSetTarget {
     char unknown_0[0x18];
     s32 flags;
 };
@@ -56,5 +56,5 @@ struct Object {
 extern "C" void fn_035ee5ac(void* object) {
     fn_035ee4b8(object, 1);
     fn_035ee59c(object);
-    ((Object*)object)->flags |= 7;
+    static_cast<FlagsSetTarget*>(object)->flags |= 7;
 }
