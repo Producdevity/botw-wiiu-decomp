@@ -32,7 +32,7 @@ extern "C" void* fn_022c7df0(void* storage, const void* arg) {
 extern "C" bool fn_022c7f00(void* p) { return true; }
 
 namespace {
-struct Object {
+struct FlagPairRecord {
     unsigned char unknown_0[85];
     unsigned char second;
     unsigned char unknown_56[22];
@@ -40,7 +40,7 @@ struct Object {
 };
 } // namespace
 
-extern "C" bool fn_022c7fb4(const Object* object) {
+extern "C" bool fn_022c7fb4(const FlagPairRecord* object) {
     return object->first == 0 && object->second != 0;
 }
 

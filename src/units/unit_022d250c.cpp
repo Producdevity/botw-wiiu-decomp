@@ -15,7 +15,7 @@ extern "C" void fn_022d1bc0(void* object, unsigned flags) {
 typedef signed char s8;
 
 namespace {
-struct Object {
+struct OwnerFlagResetter {
     void* owner;
     char unknown_4[0xA0];
     s8 flag;
@@ -31,7 +31,7 @@ extern "C" void* fn_037966a8(void*);
 extern "C" const unsigned char data_10549dd0[];
 
 extern "C" void fn_022d1c14(void* self) {
-    Object* object = (Object*)self;
+    OwnerFlagResetter* object = static_cast<OwnerFlagResetter*>(self);
     fn_022d11f8(self);
     void* target = fn_037966a8(object->owner);
     if (target != 0) {

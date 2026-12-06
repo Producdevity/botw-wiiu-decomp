@@ -10,7 +10,7 @@ extern "C" void fn_022dd864(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct ValueResetOwner {
     char unknown_0[0xAC];
     int value_ac;
 };
@@ -19,7 +19,7 @@ struct Object {
 extern "C" int fn_022d2fcc(void);
 
 extern "C" int fn_022dd8b8(void* self) {
-    Object* object = (Object*)self;
+    ValueResetOwner* object = static_cast<ValueResetOwner*>(self);
     if (fn_022d2fcc() == 0) {
         return 0;
     }

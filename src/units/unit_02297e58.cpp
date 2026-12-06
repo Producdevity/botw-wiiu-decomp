@@ -37,7 +37,7 @@ extern "C" void fn_02297ccc(void*);
 extern "C" void fn_0229a2dc(void*);
 
 namespace {
-struct Object {
+struct FlagPointerOwner {
     char unknown_0[0x28];
     s32* flag;
 };
@@ -45,7 +45,7 @@ struct Object {
 
 extern "C" void fn_02297dac(void* object) {
     fn_0229a2dc(object);
-    if (*((Object*)object)->flag == 0 && fn_02296aa0(object) != 0) {
+    if (*static_cast<FlagPointerOwner*>(object)->flag == 0 && fn_02296aa0(object) != 0) {
         fn_02297ccc(object);
     }
 }

@@ -86,7 +86,7 @@ extern "C" bool fn_022a1d5c(const void*, const RuntimeTag* other) {
 extern "C" void fn_02344914(void*, void*);
 
 namespace {
-struct Object {
+struct FlagVtableHolder {
     char unknown_0[0x28];
     signed char flag_28;
     char unknown_29[3];
@@ -97,9 +97,10 @@ struct Object {
 extern "C" void fn_022a1f04(void* object, void* argument) {
     void* const* vtable;
     fn_02344914(object, argument);
-    ((Object*)object)->flag_28 = 0;
-    ((int (*)(void*, void*))(vtable = ((Object*)object)->vtable_2c)[17])((char*)object + 0x24,
-                                                                         argument);
+    static_cast<FlagVtableHolder*>(object)->flag_28 = 0;
+    (reinterpret_cast<int (*)(void*, void*)>(
+        (vtable = static_cast<FlagVtableHolder*>(object)->vtable_2c)[17]))(
+        static_cast<char*>(object) + 0x24, argument);
 }
 
 extern "C" bool fn_022a20ac(void* p) { return (*(unsigned char*)((char*)p + 11) >> 2) & 1; }
