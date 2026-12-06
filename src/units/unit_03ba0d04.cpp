@@ -76,14 +76,14 @@ extern "C" void fn_03b9e8e4(void*, void*, void*);
 extern "C" void fn_03b9f188(void*, void*, void*);
 
 namespace {
-struct Object {
+struct ValueForwardTarget {
     char unknown_0[0x18];
     void* value_18;
 };
 } // namespace
 
 extern "C" void fn_03b9fc28(void* object, void* first, void* second) {
-    fn_03b9e8e4(((Object*)object)->value_18, first, second);
+    fn_03b9e8e4(static_cast<ValueForwardTarget*>(object)->value_18, first, second);
     fn_03b9f188(object, first, second);
 }
 

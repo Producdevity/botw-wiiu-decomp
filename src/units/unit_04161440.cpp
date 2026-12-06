@@ -1,13 +1,15 @@
 #include "botw/paired_subtract.h"
 
 namespace {
-struct Object {
+struct ReadValueSource {
     unsigned char unknown_0[16];
     int value;
 };
 } // namespace
 
-extern "C" int fn_041598f0(void* context) { return static_cast<const Object*>(context)->value; }
+extern "C" int fn_041598f0(void* context) {
+    return static_cast<const ReadValueSource*>(context)->value;
+}
 
 extern "C" void fn_04159994(void* p, unsigned v) { *(unsigned*)((char*)p + 8) = v; }
 

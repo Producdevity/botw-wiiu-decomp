@@ -8,7 +8,7 @@ extern "C" void fn_030deb2c(int);
 namespace {
 typedef int (*Method)(void*, int, int);
 
-struct Object {
+struct VtableSlotFieldTarget {
     char unknown_0[0xC];
     Method* vtable;
     char unknown_10[0xD4];
@@ -17,7 +17,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_04214168(void* object, int value) {
-    Object* self = (Object*)object;
+    VtableSlotFieldTarget* self = static_cast<VtableSlotFieldTarget*>(object);
     fn_030deb2c((int)&self->field_e4);
     self->vtable[7](object, value + 1, 0);
 }

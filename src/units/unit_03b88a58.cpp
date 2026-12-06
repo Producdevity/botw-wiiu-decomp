@@ -74,7 +74,7 @@ struct Table {
     Method method_54;
 };
 
-struct Object {
+struct SourceMethodForwardTarget {
     char unknown_0[0x18];
     void* source_18;
     char unknown_1c[0x44];
@@ -83,7 +83,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03b88744(void* object, void* value, int flags) {
-    Object* view = (Object*)object;
+    SourceMethodForwardTarget* view = static_cast<SourceMethodForwardTarget*>(object);
     Method method = view->table_60->method_54;
     method(object, value, fn_03b9b7c0(fn_03b9e7e0(view->source_18), value), flags);
 }

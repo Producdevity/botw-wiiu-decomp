@@ -28,7 +28,7 @@ extern "C" void fn_03b5b6b8(void*, void*);
 extern "C" void fn_03b65500(void*);
 
 namespace {
-struct Object {
+struct ChildBlocksReleaseTarget {
     char unknown_0[0x174];
     void* child;
     char unknown_178[0x2C0 - 0x178];
@@ -38,14 +38,14 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03b56a0c(void* object) {
-    void* child = ((Object*)object)->child;
+    void* child = static_cast<ChildBlocksReleaseTarget*>(object)->child;
 
     if (child != 0) {
         fn_03b5b6b8(child, 0);
-        ((Object*)object)->child = 0;
+        static_cast<ChildBlocksReleaseTarget*>(object)->child = 0;
     }
-    fn_03b65500(((Object*)object)->first);
-    fn_03b65500(((Object*)object)->second);
+    fn_03b65500(static_cast<ChildBlocksReleaseTarget*>(object)->first);
+    fn_03b65500(static_cast<ChildBlocksReleaseTarget*>(object)->second);
 }
 
 namespace {

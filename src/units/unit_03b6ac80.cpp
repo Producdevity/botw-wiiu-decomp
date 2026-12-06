@@ -27,7 +27,7 @@ typedef int s32;
 extern "C" void fn_03b64ef4(void*);
 
 namespace {
-struct Object {
+struct ValueFlagResetTarget {
     char unknown_0[0x4B4];
     s32 value_4b4;
     char unknown_4b8[4];
@@ -38,10 +38,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03b639ac(void* object) {
-    ((Object*)object)->value_4c0 = -1;
-    ((Object*)object)->value_4b4 = 0;
+    static_cast<ValueFlagResetTarget*>(object)->value_4c0 = -1;
+    static_cast<ValueFlagResetTarget*>(object)->value_4b4 = 0;
     fn_03b64ef4(object);
-    ((Object*)object)->flag_4bc = 0;
+    static_cast<ValueFlagResetTarget*>(object)->flag_4bc = 0;
 }
 
 extern "C" void fn_03b649ec(void*) {}

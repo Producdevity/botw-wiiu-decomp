@@ -135,7 +135,7 @@ struct Node {
     char unknown_c[4];
     Child* child;
 };
-struct Object {
+struct FirstNodeVisitTarget {
     char unknown_0[0x40];
     Node* first;
 };
@@ -145,7 +145,7 @@ extern "C" void fn_03bbf274(void* object, int value) {
     Child* child;
     Node* node;
 
-    node = ((Object*)object)->first;
+    node = static_cast<FirstNodeVisitTarget*>(object)->first;
     if (node != 0) {
         do {
             child = node->child;
