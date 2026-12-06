@@ -98,17 +98,17 @@ extern "C" bool fn_021f5c70(const void*, const RuntimeTag* other) {
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ZeroedValueHolder {
     unsigned value;
 };
 } // namespace
 
 extern "C" void* fn_021f5d2c(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedValueHolder));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedValueHolder*>(storage)->value = 0;
     return storage;
 }

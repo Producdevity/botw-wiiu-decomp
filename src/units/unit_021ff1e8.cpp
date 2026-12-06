@@ -59,7 +59,7 @@ extern "C" bool fn_030e9aa8(const void*, void*, const void*);
 extern "C" s32 data_10051260;
 
 namespace {
-struct Object {
+struct MemberPairBinder {
     char unknown_0[0x5C];
     char member_5c[1];
 };
@@ -76,7 +76,7 @@ extern "C" void fn_021ff034(void* object) {
     fn_02226644(object);
     pair.second = &data_10263910;
     pair.first = &data_10051260;
-    fn_030e9aa8(object, static_cast<Object*>(object)->member_5c, &pair.first);
+    fn_030e9aa8(object, static_cast<MemberPairBinder*>(object)->member_5c, &pair.first);
 }
 
 extern "C" bool fn_021ff23c(const unsigned char* object) { return (object[11] & 2) != 0; }

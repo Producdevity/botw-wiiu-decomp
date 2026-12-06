@@ -18,14 +18,14 @@ extern "C" void fn_030ea2cc(void*);
 extern "C" int fn_03794838(void*, void*, void*);
 
 namespace {
-struct Object {
+struct FlagPointerOwner {
     char unknown_0[0x78];
     u8* flag;
 };
 } // namespace
 
 extern "C" void fn_021d5d38(void* object, void* other) {
-    if (*((Object*)object)->flag != 0 && fn_03794838(object, 0, 0) != 0) {
+    if (*static_cast<FlagPointerOwner*>(object)->flag != 0 && fn_03794838(object, 0, 0) != 0) {
         fn_030ea2cc(object);
         return;
     }

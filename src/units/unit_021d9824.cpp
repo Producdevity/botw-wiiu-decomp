@@ -12,7 +12,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" int data_1004869c;
 
 namespace {
-struct Object {
+struct MemberPairBinder {
     char unknown_0[0x50];
     char member_50[1];
 };
@@ -28,7 +28,7 @@ extern "C" void fn_021d964c(void* object) {
     fn_021d84e4(static_cast<FlyingCharacterFreeFallBase*>(object));
     pair.second = &data_10263910;
     pair.first = &data_1004869c;
-    fn_030e9be0(object, static_cast<Object*>(object)->member_50, &pair);
+    fn_030e9be0(object, static_cast<MemberPairBinder*>(object)->member_50, &pair);
 }
 
 extern "C" bool fn_021d9a50(const unsigned char* object) { return (object[11] & 2) != 0; }
