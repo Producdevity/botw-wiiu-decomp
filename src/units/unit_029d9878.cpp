@@ -46,7 +46,7 @@ struct Owner {
     Component* component;
 };
 
-struct Object {
+struct OwnerEnableContext {
     Owner* owner;
     unsigned char unknown_4[0x14];
     u8* enabled;
@@ -54,7 +54,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_029d97a8(void* object_ptr) {
-    Object* object = (Object*)object_ptr;
+    OwnerEnableContext* object = static_cast<OwnerEnableContext*>(object_ptr);
     if (*object->enabled != 0) {
         Component* component = object->owner->component;
         if (component != 0) {

@@ -16,7 +16,7 @@ extern "C" void fn_0348cfa4(void*, float);
 extern "C" f32 data_10186ca4;
 
 namespace {
-struct Object {
+struct ChildFlagsOwner {
     char unknown_0[0x18];
     s32 flags;
     char unknown_1c[0x10];
@@ -25,7 +25,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02a0d02c(void* object) {
-    Object* self = reinterpret_cast<Object*>(object);
+    ChildFlagsOwner* self = reinterpret_cast<ChildFlagsOwner*>(object);
     fn_0348cfa4(self->child, data_10186ca4);
     fn_03487920(self->child);
     fn_03485f68(self->child);

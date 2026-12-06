@@ -12,7 +12,7 @@ struct Singleton {
     unsigned char registry[4];
 };
 
-struct Object {
+struct RegistryHandleOwner {
     unsigned char unknown_0[8];
     s32 state;
     s8 flag;
@@ -24,8 +24,8 @@ struct Object {
 extern "C" void fn_02b828b0(void* object_ptr) {
     void* registry = ((Singleton*)data_1046378c)->registry;
     if (registry != 0) {
-        fn_02a279dc(registry, ((Object*)object_ptr)->handle);
+        fn_02a279dc(registry, static_cast<RegistryHandleOwner*>(object_ptr)->handle);
     }
-    ((Object*)object_ptr)->state = 2;
-    ((Object*)object_ptr)->flag = 0;
+    static_cast<RegistryHandleOwner*>(object_ptr)->state = 2;
+    static_cast<RegistryHandleOwner*>(object_ptr)->flag = 0;
 }

@@ -26,7 +26,7 @@ struct Table {
     void* handler;
 };
 
-struct Object {
+struct LinkValidOwner {
     char unknown_0[0xE4];
     s32 link;
     u8 valid;
@@ -34,15 +34,16 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02a22e2c(void* object) {
-    if (((Object*)object)->link != 0 || ((Object*)object)->valid != 0) {
-        if (fn_0378c7b0(&((Object*)object)->link) != 0) {
-            fn_0378c734((ProcLink*)&((Object*)object)->link);
+    if (static_cast<LinkValidOwner*>(object)->link != 0 ||
+        static_cast<LinkValidOwner*>(object)->valid != 0) {
+        if (fn_0378c7b0(&static_cast<LinkValidOwner*>(object)->link) != 0) {
+            fn_0378c734(reinterpret_cast<ProcLink*>(&static_cast<LinkValidOwner*>(object)->link));
             fn_037b5e8c(data_1047c2b8, data_10463788, ((Table*)data_10463f6c)->handler,
-                        &((Object*)object)->link, 0, 0, 2);
+                        &static_cast<LinkValidOwner*>(object)->link, 0, 0, 2);
         }
     } else {
         fn_037b5e8c(data_1047c2b8, data_10463788, ((Table*)data_10463f6c)->handler,
-                    &((Object*)object)->link, 0, 0, 2);
+                    &static_cast<LinkValidOwner*>(object)->link, 0, 0, 2);
     }
 }
 

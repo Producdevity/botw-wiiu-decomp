@@ -111,7 +111,7 @@ extern "C" void fn_02b5794c(void);
 extern "C" float data_101af6a0;
 
 namespace {
-struct Object {
+struct TriplePointerOwner {
     char unknown_0[4];
     char flag_4;
     char flag_5;
@@ -127,16 +127,16 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02b57a7c(void* self, void* first, void* second, void* third) {
-    ((Object*)self)->second = second;
-    ((Object*)self)->first = first;
-    ((Object*)self)->third = third;
-    ((Object*)self)->flag_4 = 0;
-    ((Object*)self)->flag_5 = 0;
+    static_cast<TriplePointerOwner*>(self)->second = second;
+    static_cast<TriplePointerOwner*>(self)->first = first;
+    static_cast<TriplePointerOwner*>(self)->third = third;
+    static_cast<TriplePointerOwner*>(self)->flag_4 = 0;
+    static_cast<TriplePointerOwner*>(self)->flag_5 = 0;
     fn_02b57428(self, first, second, third);
     fn_02b57808();
     fn_02b5794c();
-    ((Object*)self)->value_238 = data_101af6a0;
-    ((Object*)self)->value_234 = data_101af6a0;
+    static_cast<TriplePointerOwner*>(self)->value_238 = data_101af6a0;
+    static_cast<TriplePointerOwner*>(self)->value_234 = data_101af6a0;
 }
 
 extern "C" void fn_02b57030(int value, int result);

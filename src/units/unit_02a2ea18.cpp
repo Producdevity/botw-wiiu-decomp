@@ -50,7 +50,7 @@ extern "C" void* fn_02a2c034(void* heap) {
 extern "C" unsigned char fn_02a2c0d4(void* p) { return *((unsigned char*)p + 476); }
 
 namespace {
-struct Object {
+struct IntValueSource {
     unsigned char unknown_0[480];
     int value;
 };
@@ -59,7 +59,7 @@ struct Object {
 extern "C" int fn_030b0964(void*, int);
 
 extern "C" int fn_02a2c0dc(void* object) {
-    Object* self = (Object*)object;
+    IntValueSource* self = static_cast<IntValueSource*>(object);
     int snapshot = self->value;
     if (snapshot == 0 || fn_030b0964(&snapshot, 4) == 2) {
         return 0;

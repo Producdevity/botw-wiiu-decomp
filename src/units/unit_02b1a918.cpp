@@ -21,7 +21,7 @@ extern "C" bool fn_02b1abf0(void* p) { return false; }
 extern "C" void fn_02b18140(void*, void*);
 
 namespace {
-struct Object {
+struct FlagGroupOwner {
     char unknown_0[4];
     char field_4;
     char unknown_5[0xF];
@@ -32,7 +32,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02b1abf8(void* object) {
-    Object* self = (Object*)object;
+    FlagGroupOwner* self = static_cast<FlagGroupOwner*>(object);
     char zero = 0;
     self->flag_a0 = zero;
     fn_02b18140(object, &self->field_4);

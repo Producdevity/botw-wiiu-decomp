@@ -54,15 +54,15 @@ extern "C" void fn_02a4d0f4(void* object, unsigned flags) {
 extern "C" int fn_033949bc(void*, int);
 
 namespace {
-struct Object {
+struct HashLookupOwner {
     char unknown_0[16];
     char member[1];
 };
 } // namespace
 
 extern "C" int fn_02a4d148(void* object) {
-    if (fn_033949bc(((Object*)object)->member, 0xF9C66DEC) != 0 ||
-        fn_033949bc(((Object*)object)->member, 0xF321A28C) != 0) {
+    if (fn_033949bc(static_cast<HashLookupOwner*>(object)->member, 0xF9C66DEC) != 0 ||
+        fn_033949bc(static_cast<HashLookupOwner*>(object)->member, 0xF321A28C) != 0) {
         return 1;
     }
     return 0;

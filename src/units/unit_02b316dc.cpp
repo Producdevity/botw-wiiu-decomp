@@ -27,7 +27,7 @@ extern "C" void fn_02b30fbc(void*, void*);
 extern "C" void fn_02b31208(void*);
 
 namespace {
-struct Object {
+struct CachedValueOwner {
     char unknown_0[0x30];
     u8 initialised;
     char unknown_31[0x1F];
@@ -36,9 +36,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02b31380(void* object, u8 value) {
-    if (((Object*)object)->initialised == 0 || ((Object*)object)->value != value) {
-        ((Object*)object)->value = value;
-        ((Object*)object)->initialised = 1;
+    if (static_cast<CachedValueOwner*>(object)->initialised == 0 ||
+        static_cast<CachedValueOwner*>(object)->value != value) {
+        static_cast<CachedValueOwner*>(object)->value = value;
+        static_cast<CachedValueOwner*>(object)->initialised = 1;
         fn_02b30fbc(object, (void*)value);
         fn_02b31208(object);
     }

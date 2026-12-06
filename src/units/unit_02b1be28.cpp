@@ -3,7 +3,7 @@
 extern "C" void fn_02b18140(void*, void*);
 
 namespace {
-struct Object {
+struct FlagGroupOwner {
     char unknown_0[4];
     char field_4;
     char unknown_5[0xF];
@@ -14,7 +14,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02b1acb4(void* object) {
-    Object* self = (Object*)object;
+    FlagGroupOwner* self = static_cast<FlagGroupOwner*>(object);
     self->flag_a0 = 0;
     fn_02b18140(object, &self->field_4);
     self->flag_14 = 0;

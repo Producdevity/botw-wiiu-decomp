@@ -60,7 +60,7 @@ struct Owner {
     Manager* manager;
 };
 
-struct Object {
+struct OwnerFloatContext {
     Owner* owner;
     char unknown_4[0x14];
     float value;
@@ -68,12 +68,12 @@ struct Object {
 } // namespace
 
 extern "C" void fn_029cf2c0(void* object) {
-    Owner* owner = ((Object*)object)->owner;
+    Owner* owner = static_cast<OwnerFloatContext*>(object)->owner;
     Manager* manager = owner->manager;
-    fn_03b9fe0c(manager->second, 0x1F, ((Object*)object)->value);
-    owner = ((Object*)object)->owner;
+    fn_03b9fe0c(manager->second, 0x1F, static_cast<OwnerFloatContext*>(object)->value);
+    owner = static_cast<OwnerFloatContext*>(object)->owner;
     manager = owner->manager;
-    fn_03b9fe0c(manager->first, 0x1F, ((Object*)object)->value);
+    fn_03b9fe0c(manager->first, 0x1F, static_cast<OwnerFloatContext*>(object)->value);
 }
 
 extern "C" unsigned data_104f91a4;

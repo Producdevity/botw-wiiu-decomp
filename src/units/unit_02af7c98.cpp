@@ -15,17 +15,17 @@ extern "C" void fn_02b0b098(void*);
 extern "C" void fn_0308e6d0(void*);
 
 namespace {
-struct Object {
+struct ResourceOwner {
     char unknown_0[0x550];
     void* resource;
 };
 } // namespace
 
 extern "C" void fn_02af61c4(void* object) {
-    Object* self;
+    ResourceOwner* self;
     void* resource;
 
-    self = (Object*)object;
+    self = static_cast<ResourceOwner*>(object);
     resource = self->resource;
     if (resource != 0) {
         fn_02b0b098(resource);

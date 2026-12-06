@@ -18,22 +18,22 @@ extern "C" const unsigned char data_101a19dc[];
 
 namespace {
 
-struct Object {
+struct VtableRecord {
     unsigned char unknown_0[12];
     const void* vtable;
 };
 
-typedef char ObjectSize[sizeof(Object) == 16 ? 1 : -1];
+typedef char ObjectSize[sizeof(VtableRecord) == 16 ? 1 : -1];
 
 } // namespace
 
 extern "C" void* fn_02aa9b78(void* object, void* argument) {
     if (!object) {
-        object = fn_0308e578(sizeof(Object));
+        object = fn_0308e578(sizeof(VtableRecord));
         if (!object)
             return 0;
     }
     fn_0379468c(object, argument);
-    static_cast<Object*>(object)->vtable = data_101a19dc;
+    static_cast<VtableRecord*>(object)->vtable = data_101a19dc;
     return object;
 }
