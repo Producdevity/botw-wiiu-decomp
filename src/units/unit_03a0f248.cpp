@@ -11,17 +11,17 @@ extern "C" void fn_03ac4e2c(void*, void*);
 extern "C" void* data_1047eb9c;
 
 namespace {
-struct Object {
+struct ResourceReleaseTarget {
     char unknown_0[0x5B8];
     void* resource;
 };
 } // namespace
 
 extern "C" void fn_03a05198(void* object) {
-    Object* self;
+    ResourceReleaseTarget* self;
     void* resource;
 
-    self = (Object*)object;
+    self = static_cast<ResourceReleaseTarget*>(object);
     resource = self->resource;
     if (resource != 0) {
         fn_03ac4e2c(data_1047eb9c, resource);

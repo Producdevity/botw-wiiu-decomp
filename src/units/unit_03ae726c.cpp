@@ -5,14 +5,14 @@
 #include "botw/heap_manager.h"
 
 namespace {
-struct Object {
+struct ModeSetTarget {
     char unknown_0[0x67C];
     int mode;
 };
 } // namespace
 
 extern "C" void fn_03ac9454(void* owner, int enabled) {
-    Object* object = (Object*)owner;
+    ModeSetTarget* object = static_cast<ModeSetTarget*>(owner);
     int mode = 5;
     if (enabled != 0) {
         mode = 3;
@@ -566,13 +566,13 @@ struct Opaque_03ad4ed0 {
 };
 
 namespace {
-typedef Opaque_03ad4ed0 Storage;
-typedef char StorageSize[sizeof(Storage) == 28 ? 1 : -1];
+typedef Opaque_03ad4ed0 SixWordRecord;
+typedef char SixWordRecordSize[sizeof(SixWordRecord) == 28 ? 1 : -1];
 } // namespace
 
 extern "C" Opaque_03ad4ed0* fn_03ad4ed0(Opaque_03ad4ed0* storage) {
     if (!storage)
-        storage = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
+        storage = static_cast<SixWordRecord*>(fn_0308e578(sizeof(SixWordRecord)));
     if (storage) {
         storage->vtable = data_1036cb28;
         storage->word_0 = 0;

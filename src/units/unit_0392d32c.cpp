@@ -85,7 +85,7 @@ extern "C" void fn_039298f4(void*);
 extern "C" int data_1033994c;
 
 namespace {
-struct Object {
+struct VtableValuePairInitTarget {
     unsigned char unknown_0[0x20];
     int* vtable;
     int first;
@@ -94,9 +94,9 @@ struct Object {
 } // namespace
 
 extern "C" void* fn_03928090(void* memory) {
-    Object* self = (Object*)memory;
+    VtableValuePairInitTarget* self = static_cast<VtableValuePairInitTarget*>(memory);
     if (self == 0) {
-        self = (Object*)fn_0308e578(0x2C);
+        self = static_cast<VtableValuePairInitTarget*>(fn_0308e578(0x2C));
     }
     if (self != 0) {
         fn_039298f4(self);
@@ -120,9 +120,9 @@ extern "C" unsigned fn_03928688(void* p) { return *(unsigned*)((char*)p + 40); }
 extern "C" int data_10339a10;
 
 extern "C" void* fn_03928f44(void* memory) {
-    Object* self = (Object*)memory;
+    VtableValuePairInitTarget* self = static_cast<VtableValuePairInitTarget*>(memory);
     if (self == 0) {
-        self = (Object*)fn_0308e578(0x2C);
+        self = static_cast<VtableValuePairInitTarget*>(fn_0308e578(0x2C));
     }
     if (self != 0) {
         fn_039298f4(self);
