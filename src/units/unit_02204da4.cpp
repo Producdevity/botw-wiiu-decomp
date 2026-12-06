@@ -21,7 +21,7 @@ extern "C" void fn_0223174c(void*);
 extern "C" float fn_03c6fcf0(const float*);
 
 namespace {
-struct Object {
+struct BaseScaleOwner {
     s32 base;
     char unknown_4[7];
     u8 flags;
@@ -32,7 +32,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02204850(void* object) {
-    Object* self = (Object*)object;
+    BaseScaleOwner* self = static_cast<BaseScaleOwner*>(object);
     f32 scale;
 
     fn_0223174c(self);

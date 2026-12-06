@@ -30,7 +30,7 @@ struct Provider {
     char unknown_0[0x1C];
     int (*callback)(void*);
 };
-struct Object {
+struct ProviderValueSource {
     char unknown_0[0x10];
     int* source;
     int value;
@@ -39,8 +39,10 @@ struct Object {
 } // namespace
 
 extern "C" int fn_02207330(void* object, int count) {
-    ((Object*)object)->provider->callback((char*)object + 20);
-    fn_02b85948((char*)object + 28, count, ((Object*)object)->value, *((Object*)object)->source);
+    static_cast<ProviderValueSource*>(object)->provider->callback(static_cast<char*>(object) + 20);
+    fn_02b85948(static_cast<char*>(object) + 28, count,
+                static_cast<ProviderValueSource*>(object)->value,
+                *static_cast<ProviderValueSource*>(object)->source);
     return 1;
 }
 

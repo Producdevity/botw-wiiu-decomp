@@ -32,7 +32,7 @@ extern "C" void fn_02b746c0(void*, float);
 extern "C" float data_1005b0f8;
 
 namespace {
-struct Object {
+struct OwnerTableDispatcher {
     void* owner;
     char unknown_4[8];
     char* table_c;
@@ -41,9 +41,10 @@ struct Object {
 
 extern "C" void fn_02226adc(void* self) {
     fn_021e7098(self);
-    int result = (*(int (**)(void*))(((Object*)self)->table_c + 0x104))(self);
+    int result = (*reinterpret_cast<int (**)(void*)>(
+        (static_cast<OwnerTableDispatcher*>(self)->table_c + 0x104)))(self);
     if (result == 0) {
-        fn_02b746c0(((Object*)self)->owner, data_1005b0f8);
+        fn_02b746c0(static_cast<OwnerTableDispatcher*>(self)->owner, data_1005b0f8);
     }
 }
 

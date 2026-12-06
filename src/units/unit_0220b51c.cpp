@@ -6,7 +6,7 @@
 extern "C" void fn_0294f828(void*, void*);
 
 namespace {
-struct Object {
+struct DualEntryOwner {
     void* owner;
     char unknown_4[0xBC - 4];
     char entry_bc[8];
@@ -18,7 +18,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0220afc8(void* object) {
-    Object* self = (Object*)object;
+    DualEntryOwner* self = static_cast<DualEntryOwner*>(object);
     if (self->active_e0 != 0) {
         fn_0294f828(self->owner, self->entry_d8);
     }

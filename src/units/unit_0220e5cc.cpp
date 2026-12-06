@@ -45,7 +45,7 @@ extern "C" void fn_02b61634(void*, void*, void*);
 extern "C" void* fn_037966a8(void*);
 
 namespace {
-struct Object {
+struct HolderMemberView {
     char unknown_0[0x4C];
     char member[1];
 };
@@ -57,7 +57,7 @@ extern "C" void fn_0220e51c(void** holder) {
     fn_0221018c(holder);
     void* target = fn_037966a8(*holder);
     value = 3;
-    fn_02b61634(((Object*)holder)->member, target, &value);
+    fn_02b61634(reinterpret_cast<HolderMemberView*>(holder)->member, target, &value);
 }
 
 extern "C" void fn_02210af8(int);
@@ -69,8 +69,8 @@ extern "C" void fn_02b616f0(void*, void*);
 extern "C" void fn_0220e56c(void** holder) {
     void* key = *holder;
 
-    fn_02b616f0(((Object*)holder)->member, key);
-    fn_02b616bc(((Object*)holder)->member, fn_037966a8(key));
+    fn_02b616f0(reinterpret_cast<HolderMemberView*>(holder)->member, key);
+    fn_02b616bc(reinterpret_cast<HolderMemberView*>(holder)->member, fn_037966a8(key));
     fn_02210af8((int)holder);
 }
 
