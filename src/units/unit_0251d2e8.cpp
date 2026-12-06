@@ -73,7 +73,7 @@ struct ProcLink;
 extern "C" void fn_0378c734(ProcLink*);
 
 namespace {
-struct Object {
+struct OwnerLinkContext {
     void* owner;
     char unknown_4[0x38 - 4];
     char link[1];
@@ -81,7 +81,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0251cb28(void** object) {
-    Object* self = (Object*)object;
+    OwnerLinkContext* self = reinterpret_cast<OwnerLinkContext*>(object);
     fn_0378c734((ProcLink*)self->link);
     fn_0378b19c(self->owner, 0);
     fn_02950880((int)self->owner);

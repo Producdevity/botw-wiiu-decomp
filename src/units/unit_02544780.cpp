@@ -19,7 +19,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" s32 data_100dae98;
 
 namespace {
-struct Object {
+struct SubobjectOwner {
     char unknown_0[0x26C];
     char member;
 };
@@ -34,7 +34,7 @@ extern "C" void fn_0254472c(void* object) {
     fn_02780ac4(object);
     registration.second = &data_10263910;
     registration.first = &data_100dae98;
-    fn_030e9b44(object, &((Object*)object)->member, &registration.first);
+    fn_030e9b44(object, &static_cast<SubobjectOwner*>(object)->member, &registration.first);
 }
 
 extern "C" void* fn_0308e578(unsigned size);

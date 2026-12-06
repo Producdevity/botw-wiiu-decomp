@@ -19,7 +19,7 @@ struct Entry {
     unsigned char payload[4];
 };
 
-struct Object {
+struct OwnerKindContext {
     unsigned char unknown_0[8];
     void* owner;
     unsigned char unknown_c[0x34];
@@ -28,7 +28,7 @@ struct Object {
 } // namespace
 
 extern "C" void* fn_0247c7bc(void* object_ptr) {
-    Object* object = (Object*)object_ptr;
+    OwnerKindContext* object = static_cast<OwnerKindContext*>(object_ptr);
     if (object->kind == 0) {
         Entry* entry = (Entry*)fn_02c1974c(object->owner, 0);
         if (entry != 0) {

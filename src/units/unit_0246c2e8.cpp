@@ -29,7 +29,7 @@ extern "C" void fn_0246c188(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct FlagPointerTarget {
     char unknown_0[0x78];
     unsigned char* flag;
 };
@@ -43,7 +43,7 @@ extern "C" int fn_03794838(void*, void*, void*);
 
 extern "C" void fn_0246c1e4(void* object) {
     fn_022a0ea0(object);
-    if ((*((Object*)object)->flag != 0) && (fn_03794838(object, 0, 0) != 0)) {
+    if ((*static_cast<FlagPointerTarget*>(object)->flag != 0) && (fn_03794838(object, 0, 0) != 0)) {
         fn_030ea2cc(object);
     }
 }

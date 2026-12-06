@@ -15,7 +15,7 @@ extern "C" s32 data_100c0a68;
 extern "C" s32 data_100c0a80;
 
 namespace {
-struct Object {
+struct TripleVtableOwner {
     s32* vtable;
     char unknown_4[0xE8];
     s32* vtable_EC;
@@ -25,9 +25,9 @@ struct Object {
 
 extern "C" void fn_0247ed68(void* object, s32 flags) {
     if (object != 0) {
-        ((Object*)object)->vtable = &data_100c0a58;
-        ((Object*)object)->vtable_F0 = &data_100c0a68;
-        ((Object*)object)->vtable_EC = &data_100c0a80;
+        static_cast<TripleVtableOwner*>(object)->vtable = &data_100c0a58;
+        static_cast<TripleVtableOwner*>(object)->vtable_F0 = &data_100c0a68;
+        static_cast<TripleVtableOwner*>(object)->vtable_EC = &data_100c0a80;
         fn_03126a1c((char*)object + 0x7D0, 2);
         fn_02af3f8c(object, 0U);
         if (flags & 1) {

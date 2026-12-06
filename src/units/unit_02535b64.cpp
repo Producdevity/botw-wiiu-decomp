@@ -7,14 +7,14 @@ struct VTable {
     void (*method_4c)(void*);
 };
 
-struct Object {
+struct VirtualMethodTarget {
     char unknown_0[0xC];
     VTable* vtable;
 };
 } // namespace
 
 extern "C" int fn_02534224(void* object) {
-    Object* self = (Object*)object;
+    VirtualMethodTarget* self = static_cast<VirtualMethodTarget*>(object);
     self->vtable->method_4c(object);
     return 1;
 }

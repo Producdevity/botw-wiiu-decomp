@@ -23,7 +23,7 @@ extern "C" int fn_025e7548(void*);
 extern "C" void fn_02b7f998(float*, void*);
 
 namespace {
-struct Object {
+struct OwnerVectorContext {
     void* owner;
     char unknown_4[0x174 - 4];
     float vector[1];
@@ -31,7 +31,7 @@ struct Object {
 } // namespace
 
 extern "C" int fn_024c695c(void** object) {
-    Object* self = (Object*)object;
+    OwnerVectorContext* self = reinterpret_cast<OwnerVectorContext*>(object);
     if (fn_025e7548(self) == 0) {
         return 0;
     }
@@ -123,18 +123,18 @@ extern "C" void fn_024c9d38(void* receiver) { fn_037b7cd4(receiver, 0xffff); }
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ValueCell {
     unsigned value;
 };
 } // namespace
 
 extern "C" void* fn_024c9e3c(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ValueCell));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ValueCell*>(storage)->value = 0;
     return storage;
 }
 
