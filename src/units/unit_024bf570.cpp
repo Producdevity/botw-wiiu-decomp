@@ -1,6 +1,7 @@
 #include "botw/ghs_intrinsics.h"
 #include "botw/pointer_array_accessors.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" bool fn_024bf04c(void* p) { return true; }
 
@@ -53,28 +54,7 @@ extern "C" void fn_037b7cd4(void*, unsigned short);
 
 extern "C" void fn_024bff8c(void* receiver) { fn_037b7cd4(receiver, 0xffff); }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_024bff98(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_024bff98(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void* fn_024bffd8(void* p) { return (char*)p + 16; }
 

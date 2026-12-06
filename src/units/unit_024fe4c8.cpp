@@ -2,31 +2,11 @@
 #include "botw/ranged_handle.h"
 #include "botw/safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" int fn_024fdf3c(void* p) { return 13; }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_024fdf48(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_024fdf48(void* storage) { return zeroed_pair::construct(storage); }
 
 struct Opaque_024fe0cc {
     unsigned char unknown_00[572];
@@ -96,19 +76,7 @@ extern "C" void fn_037b7cd4(void*, unsigned short);
 
 extern "C" void fn_024feef4(void* receiver) { fn_037b7cd4(receiver, 0xffff); }
 
-extern "C" void* fn_024fef00(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_024fef00(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN5(Chain, Pointer, data_1048b4c0, data_1048b4c4, data_100d08d0, Pointer,
                             data_1048b480, data_1048b484, data_100d08c0, Pointer, data_104892c8,

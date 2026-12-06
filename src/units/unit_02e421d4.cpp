@@ -1,6 +1,7 @@
 #include "botw/heap_manager.h"
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void* fn_0308e5b4(unsigned size, void* heap, int alignment);
 
@@ -254,25 +255,4 @@ extern "C" BufferedSafeString* fn_02e442bc(BufferedSafeString* self, const SafeS
     return self;
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02e44850(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02e44850(void* storage) { return zeroed_pair::construct(storage); }

@@ -2,6 +2,7 @@
 #include "botw/ghs_intrinsics.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_02dcf72c(void* object, unsigned flags) {
     if (object && (flags & 1))
@@ -282,26 +283,7 @@ extern "C" int fn_02ddcadc(int a0) { return a0; }
 
 extern "C" int fn_02ddcae0(int a0) { return a0; }
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02ddcae4(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02ddcae4(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN3(Chain, Token, data_10490e54, data_10490e58, data_101ec9e8, Token,
                             data_10490e64, data_10490e68, data_101ec9c8, Token, data_10490e5c,

@@ -1,6 +1,7 @@
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_0378da14(void*);
 
@@ -175,28 +176,7 @@ extern "C" BufferedSafeString* fn_02c0da40(BufferedSafeString* self, const SafeS
     return self;
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02c0db28(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02c0db28(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN3(Chain, Token, data_10486c40, data_1048e520, data_101bf648, Token,
                             data_10485cd8, data_10485cdc, data_101bf638, Token, data_10485cd0,

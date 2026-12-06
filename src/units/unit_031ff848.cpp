@@ -1,4 +1,5 @@
 #include "botw/teardown.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_030dfefc(void* object, unsigned flags);
 
@@ -7,25 +8,4 @@ extern "C" void fn_031fe948(void* object, unsigned flags) {
     teardown::destroy<fn_030dfefc, 0, 0>(object, release_flags);
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_031fea84(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_031fea84(void* storage) { return zeroed_pair::construct(storage); }

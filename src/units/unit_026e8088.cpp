@@ -3,6 +3,7 @@
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" bool fn_027fb758(char* self, unsigned mask);
 
@@ -110,28 +111,7 @@ extern "C" void fn_037b7cd4(void*, unsigned short);
 
 extern "C" void fn_026e8f14(void* receiver) { fn_037b7cd4(receiver, 0xffff); }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_026e8f20(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_026e8f20(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN4(Chain, Pointer, data_1048c7d4, data_1048c7d8, data_10117620, Pointer,
                             data_1048bb18, data_1048bb1c, data_101175d8, Pointer, data_10485ed8,

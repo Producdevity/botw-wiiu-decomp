@@ -5,6 +5,7 @@
 #include "botw/lookup_scalar.h"
 #include "botw/lookup_copy.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_027b7eec(void* object, unsigned flags) {
     if (object && (flags & 1))
@@ -260,26 +261,7 @@ extern "C" void fn_037b7cd4(void*, unsigned short);
 
 extern "C" void fn_027c00d4(void* receiver) { fn_037b7cd4(receiver, 0xffff); }
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_027c0220(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_027c0220(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN3(Chain, Token, data_1048b4f8, data_1048b4fc, data_10130cc4, Token,
                             data_10485ed8, data_10486e88, data_10130cb4, Token, data_10485ed0,

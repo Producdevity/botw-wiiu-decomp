@@ -2,6 +2,7 @@
 #include "botw/teardown.h"
 #include "botw/safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_037b7d90(void* object, unsigned flags);
 
@@ -10,28 +11,7 @@ extern "C" void fn_03274158(void* object, unsigned flags) {
     teardown::destroy<fn_037b7d90, 0, 0>(object, release_flags);
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_032741b0(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_032741b0(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void fn_03274cc4(int value, void* object) {
     *(int*)((char*)object + 32) = 0;

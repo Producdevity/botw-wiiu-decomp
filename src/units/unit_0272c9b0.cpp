@@ -1,6 +1,7 @@
 #include "botw/ghs_intrinsics.h"
 #include "botw/pointer_array_accessors.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_02b27110(void*, unsigned);
 
@@ -88,28 +89,7 @@ extern "C" void fn_037b7cd4(void*, unsigned short);
 
 extern "C" void fn_0272d138(void* receiver) { fn_037b7cd4(receiver, 0xffff); }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_0272d144(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_0272d144(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN3(Chain, Token, data_1048c99c, data_1048c9a0, data_1011eed0, Token,
                             data_10485ed8, data_10486e88, data_1011eec0, Token, data_10485ed0,

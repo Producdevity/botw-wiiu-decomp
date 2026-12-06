@@ -1,5 +1,6 @@
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_038f8ab0(void* object, unsigned flags) {
     if (object && (flags & 1))
@@ -131,26 +132,7 @@ extern "C" void fn_038f9494(void* object, unsigned flags) {
 
 extern "C" void* fn_0308e578(unsigned size);
 
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_038f94a8(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_038f94a8(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void fn_038fdc0c(void* object, unsigned flags) {
     if (object && (flags & 1))

@@ -1,6 +1,7 @@
 #include "botw/runtime_type_chain.h"
 #include "botw/teardown.h"
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" int fn_0341d648(void* p) { return 32; }
 
@@ -20,28 +21,7 @@ extern "C" void fn_0341d850(void* object, int value) {
     *(int*)((char*)object + 36) = value + 16;
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_0341d90c(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_0341d90c(void* storage) { return zeroed_pair::construct(storage); }
 
 struct Opaque_0341d94c;
 

@@ -2,6 +2,7 @@
 #include "botw/pointer_array_accessors.h"
 #include "botw/teardown.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" unsigned char data_1029dd70[];
 
@@ -28,28 +29,7 @@ extern "C" void fn_0327a564(void* object, unsigned flags) {
 
 extern "C" bool fn_0327a5cc(const unsigned char*) { return true; }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_0327a5d4(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_0327a5d4(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void fn_0327a840(void* object, unsigned flags) {
     teardown::destroy<fn_037b7d90, 0, 0>(object, flags);

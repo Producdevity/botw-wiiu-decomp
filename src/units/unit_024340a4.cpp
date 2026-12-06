@@ -2,6 +2,7 @@
 #include "botw/lookup_payload.h"
 #include "botw/virtual_callback_forwarding.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_030eb73c(void* object, unsigned flags);
 
@@ -84,25 +85,4 @@ extern "C" bool fn_024353f0(const void*, const RuntimeTag* other) {
 
 extern "C" unsigned fn_02435538(void* p) { return *(unsigned*)((char*)p + 124); }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02435540(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02435540(void* storage) { return zeroed_pair::construct(storage); }

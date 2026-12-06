@@ -3,6 +3,7 @@
 #include "botw/ranged_handle.h"
 #include "botw/safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" bool fn_0275e9d4(const void* object) {
     const virtual_child_forwarding::Receiver* self =
@@ -134,28 +135,7 @@ extern "C" void fn_037b7cd4(void*, unsigned short);
 
 extern "C" void fn_0275f774(void* receiver) { fn_037b7cd4(receiver, 0xffff); }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_0275f780(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_0275f780(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN3(Chain, Token, data_1048cc08, data_1048cc0c, data_10126598, Token,
                             data_10485ed8, data_10486e88, data_10126588, Token, data_10485ed0,

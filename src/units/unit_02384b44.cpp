@@ -2,6 +2,7 @@
 #include "botw/virtual_callback_forwarding.h"
 #include "botw/buffered_safe_string.h"
 #include "botw/runtime_type_chain.h"
+#include "botw/zeroed_pair.h"
 
 extern "C" void fn_030eb73c(void* object, unsigned flags);
 
@@ -91,28 +92,7 @@ extern "C" void fn_023854b8(void* object, unsigned flags) {
         fn_0308e6d0(object);
 }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_023854cc(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_023854cc(void* storage) { return zeroed_pair::construct(storage); }
 
 DECLARE_RUNTIME_TYPE_CHAIN3(Chain, Token, data_1048a2e0, data_1048a2e4, data_10094c84, Token,
                             data_10485ed4, data_10486d3c, data_10094c0c, Token, data_10485ed0,

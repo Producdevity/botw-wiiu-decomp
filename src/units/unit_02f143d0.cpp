@@ -1,6 +1,7 @@
 #include "botw/teardown.h"
 #include "botw/ghs_intrinsics.h"
 #include "botw/buffered_safe_string.h"
+#include "botw/zeroed_pair.h"
 
 namespace {
 struct InferredObject {
@@ -264,28 +265,7 @@ extern "C" void fn_02f16028(void* object, unsigned flags) {
 
 extern "C" void* fn_02f16354(void* p) { return (char*)p + 76; }
 
-extern "C" void* fn_0308e578(unsigned size);
-
-namespace {
-struct Storage {
-    unsigned first;
-    unsigned second;
-};
-} // namespace
-
-extern "C" void* fn_02f1635c(void* storage) {
-    Storage* result;
-    if (!storage) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
-        if (!result)
-            return result;
-    } else {
-        result = static_cast<Storage*>(storage);
-    }
-    result->second = 0;
-    result->first = 0;
-    return result;
-}
+extern "C" void* fn_02f1635c(void* storage) { return zeroed_pair::construct(storage); }
 
 extern "C" void fn_02f165ec(void* object, unsigned flags) {
     if (object && (flags & 1))
