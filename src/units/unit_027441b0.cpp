@@ -19,14 +19,14 @@ extern "C" void fn_027437fc(void* object);
 extern "C" void fn_027438d0(void* object);
 
 namespace {
-struct Object {
+struct FlagPointerTarget {
     char unknown_0[0x28];
     unsigned char* flag_28;
 };
 } // namespace
 
 extern "C" void fn_027439a4(void* object) {
-    if (*((Object*)object)->flag_28 != 0 && fn_0274379c(object) != 0) {
+    if (*static_cast<FlagPointerTarget*>(object)->flag_28 != 0 && fn_0274379c(object) != 0) {
         fn_027437fc(object);
         return;
     }

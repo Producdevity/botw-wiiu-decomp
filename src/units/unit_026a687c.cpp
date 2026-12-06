@@ -9,7 +9,7 @@ extern "C" void fn_026a64dc(void* object);
 extern "C" void fn_0294f720(void* owner, int mode, void* data);
 
 namespace {
-struct Object {
+struct OwnerFlagContext {
     void* owner;
     char unknown_4[0x1C];
     char field_20;
@@ -19,7 +19,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_026a64ec(void* object) {
-    Object* self = (Object*)object;
+    OwnerFlagContext* self = static_cast<OwnerFlagContext*>(object);
     if (*self->flag != 0) {
         fn_0294f720(self->owner, 2, &self->field_20);
     }

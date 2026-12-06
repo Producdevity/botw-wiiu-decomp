@@ -10,7 +10,7 @@ extern "C" void* fn_0312534c(void*);
 extern "C" const unsigned char data_1012602c;
 
 namespace {
-struct Object {
+struct VtableSubobjectOwner {
     char unknown_0[0xC];
     const void* vtable;
     char unknown_10[0x10];
@@ -26,8 +26,8 @@ extern "C" void* fn_0275c9fc(void* storage, const void* source) {
         }
     }
     fn_037b7cf0(storage, source);
-    ((Object*)storage)->vtable = &data_1012602c;
-    fn_0312534c(((Object*)storage)->member_20);
+    static_cast<VtableSubobjectOwner*>(storage)->vtable = &data_1012602c;
+    fn_0312534c(static_cast<VtableSubobjectOwner*>(storage)->member_20);
     return storage;
 }
 

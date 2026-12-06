@@ -380,7 +380,7 @@ extern "C" void fn_02761de0(void*);
 extern "C" int fn_037b84ec(void*, void*);
 
 namespace {
-struct Object {
+struct FlagBitsOwner {
     char unknown_0[0xB];
     u8 flags;
 };
@@ -391,7 +391,7 @@ extern "C" void fn_02761878(void* object, void* other) {
         fn_027617d0(object);
         fn_02761de0(object);
     }
-    ((Object*)object)->flags |= 4;
+    static_cast<FlagBitsOwner*>(object)->flags |= 4;
 }
 
 typedef int s32;

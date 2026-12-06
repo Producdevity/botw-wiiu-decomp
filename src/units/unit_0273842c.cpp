@@ -28,7 +28,7 @@ struct Module {
     void* handle;
 };
 
-struct Object {
+struct HandleValueTarget {
     char unknown_0[0x1F4];
     s32 value;
 };
@@ -43,7 +43,7 @@ extern "C" void fn_02735ff4(void* object) {
     if (module != 0) {
         void* handle = module->handle;
         if (handle != 0) {
-            ((Object*)object)->value = fn_0355f8d8(handle);
+            static_cast<HandleValueTarget*>(object)->value = fn_0355f8d8(handle);
         }
     }
 }

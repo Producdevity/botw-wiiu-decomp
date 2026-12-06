@@ -8,7 +8,7 @@ extern "C" void fn_0294f720(void*, int, void*);
 extern "C" void fn_0339bd70(void*);
 
 namespace {
-struct Object {
+struct OwnerFlagContext {
     void* owner;
     char unknown_4[0x140];
     char field_144;
@@ -16,7 +16,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_027640f8(void** object) {
-    Object* self = (Object*)object;
+    OwnerFlagContext* self = reinterpret_cast<OwnerFlagContext*>(object);
     fn_0254bff4(object);
     fn_0339bd70(self->owner);
     fn_0294f720(self->owner, 4, &self->field_144);
@@ -29,7 +29,7 @@ extern "C" void fn_0294f828(void*, void*);
 extern "C" void fn_029530a0(void*);
 
 extern "C" void fn_0276471c(void** object) {
-    Object* self = (Object*)object;
+    OwnerFlagContext* self = reinterpret_cast<OwnerFlagContext*>(object);
     fn_029530a0(self->owner);
     fn_0294f828(self->owner, &self->field_144);
     fn_0254d1fc(object);

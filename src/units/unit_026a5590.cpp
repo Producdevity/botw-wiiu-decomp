@@ -11,7 +11,7 @@ extern "C" void fn_0294f828(void*, void*);
 extern "C" void fn_02b12dbc(void*);
 
 namespace {
-struct Object {
+struct OwnerSubobjectContext {
     void* owner_0;
     char unknown_4[0x70];
     unsigned char* flag_74;
@@ -24,11 +24,12 @@ struct Object {
 
 extern "C" void fn_026a5294(void* object) {
     fn_0252e820(object);
-    if (*static_cast<Object*>(object)->flag_74 != 0) {
-        fn_02b12dbc(static_cast<Object*>(object)->member_88);
+    if (*static_cast<OwnerSubobjectContext*>(object)->flag_74 != 0) {
+        fn_02b12dbc(static_cast<OwnerSubobjectContext*>(object)->member_88);
     }
     fn_026a528c(object);
-    fn_0294f828(static_cast<Object*>(object)->owner_0, static_cast<Object*>(object)->member_12c);
+    fn_0294f828(static_cast<OwnerSubobjectContext*>(object)->owner_0,
+                static_cast<OwnerSubobjectContext*>(object)->member_12c);
 }
 
 extern "C" bool fn_026a57bc(void* owner, const lookup_copy::FloatTriple& input, const void* key) {

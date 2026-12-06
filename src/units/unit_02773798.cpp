@@ -51,7 +51,7 @@ extern "C" int fn_02511948(void* object);
 extern "C" int fn_033aa78c(void* owner, int value);
 
 namespace {
-struct Object {
+struct OwnerValueContext {
     void* owner;
     char unknown_4[0x9C];
     int value_a0;
@@ -59,7 +59,7 @@ struct Object {
 } // namespace
 
 extern "C" int fn_0277373c(void* object) {
-    Object* self = (Object*)object;
+    OwnerValueContext* self = static_cast<OwnerValueContext*>(object);
     if (fn_033aa78c(self->owner, 0) != 0) {
         return fn_02511948(object);
     }
