@@ -9,7 +9,7 @@ extern "C" void fn_0308e6d0(void*);
 extern "C" void fn_030eb73c(void*, unsigned);
 
 namespace {
-struct Object {
+struct PairedSubobjectOwner {
     char unknown_0[0x4];
     char block_4[0xC];
     char block_10[1];
@@ -18,8 +18,8 @@ struct Object {
 
 extern "C" void fn_023719e4(void* object, unsigned int flags) {
     if (object != 0) {
-        fn_02b0f69c(((Object*)object)->block_10, 2);
-        fn_030eb73c(((Object*)object)->block_4, 2U);
+        fn_02b0f69c(static_cast<PairedSubobjectOwner*>(object)->block_10, 2);
+        fn_030eb73c(static_cast<PairedSubobjectOwner*>(object)->block_4, 2U);
         if (flags & 1) {
             fn_0308e6d0(object);
         }

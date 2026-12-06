@@ -72,7 +72,7 @@ struct LinkedHolder;
 extern "C" void* fn_037e61a8(LinkedHolder*);
 
 namespace {
-struct Object {
+struct FallbackHolderTarget {
     char unknown_0[4];
     void* fallback;
     char unknown_8[4];
@@ -81,7 +81,7 @@ struct Object {
 } // namespace
 
 extern "C" void* fn_034ef6d0(void* object) {
-    Object* self = (Object*)object;
+    FallbackHolderTarget* self = static_cast<FallbackHolderTarget*>(object);
     if (fn_037e61a8((LinkedHolder*)&self->holder) != 0) {
         return fn_037e61a8((LinkedHolder*)&self->holder);
     }

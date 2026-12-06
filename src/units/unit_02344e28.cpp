@@ -48,7 +48,7 @@ struct Handler {
     int (*callback)(void*);
 };
 
-struct Object {
+struct HandlerValueSource {
     char unknown_0[24];
     unsigned char* kind;
     int value_1c;
@@ -57,8 +57,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02344914(void* object, void* other) {
-    ((Object*)object)->handler->callback(&((Object*)object)->value_1c);
-    fn_037946f0(object, ((Object*)object)->value_1c, *((Object*)object)->kind, 0, 0, data_1008a974);
+    static_cast<HandlerValueSource*>(object)->handler->callback(
+        &static_cast<HandlerValueSource*>(object)->value_1c);
+    fn_037946f0(object, static_cast<HandlerValueSource*>(object)->value_1c,
+                *static_cast<HandlerValueSource*>(object)->kind, 0, 0, data_1008a974);
     fn_02345624(object, other);
 }
 

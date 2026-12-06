@@ -469,14 +469,14 @@ struct Inner {
     int value;
 };
 
-struct Object {
+struct InnerValueSource {
     unsigned char unknown_0[0x1C];
     Inner* inner;
 };
 } // namespace
 
 extern "C" int fn_039ceb28(void* object) {
-    int value = static_cast<Object*>(object)->inner->value;
+    int value = static_cast<InnerValueSource*>(object)->inner->value;
     if (value != 0) {
         return value + 4;
     }

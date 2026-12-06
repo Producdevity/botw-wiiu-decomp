@@ -61,7 +61,7 @@ extern "C" void fn_02c091a0() {}
 extern "C" float fn_02c0f358(void*);
 
 namespace {
-struct Object {
+struct ReplicatedValueTarget {
     char unknown_0[0x550];
     char source[0x34];
     float value_584;
@@ -79,7 +79,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02c09664(void* object) {
-    Object* self = (Object*)object;
+    ReplicatedValueTarget* self = static_cast<ReplicatedValueTarget*>(object);
     float value;
 
     value = fn_02c0f358(self->source);

@@ -8,7 +8,7 @@ struct Vtable {
     int (*method_6c)(void*, int);
 };
 
-struct Object {
+struct VtableMemberCallTarget {
     char unknown_0[0x20];
     Vtable* vtable;
     char unknown_24[0x168];
@@ -19,7 +19,7 @@ struct Object {
 extern "C" void fn_030b0cb8(unsigned int*, const unsigned int*);
 
 extern "C" void fn_0353bb54(void* object, unsigned* source, int argument) {
-    Object* view = (Object*)object;
+    VtableMemberCallTarget* view = static_cast<VtableMemberCallTarget*>(object);
     fn_030b0cb8((unsigned*)view->member_18c, source);
     view->vtable->method_6c(object, argument);
 }

@@ -89,7 +89,7 @@ typedef int s32;
 extern "C" void fn_0271d590(void*, int);
 
 namespace {
-struct Object {
+struct VirtualSlotDispatchTarget {
     char unknown_0[0xC];
     void* const* vtable;
 };
@@ -97,7 +97,8 @@ struct Object {
 
 extern "C" void fn_0271df80(void* object) {
     fn_0271d590(object, 1);
-    ((s32 (*)(void*, s32))((Object*)object)->vtable[69])(object, 0);
+    reinterpret_cast<s32 (*)(void*, s32)>(
+        static_cast<VirtualSlotDispatchTarget*>(object)->vtable[69])(object, 0);
 }
 
 extern "C" bool fn_0271e5f4(void* owner, void** output, const void* key) {

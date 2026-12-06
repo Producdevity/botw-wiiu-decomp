@@ -40,7 +40,7 @@ extern "C" void fn_02bd0a00(void* object) {
 extern "C" void fn_02bd0a14(void*, void*, float);
 
 namespace {
-struct Object {
+struct ScalarStepState {
     char unknown_0[0x6C];
     char field_6c[4];
     float value_70;
@@ -51,8 +51,11 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02bd0d34(void* object) {
-    fn_02bd0a14(object, ((Object*)object)->field_6c, ((Object*)object)->value_78);
-    ((Object*)object)->value_70 = ((Object*)object)->value_70 + ((Object*)object)->value_7c;
+    fn_02bd0a14(object, static_cast<ScalarStepState*>(object)->field_6c,
+                static_cast<ScalarStepState*>(object)->value_78);
+    static_cast<ScalarStepState*>(object)->value_70 =
+        static_cast<ScalarStepState*>(object)->value_70 +
+        static_cast<ScalarStepState*>(object)->value_7c;
 }
 
 extern "C" void fn_02bd09cc(void*);

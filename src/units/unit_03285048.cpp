@@ -32,7 +32,7 @@ extern "C" void fn_034ceb00(void*);
 extern "C" void fn_034ced48(void*);
 
 namespace {
-struct Object {
+struct FirstSecondReleaseTarget {
     char unknown_0[0x540];
     void* first;
     void* second;
@@ -40,7 +40,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03283c60(void* object) {
-    Object* self = (Object*)object;
+    FirstSecondReleaseTarget* self = static_cast<FirstSecondReleaseTarget*>(object);
 
     void* first = self->first;
     if (first != 0) {
@@ -79,8 +79,8 @@ extern "C" void fn_03487098(void*, void*);
 extern "C" void fn_0348c528(void*, int);
 
 extern "C" void fn_032847dc(void* object, void* target) {
-    fn_03486fe8(target, ((Object*)object)->first);
-    fn_03487098(target, ((Object*)object)->second);
+    fn_03486fe8(target, static_cast<FirstSecondReleaseTarget*>(object)->first);
+    fn_03487098(target, static_cast<FirstSecondReleaseTarget*>(object)->second);
     fn_0348c528(target, 1);
 }
 

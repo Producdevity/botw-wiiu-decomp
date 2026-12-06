@@ -74,14 +74,14 @@ extern "C" void fn_025a1ed0(void*, void*);
 extern "C" void fn_027db084(void*);
 
 namespace {
-struct Object {
+struct FlagPointerTarget {
     char unknown_0[0x3C];
     u8* flag;
 };
 } // namespace
 
 extern "C" void fn_027db260(void* object, void* other) {
-    if (*((Object*)object)->flag != 0) {
+    if (*static_cast<FlagPointerTarget*>(object)->flag != 0) {
         fn_027db084(object);
     }
     fn_025a1ed0(object, other);

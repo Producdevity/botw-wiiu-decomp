@@ -91,7 +91,7 @@ extern "C" void fn_034e42f8(void* object, unsigned flags) {
 extern "C" void* fn_034e430c(void* storage) { return zeroed_pair::construct(storage); }
 
 namespace {
-struct Object {
+struct ClampedValueTarget {
     unsigned char unknown_0[0xFC];
     int value;
 };
@@ -101,7 +101,7 @@ extern "C" void fn_034e5888(void* object, int value) {
     if (value < -1) {
         value = -1;
     }
-    static_cast<Object*>(object)->value = value;
+    static_cast<ClampedValueTarget*>(object)->value = value;
 }
 
 extern "C" void fn_034e5e7c(void* p) { *((unsigned char*)p + 41) = 1; }

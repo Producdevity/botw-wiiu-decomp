@@ -76,18 +76,18 @@ extern "C" int fn_031094f4(BufferedSafeString* self, const SafeString* source, i
 }
 
 namespace {
-struct Storage {
+struct ZeroedWord {
     unsigned value;
 };
 } // namespace
 
 extern "C" void* fn_03109b94(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 

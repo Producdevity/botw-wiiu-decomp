@@ -122,7 +122,7 @@ extern "C" void fn_0399aa0c(void* p, unsigned char v) { *((unsigned char*)p + 33
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Object {
+struct ValueFieldsInitTarget {
     int value;
     int value_4;
     int value_8;
@@ -133,7 +133,7 @@ struct Object {
 extern "C" void fn_0399be4c(void* object, int value) {
     void* self = object;
     if (self != 0 || (self = fn_0308e578(0x10)) != 0) {
-        Object* fields = (Object*)self;
+        ValueFieldsInitTarget* fields = static_cast<ValueFieldsInitTarget*>(self);
         fields->value = value;
         fields->value_8 = 0;
         fields->value_c = 0;

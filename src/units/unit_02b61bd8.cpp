@@ -11,7 +11,7 @@ extern "C" void* fn_0308e578(unsigned);
 extern "C" f32 data_101afcb0;
 
 namespace {
-struct Object {
+struct FloatCountRecord {
     char unknown_0[8];
     f32 value;
     s32 count;
@@ -19,9 +19,10 @@ struct Object {
 } // namespace
 
 extern "C" void* fn_02b619b8(void* memory) {
-    Object* object = (Object*)memory;
+    FloatCountRecord* object = static_cast<FloatCountRecord*>(memory);
 
-    if ((object != 0) || (object = (Object*)fn_0308e578(0x10U), object != 0)) {
+    if ((object != 0) ||
+        (object = static_cast<FloatCountRecord*>(fn_0308e578(0x10U)), object != 0)) {
         fn_02b614e0(object);
         object->count = 0;
         object->value = data_101afcb0;

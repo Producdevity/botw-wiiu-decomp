@@ -38,14 +38,14 @@ extern "C" void fn_02e8eb14(void*, int, int);
 extern "C" void fn_02f74348(int);
 
 namespace {
-struct Object {
+struct StateTransitionTarget {
     char unknown_0[0x10];
     s32 state;
 };
 } // namespace
 
 extern "C" void fn_02e8ef2c(void* self) {
-    Object* object = (Object*)self;
+    StateTransitionTarget* object = static_cast<StateTransitionTarget*>(self);
     s32 old_state;
     s32 new_state;
 

@@ -8,17 +8,17 @@ typedef unsigned int u32;
 extern "C" void fn_0313d928(void*, void*, void*);
 
 namespace {
-struct Object {
+struct ChildOwnerTarget {
     char unknown_0[0x28];
     void* child;
 };
 } // namespace
 
 extern "C" void fn_031374a8(void* object, u32 flags) {
-    Object* self;
+    ChildOwnerTarget* self;
     void* child;
 
-    self = (Object*)object;
+    self = static_cast<ChildOwnerTarget*>(object);
     child = self->child;
     if (child != 0) {
         fn_0313d928(child, object, (void*)flags);
@@ -67,7 +67,7 @@ extern "C" void* fn_0308e5a0(unsigned, void*, int);
 extern "C" int fn_0313d09c(void);
 
 extern "C" s32 fn_031387c4(void* owner, void* heap) {
-    Object* object = (Object*)owner;
+    ChildOwnerTarget* object = static_cast<ChildOwnerTarget*>(owner);
     void* child;
 
     child = fn_0308e5a0(0x38U, heap, 4);

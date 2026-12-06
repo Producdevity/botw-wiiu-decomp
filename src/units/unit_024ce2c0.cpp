@@ -69,13 +69,13 @@ extern "C" s32 data_100c9454;
 extern "C" s32 data_100c945c;
 
 namespace {
-struct Object {
+struct IdFlagRecord {
     s32 id;
     char unknown_4[0x1C];
     s8 flag;
 };
 
-inline Object* fields(void* object) { return reinterpret_cast<Object*>(object); }
+inline IdFlagRecord* fields(void* object) { return reinterpret_cast<IdFlagRecord*>(object); }
 } // namespace
 
 extern "C" void fn_024ce07c(void* object) {

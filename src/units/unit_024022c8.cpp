@@ -34,7 +34,7 @@ struct Target {
     char unknown_0[8];
     void* const* vtable;
 };
-struct Object {
+struct VirtualSlotDispatchTarget {
     char unknown_0[0xC];
     void* const* vtable;
 };
@@ -42,7 +42,8 @@ struct Object {
 
 extern "C" void fn_024021d8(void* object) {
     fn_023fe96c(object);
-    void* target = ((void* (*)(void*))((Object*)object)->vtable[65])(object);
+    void* target = reinterpret_cast<void* (*)(void*)>(
+        static_cast<VirtualSlotDispatchTarget*>(object)->vtable[65])(object);
     ((s32 (*)())((Target*)target)->vtable[19])();
 }
 
@@ -50,7 +51,8 @@ extern "C" void fn_023fec98(void*);
 
 extern "C" void fn_02402228(void* object) {
     fn_023fec98(object);
-    void* target = ((void* (*)(void*))((Object*)object)->vtable[65])(object);
+    void* target = reinterpret_cast<void* (*)(void*)>(
+        static_cast<VirtualSlotDispatchTarget*>(object)->vtable[65])(object);
     ((s32 (*)())((Target*)target)->vtable[21])();
 }
 
@@ -58,7 +60,8 @@ extern "C" void fn_023fea2c(void*);
 
 extern "C" void fn_02402278(void* object) {
     fn_023fea2c(object);
-    void* target = ((void* (*)(void*))((Object*)object)->vtable[65])(object);
+    void* target = reinterpret_cast<void* (*)(void*)>(
+        static_cast<VirtualSlotDispatchTarget*>(object)->vtable[65])(object);
     ((s32 (*)())((Target*)target)->vtable[23])();
 }
 

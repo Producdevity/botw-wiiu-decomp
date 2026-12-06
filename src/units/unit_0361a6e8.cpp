@@ -111,7 +111,7 @@ extern "C" void fn_0361a3e0(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct TripleInitTarget {
     unsigned char unknown_0[16];
     unsigned first;
     unsigned second;
@@ -123,9 +123,9 @@ extern "C" void* fn_0308e578(unsigned size);
 
 extern "C" void* fn_0361a3f4(void* context) {
     if (!context)
-        context = fn_0308e578(sizeof(Object));
+        context = fn_0308e578(sizeof(TripleInitTarget));
     if (context) {
-        Object* object = static_cast<Object*>(context);
+        TripleInitTarget* object = static_cast<TripleInitTarget*>(context);
         object->first = 0;
         object->third = 0;
         object->second = 0;

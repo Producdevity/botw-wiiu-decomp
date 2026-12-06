@@ -51,7 +51,7 @@ extern "C" void fn_0245b118(void*, void*);
 extern "C" void fn_02b744a0(void*, float);
 
 namespace {
-struct Object {
+struct FloatPointerSource {
     char unknown_0[0x18];
     float* value;
 };
@@ -59,14 +59,14 @@ struct Object {
 
 extern "C" void fn_0245b62c(void* object, void* target) {
     fn_0245b118(object, target);
-    fn_02b744a0(target, *((Object*)object)->value);
+    fn_02b744a0(target, *static_cast<FloatPointerSource*>(object)->value);
 }
 
 extern "C" void fn_0245b674(void*, void*);
 
 extern "C" void fn_0245b9d0(void* object, void* target) {
     fn_0245b674(object, target);
-    fn_02b744a0(target, *((Object*)object)->value);
+    fn_02b744a0(target, *static_cast<FloatPointerSource*>(object)->value);
 }
 
 extern "C" bool fn_0245ba6c(const unsigned char* object) { return (object[11] & 2) != 0; }

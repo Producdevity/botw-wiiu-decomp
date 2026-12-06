@@ -81,7 +81,7 @@ extern "C" void fn_031729b8(unsigned* values, unsigned value) {
 extern "C" void fn_031729d8(void* p, unsigned char mask) { *((unsigned char*)p + 0) &= ~mask; }
 
 namespace {
-struct Object {
+struct ValueThresholdGate {
     char unknown_0[12];
     float value;
 };
@@ -95,7 +95,8 @@ extern "C" unsigned fn_0317097c(const unsigned* value);
 
 extern "C" int fn_03172ec4(int, void* object) {
     if ((object == 0) || (fn_0317097c((const unsigned*)object) == 0) ||
-        (fn_0316fe80(object) == 0) || (((Object*)object)->value < data_1028ae1c)) {
+        (fn_0316fe80(object) == 0) ||
+        (static_cast<ValueThresholdGate*>(object)->value < data_1028ae1c)) {
         return 0;
     }
     return 1;

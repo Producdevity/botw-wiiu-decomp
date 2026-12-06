@@ -42,7 +42,7 @@ extern "C" void fn_0259766c(void* object);
 extern "C" int fn_02b67054(void* owner, int value);
 
 namespace {
-struct Object {
+struct OwnerCountContext {
     void* owner;
     char unknown_4[0x58];
     int count;
@@ -50,7 +50,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_028eaa90(void* object) {
-    Object* self = (Object*)object;
+    OwnerCountContext* self = static_cast<OwnerCountContext*>(object);
     if (fn_02b67054(self->owner, 1) == 0) {
         self->count += 1;
     }

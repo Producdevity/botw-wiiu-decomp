@@ -7,7 +7,7 @@ extern "C" void fn_030bb668(void*);
 extern "C" void fn_030bb69c(void*);
 
 namespace {
-struct Object {
+struct LockedFlagsTarget {
     char unknown_0[0x54];
     char lock[0x3C];
     unsigned short flags;
@@ -15,11 +15,11 @@ struct Object {
 } // namespace
 
 extern "C" void fn_030ab310(void* self) {
-    unsigned short* flags = &((Object*)self)->flags;
+    unsigned short* flags = &static_cast<LockedFlagsTarget*>(self)->flags;
     int lockedFlag = 1;
     void* lock = 0;
     if (*flags & lockedFlag) {
-        lock = ((Object*)self)->lock;
+        lock = static_cast<LockedFlagsTarget*>(self)->lock;
         fn_030bb668(lock);
     }
     fn_030ab290(self);

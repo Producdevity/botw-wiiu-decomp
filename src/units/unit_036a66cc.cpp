@@ -10,7 +10,7 @@ extern "C" void fn_0369fff8(void*);
 extern "C" s32 data_103047a8;
 
 namespace {
-struct Object {
+struct VtableAssignTarget {
     unsigned char unknown_0[0x10];
     s32* vtable;
 };
@@ -22,7 +22,7 @@ extern "C" void* fn_0369fe9c(void* object) {
     result = object;
     if ((result != 0) || (result = fn_0308e578(0x14U), ((result == 0) == 0))) {
         fn_0369fff8(result);
-        ((Object*)result)->vtable = &data_103047a8;
+        static_cast<VtableAssignTarget*>(result)->vtable = &data_103047a8;
     }
     return result;
 }

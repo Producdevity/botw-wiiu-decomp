@@ -19,7 +19,7 @@ extern "C" void* fn_03a36144(void*, void*, void*, void*);
 extern "C" unsigned char data_1035e9b4[];
 
 namespace {
-struct Object {
+struct TableValueFlagInitTarget {
     char unknown_0[8];
     const void* table;
     char unknown_c[0xCC];
@@ -31,9 +31,9 @@ struct Object {
 extern "C" void* fn_03a4c624(void* self, void* first, void* second, void* third) {
     if (self != 0 || (self = fn_0308e578(0xE0)) != 0) {
         fn_03a36144(self, first, second, third);
-        ((Object*)self)->table = data_1035e9b4;
-        ((Object*)self)->value_d8 = 0;
-        ((Object*)self)->flag_dc = 0;
+        static_cast<TableValueFlagInitTarget*>(self)->table = data_1035e9b4;
+        static_cast<TableValueFlagInitTarget*>(self)->value_d8 = 0;
+        static_cast<TableValueFlagInitTarget*>(self)->flag_dc = 0;
     }
     return self;
 }

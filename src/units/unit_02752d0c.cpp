@@ -10,7 +10,7 @@ extern "C" void fn_0294f828(void*, void*);
 extern "C" void fn_02b3a988(void*, void*);
 
 namespace {
-struct Object {
+struct OwnerSubobjectContext {
     void* owner;
     char unknown_4[0x1A4];
     char member_1a8[0x134];
@@ -21,10 +21,12 @@ struct Object {
 
 extern "C" void fn_02752968(void* object) {
     fn_025e83d8(object);
-    if (((Object*)object)->value_2e4 != 0) {
-        fn_0294f828(((Object*)object)->owner, ((Object*)object)->member_2dc);
+    if (static_cast<OwnerSubobjectContext*>(object)->value_2e4 != 0) {
+        fn_0294f828(static_cast<OwnerSubobjectContext*>(object)->owner,
+                    static_cast<OwnerSubobjectContext*>(object)->member_2dc);
     }
-    fn_02b3a988(((Object*)object)->member_1a8, ((Object*)object)->owner);
+    fn_02b3a988(static_cast<OwnerSubobjectContext*>(object)->member_1a8,
+                static_cast<OwnerSubobjectContext*>(object)->owner);
 }
 
 extern "C" bool fn_02752dc0(const unsigned char* object) { return (object[11] & 2) != 0; }

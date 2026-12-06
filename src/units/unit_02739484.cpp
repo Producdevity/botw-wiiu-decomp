@@ -49,14 +49,14 @@ extern "C" s32 fn_0273935c(void**);
 extern "C" void fn_027393a8(void*, void*);
 
 namespace {
-struct Object {
+struct StatePointerGate {
     char unknown_0[0x20];
     s32* state;
 };
 } // namespace
 
 extern "C" void fn_027393b8(void** object, void* argument) {
-    if ((*((Object*)object)->state & 0x20) || fn_0273935c(object) == 0) {
+    if ((*reinterpret_cast<StatePointerGate*>(object)->state & 0x20) || fn_0273935c(object) == 0) {
         fn_0273933c(object, argument);
         return;
     }

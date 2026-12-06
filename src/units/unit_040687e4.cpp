@@ -5,7 +5,7 @@ extern "C" void fn_04064b10(int value, int index, int count) {
 }
 
 namespace {
-struct Object {
+struct HandlerValueTarget {
     char unknown_0[4];
     void (*handler)();
     int value;
@@ -15,7 +15,7 @@ struct Object {
 extern "C" void fn_040651ec();
 
 extern "C" void fn_040651fc(void* self, int value) {
-    Object* object = static_cast<Object*>(self);
+    HandlerValueTarget* object = static_cast<HandlerValueTarget*>(self);
     object->value = value;
     object->handler = fn_040651ec;
 }

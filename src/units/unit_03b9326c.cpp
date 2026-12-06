@@ -78,7 +78,7 @@ extern "C" char* fn_03b91418(void* context) { return fn_03b9140c(context) + 20; 
 extern "C" void fn_03b92430(void*, void*);
 
 namespace {
-struct Object {
+struct ChildReleaseTarget {
     char unknown_0[0x6C];
     void* child;
 };
@@ -87,9 +87,9 @@ struct Object {
 extern "C" void fn_03b92464(void* object) {
     void* child;
 
-    child = ((Object*)object)->child;
+    child = static_cast<ChildReleaseTarget*>(object)->child;
     if (child != 0) {
         fn_03b92430(object, child);
-        ((Object*)object)->child = 0;
+        static_cast<ChildReleaseTarget*>(object)->child = 0;
     }
 }

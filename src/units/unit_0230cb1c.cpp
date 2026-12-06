@@ -37,7 +37,7 @@ struct Target {
     Vtable* vtable;
 };
 
-struct Object {
+struct TargetCheckOwner {
     Target* target;
     unsigned char unknown_4[0x20];
     signed char flag_24;
@@ -45,8 +45,8 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0230c72c(void* object) {
-    Target* target = static_cast<Object*>(object)->target;
-    static_cast<Object*>(object)->flag_24 = 0;
+    Target* target = static_cast<TargetCheckOwner*>(object)->target;
+    static_cast<TargetCheckOwner*>(object)->flag_24 = 0;
     if (target->vtable->check(target) != 0) {
         fn_03467dd8();
     }

@@ -14,16 +14,16 @@ extern "C" void fn_03a288a4(void*, void*, void*, void*);
 extern "C" int data_1035b580;
 
 namespace {
-struct Object {
+struct VtableAssignTarget {
     unsigned char unknown_0[0x10];
     int* vtable;
 };
 } // namespace
 
 extern "C" void* fn_03a28cc4(void* memory, void* first, void* second, void* third) {
-    Object* self = (Object*)memory;
+    VtableAssignTarget* self = static_cast<VtableAssignTarget*>(memory);
     if (self == 0) {
-        self = (Object*)fn_0308e578(0x44);
+        self = static_cast<VtableAssignTarget*>(fn_0308e578(0x44));
     }
     if (self != 0) {
         fn_03a288a4(self, first, second, third);

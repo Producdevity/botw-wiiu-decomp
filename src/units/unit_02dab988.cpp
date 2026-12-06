@@ -209,14 +209,14 @@ extern "C" void fn_02daae9c(void*);
 extern "C" unsigned char data_10463ff0;
 
 namespace {
-struct Object {
+struct EmbeddedBlockTarget {
     char unknown_0[0x18];
     char block_18[1];
 };
 } // namespace
 
 extern "C" void fn_02dab760(void* object) {
-    fn_02daa1f0(((Object*)object)->block_18);
+    fn_02daa1f0(static_cast<EmbeddedBlockTarget*>(object)->block_18);
     if (data_10463ff0 != 0) {
         fn_02daae9c(object);
     }

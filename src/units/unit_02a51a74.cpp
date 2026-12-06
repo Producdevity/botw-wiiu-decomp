@@ -46,7 +46,7 @@ extern "C" void fn_02a51788(void* object, unsigned flags) {
 typedef int s32;
 
 namespace {
-struct Object {
+struct VirtualSlotDispatchTarget {
     char unknown_0[0xC];
     void* const* vtable;
 };
@@ -56,7 +56,8 @@ extern "C" s32 fn_02a517dc(void* object) {
     s32 result;
 
     result = 0;
-    if (((s32 (*)())((Object*)object)->vtable[27])() != 0) {
+    if (reinterpret_cast<s32 (*)()>(
+            static_cast<VirtualSlotDispatchTarget*>(object)->vtable[27])() != 0) {
         result = 1;
     }
     return result;

@@ -9,7 +9,7 @@ extern "C" void fn_034ebca0(void*, void*);
 extern "C" void fn_03984eec(void*);
 
 namespace {
-struct Object {
+struct ListChildStateTarget {
     void* child;
     char list[0x1C];
     s32 state;
@@ -17,7 +17,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_033c8608(void* self, s32 item) {
-    Object* object = (Object*)self;
+    ListChildStateTarget* object = static_cast<ListChildStateTarget*>(self);
     void* child;
 
     fn_034ebca0(object->list, (void*)item);

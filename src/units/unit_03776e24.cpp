@@ -168,14 +168,14 @@ extern "C" void fn_030bb69c(void*);
 extern "C" void fn_03743cd0(void*);
 
 namespace {
-struct Object {
+struct LockedItemCallTarget {
     unsigned char unknown_0[0x5F0];
     unsigned char lock[1];
 };
 } // namespace
 
 extern "C" void fn_0371f8c8(void* object, void* item) {
-    void* lock = ((Object*)object)->lock;
+    void* lock = static_cast<LockedItemCallTarget*>(object)->lock;
     fn_030bb668(lock);
     fn_03743cd0(item);
     fn_030bb69c(lock);

@@ -16,7 +16,7 @@ extern "C" bool fn_026ee374(void* p) { return true; }
 namespace {
 typedef int (*Method)(void*);
 
-struct Object {
+struct VirtualValueSource {
     char unknown_0[0xC];
     void* const* vtable;
     char unknown_10[0x68];
@@ -29,7 +29,7 @@ extern "C" void fn_026ee37c(void*, float);
 extern "C" float data_101189f8;
 
 extern "C" void fn_026ee3ec(void* object) {
-    Object* view = (Object*)object;
+    VirtualValueSource* view = static_cast<VirtualValueSource*>(object);
     fn_026ee37c(object, data_101189f8);
     ((Method)view->vtable[79])(object);
     view->value_78 = 0;

@@ -74,7 +74,7 @@ struct VTable {
     void (*method_1c)(void*);
 };
 
-struct Object {
+struct OwnerVtableValueContext {
     void* owner;
     char unknown_4[0x14];
     int value;
@@ -85,7 +85,7 @@ struct Object {
 extern "C" void fn_0383e968(void* owner, int value, int a, int b);
 
 extern "C" void fn_029cab04(void* object) {
-    Object* self = (Object*)object;
+    OwnerVtableValueContext* self = static_cast<OwnerVtableValueContext*>(object);
     self->vtable->method_1c(&self->value);
     fn_0383e968(self->owner, self->value, 2, 0);
 }

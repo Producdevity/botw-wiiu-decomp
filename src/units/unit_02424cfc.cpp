@@ -10,7 +10,7 @@ extern "C" int fn_03794838(void*, void*, void*);
 namespace {
 typedef void (*Method)(void*);
 
-struct Object {
+struct VtableBlockOwner {
     char unknown_0[0x18];
     char block_18[8];
     Method* vtable;
@@ -19,7 +19,8 @@ struct Object {
 
 extern "C" void fn_02424c38(void* object) {
     fn_023fe96c(object);
-    ((Object*)object)->vtable[19](((Object*)object)->block_18);
+    static_cast<VtableBlockOwner*>(object)->vtable[19](
+        static_cast<VtableBlockOwner*>(object)->block_18);
     if (fn_03794838(object, 0, 0) != 0) {
         fn_030ea2cc(object);
     }

@@ -12,7 +12,7 @@ extern "C" void fn_023bf9ec(void* object, unsigned flags) {
 extern "C" bool fn_023bfa40(void* p) { return true; }
 
 namespace {
-struct Object {
+struct OwnerFlagContext {
     void* owner;
     char unknown_4[0x2C];
     unsigned char flag;
@@ -27,10 +27,10 @@ extern "C" void fn_02950904(void*);
 
 extern "C" void fn_023bfcd8(void* object) {
     fn_023fec98(object);
-    if (((Object*)object)->flag == 0) {
+    if (static_cast<OwnerFlagContext*>(object)->flag == 0) {
         fn_023bfae4(object);
     }
-    fn_02950904(((Object*)object)->owner);
+    fn_02950904(static_cast<OwnerFlagContext*>(object)->owner);
 }
 
 extern "C" bool fn_023c0004(const unsigned char* object) { return (object[11] & 2) != 0; }

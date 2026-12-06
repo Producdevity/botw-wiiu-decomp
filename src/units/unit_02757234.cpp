@@ -36,7 +36,7 @@ extern "C" void fn_027567a0(void* object);
 extern "C" void fn_02596638(void* object, void* other);
 
 namespace {
-struct Object {
+struct ClearedFlagTarget {
     char unknown_0[0x70];
     signed char flag;
 };
@@ -44,7 +44,7 @@ struct Object {
 
 extern "C" void fn_027568f4(void* object, void* other) {
     fn_027567a0(object);
-    static_cast<Object*>(object)->flag = 0;
+    static_cast<ClearedFlagTarget*>(object)->flag = 0;
     fn_02596638(object, other);
 }
 

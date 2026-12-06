@@ -5383,7 +5383,7 @@ extern "C" int data_101a7e34;
 extern "C" int data_101a7e44;
 
 namespace {
-struct Object {
+struct DualTableOwner {
     char unknown_0[0x10];
     int* table_10;
     int* table_14;
@@ -5392,7 +5392,7 @@ struct Object {
 
 extern "C" void fn_02adbe74(void* self) {
     if (self != 0 || (self = fn_0308e578(24)) != 0) {
-        ((Object*)self)->table_14 = &data_101a7e34;
-        ((Object*)self)->table_10 = &data_101a7e44;
+        static_cast<DualTableOwner*>(self)->table_14 = &data_101a7e34;
+        static_cast<DualTableOwner*>(self)->table_10 = &data_101a7e44;
     }
 }

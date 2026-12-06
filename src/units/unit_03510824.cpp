@@ -39,7 +39,7 @@ extern "C" void fn_03510450(void* owner) {
 }
 
 namespace {
-struct Object {
+struct StateMemberInitTarget {
     char unknown_0[0xC];
     char member_c[0x12C];
     int state;
@@ -49,10 +49,10 @@ struct Object {
 extern "C" void fn_03548814(void*);
 
 extern "C" void fn_03510674(void* object) {
-    int state = ((Object*)object)->state;
+    int state = static_cast<StateMemberInitTarget*>(object)->state;
     if (state != 1) {
-        fn_03548814(((Object*)object)->member_c);
-        ((Object*)object)->state = 1;
+        fn_03548814(static_cast<StateMemberInitTarget*>(object)->member_c);
+        static_cast<StateMemberInitTarget*>(object)->state = 1;
     }
 }
 

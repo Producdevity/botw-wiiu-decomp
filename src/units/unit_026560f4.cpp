@@ -84,12 +84,14 @@ extern "C" void fn_02654fbc(void*);
 extern "C" bool fn_02655324(void*);
 
 namespace {
-struct Object {
+struct TargetPointerOwner {
     char unknown_0[0x3C];
     void* target;
 };
 
-inline Object* fields(s8* object) { return reinterpret_cast<Object*>(object); }
+inline TargetPointerOwner* fields(s8* object) {
+    return reinterpret_cast<TargetPointerOwner*>(object);
+}
 } // namespace
 
 extern "C" s32 fn_02655508(s8* object) {

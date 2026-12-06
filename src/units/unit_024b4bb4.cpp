@@ -157,7 +157,7 @@ extern "C" void fn_024a85b4(struct ProcLink* object, s32 flags) {
 extern "C" void fn_03485f68(void*);
 
 namespace {
-struct Object {
+struct TriplePointerOwner {
     unsigned char unknown_0[0x9A0];
     void* first;
     void* second;
@@ -170,15 +170,15 @@ extern "C" void fn_024a8acc(void* object) {
     void* second;
     void* third;
 
-    first = ((Object*)object)->first;
+    first = static_cast<TriplePointerOwner*>(object)->first;
     if (first != 0) {
         fn_03485f68(first);
     }
-    second = ((Object*)object)->second;
+    second = static_cast<TriplePointerOwner*>(object)->second;
     if (second != 0) {
         fn_03485f68(second);
     }
-    third = ((Object*)object)->third;
+    third = static_cast<TriplePointerOwner*>(object)->third;
     if (third != 0) {
         fn_03485f68(third);
     }

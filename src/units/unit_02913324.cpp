@@ -19,14 +19,14 @@ extern "C" void fn_02912db4(void* object, unsigned flags) {
 extern "C" float fn_02912eb4(void*);
 
 namespace {
-struct Object {
+struct LimitPointerSource {
     char unknown_0[0x20];
     float* limit;
 };
 } // namespace
 
 extern "C" int fn_02912fac(void* object) {
-    int result = !(fn_02912eb4(object) > *((Object*)object)->limit);
+    int result = !(fn_02912eb4(object) > *static_cast<LimitPointerSource*>(object)->limit);
     return result;
 }
 

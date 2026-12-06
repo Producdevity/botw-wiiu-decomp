@@ -53,7 +53,7 @@ struct Source {
     char unknown_218[0xC];
     f32 z;
 };
-struct Object {
+struct SourcePositionCopyTarget {
     Source* source;
     char unknown_4[0x30];
     f32 x;
@@ -65,7 +65,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_032c2238(void* instance) {
-    Object* object = (Object*)instance;
+    SourcePositionCopyTarget* object = static_cast<SourcePositionCopyTarget*>(instance);
     Source* source = object->source;
 
     object->x = source->x;

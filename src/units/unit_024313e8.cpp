@@ -113,7 +113,7 @@ extern "C" void fn_02430d9c(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct OwnerPositionContext {
     void* owner;
     char unknown_4[0x74];
     char position[0x24];
@@ -136,7 +136,7 @@ extern "C" void fn_02b7f998(float*, void*);
 extern "C" float fn_03c6fcf0(const float*);
 
 extern "C" void fn_02430df4(void* self) {
-    Object* object = (Object*)self;
+    OwnerPositionContext* object = static_cast<OwnerPositionContext*>(self);
     fn_020e0d38(self);
     object->state = 0;
     fn_02b7f998((float*)object->position, object->owner);

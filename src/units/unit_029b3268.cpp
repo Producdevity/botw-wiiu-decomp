@@ -7,14 +7,14 @@ typedef int s32;
 extern "C" bool fn_03485c18(const void*);
 
 namespace {
-struct Object {
+struct TargetPointerOwner {
     unsigned char unknown_0[0x50];
     void* target;
 };
 } // namespace
 
 extern "C" u8 fn_029b3028(void* object_ptr) {
-    Object* object = (Object*)object_ptr;
+    TargetPointerOwner* object = static_cast<TargetPointerOwner*>(object_ptr);
     void* target = object->target;
     s32 result = 1;
     if ((target != 0) && (fn_03485c18(target) != 0)) {

@@ -24,7 +24,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" int data_1018407c;
 
 namespace {
-struct Object {
+struct SubobjectOwner {
     char unknown_0[0x18];
     char member_18[1];
 };
@@ -40,7 +40,7 @@ extern "C" void fn_029e3368(void* object) {
     fn_029d4d34(object);
     pair.second = &data_10263910;
     pair.first = &data_1018407c;
-    fn_030ff774(object, static_cast<Object*>(object)->member_18, &pair);
+    fn_030ff774(object, static_cast<SubobjectOwner*>(object)->member_18, &pair);
 }
 
 extern "C" bool fn_029e33bc(void* p) { return false; }

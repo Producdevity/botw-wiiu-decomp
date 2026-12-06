@@ -32,7 +32,7 @@ struct Owner {
     char unknown_0[0xE8];
     Table* table;
 };
-struct Object {
+struct OwnerValueResetTarget {
     void* owner;
     char unknown_4[0x2C];
     int value_30;
@@ -40,14 +40,14 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02d097b8(void* self) {
-    void* owner = ((Object*)self)->owner;
+    void* owner = static_cast<OwnerValueResetTarget*>(self)->owner;
     Table* table = ((Owner*)owner)->table;
     GetTarget* slot = &table->getTarget;
     unsigned char* target = (*slot)(owner);
     if (target != 0) {
         fn_03467dbc(target);
-        fn_02b3df00(&((Object*)self)->value_30);
-        ((Object*)self)->value_30 = 0;
+        fn_02b3df00(&static_cast<OwnerValueResetTarget*>(self)->value_30);
+        static_cast<OwnerValueResetTarget*>(self)->value_30 = 0;
     }
 }
 

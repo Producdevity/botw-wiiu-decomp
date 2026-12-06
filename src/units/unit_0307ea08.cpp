@@ -145,7 +145,7 @@ extern "C" void* data_1046bdd8;
 extern "C" bool fn_03070fc4() { return (*(int*)&data_1046bdd8) != 0; }
 
 namespace {
-struct Object {
+struct ValueByteStoreTarget {
     char unknown_0[0x1C];
     char value;
 };
@@ -153,7 +153,7 @@ struct Object {
 
 extern "C" void fn_03070fd8(int value) {
     if (data_1046bdd8 != 0) {
-        ((Object*)data_1046bdd8)->value = value;
+        static_cast<ValueByteStoreTarget*>(data_1046bdd8)->value = value;
     }
 }
 

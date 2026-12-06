@@ -38,7 +38,7 @@ struct Owner {
     void* component;
 };
 
-struct Object {
+struct OwnerFlagsContext {
     Owner* owner;
     unsigned char unknown_4[7];
     u8 flags;
@@ -46,7 +46,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0293f9b8(void* object_ptr) {
-    Object* object = (Object*)object_ptr;
+    OwnerFlagsContext* object = static_cast<OwnerFlagsContext*>(object_ptr);
     void* component = object->owner->component;
     if (component != 0) {
         fn_0348e490(component, data_1016bfb4);

@@ -7,7 +7,7 @@ extern "C" void fn_030bb668(void*);
 extern "C" void fn_030bb69c(void*);
 
 namespace {
-struct Object {
+struct LockedValueOwner {
     char unknown_0[0x14];
     char lock[0x490];
     int value;
@@ -15,8 +15,8 @@ struct Object {
 } // namespace
 
 extern "C" int fn_02a07b98(void* self) {
-    void* lock = ((Object*)self)->lock;
-    int* field = &((Object*)self)->value;
+    void* lock = static_cast<LockedValueOwner*>(self)->lock;
+    int* field = &static_cast<LockedValueOwner*>(self)->value;
     int value;
     fn_030bb668(lock);
     value = *field;

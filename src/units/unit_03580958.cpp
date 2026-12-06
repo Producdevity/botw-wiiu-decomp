@@ -244,7 +244,7 @@ struct Entry {
     unsigned int value_c;
 };
 
-struct Object {
+struct EntryMatchGate {
     char unknown_0[4];
     unsigned char* flag_4;
     char unknown_8[0x48];
@@ -256,7 +256,7 @@ struct Object {
 } // namespace
 
 extern "C" int fn_03580908(void* self) {
-    Object* object = (Object*)self;
+    EntryMatchGate* object = static_cast<EntryMatchGate*>(self);
     if (((object->entry_5c != 0 && object->entry_5c->value_c == object->value_60) ||
          *object->flag_4 != *data_10263a00) ||
         object->flag_50 != 0) {

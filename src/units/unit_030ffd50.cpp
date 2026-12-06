@@ -19,7 +19,7 @@ struct Vtable {
     void (*method_4C)(void*);
 };
 
-struct Object {
+struct StateVtableTarget {
     char unknown_0[7];
     unsigned char state;
     char unknown_8[4];
@@ -29,11 +29,11 @@ struct Object {
 } // namespace
 
 extern "C" int fn_030ffaf0(void* self) {
-    if (((Object*)self)->state == 2) {
-        ((Object*)self)->vtable->method_4C(self);
-        ((Object*)self)->state = 0;
+    if (static_cast<StateVtableTarget*>(self)->state == 2) {
+        static_cast<StateVtableTarget*>(self)->vtable->method_4C(self);
+        static_cast<StateVtableTarget*>(self)->state = 0;
     }
-    Object* object = (Object*)self;
+    StateVtableTarget* object = static_cast<StateVtableTarget*>(self);
     return object->value_c;
 }
 

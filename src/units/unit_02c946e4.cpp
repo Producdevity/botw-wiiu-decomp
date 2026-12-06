@@ -33,7 +33,7 @@ extern "C" unsigned int fn_02d82148(const void*);
 extern "C" void fn_030ea2cc(void*);
 
 namespace {
-struct Object {
+struct OwnerCallbackTarget {
     void* owner;
     char unknown_4[8];
     char* table_c;
@@ -41,7 +41,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02c94694(void* self) {
-    Object* object = (Object*)self;
+    OwnerCallbackTarget* object = static_cast<OwnerCallbackTarget*>(self);
     void (*callback)(void*) = *(void (**)(void*))(object->table_c + 0x104);
     callback(self);
     if (fn_02d82148(object->owner) != 0) {

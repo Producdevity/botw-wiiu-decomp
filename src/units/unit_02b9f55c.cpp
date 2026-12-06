@@ -20,7 +20,7 @@ struct Source {
     f32 z;
 };
 
-struct Object {
+struct PositionCopyTarget {
     unsigned char unknown_0[0x10];
     unsigned char holder[0x40];
     f32 x;
@@ -30,7 +30,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02b9e27c(void* object_ptr, void* unused) {
-    Object* object = (Object*)object_ptr;
+    PositionCopyTarget* object = static_cast<PositionCopyTarget*>(object_ptr);
     Source* source = (Source*)fn_02c0378c(object->holder);
     if (source != 0) {
         object->x = source->x;

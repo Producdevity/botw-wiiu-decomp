@@ -52,7 +52,7 @@ extern "C" bool fn_030e9aa8(const void*, void*, const void*);
 extern "C" s32 data_100a88fc;
 
 namespace {
-struct Object {
+struct SubobjectOwner {
     char unknown_0[0x18];
     char member;
 };
@@ -67,7 +67,7 @@ extern "C" void fn_023f4c38(void* object) {
     fn_023fea2c(object);
     registration.second = &data_10263910;
     registration.first = &data_100a88fc;
-    fn_030e9aa8(object, &((Object*)object)->member, &registration.first);
+    fn_030e9aa8(object, &static_cast<SubobjectOwner*>(object)->member, &registration.first);
 }
 
 extern "C" unsigned data_104c41a8;

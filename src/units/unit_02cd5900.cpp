@@ -26,7 +26,7 @@ struct Context {
     void* manager;
 };
 
-struct Object {
+struct ForcedContextGate {
     Context* context;
     char unknown_4[0xC];
     u8 forced;
@@ -34,7 +34,7 @@ struct Object {
 } // namespace
 
 extern "C" u8 fn_02cd4b68(void* object) {
-    Object* self = (Object*)object;
+    ForcedContextGate* self = static_cast<ForcedContextGate*>(object);
     s32 result = 1;
 
     if (self->forced == 0 && fn_02de42bc(self->context->manager, 2) == 0) {

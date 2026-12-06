@@ -17,15 +17,15 @@ extern "C" void* fn_032f8c34(void* storage) {
 }
 
 namespace {
-struct Object {
+struct FlagSetTarget {
     char unknown_0[0x21];
     unsigned char flag;
 };
 } // namespace
 
 extern "C" void fn_032ffb5c(void* object) {
-    if (((Object*)object)->flag == 0) {
-        ((Object*)object)->flag = 1;
+    if (static_cast<FlagSetTarget*>(object)->flag == 0) {
+        static_cast<FlagSetTarget*>(object)->flag = 1;
     }
 }
 

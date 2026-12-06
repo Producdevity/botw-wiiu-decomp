@@ -32,7 +32,7 @@ struct Class {
     void (*method)(void*);
 };
 
-struct Object {
+struct OwnerClassMethodTarget {
     void* owner;
     char unknown_4[8];
     Class* klass;
@@ -43,14 +43,14 @@ extern "C" void fn_02c773a4(void* object) {
     float value;
     void* owner;
 
-    if (fn_02d8e888(((Object*)object)->owner) == 0) {
-        fn_02ddfcbc(((Object*)object)->owner);
+    if (fn_02d8e888(static_cast<OwnerClassMethodTarget*>(object)->owner) == 0) {
+        fn_02ddfcbc(static_cast<OwnerClassMethodTarget*>(object)->owner);
     }
-    owner = ((Object*)object)->owner;
+    owner = static_cast<OwnerClassMethodTarget*>(object)->owner;
     value = data_101cb9b4;
     fn_037945e8((char*)owner + 0x1AE4, &value, ((Owner*)owner)->scale);
-    ((Object*)object)->klass->method(object);
-    fn_02d6b514(((Object*)object)->owner);
+    static_cast<OwnerClassMethodTarget*>(object)->klass->method(object);
+    fn_02d6b514(static_cast<OwnerClassMethodTarget*>(object)->owner);
 }
 
 extern "C" bool fn_02c78018(const unsigned char* object) { return (object[11] & 2) != 0; }

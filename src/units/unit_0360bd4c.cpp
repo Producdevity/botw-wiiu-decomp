@@ -40,7 +40,7 @@ extern "C" BufferedSafeString* fn_03609704(BufferedSafeString* self, const SafeS
 extern "C" bool fn_0378da88(void*);
 
 namespace {
-struct Object {
+struct StateMemberGate {
     char unknown_0[0x18];
     char member[1];
     char unknown_19[0xB];
@@ -49,7 +49,7 @@ struct Object {
 } // namespace
 
 extern "C" unsigned char fn_0360ab8c(void* object) {
-    Object* self = (Object*)object;
+    StateMemberGate* self = static_cast<StateMemberGate*>(object);
     int result = 1;
 
     if (self->state == 6 && fn_0378da88(self->member) == 0) {

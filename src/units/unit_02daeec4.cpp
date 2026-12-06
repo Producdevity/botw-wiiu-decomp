@@ -39,18 +39,18 @@ extern "C" void* fn_02dac794(void* heap) {
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ZeroedWord {
     unsigned value;
 };
 } // namespace
 
 extern "C" void* fn_02daca34(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 
@@ -133,7 +133,7 @@ extern "C" void fn_0309f8cc(void*);
 extern "C" void fn_030a5ab4(void* object, unsigned flags);
 
 namespace {
-struct Object {
+struct DualVtableTarget {
     char unknown_0[40];
     const void* vtable_28;
     char unknown_2c[36];
@@ -144,8 +144,8 @@ struct Object {
 extern "C" void fn_02daf95c(void* object, unsigned flags) {
     __schedule_barrier();
     if (object != 0) {
-        ((Object*)object)->vtable_50 = data_101e92bc;
-        ((Object*)object)->vtable_28 = data_101e92dc;
+        static_cast<DualVtableTarget*>(object)->vtable_50 = data_101e92bc;
+        static_cast<DualVtableTarget*>(object)->vtable_28 = data_101e92dc;
         fn_0309f8cc(object);
         fn_030a5ab4((char*)object + 28, 0);
         if (flags & 1) {

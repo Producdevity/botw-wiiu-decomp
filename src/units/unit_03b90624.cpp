@@ -54,14 +54,14 @@ struct Vtable {
     unsigned int (*getFlags)();
 };
 
-struct Object {
+struct FlagsQueryVtableTarget {
     unsigned char unknown_0[0xC];
     Vtable* vtable;
 };
 } // namespace
 
 extern "C" int fn_03b8f62c(void* owner) {
-    Object* object = static_cast<Object*>(owner);
+    FlagsQueryVtableTarget* object = static_cast<FlagsQueryVtableTarget*>(owner);
     return (object->vtable->getFlags() >> 1) & 1;
 }
 

@@ -49,7 +49,7 @@ struct Owner {
     void* component;
 };
 
-struct Object {
+struct OwnerQueryContext {
     Owner* owner;
     char unknown_4[8];
     void* const* vtable;
@@ -57,12 +57,13 @@ struct Object {
 } // namespace
 
 extern "C" void fn_028fba68(void* object, void* argument) {
-    if ((fn_03399fdc(((Object*)object)->owner) != 0) &&
-        (((QueryFn)((Object*)object)->vtable[71])(object) == 0)) {
+    if ((fn_03399fdc(static_cast<OwnerQueryContext*>(object)->owner) != 0) &&
+        (reinterpret_cast<QueryFn>(static_cast<OwnerQueryContext*>(object)->vtable[71])(object) ==
+         0)) {
         fn_037b8284(object, &data_1015e86c, 0);
         return;
     }
-    void* component = ((Object*)object)->owner->component;
+    void* component = static_cast<OwnerQueryContext*>(object)->owner->component;
     if (component != 0) {
         fn_0348e0e0(component, 0);
     }

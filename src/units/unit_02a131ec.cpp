@@ -9,7 +9,7 @@ extern "C" void fn_030bb69c(void* state);
 extern "C" bool fn_0378da88(void* context);
 
 namespace {
-struct Object {
+struct LockStateOwner {
     char unknown_0[0x1C];
     char lock[1];
     char unknown_1d[0x267];
@@ -20,10 +20,10 @@ struct Object {
 } // namespace
 
 extern "C" int fn_02a0f520(char* object) {
-    char* lock = ((Object*)object)->lock;
+    char* lock = reinterpret_cast<LockStateOwner*>(object)->lock;
     fn_030bb668(lock);
-    if (fn_0378da88(((Object*)object)->state) != 0) {
-        void* child = ((Object*)object)->child;
+    if (fn_0378da88(reinterpret_cast<LockStateOwner*>(object)->state) != 0) {
+        void* child = reinterpret_cast<LockStateOwner*>(object)->child;
         if (child != 0) {
             int result = fn_02a07b98(child);
             fn_030bb69c(lock);
@@ -67,10 +67,10 @@ extern "C" void fn_030bb69c(void*);
 extern "C" bool fn_0378da88(void*);
 
 extern "C" int fn_02a10e1c(char* object) {
-    char* lock = ((Object*)object)->lock;
+    char* lock = reinterpret_cast<LockStateOwner*>(object)->lock;
     fn_030bb668(lock);
-    if (fn_0378da88(((Object*)object)->state) != 0) {
-        void* child = ((Object*)object)->child;
+    if (fn_0378da88(reinterpret_cast<LockStateOwner*>(object)->state) != 0) {
+        void* child = reinterpret_cast<LockStateOwner*>(object)->child;
         if (child != 0) {
             int result = fn_02a084c0(child);
             fn_030bb69c(lock);

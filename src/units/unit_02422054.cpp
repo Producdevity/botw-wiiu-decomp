@@ -23,7 +23,7 @@ struct Owner {
     char unknown_0[0x3B0];
     Child* child;
 };
-struct Object {
+struct OwnerModeContext {
     Owner* owner;
     char unknown_4[0x18];
     unsigned char* mode;
@@ -33,7 +33,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02421a50(void* object) {
-    Object* view = (Object*)object;
+    OwnerModeContext* view = static_cast<OwnerModeContext*>(object);
     fn_02b63234(view->owner, view->member, *view->mode);
     Child* child = view->owner->child;
     if (child != 0) {

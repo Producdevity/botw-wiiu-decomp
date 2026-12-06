@@ -49,7 +49,7 @@ extern "C" int fn_026d5eb4(void*);
 extern "C" int fn_02957ee8(void*, void*, float);
 
 namespace {
-struct Object {
+struct OwnerLimitContext {
     void* owner;
     char unknown_4[0x4C];
     float* limit;
@@ -59,8 +59,8 @@ struct Object {
 extern "C" unsigned char fn_026d5fd4(void* object) {
     if (fn_026d5e78(object) != 0) {
         int result = 1;
-        void* owner = ((Object*)object)->owner;
-        float* limitPtr = ((Object*)object)->limit;
+        void* owner = static_cast<OwnerLimitContext*>(object)->owner;
+        float* limitPtr = static_cast<OwnerLimitContext*>(object)->limit;
         float limit = *limitPtr;
         if (fn_02957ee8(owner, 0, limit) == 0 || fn_026d5eb4(object) == 0) {
             result = 0;

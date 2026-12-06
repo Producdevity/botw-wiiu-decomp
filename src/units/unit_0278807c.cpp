@@ -53,7 +53,7 @@ extern "C" void fn_02787fa4(void* self) {
 extern "C" float fn_02b6bce4(void*, void*);
 
 namespace {
-struct Object {
+struct OwnerKeyBaseSource {
     void* owner;
     char unknown_4[0x1C];
     void** key;
@@ -63,8 +63,9 @@ struct Object {
 
 extern "C" float fn_02788038(void* object) {
 
-    return *((Object*)object)->base +
-           fn_02b6bce4(((Object*)object)->owner, *((Object*)object)->key);
+    return *static_cast<OwnerKeyBaseSource*>(object)->base +
+           fn_02b6bce4(static_cast<OwnerKeyBaseSource*>(object)->owner,
+                       *static_cast<OwnerKeyBaseSource*>(object)->key);
 }
 
 extern "C" bool fn_027880d0(void* p) { return false; }

@@ -58,7 +58,7 @@ extern "C" void fn_0290ca04(void*);
 extern "C" void fn_0290cb30(void*);
 
 namespace {
-struct Object {
+struct CachedValueTarget {
     char unknown_0[0x30];
     f32 value_30;
     s32 value_34;
@@ -66,8 +66,8 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0290cbd8(void* object) {
-    ((Object*)object)->value_30 = fn_0290c7b8(object);
-    ((Object*)object)->value_34 = fn_0290c890(object);
+    static_cast<CachedValueTarget*>(object)->value_30 = fn_0290c7b8(object);
+    static_cast<CachedValueTarget*>(object)->value_34 = fn_0290c890(object);
     fn_0290ca04(object);
     fn_0290cb30(object);
 }

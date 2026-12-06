@@ -66,7 +66,7 @@ struct InferredObject {
 extern "C" unsigned char fn_036108a4(const InferredObject* object) { return object->inner->value; }
 
 namespace {
-struct Object {
+struct ValueMemberGate {
     char unknown_0[0x4D8];
     int value_4d8;
     char member_4dc[1];
@@ -76,7 +76,7 @@ struct Object {
 extern "C" bool fn_0378da88(void*);
 
 extern "C" int fn_03610aac(void* object) {
-    Object* view = (Object*)object;
+    ValueMemberGate* view = static_cast<ValueMemberGate*>(object);
     if (view->value_4d8 != 0 && fn_0378da88(view->member_4dc) != 0) {
         return 1;
     }

@@ -228,7 +228,7 @@ extern "C" BufferedSafeString* fn_03abcfbc(BufferedSafeString* self, const SafeS
 extern "C" void* data_1047eb9c;
 
 namespace {
-struct Object {
+struct HandleFlagReleaseTarget {
     char unknown_0[0x3C];
     void* handle_3c;
     char unknown_40[0x11];
@@ -237,13 +237,13 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03abd270(void* self) {
-    void* handle = static_cast<Object*>(self)->handle_3c;
+    void* handle = static_cast<HandleFlagReleaseTarget*>(self)->handle_3c;
     if (handle != 0) {
-        if (static_cast<Object*>(self)->flag_51 != 0) {
+        if (static_cast<HandleFlagReleaseTarget*>(self)->flag_51 != 0) {
             fn_03ac4e2c(data_1047eb9c, handle);
         }
-        static_cast<Object*>(self)->flag_51 = 0;
-        static_cast<Object*>(self)->handle_3c = 0;
+        static_cast<HandleFlagReleaseTarget*>(self)->flag_51 = 0;
+        static_cast<HandleFlagReleaseTarget*>(self)->handle_3c = 0;
     }
 }
 

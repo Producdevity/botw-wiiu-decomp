@@ -64,7 +64,7 @@ typedef unsigned char u8;
 typedef int s32;
 
 namespace {
-struct Object {
+struct CountedStateOwner {
     unsigned char unknown_0[0x24];
     u8* enabled;
     unsigned char unknown_28[0x20];
@@ -76,12 +76,14 @@ struct Object {
 } // namespace
 
 extern "C" void fn_029bcac0(void* object_ptr) {
-    if ((*((Object*)object_ptr)->enabled != 0) && (((Object*)object_ptr)->state >= 2)) {
-        ((Object*)object_ptr)->state = 5;
+    if ((*static_cast<CountedStateOwner*>(object_ptr)->enabled != 0) &&
+        (static_cast<CountedStateOwner*>(object_ptr)->state >= 2)) {
+        static_cast<CountedStateOwner*>(object_ptr)->state = 5;
     }
-    if ((((Object*)object_ptr)->counted != 0) && (((Object*)object_ptr)->state <= 4)) {
-        *((Object*)object_ptr)->counter -= 1;
-        ((Object*)object_ptr)->counted = 0;
+    if ((static_cast<CountedStateOwner*>(object_ptr)->counted != 0) &&
+        (static_cast<CountedStateOwner*>(object_ptr)->state <= 4)) {
+        *static_cast<CountedStateOwner*>(object_ptr)->counter -= 1;
+        static_cast<CountedStateOwner*>(object_ptr)->counted = 0;
     }
 }
 

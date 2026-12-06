@@ -33,7 +33,7 @@ struct Owner {
     char unknown_0[0xE8];
     ClassInfo* info;
 };
-struct Object {
+struct OwnerInitContext {
     Owner* owner;
     char unknown_4[0x38];
     char member[0x174];
@@ -52,16 +52,16 @@ extern "C" void fn_0272c6c0(void* object, void* context) {
     int* source;
     int value;
     Owner* owner;
-    if (((Object*)object)->skip_init == 0) {
-        fn_02b27414(((Object*)object)->member);
+    if (static_cast<OwnerInitContext*>(object)->skip_init == 0) {
+        fn_02b27414(static_cast<OwnerInitContext*>(object)->member);
     }
-    owner = ((Object*)object)->owner;
+    owner = static_cast<OwnerInitContext*>(object)->owner;
     source = owner->info->get_value(owner);
     value = 1;
     if (source != 0) {
         value = *source;
     }
-    ((Object*)object)->value = value;
+    static_cast<OwnerInitContext*>(object)->value = value;
     fn_037b8284(object, &data_1011f0d0, context);
 }
 

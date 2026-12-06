@@ -106,14 +106,14 @@ extern "C" void fn_034e1194(void* p) { *((unsigned char*)p + 72) = 1; }
 extern "C" void fn_034e1194(void*);
 
 namespace {
-struct Object {
+struct LowFlagGate {
     char unknown_0[0x94];
     unsigned short flags;
 };
 } // namespace
 
 extern "C" int fn_034e11a0(void* object) {
-    unsigned int flags = ((Object*)object)->flags;
+    unsigned int flags = static_cast<LowFlagGate*>(object)->flags;
     flags &= 1;
     if (flags) {
         fn_034e1194(object);

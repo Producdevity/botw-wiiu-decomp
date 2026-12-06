@@ -14,14 +14,14 @@ struct Target {
     VTable* vtable;
 };
 
-struct Object {
+struct TargetPointerOwner {
     char unknown_0[0x70];
     Target* target;
 };
 } // namespace
 
 extern "C" int fn_02b48f70(void* object) {
-    object = ((Object*)object)->target;
+    object = static_cast<TargetPointerOwner*>(object)->target;
     if (object != 0) {
         ((Target*)object)->vtable->method_3c();
         return 1;

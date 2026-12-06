@@ -40,7 +40,7 @@ extern "C" void fn_0339a1a0(void* owner);
 extern "C" void fn_0339a080(void* owner);
 
 namespace {
-struct Object {
+struct OwnerFlagContext {
     void* owner;
     char unknown_4[0x10];
     unsigned char* flag;
@@ -48,10 +48,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_023c2f68(void* object) {
-    void* owner = ((Object*)object)->owner;
-    if (*((Object*)object)->flag != 0) {
+    void* owner = static_cast<OwnerFlagContext*>(object)->owner;
+    if (*static_cast<OwnerFlagContext*>(object)->flag != 0) {
         fn_0339a0c4(owner);
-        fn_0339a1a0(((Object*)object)->owner);
+        fn_0339a1a0(static_cast<OwnerFlagContext*>(object)->owner);
         return;
     }
     fn_0339a080(owner);

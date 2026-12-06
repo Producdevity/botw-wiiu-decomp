@@ -10,7 +10,7 @@ extern "C" void fn_02bf9d18(void*);
 extern "C" void fn_02bfa158(void*);
 
 namespace {
-struct Object {
+struct ResetFlagTarget {
     char unknown_0[0xC0];
     s8 flag;
 };
@@ -20,7 +20,7 @@ extern "C" void fn_02bfa41c(void* object) {
     fn_02bf9c8c(object);
     fn_02bf9d18(object);
     fn_02bfa158(object);
-    ((Object*)object)->flag = 0;
+    static_cast<ResetFlagTarget*>(object)->flag = 0;
 }
 
 extern "C" bool fn_02bfaa08(const unsigned char* object) { return (object[11] & 2) != 0; }

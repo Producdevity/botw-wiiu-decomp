@@ -53,7 +53,7 @@ struct Target {
     f32 y;
     f32 z;
 };
-struct Object {
+struct VectorMirrorSource {
     Target* target;
     char unknown_4[0x8C];
     f32 x;
@@ -63,10 +63,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03268cf0(void* object) {
-    Object* self;
+    VectorMirrorSource* self;
     Target* target;
 
-    self = (Object*)object;
+    self = static_cast<VectorMirrorSource*>(object);
     fn_0326182c(object);
     target = self->target;
     target->x = (f32)self->x;

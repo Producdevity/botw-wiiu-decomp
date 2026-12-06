@@ -11,7 +11,7 @@ extern "C" void fn_037b8284(void*, const void*, void*);
 extern "C" s32 data_100fd0d4;
 
 namespace {
-struct Object {
+struct FlagPointerTarget {
     char unknown_0[0x24];
     s8* flag;
 };
@@ -19,7 +19,7 @@ struct Object {
 
 extern "C" void fn_0263a2d0(void* object) {
     fn_037b8284(object, &data_100fd0d4, 0);
-    *((Object*)object)->flag = 1;
+    *static_cast<FlagPointerTarget*>(object)->flag = 1;
 }
 
 extern "C" unsigned data_104d82e0;

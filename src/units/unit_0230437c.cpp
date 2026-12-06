@@ -22,7 +22,7 @@ struct Owner {
     float value_268[1];
 };
 
-struct Object {
+struct OwnerFloatState {
     Owner* owner;
     char unknown_4[0x124];
     float value_128[9];
@@ -31,7 +31,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02303d58(void* object) {
-    Object* view = (Object*)object;
+    OwnerFloatState* view = static_cast<OwnerFloatState*>(object);
     fn_0230274c(object);
     fn_02b7f998(view->value_128, view->owner);
     view->value_14c = fn_03c6fcf0(view->owner->value_268);

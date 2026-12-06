@@ -19,7 +19,7 @@ typedef float f32;
 extern "C" void fn_035625a4(void*);
 
 namespace {
-struct Object {
+struct LimitGateTarget {
     char unknown_0[0x20];
     f32 limit;
     u8 enabled;
@@ -27,7 +27,8 @@ struct Object {
 } // namespace
 
 extern "C" s32 fn_035625cc(void* object, f32 value) {
-    if (((Object*)object)->enabled != 0 && !(value < ((Object*)object)->limit)) {
+    if (static_cast<LimitGateTarget*>(object)->enabled != 0 &&
+        !(value < static_cast<LimitGateTarget*>(object)->limit)) {
         return 0;
     }
     fn_035625a4(object);

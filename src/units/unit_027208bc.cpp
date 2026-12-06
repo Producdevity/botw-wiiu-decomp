@@ -14,7 +14,7 @@ extern "C" void fn_02a2fcdc(void*, void*);
 extern "C" void* data_104637ac;
 
 namespace {
-struct Object {
+struct OwnerFlagPairContext {
     void* owner;
     char unknown_4[0x5C];
     s8 flag_60;
@@ -24,10 +24,10 @@ struct Object {
 
 extern "C" s32 fn_0271edc4(void* object) {
     if (data_104637ac != 0) {
-        fn_02a2fcdc(data_104637ac, ((Object*)object)->owner);
+        fn_02a2fcdc(data_104637ac, static_cast<OwnerFlagPairContext*>(object)->owner);
     }
-    ((Object*)object)->flag_60 = 0;
-    ((Object*)object)->flag_61 = 0;
+    static_cast<OwnerFlagPairContext*>(object)->flag_60 = 0;
+    static_cast<OwnerFlagPairContext*>(object)->flag_61 = 0;
     return 1;
 }
 

@@ -138,7 +138,7 @@ extern "C" void fn_030bb668(void*);
 extern "C" void fn_030bb69c(void*);
 
 namespace {
-struct Object {
+struct LockedValuesResetTarget {
     char unknown_0[0xC];
     int value_c;
     int value_10;
@@ -148,7 +148,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03bd3fcc(void* object) {
-    Object* view = (Object*)object;
+    LockedValuesResetTarget* view = static_cast<LockedValuesResetTarget*>(object);
     void* lock = view->lock_4c;
     fn_030bb668(lock);
     view->value_c = 0;

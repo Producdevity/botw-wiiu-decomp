@@ -176,7 +176,7 @@ extern "C" s32 data_10348614;
 extern "C" s32 data_103486d4;
 
 namespace {
-struct Object {
+struct ResourceDestroyTarget {
     char unknown_0[0xC];
     s32* vtable;
     s32* secondaryVtable;
@@ -188,14 +188,14 @@ struct Object {
 
 extern "C" void fn_0397a7cc(void* object, s32 flags) {
     if (object != 0) {
-        void* resource = ((Object*)object)->resource;
-        ((Object*)object)->vtable = &data_10348614;
-        ((Object*)object)->secondaryVtable = &data_103486d4;
+        void* resource = static_cast<ResourceDestroyTarget*>(object)->resource;
+        static_cast<ResourceDestroyTarget*>(object)->vtable = &data_10348614;
+        static_cast<ResourceDestroyTarget*>(object)->secondaryVtable = &data_103486d4;
         if (resource != 0) {
             fn_039abaf8(resource, object);
-            ((Object*)object)->resource = 0;
+            static_cast<ResourceDestroyTarget*>(object)->resource = 0;
         }
-        fn_03ae44f4(((Object*)object)->member, 2);
+        fn_03ae44f4(static_cast<ResourceDestroyTarget*>(object)->member, 2);
         fn_039794d0(object, 0);
         if (flags & 1) {
             fn_0308e6d0(object);
@@ -449,18 +449,18 @@ extern "C" bool fn_03981e38(void* p) { return true; }
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ZeroedWord {
     unsigned value;
 };
 } // namespace
 
 extern "C" void* fn_0398203c(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 

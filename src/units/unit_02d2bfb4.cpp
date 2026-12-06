@@ -37,7 +37,7 @@ extern "C" int fn_037b7cac(void*);
 extern "C" void fn_037b7e9c(void*, unsigned int, void*);
 
 namespace {
-struct Object {
+struct IdValueTarget {
     char unknown_0[0x14];
     u16 value;
 };
@@ -45,7 +45,7 @@ struct Object {
 
 extern "C" void fn_02d2babc(void* object) {
     if (fn_037b7cac(object) != 0) {
-        fn_037b7e9c(object, ((Object*)object)->value, 0);
+        fn_037b7e9c(object, static_cast<IdValueTarget*>(object)->value, 0);
     }
 }
 

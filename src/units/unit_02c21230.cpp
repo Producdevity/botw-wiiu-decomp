@@ -50,7 +50,7 @@ extern "C" s32 fn_02c20984(void) {
 }
 
 namespace {
-struct Object {
+struct CounterResetTarget {
     char unknown_0[0x224];
     unsigned int counter;
 };
@@ -59,10 +59,10 @@ struct Object {
 extern "C" void fn_02c204e0(void*, void*);
 
 extern "C" void fn_02c20f0c(void* object) {
-    ((Object*)object)->counter += 1;
-    if (((Object*)object)->counter >= 3) {
+    static_cast<CounterResetTarget*>(object)->counter += 1;
+    if (static_cast<CounterResetTarget*>(object)->counter >= 3) {
         fn_02c204e0(object, 0);
-        ((Object*)object)->counter = 0;
+        static_cast<CounterResetTarget*>(object)->counter = 0;
     }
 }
 

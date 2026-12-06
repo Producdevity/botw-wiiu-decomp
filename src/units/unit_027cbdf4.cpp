@@ -51,7 +51,7 @@ extern "C" void fn_037b8798(void*, void*, int, int, void*);
 extern "C" s32 data_10132884;
 
 namespace {
-struct Object {
+struct OwnerSubobjectContext {
     void* owner;
     unsigned char unknown_4[0x19C];
     unsigned char member_1a0;
@@ -61,7 +61,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_027cbc60(void* self) {
-    Object* object = (Object*)self;
+    OwnerSubobjectContext* object = static_cast<OwnerSubobjectContext*>(self);
     fn_027b8bcc(object);
     fn_02b565d0(&object->member_1a0, object->owner, 1);
     object->value_24c = 0;

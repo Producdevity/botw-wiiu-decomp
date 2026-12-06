@@ -8,7 +8,7 @@ struct Entry {
     int value;
 };
 
-struct Object {
+struct ManagerSlotContext {
     char unknown_0[8];
     void* manager;
     char unknown_c[0x34];
@@ -21,12 +21,12 @@ struct Object {
 } // namespace
 
 extern "C" int fn_02ae57dc(void* self) {
-    switch (((Object*)self)->state) {
+    switch (static_cast<ManagerSlotContext*>(self)->state) {
     case 2:
     case 10: {
-        int slot = ((Object*)self)->slot;
+        int slot = static_cast<ManagerSlotContext*>(self)->slot;
         if (slot >= 0) {
-            void* entry = fn_02c1974c(((Object*)self)->manager, slot);
+            void* entry = fn_02c1974c(static_cast<ManagerSlotContext*>(self)->manager, slot);
             if (entry != 0) {
                 return ((Entry*)entry)->value;
             }
@@ -34,10 +34,10 @@ extern "C" int fn_02ae57dc(void* self) {
         return -1;
     }
     case 6:
-        if ((((Object*)self)->flags >> 8) & 1) {
-            int slot = ((Object*)self)->slot;
+        if ((static_cast<ManagerSlotContext*>(self)->flags >> 8) & 1) {
+            int slot = static_cast<ManagerSlotContext*>(self)->slot;
             if (slot >= 0) {
-                void* entry = fn_02c1974c(((Object*)self)->manager, slot);
+                void* entry = fn_02c1974c(static_cast<ManagerSlotContext*>(self)->manager, slot);
                 if (entry != 0) {
                     return ((Entry*)entry)->value;
                 }

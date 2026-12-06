@@ -1,35 +1,35 @@
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ZeroedWord {
     unsigned value;
 };
 } // namespace
 
 extern "C" void* fn_03bab7a0(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 
 extern "C" void* fn_03bab7dc(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 
 typedef int s32;
 
 namespace {
-struct Object {
+struct VtableAssignTarget {
     char unknown_0[0x38];
     s32* vtable;
 };
@@ -42,8 +42,9 @@ extern "C" void fn_03bab818(void);
 extern "C" s32 data_103c895c;
 
 extern "C" void fn_03bab888(void* self) {
-    Object* object = (Object*)self;
-    if (object != 0 || (object = (Object*)fn_0308e578(0x3CU), object != 0)) {
+    VtableAssignTarget* object = static_cast<VtableAssignTarget*>(self);
+    if (object != 0 ||
+        (object = static_cast<VtableAssignTarget*>(fn_0308e578(0x3CU)), object != 0)) {
         object->vtable = &data_103c895c;
         fn_03bab818();
     }

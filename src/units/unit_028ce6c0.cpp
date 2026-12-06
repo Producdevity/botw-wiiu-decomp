@@ -14,7 +14,7 @@ struct DualInterfaceObject;
 extern "C" void fn_039883bc(DualInterfaceObject*, unsigned);
 
 namespace {
-struct Object {
+struct DualInterfaceGroupOwner {
     char unknown_0[0xEC];
     char member_EC[0x18];
     char member_104[0x5C];
@@ -27,13 +27,21 @@ struct Object {
 
 extern "C" void fn_028cad88(void* object, u32 flags) {
     if (object != 0) {
-        fn_039883bc((DualInterfaceObject*)((Object*)object)->member_1F4, 2U);
-        fn_039883bc((DualInterfaceObject*)((Object*)object)->member_1D4, 2U);
-        if (((Object*)object)->member_160 != 0) {
-            fn_039883bc((DualInterfaceObject*)((Object*)object)->member_178, 2U);
+        fn_039883bc(reinterpret_cast<DualInterfaceObject*>(
+                        static_cast<DualInterfaceGroupOwner*>(object)->member_1F4),
+                    2U);
+        fn_039883bc(reinterpret_cast<DualInterfaceObject*>(
+                        static_cast<DualInterfaceGroupOwner*>(object)->member_1D4),
+                    2U);
+        if (static_cast<DualInterfaceGroupOwner*>(object)->member_160 != 0) {
+            fn_039883bc(reinterpret_cast<DualInterfaceObject*>(
+                            static_cast<DualInterfaceGroupOwner*>(object)->member_178),
+                        2U);
         }
-        if (((Object*)object)->member_EC != 0) {
-            fn_039883bc((DualInterfaceObject*)((Object*)object)->member_104, 2U);
+        if (static_cast<DualInterfaceGroupOwner*>(object)->member_EC != 0) {
+            fn_039883bc(reinterpret_cast<DualInterfaceObject*>(
+                            static_cast<DualInterfaceGroupOwner*>(object)->member_104),
+                        2U);
         }
         fn_037b7d90(object, 0U);
         if (flags & 1) {

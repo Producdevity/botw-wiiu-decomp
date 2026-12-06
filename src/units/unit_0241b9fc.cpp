@@ -6,7 +6,7 @@ extern "C" void fn_0241bd3c(void*);
 extern "C" void fn_0294f720(void*, int, void*);
 
 namespace {
-struct Object {
+struct OwnerTableContext {
     void* owner;
     char unknown_4[7];
     unsigned char flags_b;
@@ -18,10 +18,12 @@ struct Object {
 
 extern "C" void fn_0241b694(void* self) {
     fn_0241bd3c(self);
-    unsigned char flags = ((Object*)self)->flags_b & ~4;
-    ((Object*)self)->flags_b = flags;
-    fn_0294f720(((Object*)self)->owner, 4, ((Object*)self)->member_64);
-    (*(void (**)(void*))(((Object*)self)->table_c + 0x124))(self);
+    unsigned char flags = static_cast<OwnerTableContext*>(self)->flags_b & ~4;
+    static_cast<OwnerTableContext*>(self)->flags_b = flags;
+    fn_0294f720(static_cast<OwnerTableContext*>(self)->owner, 4,
+                static_cast<OwnerTableContext*>(self)->member_64);
+    (*reinterpret_cast<void (**)(void*)>(static_cast<OwnerTableContext*>(self)->table_c + 0x124))(
+        self);
 }
 
 extern "C" bool fn_0241ba50(const unsigned char* object) { return (object[11] & 2) != 0; }

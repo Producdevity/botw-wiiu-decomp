@@ -142,7 +142,7 @@ struct OwnedBuffer;
 extern "C" void fn_0308ead0(OwnedBuffer*);
 
 namespace {
-struct Object {
+struct BufferPairDestroyTarget {
     char unknown_0[4];
     char first[8];
     int first_count;
@@ -152,10 +152,12 @@ struct Object {
 } // namespace
 
 extern "C" void fn_031eeb34(void* object) {
-    if (((Object*)object)->first_count != 0) {
-        fn_0308ead0((OwnedBuffer*)((Object*)object)->first);
+    if (static_cast<BufferPairDestroyTarget*>(object)->first_count != 0) {
+        fn_0308ead0(
+            reinterpret_cast<OwnedBuffer*>(static_cast<BufferPairDestroyTarget*>(object)->first));
     }
-    if (((Object*)object)->second_count != 0) {
-        fn_0308ead0((OwnedBuffer*)((Object*)object)->second);
+    if (static_cast<BufferPairDestroyTarget*>(object)->second_count != 0) {
+        fn_0308ead0(
+            reinterpret_cast<OwnedBuffer*>(static_cast<BufferPairDestroyTarget*>(object)->second));
     }
 }

@@ -9,7 +9,7 @@ extern "C" void* fn_0308e578(unsigned);
 extern "C" int fn_037e5ec0(void*);
 
 namespace {
-struct Object {
+struct StateMemberInitTarget {
     char unknown_0[0x10];
     s32 state;
     char member[0x30];
@@ -17,9 +17,10 @@ struct Object {
 } // namespace
 
 extern "C" void* fn_037b9d80(void* memory) {
-    Object* object = (Object*)memory;
+    StateMemberInitTarget* object = static_cast<StateMemberInitTarget*>(memory);
 
-    if (object != 0 || (object = (Object*)fn_0308e578(0x44U), object != 0)) {
+    if (object != 0 ||
+        (object = static_cast<StateMemberInitTarget*>(fn_0308e578(0x44U)), object != 0)) {
         object->state = 0;
         fn_037e5ec0(object->member);
     }

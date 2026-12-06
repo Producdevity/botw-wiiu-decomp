@@ -64,7 +64,7 @@ struct Vtable {
     void (*callback)();
 };
 
-struct Object {
+struct VtableCallbackTarget {
     unsigned char unknown_0[0xC];
     Vtable* vtable;
 };
@@ -73,7 +73,7 @@ struct Object {
 extern "C" unsigned int fn_03488464(void*);
 
 extern "C" void fn_0348846c(void* self) {
-    Object* object = reinterpret_cast<Object*>(fn_03488464(self));
+    VtableCallbackTarget* object = reinterpret_cast<VtableCallbackTarget*>(fn_03488464(self));
     object->vtable->callback();
 }
 

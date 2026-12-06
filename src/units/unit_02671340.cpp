@@ -8,7 +8,7 @@ extern "C" void fn_02670aa4(void*) {}
 extern "C" bool fn_02670c04(void* p) { return true; }
 
 namespace {
-struct Object {
+struct FlagGateTarget {
     char unknown_0[0x3C];
     unsigned char flag;
 };
@@ -21,7 +21,7 @@ extern "C" void fn_037b8284(void* receiver, const void* key, void* value);
 extern "C" int data_10105884;
 
 extern "C" void fn_02670dc8(void* object) {
-    if (((Object*)object)->flag == 0) {
+    if (static_cast<FlagGateTarget*>(object)->flag == 0) {
         fn_02670d08(object);
     }
     fn_037b8284(object, &data_10105884, 0);
@@ -32,7 +32,7 @@ extern "C" void fn_037b8284(void*, const void*, void*);
 extern "C" int data_1010589c;
 
 extern "C" void fn_02670ed0(void* object) {
-    if (((Object*)object)->flag == 0) {
+    if (static_cast<FlagGateTarget*>(object)->flag == 0) {
         fn_02670d08(object);
     }
     fn_037b8284(object, &data_1010589c, 0);

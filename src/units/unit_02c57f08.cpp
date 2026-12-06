@@ -22,7 +22,7 @@ struct Base {
     void* vtable;
 };
 
-struct Object {
+struct BaseDestructionTarget {
     const void* vtable;
     Base* base;
 };
@@ -33,8 +33,8 @@ extern "C" void fn_02c5799c(void* object, unsigned flags) {
     Base* base;
 
     if (object != 0) {
-        base = ((Object*)object)->base;
-        ((Object*)object)->vtable = data_101c6dc4;
+        base = static_cast<BaseDestructionTarget*>(object)->base;
+        static_cast<BaseDestructionTarget*>(object)->vtable = data_101c6dc4;
         (*(int (**)(void*))((char*)base->vtable + 36))(base);
         if (flags & 1) {
             fn_0308e6d0(object);

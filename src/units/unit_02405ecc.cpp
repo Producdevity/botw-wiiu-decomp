@@ -40,7 +40,7 @@ struct VTable {
     char unknown_0[0x30C];
     void* (*get_target)(void*);
 };
-struct Object {
+struct VirtualMethodTarget {
     char unknown_0[0xE8];
     VTable* vtable;
 };
@@ -49,7 +49,7 @@ struct Object {
 extern "C" void fn_02405dc8(void** self) {
     void** owner = self;
     void* object = *owner;
-    VTable* vtable = ((Object*)object)->vtable;
+    VTable* vtable = static_cast<VirtualMethodTarget*>(object)->vtable;
     void* target = vtable->get_target(object);
     if (target != 0) {
         ((Target*)target)->value = data_100ab5f0;

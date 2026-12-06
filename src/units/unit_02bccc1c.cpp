@@ -65,7 +65,7 @@ extern "C" void* fn_02bcc2c4(void* storage, const void* arg) {
 }
 
 namespace {
-struct Object {
+struct ValidatedSourceCopy {
     char unknown_0[0xC0];
     int* source_c0;
     char unknown_c4[0x38];
@@ -76,7 +76,7 @@ struct Object {
 extern "C" int fn_02c10774(int value);
 
 extern "C" void fn_02bcc87c(void* object) {
-    Object* view = (Object*)object;
+    ValidatedSourceCopy* view = static_cast<ValidatedSourceCopy*>(object);
     int value = *view->source_c0;
     view->value_fc = value;
     if (fn_02c10774(value) == 0) {

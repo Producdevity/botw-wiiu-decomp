@@ -7,16 +7,16 @@ extern "C" void* fn_0308e578(unsigned);
 extern "C" int data_10218724;
 
 namespace {
-struct Object {
+struct ValueTablePair {
     int value;
     int* table;
 };
 } // namespace
 
 extern "C" void fn_02e86260(void* storage) {
-    Object* object = (Object*)storage;
+    ValueTablePair* object = static_cast<ValueTablePair*>(storage);
 
-    if (object != 0 || (object = (Object*)fn_0308e578(8U), object != 0)) {
+    if (object != 0 || (object = static_cast<ValueTablePair*>(fn_0308e578(8U)), object != 0)) {
         object->value = 0;
         object->table = &data_10218724;
     }

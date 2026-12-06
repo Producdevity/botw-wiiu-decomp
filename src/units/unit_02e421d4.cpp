@@ -51,7 +51,7 @@ struct Manager {
     int value_1c;
 };
 
-struct Object {
+struct ModeValueTarget {
     char unknown_0[0x20];
     void* value_20;
     char unknown_24[4];
@@ -65,8 +65,8 @@ extern "C" int data_1046d618;
 
 extern "C" void fn_02e3c838(void* self) {
     if (data_1046d618 != 0 && ((Manager*)data_1046d618)->value_1c == 0) {
-        fn_02e3c600(self, ((Object*)self)->value_20);
-        Object* object = (Object*)self;
+        fn_02e3c600(self, static_cast<ModeValueTarget*>(self)->value_20);
+        ModeValueTarget* object = static_cast<ModeValueTarget*>(self);
         object->mode = 0xF;
     }
 }

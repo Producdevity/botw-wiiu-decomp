@@ -16,7 +16,7 @@ extern "C" s32 data_102f5630;
 extern "C" s32 data_102f5648;
 
 namespace {
-struct Object {
+struct TripleVtableDestroyTarget {
     char unknown_0[0x10];
     void* vtable_10;
     char unknown_14[0x90];
@@ -27,9 +27,9 @@ struct Object {
 
 extern "C" void fn_035f2f3c(void* object, s32 flags) {
     if (object != 0) {
-        ((Object*)object)->vtable_10 = &data_102f5620;
-        ((Object*)object)->vtable_A8 = &data_102f5630;
-        ((Object*)object)->vtable_A4 = &data_102f5648;
+        static_cast<TripleVtableDestroyTarget*>(object)->vtable_10 = &data_102f5620;
+        static_cast<TripleVtableDestroyTarget*>(object)->vtable_A8 = &data_102f5630;
+        static_cast<TripleVtableDestroyTarget*>(object)->vtable_A4 = &data_102f5648;
         fn_03a3c398((char*)object + 0x1D4, 2U);
         fn_03a3c398((char*)object + 0x1C4, 2U);
         fn_03605650(object, 0U);

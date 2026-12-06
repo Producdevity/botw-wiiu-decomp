@@ -3,7 +3,7 @@
 extern "C" void* fn_0364e614(void* storage) { return zeroed_pair::construct(storage); }
 
 namespace {
-struct Object {
+struct VtableDestroyTarget {
     char unknown_0[0xC];
     int* vtable;
 };
@@ -17,7 +17,7 @@ extern "C" int data_10300918;
 
 extern "C" void fn_0364e6d0(void* object, int flags) {
     if (object != 0) {
-        ((Object*)object)->vtable = &data_10300918;
+        static_cast<VtableDestroyTarget*>(object)->vtable = &data_10300918;
         fn_03670f78(object, 0);
         if (flags & 1) {
             fn_0308e6d0(object);

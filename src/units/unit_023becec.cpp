@@ -24,7 +24,7 @@ extern "C" void fn_02950aa0(void*, int, float);
 extern "C" void fn_02950ad8(void*, int, float);
 
 namespace {
-struct Object {
+struct OwnerFloatPairContext {
     void* owner;
     char unknown_4[0x5C];
     float* first;
@@ -34,8 +34,10 @@ struct Object {
 
 extern "C" void fn_023bebf8(void* object) {
     fn_024384e0(object);
-    fn_02950aa0(((Object*)object)->owner, 1, *((Object*)object)->first);
-    fn_02950ad8(((Object*)object)->owner, 1, *((Object*)object)->second);
+    fn_02950aa0(static_cast<OwnerFloatPairContext*>(object)->owner, 1,
+                *static_cast<OwnerFloatPairContext*>(object)->first);
+    fn_02950ad8(static_cast<OwnerFloatPairContext*>(object)->owner, 1,
+                *static_cast<OwnerFloatPairContext*>(object)->second);
 }
 
 extern "C" bool fn_023bed40(const unsigned char* object) { return (object[11] & 2) != 0; }

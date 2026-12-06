@@ -93,7 +93,7 @@ extern "C" void fn_02ae3624(Opaque_fn_02ae3624* object, int enable) {
 extern "C" void* fn_02af8fd8(void*);
 
 namespace {
-struct Object {
+struct FlagBitsOwner {
     char unknown_0[0xD8];
     unsigned char flags_d8;
 };
@@ -106,8 +106,8 @@ struct Target {
 
 extern "C" unsigned char fn_02ae371c(void* object) {
     Target* target;
-    int invalid =
-        ((((Object*)object)->flags_d8 >> 3) & 1) || ((target = (Target*)fn_02af8fd8(object)) == 0);
+    int invalid = ((static_cast<FlagBitsOwner*>(object)->flags_d8 >> 3) & 1) ||
+                  ((target = static_cast<Target*>(fn_02af8fd8(object))) == 0);
     if (invalid) {
         return 0;
     }

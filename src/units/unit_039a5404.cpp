@@ -9,7 +9,7 @@ extern "C" void fn_030bb668(void*);
 extern "C" void fn_030bb69c(void*);
 
 namespace {
-struct Object {
+struct LockedFlagsQueryTarget {
     char unknown_0[0xC8];
     unsigned int flags;
     char unknown_cc[0xD4 - 0xCC];
@@ -18,8 +18,8 @@ struct Object {
 } // namespace
 
 extern "C" int fn_0399f6a8(void* self) {
-    void* lock = ((Object*)self)->lock;
-    unsigned int* flags = &((Object*)self)->flags;
+    void* lock = static_cast<LockedFlagsQueryTarget*>(self)->lock;
+    unsigned int* flags = &static_cast<LockedFlagsQueryTarget*>(self)->flags;
     int result;
     fn_030bb668(lock);
     result = (*flags >> 5) & 1;

@@ -10,7 +10,7 @@ extern "C" void* fn_0301bd34() { return data_10545bb4; }
 extern "C" void fn_02f26f20(void*);
 
 namespace {
-struct Object {
+struct ChildPairReleaseTarget {
     char unknown_0[0x1B80];
     void* first;
     void* second;
@@ -18,7 +18,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0301ce60(void* owner) {
-    Object* object = (Object*)owner;
+    ChildPairReleaseTarget* object = static_cast<ChildPairReleaseTarget*>(owner);
     void* first;
     void* second;
 

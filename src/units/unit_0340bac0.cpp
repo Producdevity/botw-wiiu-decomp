@@ -38,7 +38,7 @@ extern "C" void fn_030bb668(void*);
 extern "C" void fn_030bb69c(void*);
 
 namespace {
-struct Object {
+struct LockedFlagTarget {
     unsigned char unknown_0[0xBDC];
     unsigned char lock[0x3D];
     s8 flag;
@@ -46,7 +46,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_034050a0(void* object, s8 flag) {
-    Object* self = (Object*)object;
+    LockedFlagTarget* self = static_cast<LockedFlagTarget*>(object);
     void* lock = self->lock;
     fn_030bb668(lock);
     self->flag = flag;

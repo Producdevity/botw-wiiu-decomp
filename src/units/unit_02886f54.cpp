@@ -44,7 +44,7 @@ extern "C" void fn_02885a2c(void*);
 extern "C" void* fn_0294f338(void*);
 
 namespace {
-struct Object {
+struct OwnerHandleContext {
     void* owner;
     unsigned char unknown_4[0x64];
     unsigned char handle[4];
@@ -52,7 +52,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02886c3c(void** object_slot, void* unused) {
-    Object* object = (Object*)object_slot;
+    OwnerHandleContext* object = reinterpret_cast<OwnerHandleContext*>(object_slot);
     fn_0378da14(object->handle);
     fn_02885a2c(object_slot);
     void* target = fn_0294f338(*object_slot);

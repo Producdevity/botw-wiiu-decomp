@@ -48,7 +48,7 @@ struct StatefulEntry;
 extern "C" StatefulEntry* fn_0378af4c(void*);
 
 namespace {
-struct Object {
+struct OwnerVtableContext {
     void* owner;
     char unknown_4[8];
     u8* vtable;
@@ -62,8 +62,8 @@ struct EntryView {
 
 extern "C" void fn_0295bb34(void* self, s32 flags) {
     if (self != 0) {
-        ((Object*)self)->vtable = data_1016da20;
-        StatefulEntry* entry = fn_0378af4c(((Object*)self)->owner);
+        static_cast<OwnerVtableContext*>(self)->vtable = data_1016da20;
+        StatefulEntry* entry = fn_0378af4c(static_cast<OwnerVtableContext*>(self)->owner);
         if ((entry != 0) && ((s32)((EntryView*)entry)->state == 2)) {
             fn_0378a374((s32)entry, 0);
         }

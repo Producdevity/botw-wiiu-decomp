@@ -5,17 +5,17 @@ extern "C" void fn_037fd130(void*, void*);
 extern "C" char* data_1047c3d8;
 
 namespace {
-struct Object {
+struct ResourceReleaseTarget {
     char unknown_0[0x14C];
     void* resource;
 };
 } // namespace
 
 extern "C" void fn_034d3fa8(void* object) {
-    Object* self;
+    ResourceReleaseTarget* self;
     void* resource;
 
-    self = (Object*)object;
+    self = static_cast<ResourceReleaseTarget*>(object);
     resource = self->resource;
     if (resource != 0) {
         fn_037fd130(data_1047c3d8, resource);
@@ -26,18 +26,18 @@ extern "C" void fn_034d3fa8(void* object) {
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ZeroedWord {
     unsigned value;
 };
 } // namespace
 
 extern "C" void* fn_034d6b90(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 
@@ -54,11 +54,11 @@ extern "C" void fn_034d8e20(void* object, unsigned flags) {
 
 extern "C" void* fn_034d93c8(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWord));
         if (!storage)
             return storage;
     }
-    static_cast<Storage*>(storage)->value = 0;
+    static_cast<ZeroedWord*>(storage)->value = 0;
     return storage;
 }
 

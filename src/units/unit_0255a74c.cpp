@@ -82,7 +82,7 @@ struct Type {
     void* resource;
 };
 
-struct Object {
+struct ResourceReadyContext {
     Type* type;
     char unknown_4[0x74 - 4];
     char member[9];
@@ -95,8 +95,8 @@ extern "C" void fn_0255a6ec(void* object) {
 
     fn_02b3f858((char*)object + 0x74);
     fn_02b3f3b8((char*)object + 0x74, 0);
-    ((Object*)object)->ready = 1;
-    resource = ((Object*)object)->type->resource;
+    static_cast<ResourceReadyContext*>(object)->ready = 1;
+    resource = static_cast<ResourceReadyContext*>(object)->type->resource;
     if (resource != 0) {
         fn_0317be7c(resource);
     }

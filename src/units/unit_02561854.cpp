@@ -15,7 +15,7 @@ extern "C" unsigned char data_100e0110[];
 extern "C" unsigned char data_100e0250[];
 
 namespace {
-struct Object {
+struct ResourceVtableOwner {
     char unknown_0[0xC];
     u8* vtable;
     char unknown_10[0x24];
@@ -27,12 +27,12 @@ struct Object {
 
 extern "C" void fn_02561460(void* object, s32 flags) {
     if (object != 0) {
-        void* resource = ((Object*)object)->resource;
-        ((Object*)object)->vtable = data_100e0110;
-        ((Object*)object)->secondaryVtable = data_100e0250;
+        void* resource = static_cast<ResourceVtableOwner*>(object)->resource;
+        static_cast<ResourceVtableOwner*>(object)->vtable = data_100e0110;
+        static_cast<ResourceVtableOwner*>(object)->secondaryVtable = data_100e0250;
         if (resource != 0) {
             fn_03458948(resource);
-            ((Object*)object)->resource = 0;
+            static_cast<ResourceVtableOwner*>(object)->resource = 0;
         }
         fn_0255f854(object, 0);
         if (flags & 1) {

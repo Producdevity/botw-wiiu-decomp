@@ -20,7 +20,7 @@ struct VirtualObject {
     void** vtable;
 };
 
-struct Object {
+struct OwnerFlagContext {
     void* owner;
     char unknown_4[0x88];
     s8 flag;
@@ -32,7 +32,7 @@ struct Owner;
 extern "C" void* fn_02b62bc8(void*);
 
 extern "C" void fn_026f2360(void* self) {
-    Object* object = (Object*)self;
+    OwnerFlagContext* object = static_cast<OwnerFlagContext*>(self);
     VirtualObject* target = (VirtualObject*)fn_02b62bc8((struct Owner*)object->owner);
     s32 kind;
     if (target != 0 && ((kind = ((s32 (*)())target->vtable[17])(), kind == 0x1F) || kind == 0x1E)) {

@@ -20,7 +20,7 @@ struct Entry {
     char unknown_0[0x24];
     unsigned short flags;
 };
-struct Object {
+struct EntryHandleTarget {
     char unknown_0[4];
     void* handle;
     Entry* entry;
@@ -28,10 +28,10 @@ struct Object {
 } // namespace
 
 extern "C" void fn_032e35d4(void* self, void* context) {
-    void* target = ((Object*)self)->entry;
+    void* target = static_cast<EntryHandleTarget*>(self)->entry;
     if (target != 0) {
         Entry* entry = (Entry*)target;
-        Object* object = (Object*)self;
+        EntryHandleTarget* object = static_cast<EntryHandleTarget*>(self);
         if (entry->flags & 1) {
             fn_03458474(entry);
         }

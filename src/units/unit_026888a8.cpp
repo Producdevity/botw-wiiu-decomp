@@ -28,7 +28,7 @@ extern "C" int fn_02b333e8(void*);
 extern "C" void fn_030ea2cc(void*);
 
 namespace {
-struct Object {
+struct SubobjectFlagOwner {
     char unknown_0[44];
     char member[1];
     char unknown_2d[0x33];
@@ -37,7 +37,8 @@ struct Object {
 } // namespace
 
 extern "C" int fn_02688840(void* object) {
-    if (fn_02b333e8(((Object*)object)->member) != 0 && ((Object*)object)->flag_60 != 0) {
+    if (fn_02b333e8(static_cast<SubobjectFlagOwner*>(object)->member) != 0 &&
+        static_cast<SubobjectFlagOwner*>(object)->flag_60 != 0) {
         fn_030ea2cc(object);
         return 1;
     }

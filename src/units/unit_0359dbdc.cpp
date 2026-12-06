@@ -36,14 +36,14 @@ struct Slots {
     void* target;
 };
 
-struct Object {
+struct SlotsTargetForwardTarget {
     char unknown_0[0x398];
     Slots* slots;
 };
 } // namespace
 
 extern "C" s32 fn_0359c098(void* object, unsigned int index, int value) {
-    Slots* slots = ((Object*)object)->slots;
+    Slots* slots = static_cast<SlotsTargetForwardTarget*>(object)->slots;
 
     if (slots != 0) {
         void* target = slots->target;

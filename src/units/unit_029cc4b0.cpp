@@ -61,7 +61,7 @@ struct Vtable {
     void (*method_1c)(void*);
 };
 
-struct Object {
+struct FlaggedVtableValueSource {
     void* owner;
     char unknown_4[0x14];
     int value_18;
@@ -73,8 +73,10 @@ struct Object {
 extern "C" void fn_0383e968(void* owner, int value, int a, int b);
 
 extern "C" void fn_029cc450(void* object) {
-    if (*((Object*)object)->flag_20 != 0) {
-        ((Object*)object)->vtable->method_1c(&((Object*)object)->value_18);
-        fn_0383e968(((Object*)object)->owner, ((Object*)object)->value_18, 2, 0);
+    if (*static_cast<FlaggedVtableValueSource*>(object)->flag_20 != 0) {
+        static_cast<FlaggedVtableValueSource*>(object)->vtable->method_1c(
+            &static_cast<FlaggedVtableValueSource*>(object)->value_18);
+        fn_0383e968(static_cast<FlaggedVtableValueSource*>(object)->owner,
+                    static_cast<FlaggedVtableValueSource*>(object)->value_18, 2, 0);
     }
 }

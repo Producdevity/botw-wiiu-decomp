@@ -57,15 +57,16 @@ extern "C" f32 data_10134e98;
 extern "C" s32 data_10134f1c;
 
 namespace {
-struct Object {
+struct VirtualMethodTarget {
     char unknown_0[0xE8];
     void* const* vtable;
 };
 } // namespace
 
 extern "C" void fn_027df698(void** object) {
-    Object* owner = (Object*)*object;
-    ((s32 (*)(Object*, s32, f32))owner->vtable[187])(owner, 0, data_10134e98);
+    VirtualMethodTarget* owner = static_cast<VirtualMethodTarget*>(*object);
+    reinterpret_cast<s32 (*)(VirtualMethodTarget*, s32, f32)>(owner->vtable[187])(owner, 0,
+                                                                                  data_10134e98);
     fn_037b8284(object, &data_10134f1c, 0);
 }
 

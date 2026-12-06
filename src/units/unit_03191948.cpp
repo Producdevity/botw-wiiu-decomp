@@ -19,7 +19,7 @@ extern "C" void fn_0318ff00(void*);
 extern "C" void fn_03192288(void*);
 
 namespace {
-struct Object {
+struct VtableSlotCallTarget {
     char unknown_0[0x30];
     void* const* vtable;
 };
@@ -27,7 +27,8 @@ struct Object {
 
 extern "C" void fn_0318ff5c(void* object) {
     fn_03192288(object);
-    ((s32 (*)(void*, void*))((Object*)object)->vtable[9])(object, object);
+    reinterpret_cast<s32 (*)(void*, void*)>(static_cast<VtableSlotCallTarget*>(object)->vtable[9])(
+        object, object);
     fn_0318ff00(object);
 }
 

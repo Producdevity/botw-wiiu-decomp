@@ -10,7 +10,7 @@ extern "C" void fn_030ea2cc(void*);
 extern "C" int fn_03794838(void*, void*, void*);
 
 namespace {
-struct Object {
+struct PointerPairTarget {
     char unknown_0[0x10];
     void** first;
     void** second;
@@ -18,7 +18,8 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0233c8b4(void* object) {
-    if (fn_03794838(object, *((Object*)object)->first, *((Object*)object)->second) != 0) {
+    if (fn_03794838(object, *static_cast<PointerPairTarget*>(object)->first,
+                    *static_cast<PointerPairTarget*>(object)->second) != 0) {
         fn_030ea2cc(object);
     }
 }

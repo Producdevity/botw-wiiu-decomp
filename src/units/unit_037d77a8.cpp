@@ -94,7 +94,7 @@ extern "C" void fn_0309f8cc(void*);
 extern "C" void fn_030a5ab4(void* object, unsigned flags);
 
 namespace {
-struct Object {
+struct DualVtableDestroyTarget {
     unsigned char unknown_0[0x1C];
     unsigned char member[0xC];
     const void* second_vtable;
@@ -106,10 +106,10 @@ struct Object {
 extern "C" void fn_037d4acc(void* object, unsigned flags) {
     __schedule_barrier();
     if (object != 0) {
-        static_cast<Object*>(object)->vtable = data_1031d268;
-        static_cast<Object*>(object)->second_vtable = data_1031d288;
+        static_cast<DualVtableDestroyTarget*>(object)->vtable = data_1031d268;
+        static_cast<DualVtableDestroyTarget*>(object)->second_vtable = data_1031d288;
         fn_0309f8cc(object);
-        fn_030a5ab4(static_cast<Object*>(object)->member, 0);
+        fn_030a5ab4(static_cast<DualVtableDestroyTarget*>(object)->member, 0);
         if (flags & 1) {
             fn_0308e6d0(object);
         }

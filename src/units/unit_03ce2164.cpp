@@ -1,7 +1,7 @@
 extern "C" void* fn_0308e578(unsigned size);
 
 namespace {
-struct Storage {
+struct ZeroedWordPair {
     unsigned first;
     unsigned second;
 };
@@ -9,11 +9,11 @@ struct Storage {
 
 extern "C" void* fn_03c6ebb4(void* storage) {
     if (!storage) {
-        storage = fn_0308e578(sizeof(Storage));
+        storage = fn_0308e578(sizeof(ZeroedWordPair));
         if (!storage)
             return storage;
     }
-    Storage* result = static_cast<Storage*>(storage);
+    ZeroedWordPair* result = static_cast<ZeroedWordPair*>(storage);
     result->first = 0;
     result->second = 0;
     return result;
@@ -49,7 +49,7 @@ extern "C" void fn_03c73ac0(void*, int);
 extern "C" void fn_03c73b08(void*, int);
 
 namespace {
-struct Object {
+struct ValueFieldTarget {
     char unknown_0[0xEC];
     s32 value_ec;
 };
@@ -58,7 +58,7 @@ struct Object {
 extern "C" void fn_03c73f44(void* object) {
     fn_03c73ac0(object, 0xDD);
     fn_03c73b08(object, 4);
-    fn_03c73b08(object, ((Object*)object)->value_ec);
+    fn_03c73b08(object, static_cast<ValueFieldTarget*>(object)->value_ec);
 }
 
 extern "C" int fn_03c758b4(int value) {

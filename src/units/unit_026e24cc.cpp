@@ -8,7 +8,7 @@ extern "C" bool fn_026e0e14(const unsigned char*) { return false; }
 typedef int s32;
 
 namespace {
-struct Object {
+struct OwnerListContext {
     void* owner;
     char unknown_4[0x304];
     s32 handle;
@@ -23,7 +23,7 @@ extern "C" void fn_0294f828(void*, void*);
 extern "C" void fn_034cc350(int);
 
 extern "C" void fn_026e1bf0(void* self) {
-    Object* object = (Object*)self;
+    OwnerListContext* object = static_cast<OwnerListContext*>(self);
     s32 handle = object->handle;
     if (handle != 0) {
         fn_034cc350(handle);

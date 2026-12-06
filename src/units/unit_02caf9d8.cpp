@@ -37,7 +37,7 @@ extern "C" void fn_02d52714(void*, int, int, void*, void*, void*);
 extern "C" const unsigned char data_10549dd0[];
 
 namespace {
-struct Object {
+struct OwnerValueNotifier {
     void* owner;
     char unknown_4[0x10];
     u8* value;
@@ -45,8 +45,10 @@ struct Object {
 } // namespace
 
 extern "C" s32 fn_02caf824(void* object) {
-    fn_02d52714(((Object*)object)->owner, *((Object*)object)->value, 0, (void*)data_10549dd0, 0,
-                (void*)data_10549dd0);
+    fn_02d52714(static_cast<OwnerValueNotifier*>(object)->owner,
+                *static_cast<OwnerValueNotifier*>(object)->value, 0,
+                const_cast<void*>(static_cast<const void*>(data_10549dd0)), 0,
+                const_cast<void*>(static_cast<const void*>(data_10549dd0)));
     return 1;
 }
 

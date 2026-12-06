@@ -9,21 +9,21 @@ struct Slot {
     char unknown_170[4];
 };
 
-struct Object {
+struct SlotArrayOwner {
     char unknown_0[0xEE8];
     Slot slots[3];
 };
 } // namespace
 
 extern "C" void fn_02475d30(void* object) {
-    if (((Object*)object)->slots[0].active != 0) {
-        fn_02b27174(((Object*)object)->slots[0].data);
+    if (static_cast<SlotArrayOwner*>(object)->slots[0].active != 0) {
+        fn_02b27174(static_cast<SlotArrayOwner*>(object)->slots[0].data);
     }
-    if (((Object*)object)->slots[1].active != 0) {
-        fn_02b27174(((Object*)object)->slots[1].data);
+    if (static_cast<SlotArrayOwner*>(object)->slots[1].active != 0) {
+        fn_02b27174(static_cast<SlotArrayOwner*>(object)->slots[1].data);
     }
-    if (((Object*)object)->slots[2].active != 0) {
-        fn_02b27174(((Object*)object)->slots[2].data);
+    if (static_cast<SlotArrayOwner*>(object)->slots[2].active != 0) {
+        fn_02b27174(static_cast<SlotArrayOwner*>(object)->slots[2].data);
     }
 }
 

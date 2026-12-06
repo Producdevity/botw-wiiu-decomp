@@ -29,7 +29,7 @@ extern "C" void fn_038f1eac(void* object, unsigned flags) {
 namespace {
 typedef int (*Method)(void*, int);
 
-struct Object {
+struct PendingVtableCallTarget {
     char unknown_0[4];
     unsigned char enabled;
     unsigned char pending;
@@ -41,20 +41,22 @@ struct Object {
 extern "C" void fn_038f31c4(void*);
 
 extern "C" void fn_038f3214(void* object, int value) {
-    if (((Object*)object)->pending != 0) {
+    if (static_cast<PendingVtableCallTarget*>(object)->pending != 0) {
         fn_038f31c4(object);
     }
-    if (((Object*)object)->enabled != 0) {
-        ((Method)((Object*)object)->vtable[9])(object, value);
+    if (static_cast<PendingVtableCallTarget*>(object)->enabled != 0) {
+        reinterpret_cast<Method>(static_cast<PendingVtableCallTarget*>(object)->vtable[9])(object,
+                                                                                           value);
     }
 }
 
 extern "C" void fn_038f3280(void* object, int value) {
-    if (((Object*)object)->pending != 0) {
+    if (static_cast<PendingVtableCallTarget*>(object)->pending != 0) {
         fn_038f31c4(object);
     }
-    if (((Object*)object)->enabled != 0) {
-        ((Method)((Object*)object)->vtable[11])(object, value);
+    if (static_cast<PendingVtableCallTarget*>(object)->enabled != 0) {
+        reinterpret_cast<Method>(static_cast<PendingVtableCallTarget*>(object)->vtable[11])(object,
+                                                                                            value);
     }
 }
 

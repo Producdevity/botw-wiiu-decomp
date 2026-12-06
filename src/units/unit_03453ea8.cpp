@@ -45,7 +45,7 @@ extern "C" void fn_04078480(void*, unsigned char);
 extern "C" unsigned fn_0415a468(void*);
 
 namespace {
-struct Object {
+struct OwnerModeTarget {
     unsigned char unknown_0[8];
     void* owner;
 };
@@ -53,7 +53,7 @@ struct Object {
 
 extern "C" void fn_03448be8(void* self, s32 enabled) {
     u8 mode;
-    Object* object = (Object*)self;
+    OwnerModeTarget* object = static_cast<OwnerModeTarget*>(self);
 
     mode = 1;
     if (enabled != 0) {

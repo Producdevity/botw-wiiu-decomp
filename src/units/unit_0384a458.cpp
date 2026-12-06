@@ -227,7 +227,7 @@ extern "C" void fn_030bb668(void*);
 extern "C" void fn_030bb69c(void*);
 
 namespace {
-struct Object {
+struct LockedCounterTarget {
     char unknown_0[0x140];
     char lock[0x5C8];
     int count;
@@ -236,7 +236,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_03844428(void* self) {
-    Object* object = (Object*)self;
+    LockedCounterTarget* object = static_cast<LockedCounterTarget*>(self);
     void* lock = object->lock;
     int* count = &object->count;
     int* flags = &object->flags;
@@ -415,16 +415,16 @@ extern "C" const int data_10263910;
 extern "C" const int data_10326064;
 
 namespace {
-struct Storage {
+struct PointerPair {
     const void* first;
     const void* second;
 };
 } // namespace
 
 extern "C" void fn_0384b1ac(void*, void* storage) {
-    Storage* result = static_cast<Storage*>(storage);
+    PointerPair* result = static_cast<PointerPair*>(storage);
     if (!result) {
-        result = static_cast<Storage*>(fn_0308e578(sizeof(Storage)));
+        result = static_cast<PointerPair*>(fn_0308e578(sizeof(PointerPair)));
         if (!result)
             return;
     }

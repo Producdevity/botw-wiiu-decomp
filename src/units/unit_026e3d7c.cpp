@@ -35,7 +35,7 @@ struct Vtable {
     int (*handle)(void*, int, void*);
 };
 
-struct Object {
+struct MessageHandlerTarget {
     int id;
     unsigned char unknown_4[8];
     Vtable* vtable;
@@ -43,9 +43,9 @@ struct Object {
 } // namespace
 
 extern "C" int fn_026e3ac0(void* object, int command, void* message, int force) {
-    if ((force == 0 && fn_0294f588(static_cast<Object*>(object)->id) != 0) ||
-        (fn_0378db34(message) != 0 &&
-         static_cast<Object*>(object)->vtable->handle(object, command, message) == 0)) {
+    if ((force == 0 && fn_0294f588(static_cast<MessageHandlerTarget*>(object)->id) != 0) ||
+        (fn_0378db34(message) != 0 && static_cast<MessageHandlerTarget*>(object)->vtable->handle(
+                                          object, command, message) == 0)) {
         return 1;
     }
     return 0;

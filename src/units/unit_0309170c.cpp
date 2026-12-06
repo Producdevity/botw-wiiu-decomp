@@ -37,7 +37,7 @@ struct DelegateBase {
     char unknown_0[12];
     DelegateVtable* vtable;
 };
-struct Object {
+struct DelegateNotifyTarget {
     char unknown_0[32];
     DelegateBase* delegate;
     unsigned char enabled;
@@ -47,9 +47,10 @@ struct Object {
 extern "C" void fn_0308f3f0(void* object, int value) {
     DelegateBase* delegate;
 
-    if (((Object*)object)->enabled && ((Object*)object)->delegate) {
+    if (static_cast<DelegateNotifyTarget*>(object)->enabled &&
+        static_cast<DelegateNotifyTarget*>(object)->delegate) {
         fn_0308f090(data_10549628);
-        delegate = ((Object*)object)->delegate;
+        delegate = static_cast<DelegateNotifyTarget*>(object)->delegate;
         delegate->vtable->notify(delegate, value);
     }
 }

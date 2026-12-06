@@ -41,14 +41,14 @@ extern "C" int fn_0359ca44(void*, void*, void*, void*, void*);
 extern "C" void* data_104722b0;
 
 namespace {
-struct Object {
+struct LookupValueTarget {
     char unknown_0[0x14];
     s32 value_14;
 };
 } // namespace
 
 extern "C" void fn_03586368(void* object, void* arg) {
-    ((Object*)object)->value_14 = fn_0359ca44(data_104722b0, arg, 0, 0, 0);
+    static_cast<LookupValueTarget*>(object)->value_14 = fn_0359ca44(data_104722b0, arg, 0, 0, 0);
 }
 
 extern "C" void fn_03587a30(unsigned int* output, const unsigned int* input) {

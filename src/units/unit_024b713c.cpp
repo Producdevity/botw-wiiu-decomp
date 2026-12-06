@@ -7,7 +7,7 @@ struct Vec3 {
     float z;
 };
 
-struct Object {
+struct ContextStateOwner {
     unsigned char unknown_0[8];
     void* context;
     unsigned char unknown_c[0x34];
@@ -20,7 +20,7 @@ extern "C" void* fn_02c19904(void* context, int index);
 extern "C" int fn_024b66cc(void* object, void* result) {
     Vec3* position;
     Vec3* output = static_cast<Vec3*>(result);
-    Object* self = static_cast<Object*>(object);
+    ContextStateOwner* self = static_cast<ContextStateOwner*>(object);
 
     if (self->state == 1) {
         position = static_cast<Vec3*>(fn_02c19904(self->context, 0));

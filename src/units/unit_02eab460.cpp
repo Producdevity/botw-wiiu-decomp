@@ -119,7 +119,7 @@ typedef int s32;
 extern "C" void fn_02e912fc(void*);
 
 namespace {
-struct Object {
+struct VtableCallPairTarget {
     char unknown_0[0x3C];
     void* const* vtable;
 };
@@ -127,8 +127,9 @@ struct Object {
 
 extern "C" void fn_02e91314(void* object) {
     fn_02e912fc(object);
-    ((s32 (*)())((Object*)object)->vtable[23])();
-    ((s32 (*)(void*))((Object*)object)->vtable[27])(object);
+    reinterpret_cast<s32 (*)()>(static_cast<VtableCallPairTarget*>(object)->vtable[23])();
+    reinterpret_cast<s32 (*)(void*)>(static_cast<VtableCallPairTarget*>(object)->vtable[27])(
+        object);
 }
 
 extern "C" bool fn_02e922a0(int value, void* object) { return (*(int*)object) == 0; }

@@ -52,7 +52,7 @@ struct Owner {
     s32 value;
 };
 
-struct Object {
+struct OwnerHandleContext {
     Owner* owner;
     unsigned char unknown_4[0x24];
     s32 value;
@@ -61,7 +61,7 @@ struct Object {
 } // namespace
 
 extern "C" s32 fn_028a1f68(void* object) {
-    Object* self = (Object*)object;
+    OwnerHandleContext* self = static_cast<OwnerHandleContext*>(object);
     Owner* owner = self->owner;
 
     self->value = owner->value;

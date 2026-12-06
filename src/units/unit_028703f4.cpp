@@ -26,7 +26,7 @@ extern "C" void fn_0286e2c4(void* object, unsigned flags) {
 // TYPE-UNRESOLVED flags
 
 namespace {
-struct Object {
+struct StateFlagOwner {
     char unknown_0[0x20];
     int state;
     char unknown_24[4];
@@ -39,7 +39,7 @@ extern "C" void fn_037b8284(void*, const void*, void*);
 extern "C" int data_1014a264;
 
 extern "C" void fn_0286fc2c(void* self) {
-    Object* object = (Object*)self;
+    StateFlagOwner* object = static_cast<StateFlagOwner*>(self);
     fn_037b8284(self, &data_1014a264, 0);
     object->state = 1;
     object->flag = 0;
@@ -48,7 +48,7 @@ extern "C" void fn_0286fc2c(void* self) {
 extern "C" int data_1014a290;
 
 extern "C" void fn_0286fd84(void* self) {
-    Object* object = (Object*)self;
+    StateFlagOwner* object = static_cast<StateFlagOwner*>(self);
     fn_037b8284(self, &data_1014a290, 0);
     object->state = 1;
     object->flag = 0;

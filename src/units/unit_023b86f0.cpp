@@ -36,7 +36,7 @@ extern "C" float fn_023b7e30(void*);
 extern "C" void fn_023b7e78(void*);
 
 namespace {
-struct Object {
+struct FlagValueTarget {
     unsigned char unknown_0[0xB];
     unsigned char flags;
     unsigned char unknown_c[0x6C];
@@ -48,14 +48,14 @@ struct Object {
 } // namespace
 
 extern "C" void fn_023b7e98(void* self, void* arg) {
-    ((Object*)self)->flags |= 4;
+    static_cast<FlagValueTarget*>(self)->flags |= 4;
     float first = fn_023b7dc8(self, arg);
-    ((Object*)self)->value_78 = first;
+    static_cast<FlagValueTarget*>(self)->value_78 = first;
     float second = fn_023b7e30(self);
-    ((Object*)self)->value_7c = second;
-    ((Object*)self)->value_81 = 1;
+    static_cast<FlagValueTarget*>(self)->value_7c = second;
+    static_cast<FlagValueTarget*>(self)->value_81 = 1;
     fn_023b7e78(self);
-    ((Object*)self)->value_80 = 0;
+    static_cast<FlagValueTarget*>(self)->value_80 = 0;
 }
 
 extern "C" int fn_02c1b6c0(void*, void*);

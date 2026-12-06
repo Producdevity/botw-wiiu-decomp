@@ -29,7 +29,7 @@ extern "C" void fn_029ac200(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct ResultValueTarget {
     char unknown_0[0x64];
     signed char value_64;
     char unknown_65[3];
@@ -42,8 +42,8 @@ extern "C" void fn_026a801c(void*, void*);
 extern "C" int fn_0307cf5c(void*, void*);
 
 extern "C" void fn_029ac258(void* object, void* other) {
-    ((Object*)object)->value_64 = fn_0307cf5c(object, other);
-    ((Object*)object)->value_68 = 0x1E;
+    static_cast<ResultValueTarget*>(object)->value_64 = fn_0307cf5c(object, other);
+    static_cast<ResultValueTarget*>(object)->value_68 = 0x1E;
     fn_026a801c(object, other);
 }
 

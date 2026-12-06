@@ -1,7 +1,7 @@
 #include "botw/heap_manager.h"
 
 namespace {
-struct Object {
+struct FlagMemberInitTarget {
     char unknown_0[0x20];
     char member_20[0x4D];
     unsigned char flag_6d;
@@ -11,10 +11,10 @@ struct Object {
 extern "C" void fn_030980d4(void*);
 
 extern "C" void fn_03422eb4(void* object) {
-    int flag = ((Object*)object)->flag_6d;
+    int flag = static_cast<FlagMemberInitTarget*>(object)->flag_6d;
     if (flag == 0) {
-        fn_030980d4(((Object*)object)->member_20);
-        ((Object*)object)->flag_6d = 1;
+        fn_030980d4(static_cast<FlagMemberInitTarget*>(object)->member_20);
+        static_cast<FlagMemberInitTarget*>(object)->flag_6d = 1;
     }
 }
 

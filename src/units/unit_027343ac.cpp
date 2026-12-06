@@ -39,7 +39,7 @@ extern "C" void fn_0273305c(void** object) {
 extern "C" int fn_0317780c(void*);
 
 namespace {
-struct Object {
+struct BlockPairOwner {
     unsigned char unknown_0[0x84];
     unsigned char first[0x88];
     unsigned char second[1];
@@ -47,7 +47,7 @@ struct Object {
 } // namespace
 
 extern "C" s32 fn_02733c98(s32 address) {
-    Object* self = (Object*)address;
+    BlockPairOwner* self = reinterpret_cast<BlockPairOwner*>(address);
     s32 first_ok = fn_0317780c(self->first) & 1;
     return first_ok & fn_0317780c(self->second);
 }

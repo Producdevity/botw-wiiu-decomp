@@ -18,14 +18,14 @@ struct Vtable {
     int (*check)(void*);
 };
 
-struct Object {
+struct VtableCheckTarget {
     unsigned char unknown_0[0xC];
     Vtable* vtable;
 };
 } // namespace
 
 extern "C" void fn_03983fb0(void** slot) {
-    Object* object = static_cast<Object*>(*slot);
+    VtableCheckTarget* object = static_cast<VtableCheckTarget*>(*slot);
     if (object->vtable->check(object) == 0) {
         *slot = 0;
     }

@@ -12,7 +12,7 @@ struct Owner;
 extern "C" bool fn_029534d8(void*, int, int, int, int);
 
 namespace {
-struct Object {
+struct OwnerValueContext {
     Owner* owner;
     char unknown_4[0x4C];
     void* value;
@@ -20,8 +20,8 @@ struct Object {
 } // namespace
 
 extern "C" void fn_027246b8(void* object) {
-    if (fn_029534d8(((Object*)object)->owner, 0x2C, 0, 0, 0) != 0) {
-        fn_027234dc(object, ((Object*)object)->value);
+    if (fn_029534d8(static_cast<OwnerValueContext*>(object)->owner, 0x2C, 0, 0, 0) != 0) {
+        fn_027234dc(object, static_cast<OwnerValueContext*>(object)->value);
     }
 }
 

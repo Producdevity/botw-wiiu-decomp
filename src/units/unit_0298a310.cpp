@@ -15,7 +15,7 @@ extern "C" bool fn_02988ec8(void* p) { return true; }
 typedef int s32;
 
 namespace {
-struct Object {
+struct OwnerEntryContext {
     void* owner;
     char unknown_4[0x44];
     void* entry;
@@ -34,8 +34,9 @@ extern "C" void* data_1046378c;
 extern "C" void fn_0298a108(void* object) {
     Entry* entry;
     void* manager = (char*)data_1046378c + 0x5C0;
-    if (manager == 0 || fn_02a27aa8((s32)manager, ((Object*)object)->owner) == 0) {
-        entry = (Entry*)((Object*)object)->entry;
+    if (manager == 0 || fn_02a27aa8(reinterpret_cast<s32>(manager),
+                                    static_cast<OwnerEntryContext*>(object)->owner) == 0) {
+        entry = reinterpret_cast<Entry*>(static_cast<OwnerEntryContext*>(object)->entry);
         if (entry != 0) {
             entry->state = 2;
         }

@@ -43,14 +43,14 @@ extern "C" u8 fn_02f5d7dc(void* object) {
 extern "C" int fn_02f5d864(void*);
 
 namespace {
-struct Object {
+struct FlagQueryGate {
     char unknown_0[0x1FD5];
     u8 flag_1fd5;
 };
 } // namespace
 
 extern "C" s32 fn_02f5d954(void* object) {
-    if (((Object*)object)->flag_1fd5 != 0 && fn_02f5d864(object) == 0) {
+    if (static_cast<FlagQueryGate*>(object)->flag_1fd5 != 0 && fn_02f5d864(object) == 0) {
         return 1;
     }
     return 0;

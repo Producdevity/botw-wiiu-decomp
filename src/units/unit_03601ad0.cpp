@@ -85,7 +85,7 @@ extern "C" void fn_036011f4(void* storage, int flags) {
 }
 
 namespace {
-struct Object {
+struct FlagsAccumulateTarget {
     char unknown_0[0x21C];
     int flags;
 };
@@ -98,10 +98,10 @@ extern "C" void fn_03601550(void* object, void* other) {
         int value;
     } local;
 
-    ((Object*)object)->flags = 3;
+    static_cast<FlagsAccumulateTarget*>(object)->flags = 3;
     local.value = 0;
     if (fn_03601358(other, &local.value) != 0) {
-        ((Object*)object)->flags |= local.value;
+        static_cast<FlagsAccumulateTarget*>(object)->flags |= local.value;
     }
 }
 

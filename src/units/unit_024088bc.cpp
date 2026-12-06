@@ -6,7 +6,7 @@ extern "C" bool fn_02407aa8(void* p) { return true; }
 extern "C" void fn_02408408(int a0) {}
 
 namespace {
-struct Object {
+struct FloatPointerSource {
     char unknown_0[0x24];
     float* value;
 };
@@ -19,7 +19,7 @@ extern "C" void fn_02b604c4(void*, void*);
 extern "C" int data_10549de8;
 
 extern "C" void fn_02408560(void* object, void* target) {
-    fn_02b6001c(target, 0, 0, 0, 0, *((Object*)object)->value);
+    fn_02b6001c(target, 0, 0, 0, 0, *static_cast<FloatPointerSource*>(object)->value);
     fn_02b604c4(target, &data_10549de8);
 }
 

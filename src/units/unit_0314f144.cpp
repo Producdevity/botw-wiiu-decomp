@@ -93,7 +93,7 @@ extern "C" void fn_0314d7b4(void*);
 extern "C" s32 data_10286b78;
 
 namespace {
-struct Object {
+struct VtableAssignTarget {
     unsigned char unknown_0[0x1C];
     s32* vtable;
 };
@@ -105,7 +105,7 @@ extern "C" void* fn_0314e648(void* object) {
     result = object;
     if ((result != 0) || (result = fn_0308e578(0x20U), ((result == 0) == 0))) {
         fn_0314d7b4(result);
-        ((Object*)result)->vtable = &data_10286b78;
+        static_cast<VtableAssignTarget*>(result)->vtable = &data_10286b78;
     }
     return result;
 }
@@ -133,7 +133,7 @@ extern "C" void* fn_0314e804(void* object) {
     result = object;
     if ((result != 0) || (result = fn_0308e578(0x20U), ((result == 0) == 0))) {
         fn_0314e648(result);
-        ((Object*)result)->vtable = &data_10286bd0;
+        static_cast<VtableAssignTarget*>(result)->vtable = &data_10286bd0;
     }
     return result;
 }
@@ -156,7 +156,7 @@ extern "C" void* fn_0314eb84(void* object) {
     result = object;
     if ((result != 0) || (result = fn_0308e578(0x20U), ((result == 0) == 0))) {
         fn_0314d7b4(result);
-        ((Object*)result)->vtable = &data_10286ac8;
+        static_cast<VtableAssignTarget*>(result)->vtable = &data_10286ac8;
     }
     return result;
 }

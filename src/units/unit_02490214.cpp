@@ -34,7 +34,7 @@ extern "C" void fn_034c4a28(void*, void*);
 extern "C" void fn_034ceb00(void*);
 
 namespace {
-struct Object {
+struct PointerPairOwner {
     char unknown_0[0x18];
     void* first;
     char unknown_1c[4];
@@ -46,15 +46,15 @@ extern "C" void fn_0248f504(void* object, void* context) {
     void* first;
     void* second;
 
-    first = ((Object*)object)->first;
+    first = static_cast<PointerPairOwner*>(object)->first;
     if (first != 0) {
         fn_034c4a28(context, first);
-        ((Object*)object)->first = 0;
+        static_cast<PointerPairOwner*>(object)->first = 0;
     }
-    second = ((Object*)object)->second;
+    second = static_cast<PointerPairOwner*>(object)->second;
     if (second != 0) {
         fn_034ceb00(second);
-        ((Object*)object)->second = 0;
+        static_cast<PointerPairOwner*>(object)->second = 0;
     }
 }
 

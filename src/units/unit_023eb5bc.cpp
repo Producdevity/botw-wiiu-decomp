@@ -48,7 +48,7 @@ struct Vtable {
     int (*method_1c)(void*);
 };
 
-struct Object {
+struct VirtualValueSource {
     char unknown_0[0x54];
     int value_54;
     Vtable* vtable;
@@ -64,8 +64,9 @@ extern "C" float data_100a6f50;
 extern "C" void fn_023ea504(void* self) {
     long mode = 1;
     fn_023e93c0(self);
-    ((Object*)self)->vtable->method_1c(&((Object*)self)->value_54);
-    fn_037946f0(self, ((Object*)self)->value_54, mode, 0, 0, data_100a6f50);
+    static_cast<VirtualValueSource*>(self)->vtable->method_1c(
+        &static_cast<VirtualValueSource*>(self)->value_54);
+    fn_037946f0(self, static_cast<VirtualValueSource*>(self)->value_54, mode, 0, 0, data_100a6f50);
 }
 
 extern "C" bool fn_023ea5c0(const unsigned char* object) { return (object[11] & 2) != 0; }

@@ -28,7 +28,7 @@ extern "C" void fn_037988ac(void*, void*);
 extern "C" f32 data_1010be48;
 
 namespace {
-struct Object {
+struct OwnerSubobjectContext {
     void* owner;
     unsigned char unknown_4[0x1A4];
     unsigned char member_1a8;
@@ -37,7 +37,7 @@ struct Object {
 
 extern "C" void fn_0269d854(void** object) {
     fn_025e83d8(object);
-    fn_037988ac(*object, &((Object*)object)->member_1a8);
+    fn_037988ac(*object, &reinterpret_cast<OwnerSubobjectContext*>(object)->member_1a8);
     fn_0269a000(object);
     fn_0269b150(object, data_1010be48);
 }

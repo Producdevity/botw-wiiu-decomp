@@ -12,7 +12,7 @@ struct Owner {
     char unknown_0[0x1A8];
     s8 flag;
 };
-struct Object {
+struct OwnerFlagTarget {
     char unknown_0[0x70];
     Owner* owner;
     void* target;
@@ -20,9 +20,9 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0351462c(void* object) {
-    ((Object*)object)->owner->flag = 1;
+    static_cast<OwnerFlagTarget*>(object)->owner->flag = 1;
     if (fn_035145c0(object) != 0) {
-        fn_0351edbc(((Object*)object)->target);
+        fn_0351edbc(static_cast<OwnerFlagTarget*>(object)->target);
     }
 }
 

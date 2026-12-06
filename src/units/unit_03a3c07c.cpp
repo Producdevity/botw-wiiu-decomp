@@ -17,7 +17,7 @@ struct Inner {
     char unknown_0[0x4C];
     void* target;
 };
-struct Object {
+struct ValueInnerTarget {
     char unknown_0[0x24];
     int active;
     char unknown_28[4];
@@ -29,9 +29,9 @@ struct Object {
 
 extern "C" void fn_03a3bdc8(void* self) {
     fn_03c457e8(self, 0);
-    ((Object*)self)->value = data_1035d3f8;
-    if (((Object*)self)->active != 0) {
-        void* target = ((Object*)self)->inner->target;
+    static_cast<ValueInnerTarget*>(self)->value = data_1035d3f8;
+    if (static_cast<ValueInnerTarget*>(self)->active != 0) {
+        void* target = static_cast<ValueInnerTarget*>(self)->inner->target;
         fn_03a3f360(target, self);
     }
 }
