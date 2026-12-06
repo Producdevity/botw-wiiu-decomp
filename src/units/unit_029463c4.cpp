@@ -57,7 +57,7 @@ extern "C" void fn_02945fe8(void** object) {
 }
 
 namespace {
-struct Object {
+struct ChildComponentOwner {
     char unknown_0[0xF4];
     void* child;
     char unknown_f8[0x238];
@@ -84,10 +84,10 @@ extern "C" void fn_02946034(void** object) {
     fn_0383eb7c(*object, 2);
     fn_02945fe8(object);
     fn_03796ed8(*object);
-    fn_03985a50(((Object*)*object)->component, 0, 0);
-    void* child = ((Object*)*object)->child;
+    fn_03985a50(static_cast<ChildComponentOwner*>(*object)->component, 0, 0);
+    void* child = static_cast<ChildComponentOwner*>(*object)->child;
     if (child != 0) {
-        fn_03485f68(((Object*)*object)->child);
+        fn_03485f68(static_cast<ChildComponentOwner*>(*object)->child);
     }
     fn_02c1a5fc(*object);
     fn_0339a080(*object);

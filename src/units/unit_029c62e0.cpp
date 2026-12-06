@@ -20,7 +20,7 @@ struct Vtable {
     void (*method_74)(void*);
 };
 
-struct Object {
+struct VtableFlagOwner {
     char unknown_0[0x10];
     Vtable* vtable;
     unsigned char* flag_14;
@@ -30,9 +30,9 @@ struct Object {
 extern "C" void fn_029c6054(void* object);
 
 extern "C" void fn_029c612c(void* object) {
-    Object* view = (Object*)object;
+    VtableFlagOwner* view = static_cast<VtableFlagOwner*>(object);
     if (*view->flag_14 != 0) {
-        ((Object*)object)->vtable->method_74(object);
+        static_cast<VtableFlagOwner*>(object)->vtable->method_74(object);
         fn_029c6054(object);
     }
 }

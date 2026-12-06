@@ -13,7 +13,7 @@ extern "C" void fn_0292f21c(void* object, unsigned flags) {
 extern "C" bool fn_0292f270(void* p) { return true; }
 
 namespace {
-struct Object {
+struct ReadyFlagTarget {
     unsigned char unknown_0[56];
     unsigned char ready;
 };
@@ -23,7 +23,7 @@ extern "C" bool fn_02b628fc();
 
 extern "C" void fn_0292f348(void* context) {
     if (fn_02b628fc())
-        static_cast<Object*>(context)->ready = 1;
+        static_cast<ReadyFlagTarget*>(context)->ready = 1;
 }
 
 extern "C" bool fn_0292f98c(void* owner, void** output, const void* key) {

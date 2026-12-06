@@ -10,7 +10,7 @@ extern "C" void fn_0293df3c(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct SourceFlagContext {
     char unknown_0[0x38];
     unsigned char* source;
     char unknown_3c[0x5];
@@ -19,7 +19,7 @@ struct Object {
 } // namespace
 
 extern "C" int fn_0293df90(void* object) {
-    Object* self = (Object*)object;
+    SourceFlagContext* self = static_cast<SourceFlagContext*>(object);
     if (*self->source != 0) {
         self->flag = 0;
     }

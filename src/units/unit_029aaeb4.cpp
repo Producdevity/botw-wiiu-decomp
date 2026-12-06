@@ -102,7 +102,7 @@ struct Handle {
     char data[12];
 };
 
-struct Object {
+struct HandleSlotOwner {
     char unknown_0[0x24];
     Handle current;
     Handle first;
@@ -112,17 +112,19 @@ struct Object {
 
 extern "C" void fn_029aa1a8(void* object) {
     Handle* slot;
-    if (fn_0378da88(&((Object*)object)->current) != 0) {
-        slot = &((Object*)object)->first;
+    if (fn_0378da88(&static_cast<HandleSlotOwner*>(object)->current) != 0) {
+        slot = &static_cast<HandleSlotOwner*>(object)->first;
         if (fn_0378da88(slot) == 0) {
-            fn_0378dc60((int)slot, (int)&((Object*)object)->current);
+            fn_0378dc60(reinterpret_cast<int>(slot),
+                        reinterpret_cast<int>(&static_cast<HandleSlotOwner*>(object)->current));
         } else {
-            slot = &((Object*)object)->second;
+            slot = &static_cast<HandleSlotOwner*>(object)->second;
             if (fn_0378da88(slot) == 0) {
-                fn_0378dc60((int)slot, (int)&((Object*)object)->current);
+                fn_0378dc60(reinterpret_cast<int>(slot),
+                            reinterpret_cast<int>(&static_cast<HandleSlotOwner*>(object)->current));
             }
         }
-        fn_0378da14(&((Object*)object)->current);
+        fn_0378da14(&static_cast<HandleSlotOwner*>(object)->current);
     }
 }
 

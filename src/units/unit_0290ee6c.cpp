@@ -74,7 +74,7 @@ extern "C" int fn_0378c7b0(void*);
 extern "C" void fn_0378c840(void*);
 
 namespace {
-struct Object {
+struct RecordValidOwner {
     char unknown_0[0x50];
     s32 record;
     u8 valid;
@@ -83,13 +83,15 @@ struct Object {
 
 extern "C" void fn_0290ed40(void* object) {
     fn_0290c184(object);
-    if (((Object*)object)->record != 0 || ((Object*)object)->valid != 0) {
-        if (fn_0378c788((const StateRecordRef*)&((Object*)object)->record) != 0) {
+    if (static_cast<RecordValidOwner*>(object)->record != 0 ||
+        static_cast<RecordValidOwner*>(object)->valid != 0) {
+        if (fn_0378c788(reinterpret_cast<const StateRecordRef*>(
+                &static_cast<RecordValidOwner*>(object)->record)) != 0) {
             fn_0290e9d0(object);
             return;
         }
-        if (fn_0378c7b0(&((Object*)object)->record) != 0) {
-            fn_0378c840(&((Object*)object)->record);
+        if (fn_0378c7b0(&static_cast<RecordValidOwner*>(object)->record) != 0) {
+            fn_0378c840(&static_cast<RecordValidOwner*>(object)->record);
         }
     }
 }

@@ -10,7 +10,7 @@ struct ListHead {
     int last;
 };
 
-struct Object {
+struct ListHeadOwner {
     char unknown_0[0x5C];
     ListHead* list;
 };
@@ -22,7 +22,7 @@ extern "C" int fn_02916bb0(void* object, void* heap) {
         list->first = 0;
         list->last = 0;
     }
-    ((Object*)object)->list = list;
+    static_cast<ListHeadOwner*>(object)->list = list;
     return 1;
 }
 
