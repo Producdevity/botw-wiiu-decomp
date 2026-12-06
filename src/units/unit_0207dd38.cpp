@@ -33,7 +33,7 @@ extern "C" void fn_02b50a38(unsigned char value, int id);
 extern "C" void fn_030ea2cc(void* object);
 
 namespace {
-struct Object {
+struct IdValueFlagsRecord {
     int id;
     char unknown_4[7];
     unsigned char flags;
@@ -43,7 +43,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0207dcac(void* object) {
-    Object* self = (Object*)object;
+    IdValueFlagsRecord* self = static_cast<IdValueFlagsRecord*>(object);
     fn_02b50a38(*self->value, self->id);
     self->flags |= 4;
     fn_030ea2cc(object);

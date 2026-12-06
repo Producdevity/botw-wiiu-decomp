@@ -26,14 +26,14 @@ struct Owner {
     unsigned char unknown_0[120];
     Table* table;
 };
-struct Object {
+struct OwnerContext {
     unsigned char unknown_0[924];
     Owner* owner;
 };
 } // namespace
 
 extern "C" char* fn_0204151c(void* context) {
-    const Object* object = static_cast<const Object*>(context);
+    const OwnerContext* object = static_cast<const OwnerContext*>(context);
     Table* table = object->owner->table;
     char** entry = table->entries;
     if (table->count > 58)

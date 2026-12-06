@@ -31,7 +31,7 @@ extern "C" const unsigned char data_10263910;
 extern "C" int data_100129b8;
 
 namespace {
-struct Object {
+struct MemberBlockOwner {
     char unknown_0[0x118];
     char member_118[1];
 };
@@ -47,7 +47,7 @@ extern "C" void fn_02093ea8(void* object) {
     fn_0246893c(static_cast<WindControl*>(object));
     pair.second = &data_10263910;
     pair.first = &data_100129b8;
-    fn_030ea03c(object, static_cast<Object*>(object)->member_118, &pair);
+    fn_030ea03c(object, static_cast<MemberBlockOwner*>(object)->member_118, &pair);
 }
 
 extern "C" unsigned data_1049cd44;

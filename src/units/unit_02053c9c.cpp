@@ -76,7 +76,7 @@ extern "C" void fn_02051398(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct HandleTarget {
     char unknown_0[0x1F8];
     char member_1f8[1];
 };
@@ -89,7 +89,7 @@ extern "C" void fn_03798ae8(int handle, void* object, int* data);
 extern "C" int data_10549e00;
 
 extern "C" void fn_020513ac(int* handle) {
-    Object* object = (Object*)fn_0204fa10(*handle);
+    HandleTarget* object = static_cast<HandleTarget*>(fn_0204fa10(*handle));
     if (object != 0) {
         fn_03798ae8(*handle, object->member_1f8, &data_10549e00);
     }
@@ -101,7 +101,7 @@ extern "C" void fn_020513f8(void* object, unsigned flags) {
 }
 
 extern "C" void fn_02051564(int* handle) {
-    Object* object = (Object*)fn_0204fa10(*handle);
+    HandleTarget* object = static_cast<HandleTarget*>(fn_0204fa10(*handle));
     if (object != 0) {
         fn_03798ae8(*handle, object->member_1f8, &data_10549e00);
     }

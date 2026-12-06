@@ -5,7 +5,7 @@ extern "C" void* fn_0308e578(unsigned size);
 extern "C" int data_10007e74;
 
 namespace {
-struct Object {
+struct TableValueRecord {
     int value;
     int* table;
     int value_8;
@@ -15,7 +15,7 @@ struct Object {
 
 extern "C" void fn_0203e3c8(void* self, int value) {
     if (self != 0 || (self = fn_0308e578(0x10)) != 0) {
-        Object* object = (Object*)self;
+        TableValueRecord* object = static_cast<TableValueRecord*>(self);
         object->value = value;
         object->table = &data_10007e74;
         object->value_8 = 0;

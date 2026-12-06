@@ -16,7 +16,7 @@ struct Source {
     float* value;
 };
 
-struct Object {
+struct SourceFloatState {
     char unknown_0[0x18];
     float* source;
     char unknown_1c[0x670 - 0x1C];
@@ -26,7 +26,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02074fd0(void* object) {
-    Object* self = (Object*)object;
+    SourceFloatState* self = static_cast<SourceFloatState*>(object);
     fn_02074c58(self);
     fn_02074d90(self, self->state, data_1000c968);
     self->value_6ac = *self->source;

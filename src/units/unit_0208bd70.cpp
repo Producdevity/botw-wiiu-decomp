@@ -36,7 +36,7 @@ extern "C" void fn_0344bac4(void*);
 extern "C" void* fn_037966a8(void*);
 
 namespace {
-struct Object {
+struct HandleFlagOwner {
     void* handle;
     char unknown_4[0xD0];
     s8 flag;
@@ -44,7 +44,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0208bc3c(void* object) {
-    Object* self = (Object*)object;
+    HandleFlagOwner* self = static_cast<HandleFlagOwner*>(object);
     void* target;
 
     fn_0211bd20(self);

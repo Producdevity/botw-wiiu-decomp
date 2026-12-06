@@ -56,7 +56,7 @@ extern "C" const float data_10012ad8;
 extern "C" f32 data_1001344c;
 
 namespace {
-struct Object {
+struct InputStateTracker {
     char unknown_0[0xA38];
     f32 input;
     char unknown_a3c[0x1F8];
@@ -67,13 +67,13 @@ struct Object {
 extern "C" void fn_0209bb5c(void* object, f32 newInput) {
     f32 previous;
 
-    previous = ((Object*)object)->input;
+    previous = static_cast<InputStateTracker*>(object)->input;
     if ((previous == data_10012ad8) && (newInput > data_10012ad8)) {
-        ((Object*)object)->state = 1;
+        static_cast<InputStateTracker*>(object)->state = 1;
     } else if ((previous == data_1001344c) && (newInput == data_10012ad8)) {
-        ((Object*)object)->state = 2;
+        static_cast<InputStateTracker*>(object)->state = 2;
     }
-    ((Object*)object)->input = newInput;
+    static_cast<InputStateTracker*>(object)->input = newInput;
 }
 
 extern "C" void fn_032f6688(int value, int result);

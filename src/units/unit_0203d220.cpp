@@ -14,7 +14,7 @@ extern "C" void fn_03464c54(void* resource);
 extern "C" void fn_03463194(void* resource);
 
 namespace {
-struct Object {
+struct PairedResourceOwner {
     unsigned char unknown_0[0x30];
     void* first;
     void* second;
@@ -22,7 +22,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0203c2e4(void* self) {
-    Object* object = (Object*)self;
+    PairedResourceOwner* object = static_cast<PairedResourceOwner*>(self);
     if (object->first != 0) {
         fn_03464c54(object->first);
         object->first = 0;

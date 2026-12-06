@@ -4,7 +4,7 @@ namespace {
 struct Handle {
     void* object;
 };
-struct Object {
+struct VirtualDispatcher {
     char unknown_0[0xE8];
     void* const* vtable;
 };
@@ -16,7 +16,8 @@ struct Target {
 
 extern "C" int fn_02035bf8(void** holder) {
     void* object = *holder;
-    Target* target = (Target*)((void* (*)(void*))((Object*)object)->vtable[195])(object);
+    Target* target = static_cast<Target*>((reinterpret_cast<void* (*)(void*)>(
+        static_cast<VirtualDispatcher*>(object)->vtable[195]))(object));
 
     if (target != 0 && target->kind == 2) {
         return 1;
