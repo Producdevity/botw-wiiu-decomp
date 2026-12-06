@@ -22,7 +22,7 @@ struct Owner {
     char unknown_0[0xF4];
     int target;
 };
-struct Object {
+struct OwnerActiveFlag {
     Owner* owner;
     char unknown_4[0x28];
     unsigned char active;
@@ -30,14 +30,14 @@ struct Object {
 } // namespace
 
 extern "C" void fn_020dad40(void* self) {
-    Owner* owner = ((Object*)self)->owner;
+    Owner* owner = static_cast<OwnerActiveFlag*>(self)->owner;
     int target = owner->target;
     if (target != 0 && fn_0348609c(target) != 1) {
         if (fn_0379a17c(owner) != 0) {
-            ((Object*)self)->active = 1;
+            static_cast<OwnerActiveFlag*>(self)->active = 1;
             return;
         }
-        if (((Object*)self)->active != 0)
+        if (static_cast<OwnerActiveFlag*>(self)->active != 0)
             fn_03489294((void*)target, 1);
     }
 }

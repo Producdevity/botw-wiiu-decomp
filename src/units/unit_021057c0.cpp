@@ -20,7 +20,7 @@ struct Owner {
     VTable* vtable;
 };
 
-struct Object {
+struct OwnerFlagSetter {
     Owner* owner;
     char unknown_4[0x34];
     signed char flag;
@@ -28,7 +28,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02105768(void* object) {
-    Object* self = (Object*)object;
+    OwnerFlagSetter* self = static_cast<OwnerFlagSetter*>(object);
     Owner* owner = self->owner;
     owner->vtable->method_35c(owner);
     self->flag = 1;

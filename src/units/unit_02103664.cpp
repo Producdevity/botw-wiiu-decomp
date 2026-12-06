@@ -7,13 +7,13 @@ namespace {
 struct State {
     unsigned char value;
 };
-struct Object {
+struct StateHolder {
     unsigned char unknown_0[80];
     State* state;
 };
 } // namespace
 
-extern "C" void fn_02101b3c(Object* object, unsigned char value) {
+extern "C" void fn_02101b3c(StateHolder* object, unsigned char value) {
     if (object->state)
         object->state->value = value;
 }
