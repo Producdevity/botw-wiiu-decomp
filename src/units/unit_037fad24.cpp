@@ -70,7 +70,7 @@ extern "C" void fn_037dfb98(void*, int);
 extern "C" int fn_037f59d8(void*);
 
 namespace {
-struct Object {
+struct FlagBitOwnerTarget {
     char unknown_0[8];
     unsigned flags;
     char unknown_c[0x14 - 0xC];
@@ -79,22 +79,22 @@ struct Object {
 } // namespace
 
 extern "C" void fn_037f6390(void* self) {
-    int enabled = (((Object*)self)->flags >> 1) & 1;
+    int enabled = (static_cast<FlagBitOwnerTarget*>(self)->flags >> 1) & 1;
     if (enabled) {
-        void* owner = ((Object*)self)->owner;
+        void* owner = static_cast<FlagBitOwnerTarget*>(self)->owner;
         fn_037dfb98(owner, -fn_037f59d8(self));
-        ((Object*)self)->flags &= 0xfffffffd;
+        static_cast<FlagBitOwnerTarget*>(self)->flags &= 0xfffffffd;
     }
 }
 
 extern "C" void fn_037dfba8(void*, int);
 
 extern "C" void fn_037f89fc(void* self) {
-    int enabled = (((Object*)self)->flags >> 2) & 1;
+    int enabled = (static_cast<FlagBitOwnerTarget*>(self)->flags >> 2) & 1;
     if (enabled) {
-        void* owner = ((Object*)self)->owner;
+        void* owner = static_cast<FlagBitOwnerTarget*>(self)->owner;
         fn_037dfba8(owner, -fn_037f59d8(self));
-        ((Object*)self)->flags &= 0xfffffffb;
+        static_cast<FlagBitOwnerTarget*>(self)->flags &= 0xfffffffb;
     }
 }
 

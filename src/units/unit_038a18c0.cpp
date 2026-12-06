@@ -26,15 +26,15 @@ typedef int s32;
 extern "C" void fn_038a0afc(void*);
 
 namespace {
-struct Object {
+struct FlagClearTarget {
     char unknown_0[0xC];
     u8 flag_c;
 };
 } // namespace
 
 extern "C" void fn_038a0bac(void* object) {
-    if (((Object*)object)->flag_c == 0) {
+    if (static_cast<FlagClearTarget*>(object)->flag_c == 0) {
         fn_038a0afc(object);
     }
-    ((Object*)object)->flag_c = 0;
+    static_cast<FlagClearTarget*>(object)->flag_c = 0;
 }

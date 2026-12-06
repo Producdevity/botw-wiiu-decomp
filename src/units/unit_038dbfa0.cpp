@@ -78,7 +78,7 @@ extern "C" void fn_038d4d34(int);
 extern "C" void fn_038d4b4c(int value) { fn_038d4d34(value); }
 
 namespace {
-struct Object {
+struct LockedMemberCallTarget {
     char unknown_0[0x10];
     char member_10[1];
 };
@@ -91,9 +91,9 @@ extern "C" void fn_030bb69c(void*);
 extern "C" void fn_038d4da0(void*, void*);
 
 extern "C" void fn_038d4b50(void* object, void* context) {
-    fn_030bb668(((Object*)object)->member_10);
+    fn_030bb668(static_cast<LockedMemberCallTarget*>(object)->member_10);
     fn_038d4da0(object, context);
-    fn_030bb69c(((Object*)object)->member_10);
+    fn_030bb69c(static_cast<LockedMemberCallTarget*>(object)->member_10);
 }
 
 extern "C" void fn_038d4ba0(void*) {}

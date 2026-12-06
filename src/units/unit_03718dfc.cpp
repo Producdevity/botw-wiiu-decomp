@@ -46,14 +46,14 @@ extern "C" BufferedSafeString* fn_03717b34(BufferedSafeString* self, const SafeS
 }
 
 namespace {
-struct Object {
+struct TargetShortClearTarget {
     char unknown_0[0x20];
     short* target;
 };
 } // namespace
 
 extern "C" void fn_03717e34(void* object) {
-    short* target = ((Object*)object)->target;
+    short* target = static_cast<TargetShortClearTarget*>(object)->target;
     if (target != 0) {
         *target = 0;
     }

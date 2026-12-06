@@ -135,7 +135,7 @@ struct Base {
     char unknown_0[0x54];
     void (*callback)(void*);
 };
-struct Object {
+struct BaseCallbackTarget {
     char unknown_0[0x3C];
     int value_3c;
     char unknown_40[8];
@@ -146,9 +146,9 @@ struct Object {
 extern "C" void fn_038b5ccc(void* object) {
     Base* base;
     fn_030bb668(object);
-    base = ((Object*)object)->base;
+    base = static_cast<BaseCallbackTarget*>(object)->base;
     base->callback(object);
-    ((Object*)object)->value_3c = 0;
+    static_cast<BaseCallbackTarget*>(object)->value_3c = 0;
     fn_030bb69c(object);
 }
 

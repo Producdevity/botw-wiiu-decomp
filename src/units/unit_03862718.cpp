@@ -3,14 +3,14 @@
 extern "C" unsigned char fn_03860c54(void* p) { return *((unsigned char*)p + 4); }
 
 namespace {
-struct Object {
+struct ClampedShortSource {
     unsigned char unknown_0[6];
     short value;
 };
 } // namespace
 
 extern "C" short fn_03862700(void* object) {
-    short value = static_cast<Object*>(object)->value;
+    short value = static_cast<ClampedShortSource*>(object)->value;
     if (value >= 0) {
         return value;
     }

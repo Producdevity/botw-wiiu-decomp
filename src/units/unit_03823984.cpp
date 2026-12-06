@@ -293,14 +293,14 @@ extern "C" void fn_0380d630(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct FlagBitGate {
     char unknown_0[0x64];
     unsigned int flags;
 };
 } // namespace
 
 extern "C" int fn_0380f978(void* owner) {
-    Object* object = (Object*)owner;
+    FlagBitGate* object = static_cast<FlagBitGate*>(owner);
     if ((object->flags >> 4) & 1) {
         return 0;
     }

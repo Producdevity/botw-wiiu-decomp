@@ -20,7 +20,7 @@ struct State {
     unsigned char unknown_0[84];
     unsigned char category;
 };
-struct Object {
+struct StateLookupSource {
     unsigned char unknown_0[60];
     unsigned generation;
     State* state;
@@ -28,7 +28,7 @@ struct Object {
 } // namespace
 
 extern "C" void* fn_0378d8dc(void* context, int index, unsigned char checked) {
-    const Object* object = static_cast<const Object*>(context);
+    const StateLookupSource* object = static_cast<const StateLookupSource*>(context);
     if (index != -1 && object->generation == static_cast<unsigned>(index)) {
         State* state = object->state;
         if (checked)

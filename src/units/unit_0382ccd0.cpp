@@ -32,18 +32,18 @@ struct Child {
     char unknown_0[0x50];
     unsigned char flags;
 };
-struct Object {
+struct ChildFlagTarget {
     char unknown_0[0x40];
     Child* child;
 };
 } // namespace
 
 extern "C" void fn_0382b88c(void* object) {
-    Child* child = ((Object*)object)->child;
+    Child* child = static_cast<ChildFlagTarget*>(object)->child;
     if (child != 0 && !((child->flags >> 1) & 1)) {
         void* target = child;
         fn_03b9f3f4(target);
-        fn_03b9f5f0(((Object*)object)->child);
+        fn_03b9f5f0(static_cast<ChildFlagTarget*>(object)->child);
     }
 }
 

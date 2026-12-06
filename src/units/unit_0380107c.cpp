@@ -52,14 +52,14 @@ extern "C" void fn_037ffcc0(void*, int);
 extern "C" void fn_037ffce4(void*, int);
 
 namespace {
-struct Object {
+struct FlagGateTarget {
     char unknown_0[0x41];
     unsigned char flag;
 };
 } // namespace
 
 extern "C" void fn_037ffd08(void* object) {
-    if (reinterpret_cast<Object*>(object)->flag == 0) {
+    if (reinterpret_cast<FlagGateTarget*>(object)->flag == 0) {
         fn_037ffcc0(object, 0);
         fn_037ff9c0(object);
         fn_037ffab0(object);

@@ -10,7 +10,7 @@ extern "C" unsigned char data_10333a48[];
 extern "C" unsigned char data_10333ac8[];
 
 namespace {
-struct Object {
+struct TwoVtableInitTarget {
     const void* first_vtable;
     const void* second_vtable;
 };
@@ -19,8 +19,8 @@ struct Object {
 extern "C" void* fn_038dbfbc(void* self, int first, int second) {
     if (self != 0 || (self = fn_0308e578(0x70)) != 0) {
         fn_034d7d84(self, (void*)first, 1, (void*)second);
-        static_cast<Object*>(self)->first_vtable = data_10333a48;
-        static_cast<Object*>(self)->second_vtable = data_10333ac8;
+        static_cast<TwoVtableInitTarget*>(self)->first_vtable = data_10333a48;
+        static_cast<TwoVtableInitTarget*>(self)->second_vtable = data_10333ac8;
     }
     return self;
 }

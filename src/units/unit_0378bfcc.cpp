@@ -61,7 +61,7 @@ struct Table {
     void (*callback)(void*, int);
 };
 
-struct Object {
+struct TableCallbackTarget {
     char unknown_0[0xE8];
     Table* table;
 };
@@ -73,7 +73,7 @@ extern "C" void fn_0378a864(void* object, int mode) {
         fn_037903a8(*holder, object);
         fn_0379024c(*holder, object);
         if (object != 0) {
-            ((Object*)object)->table->callback(object, 3);
+            static_cast<TableCallbackTarget*>(object)->table->callback(object, 3);
         }
     }
 }
