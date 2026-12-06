@@ -9,7 +9,7 @@ extern "C" void fn_020fac08(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct OwnerMemberView {
     void* owner;
     char unknown_4[0x90];
     char member_94[0x3C];
@@ -22,7 +22,7 @@ extern "C" void fn_020fcabc(void*);
 extern "C" void fn_0294f720(void*, int, void*);
 
 extern "C" void fn_020fadcc(void* object) {
-    Object* view = (Object*)object;
+    OwnerMemberView* view = static_cast<OwnerMemberView*>(object);
     fn_020fcabc(object);
     view->value_d0 = -1;
     fn_0294f720(view->owner, 4, view->member_94);

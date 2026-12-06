@@ -56,7 +56,7 @@ extern "C" void fn_0307cda0(void* list);
 extern "C" void fn_030ea2e0(void* object);
 
 namespace {
-struct Object {
+struct KeyedListOwner {
     char unknown_0[0x10];
     char list_10[1];
     char unknown_11[7];
@@ -65,14 +65,15 @@ struct Object {
 } // namespace
 
 extern "C" void fn_022a87d0(void* object) {
-    void* entry =
-        fn_0307cd30(static_cast<Object*>(object)->list_10, *static_cast<Object*>(object)->key_18);
+    void* entry = fn_0307cd30(static_cast<KeyedListOwner*>(object)->list_10,
+                              *static_cast<KeyedListOwner*>(object)->key_18);
     if (entry != 0) {
         fn_03074cc0(entry);
-        fn_0307cd5c(static_cast<Object*>(object)->list_10, *static_cast<Object*>(object)->key_18);
+        fn_0307cd5c(static_cast<KeyedListOwner*>(object)->list_10,
+                    *static_cast<KeyedListOwner*>(object)->key_18);
         return;
     }
-    fn_0307cda0(static_cast<Object*>(object)->list_10);
+    fn_0307cda0(static_cast<KeyedListOwner*>(object)->list_10);
     fn_030ea2e0(object);
 }
 

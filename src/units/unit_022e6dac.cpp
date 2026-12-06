@@ -273,7 +273,7 @@ extern "C" void fn_022e5fb0(void* object, unsigned flags) {
 extern "C" bool fn_022e620c(void* p) { return true; }
 
 namespace {
-struct Object {
+struct VtableE8Holder {
     char unknown_0[0xE8];
     void* const* vtable;
 };
@@ -285,7 +285,8 @@ struct Target {
 
 extern "C" int fn_022e6334(void** holder) {
     void* object = *holder;
-    Target* target = (Target*)((void* (*)(void*))((Object*)object)->vtable[195])(object);
+    Target* target = static_cast<Target*>((reinterpret_cast<void* (*)(void*)>(
+        static_cast<VtableE8Holder*>(object)->vtable[195]))(object));
 
     if (target != 0 && ((target->flags >> 6) & 1)) {
         return 1;

@@ -40,7 +40,7 @@ struct Vtable {
     int (*method_1c)(void*);
 };
 
-struct Object {
+struct VtableValueOwner {
     char unknown_0[0x8c];
     int value_8c;
     Vtable* vtable;
@@ -56,8 +56,9 @@ extern "C" float data_100489f8;
 extern "C" void fn_021da29c(void* self) {
     long mode = 1;
     fn_021da62c(self);
-    ((Object*)self)->vtable->method_1c(&((Object*)self)->value_8c);
-    fn_037946f0(self, ((Object*)self)->value_8c, mode, 0, 0, data_100489f8);
+    static_cast<VtableValueOwner*>(self)->vtable->method_1c(
+        &static_cast<VtableValueOwner*>(self)->value_8c);
+    fn_037946f0(self, static_cast<VtableValueOwner*>(self)->value_8c, mode, 0, 0, data_100489f8);
 }
 
 extern "C" bool fn_021da358(const unsigned char* object) { return (object[11] & 2) != 0; }

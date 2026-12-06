@@ -20,7 +20,7 @@ extern "C" int fn_0379253c(void*, float);
 extern "C" float data_1004c328;
 
 namespace {
-struct Object {
+struct FlaggedBlockOwner {
     char unknown_0[0xB];
     unsigned char flags;
     char unknown_c[0x1C];
@@ -29,9 +29,9 @@ struct Object {
 } // namespace
 
 extern "C" void fn_021e81e0(void* object, float value) {
-    fn_037924b4(((Object*)object)->block_28, value);
-    if (fn_0379253c(((Object*)object)->block_28, data_1004c328) != 0) {
-        ((Object*)object)->flags |= 4;
+    fn_037924b4(static_cast<FlaggedBlockOwner*>(object)->block_28, value);
+    if (fn_0379253c(static_cast<FlaggedBlockOwner*>(object)->block_28, data_1004c328) != 0) {
+        static_cast<FlaggedBlockOwner*>(object)->flags |= 4;
     }
 }
 

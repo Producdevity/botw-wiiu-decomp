@@ -38,7 +38,7 @@ extern "C" void fn_02212ea4(void*, void*);
 extern "C" void fn_0221d9f4(char*);
 
 namespace {
-struct Object {
+struct FlagPointerOwner {
     char unknown_0[0x1C];
     u8* flag;
 };
@@ -46,7 +46,7 @@ struct Object {
 
 extern "C" void fn_02212efc(s8* object) {
     fn_0221d9f4((char*)object);
-    if (*((Object*)object)->flag == 0) {
+    if (*reinterpret_cast<FlagPointerOwner*>(object)->flag == 0) {
         fn_02212ea4(object, 0);
     }
 }

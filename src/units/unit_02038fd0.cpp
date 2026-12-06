@@ -15,7 +15,7 @@ extern "C" void fn_020372e8(void*, void*);
 extern "C" void fn_02af63ec(void*, void*);
 
 namespace {
-struct Object {
+struct SubObjectOwner {
     char unknown_0[0xE8C];
     char sub_object;
 };
@@ -23,7 +23,7 @@ struct Object {
 
 extern "C" void fn_02037fb8(void* object, void* context) {
     fn_02af63ec(object, context);
-    fn_020372e8(&((Object*)object)->sub_object, context);
+    fn_020372e8(&static_cast<SubObjectOwner*>(object)->sub_object, context);
 }
 
 extern "C" void fn_02037438(void*, void*);
@@ -32,7 +32,7 @@ extern "C" void fn_0379c0c0(void*, void*);
 
 extern "C" void fn_02037ffc(void* object, void* context) {
     fn_0379c0c0(object, context);
-    fn_02037438(&((Object*)object)->sub_object, context);
+    fn_02037438(&static_cast<SubObjectOwner*>(object)->sub_object, context);
 }
 
 extern "C" bool fn_02039538(void*) { return false; }

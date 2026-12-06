@@ -40,7 +40,7 @@ struct Owner {
     VTable* vtable;
 };
 
-struct Object {
+struct OwnerValuePointer {
     Owner* owner;
     char unknown_4[0xC];
     int* value;
@@ -48,7 +48,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0216fb60(void* object) {
-    Object* self = (Object*)object;
+    OwnerValuePointer* self = static_cast<OwnerValuePointer*>(object);
     fn_0307a248(*self->value);
     Owner* owner = self->owner;
     owner->vtable->method_35c(owner);

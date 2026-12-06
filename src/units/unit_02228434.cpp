@@ -32,7 +32,7 @@ extern "C" void fn_02228214(void* object, unsigned flags) {
 extern "C" bool fn_02228268(void*, void*) { return true; }
 
 namespace {
-struct Object {
+struct SourceFlagGate {
     char unknown_0[0xB];
     unsigned char flags;
     char unknown_c[0x8];
@@ -41,7 +41,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02228270(void* object) {
-    Object* self = (Object*)object;
+    SourceFlagGate* self = static_cast<SourceFlagGate*>(object);
     if (*self->source != 0) {
         self->flags |= 4;
     }

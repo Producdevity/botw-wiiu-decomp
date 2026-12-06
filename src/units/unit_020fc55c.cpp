@@ -31,7 +31,7 @@ extern "C" void fn_020fbcf8(void*, float);
 extern "C" void fn_0294f828(void*, void*);
 
 namespace {
-struct Object {
+struct OwnerFloatPairView {
     void* owner;
     char unknown_4[0x74];
     float value_78;
@@ -40,7 +40,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_020fc170(void* object) {
-    Object* view = (Object*)object;
+    OwnerFloatPairView* view = static_cast<OwnerFloatPairView*>(object);
     fn_020fbbfc(object, view->value_78);
     fn_020fbcf8(object, view->value_7c);
     fn_0294f828(view->owner, (char*)object + 0x54);

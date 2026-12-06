@@ -6,14 +6,14 @@ typedef unsigned char u8;
 extern "C" int fn_020f7874(void*);
 
 namespace {
-struct Object {
+struct ActiveFlagOwner {
     char unknown_0[0x88];
     u8 active;
 };
 } // namespace
 
 extern "C" u8 fn_020f7948(void* object) {
-    Object* self = (Object*)object;
+    ActiveFlagOwner* self = static_cast<ActiveFlagOwner*>(object);
 
     int result = 0;
 

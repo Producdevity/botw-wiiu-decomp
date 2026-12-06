@@ -12,14 +12,14 @@ extern "C" void fn_020e4fa0(void*);
 extern "C" void fn_020e50bc(void*);
 
 namespace {
-struct Object {
+struct ByteFlagGate {
     char unknown_0[0xF1];
     u8 flag_f1;
 };
 } // namespace
 
 extern "C" void fn_020e5140(void* object) {
-    if (((Object*)object)->flag_f1 == 0) {
+    if (static_cast<ByteFlagGate*>(object)->flag_f1 == 0) {
         fn_020e4fa0(object);
     }
     fn_020e50bc(object);

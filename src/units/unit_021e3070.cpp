@@ -26,7 +26,7 @@ struct Source {
     f32 scale;
 };
 
-struct Object {
+struct OwnerScaleState {
     void* owner;
     unsigned char unknown_4[7];
     u8 flags;
@@ -38,7 +38,7 @@ struct Object {
 
 extern "C" void fn_021e2ca0(void* object) {
     Source* source;
-    Object* self = (Object*)object;
+    OwnerScaleState* self = static_cast<OwnerScaleState*>(object);
 
     self->dirty = 0;
     source = (Source*)fn_037966a8(self->owner);

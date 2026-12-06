@@ -40,7 +40,7 @@ struct Inner {
     void* target;
 };
 
-struct Object {
+struct InnerVtableOwner {
     Inner* inner;
     unsigned char unknown_4[8];
     void* const* vtable;
@@ -52,13 +52,15 @@ extern "C" void fn_021d8210(void* object) {
     void* const* vtable2;
     void* target;
 
-    fn_0359baa8(((Object*)object)->inner, &data_100480f0, 0);
-    target = ((Object*)object)->inner->target;
+    fn_0359baa8(static_cast<InnerVtableOwner*>(object)->inner, &data_100480f0, 0);
+    target = static_cast<InnerVtableOwner*>(object)->inner->target;
     if (target != 0) {
         fn_03713120(target, 0x42, 0x11, 0, 0);
     }
-    ((s32 (*)(void*))(vtable1 = ((Object*)object)->vtable)[71])(object);
-    ((s32 (*)(void*))(vtable2 = ((Object*)object)->vtable)[73])(object);
+    (reinterpret_cast<s32 (*)(void*)>(
+        (vtable1 = static_cast<InnerVtableOwner*>(object)->vtable)[71]))(object);
+    (reinterpret_cast<s32 (*)(void*)>(
+        (vtable2 = static_cast<InnerVtableOwner*>(object)->vtable)[73]))(object);
 }
 
 extern "C" unsigned char data_10048110[];

@@ -9,7 +9,7 @@ typedef int s32;
 extern "C" bool fn_03485c18(const void*);
 
 namespace {
-struct Object {
+struct TargetHolder {
     unsigned char unknown_0[0x68];
     void* target;
 };
@@ -19,7 +19,7 @@ extern "C" u8 fn_02086304(void* object) {
     s32 result;
     void* target;
 
-    target = ((Object*)object)->target;
+    target = static_cast<TargetHolder*>(object)->target;
     result = 1;
     if (target != 0 && fn_03485c18(target) != 0) {
         result = 0;

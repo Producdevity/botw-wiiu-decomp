@@ -7,7 +7,7 @@ extern "C" void fn_0310d100(void*);
 namespace {
 typedef void (*Method)(void*);
 
-struct Object {
+struct VtableBlockOwner {
     char unknown_0[0x68C];
     char block_68c[0x1C];
     Method* vtable;
@@ -17,10 +17,12 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0202edc4(void* object) {
-    fn_0310d100(((Object*)object)->block_68c);
-    ((Object*)object)->vtable[49](((Object*)object)->block_68c);
-    ((Object*)object)->vtable[43](((Object*)object)->block_68c);
-    fn_02c12f58(((Object*)object)->block_828);
+    fn_0310d100(static_cast<VtableBlockOwner*>(object)->block_68c);
+    static_cast<VtableBlockOwner*>(object)->vtable[49](
+        static_cast<VtableBlockOwner*>(object)->block_68c);
+    static_cast<VtableBlockOwner*>(object)->vtable[43](
+        static_cast<VtableBlockOwner*>(object)->block_68c);
+    fn_02c12f58(static_cast<VtableBlockOwner*>(object)->block_828);
 }
 
 extern "C" bool fn_0202f78c(void*) { return true; }

@@ -45,7 +45,7 @@ extern "C" bool fn_021d1fd4(void* p) { return true; }
 typedef int s32;
 
 namespace {
-struct Object {
+struct OwnerValueRecord {
     void* owner;
     char unknown_4[0x1C];
     s32 value;
@@ -59,7 +59,7 @@ extern "C" void fn_0344a898(void*, void*);
 extern "C" void* fn_037966a8(void*);
 
 extern "C" void fn_021d20a0(void* self) {
-    Object* object = (Object*)self;
+    OwnerValueRecord* object = static_cast<OwnerValueRecord*>(self);
     s32 value;
     fn_023fec98(self);
     void* target = fn_037966a8(object->owner);

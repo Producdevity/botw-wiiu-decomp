@@ -17,7 +17,7 @@ extern "C" s32 data_10002808;
 extern "C" s32 data_10002820;
 
 namespace {
-struct Object {
+struct MultiVtableOwner {
     s32* vtable;
     char unknown_4[0xE8];
     s32* vtable_EC;
@@ -27,9 +27,9 @@ struct Object {
 
 extern "C" void fn_02007998(void* object, u32 flags) {
     if (object != 0) {
-        ((Object*)object)->vtable = &data_100027f8;
-        ((Object*)object)->vtable_F0 = &data_10002808;
-        ((Object*)object)->vtable_EC = &data_10002820;
+        static_cast<MultiVtableOwner*>(object)->vtable = &data_100027f8;
+        static_cast<MultiVtableOwner*>(object)->vtable_F0 = &data_10002808;
+        static_cast<MultiVtableOwner*>(object)->vtable_EC = &data_10002820;
         fn_033bcc70((char*)object + 0x7CC, 2);
         fn_02af3f8c(object, 0U);
         if (flags & 1) {

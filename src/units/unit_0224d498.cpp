@@ -20,7 +20,7 @@ typedef unsigned char u8;
 typedef int s32;
 
 namespace {
-struct Object {
+struct FlagMaskSource {
     char unknown_0[0x1C];
     s32* bitIndex;
     char unknown_20[0x1C];
@@ -30,11 +30,11 @@ struct Object {
 } // namespace
 
 extern "C" s32 fn_0224c80c(void* object) {
-    s32 mask = 1 << *((Object*)object)->bitIndex;
+    s32 mask = 1 << *static_cast<FlagMaskSource*>(object)->bitIndex;
 
-    if (*((Object*)object)->flagA != 0) {
+    if (*static_cast<FlagMaskSource*>(object)->flagA != 0) {
         mask |= 8;
-    } else if (*((Object*)object)->flagB != 0) {
+    } else if (*static_cast<FlagMaskSource*>(object)->flagB != 0) {
         mask |= 0x100;
     }
     return mask;

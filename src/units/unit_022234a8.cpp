@@ -14,7 +14,7 @@ extern "C" bool fn_02222ec4(void* p) { return true; }
 typedef int s32;
 
 namespace {
-struct Object {
+struct OwnerCountState {
     void* owner;
     char unknown_4[0x24];
     s32 count;
@@ -28,9 +28,9 @@ extern "C" void fn_02b5dab8(void);
 extern "C" void fn_02b74ac8(void*);
 
 extern "C" void fn_02223380(void* object) {
-    void* owner = ((Object*)object)->owner;
-    if (((Object*)object)->count > 0) {
-        ((Object*)object)->count = 0;
+    void* owner = static_cast<OwnerCountState*>(object)->owner;
+    if (static_cast<OwnerCountState*>(object)->count > 0) {
+        static_cast<OwnerCountState*>(object)->count = 0;
         fn_02b5bb34(owner);
         fn_02b5dab8();
     }

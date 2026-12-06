@@ -40,7 +40,7 @@ extern "C" void fn_030ea2cc(void*);
 extern "C" void* data_10463fe8;
 
 namespace {
-struct Object {
+struct ValueArgumentHolder {
     char unknown_0[0x18];
     s32 value;
     void* argument;
@@ -49,7 +49,7 @@ struct Object {
 
 extern "C" void fn_02148dd8(void* object) {
     s32 value;
-    Object* self = reinterpret_cast<Object*>(object);
+    ValueArgumentHolder* self = reinterpret_cast<ValueArgumentHolder*>(object);
 
     fn_030ea2cc(object);
     fn_02148dac(object);

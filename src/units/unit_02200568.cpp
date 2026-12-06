@@ -28,7 +28,7 @@ struct Type {
     void* const* vtable;
 };
 
-struct Object {
+struct TypeVtableMemberOwner {
     Type* type;
     char unknown_4[0x30 - 4];
     char member[1];
@@ -36,7 +36,7 @@ struct Object {
 } // namespace
 
 extern "C" u8* fn_022001d8(void** object) {
-    Object* self = (Object*)object;
+    TypeVtableMemberOwner* self = reinterpret_cast<TypeVtableMemberOwner*>(object);
     Type* type = self->type;
     void* source = ((void* (*)(void*))type->vtable[203])(type);
     u8* result = data_1057f3c4;

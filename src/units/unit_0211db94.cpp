@@ -6,7 +6,7 @@ extern "C" void fn_0379c1b4(void* owner, void* value, void* extra);
 extern "C" void fn_02c19bfc(void* resource);
 
 namespace {
-struct Object {
+struct OwnerResourceHolder {
     void* owner;
     char unknown_4[0x28];
     void* resource_2c;
@@ -14,11 +14,11 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0211db44(void* object) {
-    fn_0379c1b4(((Object*)object)->owner, (void*)0x20, 0);
-    void* resource = ((Object*)object)->resource_2c;
+    fn_0379c1b4(static_cast<OwnerResourceHolder*>(object)->owner, reinterpret_cast<void*>(0x20), 0);
+    void* resource = static_cast<OwnerResourceHolder*>(object)->resource_2c;
     if (resource != 0) {
         fn_02c19bfc(resource);
-        ((Object*)object)->resource_2c = 0;
+        static_cast<OwnerResourceHolder*>(object)->resource_2c = 0;
     }
 }
 

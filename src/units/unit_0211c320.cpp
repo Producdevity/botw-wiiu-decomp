@@ -10,7 +10,7 @@ extern "C" void fn_0236b44c(void*);
 extern "C" void fn_0294f720(void*, int, void*);
 
 namespace {
-struct Object {
+struct OwnerMemberRecord {
     void* owner;
     char unknown_4[0xB4];
     char member[0x14];
@@ -21,9 +21,10 @@ struct Object {
 
 extern "C" void fn_0211bd20(void* object) {
     fn_0236b44c(object);
-    ((Object*)object)->flag_d0 = 1;
-    ((Object*)object)->value_cc = fn_0211bba0(object);
-    fn_0294f720(((Object*)object)->owner, 0, ((Object*)object)->member);
+    static_cast<OwnerMemberRecord*>(object)->flag_d0 = 1;
+    static_cast<OwnerMemberRecord*>(object)->value_cc = fn_0211bba0(object);
+    fn_0294f720(static_cast<OwnerMemberRecord*>(object)->owner, 0,
+                static_cast<OwnerMemberRecord*>(object)->member);
 }
 
 extern "C" unsigned fn_0211bfb4(void* p) { return *(unsigned*)((char*)p + 204); }

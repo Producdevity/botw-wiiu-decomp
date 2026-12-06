@@ -14,7 +14,7 @@ typedef unsigned char u8;
 extern "C" int fn_02c1b38c(void*, void*);
 
 namespace {
-struct Object {
+struct TargetFlagOwner {
     void* target;
     char unknown_4[0x1C];
     u8* flag;
@@ -22,7 +22,7 @@ struct Object {
 } // namespace
 
 extern "C" u8 fn_022a25dc(void* object) {
-    Object* self = (Object*)object;
+    TargetFlagOwner* self = static_cast<TargetFlagOwner*>(object);
 
     int result = 0;
 

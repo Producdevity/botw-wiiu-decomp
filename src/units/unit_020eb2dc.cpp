@@ -8,17 +8,17 @@ extern "C" void fn_020ea4fc(void*);
 extern "C" void fn_03be1738(void*);
 
 namespace {
-struct Object {
+struct ResourceOwner {
     char unknown_0[0x48];
     void* resource;
 };
 } // namespace
 
 extern "C" void fn_020ea578(void* object) {
-    Object* self;
+    ResourceOwner* self;
     void* resource;
 
-    self = (Object*)object;
+    self = static_cast<ResourceOwner*>(object);
     fn_020ea4fc(object);
     resource = self->resource;
     if (resource != 0) {

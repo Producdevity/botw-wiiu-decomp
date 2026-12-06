@@ -4,7 +4,7 @@
 extern "C" int fn_02112388(void* p) { return 2; }
 
 namespace {
-struct Object {
+struct FlaggedMemberOwner {
     char unknown_0[0xB];
     unsigned char flags;
     char unknown_c[0x58];
@@ -17,7 +17,7 @@ extern "C" void fn_02309a88(void*);
 extern "C" void fn_02b140d4(void*, void*);
 
 extern "C" void fn_021125c4(void* object) {
-    Object* view = (Object*)object;
+    FlaggedMemberOwner* view = static_cast<FlaggedMemberOwner*>(object);
     fn_02309a88(object);
     view->flags |= 4;
     fn_02b140d4(view->member_64, 0);

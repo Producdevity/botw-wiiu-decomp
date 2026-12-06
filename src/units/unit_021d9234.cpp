@@ -11,7 +11,7 @@ extern "C" void fn_021d90f0(void* object, unsigned flags) {
 typedef float f32;
 
 namespace {
-struct Object {
+struct OwnerTimeState {
     void* owner;
     char unknown_4[0x4C];
     f32* time;
@@ -31,7 +31,7 @@ extern "C" void fn_0344a37c(void*, float);
 extern "C" void* fn_037966a8(void*);
 
 extern "C" void fn_021d9148(void* self) {
-    Object* object = (Object*)self;
+    OwnerTimeState* object = static_cast<OwnerTimeState*>(self);
     fn_021d7df4(self);
     TimedState* state = (TimedState*)fn_037966a8(object->owner);
     if (state != 0) {

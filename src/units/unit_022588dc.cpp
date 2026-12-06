@@ -16,15 +16,15 @@ extern "C" float data_100637d0;
 extern "C" float data_100637e0;
 
 namespace {
-struct Object {
+struct FloatValueOwner {
     char unknown_0[0x3C];
     float value;
 };
 } // namespace
 
 extern "C" void fn_02258784(void* object) {
-    if (((Object*)object)->value > data_100637d0) {
-        fn_0379241c(&((Object*)object)->value, data_100637e0);
+    if (static_cast<FloatValueOwner*>(object)->value > data_100637d0) {
+        fn_0379241c(&static_cast<FloatValueOwner*>(object)->value, data_100637e0);
     }
     fn_02257ae4(object);
 }

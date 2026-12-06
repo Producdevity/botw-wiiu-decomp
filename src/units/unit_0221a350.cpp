@@ -28,7 +28,7 @@ extern "C" void fn_0221a2a0(void* object, unsigned flags) {
 extern "C" bool fn_0221a2f4(void*, void*) { return true; }
 
 namespace {
-struct Object {
+struct OwnerFlagsRecord {
     void* owner;
     char unknown_4[7];
     unsigned char flags;
@@ -40,7 +40,7 @@ extern "C" int fn_030ea2f4(void*);
 extern "C" void fn_0339a0c4(void*);
 
 extern "C" void fn_0221a2fc(void* object) {
-    Object* view = (Object*)object;
+    OwnerFlagsRecord* view = static_cast<OwnerFlagsRecord*>(object);
     if (fn_030ea2f4(object) != 0) {
         fn_0339a0c4(view->owner);
     }
