@@ -53,7 +53,7 @@ struct Owner {
     void* handle;
 };
 
-struct Object {
+struct OwnerHandleContext {
     Owner* owner;
     char unknown_4[0x30];
     char member[0x10];
@@ -64,11 +64,13 @@ struct Object {
 extern "C" void fn_02351034(void* object) {
     void* handle;
 
-    if ((s32)((Object*)object)->enabled != 0) {
-        fn_02b616bc(((Object*)object)->member,
-                    (void*)(fn_02b61950(((Object*)object)->member, ((Object*)object)->owner)));
+    if (static_cast<s32>(static_cast<OwnerHandleContext*>(object)->enabled) != 0) {
+        fn_02b616bc(
+            static_cast<OwnerHandleContext*>(object)->member,
+            reinterpret_cast<void*>(fn_02b61950(static_cast<OwnerHandleContext*>(object)->member,
+                                                static_cast<OwnerHandleContext*>(object)->owner)));
     }
-    handle = ((Object*)object)->owner->handle;
+    handle = static_cast<OwnerHandleContext*>(object)->owner->handle;
     if (handle != 0) {
         fn_0370e02c(handle);
     }

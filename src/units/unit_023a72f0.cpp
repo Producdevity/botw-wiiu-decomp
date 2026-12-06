@@ -37,7 +37,7 @@ extern "C" void fn_030ea2cc(void* object);
 extern "C" void fn_0339a0c4(void* owner);
 
 namespace {
-struct Object {
+struct OwnerEnableContext {
     void* owner;
     char unknown_4[0xC];
     unsigned char* enabled;
@@ -45,8 +45,8 @@ struct Object {
 } // namespace
 
 extern "C" void fn_023a7250(void* object) {
-    void* owner = ((Object*)object)->owner;
-    if (*((Object*)object)->enabled != 0) {
+    void* owner = static_cast<OwnerEnableContext*>(object)->owner;
+    if (*static_cast<OwnerEnableContext*>(object)->enabled != 0) {
         fn_0339a080(owner);
         fn_030ea2cc(object);
         return;

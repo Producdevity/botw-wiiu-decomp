@@ -23,7 +23,7 @@ struct ProcLink;
 extern "C" void fn_0378c734(ProcLink*);
 
 namespace {
-struct Object {
+struct PairedSubobjectOwner {
     unsigned char unknown_0[4];
     unsigned char member_4[0x24];
     unsigned char member_28[1];
@@ -32,8 +32,9 @@ struct Object {
 
 extern "C" void fn_023b0ebc(void* object, s32 flags) {
     if (object != 0) {
-        fn_0378c734((ProcLink*)((Object*)object)->member_28);
-        fn_030eb73c(((Object*)object)->member_4, 2U);
+        fn_0378c734(
+            reinterpret_cast<ProcLink*>(static_cast<PairedSubobjectOwner*>(object)->member_28));
+        fn_030eb73c(static_cast<PairedSubobjectOwner*>(object)->member_4, 2U);
         if (flags & 1) {
             fn_0308e6d0(object);
         }

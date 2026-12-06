@@ -36,7 +36,7 @@ extern "C" void fn_0339a080(void*);
 extern "C" void fn_0339a0c4(void*);
 
 namespace {
-struct Object {
+struct TargetFlagOwner {
     void* target;
     unsigned char unknown_4[0x10];
     s32* flag;
@@ -45,7 +45,7 @@ struct Object {
 
 extern "C" s32 fn_0239c29c(void* object) {
     void* target;
-    Object* self = static_cast<Object*>(object);
+    TargetFlagOwner* self = static_cast<TargetFlagOwner*>(object);
 
     target = self->target;
     if (*self->flag == 0) {

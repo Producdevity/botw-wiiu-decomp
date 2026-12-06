@@ -18,7 +18,7 @@ struct Owner {
     void* target;
 };
 
-struct Object {
+struct OwnerSourceContext {
     Owner* owner;
     char unknown_4[0x14];
     float* source;
@@ -28,10 +28,11 @@ struct Object {
 
 extern "C" void fn_02399398(void* self, void* arg) {
     fn_037946f0(self, (int)&data_10098830, 0, 0, 0, data_1009882c);
-    Owner* owner = ((Object*)self)->owner;
+    Owner* owner = static_cast<OwnerSourceContext*>(self)->owner;
     fn_03713060(owner->target, 9, owner->value_26c, 0);
     fn_02345624(self, arg);
-    ((Object*)self)->value_1c = *((Object*)self)->source;
+    static_cast<OwnerSourceContext*>(self)->value_1c =
+        *static_cast<OwnerSourceContext*>(self)->source;
 }
 
 extern "C" unsigned data_104becb8;

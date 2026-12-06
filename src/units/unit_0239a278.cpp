@@ -38,7 +38,7 @@ struct Handlers {
     void (*handler)(void*);
 };
 
-struct Object {
+struct HandlerFlagsOwner {
     char unknown_0[0xB];
     unsigned char flags;
     Handlers* handlers;
@@ -47,7 +47,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_0239a1b4(void* self) {
-    Object* object = static_cast<Object*>(self);
+    HandlerFlagsOwner* object = static_cast<HandlerFlagsOwner*>(self);
     int value = *object->value;
     void (*handler)(void*);
     if (value == 0) {
