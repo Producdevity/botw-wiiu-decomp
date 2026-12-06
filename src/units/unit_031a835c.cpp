@@ -9,7 +9,7 @@ struct Node {
     char unknown_0[8];
     Node* next;
 };
-struct Object {
+struct ListHeadWalkTarget {
     char unknown_0[0x188];
     Node* head;
 };
@@ -18,7 +18,7 @@ struct Object {
 extern "C" void fn_031a77cc(void* object) {
     Node* node;
 
-    node = ((Object*)object)->head;
+    node = static_cast<ListHeadWalkTarget*>(object)->head;
     if (node != 0) {
         do {
             fn_0308ed3c(node);

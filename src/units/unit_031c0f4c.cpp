@@ -118,15 +118,15 @@ extern "C" void fn_031bc2cc(void* object) {
 extern "C" void fn_031bec8c(void* p) { *(int*)((char*)p + 172) = 26; }
 
 namespace {
-struct Object {
+struct StateAdvanceTarget {
     char unknown_0[0xAC];
     int state;
 };
 } // namespace
 
 extern "C" int fn_031bfbc4(void* object) {
-    if (((Object*)object)->state == 0x15) {
-        ((Object*)object)->state = 0x16;
+    if (static_cast<StateAdvanceTarget*>(object)->state == 0x15) {
+        static_cast<StateAdvanceTarget*>(object)->state = 0x16;
     }
     return 1;
 }

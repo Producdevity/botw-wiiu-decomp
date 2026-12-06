@@ -9,20 +9,22 @@ extern "C" void fn_030ffc20(void*, void*, void*);
 extern "C" int fn_0315bea4(void*, void*);
 
 namespace {
-struct Object {
+struct ContextFieldTarget {
     char unknown_0[0xA4];
     char field_a4;
 };
 } // namespace
 
 extern "C" void fn_0315bf3c(void* object, void* context) {
-    fn_030ffc20(context, (void*)fn_0315bea4(object, context), &((Object*)object)->field_a4);
+    fn_030ffc20(context, reinterpret_cast<void*>(fn_0315bea4(object, context)),
+                &static_cast<ContextFieldTarget*>(object)->field_a4);
 }
 
 extern "C" void fn_030ffc88(void*, void*, void*);
 
 extern "C" void fn_0315bf84(void* object, void* context) {
-    fn_030ffc88(context, (void*)fn_0315bea4(object, context), &((Object*)object)->field_a4);
+    fn_030ffc88(context, reinterpret_cast<void*>(fn_0315bea4(object, context)),
+                &static_cast<ContextFieldTarget*>(object)->field_a4);
 }
 
 extern "C" bool fn_0315d570(void* p) { return false; }
