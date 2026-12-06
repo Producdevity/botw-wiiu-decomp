@@ -37,7 +37,7 @@ extern "C" int fn_03076fec(void*);
 extern "C" void fn_030ea2cc(void*);
 
 namespace {
-struct Object {
+struct ByteFlagsOwner {
     char unknown_0[0xB];
     u8 flags;
 };
@@ -46,7 +46,7 @@ struct Object {
 extern "C" void fn_021a8624(void* object) {
     if (fn_03076fec(object) != 0) {
         fn_030ea2cc(object);
-        ((Object*)object)->flags |= 4;
+        static_cast<ByteFlagsOwner*>(object)->flags |= 4;
     }
 }
 

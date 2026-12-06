@@ -10,7 +10,7 @@ struct Owner {
     void* manager;
 };
 
-struct Object {
+struct OwnerEntryHolder {
     Owner* owner;
     char unknown_4[0x14];
     void* entry;
@@ -18,7 +18,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_021a1530(void* object) {
-    Object* self = (Object*)object;
+    OwnerEntryHolder* self = static_cast<OwnerEntryHolder*>(object);
     void* manager = self->owner->manager;
     if (manager != 0) {
         fn_03487098(manager, self->entry);

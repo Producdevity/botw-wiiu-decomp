@@ -7,14 +7,14 @@ typedef unsigned char u8;
 extern "C" int fn_021d0df0(void*);
 
 namespace {
-struct Object {
+struct DisabledFlagOwner {
     char unknown_0[0x24];
     u8 disabled;
 };
 } // namespace
 
 extern "C" u8 fn_0217bf1c(void* object) {
-    Object* self = (Object*)object;
+    DisabledFlagOwner* self = static_cast<DisabledFlagOwner*>(object);
 
     int result = 0;
 

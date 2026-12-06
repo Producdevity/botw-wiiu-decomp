@@ -26,7 +26,7 @@ extern "C" void fn_0217fca0(void* object, unsigned flags) {
 }
 
 namespace {
-struct Object {
+struct SignedValueOwner {
     char unknown_0[0x100];
     signed char value_100;
 };
@@ -44,7 +44,7 @@ extern "C" void fn_02180440(void* object) {
         fn_021803cc(object);
         return;
     }
-    ((Object*)object)->value_100 = -1;
+    static_cast<SignedValueOwner*>(object)->value_100 = -1;
 }
 
 extern "C" bool fn_02180a0c(const unsigned char* object) { return (object[11] & 2) != 0; }
