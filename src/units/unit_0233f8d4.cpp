@@ -40,7 +40,7 @@ struct Owner {
     Target** targets;
 };
 
-struct Object {
+struct OwnerTargetHolder {
     char unknown_0[0x330];
     Owner* owner;
 };
@@ -48,7 +48,7 @@ struct Object {
 
 extern "C" void fn_0233f870(void** self) {
     fn_021cce40(self);
-    Owner* owner = static_cast<Object*>(*self)->owner;
+    Owner* owner = static_cast<OwnerTargetHolder*>(*self)->owner;
     if (owner != 0) {
         Target** targets = 0;
         Target* target = 0;

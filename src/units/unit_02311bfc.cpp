@@ -32,7 +32,7 @@ extern "C" void fn_023119e4(void* object, unsigned flags) {
 extern "C" bool fn_02311a38(void*, void*) { return true; }
 
 namespace {
-struct Object {
+struct ValueResetTarget {
     char unknown_0[16];
     int value_10;
 };
@@ -52,7 +52,7 @@ extern "C" void fn_02311a40(void* object) {
         fn_03075f7c();
         return;
     }
-    ((Object*)object)->value_10 = 0;
+    static_cast<ValueResetTarget*>(object)->value_10 = 0;
     fn_03075f34();
 }
 

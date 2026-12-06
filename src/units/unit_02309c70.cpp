@@ -8,7 +8,7 @@ extern "C" void fn_023fe62c(void*);
 extern "C" void fn_03793fcc(void*);
 
 namespace {
-struct Object {
+struct VirtualSlotDispatchTarget {
     char unknown_0[0xC];
     void* const* vtable_c;
 };
@@ -16,7 +16,8 @@ struct Object {
 
 extern "C" void fn_02309b14(void* object) {
     fn_03793fcc((char*)object + 0x2C);
-    ((int (*)(void*))((Object*)object)->vtable_c[67])(object);
+    reinterpret_cast<int (*)(void*)>(static_cast<VirtualSlotDispatchTarget*>(object)->vtable_c[67])(
+        object);
     fn_023fe62c(object);
 }
 
