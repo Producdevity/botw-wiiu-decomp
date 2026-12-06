@@ -10,7 +10,7 @@ extern "C" void fn_022502b0(void*);
 extern "C" void fn_0294f720(void*, int, void*);
 
 namespace {
-struct Object {
+struct OwnerEntryRecord {
     void* owner;
     char unknown_4[0xCC - 4];
     char entry[0x18];
@@ -19,7 +19,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02144f70(void* object) {
-    Object* self = (Object*)object;
+    OwnerEntryRecord* self = static_cast<OwnerEntryRecord*>(object);
     fn_022502b0(self);
     self->flag_e4 = 0;
     fn_0294f720(self->owner, 4, self->entry);

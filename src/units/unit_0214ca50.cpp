@@ -21,7 +21,7 @@ extern "C" void fn_0378c734(ProcLink*);
 extern "C" void* data_1046fe50;
 
 namespace {
-struct Object {
+struct LinkedEntryOwner {
     unsigned char unknown_0[0x140];
     s32 linkHead;
     u8 linkFlag;
@@ -33,10 +33,11 @@ struct Object {
 extern "C" void fn_0214c93c(void* object) {
     void* entry;
 
-    if ((((Object*)object)->linkHead != 0) || (((Object*)object)->linkFlag != 0)) {
-        fn_0378c734((ProcLink*)&((Object*)object)->linkHead);
+    if ((static_cast<LinkedEntryOwner*>(object)->linkHead != 0) ||
+        (static_cast<LinkedEntryOwner*>(object)->linkFlag != 0)) {
+        fn_0378c734(reinterpret_cast<ProcLink*>(&static_cast<LinkedEntryOwner*>(object)->linkHead));
     }
-    entry = ((Object*)object)->entry;
+    entry = static_cast<LinkedEntryOwner*>(object)->entry;
     if (entry != 0) {
         fn_03479bc8(data_1046fe50, entry);
     }

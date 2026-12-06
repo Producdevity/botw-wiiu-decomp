@@ -117,7 +117,7 @@ extern "C" void fn_030ea2e0(void*);
 extern "C" int data_1046d3ac;
 
 namespace {
-struct Object {
+struct ByteFlagsOwner {
     char unknown_0[0xB];
     u8 flags;
 };
@@ -126,11 +126,11 @@ struct Object {
 extern "C" void fn_02162220(void* object) {
     if (data_1046d3ac == 0) {
         fn_030ea2e0(object);
-        ((Object*)object)->flags |= 4;
+        static_cast<ByteFlagsOwner*>(object)->flags |= 4;
         return;
     }
     fn_030ea2cc(object);
-    ((Object*)object)->flags |= 4;
+    static_cast<ByteFlagsOwner*>(object)->flags |= 4;
 }
 
 extern "C" void fn_021622d0(void*) {}

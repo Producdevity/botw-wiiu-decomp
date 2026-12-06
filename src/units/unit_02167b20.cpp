@@ -5,7 +5,7 @@
 typedef float f32;
 
 namespace {
-struct Object {
+struct OwnerTimeState {
     void* owner;
     char unknown_4[0x14];
     f32* time;
@@ -23,11 +23,12 @@ extern "C" void fn_037940ec(void*, float);
 extern "C" void* fn_037966a8(void*);
 
 extern "C" void fn_0216701c(void* object) {
-    fn_037940ec(((Object*)object)->state, *((Object*)object)->time);
-    fn_03793fcc(((Object*)object)->state);
-    void* target = fn_037966a8(((Object*)object)->owner);
+    fn_037940ec(static_cast<OwnerTimeState*>(object)->state,
+                *static_cast<OwnerTimeState*>(object)->time);
+    fn_03793fcc(static_cast<OwnerTimeState*>(object)->state);
+    void* target = fn_037966a8(static_cast<OwnerTimeState*>(object)->owner);
     if (target != 0) {
-        fn_02b744a0(target, *((Object*)object)->time);
+        fn_02b744a0(target, *static_cast<OwnerTimeState*>(object)->time);
     }
 }
 

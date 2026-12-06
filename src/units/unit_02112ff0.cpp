@@ -13,7 +13,7 @@ extern "C" void fn_02b140d4(void*, void*);
 extern "C" void fn_02b143d0(void*);
 
 namespace {
-struct Object {
+struct FlaggedMemberOwner {
     char unknown_0[0xB];
     unsigned char flags;
     char unknown_c[0x54 - 0xC];
@@ -22,7 +22,7 @@ struct Object {
 } // namespace
 
 extern "C" void fn_02112cdc(void* object) {
-    Object* self = (Object*)object;
+    FlaggedMemberOwner* self = static_cast<FlaggedMemberOwner*>(object);
     fn_023fe5b0(self);
     self->flags |= 4;
     fn_02b143d0(self->member);

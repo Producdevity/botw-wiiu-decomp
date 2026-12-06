@@ -92,7 +92,7 @@ extern "C" void* fn_037966a8(void*);
 extern "C" f32 data_1002328c;
 
 namespace {
-struct Object {
+struct OwnerValueGate {
     void* owner;
     char unknown_4[0x7C];
     f32* value;
@@ -101,8 +101,9 @@ struct Object {
 
 extern "C" void fn_0210c518(void* object) {
     fn_0210daa0(object);
-    if (*((Object*)object)->value < data_1002328c && fn_037966a8(((Object*)object)->owner) != 0) {
-        fn_02b74344(*((Object*)object)->value);
+    if (*static_cast<OwnerValueGate*>(object)->value < data_1002328c &&
+        fn_037966a8(static_cast<OwnerValueGate*>(object)->owner) != 0) {
+        fn_02b74344(*static_cast<OwnerValueGate*>(object)->value);
     }
 }
 
