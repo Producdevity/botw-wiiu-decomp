@@ -1,7 +1,0 @@
-# Pinned for tools/style_lint.py; keep the version equal to CLANG_FORMAT_VERSION there.
-# Install: python3 -m pip install --require-hashes -r tools/requirements-style.txt
-clang-format==23.1.4 \
-    --hash=sha256:cef37c9b8516bacc7ce45ef7d5794c1aa7943707eb7277e7bb648f46b745d303 \
-    --hash=sha256:0fec4dcb7de29469d29deef39f4818a88ea230d6019870927e9235ce8f7b06bb \
-    --hash=sha256:67fac45d8b5cfecf60bb25d83e479ad110efdbd7e8fda41042a808053ca20481 \
-    --hash=sha256:4c07c7da503bf91fb76f1d34d6902babd8dec6d92f1e71075641b49e548779df

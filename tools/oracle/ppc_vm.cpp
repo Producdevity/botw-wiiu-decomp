@@ -1,0 +1,1475 @@
+#include "ppc_vm.h"
+
+#include <cmath>
+#include <cstring>
+#include <limits>
+#include <sstream>
+
+namespace botw::oracle {
+
+namespace {
+
+inline int32_t sext16(uint32_t v) {
+    return static_cast<int32_t>(static_cast<int16_t>(v & 0xFFFFu));
+}
+
+inline int32_t sext26(uint32_t v) {
+    v &= 0x03FFFFFFu;
+    if (v & 0x02000000u)
+        v |= 0xFC000000u;
+    return static_cast<int32_t>(v);
+}
+
+inline int32_t sext12(uint32_t v) {
+    v &= 0xFFFu;
+    if (v & 0x800u)
+        v |= 0xFFFFF000u;
+    return static_cast<int32_t>(v);
+}
+
+inline uint32_t rotl32(uint32_t v, uint32_t n) {
+    n &= 31u;
+    return n ? ((v << n) | (v >> (32u - n))) : v;
+}
+
+inline uint32_t ppc_mask(uint32_t mb, uint32_t me) {
+    uint32_t m_start = 0xFFFFFFFFu >> mb;
+    uint32_t m_end = 0xFFFFFFFFu << (31u - me);
+    return (mb <= me) ? (m_start & m_end) : (m_start | m_end);
+}
+
+inline bool xer_so(const PPCState& st) { return (st.xer & 0x80000000u) != 0; }
+inline bool xer_ca(const PPCState& st) { return (st.xer & 0x20000000u) != 0; }
+
+inline void set_xer_ca(PPCState& st, bool ca) {
+    if (ca)
+        st.xer |= 0x20000000u;
+    else
+        st.xer &= ~0x20000000u;
+}
+
+inline void set_xer_ov(PPCState& st, bool ov) {
+    if (ov) {
+        st.xer |= 0xC0000000u; // OV and sticky SO
+    } else {
+        st.xer &= ~0x40000000u;
+    }
+}
+
+inline void set_cr_field(PPCState& st, uint32_t crf, uint32_t bits4) {
+    uint32_t shift = (7u - crf) * 4u;
+    st.cr = (st.cr & ~(0xFu << shift)) | ((bits4 & 0xFu) << shift);
+}
+
+inline uint32_t get_cr_bit(const PPCState& st, uint32_t bi) { return (st.cr >> (31u - bi)) & 1u; }
+
+inline void set_cr_bit(PPCState& st, uint32_t bi, uint32_t val) {
+    uint32_t mask = 1u << (31u - bi);
+    if (val & 1u)
+        st.cr |= mask;
+    else
+        st.cr &= ~mask;
+}
+
+inline void set_cr_s(PPCState& st, uint32_t crf, int32_t a, int32_t b) {
+    uint32_t bits = xer_so(st) ? 1u : 0u;
+    if (a < b)
+        bits |= 8u;
+    else if (a > b)
+        bits |= 4u;
+    else
+        bits |= 2u;
+    set_cr_field(st, crf, bits);
+}
+
+inline void set_cr_u(PPCState& st, uint32_t crf, uint32_t a, uint32_t b) {
+    uint32_t bits = xer_so(st) ? 1u : 0u;
+    if (a < b)
+        bits |= 8u;
+    else if (a > b)
+        bits |= 4u;
+    else
+        bits |= 2u;
+    set_cr_field(st, crf, bits);
+}
+
+inline void set_cr_f(PPCState& st, uint32_t crf, double a, double b) {
+    uint32_t bits = 0;
+    if (std::isnan(a) || std::isnan(b))
+        bits = 1u; // FU
+    else if (a < b)
+        bits = 8u; // FL
+    else if (a > b)
+        bits = 4u; // FG
+    else
+        bits = 2u; // FE
+    set_cr_field(st, crf, bits);
+}
+
+inline void update_cr0(PPCState& st, uint32_t val) {
+    set_cr_s(st, 0, static_cast<int32_t>(val), 0);
+}
+
+inline float u32_to_f32(uint32_t u) {
+    float f;
+    std::memcpy(&f, &u, 4);
+    return f;
+}
+
+inline uint32_t f32_to_u32(float f) {
+    uint32_t u;
+    std::memcpy(&u, &f, 4);
+    return u;
+}
+
+inline double u64_to_f64(uint64_t u) {
+    double d;
+    std::memcpy(&d, &u, 8);
+    return d;
+}
+
+inline uint64_t f64_to_u64(double d) {
+    uint64_t u;
+    std::memcpy(&u, &d, 8);
+    return u;
+}
+
+inline bool cond_ok(PPCState& st, uint32_t bo, uint32_t bi) {
+    bool ctr_ok = true;
+    if ((bo & 0x04u) == 0) {
+        st.ctr -= 1u;
+        ctr_ok = (bo & 0x02u) ? (st.ctr == 0) : (st.ctr != 0);
+    }
+    bool cr_ok = true;
+    if ((bo & 0x10u) == 0) {
+        uint32_t bit = get_cr_bit(st, bi);
+        cr_ok = (bo & 0x08u) ? (bit != 0) : (bit == 0);
+    }
+    return ctr_ok && cr_ok;
+}
+
+inline double ps_dequantize(const GuestArena& arena, uint32_t addr, uint32_t type, uint32_t scale,
+                            uint32_t& stride) {
+    double inv_scale = std::ldexp(1.0, -static_cast<int>(scale));
+    switch (type) {
+    case 0: // float
+        stride = 4;
+        return static_cast<double>(u32_to_f32(arena.r32(addr)));
+    case 4: // u8
+        stride = 1;
+        return static_cast<double>(arena.r8(addr)) * inv_scale;
+    case 5: // u16
+        stride = 2;
+        return static_cast<double>(arena.r16(addr)) * inv_scale;
+    case 6: // s8
+        stride = 1;
+        return static_cast<double>(static_cast<int8_t>(arena.r8(addr))) * inv_scale;
+    case 7: // s16
+        stride = 2;
+        return static_cast<double>(static_cast<int16_t>(arena.r16(addr))) * inv_scale;
+    default:
+        stride = 4;
+        return static_cast<double>(u32_to_f32(arena.r32(addr)));
+    }
+}
+
+inline void ps_quantize(GuestArena& arena, uint32_t addr, double val, uint32_t type, uint32_t scale,
+                        uint32_t& stride) {
+    double scaled = val * std::ldexp(1.0, static_cast<int>(scale));
+    switch (type) {
+    case 0:
+        stride = 4;
+        arena.w32(addr, f32_to_u32(static_cast<float>(val)));
+        break;
+    case 4: {
+        stride = 1;
+        int64_t v = static_cast<int64_t>(scaled);
+        if (v < 0)
+            v = 0;
+        if (v > 255)
+            v = 255;
+        arena.w8(addr, static_cast<uint8_t>(v));
+        break;
+    }
+    case 5: {
+        stride = 2;
+        int64_t v = static_cast<int64_t>(scaled);
+        if (v < 0)
+            v = 0;
+        if (v > 65535)
+            v = 65535;
+        arena.w16(addr, static_cast<uint16_t>(v));
+        break;
+    }
+    case 6: {
+        stride = 1;
+        int64_t v = static_cast<int64_t>(scaled);
+        if (v < -128)
+            v = -128;
+        if (v > 127)
+            v = 127;
+        arena.w8(addr, static_cast<uint8_t>(static_cast<int8_t>(v)));
+        break;
+    }
+    case 7: {
+        stride = 2;
+        int64_t v = static_cast<int64_t>(scaled);
+        if (v < -32768)
+            v = -32768;
+        if (v > 32767)
+            v = 32767;
+        arena.w16(addr, static_cast<uint16_t>(static_cast<int16_t>(v)));
+        break;
+    }
+    default:
+        stride = 4;
+        arena.w32(addr, f32_to_u32(static_cast<float>(val)));
+        break;
+    }
+}
+
+inline int32_t ppc_fctiwz(double d) {
+    if (std::isnan(d))
+        return static_cast<int32_t>(0x80000000u);
+    if (d >= 2147483647.0)
+        return 0x7FFFFFFF;
+    if (d <= -2147483648.0)
+        return static_cast<int32_t>(0x80000000u);
+    return static_cast<int32_t>(d);
+}
+
+inline int32_t ppc_fctiw(double d) {
+    if (std::isnan(d))
+        return static_cast<int32_t>(0x80000000u);
+    double r = std::nearbyint(d);
+    if (r >= 2147483647.0)
+        return 0x7FFFFFFF;
+    if (r <= -2147483648.0)
+        return static_cast<int32_t>(0x80000000u);
+    return static_cast<int32_t>(r);
+}
+
+inline void record_call(VMResult& res, uint32_t target, bool is_tail, const PPCState& st) {
+    CallEvent ev;
+    ev.target = target;
+    ev.is_tail = is_tail;
+    for (int i = 0; i < 8; ++i) {
+        ev.gpr[i] = st.r[3 + i];
+        ev.fpr[i] = st.f[1 + i];
+    }
+    res.calls.push_back(ev);
+}
+
+} // namespace
+
+uint32_t PPCVM::count_reachable_insns(const GuestArena& arena, uint32_t entry, uint32_t span_end) {
+    if (span_end <= entry || ((span_end - entry) & 3u) != 0)
+        return 0;
+    return (span_end - entry) / 4u;
+}
+
+VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t span_end,
+                    const CallInterceptor& on_call, CoverageTracker* cov, uint64_t max_steps,
+                    const std::unordered_map<uint32_t, uint32_t>* follow_spans) {
+    VMResult res;
+    st.pc = entry;
+    st.lr = RETURN_SENTINEL;
+
+    struct Frame {
+        uint32_t start;
+        uint32_t end;
+        uint32_t return_pc;
+    };
+    std::vector<Frame> frames;
+    frames.push_back({entry, span_end, RETURN_SENTINEL});
+
+    uint32_t fault_addr = 0;
+    bool no_fault = arena.run_guarded(
+        [&]() {
+            while (st.pc != RETURN_SENTINEL) {
+                if (res.steps >= max_steps) {
+                    res.timed_out = true;
+                    res.error = "max step limit exceeded";
+                    return;
+                }
+                ++res.steps;
+                uint32_t pc = st.pc;
+                uint32_t cur_start = frames.back().start;
+                uint32_t cur_end = frames.back().end;
+                bool top_frame = (frames.size() == 1);
+                if (cov && top_frame)
+                    cov->executed_pcs.insert(pc);
+                uint32_t w = arena.r32(pc);
+                uint32_t next_pc = pc + 4u;
+
+                auto try_follow = [&](uint32_t target, bool is_tail, uint32_t ret_pc) -> bool {
+                    if (!follow_spans || frames.size() >= 16)
+                        return false;
+                    // Never follow recursive calls back into the top-level function under test.
+                    if (target == entry)
+                        return false;
+                    auto it = follow_spans->find(target);
+                    if (it == follow_spans->end() || it->second == 0)
+                        return false;
+                    if (is_tail) {
+                        frames.back().start = target;
+                        frames.back().end = target + it->second;
+                    } else {
+                        st.lr = ret_pc;
+                        frames.push_back({target, target + it->second, ret_pc});
+                    }
+                    next_pc = target;
+                    return true;
+                };
+
+                uint32_t op = w >> 26;
+                uint32_t rd = (w >> 21) & 31u;
+                uint32_t ra = (w >> 16) & 31u;
+                uint32_t rb = (w >> 11) & 31u;
+                uint32_t rc_bit = w & 1u;
+
+                auto ea_d = [&](uint32_t base_reg, int32_t d) -> uint32_t {
+                    return (base_reg == 0 ? 0u : st.r[base_reg]) + static_cast<uint32_t>(d);
+                };
+                auto ea_x = [&](uint32_t base_reg, uint32_t idx_reg) -> uint32_t {
+                    return (base_reg == 0 ? 0u : st.r[base_reg]) + st.r[idx_reg];
+                };
+
+                switch (op) {
+                case 4: { // Paired Singles (Espresso)
+                    uint32_t xo5 = (w >> 1) & 31u;
+                    uint32_t xo10 = (w >> 1) & 1023u;
+                    uint32_t rc_f = (w >> 6) & 31u;
+                    auto set_ps = [&](uint32_t dst, float a, float b) {
+                        st.f[dst] = static_cast<double>(a);
+                        st.ps1[dst] = static_cast<double>(b);
+                    };
+                    if (xo5 == 10) { // ps_sum0
+                        set_ps(rd, float(st.f[ra] + st.ps1[rb]), float(st.ps1[rc_f]));
+                    } else if (xo5 == 11) { // ps_sum1
+                        set_ps(rd, float(st.f[rc_f]), float(st.f[ra] + st.ps1[rb]));
+                    } else if (xo5 == 12) { // ps_muls0
+                        set_ps(rd, float(st.f[ra] * st.f[rc_f]), float(st.ps1[ra] * st.f[rc_f]));
+                    } else if (xo5 == 13) { // ps_muls1
+                        set_ps(rd, float(st.f[ra] * st.ps1[rc_f]),
+                               float(st.ps1[ra] * st.ps1[rc_f]));
+                    } else if (xo5 == 14) { // ps_madds0
+                        set_ps(rd, float(std::fma(st.f[ra], st.f[rc_f], st.f[rb])),
+                               float(std::fma(st.ps1[ra], st.f[rc_f], st.ps1[rb])));
+                    } else if (xo5 == 15) { // ps_madds1
+                        set_ps(rd, float(std::fma(st.f[ra], st.ps1[rc_f], st.f[rb])),
+                               float(std::fma(st.ps1[ra], st.ps1[rc_f], st.ps1[rb])));
+                    } else if (xo5 == 18) { // ps_div
+                        set_ps(rd, float(st.f[ra] / st.f[rb]), float(st.ps1[ra] / st.ps1[rb]));
+                    } else if (xo5 == 20) { // ps_sub
+                        set_ps(rd, float(st.f[ra] - st.f[rb]), float(st.ps1[ra] - st.ps1[rb]));
+                    } else if (xo5 == 21) { // ps_add
+                        set_ps(rd, float(st.f[ra] + st.f[rb]), float(st.ps1[ra] + st.ps1[rb]));
+                    } else if (xo5 == 23) { // ps_sel
+                        st.f[rd] = (st.f[ra] >= 0.0) ? st.f[rc_f] : st.f[rb];
+                        st.ps1[rd] = (st.ps1[ra] >= 0.0) ? st.ps1[rc_f] : st.ps1[rb];
+                    } else if (xo5 == 24) { // ps_res
+                        set_ps(rd, float(1.0 / st.f[rb]), float(1.0 / st.ps1[rb]));
+                    } else if (xo5 == 25) { // ps_mul
+                        set_ps(rd, float(st.f[ra] * st.f[rc_f]), float(st.ps1[ra] * st.ps1[rc_f]));
+                    } else if (xo5 == 26) { // ps_rsqrte
+                        set_ps(rd, float(1.0 / std::sqrt(st.f[rb])),
+                               float(1.0 / std::sqrt(st.ps1[rb])));
+                    } else if (xo5 == 28) { // ps_msub
+                        set_ps(rd, float(std::fma(st.f[ra], st.f[rc_f], -st.f[rb])),
+                               float(std::fma(st.ps1[ra], st.ps1[rc_f], -st.ps1[rb])));
+                    } else if (xo5 == 29) { // ps_madd
+                        set_ps(rd, float(std::fma(st.f[ra], st.f[rc_f], st.f[rb])),
+                               float(std::fma(st.ps1[ra], st.ps1[rc_f], st.ps1[rb])));
+                    } else if (xo5 == 30) { // ps_nmsub
+                        set_ps(rd, float(-std::fma(st.f[ra], st.f[rc_f], -st.f[rb])),
+                               float(-std::fma(st.ps1[ra], st.ps1[rc_f], -st.ps1[rb])));
+                    } else if (xo5 == 31) { // ps_nmadd
+                        set_ps(rd, float(-std::fma(st.f[ra], st.f[rc_f], st.f[rb])),
+                               float(-std::fma(st.ps1[ra], st.ps1[rc_f], st.ps1[rb])));
+                    } else if (xo10 == 0 || xo10 == 32) { // ps_cmpu0 / ps_cmpo0
+                        set_cr_f(st, rd >> 2, st.f[ra], st.f[rb]);
+                    } else if (xo10 == 64 || xo10 == 96) { // ps_cmpu1 / ps_cmpo1
+                        set_cr_f(st, rd >> 2, st.ps1[ra], st.ps1[rb]);
+                    } else if (xo10 == 40) { // ps_neg
+                        st.f[rd] = -st.f[rb];
+                        st.ps1[rd] = -st.ps1[rb];
+                    } else if (xo10 == 72) { // ps_mr
+                        st.f[rd] = st.f[rb];
+                        st.ps1[rd] = st.ps1[rb];
+                    } else if (xo10 == 136) { // ps_nabs
+                        st.f[rd] = -std::fabs(st.f[rb]);
+                        st.ps1[rd] = -std::fabs(st.ps1[rb]);
+                    } else if (xo10 == 264) { // ps_abs
+                        st.f[rd] = std::fabs(st.f[rb]);
+                        st.ps1[rd] = std::fabs(st.ps1[rb]);
+                    } else if (xo10 == 528) { // ps_merge00
+                        double a0 = st.f[ra], b0 = st.f[rb];
+                        st.f[rd] = a0;
+                        st.ps1[rd] = b0;
+                    } else if (xo10 == 560) { // ps_merge01
+                        double a0 = st.f[ra], b1 = st.ps1[rb];
+                        st.f[rd] = a0;
+                        st.ps1[rd] = b1;
+                    } else if (xo10 == 592) { // ps_merge10
+                        double a1 = st.ps1[ra], b0 = st.f[rb];
+                        st.f[rd] = a1;
+                        st.ps1[rd] = b0;
+                    } else if (xo10 == 624) { // ps_merge11
+                        double a1 = st.ps1[ra], b1 = st.ps1[rb];
+                        st.f[rd] = a1;
+                        st.ps1[rd] = b1;
+                    } else if (((w >> 1) & 63u) == 6 || ((w >> 1) & 63u) == 38) { // psq_lx/lux
+                        bool upd = ((w >> 1) & 63u) == 38;
+                        uint32_t W = (w >> 10) & 1u;
+                        uint32_t I = (w >> 7) & 7u;
+                        uint32_t gqr = st.gqr[I];
+                        uint32_t ld_type = (gqr >> 16) & 7u;
+                        uint32_t ld_scale = (gqr >> 24) & 63u;
+                        uint32_t addr = ea_x(ra, rb);
+                        uint32_t stride = 4;
+                        st.f[rd] = ps_dequantize(arena, addr, ld_type, ld_scale, stride);
+                        st.ps1[rd] =
+                            W ? 1.0
+                              : ps_dequantize(arena, addr + stride, ld_type, ld_scale, stride);
+                        if (upd)
+                            st.r[ra] = addr;
+                    } else if (((w >> 1) & 63u) == 7 || ((w >> 1) & 63u) == 39) { // psq_stx/stux
+                        bool upd = ((w >> 1) & 63u) == 39;
+                        uint32_t W = (w >> 10) & 1u;
+                        uint32_t I = (w >> 7) & 7u;
+                        uint32_t gqr = st.gqr[I];
+                        uint32_t st_type = gqr & 7u;
+                        uint32_t st_scale = (gqr >> 8) & 63u;
+                        uint32_t addr = ea_x(ra, rb);
+                        uint32_t stride = 4;
+                        ps_quantize(arena, addr, st.f[rd], st_type, st_scale, stride);
+                        if (!W)
+                            ps_quantize(arena, addr + stride, st.ps1[rd], st_type, st_scale,
+                                        stride);
+                        if (upd)
+                            st.r[ra] = addr;
+                    } else {
+                        res.unsupported_insn = true;
+                        res.bad_pc = pc;
+                        res.bad_word = w;
+                        res.error = "unsupported opcode 4";
+                        return;
+                    }
+                    break;
+                }
+                case 7: // mulli
+                    st.r[rd] = static_cast<uint32_t>(static_cast<int32_t>(st.r[ra]) * sext16(w));
+                    break;
+                case 8: { // subfic
+                    uint32_t imm = static_cast<uint32_t>(sext16(w));
+                    uint64_t r = uint64_t(~st.r[ra]) + imm + 1u;
+                    st.r[rd] = static_cast<uint32_t>(r);
+                    set_xer_ca(st, (r >> 32) != 0);
+                    break;
+                }
+                case 10: // cmpli
+                    set_cr_u(st, rd >> 2, st.r[ra], w & 0xFFFFu);
+                    break;
+                case 11: // cmpi
+                    set_cr_s(st, rd >> 2, static_cast<int32_t>(st.r[ra]), sext16(w));
+                    break;
+                case 12:   // addic
+                case 13: { // addic.
+                    uint64_t r = uint64_t(st.r[ra]) + static_cast<uint32_t>(sext16(w));
+                    st.r[rd] = static_cast<uint32_t>(r);
+                    set_xer_ca(st, (r >> 32) != 0);
+                    if (op == 13)
+                        update_cr0(st, st.r[rd]);
+                    break;
+                }
+                case 14: // addi
+                    st.r[rd] = (ra == 0 ? 0u : st.r[ra]) + static_cast<uint32_t>(sext16(w));
+                    break;
+                case 15: // addis
+                    st.r[rd] = (ra == 0 ? 0u : st.r[ra]) + ((w & 0xFFFFu) << 16);
+                    break;
+                case 16: { // bc
+                    bool aa = (w & 2u) != 0;
+                    bool lk = (w & 1u) != 0;
+                    int32_t bd = sext16(w & 0xFFFCu);
+                    uint32_t target =
+                        aa ? static_cast<uint32_t>(bd) : (pc + static_cast<uint32_t>(bd));
+                    if (cond_ok(st, rd, ra)) {
+                        if (lk) {
+                            st.lr = next_pc;
+                            if (target == next_pc) {
+                                // bcl $+4 PIC trick
+                            } else if (target < cur_start || target >= cur_end) {
+                                if (!try_follow(target, false, next_pc)) {
+                                    record_call(res, target, false, st);
+                                    if (on_call)
+                                        on_call(target, false, st);
+                                }
+                                break;
+                            }
+                        } else if (target < cur_start || target >= cur_end) {
+                            if (!try_follow(target, true, frames.back().return_pc)) {
+                                record_call(res, target, true, st);
+                                if (on_call)
+                                    on_call(target, true, st);
+                                uint32_t ret = frames.back().return_pc;
+                                if (frames.size() > 1)
+                                    frames.pop_back();
+                                st.pc = ret;
+                                continue;
+                            }
+                            break;
+                        }
+                        if (cov && top_frame)
+                            cov->edges.insert((uint64_t(pc) << 32) | target);
+                        next_pc = target;
+                    } else {
+                        if (cov && top_frame)
+                            cov->edges.insert((uint64_t(pc) << 32) | next_pc);
+                    }
+                    break;
+                }
+                case 18: { // b / bl
+                    bool aa = (w & 2u) != 0;
+                    bool lk = (w & 1u) != 0;
+                    int32_t li = sext26(w & 0x03FFFFFCu);
+                    uint32_t target =
+                        aa ? static_cast<uint32_t>(li) : (pc + static_cast<uint32_t>(li));
+                    if (lk) {
+                        st.lr = next_pc;
+                        if (target == next_pc) {
+                            // bl $+4
+                        } else if (!try_follow(target, false, next_pc)) {
+                            record_call(res, target, false, st);
+                            if (on_call)
+                                on_call(target, false, st);
+                        }
+                    } else {
+                        if (target < cur_start || target >= cur_end) {
+                            if (!try_follow(target, true, frames.back().return_pc)) {
+                                record_call(res, target, true, st);
+                                if (on_call)
+                                    on_call(target, true, st);
+                                uint32_t ret = frames.back().return_pc;
+                                if (frames.size() > 1)
+                                    frames.pop_back();
+                                st.pc = ret;
+                                continue;
+                            }
+                            break;
+                        }
+                        if (cov && top_frame)
+                            cov->edges.insert((uint64_t(pc) << 32) | target);
+                        next_pc = target;
+                    }
+                    break;
+                }
+                case 19: { // CR ops, bclr, bcctr, isync
+                    uint32_t xo = (w >> 1) & 1023u;
+                    if (xo == 16) { // bclr / bclrl
+                        bool lk = (w & 1u) != 0;
+                        if (cond_ok(st, rd, ra)) {
+                            uint32_t target = st.lr & ~3u;
+                            if (lk)
+                                st.lr = next_pc;
+                            if (frames.size() > 1 && target == frames.back().return_pc) {
+                                frames.pop_back();
+                            }
+                            if (cov && top_frame)
+                                cov->edges.insert((uint64_t(pc) << 32) | target);
+                            next_pc = target;
+                        } else {
+                            if (cov && top_frame)
+                                cov->edges.insert((uint64_t(pc) << 32) | next_pc);
+                        }
+                    } else if (xo == 528) { // bcctr / bcctrl
+                        bool lk = (w & 1u) != 0;
+                        if (cond_ok(st, rd, ra)) {
+                            uint32_t target = st.ctr & ~3u;
+                            if (lk) {
+                                st.lr = next_pc;
+                                if (!try_follow(target, false, next_pc)) {
+                                    record_call(res, target, false, st);
+                                    if (on_call)
+                                        on_call(target, false, st);
+                                }
+                            } else if (target >= cur_start && target < cur_end) {
+                                if (cov && top_frame)
+                                    cov->edges.insert((uint64_t(pc) << 32) | target);
+                                next_pc = target;
+                            } else if (!try_follow(target, true, frames.back().return_pc)) {
+                                record_call(res, target, true, st);
+                                if (on_call)
+                                    on_call(target, true, st);
+                                uint32_t ret = frames.back().return_pc;
+                                if (frames.size() > 1)
+                                    frames.pop_back();
+                                st.pc = ret;
+                                continue;
+                            }
+                        } else {
+                            if (cov && top_frame)
+                                cov->edges.insert((uint64_t(pc) << 32) | next_pc);
+                        }
+                    } else if (xo == 0) { // mcrf
+                        uint32_t crfD = rd >> 2;
+                        uint32_t crfS = ra >> 2;
+                        uint32_t bits = (st.cr >> ((7u - crfS) * 4u)) & 0xFu;
+                        set_cr_field(st, crfD, bits);
+                    } else if (xo == 33) { // crnor
+                        set_cr_bit(st, rd, ~(get_cr_bit(st, ra) | get_cr_bit(st, rb)));
+                    } else if (xo == 129) { // crandc
+                        set_cr_bit(st, rd, get_cr_bit(st, ra) & ~get_cr_bit(st, rb));
+                    } else if (xo == 150) { // isync
+                        // no-op in single-threaded VM
+                    } else if (xo == 193) { // crxor
+                        set_cr_bit(st, rd, get_cr_bit(st, ra) ^ get_cr_bit(st, rb));
+                    } else if (xo == 225) { // crnand
+                        set_cr_bit(st, rd, ~(get_cr_bit(st, ra) & get_cr_bit(st, rb)));
+                    } else if (xo == 257) { // crand
+                        set_cr_bit(st, rd, get_cr_bit(st, ra) & get_cr_bit(st, rb));
+                    } else if (xo == 289) { // creqv
+                        set_cr_bit(st, rd, ~(get_cr_bit(st, ra) ^ get_cr_bit(st, rb)));
+                    } else if (xo == 417) { // crorc
+                        set_cr_bit(st, rd, get_cr_bit(st, ra) | ~get_cr_bit(st, rb));
+                    } else if (xo == 449) { // cror
+                        set_cr_bit(st, rd, get_cr_bit(st, ra) | get_cr_bit(st, rb));
+                    } else {
+                        res.unsupported_insn = true;
+                        res.bad_pc = pc;
+                        res.bad_word = w;
+                        res.error = "unsupported opcode 19";
+                        return;
+                    }
+                    break;
+                }
+                case 20: { // rlwimi
+                    uint32_t sh = rb;
+                    uint32_t mb = (w >> 6) & 31u;
+                    uint32_t me = (w >> 1) & 31u;
+                    uint32_t m = ppc_mask(mb, me);
+                    st.r[ra] = (rotl32(st.r[rd], sh) & m) | (st.r[ra] & ~m);
+                    if (rc_bit)
+                        update_cr0(st, st.r[ra]);
+                    break;
+                }
+                case 21: { // rlwinm
+                    uint32_t sh = rb;
+                    uint32_t mb = (w >> 6) & 31u;
+                    uint32_t me = (w >> 1) & 31u;
+                    st.r[ra] = rotl32(st.r[rd], sh) & ppc_mask(mb, me);
+                    if (rc_bit)
+                        update_cr0(st, st.r[ra]);
+                    break;
+                }
+                case 23: { // rlwnm
+                    uint32_t sh = st.r[rb] & 31u;
+                    uint32_t mb = (w >> 6) & 31u;
+                    uint32_t me = (w >> 1) & 31u;
+                    st.r[ra] = rotl32(st.r[rd], sh) & ppc_mask(mb, me);
+                    if (rc_bit)
+                        update_cr0(st, st.r[ra]);
+                    break;
+                }
+                case 24: // ori
+                    st.r[ra] = st.r[rd] | (w & 0xFFFFu);
+                    break;
+                case 25: // oris
+                    st.r[ra] = st.r[rd] | ((w & 0xFFFFu) << 16);
+                    break;
+                case 26: // xori
+                    st.r[ra] = st.r[rd] ^ (w & 0xFFFFu);
+                    break;
+                case 27: // xoris
+                    st.r[ra] = st.r[rd] ^ ((w & 0xFFFFu) << 16);
+                    break;
+                case 28: // andi.
+                    st.r[ra] = st.r[rd] & (w & 0xFFFFu);
+                    update_cr0(st, st.r[ra]);
+                    break;
+                case 29: // andis.
+                    st.r[ra] = st.r[rd] & ((w & 0xFFFFu) << 16);
+                    update_cr0(st, st.r[ra]);
+                    break;
+                case 31: { // Extended ALU, indexed loads/stores, SPRs
+                    uint32_t xo = (w >> 1) & 1023u;
+                    uint32_t xo9 = (w >> 1) & 511u;
+                    bool oe = ((w >> 10) & 1u) != 0;
+                    switch (xo) {
+                    case 0: // cmp
+                        set_cr_s(st, rd >> 2, static_cast<int32_t>(st.r[ra]),
+                                 static_cast<int32_t>(st.r[rb]));
+                        break;
+                    case 32: // cmpl
+                        set_cr_u(st, rd >> 2, st.r[ra], st.r[rb]);
+                        break;
+                    case 19: // mfcr
+                        st.r[rd] = st.cr;
+                        break;
+                    case 144: { // mtcrf
+                        uint32_t crm = (w >> 12) & 0xFFu;
+                        uint32_t mask = 0;
+                        for (int i = 0; i < 8; ++i)
+                            if (crm & (1u << i))
+                                mask |= 0xFu << (i * 4);
+                        st.cr = (st.cr & ~mask) | (st.r[rd] & mask);
+                        break;
+                    }
+                    case 20: { // lwarx
+                        uint32_t a = ea_x(ra, rb);
+                        uint32_t v = arena.r32(a);
+                        st.r[rd] = v;
+                        st.res_addr = a;
+                        st.res_val = v;
+                        st.has_res = true;
+                        break;
+                    }
+                    case 150: { // stwcx.
+                        uint32_t a = ea_x(ra, rb);
+                        uint32_t bits = xer_so(st) ? 1u : 0u;
+                        if (st.has_res && st.res_addr == a) {
+                            arena.w32(a, st.r[rd]);
+                            bits |= 2u; // EQ = stored
+                        }
+                        st.has_res = false;
+                        set_cr_field(st, 0, bits);
+                        break;
+                    }
+                    case 23: // lwzx
+                        st.r[rd] = arena.r32(ea_x(ra, rb));
+                        break;
+                    case 55: { // lwzux
+                        uint32_t a = st.r[ra] + st.r[rb];
+                        st.r[rd] = arena.r32(a);
+                        st.r[ra] = a;
+                        break;
+                    }
+                    case 87: // lbzx
+                        st.r[rd] = arena.r8(ea_x(ra, rb));
+                        break;
+                    case 119: { // lbzux
+                        uint32_t a = st.r[ra] + st.r[rb];
+                        st.r[rd] = arena.r8(a);
+                        st.r[ra] = a;
+                        break;
+                    }
+                    case 151: // stwx
+                        arena.w32(ea_x(ra, rb), st.r[rd]);
+                        break;
+                    case 183: { // stwux
+                        uint32_t a = st.r[ra] + st.r[rb];
+                        arena.w32(a, st.r[rd]);
+                        st.r[ra] = a;
+                        break;
+                    }
+                    case 215: // stbx
+                        arena.w8(ea_x(ra, rb), static_cast<uint8_t>(st.r[rd]));
+                        break;
+                    case 247: { // stbux
+                        uint32_t a = st.r[ra] + st.r[rb];
+                        arena.w8(a, static_cast<uint8_t>(st.r[rd]));
+                        st.r[ra] = a;
+                        break;
+                    }
+                    case 279: // lhzx
+                        st.r[rd] = arena.r16(ea_x(ra, rb));
+                        break;
+                    case 311: { // lhzux
+                        uint32_t a = st.r[ra] + st.r[rb];
+                        st.r[rd] = arena.r16(a);
+                        st.r[ra] = a;
+                        break;
+                    }
+                    case 343: // lhax
+                        st.r[rd] = static_cast<uint32_t>(
+                            static_cast<int32_t>(static_cast<int16_t>(arena.r16(ea_x(ra, rb)))));
+                        break;
+                    case 375: { // lhaux
+                        uint32_t a = st.r[ra] + st.r[rb];
+                        st.r[rd] = static_cast<uint32_t>(
+                            static_cast<int32_t>(static_cast<int16_t>(arena.r16(a))));
+                        st.r[ra] = a;
+                        break;
+                    }
+                    case 407: // sthx
+                        arena.w16(ea_x(ra, rb), static_cast<uint16_t>(st.r[rd]));
+                        break;
+                    case 439: { // sthux
+                        uint32_t a = st.r[ra] + st.r[rb];
+                        arena.w16(a, static_cast<uint16_t>(st.r[rd]));
+                        st.r[ra] = a;
+                        break;
+                    }
+                    case 534: // lwbrx
+                        st.r[rd] = __builtin_bswap32(arena.r32(ea_x(ra, rb)));
+                        break;
+                    case 662: // stwbrx
+                        arena.w32(ea_x(ra, rb), __builtin_bswap32(st.r[rd]));
+                        break;
+                    case 790: // lhbrx
+                        st.r[rd] = __builtin_bswap16(arena.r16(ea_x(ra, rb)));
+                        break;
+                    case 918: // sthbrx
+                        arena.w16(ea_x(ra, rb), __builtin_bswap16(static_cast<uint16_t>(st.r[rd])));
+                        break;
+                    case 535: { // lfsx
+                        float f = u32_to_f32(arena.r32(ea_x(ra, rb)));
+                        st.f[rd] = static_cast<double>(f);
+                        st.ps1[rd] = static_cast<double>(f);
+                        break;
+                    }
+                    case 567: { // lfsux
+                        uint32_t a = st.r[ra] + st.r[rb];
+                        float f = u32_to_f32(arena.r32(a));
+                        st.f[rd] = static_cast<double>(f);
+                        st.ps1[rd] = static_cast<double>(f);
+                        st.r[ra] = a;
+                        break;
+                    }
+                    case 599: // lfdx
+                        st.f[rd] = u64_to_f64(arena.r64(ea_x(ra, rb)));
+                        break;
+                    case 631: { // lfdux
+                        uint32_t a = st.r[ra] + st.r[rb];
+                        st.f[rd] = u64_to_f64(arena.r64(a));
+                        st.r[ra] = a;
+                        break;
+                    }
+                    case 663: // stfsx
+                        arena.w32(ea_x(ra, rb), f32_to_u32(static_cast<float>(st.f[rd])));
+                        break;
+                    case 695: { // stfsux
+                        uint32_t a = st.r[ra] + st.r[rb];
+                        arena.w32(a, f32_to_u32(static_cast<float>(st.f[rd])));
+                        st.r[ra] = a;
+                        break;
+                    }
+                    case 727: // stfdx
+                        arena.w64(ea_x(ra, rb), f64_to_u64(st.f[rd]));
+                        break;
+                    case 759: { // stfdux
+                        uint32_t a = st.r[ra] + st.r[rb];
+                        arena.w64(a, f64_to_u64(st.f[rd]));
+                        st.r[ra] = a;
+                        break;
+                    }
+                    case 983: // stfiwx
+                        arena.w32(ea_x(ra, rb), static_cast<uint32_t>(f64_to_u64(st.f[rd])));
+                        break;
+                    case 24: { // slw
+                        uint32_t n = st.r[rb] & 63u;
+                        st.r[ra] = (n >= 32u) ? 0u : (st.r[rd] << n);
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    }
+                    case 26: // cntlzw
+                        st.r[ra] = st.r[rd] ? static_cast<uint32_t>(__builtin_clz(st.r[rd])) : 32u;
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    case 28: // and
+                        st.r[ra] = st.r[rd] & st.r[rb];
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    case 60: // andc
+                        st.r[ra] = st.r[rd] & ~st.r[rb];
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    case 124: // nor
+                        st.r[ra] = ~(st.r[rd] | st.r[rb]);
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    case 284: // eqv
+                        st.r[ra] = ~(st.r[rd] ^ st.r[rb]);
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    case 316: // xor
+                        st.r[ra] = st.r[rd] ^ st.r[rb];
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    case 412: // orc
+                        st.r[ra] = st.r[rd] | ~st.r[rb];
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    case 444: // or
+                        st.r[ra] = st.r[rd] | st.r[rb];
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    case 476: // nand
+                        st.r[ra] = ~(st.r[rd] & st.r[rb]);
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    case 536: { // srw
+                        uint32_t n = st.r[rb] & 63u;
+                        st.r[ra] = (n >= 32u) ? 0u : (st.r[rd] >> n);
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    }
+                    case 792: { // sraw
+                        uint32_t n = st.r[rb] & 63u;
+                        int32_t s = static_cast<int32_t>(st.r[rd]);
+                        if (n == 0) {
+                            st.r[ra] = st.r[rd];
+                            set_xer_ca(st, false);
+                        } else if (n >= 32u) {
+                            st.r[ra] = (s < 0) ? 0xFFFFFFFFu : 0u;
+                            set_xer_ca(st, s < 0);
+                        } else {
+                            st.r[ra] = static_cast<uint32_t>(s >> n);
+                            set_xer_ca(st, s < 0 && (st.r[rd] & ((1u << n) - 1u)) != 0);
+                        }
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    }
+                    case 824: { // srawi
+                        uint32_t n = rb;
+                        int32_t s = static_cast<int32_t>(st.r[rd]);
+                        if (n == 0) {
+                            st.r[ra] = st.r[rd];
+                            set_xer_ca(st, false);
+                        } else {
+                            st.r[ra] = static_cast<uint32_t>(s >> n);
+                            set_xer_ca(st, s < 0 && (st.r[rd] & ((1u << n) - 1u)) != 0);
+                        }
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    }
+                    case 922: // extsh
+                        st.r[ra] = static_cast<uint32_t>(
+                            static_cast<int32_t>(static_cast<int16_t>(st.r[rd])));
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    case 954: // extsb
+                        st.r[ra] = static_cast<uint32_t>(
+                            static_cast<int32_t>(static_cast<int8_t>(st.r[rd])));
+                        if (rc_bit)
+                            update_cr0(st, st.r[ra]);
+                        break;
+                    case 339: { // mfspr
+                        uint32_t spr = ((rb & 31u) << 5) | (ra & 31u);
+                        if (spr == 1)
+                            st.r[rd] = st.xer;
+                        else if (spr == 8)
+                            st.r[rd] = st.lr;
+                        else if (spr == 9)
+                            st.r[rd] = st.ctr;
+                        else if (spr >= 912 && spr <= 919)
+                            st.r[rd] = st.gqr[spr - 912];
+                        else
+                            st.r[rd] = 0;
+                        break;
+                    }
+                    case 467: { // mtspr
+                        uint32_t spr = ((rb & 31u) << 5) | (ra & 31u);
+                        if (spr == 1)
+                            st.xer = st.r[rd];
+                        else if (spr == 8)
+                            st.lr = st.r[rd];
+                        else if (spr == 9)
+                            st.ctr = st.r[rd];
+                        else if (spr >= 912 && spr <= 919)
+                            st.gqr[spr - 912] = st.r[rd];
+                        break;
+                    }
+                    case 54:  // dcbst
+                    case 86:  // dcbf
+                    case 246: // dcbtst
+                    case 278: // dcbt
+                    case 598: // sync
+                    case 854: // eieio
+                    case 982: // icbi
+                        break;
+                    case 1014: { // dcbz (32-byte cache line zero)
+                        uint32_t a = ea_x(ra, rb) & ~31u;
+                        for (uint32_t k = 0; k < 32; k += 4)
+                            arena.w32(a + k, 0);
+                        break;
+                    }
+                    default: {
+                        // Handle XO-form arithmetic (xo9 with optional OE bit)
+                        switch (xo9) {
+                        case 8: { // subfc
+                            uint64_t r = uint64_t(~st.r[ra]) + st.r[rb] + 1u;
+                            st.r[rd] = static_cast<uint32_t>(r);
+                            set_xer_ca(st, (r >> 32) != 0);
+                            if (oe) {
+                                int32_t tmp;
+                                set_xer_ov(st, __builtin_sub_overflow(
+                                                   static_cast<int32_t>(st.r[rb]),
+                                                   static_cast<int32_t>(st.r[ra]), &tmp));
+                            }
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 10: { // addc
+                            uint64_t r = uint64_t(st.r[ra]) + st.r[rb];
+                            st.r[rd] = static_cast<uint32_t>(r);
+                            set_xer_ca(st, (r >> 32) != 0);
+                            if (oe) {
+                                int32_t tmp;
+                                set_xer_ov(st, __builtin_add_overflow(
+                                                   static_cast<int32_t>(st.r[ra]),
+                                                   static_cast<int32_t>(st.r[rb]), &tmp));
+                            }
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 11: { // mulhwu
+                            uint64_t p = uint64_t(st.r[ra]) * uint64_t(st.r[rb]);
+                            st.r[rd] = static_cast<uint32_t>(p >> 32);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 40: { // subf
+                            int32_t a = static_cast<int32_t>(st.r[rb]);
+                            int32_t b = static_cast<int32_t>(st.r[ra]);
+                            int32_t diff;
+                            bool ov = __builtin_sub_overflow(a, b, &diff);
+                            st.r[rd] = static_cast<uint32_t>(diff);
+                            if (oe)
+                                set_xer_ov(st, ov);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 75: { // mulhw
+                            int64_t p = int64_t(static_cast<int32_t>(st.r[ra])) *
+                                        int64_t(static_cast<int32_t>(st.r[rb]));
+                            st.r[rd] = static_cast<uint32_t>(static_cast<uint64_t>(p) >> 32);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 104: { // neg
+                            int32_t v = static_cast<int32_t>(st.r[ra]);
+                            bool ov = (v == std::numeric_limits<int32_t>::min());
+                            st.r[rd] = static_cast<uint32_t>(-static_cast<uint32_t>(v));
+                            if (oe)
+                                set_xer_ov(st, ov);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 136: { // subfe
+                            uint64_t r = uint64_t(~st.r[ra]) + st.r[rb] + (xer_ca(st) ? 1u : 0u);
+                            st.r[rd] = static_cast<uint32_t>(r);
+                            set_xer_ca(st, (r >> 32) != 0);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 138: { // adde
+                            uint64_t r = uint64_t(st.r[ra]) + st.r[rb] + (xer_ca(st) ? 1u : 0u);
+                            st.r[rd] = static_cast<uint32_t>(r);
+                            set_xer_ca(st, (r >> 32) != 0);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 200: { // subfze
+                            uint64_t r = uint64_t(~st.r[ra]) + (xer_ca(st) ? 1u : 0u);
+                            st.r[rd] = static_cast<uint32_t>(r);
+                            set_xer_ca(st, (r >> 32) != 0);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 202: { // addze
+                            uint64_t r = uint64_t(st.r[ra]) + (xer_ca(st) ? 1u : 0u);
+                            st.r[rd] = static_cast<uint32_t>(r);
+                            set_xer_ca(st, (r >> 32) != 0);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 232: { // subfme
+                            uint64_t r = uint64_t(~st.r[ra]) + 0xFFFFFFFFu + (xer_ca(st) ? 1u : 0u);
+                            st.r[rd] = static_cast<uint32_t>(r);
+                            set_xer_ca(st, (r >> 32) != 0);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 234: { // addme
+                            uint64_t r = uint64_t(st.r[ra]) + 0xFFFFFFFFu + (xer_ca(st) ? 1u : 0u);
+                            st.r[rd] = static_cast<uint32_t>(r);
+                            set_xer_ca(st, (r >> 32) != 0);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 235: { // mullw
+                            int64_t p = int64_t(static_cast<int32_t>(st.r[ra])) *
+                                        int64_t(static_cast<int32_t>(st.r[rb]));
+                            st.r[rd] = static_cast<uint32_t>(p);
+                            if (oe)
+                                set_xer_ov(st, p != int64_t(static_cast<int32_t>(st.r[rd])));
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 266: { // add
+                            int32_t sum;
+                            bool ov = __builtin_add_overflow(static_cast<int32_t>(st.r[ra]),
+                                                             static_cast<int32_t>(st.r[rb]), &sum);
+                            st.r[rd] = static_cast<uint32_t>(sum);
+                            if (oe)
+                                set_xer_ov(st, ov);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 459: { // divwu
+                            st.r[rd] = st.r[rb] ? (st.r[ra] / st.r[rb]) : 0u;
+                            if (oe)
+                                set_xer_ov(st, st.r[rb] == 0);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        case 491: { // divw
+                            int32_t a = static_cast<int32_t>(st.r[ra]);
+                            int32_t b = static_cast<int32_t>(st.r[rb]);
+                            bool ov =
+                                (b == 0) || (a == std::numeric_limits<int32_t>::min() && b == -1);
+                            if (b == 0)
+                                st.r[rd] = (a < 0) ? 0xFFFFFFFFu : 0u;
+                            else if (a == std::numeric_limits<int32_t>::min() && b == -1)
+                                st.r[rd] = 0xFFFFFFFFu;
+                            else
+                                st.r[rd] = static_cast<uint32_t>(a / b);
+                            if (oe)
+                                set_xer_ov(st, ov);
+                            if (rc_bit)
+                                update_cr0(st, st.r[rd]);
+                            break;
+                        }
+                        default:
+                            res.unsupported_insn = true;
+                            res.bad_pc = pc;
+                            res.bad_word = w;
+                            res.error = "unsupported opcode 31 xo=" + std::to_string(xo);
+                            return;
+                        }
+                        break;
+                    }
+                    }
+                    break;
+                }
+                case 32: // lwz
+                    st.r[rd] = arena.r32(ea_d(ra, sext16(w)));
+                    break;
+                case 33: { // lwzu
+                    uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
+                    st.r[rd] = arena.r32(a);
+                    st.r[ra] = a;
+                    break;
+                }
+                case 34: // lbz
+                    st.r[rd] = arena.r8(ea_d(ra, sext16(w)));
+                    break;
+                case 35: { // lbzu
+                    uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
+                    st.r[rd] = arena.r8(a);
+                    st.r[ra] = a;
+                    break;
+                }
+                case 36: // stw
+                    arena.w32(ea_d(ra, sext16(w)), st.r[rd]);
+                    break;
+                case 37: { // stwu
+                    uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
+                    arena.w32(a, st.r[rd]);
+                    st.r[ra] = a;
+                    break;
+                }
+                case 38: // stb
+                    arena.w8(ea_d(ra, sext16(w)), static_cast<uint8_t>(st.r[rd]));
+                    break;
+                case 39: { // stbu
+                    uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
+                    arena.w8(a, static_cast<uint8_t>(st.r[rd]));
+                    st.r[ra] = a;
+                    break;
+                }
+                case 40: // lhz
+                    st.r[rd] = arena.r16(ea_d(ra, sext16(w)));
+                    break;
+                case 41: { // lhzu
+                    uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
+                    st.r[rd] = arena.r16(a);
+                    st.r[ra] = a;
+                    break;
+                }
+                case 42: // lha
+                    st.r[rd] = static_cast<uint32_t>(
+                        static_cast<int32_t>(static_cast<int16_t>(arena.r16(ea_d(ra, sext16(w))))));
+                    break;
+                case 43: { // lhau
+                    uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
+                    st.r[rd] = static_cast<uint32_t>(
+                        static_cast<int32_t>(static_cast<int16_t>(arena.r16(a))));
+                    st.r[ra] = a;
+                    break;
+                }
+                case 44: // sth
+                    arena.w16(ea_d(ra, sext16(w)), static_cast<uint16_t>(st.r[rd]));
+                    break;
+                case 45: { // sthu
+                    uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
+                    arena.w16(a, static_cast<uint16_t>(st.r[rd]));
+                    st.r[ra] = a;
+                    break;
+                }
+                case 46: { // lmw
+                    uint32_t a = ea_d(ra, sext16(w));
+                    for (uint32_t r = rd; r < 32; ++r, a += 4u)
+                        st.r[r] = arena.r32(a);
+                    break;
+                }
+                case 47: { // stmw
+                    uint32_t a = ea_d(ra, sext16(w));
+                    for (uint32_t r = rd; r < 32; ++r, a += 4u)
+                        arena.w32(a, st.r[r]);
+                    break;
+                }
+                case 48: { // lfs
+                    float f = u32_to_f32(arena.r32(ea_d(ra, sext16(w))));
+                    st.f[rd] = static_cast<double>(f);
+                    st.ps1[rd] = static_cast<double>(f);
+                    break;
+                }
+                case 49: { // lfsu
+                    uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
+                    float f = u32_to_f32(arena.r32(a));
+                    st.f[rd] = static_cast<double>(f);
+                    st.ps1[rd] = static_cast<double>(f);
+                    st.r[ra] = a;
+                    break;
+                }
+                case 50: // lfd
+                    st.f[rd] = u64_to_f64(arena.r64(ea_d(ra, sext16(w))));
+                    break;
+                case 51: { // lfdu
+                    uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
+                    st.f[rd] = u64_to_f64(arena.r64(a));
+                    st.r[ra] = a;
+                    break;
+                }
+                case 52: // stfs
+                    arena.w32(ea_d(ra, sext16(w)), f32_to_u32(static_cast<float>(st.f[rd])));
+                    break;
+                case 53: { // stfsu
+                    uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
+                    arena.w32(a, f32_to_u32(static_cast<float>(st.f[rd])));
+                    st.r[ra] = a;
+                    break;
+                }
+                case 54: // stfd
+                    arena.w64(ea_d(ra, sext16(w)), f64_to_u64(st.f[rd]));
+                    break;
+                case 55: { // stfdu
+                    uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
+                    arena.w64(a, f64_to_u64(st.f[rd]));
+                    st.r[ra] = a;
+                    break;
+                }
+                case 56:   // psq_l
+                case 57: { // psq_lu
+                    bool upd = (op == 57);
+                    uint32_t W = (w >> 15) & 1u;
+                    uint32_t I = (w >> 12) & 7u;
+                    int32_t d = sext12(w & 0xFFFu);
+                    uint32_t addr = upd ? (st.r[ra] + static_cast<uint32_t>(d)) : ea_d(ra, d);
+                    uint32_t gqr = st.gqr[I];
+                    uint32_t ld_type = (gqr >> 16) & 7u;
+                    uint32_t ld_scale = (gqr >> 24) & 63u;
+                    uint32_t stride = 4;
+                    st.f[rd] = ps_dequantize(arena, addr, ld_type, ld_scale, stride);
+                    st.ps1[rd] =
+                        W ? 1.0 : ps_dequantize(arena, addr + stride, ld_type, ld_scale, stride);
+                    if (upd)
+                        st.r[ra] = addr;
+                    break;
+                }
+                case 60:   // psq_st
+                case 61: { // psq_stu
+                    bool upd = (op == 61);
+                    uint32_t W = (w >> 15) & 1u;
+                    uint32_t I = (w >> 12) & 7u;
+                    int32_t d = sext12(w & 0xFFFu);
+                    uint32_t addr = upd ? (st.r[ra] + static_cast<uint32_t>(d)) : ea_d(ra, d);
+                    uint32_t gqr = st.gqr[I];
+                    uint32_t st_type = gqr & 7u;
+                    uint32_t st_scale = (gqr >> 8) & 63u;
+                    uint32_t stride = 4;
+                    ps_quantize(arena, addr, st.f[rd], st_type, st_scale, stride);
+                    if (!W)
+                        ps_quantize(arena, addr + stride, st.ps1[rd], st_type, st_scale, stride);
+                    if (upd)
+                        st.r[ra] = addr;
+                    break;
+                }
+                case 59: { // Single-precision FP
+                    uint32_t xo5 = (w >> 1) & 31u;
+                    uint32_t rc_f = (w >> 6) & 31u;
+                    float r = 0.0f;
+                    switch (xo5) {
+                    case 18:
+                        r = static_cast<float>(st.f[ra] / st.f[rb]);
+                        break;
+                    case 20:
+                        r = static_cast<float>(st.f[ra] - st.f[rb]);
+                        break;
+                    case 21:
+                        r = static_cast<float>(st.f[ra] + st.f[rb]);
+                        break;
+                    case 22:
+                        r = static_cast<float>(std::sqrt(st.f[rb]));
+                        break;
+                    case 24:
+                        r = static_cast<float>(1.0 / st.f[rb]);
+                        break;
+                    case 25:
+                        r = static_cast<float>(st.f[ra] * st.f[rc_f]);
+                        break;
+                    case 28:
+                        r = static_cast<float>(std::fma(st.f[ra], st.f[rc_f], -st.f[rb]));
+                        break;
+                    case 29:
+                        r = static_cast<float>(std::fma(st.f[ra], st.f[rc_f], st.f[rb]));
+                        break;
+                    case 30:
+                        r = static_cast<float>(-std::fma(st.f[ra], st.f[rc_f], -st.f[rb]));
+                        break;
+                    case 31:
+                        r = static_cast<float>(-std::fma(st.f[ra], st.f[rc_f], st.f[rb]));
+                        break;
+                    default:
+                        res.unsupported_insn = true;
+                        res.bad_pc = pc;
+                        res.bad_word = w;
+                        res.error = "unsupported opcode 59";
+                        return;
+                    }
+                    st.f[rd] = static_cast<double>(r);
+                    st.ps1[rd] = static_cast<double>(r);
+                    break;
+                }
+                case 63: { // Double-precision FP & FPSCR
+                    uint32_t xo5 = (w >> 1) & 31u;
+                    uint32_t xo10 = (w >> 1) & 1023u;
+                    uint32_t rc_f = (w >> 6) & 31u;
+                    if (xo10 == 0 || xo10 == 32) { // fcmpu / fcmpo
+                        set_cr_f(st, rd >> 2, st.f[ra], st.f[rb]);
+                    } else if (xo10 == 12) { // frsp
+                        float f = static_cast<float>(st.f[rb]);
+                        st.f[rd] = static_cast<double>(f);
+                        st.ps1[rd] = static_cast<double>(f);
+                    } else if (xo10 == 14) { // fctiw
+                        int32_t iv = ppc_fctiw(st.f[rb]);
+                        uint64_t u = 0xFFF8000000000000ull | static_cast<uint32_t>(iv);
+                        st.f[rd] = u64_to_f64(u);
+                    } else if (xo10 == 15) { // fctiwz
+                        int32_t iv = ppc_fctiwz(st.f[rb]);
+                        uint64_t u = 0xFFF8000000000000ull | static_cast<uint32_t>(iv);
+                        st.f[rd] = u64_to_f64(u);
+                    } else if (xo10 == 40) { // fneg
+                        st.f[rd] = -st.f[rb];
+                    } else if (xo10 == 72) { // fmr
+                        st.f[rd] = st.f[rb];
+                    } else if (xo10 == 136) { // fnabs
+                        st.f[rd] = -std::fabs(st.f[rb]);
+                    } else if (xo10 == 264) { // fabs
+                        st.f[rd] = std::fabs(st.f[rb]);
+                    } else if (xo10 == 583) { // mffs
+                        st.f[rd] = u64_to_f64(uint64_t(st.fpscr));
+                    } else if (xo10 == 711) { // mtfsf
+                        st.fpscr = static_cast<uint32_t>(f64_to_u64(st.f[rb]));
+                    } else if (xo10 == 134 || xo10 == 38 || xo10 == 70 || xo10 == 64) {
+                        // mtfsfi / mtfsb1 / mtfsb0 / mcrfs (no-op for standard FP)
+                    } else {
+                        switch (xo5) {
+                        case 18:
+                            st.f[rd] = st.f[ra] / st.f[rb];
+                            break;
+                        case 20:
+                            st.f[rd] = st.f[ra] - st.f[rb];
+                            break;
+                        case 21:
+                            st.f[rd] = st.f[ra] + st.f[rb];
+                            break;
+                        case 22:
+                            st.f[rd] = std::sqrt(st.f[rb]);
+                            break;
+                        case 23:
+                            st.f[rd] = (st.f[ra] >= 0.0) ? st.f[rc_f] : st.f[rb];
+                            break;
+                        case 25:
+                            st.f[rd] = st.f[ra] * st.f[rc_f];
+                            break;
+                        case 26:
+                            st.f[rd] = 1.0 / std::sqrt(st.f[rb]);
+                            break;
+                        case 28:
+                            st.f[rd] = std::fma(st.f[ra], st.f[rc_f], -st.f[rb]);
+                            break;
+                        case 29:
+                            st.f[rd] = std::fma(st.f[ra], st.f[rc_f], st.f[rb]);
+                            break;
+                        case 30:
+                            st.f[rd] = -std::fma(st.f[ra], st.f[rc_f], -st.f[rb]);
+                            break;
+                        case 31:
+                            st.f[rd] = -std::fma(st.f[ra], st.f[rc_f], st.f[rb]);
+                            break;
+                        default:
+                            res.unsupported_insn = true;
+                            res.bad_pc = pc;
+                            res.bad_word = w;
+                            res.error = "unsupported opcode 63";
+                            return;
+                        }
+                    }
+                    break;
+                }
+                default:
+                    res.unsupported_insn = true;
+                    res.bad_pc = pc;
+                    res.bad_word = w;
+                    res.error = "unsupported primary opcode " + std::to_string(op);
+                    return;
+                }
+                st.pc = next_pc;
+            }
+        },
+        fault_addr);
+
+    if (!no_fault) {
+        res.faulted = true;
+        res.fault_addr = fault_addr;
+        res.error = "memory fault in PPC VM";
+        return res;
+    }
+    res.ok = !res.timed_out && !res.unsupported_insn;
+    return res;
+}
+
+} // namespace botw::oracle

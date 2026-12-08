@@ -1,76 +1,54 @@
-# Breath of the Wild — Wii U reconstruction
+# Breath of the Wild — Wii U (USA v208) Decompilation
 
-[![Verification](https://github.com/Producdevity/botw-wiiu-decomp/actions/workflows/checks.yml/badge.svg?branch=master&event=push)](https://github.com/Producdevity/botw-wiiu-decomp/actions/workflows/checks.yml?query=branch%3Amaster)
-[![Exact .text match](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/exact-text.svg)](https://github.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
+[![CI](https://github.com/Producdevity/botw-wiiu-decomp/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Producdevity/botw-wiiu-decomp/actions/workflows/ci.yml)
+[![Decompiled](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/progress.svg)](https://github.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
 
-[![Exact coverage map](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/progress-map.svg)](https://github.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
+Portable, readable C++20 decompilation of **The Legend of Zelda: Breath of the Wild (Wii U, USA v208)**.
 
-Community C++ reconstruction of the **USA Wii U v208** executable. Every
-function is checked byte for byte against the original PowerPC code. The badge
-shows exact function bytes as a share of the whole `.text` section. The map
-tiles `.text` by address: 1 MiB regions split into inferred source units
-([how units are inferred](docs/units.md)). Green is matched, blue is admitted
-and ready to reconstruct, gray is not yet admitted.
+## Design
 
-Sources compile with fixed GHS 5.3.22 profiles, plus Clang for some simple
-leaves. The original compiler version is unconfirmed.
+- **Clean, maintainable codebase** structured to mirror [zeldaret/botw](https://github.com/zeldaret/botw) (`lib/sead/`, `lib/agl/`, `lib/gsys/`, `src/KingSystem/`, `src/Game/`) with maintainer permission and attribution (see [CREDITS.md](CREDITS.md)).
+- **Dual-mode portable layouts** (`include/botw/mem.h`): every struct and function compiles in **both**:
+  - `BOTW_GUEST_LAYOUT` (32-bit big-endian Wii U layout via `be<T>` / `gptr<T>`) for differential verification and drop-in execution inside static-recompilation hosts like BotW-Native; and
+  - `BOTW_NATIVE_LAYOUT` (standard 64-bit little-endian C++20 where `be<T> = T` and `gptr<T> = T*`).
+- **Deterministic differential verification** (`tools/oracle/` + `tools/verify.py`): instead of fighting proprietary Green Hills compiler register allocation, every function is executed side-by-side against the original PowerPC Espresso machine code from the contributor's local `U-King.rpx` across thousands of edge-case and fuzzed inputs—checking return values, hardware-tracked dirty guest memory byte-for-byte, external call targets/arguments, instruction coverage, and automated mutation testing (`tools/mutate.py`).
 
-## Contribute with your agent
+> **Archive note:** The earlier GHS 5.3.22 byte-matching experiment is preserved intact on branch [`legacy-ghs-matching`](https://github.com/Producdevity/botw-wiiu-decomp/tree/legacy-ghs-matching).
 
-Point your coding agent at this repository:
+## Quickstart
 
-> Read AGENTS.md and contribute one verified function to
-> https://github.com/Producdevity/botw-wiiu-decomp. Ask for my game dump path.
-> Stay within my budget and open a pull request.
-
-The agent sets up the toolchain, claims a task, reconstructs it, checks it and
-opens a PR. CI verifies the PR. PRs that only add new matching functions merge
-automatically. You supply your own game dump and GitHub account.
-[Agent workflow](AGENTS.md) · [Contributing](CONTRIBUTING.md) ·
-[Model results](docs/model-results.md)
-
-## Supported game files
-
-Target: **USA Wii U v208** (`wiiu-usa-v208`). Setup accepts any of these:
-
-- a decrypted dump folder that contains the v208 executable, including a folder
-  with both the Dumpling base and update dumps;
-- a `.wua` archive;
-- the raw v208 `U-King.rpx` from the game's `code/` folder.
-
-Setup selects the executable by its pinned SHA-256. DLC is not needed. To make
-your own dump, follow the [Wii U Hacks Guide](https://wiiu.hacks.guide/) and
-[Dumpling guide](https://wiki.hacks.guide/wiki/Wii_U:Dump_Games).
-
-## Local commands
-
-Requires Python 3.11+, LLVM with PowerPC support, GitHub CLI and a C++20 host
-compiler. `.wua` input also needs zstd headers.
-
-- macOS: `brew install python llvm gh zstd`. GHS runs through Rosetta on Apple
-  Silicon.
-- Ubuntu 24.04: `sudo apt install python3 clang-18 llvm-18 libclang1-18 lld-18 gh libzstd-dev`
+Requires CMake 3.22+, Ninja, Clang (or GCC) with C++20, `zlib`, `clang-format`, and Python 3.10+.
 
 ```sh
-python3 tools/start.py --game /path/to/dump-or-game.wua
-python3 tools/community.py list --prepared --max-size 128
-python3 tools/decomp.py packet FUNCTION
-python3 tools/decomp.py check FUNCTION --diff --summary
+# 1. Build both layouts and run self-contained oracle unit tests (no game files required)
+cmake -B build/guest -G Ninja -DBOTW_NATIVE_LAYOUT=OFF && cmake --build build/guest
+ctest --test-dir build/guest --output-on-failure
+cmake -B build/native -G Ninja -DBOTW_NATIVE_LAYOUT=ON && cmake --build build/native
+
+# 2. Point setup at your own Wii U USA v208 dump, .wua, or U-King.rpx
+python3 tools/setup.py --game /path/to/dump-or-U-King.rpx
+
+# 3. Verify all decompiled functions (+ automated mutation testing)
+python3 tools/verify.py --mutate --check-native
+
+# 4. Check progress or browse open classes/functions
+python3 tools/progress.py
+python3 tools/queue.py --named-only --group-by-file --limit 25
 ```
 
-Without game files, anyone can rebuild every published function against the
-trusted hashes:
+## Contributing with an AI Agent
 
-```sh
-python3 tools/decomp.py check --all --hash-only --summary
-python3 tools/contract_audit.py --strict --summary
-```
+Point your coding agent at [AGENTS.md](AGENTS.md):
 
-[Verification](docs/verification.md) · [Toolchain](docs/toolchain.md) ·
-[Function notes](docs/function-notes.md) · [Naming](docs/naming.md) ·
-[Maintainers](docs/maintainers.md)
+> Read `AGENTS.md` and contribute a verified class or subsystem to `botw-wiiu-decomp`. Ask for my USA v208 dump path if `.local/config.json` is not configured.
 
-Only original tooling and reconstructed source belong here. No Nintendo game
-files, machine code, SDK, compiler binaries or disassembly are distributed. This
-project is not affiliated with Nintendo. Released under [CC0 1.0](LICENSE).
-Vendored code in `third_party/` keeps its own license; see each `LICENSE` there.
+## Documentation
+
+- [Architecture (Dual-Mode Layout & ABI)](docs/architecture.md)
+- [Verification (Differential Oracle, Coverage & Mutation Testing)](docs/verification.md)
+- [Porting from `zeldaret/botw` (Switch → Wii U)](docs/porting-from-switch.md)
+- [Credits & Attribution](CREDITS.md)
+
+## Legal
+
+Only original tooling, clean-room/attributed reconstructions, and address metadata belong in this repository. No Nintendo game files, machine code, SDK headers, compiler binaries, or disassembly are distributed. Not affiliated with Nintendo.
