@@ -82,6 +82,7 @@ bool GuestArena::init(const RpxImage* rpx, std::string& error) {
         }
     }
 
+    map_extra_region(STRPOOL_BASE, nullptr, STRPOOL_SIZE, true);
     map_extra_region(STACK_BASE, nullptr, STACK_SIZE, true);
     map_extra_region(HEAP_BASE, nullptr, HEAP_SIZE, true);
     return true;
@@ -100,6 +101,7 @@ void GuestArena::map_extra_region(uint32_t guest_addr, const uint8_t* data, uint
             mprotect(base_ + pg, ps, PROT_READ | PROT_WRITE);
             std::memset(base_ + pg, 0, ps);
         }
+        page_flags_[idx] |= FLAG_MAPPED;
         if (writable)
             page_flags_[idx] |= FLAG_WRITABLE;
         uint32_t copy_lo = std::max(pg, guest_addr);
@@ -265,6 +267,8 @@ std::vector<MemDiff> GuestArena::diff_dirty(const GuestArena& expected, const Gu
     std::vector<MemDiff> diffs;
     uint32_t ps = static_cast<uint32_t>(expected.page_size_);
     for (uint32_t pg : sorted_pages) {
+        if (pg >= STRPOOL_BASE && pg < STRPOOL_BASE + STRPOOL_SIZE)
+            continue;
         bool is_stack_pg = (pg >= STACK_BASE && pg < STACK_BASE + STACK_SIZE);
         const uint8_t* lhs = expected.base_ + pg;
         const uint8_t* rhs = actual.base_ + pg;
@@ -272,7 +276,8 @@ std::vector<MemDiff> GuestArena::diff_dirty(const GuestArena& expected, const Gu
             continue;
         for (uint32_t i = 0; i < ps; ++i) {
             uint32_t addr = pg + i;
-            if (is_stack_pg && addr < STACK_INIT_SP)
+            // Below STACK_INIT_SP + 8 is the callee frame plus PPC32 EABI LR-save slot (+4).
+            if (is_stack_pg && addr < STACK_INIT_SP + 8u)
                 continue;
             if (lhs[i] != rhs[i]) {
                 diffs.push_back({addr, lhs[i], rhs[i]});

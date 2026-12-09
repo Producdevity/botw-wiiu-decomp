@@ -20,15 +20,15 @@ endif()
 
 # Decompiled engine & game sources (compiled into a shared verification/drop-in module in guest layout,
 # and into a static portable library in native layout).
-file(GLOB_RECURSE BOTW_DECOMP_SOURCES CONFIGURE_DEPENDS
+file(GLOB_RECURSE BOTW_LIB_SOURCES CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/lib/*.cpp"
+)
+file(GLOB_RECURSE BOTW_GAME_SOURCES CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/src/KingSystem/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/Game/*.cpp"
 )
 
-add_library(botw_decomp_objs OBJECT ${BOTW_DECOMP_SOURCES})
-set_target_properties(botw_decomp_objs PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_include_directories(botw_decomp_objs PUBLIC
+set(BOTW_DECOMP_INCLUDES
     ${PROJECT_SOURCE_DIR}/include
     ${PROJECT_SOURCE_DIR}/lib/sead/include
     ${PROJECT_SOURCE_DIR}/lib/agl/include
@@ -38,16 +38,29 @@ target_include_directories(botw_decomp_objs PUBLIC
     ${PROJECT_SOURCE_DIR}/lib/hkStubs/include
     ${PROJECT_SOURCE_DIR}/src
 )
-target_link_libraries(botw_decomp_objs PUBLIC botw_runtime)
-target_compile_options(botw_decomp_objs PRIVATE
-    -Wall -Wextra -Wold-style-cast -Wno-unused-parameter -fno-strict-aliasing
+set(BOTW_DECOMP_WARN_FLAGS
+    -Wall -Wextra -Wold-style-cast -Wno-unused-parameter -Wno-invalid-offsetof -fno-strict-aliasing
 )
 
+add_library(botw_lib_objs OBJECT ${BOTW_LIB_SOURCES})
+set_target_properties(botw_lib_objs PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(botw_lib_objs PUBLIC ${BOTW_DECOMP_INCLUDES})
+target_link_libraries(botw_lib_objs PUBLIC botw_runtime)
+target_compile_options(botw_lib_objs PRIVATE ${BOTW_DECOMP_WARN_FLAGS})
+target_precompile_headers(botw_lib_objs PRIVATE "${PROJECT_SOURCE_DIR}/include/botw/abi.h")
+
+add_library(botw_game_objs OBJECT ${BOTW_GAME_SOURCES})
+set_target_properties(botw_game_objs PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(botw_game_objs PUBLIC ${BOTW_DECOMP_INCLUDES})
+target_link_libraries(botw_game_objs PUBLIC botw_runtime)
+target_compile_options(botw_game_objs PRIVATE ${BOTW_DECOMP_WARN_FLAGS})
+target_precompile_headers(botw_game_objs PRIVATE "${PROJECT_SOURCE_DIR}/src/KingSystem/ActorSystem/actAiActionBase.h")
+
 if(NOT BOTW_NATIVE_LAYOUT)
-    add_library(botw_decomp SHARED $<TARGET_OBJECTS:botw_decomp_objs>)
+    add_library(botw_decomp SHARED $<TARGET_OBJECTS:botw_lib_objs> $<TARGET_OBJECTS:botw_game_objs>)
     target_link_libraries(botw_decomp PRIVATE botw_runtime)
 else()
-    add_library(botw_decomp STATIC $<TARGET_OBJECTS:botw_decomp_objs>)
+    add_library(botw_decomp STATIC $<TARGET_OBJECTS:botw_lib_objs> $<TARGET_OBJECTS:botw_game_objs>)
     target_link_libraries(botw_decomp PUBLIC botw_runtime)
 endif()
 

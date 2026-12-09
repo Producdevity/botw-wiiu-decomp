@@ -1,0 +1,23 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionEventFireControl.h"
+
+namespace uking::action {
+
+bool EventFireControl::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104883a4u, 0x104883a8u, 0x1003e6d0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1003e6c0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003e6b0u>>(type);
+}
+
+bool EventFireControl::init_(sead::Heap* heap) { return true; }
+
+void EventFireControl::loadParams_() { getDynamicParam(&mReleaseFire_d, "ReleaseFire"); }
+
+BOTW_EXPORT(0x021a723c, &EventFireControl::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x021a6d44, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x021a6e14, &EventFireControl::init_);
+BOTW_EXPORT(0x021a6e1c, &EventFireControl::loadParams_);
+
+} // namespace uking::action

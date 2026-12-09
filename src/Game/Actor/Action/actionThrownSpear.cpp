@@ -1,0 +1,19 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionThrownSpear.h"
+
+namespace uking::action {
+
+bool ThrownSpear::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048ac68u, 0x1048ac64u, 0x100b1cacu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100b1c9cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b1c8cu>>(type);
+}
+
+void ThrownSpear::loadParams_() { getStaticParam(&mRotSpeedZ_s, "RotSpeedZ"); }
+
+BOTW_EXPORT(0x02428138, &ThrownSpear::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x024277e0, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x02427e28, &ThrownSpear::loadParams_);
+
+} // namespace uking::action

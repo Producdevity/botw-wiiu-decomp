@@ -249,15 +249,56 @@ inline int32_t ppc_fctiw(double d) {
     return static_cast<int32_t>(r);
 }
 
-inline void record_call(VMResult& res, uint32_t target, bool is_tail, const PPCState& st) {
+inline bool read_bounded_cstr(const GuestArena& arena, uint32_t addr, std::string& out) {
+    if (addr < 0x10000000u || addr >= 0xF0000000u)
+        return false;
+    out.clear();
+    for (uint32_t i = 0; i < 256u; ++i) {
+        if (!arena.is_mapped(addr + i))
+            return false;
+        uint8_t c = arena.r8(addr + i);
+        if (c == 0)
+            return true;
+        if (c < 0x20u || c > 0x7Eu)
+            return false;
+        out.push_back(static_cast<char>(c));
+    }
+    return false;
+}
+
+inline void capture_arg_string(const GuestArena& arena, uint32_t ptr, std::string& out) {
+    if (ptr >= GuestArena::STACK_BASE && ptr + 8u <= GuestArena::STACK_INIT_SP &&
+        arena.is_mapped(ptr) && arena.is_mapped(ptr + 7u)) {
+        uint32_t w0 = arena.r32(ptr);
+        uint32_t w1 = arena.r32(ptr + 4u);
+        if (w1 == 0x10263910u && read_bounded_cstr(arena, w0, out)) {
+            out = "SS:" + out;
+            return;
+        }
+        if (read_bounded_cstr(arena, ptr, out)) {
+            out = "CS:" + out;
+            return;
+        }
+    } else if (ptr >= 0x10000000u && ptr < 0x10800000u) {
+        if (read_bounded_cstr(arena, ptr, out)) {
+            out = "CS:" + out;
+            return;
+        }
+    }
+    out.clear();
+}
+
+inline void record_call(const GuestArena& arena, VMResult& res, uint32_t target, bool is_tail,
+                        const PPCState& st) {
     CallEvent ev;
     ev.target = target;
     ev.is_tail = is_tail;
     for (int i = 0; i < 8; ++i) {
         ev.gpr[i] = st.r[3 + i];
         ev.fpr[i] = st.f[1 + i];
+        capture_arg_string(arena, ev.gpr[i], ev.str_arg[i]);
     }
-    res.calls.push_back(ev);
+    res.calls.push_back(std::move(ev));
 }
 
 } // namespace
@@ -502,7 +543,7 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                                 // bcl $+4 PIC trick
                             } else if (target < cur_start || target >= cur_end) {
                                 if (!try_follow(target, false, next_pc)) {
-                                    record_call(res, target, false, st);
+                                    record_call(arena, res, target, false, st);
                                     if (on_call)
                                         on_call(target, false, st);
                                 }
@@ -510,7 +551,7 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                             }
                         } else if (target < cur_start || target >= cur_end) {
                             if (!try_follow(target, true, frames.back().return_pc)) {
-                                record_call(res, target, true, st);
+                                record_call(arena, res, target, true, st);
                                 if (on_call)
                                     on_call(target, true, st);
                                 uint32_t ret = frames.back().return_pc;
@@ -541,14 +582,14 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                         if (target == next_pc) {
                             // bl $+4
                         } else if (!try_follow(target, false, next_pc)) {
-                            record_call(res, target, false, st);
+                            record_call(arena, res, target, false, st);
                             if (on_call)
                                 on_call(target, false, st);
                         }
                     } else {
                         if (target < cur_start || target >= cur_end) {
                             if (!try_follow(target, true, frames.back().return_pc)) {
-                                record_call(res, target, true, st);
+                                record_call(arena, res, target, true, st);
                                 if (on_call)
                                     on_call(target, true, st);
                                 uint32_t ret = frames.back().return_pc;
@@ -590,7 +631,7 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                             if (lk) {
                                 st.lr = next_pc;
                                 if (!try_follow(target, false, next_pc)) {
-                                    record_call(res, target, false, st);
+                                    record_call(arena, res, target, false, st);
                                     if (on_call)
                                         on_call(target, false, st);
                                 }
@@ -599,7 +640,7 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                                     cov->edges.insert((uint64_t(pc) << 32) | target);
                                 next_pc = target;
                             } else if (!try_follow(target, true, frames.back().return_pc)) {
-                                record_call(res, target, true, st);
+                                record_call(arena, res, target, true, st);
                                 if (on_call)
                                     on_call(target, true, st);
                                 uint32_t ret = frames.back().return_pc;

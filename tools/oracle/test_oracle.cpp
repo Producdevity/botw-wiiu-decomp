@@ -200,6 +200,13 @@ void test_gptr_and_guest_local() {
                 CHECK(loc->val == 777u, "GuestLocal value mismatch");
             }
             CHECK(botw_guest_sp == GuestArena::STACK_INIT_SP, "GuestLocal did not restore SP");
+            {
+                botw::GuestCString cs("HelloBotW");
+                CHECK(std::strcmp(cs.cstr(), "HelloBotW") == 0, "GuestCString content mismatch");
+                CHECK(botw::host_to_guest(cs.cstr()) < GuestArena::STACK_INIT_SP,
+                      "GuestCString not on guest stack");
+            }
+            CHECK(botw_guest_sp == GuestArena::STACK_INIT_SP, "GuestCString did not restore SP");
         },
         fault);
     CHECK(ok, "gptr/GuestLocal test faulted");

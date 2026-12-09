@@ -1,0 +1,29 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionForkSetCustomPallete.h"
+
+namespace uking::action {
+
+bool ForkSetCustomPallete::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488d94u, 0x10488d98u, 0x10058c64u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10058c54u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10058c44u>>(type);
+}
+
+bool ForkSetCustomPallete::init_(sead::Heap* heap) { return true; }
+
+void ForkSetCustomPallete::enter_(ksys::act::ai::InlineParamPack* params) {}
+
+void ForkSetCustomPallete::leave_() {}
+
+void ForkSetCustomPallete::loadParams_() { getStaticParam(&mPalleteType_s, "PalleteType"); }
+
+BOTW_EXPORT(0x0221d554, &ForkSetCustomPallete::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0221d390, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x0221d3e4, &ForkSetCustomPallete::init_);
+BOTW_EXPORT(0x0221d3ec, &ForkSetCustomPallete::enter_);
+BOTW_EXPORT(0x0221d430, &ForkSetCustomPallete::leave_);
+BOTW_EXPORT(0x0221d434, &ForkSetCustomPallete::loadParams_);
+
+} // namespace uking::action

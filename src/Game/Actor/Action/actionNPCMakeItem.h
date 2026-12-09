@@ -1,0 +1,23 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::action {
+
+class NPCMakeItem : public ksys::act::ai::Action {
+  public:
+    void loadParams_();
+
+  protected:
+    gptr<be<s32>> mShopType_d{};
+    gptr<be<bool>> mIncludePorch_d{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(NPCMakeItem, mShopType_d, 0x10);
+        BOTW_CHECK_OFFSET(NPCMakeItem, mIncludePorch_d, 0x14);
+    }
+};
+BOTW_CHECK_SIZE(NPCMakeItem, 0x18);
+
+} // namespace uking::action

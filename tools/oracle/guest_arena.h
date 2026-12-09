@@ -23,12 +23,14 @@ struct MemDiff {
 // only restores the handful of host pages actually written.
 class GuestArena {
   public:
+    static constexpr uint32_t STRPOOL_BASE = 0x7FEE0000u;
+    static constexpr uint32_t STRPOOL_SIZE = 0x00020000u; // 128 KiB candidate string literal pool
     static constexpr uint32_t STACK_BASE = 0x7FF00000u;
     static constexpr uint32_t STACK_SIZE = 0x00100000u; // 1 MiB
     static constexpr uint32_t STACK_INIT_SP = 0x7FFFC000u;
 
-    static constexpr uint32_t HEAP_BASE = 0x80000000u;
-    static constexpr uint32_t HEAP_SIZE = 0x00100000u; // 1 MiB fuzzed object arena
+    static constexpr uint32_t HEAP_BASE = 0x88000000u;
+    static constexpr uint32_t HEAP_SIZE = 0x00008000u; // 32 KiB fuzzed object arena
 
     static constexpr size_t MAX_DIRTY_PAGES = 16384;
 
@@ -50,6 +52,9 @@ class GuestArena {
 
     uint8_t* base() const { return base_; }
     size_t page_size() const { return page_size_; }
+    bool is_mapped(uint32_t addr) const {
+        return (page_flags_[addr >> page_shift_] & FLAG_MAPPED) != 0;
+    }
 
     uint8_t r8(uint32_t a) const { return base_[a]; }
     uint16_t r16(uint32_t a) const;
@@ -66,6 +71,7 @@ class GuestArena {
   private:
     static constexpr uint8_t FLAG_WRITABLE = 1;
     static constexpr uint8_t FLAG_DIRTY = 2;
+    static constexpr uint8_t FLAG_MAPPED = 4;
 
     bool handle_fault_signal_safe(uintptr_t host_addr);
     static void fault_signal_handler(int sig, void* si_void, void* uctx);

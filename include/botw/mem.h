@@ -14,6 +14,7 @@
 extern "C" {
 extern uint8_t* botw_guest_mem;
 extern uint32_t botw_guest_sp;
+extern uint32_t botw_guest_strpool_cur;
 }
 
 namespace botw {
@@ -169,8 +170,10 @@ template <typename T> class alignas(alignof(T)) be {
 inline uint32_t host_to_guest(const void* p) noexcept {
     if (!p)
         return 0u;
-    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p) -
-                                 reinterpret_cast<uintptr_t>(botw_guest_mem));
+    uintptr_t u = reinterpret_cast<uintptr_t>(p);
+    if (u < 0x10000u)
+        return static_cast<uint32_t>(u);
+    return static_cast<uint32_t>(u - reinterpret_cast<uintptr_t>(botw_guest_mem));
 }
 
 template <typename T> inline T* guest_to_host(uint32_t addr) noexcept {
@@ -217,17 +220,19 @@ template <typename T> class alignas(4) gptr {
         return *this;
     }
 
+    using ref_type = std::conditional_t<std::is_void_v<T>, int, T>&;
+
     T* operator->() const noexcept
         requires(!std::is_void_v<T>)
     {
         return get();
     }
-    T& operator*() const noexcept
+    ref_type operator*() const noexcept
         requires(!std::is_void_v<T>)
     {
         return *get();
     }
-    T& operator[](ptrdiff_t idx) const noexcept
+    ref_type operator[](ptrdiff_t idx) const noexcept
         requires(!std::is_void_v<T>)
     {
         return get()[idx];
@@ -270,11 +275,59 @@ template <typename T> class GuestLocal {
     gptr<T> guest_ptr() const noexcept { return gptr<T>(ptr_); }
 };
 
+class GuestCString {
+    uint32_t saved_sp_ = 0;
+    const char* ptr_ = nullptr;
+
+  public:
+    explicit GuestCString(const char* str) {
+        saved_sp_ = botw_guest_sp;
+        if (!str)
+            return;
+        size_t len = std::strlen(str) + 1u;
+        uint32_t sz = static_cast<uint32_t>((len + 15u) & ~15u);
+        botw_guest_sp -= sz;
+        char* dst = reinterpret_cast<char*>(botw_guest_mem + botw_guest_sp);
+        std::memcpy(dst, str, len);
+        ptr_ = dst;
+    }
+    ~GuestCString() { botw_guest_sp = saved_sp_; }
+
+    GuestCString(const GuestCString&) = delete;
+    GuestCString& operator=(const GuestCString&) = delete;
+
+    const char* cstr() const noexcept { return ptr_; }
+};
+
+// Copies a C string literal into the per-iteration guest string pool so pointers persisted
+// into heap objects remain valid after the calling function returns.
+inline const char* guest_rodata_cstr(const char* str) noexcept {
+    if (!str)
+        return nullptr;
+    size_t len = std::strlen(str) + 1u;
+    uint32_t sz = static_cast<uint32_t>((len + 7u) & ~7u);
+    uint32_t addr = botw_guest_strpool_cur;
+    botw_guest_strpool_cur += sz;
+    char* dst = reinterpret_cast<char*>(botw_guest_mem + addr);
+    std::memcpy(dst, str, len);
+    return dst;
+}
+
 } // namespace botw
 
 #else // BOTW_NATIVE_LAYOUT
 
 namespace botw {
+
+class GuestCString {
+    const char* ptr_ = nullptr;
+
+  public:
+    explicit GuestCString(const char* str) : ptr_(str) {}
+    const char* cstr() const noexcept { return ptr_; }
+};
+
+inline const char* guest_rodata_cstr(const char* str) noexcept { return str; }
 
 template <typename T> using be = T;
 
@@ -299,3 +352,6 @@ template <typename T> class GuestLocal {
 } // namespace botw
 
 #endif
+
+using botw::be;
+using botw::gptr;

@@ -1,0 +1,26 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/AI/aiEnemyFortressMgrTag.h"
+
+namespace uking::ai {
+
+bool EnemyFortressMgrTag::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048bcd8u, 0x1048bcdcu, 0x100eb170u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x100eb160u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100eb150u>>(type);
+}
+
+void EnemyFortressMgrTag::leave_() {}
+
+void EnemyFortressMgrTag::loadParams_() {
+    getStaticParam(&mCheckInterval_s, "CheckInterval");
+    getStaticParam(&mChangePer_s, "ChangePer");
+    getAITreeVariable(&mRegistedActorUnit_a, "RegistedActorUnit");
+}
+
+BOTW_EXPORT(0x025ae08c, &EnemyFortressMgrTag::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x025ade34, &EnemyFortressMgrTag::leave_);
+BOTW_EXPORT(0x025ade38, &EnemyFortressMgrTag::loadParams_);
+
+} // namespace uking::ai

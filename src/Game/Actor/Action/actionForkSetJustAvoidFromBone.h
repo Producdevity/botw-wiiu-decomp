@@ -1,0 +1,26 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::action {
+
+class ForkSetJustAvoidFromBone : public ksys::act::ai::Action {
+  public:
+    void loadParams_();
+
+  protected:
+    u8 mStatePad[0x24]{};
+    sead::SafeString mTransBaseBoneName_s{};
+    sead::SafeString mRotBaseBoneName_s{};
+    gptr<const sead::Vector3f> mBaseDir_s{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(ForkSetJustAvoidFromBone, mTransBaseBoneName_s, 0x34);
+        BOTW_CHECK_OFFSET(ForkSetJustAvoidFromBone, mRotBaseBoneName_s, 0x3c);
+        BOTW_CHECK_OFFSET(ForkSetJustAvoidFromBone, mBaseDir_s, 0x44);
+    }
+};
+BOTW_CHECK_SIZE(ForkSetJustAvoidFromBone, 0x48);
+
+} // namespace uking::action

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import platform
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORT_RE = re.compile(r"\bBOTW_EXPORT(?:_OVERLOAD)?\s*\(\s*(0x[0-9a-fA-F]+)\s*,")
@@ -61,6 +63,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mutate", action="store_true", help="Run mutation testing on targeted files")
     parser.add_argument("--check-native", action="store_true", help="Also verify BOTW_NATIVE_LAYOUT=ON compiles")
     parser.add_argument("--no-build", action="store_true", help="Skip incremental cmake build")
+    parser.add_argument("--jobs", type=int, default=0, help="Parallel diff_runner workers (0 = auto)")
+    parser.add_argument("--verbose", action="store_true", help="Print every passing function even on large runs")
     parser.add_argument("--json", action="store_true", help="Emit raw JSON report")
     args = parser.parse_args(argv)
 
@@ -101,26 +105,60 @@ def main(argv: list[str] | None = None) -> int:
     ]
 
     all_results = []
+    dedup_addrs: list[str] = []
     if filter_addrs:
-        # Deduplicate while preserving order
         seen = set()
         for addr in filter_addrs:
-            if addr in seen:
-                continue
-            seen.add(addr)
-            proc = subprocess.run(base_cmd + ["--addr", addr], capture_output=True, text=True)
-            if not proc.stdout.strip():
-                print(proc.stderr, file=sys.stderr)
-                return 1
-            data = json.loads(proc.stdout)
-            all_results.extend(data.get("results", []))
-    else:
-        proc = subprocess.run(base_cmd, capture_output=True, text=True)
+            if addr not in seen:
+                seen.add(addr)
+                dedup_addrs.append(addr)
+
+    cpu_n = min(os.cpu_count() or 1, 8)
+    jobs = args.jobs if args.jobs > 0 else (1 if (len(dedup_addrs) > 0 and len(dedup_addrs) < 16) else cpu_n)
+    if len(dedup_addrs) > 0:
+        jobs = min(jobs, len(dedup_addrs))
+
+    def run_shard(shard_args: list[str]) -> list[dict]:
+        proc = subprocess.run(base_cmd + shard_args, capture_output=True, text=True)
         if not proc.stdout.strip():
-            print(proc.stderr, file=sys.stderr)
-            return 1
-        data = json.loads(proc.stdout)
-        all_results.extend(data.get("results", []))
+            raise RuntimeError(proc.stderr or f"diff_runner exited with code {proc.returncode}")
+        return json.loads(proc.stdout).get("results", [])
+
+    temp_addrs_path: Path | None = None
+    try:
+        extra_filter: list[str] = []
+        if len(dedup_addrs) == 1:
+            extra_filter = ["--addr", dedup_addrs[0]]
+        elif len(dedup_addrs) > 1:
+            tf = tempfile.NamedTemporaryFile("w", prefix="botw_addrs_", suffix=".txt", delete=False)
+            tf.write("\n".join(dedup_addrs) + "\n")
+            tf.close()
+            temp_addrs_path = Path(tf.name)
+            extra_filter = ["--addrs-file", str(temp_addrs_path)]
+
+        if jobs <= 1:
+            all_results = run_shard(extra_filter)
+        else:
+            procs = [
+                subprocess.Popen(
+                    base_cmd + extra_filter + ["--shard", f"{k}/{jobs}"],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+                for k in range(jobs)
+            ]
+            for proc in procs:
+                out, err = proc.communicate()
+                if not out.strip():
+                    raise RuntimeError(err or f"diff_runner exited with code {proc.returncode}")
+                all_results.extend(json.loads(out).get("results", []))
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    finally:
+        if temp_addrs_path is not None and temp_addrs_path.exists():
+            temp_addrs_path.unlink(missing_ok=True)
 
     passed = 0
     failed = 0
@@ -171,7 +209,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(summary, indent=2))
     else:
+        show_passes = args.verbose or len(all_results) <= 40
         for r in all_results:
+            if r["passed"] and not show_passes:
+                continue
             tag = "PASS" if r["passed"] else "FAIL"
             extra = f" — {r.get('reason', '')}" if not r["passed"] else ""
             print(

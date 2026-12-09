@@ -1,0 +1,31 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionEventSetRainSplashRatio.h"
+
+namespace uking::action {
+
+bool EventSetRainSplashRatio::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488560u, 0x10488564u, 0x100433e4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100433d4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100433c4u>>(type);
+}
+
+bool EventSetRainSplashRatio::init_(sead::Heap* heap) { return true; }
+
+void EventSetRainSplashRatio::enter_(ksys::act::ai::InlineParamPack* params) {}
+
+void EventSetRainSplashRatio::leave_() {}
+
+void EventSetRainSplashRatio::loadParams_() {
+    getDynamicParam(&mRainSplashRatio_d, "RainSplashRatio");
+}
+
+BOTW_EXPORT(0x021c2568, &EventSetRainSplashRatio::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x021c202c, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x021c2080, &EventSetRainSplashRatio::init_);
+BOTW_EXPORT(0x021c2088, &EventSetRainSplashRatio::enter_);
+BOTW_EXPORT(0x021c2148, &EventSetRainSplashRatio::leave_);
+BOTW_EXPORT(0x021c214c, &EventSetRainSplashRatio::loadParams_);
+
+} // namespace uking::action

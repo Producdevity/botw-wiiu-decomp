@@ -1,0 +1,32 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionForkASHoldLinearMove.h"
+
+namespace uking::action {
+
+bool ForkASHoldLinearMove::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488888u, 0x10488884u, 0x1004cc54u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1004cc44u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004cc34u>>(type);
+}
+
+bool ForkASHoldLinearMove::init_(sead::Heap* heap) { return true; }
+
+void ForkASHoldLinearMove::leave_() {}
+
+void ForkASHoldLinearMove::loadParams_() {
+    getStaticParam(&mMoveSpeed_s, "MoveSpeed");
+    getStaticParam(&mRotRestRatio_s, "RotRestRatio");
+    getStaticParam(&mPosRestRatio_s, "PosRestRatio");
+    getStaticParam(&mMoveDir_s, "MoveDir");
+    getStaticParam(&mGravityTransReduce_s, "GravityTransReduce");
+}
+
+BOTW_EXPORT(0x021ea938, &ForkASHoldLinearMove::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x021ea544, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x021ea598, &ForkASHoldLinearMove::init_);
+BOTW_EXPORT(0x021ea76c, &ForkASHoldLinearMove::leave_);
+BOTW_EXPORT(0x021ea770, &ForkASHoldLinearMove::loadParams_);
+
+} // namespace uking::action

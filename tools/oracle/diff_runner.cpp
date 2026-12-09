@@ -12,6 +12,7 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "botw/abi.h"
@@ -91,6 +92,7 @@ struct CandCallEvent {
     uint32_t target = 0;
     uint32_t gpr[8] = {};
     double fpr[8] = {};
+    std::string str_arg[8];
     uint8_t num_gpr = 0;
     uint8_t num_fpr = 0;
     bool is_tail = false;
@@ -98,35 +100,111 @@ struct CandCallEvent {
 
 struct MockContext {
     uint64_t iter_seed = 0;
+    uint32_t iter = 0;
     uint32_t seq = 0;
     uint32_t current_entry = 0;
     uint32_t depth = 0;
+    const GuestArena* arena = nullptr;
     const std::unordered_map<uint32_t, BotwThunkFn>* follow_thunks = nullptr;
     std::vector<CandCallEvent> cand_calls;
 };
 
 thread_local MockContext* g_mock = nullptr;
 
-void compute_mock_return(uint64_t iter_seed, uint32_t seq, uint32_t target, uint32_t& out_r3,
-                         uint32_t& out_r4, double& out_f1) {
+void compute_mock_return(uint64_t iter_seed, uint32_t iter, uint32_t seq, uint32_t target,
+                         uint32_t& out_r3, uint32_t& out_r4, double& out_f1) {
     SplitMix64 rng(iter_seed ^ (uint64_t(seq) * 0x9e3779b97f4a7c15ull) ^ (uint64_t(target) << 17));
     uint32_t pick = rng.u32();
-    // Mix zero, 1, valid heap pointers, and arbitrary integers so callers' branches get covered.
-    if ((pick & 3u) == 0)
-        out_r3 = 0;
-    else if ((pick & 3u) == 1)
-        out_r3 = 1;
-    else if ((pick & 7u) == 2)
+    // On iter % 13 == 0, bias pointer/count mocks toward valid heap pointers and small counts
+    // so long chains of virtual/dynamic-param lookups stay non-faulting across all calls.
+    if ((iter % 13u) == 0 && iter > 0) {
+        switch (pick & 7u) {
+        case 0:
+            out_r3 = 0u;
+            break;
+        case 1:
+            out_r3 = 1u;
+            break;
+        default:
+            out_r3 = GuestArena::HEAP_BASE + ((rng.u32() & 0x1FFu) << 4);
+            break;
+        }
+        out_r4 = rng.u32();
+        out_f1 = static_cast<double>(rng.f32_nice());
+        return;
+    }
+    // Mix zero, 1, small positive counts, valid heap pointers, -1, and full-entropy negative ints
+    // so callers' branches and signed count loops get covered without billion-iteration hangs.
+    switch (pick & 7u) {
+    case 0:
+    case 1:
+        out_r3 = 0u;
+        break;
+    case 2:
+    case 3:
+        out_r3 = 1u;
+        break;
+    case 4:
+        out_r3 = 2u + (rng.u32() & 3u);
+        break;
+    case 5:
         out_r3 = GuestArena::HEAP_BASE + ((rng.u32() & 0x1FFu) << 4);
-    else
-        out_r3 = rng.u32();
+        break;
+    case 6:
+        out_r3 = 0xFFFFFFFFu;
+        break;
+    default:
+        out_r3 = 0x80000000u | rng.u32();
+        break;
+    }
     out_r4 = rng.u32();
     out_f1 = static_cast<double>(rng.f32_nice());
+}
+
+bool read_bounded_cstr_cand(const GuestArena& arena, uint32_t addr, std::string& out) {
+    if (addr < 0x10000000u || addr >= 0xF0000000u)
+        return false;
+    out.clear();
+    for (uint32_t i = 0; i < 256u; ++i) {
+        if (!arena.is_mapped(addr + i))
+            return false;
+        uint8_t c = arena.r8(addr + i);
+        if (c == 0)
+            return true;
+        if (c < 0x20u || c > 0x7Eu)
+            return false;
+        out.push_back(static_cast<char>(c));
+    }
+    return false;
+}
+
+void capture_cand_arg_string(const GuestArena& arena, uint32_t ptr, std::string& out) {
+    if (ptr >= GuestArena::STACK_BASE && ptr + 8u <= GuestArena::STACK_INIT_SP &&
+        arena.is_mapped(ptr) && arena.is_mapped(ptr + 7u)) {
+        uint32_t w0 = arena.r32(ptr);
+        uint32_t w1 = arena.r32(ptr + 4u);
+        if (w1 == 0x10263910u && read_bounded_cstr_cand(arena, w0, out)) {
+            out = "SS:" + out;
+            return;
+        }
+        if (read_bounded_cstr_cand(arena, ptr, out)) {
+            out = "CS:" + out;
+            return;
+        }
+    } else if ((ptr >= 0x10000000u && ptr < 0x10800000u) ||
+               (ptr >= GuestArena::STRPOOL_BASE && ptr < GuestArena::STACK_BASE)) {
+        if (read_bounded_cstr_cand(arena, ptr, out)) {
+            out = "CS:" + out;
+            return;
+        }
+    }
+    out.clear();
 }
 
 void cand_external_handler(uint32_t target, BotwCallArgs* args, bool is_tail) {
     if (!g_mock || !args)
         return;
+    target &= ~3u;
     if (g_mock->follow_thunks && target != g_mock->current_entry && g_mock->depth < 16) {
         auto it = g_mock->follow_thunks->find(target);
         if (it != g_mock->follow_thunks->end()) {
@@ -144,10 +222,13 @@ void cand_external_handler(uint32_t target, BotwCallArgs* args, bool is_tail) {
     for (int i = 0; i < 8; ++i) {
         ev.gpr[i] = args->gpr[i];
         ev.fpr[i] = args->fpr[i];
+        if (g_mock->arena && i < ev.num_gpr) {
+            capture_cand_arg_string(*g_mock->arena, ev.gpr[i], ev.str_arg[i]);
+        }
     }
-    g_mock->cand_calls.push_back(ev);
-    compute_mock_return(g_mock->iter_seed, g_mock->seq++, target, args->ret_r3, args->ret_r4,
-                        args->ret_f1);
+    g_mock->cand_calls.push_back(std::move(ev));
+    compute_mock_return(g_mock->iter_seed, g_mock->iter, g_mock->seq++, target, args->ret_r3,
+                        args->ret_r4, args->ret_f1);
 }
 
 std::string json_escape(const std::string& s) {
@@ -207,11 +288,36 @@ void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t iter) {
         std::fill(buf.begin(), buf.end(), 0xFF);
         return;
     }
+    const size_t ptr_slots = (buf.size() > 512) ? ((buf.size() - 512) / 16) : 1;
+    const bool valid_ptr_iter = (iter % 3 == 0) || (iter % 11 == 0) || (iter % 13 == 0);
     for (size_t i = 0; i < buf.size(); i += 4) {
         uint32_t v;
-        if (iter % 3 == 0 && (i % 16 == 0 || i % 16 == 4)) {
-            // Sprinkle valid aligned interior guest pointers so nested derefs work.
-            v = GuestArena::HEAP_BASE + ((rng.u32() % (buf.size() / 16)) * 16);
+        if (valid_ptr_iter && i % 16 == 0) {
+            // Forward-only or null pointers at +0 so linked-list traversals stay acyclic.
+            size_t cur_slot = i / 16;
+            uint32_t r = rng.u32();
+            if ((r & 3u) == 0 || cur_slot + 1 >= ptr_slots) {
+                v = 0u;
+            } else {
+                size_t step = 1u + (r % std::min<size_t>(8u, ptr_slots - cur_slot - 1));
+                v = GuestArena::HEAP_BASE + static_cast<uint32_t>((cur_slot + step) * 16);
+            }
+        } else if (iter % 11 == 0 && i % 16 == 8) {
+            // Low-flag state word (e.g. ActionBase flags at +0x0B) so multi-step loops run to end.
+            v = rng.u32() & 0xFFFFFF7Fu;
+        } else if (iter % 6 == 0 && (i % 16 == 4 || i % 16 == 8)) {
+            static constexpr uint32_t SMALL_KEYS[] = {0u, 1u, 2u, 3u};
+            v = SMALL_KEYS[rng.u32() & 3u];
+        } else if (valid_ptr_iter && (i % 16 == 4 || i % 16 == 12)) {
+            // Sprinkle valid aligned interior guest pointers (including +0x0C GHS vptr slots).
+            v = GuestArena::HEAP_BASE + ((rng.u32() % ptr_slots) * 16);
+        } else if (iter % 7 == 0) {
+            // Small signed/unsigned halfwords and offsets to exercise PMFs, indices, and counts.
+            static constexpr uint16_t SMALL16[] = {0, 1, 2, 4, 8, 12, 0xFFFFu, 0xFFFCu};
+            uint32_t r = rng.u32();
+            uint16_t hi = SMALL16[r & 7u];
+            uint16_t lo = SMALL16[(r >> 3) & 7u];
+            v = (uint32_t(hi) << 16) | lo;
         } else if (iter % 5 == 0) {
             float f = rng.f32_nice();
             std::memcpy(&v, &f, 4);
@@ -275,7 +381,16 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
                 io.gpr[gi++] = rng.u32();
             }
         } else {
-            uint32_t v = (iter < 18) ? EDGE_INTS[(iter + idx) % 18] : rng.u32();
+            uint32_t v;
+            if (iter < 18) {
+                v = EDGE_INTS[(iter + idx) % 18];
+            } else if ((iter % 6) == 0) {
+                v = rng.u32() & 7u;
+            } else if ((iter & 3u) == 0) {
+                v = EDGE_INTS[(iter + idx + (rng.u32() & 15u)) % 18];
+            } else {
+                v = rng.u32();
+            }
             if (gi < 8)
                 io.gpr[gi++] = v;
         }
@@ -296,6 +411,9 @@ int main(int argc, char** argv) {
     std::string lib_path;
     std::string func_table_path;
     uint32_t filter_addr = 0;
+    std::string addrs_file_path;
+    uint32_t shard_idx = 0;
+    uint32_t shard_count = 1;
     uint32_t override_size = 0;
     uint32_t iters = 2000;
     uint64_t seed = 0xB070208ull;
@@ -320,7 +438,22 @@ int main(int argc, char** argv) {
             func_table_path = next_val();
         else if (arg == "--addr")
             filter_addr = static_cast<uint32_t>(std::stoul(next_val(), nullptr, 16));
-        else if (arg == "--size")
+        else if (arg == "--addrs-file")
+            addrs_file_path = next_val();
+        else if (arg == "--shard") {
+            std::string sv = next_val();
+            auto slash = sv.find('/');
+            if (slash == std::string::npos) {
+                std::cerr << "invalid --shard format, expected K/N\n";
+                return 2;
+            }
+            shard_idx = static_cast<uint32_t>(std::stoul(sv.substr(0, slash), nullptr, 10));
+            shard_count = static_cast<uint32_t>(std::stoul(sv.substr(slash + 1), nullptr, 10));
+            if (shard_count == 0 || shard_idx >= shard_count) {
+                std::cerr << "invalid --shard range\n";
+                return 2;
+            }
+        } else if (arg == "--size")
             override_size = static_cast<uint32_t>(std::stoul(next_val(), nullptr, 0));
         else if (arg == "--iters")
             iters = static_cast<uint32_t>(std::stoul(next_val(), nullptr, 0));
@@ -331,6 +464,17 @@ int main(int argc, char** argv) {
         else {
             std::cerr << "unknown arg: " << arg << "\n";
             return 2;
+        }
+    }
+
+    std::unordered_set<uint32_t> filter_addrs;
+    if (!addrs_file_path.empty()) {
+        std::ifstream af(addrs_file_path);
+        std::string line;
+        while (std::getline(af, line)) {
+            if (line.empty())
+                continue;
+            filter_addrs.insert(static_cast<uint32_t>(std::stoul(line, nullptr, 16)));
         }
     }
 
@@ -402,9 +546,14 @@ int main(int argc, char** argv) {
     std::cout << "{\"ok\":true,\"results\":[";
     bool first_res = true;
 
+    size_t matched_idx = 0;
     for (size_t ei = 0; ei < export_count; ++ei) {
         const auto& exp = exports[ei];
         if (filter_addr != 0 && exp.address != filter_addr)
+            continue;
+        if (!filter_addrs.empty() && filter_addrs.find(exp.address) == filter_addrs.end())
+            continue;
+        if ((matched_idx++ % shard_count) != shard_idx)
             continue;
 
         auto t0 = std::chrono::steady_clock::now();
@@ -462,13 +611,13 @@ int main(int argc, char** argv) {
                 [&](uint32_t target, bool /*is_tail*/, PPCState& st) {
                     uint32_t r3 = 0, r4 = 0;
                     double f1 = 0.0;
-                    compute_mock_return(iter_seed, ppc_call_seq++, target, r3, r4, f1);
+                    compute_mock_return(iter_seed, it, ppc_call_seq++, target, r3, r4, f1);
                     st.r[3] = r3;
                     st.r[4] = r4;
                     st.f[1] = f1;
                     st.ps1[1] = f1;
                 },
-                &cov, 200000, &follow_spans);
+                &cov, 600000, &follow_spans);
 
             if (ppc_res.unsupported_insn || ppc_res.timed_out) {
                 fn_ok = false;
@@ -483,7 +632,9 @@ int main(int argc, char** argv) {
             // 2. Run Candidate C++
             MockContext mctx;
             mctx.iter_seed = iter_seed;
+            mctx.iter = it;
             mctx.current_entry = exp.address;
+            mctx.arena = &arena_cand;
             mctx.follow_thunks = &follow_thunks;
             g_mock = &mctx;
             bind_fn(arena_cand.base(), GuestArena::STACK_INIT_SP, &cand_external_handler);
@@ -499,7 +650,7 @@ int main(int argc, char** argv) {
                 fail_iter = it;
                 std::ostringstream oss;
                 oss << "fault parity mismatch: ppc_fault=" << (ppc_res.faulted ? "true" : "false")
-                    << " (0x" << std::hex << ppc_res.fault_addr
+                    << " (addr=0x" << std::hex << ppc_res.fault_addr << " pc=0x" << ppc_st.pc
                     << ") cand_fault=" << (!cand_ok ? "true" : "false") << " (0x" << cand_fault_addr
                     << ")";
                 fail_reason = oss.str();
@@ -538,16 +689,25 @@ int main(int argc, char** argv) {
                 }
                 for (uint8_t gi = 0; gi < cb.num_gpr && gi < 8; ++gi) {
                     if (pa.gpr[gi] != cb.gpr[gi]) {
-                        // Allow stack-local pointer address shift if both point into their own
-                        // stack frames.
-                        if (is_stack_local_ptr(pa.gpr[gi]) && is_stack_local_ptr(cb.gpr[gi])) {
+                        // Match captured SafeString or C-string literals by content rather than
+                        // raw stack/.rodata address so C++ code can use real string literals.
+                        if (!pa.str_arg[gi].empty() && pa.str_arg[gi] == cb.str_arg[gi]) {
+                            continue;
+                        }
+                        if (is_stack_local_ptr(pa.gpr[gi]) && is_stack_local_ptr(cb.gpr[gi]) &&
+                            pa.str_arg[gi].empty() && cb.str_arg[gi].empty()) {
                             continue;
                         }
                         fn_ok = false;
                         fail_iter = it;
                         std::ostringstream oss;
                         oss << "call[" << ci << "] r" << (3 + gi) << " mismatch: ppc=0x" << std::hex
-                            << pa.gpr[gi] << " cand=0x" << cb.gpr[gi];
+                            << pa.gpr[gi];
+                        if (!pa.str_arg[gi].empty())
+                            oss << " (" << pa.str_arg[gi] << ")";
+                        oss << " cand=0x" << cb.gpr[gi];
+                        if (!cb.str_arg[gi].empty())
+                            oss << " (" << cb.str_arg[gi] << ")";
                         fail_reason = oss.str();
                         break;
                     }
@@ -573,8 +733,8 @@ int main(int argc, char** argv) {
 
             // 5. Compare Return Value
             if (sig.ret == "b") {
-                bool a = (ppc_st.r[3] & 0xFFu) != 0;
-                bool b = (cand_io.ret_r3 & 0xFFu) != 0;
+                bool a = ppc_st.r[3] != 0;
+                bool b = cand_io.ret_r3 != 0;
                 if (a != b) {
                     fn_ok = false;
                     fail_iter = it;
@@ -624,8 +784,27 @@ int main(int argc, char** argv) {
                 }
             }
 
-            // 6. Compare Dirty Guest Memory Byte-for-Byte
-            auto diffs = GuestArena::diff_dirty(arena_ppc, arena_cand, 8);
+            // 6. Compare Dirty Guest Memory Byte-for-Byte (allowing equivalent C-string literal
+            // pointers in .rodata vs candidate string pool when their NUL-terminated contents
+            // match)
+            auto raw_diffs = GuestArena::diff_dirty(arena_ppc, arena_cand, 256);
+            std::vector<MemDiff> diffs;
+            for (const auto& d : raw_diffs) {
+                uint32_t waddr = d.addr & ~3u;
+                if (arena_ppc.is_mapped(waddr) && arena_cand.is_mapped(waddr)) {
+                    uint32_t wp = arena_ppc.r32(waddr);
+                    uint32_t wc = arena_cand.r32(waddr);
+                    if (wp >= 0x10000000u && wp < 0x10800000u && wc >= GuestArena::STRPOOL_BASE &&
+                        wc < GuestArena::STACK_BASE) {
+                        std::string sp, sc;
+                        if (read_bounded_cstr_cand(arena_ppc, wp, sp) &&
+                            read_bounded_cstr_cand(arena_cand, wc, sc) && sp == sc) {
+                            continue;
+                        }
+                    }
+                }
+                diffs.push_back(d);
+            }
             if (!diffs.empty()) {
                 fn_ok = false;
                 fail_iter = it;
