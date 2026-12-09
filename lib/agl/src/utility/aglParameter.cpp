@@ -141,6 +141,49 @@ namespace {
     return self;
 }
 
+[[maybe_unused]] ParameterBase* parameterBaseCtorWithArgs(ParameterBase* self,
+                                                          const sead::SafeString* name,
+                                                          const sead::SafeString* label,
+                                                          IParameterObj* obj) {
+    if (!self) {
+        self =
+            botw::abi::call<ParameterBase*>(kOperatorNew, static_cast<u32>(sizeof(ParameterBase)));
+        if (!self)
+            return nullptr;
+    }
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(ParameterBase::kBaseVtable);
+    botw::GuestLocal<sead::SafeString> ss_meta(sead::SafeString::fromGuestAddr(0x1036c4a4u));
+#else
+    botw::GuestLocal<sead::SafeString> ss_meta(botw::guest_rodata_cstr(""));
+#endif
+    self->initializeListNode(*name, *label, *ss_meta, obj);
+    return self;
+}
+
+[[maybe_unused]] bool parameterBaseCopy(ParameterBase* self, const ParameterBase* other) {
+#if BOTW_GUEST_LAYOUT
+    const u32 self_vtable = self->mVtable.raw();
+    const u32 other_vtable = other->mVtable.raw();
+    const u32 self_get_type = *botw::guest_to_host<be<u32>>(self_vtable + 0x3Cu);
+    const u32 self_type = botw::abi::call<u32>(self_get_type, self);
+    const u32 other_get_type = *botw::guest_to_host<be<u32>>(other_vtable + 0x3Cu);
+    const u32 other_type = botw::abi::call<u32>(other_get_type, other);
+    if (self_type != other_type)
+        return false;
+    if (static_cast<u32>(self->mNameHash) != static_cast<u32>(other->mNameHash))
+        return false;
+    const u32 cur_vtable = self->mVtable.raw();
+    const u32 copy_unsafe = *botw::guest_to_host<be<u32>>(cur_vtable + 0x1Cu);
+    botw::abi::call<void>(copy_unsafe, self, other);
+    return true;
+#else
+    if (self->mNameHash != other->mNameHash)
+        return false;
+    return true;
+#endif
+}
+
 [[maybe_unused]] u32 parameterBaseCalcHash(const sead::SafeString* name) {
 #if BOTW_GUEST_LAYOUT
     u32 fn = *botw::guest_to_host<be<u32>>(name->mVtable.raw() + 0x1Cu); // assureTerminationImpl_
@@ -158,6 +201,7 @@ BOTW_EXPORT(0x030b0cb8, &safeStringAssign);
 BOTW_EXPORT(0x03acfdbc, &parameterBaseCalcHash);
 BOTW_EXPORT(0x03acfdfc, &ParameterBase::initializeListNodeImpl);
 BOTW_EXPORT(0x03acfe58, &parameterBaseCtor);
+BOTW_EXPORT(0x03acfef4, &parameterBaseCtorWithArgs);
 BOTW_EXPORT(0x03ad4ed0, &iParameterObjCtor);
 BOTW_EXPORT(0x0377190c, &parameterInitString);
 BOTW_EXPORT(0x03771974, &safeStringCtor);

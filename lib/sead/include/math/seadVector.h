@@ -2,6 +2,7 @@
 #pragma once
 
 #include "basis/seadTypes.h"
+#include "botw/mem.h"
 
 namespace sead {
 
@@ -12,6 +13,42 @@ struct Vector2f {
 BOTW_CHECK_SIZE(Vector2f, 8);
 
 struct Vector3f {
+    static Vector3f zero() {
+#if BOTW_GUEST_LAYOUT
+        return *botw::guest_to_host<Vector3f>(0x10549dd0u);
+#else
+        return Vector3f{0.0f, 0.0f, 0.0f};
+#endif
+    }
+    static Vector3f ex() {
+#if BOTW_GUEST_LAYOUT
+        return *botw::guest_to_host<Vector3f>(0x10549ddcu);
+#else
+        return Vector3f{1.0f, 0.0f, 0.0f};
+#endif
+    }
+    static Vector3f ey() {
+#if BOTW_GUEST_LAYOUT
+        return *botw::guest_to_host<Vector3f>(0x10549de8u);
+#else
+        return Vector3f{0.0f, 1.0f, 0.0f};
+#endif
+    }
+    static Vector3f ez() {
+#if BOTW_GUEST_LAYOUT
+        return *botw::guest_to_host<Vector3f>(0x10549df4u);
+#else
+        return Vector3f{0.0f, 0.0f, 1.0f};
+#endif
+    }
+    static Vector3f ones() {
+#if BOTW_GUEST_LAYOUT
+        return *botw::guest_to_host<Vector3f>(0x10549e00u);
+#else
+        return Vector3f{1.0f, 1.0f, 1.0f};
+#endif
+    }
+
     be<f32> x;
     be<f32> y;
     be<f32> z;
