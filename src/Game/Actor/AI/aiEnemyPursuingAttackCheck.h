@@ -11,6 +11,8 @@ class EnemyPursuingAttackCheck : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isChangeable() const;
+
   protected:
     gptr<const be<s32>> mPursuingAttackInterval_s{};
     gptr<const be<s32>> mPursuingAttackIntervalRand_s{};

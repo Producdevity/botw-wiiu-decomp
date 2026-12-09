@@ -12,6 +12,9 @@ class GolemPartsSelect : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     sead::SafeString mArmRModelMatrialName_s{};
     sead::SafeString mArmLModelMatrialName_s{};

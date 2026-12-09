@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiForestGiantClosestAttackSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -21,10 +22,17 @@ void ForestGiantClosestAttackSelect::loadParams_() {
     getStaticParam(&mFarDist_s, "FarDist");
 }
 
+bool ForestGiantClosestAttackSelect::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool ForestGiantClosestAttackSelect::isFailed() const { return forwardChildBool<0x24u>(this); }
+
 BOTW_EXPORT(0x0261fe58, &ForestGiantClosestAttackSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0261f808, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0261f85c, &ForestGiantClosestAttackSelect::init_);
 BOTW_EXPORT(0x0261fcf0, &ForestGiantClosestAttackSelect::leave_);
 BOTW_EXPORT(0x0261fcf4, &ForestGiantClosestAttackSelect::loadParams_);
+
+BOTW_EXPORT(0x0261ff14, &ForestGiantClosestAttackSelect::isFinished);
+BOTW_EXPORT(0x0261ff50, &ForestGiantClosestAttackSelect::isFailed);
 
 } // namespace uking::ai

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiInWaterKeepSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -25,5 +26,7 @@ BOTW_EXPORT(0x026d81d4, &InWaterKeepSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026d7f14, &ksys::act::ai::ActionBase::destroyBaseDefault<0x026d8360u>);
 BOTW_EXPORT(0x026d7f68, &InWaterKeepSelect::init_);
 BOTW_EXPORT(0x026d804c, &InWaterKeepSelect::loadParams_);
+
+BOTW_EXPORT(0x026d7ea8, (&constructAiZero<InWaterKeepSelect, 0x026d82d0u, 0x10114a98u, 0x4u>));
 
 } // namespace uking::ai

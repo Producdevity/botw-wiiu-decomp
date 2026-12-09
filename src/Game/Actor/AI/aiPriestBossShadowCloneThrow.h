@@ -9,6 +9,8 @@ class PriestBossShadowCloneThrow : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<f32>> mShadowCloneOffsetY_s{};
     gptr<const be<f32>> mShadowCloneRadius_s{};

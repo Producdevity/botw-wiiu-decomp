@@ -9,6 +9,9 @@ class RangeHeightSelectTwoAction : public ksys::act::ai::Action {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+
   protected:
     u8 mStatePad[0x2c]{};
     gptr<const be<f32>> mMaxY_s{};

@@ -10,6 +10,8 @@ class LumberjackTree : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
+    bool hasPreDeleteCb();
+
   protected:
     u8 mStatePad[0x17c]{};
     gptr<const be<f32>> mFallInterval_s{};

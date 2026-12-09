@@ -9,6 +9,9 @@ class WeaponEquipEnemyWakeUp : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<s32>> mWeaponIdx_s{};
     gptr<const be<s32>> mShieldIdx_s{};

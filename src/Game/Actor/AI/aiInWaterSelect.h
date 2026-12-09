@@ -13,6 +13,9 @@ class InWaterSelect : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isFailed() const;
+    bool isFinished() const;
+
   protected:
     gptr<const be<f32>> mInWaterDepth_s{};
     gptr<const be<f32>> mOutWaterDepth_s{};

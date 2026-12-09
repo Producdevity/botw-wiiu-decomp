@@ -9,6 +9,8 @@ class HorseLoopTarget : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     sead::SafeString mTargetName_s{};
     gptr<const be<bool>> mIsFlip_s{};

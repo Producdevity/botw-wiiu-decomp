@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGanonShockRoot.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -22,5 +23,7 @@ BOTW_EXPORT(0x02646198, &GanonShockRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02645930, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02645b14, &GanonShockRoot::init_);
 BOTW_EXPORT(0x02645e74, &GanonShockRoot::loadParams_);
+
+BOTW_EXPORT(0x026458c0, (&constructAiZero<GanonShockRoot, kAiCtor, 0x100fed00u>));
 
 } // namespace uking::ai

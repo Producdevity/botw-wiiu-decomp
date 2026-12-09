@@ -9,6 +9,9 @@ class AlertCreationNestOnTree : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+
   protected:
     u8 mStatePad[0x138]{};
     gptr<const be<s32>> mCreateIntervalTime_s{};

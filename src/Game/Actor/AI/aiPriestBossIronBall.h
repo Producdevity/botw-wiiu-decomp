@@ -9,6 +9,8 @@ class PriestBossIronBall : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<s32>> mIronBallWaitThunderTime_s{};
     gptr<const be<s32>> mChangeEndAnime_s{};

@@ -9,6 +9,9 @@ class CalledEnemyMove : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<f32>> mLostDist_s{};
     gptr<const be<f32>> mWaitDist_s{};

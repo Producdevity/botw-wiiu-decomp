@@ -9,6 +9,8 @@ class NPCAttentionAI : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<s32>> mDurationTime_s{};
     u8 mStatePad[0x4]{};

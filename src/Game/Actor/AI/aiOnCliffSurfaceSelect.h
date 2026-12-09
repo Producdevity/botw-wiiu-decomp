@@ -12,6 +12,9 @@ class OnCliffSurfaceSelect : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<bool>> mOnCliff_m{};
     gptr<be<bool>> mIsCliffFreeze_a{};

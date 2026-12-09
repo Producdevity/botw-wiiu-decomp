@@ -9,6 +9,10 @@ class SiteBossApproachRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool isChangeable() const;
+
   protected:
     gptr<const be<f32>> mCheckWallDist_s{};
     gptr<const be<f32>> mApproachTime_s{};

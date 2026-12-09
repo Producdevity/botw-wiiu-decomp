@@ -11,6 +11,8 @@ class MoriblinSpearNearBattle : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isChangeable() const;
+
   protected:
     gptr<const be<s32>> mBackWalkPer_s{};
     gptr<const be<s32>> mBackStepPer_s{};

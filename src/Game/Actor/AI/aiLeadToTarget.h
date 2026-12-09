@@ -10,6 +10,9 @@ class LeadToTarget : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+
   protected:
     gptr<const be<f32>> mSuccessRadius_s{};
     gptr<const be<f32>> mWaitDistance_s{};

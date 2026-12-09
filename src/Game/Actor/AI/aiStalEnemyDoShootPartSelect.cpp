@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiStalEnemyDoShootPartSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -22,5 +23,7 @@ BOTW_EXPORT(0x028ed13c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x028ed190, &StalEnemyDoShootPartSelect::init_);
 BOTW_EXPORT(0x028ed338, &StalEnemyDoShootPartSelect::leave_);
 BOTW_EXPORT(0x028ed33c, &StalEnemyDoShootPartSelect::loadParams_);
+
+BOTW_EXPORT(0x028ed0d0, (&constructAiZero<StalEnemyDoShootPartSelect, kAiCtor, 0x1015ce08u>));
 
 } // namespace uking::ai

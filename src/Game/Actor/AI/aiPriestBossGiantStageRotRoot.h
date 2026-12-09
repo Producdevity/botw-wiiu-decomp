@@ -9,6 +9,8 @@ class PriestBossGiantStageRotRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x4]{};
     gptr<const be<f32>> mCentralAngle_s{};

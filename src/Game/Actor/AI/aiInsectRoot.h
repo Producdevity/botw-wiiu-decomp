@@ -9,6 +9,10 @@ class InsectRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x80]{};
     gptr<const be<bool>> mIsEscapeInWater_s{};

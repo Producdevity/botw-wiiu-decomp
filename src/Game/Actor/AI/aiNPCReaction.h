@@ -9,6 +9,9 @@ class NPCReaction : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<be<s32>> mReactionId_d{};
     gptr<be<bool>> mIsReceiveInterest2_d{};

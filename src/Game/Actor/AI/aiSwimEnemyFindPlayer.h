@@ -9,6 +9,10 @@ class SwimEnemyFindPlayer : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x9c]{};
     gptr<const be<bool>> mIsAbleToLand_s{};

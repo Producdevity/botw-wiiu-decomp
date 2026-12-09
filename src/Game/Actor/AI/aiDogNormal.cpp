@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiDogNormal.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -24,6 +25,12 @@ void DogNormal::loadParams_() {
     getStaticParam(&mAngleTurnToPlayer_s, "AngleTurnToPlayer");
 }
 
+void DogNormal::leave_() { botw::abi::call<void>(0x02569efcu, this); }
+
 BOTW_EXPORT(0x025682c8, &DogNormal::loadParams_);
+
+BOTW_EXPORT(0x02566f74, &ksys::act::ai::ActionBase::destroyBaseDefault<0x025691c4u>);
+BOTW_EXPORT(0x025682c4, &DogNormal::leave_);
+BOTW_EXPORT(0x02568edc, &aiHandlePendingChildChange);
 
 } // namespace uking::ai

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiTargetLostCheck.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -21,10 +22,17 @@ void TargetLostCheck::loadParams_() {
     getStaticParam(&mIsLostByTeached_s, "IsLostByTeached");
 }
 
+bool TargetLostCheck::isFinished() const { return forwardOrFlagBool<0x01u, 0x2cu>(this); }
+
+bool TargetLostCheck::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
+
 BOTW_EXPORT(0x02926b24, &TargetLostCheck::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x029265d8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0292662c, &TargetLostCheck::init_);
 BOTW_EXPORT(0x029269bc, &TargetLostCheck::leave_);
 BOTW_EXPORT(0x029269c0, &TargetLostCheck::loadParams_);
+
+BOTW_EXPORT(0x02926be0, &TargetLostCheck::isFinished);
+BOTW_EXPORT(0x02926c44, &TargetLostCheck::isFailed);
 
 } // namespace uking::ai

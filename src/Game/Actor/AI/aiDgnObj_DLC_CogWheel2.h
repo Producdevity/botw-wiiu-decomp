@@ -9,6 +9,8 @@ class DgnObj_DLC_CogWheel2 : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x18]{};
     gptr<const be<bool>> mCorrectConstraint_s{};

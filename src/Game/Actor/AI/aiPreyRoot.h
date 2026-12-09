@@ -9,6 +9,8 @@ class PreyRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<s32>> mAfterEscapeForceEndState_s{};
     gptr<const be<f32>> mInWaterDepth_s{};

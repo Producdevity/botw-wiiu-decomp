@@ -1,19 +1,17 @@
-// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+// Dual-mode Wii U / native layout.
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
 class SeqTwoAction : public ksys::act::ai::Ai {
   public:
-    static constexpr u32 kLoadParamsAddr = 0x028986c0u;
-
-    void loadParams_() { botw::abi::call<void>(kLoadParamsAddr, this); }
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    BOTW_PAD(0x20, 0x0C);
+    u8 mStatePad[0xc]{};
 };
-BOTW_CHECK_SIZE(SeqTwoAction, 0x2C);
+BOTW_CHECK_SIZE(SeqTwoAction, 0x2c);
 
 } // namespace uking::ai

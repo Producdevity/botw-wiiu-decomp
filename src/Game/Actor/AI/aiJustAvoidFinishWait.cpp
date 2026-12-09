@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiJustAvoidFinishWait.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -24,5 +25,7 @@ BOTW_EXPORT(0x026dd770, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x026dd7c4, &JustAvoidFinishWait::init_);
 BOTW_EXPORT(0x026dd960, &JustAvoidFinishWait::leave_);
 BOTW_EXPORT(0x026dd964, &JustAvoidFinishWait::loadParams_);
+
+BOTW_EXPORT(0x026dd704, (&constructAiZero<JustAvoidFinishWait, kAiCtor, 0x101159c8u>));
 
 } // namespace uking::ai

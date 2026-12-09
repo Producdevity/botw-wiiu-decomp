@@ -12,6 +12,9 @@ class LynelBackStepFromTarget : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<f32>> mMoveDistMin_s{};
     gptr<const be<f32>> mMoveDist_s{};

@@ -25,7 +25,11 @@ void SiteBossLswordFireBallRoot::loadParams_() {
     getDynamicParam(&mTargetActor_d, "TargetActor");
 }
 
+bool SiteBossLswordFireBallRoot::isChangeable() const { return true; }
+
 BOTW_EXPORT(0x028badcc, &SiteBossLswordFireBallRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x028b9e54, &SiteBossLswordFireBallRoot::loadParams_);
+
+BOTW_EXPORT(0x028bae88, &SiteBossLswordFireBallRoot::isChangeable);
 
 } // namespace uking::ai

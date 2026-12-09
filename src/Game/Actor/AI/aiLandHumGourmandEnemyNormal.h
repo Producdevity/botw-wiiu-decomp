@@ -9,6 +9,8 @@ class LandHumGourmandEnemyNormal : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+
   protected:
     u8 mStatePad[0x2a0]{};
     gptr<const be<s32>> mRefindBaitTime_s{};

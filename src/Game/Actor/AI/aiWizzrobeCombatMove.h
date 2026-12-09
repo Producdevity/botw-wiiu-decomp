@@ -12,6 +12,8 @@ class WizzrobeCombatMove : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isChangeable() const;
+
   protected:
     gptr<const be<s32>> mMoveCountMin_s{};
     gptr<const be<s32>> mMoveCountMax_s{};

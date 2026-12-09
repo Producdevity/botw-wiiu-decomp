@@ -9,6 +9,8 @@ class WeakPointRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<s32>> mOwnerDamage_s{};
     gptr<const be<bool>> mIsBreakable_s{};

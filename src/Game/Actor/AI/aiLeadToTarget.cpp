@@ -33,7 +33,15 @@ void LeadToTarget::loadParams_() {
     getStaticParam(&mWaitFramesAfterArrive_s, "WaitFramesAfterArrive");
 }
 
+bool LeadToTarget::init_(sead::Heap* heap) { return true; }
+
+void LeadToTarget::leave_() {}
+
 BOTW_EXPORT(0x0272b1b0, &LeadToTarget::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0272a87c, &LeadToTarget::loadParams_);
+
+BOTW_EXPORT(0x02729a94, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x02729ae8, &LeadToTarget::init_);
+BOTW_EXPORT(0x0272a878, &LeadToTarget::leave_);
 
 } // namespace uking::ai

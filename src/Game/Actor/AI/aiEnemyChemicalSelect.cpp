@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiEnemyChemicalSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -18,9 +19,17 @@ void EnemyChemicalSelect::loadParams_() {
     getStaticParam(&mChmObjName_s, "ChmObjName");
 }
 
+bool EnemyChemicalSelect::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool EnemyChemicalSelect::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
+
 BOTW_EXPORT(0x0259d4cc, &EnemyChemicalSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0259d1ec, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0259d398, &EnemyChemicalSelect::leave_);
 BOTW_EXPORT(0x0259d39c, &EnemyChemicalSelect::loadParams_);
+
+BOTW_EXPORT(0x0259d588, &EnemyChemicalSelect::isFinished);
+
+BOTW_EXPORT(0x0259d5c4, &EnemyChemicalSelect::isFailed);
 
 } // namespace uking::ai

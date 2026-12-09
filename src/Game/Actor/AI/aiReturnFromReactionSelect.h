@@ -12,6 +12,8 @@ class ReturnFromReactionSelect : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isFailed() const;
+
   protected:
     gptr<const be<bool>> mIsChangeToNormalByFinish_s{};
     gptr<const be<bool>> mIsEnableRetFromDamage_s{};

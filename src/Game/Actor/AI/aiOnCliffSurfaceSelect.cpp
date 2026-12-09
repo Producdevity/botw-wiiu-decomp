@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiOnCliffSurfaceSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -20,10 +21,19 @@ void OnCliffSurfaceSelect::loadParams_() {
     getAITreeVariable(&mIsCliffFreeze_a, "IsCliffFreeze");
 }
 
+bool OnCliffSurfaceSelect::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool OnCliffSurfaceSelect::isFailed() const { return forwardChildBool<0x24u>(this); }
+
 BOTW_EXPORT(0x027e2d54, &OnCliffSurfaceSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x027e239c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x027e23f0, &OnCliffSurfaceSelect::init_);
 BOTW_EXPORT(0x027e2b00, &OnCliffSurfaceSelect::leave_);
 BOTW_EXPORT(0x027e2b04, &OnCliffSurfaceSelect::loadParams_);
+
+BOTW_EXPORT(0x027e2e10, &OnCliffSurfaceSelect::isFinished);
+BOTW_EXPORT(0x027e2e4c, &OnCliffSurfaceSelect::isFailed);
+
+BOTW_EXPORT(0x027e232c, (&constructAiZero<OnCliffSurfaceSelect, kAiCtor, 0x10135630u>));
 
 } // namespace uking::ai

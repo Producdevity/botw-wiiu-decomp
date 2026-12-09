@@ -10,6 +10,8 @@ class SwimEnemyRoam : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
+    bool isChangeable() const;
+
   protected:
     gptr<const be<f32>> mRoamRadius_s{};
     gptr<const be<f32>> mRoamRatio_s{};

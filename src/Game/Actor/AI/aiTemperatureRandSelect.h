@@ -12,6 +12,9 @@ class TemperatureRandSelect : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<s32>> mBaseChangeRatio_s{};
     gptr<const be<s32>> museBaseRatioTiming_s{};

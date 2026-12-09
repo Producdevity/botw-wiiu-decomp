@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiReduceDistanceToTargetPos.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -27,11 +28,18 @@ void ReduceDistanceToTargetPos::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool ReduceDistanceToTargetPos::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool ReduceDistanceToTargetPos::isFailed() const { return forwardChildBool<0x24u>(this); }
+
 BOTW_EXPORT(0x028538e4, &ReduceDistanceToTargetPos::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02852e14, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02852e68, &ReduceDistanceToTargetPos::init_);
 BOTW_EXPORT(0x02853058, &ReduceDistanceToTargetPos::enter_);
 BOTW_EXPORT(0x028531ac, &ReduceDistanceToTargetPos::leave_);
 BOTW_EXPORT(0x028531b0, &ReduceDistanceToTargetPos::loadParams_);
+
+BOTW_EXPORT(0x028539a0, &ReduceDistanceToTargetPos::isFinished);
+BOTW_EXPORT(0x028539dc, &ReduceDistanceToTargetPos::isFailed);
 
 } // namespace uking::ai

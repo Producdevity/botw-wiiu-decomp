@@ -9,6 +9,11 @@ class NPCTravelerRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool hasPreDeleteCb();
+
   protected:
     u8 mStatePad[0x180]{};
     gptr<const be<bool>> mIsRiderChangableAction_s{};

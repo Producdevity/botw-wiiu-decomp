@@ -9,6 +9,8 @@ class EnemyNormal : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<be<s32>> mPlayerSoundSealRefCount_a{};
     gptr<be<s32>> mSealNoPlayerAwnRequestCount_a{};

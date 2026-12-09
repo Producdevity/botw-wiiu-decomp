@@ -1,0 +1,14 @@
+// Dual-mode Wii U / native layout.
+#pragma once
+
+#include "Game/Actor/AI/aiSkeleton.h"
+
+namespace uking::ai {
+
+class MimicEnemyFindPlayer : public ksys::act::ai::Ai {
+  public:
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isChangeable() const;
+};
+
+} // namespace uking::ai

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiAssassinBossRoot.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -10,5 +11,7 @@ void AssassinBossRoot::loadParams_() {
 }
 
 BOTW_EXPORT(0x024f3ef0, &AssassinBossRoot::loadParams_);
+
+BOTW_EXPORT(0x024f57c8, &aiHandlePendingChildChange);
 
 } // namespace uking::ai

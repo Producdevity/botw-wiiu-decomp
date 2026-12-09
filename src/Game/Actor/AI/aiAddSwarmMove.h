@@ -12,6 +12,8 @@ class AddSwarmMove : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isFinished() const;
+
   protected:
     gptr<const be<s32>> mIgnoreSensorTime_s{};
     gptr<const be<f32>> mSubSpeed_s{};

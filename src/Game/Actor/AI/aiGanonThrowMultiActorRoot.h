@@ -9,6 +9,9 @@ class GanonThrowMultiActorRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x38]{};
     sead::SafeString mPartsName1_s{};

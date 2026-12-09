@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGolemRoot.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -15,5 +16,7 @@ void GolemRoot::loadParams_() {
 }
 
 BOTW_EXPORT(0x02661650, &GolemRoot::loadParams_);
+
+BOTW_EXPORT(0x02661d58, &aiHandlePendingChildChange);
 
 } // namespace uking::ai

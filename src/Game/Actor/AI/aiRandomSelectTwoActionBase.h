@@ -9,6 +9,12 @@ class RandomSelectTwoActionBase : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<s32>> mCorrectRateToA_s{};
     gptr<const be<s32>> mCorrectRateToB_s{};

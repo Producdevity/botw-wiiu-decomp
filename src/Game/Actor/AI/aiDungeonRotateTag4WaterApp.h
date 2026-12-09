@@ -9,6 +9,9 @@ class DungeonRotateTag4WaterApp : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<f32>> mLv0_s{};
     gptr<const be<f32>> mLv1_s{};

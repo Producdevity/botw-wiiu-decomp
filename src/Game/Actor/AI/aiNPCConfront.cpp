@@ -17,6 +17,16 @@ void NPCConfront::loadParams_() {
     getDynamicParam(&mTerrorEmitter_d, "TerrorEmitter");
 }
 
+bool NPCConfront::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048ce34u, 0x1048ce30u, 0x1012e2d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x1012e2c8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1012e2b8u>>(type);
+}
+
 BOTW_EXPORT(0x02798eec, &NPCConfront::loadParams_);
+
+BOTW_EXPORT(0x0279715c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x0279a320, &NPCConfront::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

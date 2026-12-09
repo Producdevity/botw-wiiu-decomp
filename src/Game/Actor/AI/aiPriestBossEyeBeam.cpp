@@ -16,6 +16,16 @@ void PriestBossEyeBeam::loadParams_() {
     getStaticParam(&mShotOffset_s, "ShotOffset");
 }
 
+bool PriestBossEyeBeam::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048d334u, 0x1048d330u, 0x1013d260u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x1013d250u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1013d240u>>(type);
+}
+
 BOTW_EXPORT(0x028162a4, &PriestBossEyeBeam::loadParams_);
+
+BOTW_EXPORT(0x02817514, &PriestBossEyeBeam::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

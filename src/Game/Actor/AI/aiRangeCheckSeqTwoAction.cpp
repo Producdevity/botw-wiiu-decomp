@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiRangeCheckSeqTwoAction.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -27,5 +28,7 @@ BOTW_EXPORT(0x0284e744, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x0284e798, &RangeCheckSeqTwoAction::init_);
 BOTW_EXPORT(0x0284e994, &RangeCheckSeqTwoAction::leave_);
 BOTW_EXPORT(0x0284e998, &RangeCheckSeqTwoAction::loadParams_);
+
+BOTW_EXPORT(0x0284e6d4, (&constructAiZero<RangeCheckSeqTwoAction, 0x02895838u, 0x10145ad8u, 0x8u>));
 
 } // namespace uking::ai

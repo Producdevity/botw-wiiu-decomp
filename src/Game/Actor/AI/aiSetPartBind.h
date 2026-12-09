@@ -10,6 +10,11 @@ class SetPartBind : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
+    void leave_();
+    bool isChangeable() const;
+    bool isFailed() const;
+    bool isFinished() const;
+
   protected:
     sead::SafeString mBaseNodeName_s{};
     sead::SafeString mPartialNodeName_s{};

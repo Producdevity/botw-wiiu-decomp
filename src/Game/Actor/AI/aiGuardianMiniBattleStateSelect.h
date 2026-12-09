@@ -11,6 +11,10 @@ class GuardianMiniBattleStateSelect : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isChangeable() const;
+    bool isFailed() const;
+    bool isFinished() const;
+
   protected:
     gptr<const be<f32>> mSecondLifeRatio_s{};
     gptr<const be<f32>> mFinalLifeRatio_s{};

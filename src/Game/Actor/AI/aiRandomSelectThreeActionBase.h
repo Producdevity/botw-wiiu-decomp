@@ -9,6 +9,12 @@ class RandomSelectThreeActionBase : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<f32>> mCorrectRatioA_s{};
     gptr<const be<f32>> mCorrectRatioB_s{};

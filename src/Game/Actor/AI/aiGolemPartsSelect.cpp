@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGolemPartsSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -20,9 +21,16 @@ void GolemPartsSelect::loadParams_() {
     getStaticParam(&mArmLModelMatrialName_s, "ArmLModelMatrialName");
 }
 
+bool GolemPartsSelect::isFinished() const { return forwardOrFlagBool<0x01u, 0x2cu>(this); }
+
+bool GolemPartsSelect::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
+
 BOTW_EXPORT(0x0265e3ec, &GolemPartsSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0265decc, &GolemPartsSelect::init_);
 BOTW_EXPORT(0x0265e2b8, &GolemPartsSelect::leave_);
 BOTW_EXPORT(0x0265e2bc, &GolemPartsSelect::loadParams_);
+
+BOTW_EXPORT(0x0265e4a8, &GolemPartsSelect::isFinished);
+BOTW_EXPORT(0x0265e50c, &GolemPartsSelect::isFailed);
 
 } // namespace uking::ai

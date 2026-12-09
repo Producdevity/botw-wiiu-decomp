@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiSwitchTorch.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -21,5 +22,7 @@ BOTW_EXPORT(0x029163c8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x0291641c, &SwitchTorch::init_);
 BOTW_EXPORT(0x02916878, &SwitchTorch::leave_);
 BOTW_EXPORT(0x0291687c, &SwitchTorch::loadParams_);
+
+BOTW_EXPORT(0x0291635c, (&constructAiZero<SwitchTorch, kAiCtor, 0x10163e14u>));
 
 } // namespace uking::ai

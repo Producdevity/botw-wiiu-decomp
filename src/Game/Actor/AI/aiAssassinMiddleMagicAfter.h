@@ -9,6 +9,8 @@ class AssassinMiddleMagicAfter : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+
   protected:
     u8 mStatePad[0xc]{};
     gptr<be<bool>> mIsInterseptAttack_a{};

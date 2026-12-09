@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiOctarockBattle.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -16,5 +17,8 @@ void OctarockBattle::loadParams_() {
 }
 
 BOTW_EXPORT(0x027d7934, &OctarockBattle::loadParams_);
+
+BOTW_EXPORT(0x027d7360, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0289d3e0u>);
+BOTW_EXPORT(0x027d8694, &aiHandlePendingChildChange);
 
 } // namespace uking::ai

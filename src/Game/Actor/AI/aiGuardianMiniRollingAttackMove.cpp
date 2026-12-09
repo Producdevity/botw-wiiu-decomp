@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianMiniRollingAttackMove.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -30,6 +31,18 @@ void GuardianMiniRollingAttackMove::loadParams_() {
     getStaticParam(&mBreakPillarTime_s, "BreakPillarTime");
 }
 
+bool GuardianMiniRollingAttackMove::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048c4e4u, 0x1048c4e0u, 0x1010b418u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048b3d8u, 0x1048b3dcu, 0x1010b318u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x1010b308u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1010b2f8u>>(type);
+}
+
 BOTW_EXPORT(0x02697d08, &GuardianMiniRollingAttackMove::loadParams_);
+
+BOTW_EXPORT(0x02699abc, &aiHandlePendingChildChange);
+BOTW_EXPORT(0x02699c00, &GuardianMiniRollingAttackMove::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

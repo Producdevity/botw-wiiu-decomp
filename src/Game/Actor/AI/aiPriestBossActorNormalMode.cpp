@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiPriestBossActorNormalMode.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -21,6 +22,18 @@ void PriestBossActorNormalMode::loadParams_() {
     getAITreeVariable(&mReturnFromBananaMode_a, "ReturnFromBananaMode");
 }
 
+bool PriestBossActorNormalMode::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048d1d0u, 0x1048d1ccu, 0x1013ad54u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048d0d8u, 0x1048d0dcu, 0x1013ad44u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x1013ad34u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1013ad24u>>(type);
+}
+
 BOTW_EXPORT(0x02809e4c, &PriestBossActorNormalMode::loadParams_);
+
+BOTW_EXPORT(0x0280aaa4, &aiHandlePendingChildChange);
+BOTW_EXPORT(0x0280aaec, &PriestBossActorNormalMode::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

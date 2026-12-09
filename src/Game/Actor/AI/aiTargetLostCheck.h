@@ -12,6 +12,9 @@ class TargetLostCheck : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<s32>> mLostTimer_s{};
     gptr<const be<bool>> mIsLostByScaffold_s{};

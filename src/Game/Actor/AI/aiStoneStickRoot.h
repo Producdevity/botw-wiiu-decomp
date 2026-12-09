@@ -10,6 +10,8 @@ class StoneStickRoot : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
+    bool hasUpdateForPreDeleteCb();
+
   protected:
     gptr<const sead::Vector3f> mFixPoint_s{};
 

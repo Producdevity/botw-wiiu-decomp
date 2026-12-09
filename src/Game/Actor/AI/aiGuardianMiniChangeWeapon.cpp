@@ -19,7 +19,11 @@ void GuardianMiniChangeWeapon::loadParams_() {
     getStaticParam(&mDamageASName_s, "DamageASName");
 }
 
+bool GuardianMiniChangeWeapon::isChangeable() const { return false; }
+
 BOTW_EXPORT(0x02689e78, &GuardianMiniChangeWeapon::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02689b18, &GuardianMiniChangeWeapon::loadParams_);
+
+BOTW_EXPORT(0x02689f34, &GuardianMiniChangeWeapon::isChangeable);
 
 } // namespace uking::ai

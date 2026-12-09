@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiLynelNoticeAttacked.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -23,10 +24,17 @@ void LynelNoticeAttacked::loadParams_() {
     getAITreeVariable(&mLynelNoticeAttackRepeatNum_a, "LynelNoticeAttackRepeatNum");
 }
 
+bool LynelNoticeAttacked::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool LynelNoticeAttacked::isFailed() const { return forwardChildBool<0x24u>(this); }
+
 BOTW_EXPORT(0x02748d24, &LynelNoticeAttacked::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02747f3c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02747f90, &LynelNoticeAttacked::init_);
 BOTW_EXPORT(0x027485d0, &LynelNoticeAttacked::leave_);
 BOTW_EXPORT(0x027485d4, &LynelNoticeAttacked::loadParams_);
+
+BOTW_EXPORT(0x02748de0, &LynelNoticeAttacked::isFinished);
+BOTW_EXPORT(0x02748e1c, &LynelNoticeAttacked::isFailed);
 
 } // namespace uking::ai

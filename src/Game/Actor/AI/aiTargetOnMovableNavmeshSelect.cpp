@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiTargetOnMovableNavmeshSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -20,10 +21,19 @@ void TargetOnMovableNavmeshSelect::loadParams_() {
     getStaticParam(&mOnStopCheckDist_s, "OnStopCheckDist");
 }
 
+bool TargetOnMovableNavmeshSelect::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool TargetOnMovableNavmeshSelect::isFailed() const { return forwardChildBool<0x24u>(this); }
+
 BOTW_EXPORT(0x029286d4, &TargetOnMovableNavmeshSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x029280ec, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02928140, &TargetOnMovableNavmeshSelect::init_);
 BOTW_EXPORT(0x0292858c, &TargetOnMovableNavmeshSelect::leave_);
 BOTW_EXPORT(0x02928590, &TargetOnMovableNavmeshSelect::loadParams_);
+
+BOTW_EXPORT(0x02928790, &TargetOnMovableNavmeshSelect::isFinished);
+BOTW_EXPORT(0x029287cc, &TargetOnMovableNavmeshSelect::isFailed);
+
+BOTW_EXPORT(0x0292807c, (&constructAiZero<TargetOnMovableNavmeshSelect, kAiCtor, 0x10167a98u>));
 
 } // namespace uking::ai

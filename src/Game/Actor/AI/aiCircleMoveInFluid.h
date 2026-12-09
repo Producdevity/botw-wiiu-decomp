@@ -9,6 +9,10 @@ class CircleMoveInFluid : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<f32>> mSpeed_s{};
     gptr<const be<f32>> mRadiusX_s{};

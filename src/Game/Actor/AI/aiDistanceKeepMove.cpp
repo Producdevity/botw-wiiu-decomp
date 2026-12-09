@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiDistanceKeepMove.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -28,5 +29,7 @@ BOTW_EXPORT(0x02564c04, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0296628
 BOTW_EXPORT(0x02564c58, &DistanceKeepMove::init_);
 BOTW_EXPORT(0x0256508c, &DistanceKeepMove::leave_);
 BOTW_EXPORT(0x02565090, &DistanceKeepMove::loadParams_);
+
+BOTW_EXPORT(0x02564b98, (&constructAiZero<DistanceKeepMove, 0x029661f0u, 0x100e109cu, 0x4u>));
 
 } // namespace uking::ai

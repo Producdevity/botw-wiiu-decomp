@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiChmCheck.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -21,5 +22,7 @@ BOTW_EXPORT(0x0254145c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x025414b0, &ChmCheck::init_);
 BOTW_EXPORT(0x0254169c, &ChmCheck::leave_);
 BOTW_EXPORT(0x025416a0, &ChmCheck::loadParams_);
+
+BOTW_EXPORT(0x025413f0, (&constructAiZero<ChmCheck, kAiCtor, 0x100da618u>));
 
 } // namespace uking::ai

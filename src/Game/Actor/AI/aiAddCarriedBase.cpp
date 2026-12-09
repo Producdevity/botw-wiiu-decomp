@@ -10,6 +10,20 @@ void AddCarriedBase::loadParams_() {
     getStaticParam(&mHoldOnXLinkKey_s, "HoldOnXLinkKey");
 }
 
+bool AddCarriedBase::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048b154u, 0x1048b158u, 0x100c6c10u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x100c6c00u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100c6bf0u>>(type);
+}
+
+bool AddCarriedBase::hasUpdateForPreDeleteCb() { return true; }
+
 BOTW_EXPORT(0x024beb4c, &AddCarriedBase::loadParams_);
+
+BOTW_EXPORT(0x024bef88, &AddCarriedBase::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x024c057c, &AddCarriedBase::hasUpdateForPreDeleteCb);
 
 } // namespace uking::ai

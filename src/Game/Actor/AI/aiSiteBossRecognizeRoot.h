@@ -9,6 +9,10 @@ class SiteBossRecognizeRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x1c]{};
     gptr<const be<s32>> mIgnoreWaprDistMax_s{};

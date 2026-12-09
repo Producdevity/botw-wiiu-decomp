@@ -9,6 +9,10 @@ class NpcMoveToAnchor : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<be<bool>> mIsTurnToAnchorDir_d{};
     gptr<be<bool>> mIsAlignmentAnchor_d{};

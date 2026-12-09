@@ -15,6 +15,23 @@ void PriestBossSlowWarpMove::loadParams_() {
     getDynamicParam(&mAfterImage1Pos_d, "AfterImage1Pos");
 }
 
+bool PriestBossSlowWarpMove::init_(sead::Heap* heap) { return true; }
+
+void PriestBossSlowWarpMove::leave_() {}
+
+bool PriestBossSlowWarpMove::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048d53cu, 0x1048d538u, 0x101432f4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x101432e4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101432d4u>>(type);
+}
+
 BOTW_EXPORT(0x0283f9a8, &PriestBossSlowWarpMove::loadParams_);
+
+BOTW_EXPORT(0x0283ee6c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x0283eec0, &PriestBossSlowWarpMove::init_);
+BOTW_EXPORT(0x0283f9a4, &PriestBossSlowWarpMove::leave_);
+BOTW_EXPORT(0x02840748, &PriestBossSlowWarpMove::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

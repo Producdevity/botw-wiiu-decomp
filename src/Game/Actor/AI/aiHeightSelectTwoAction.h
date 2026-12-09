@@ -11,6 +11,9 @@ class HeightSelectTwoAction : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<s32>> mSelectCheckInterval_s{};
     gptr<const be<f32>> mHeightMin_s{};

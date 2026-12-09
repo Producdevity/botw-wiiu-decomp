@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiEnemyAttackAndAway.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -18,8 +19,12 @@ void EnemyAttackAndAway::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool EnemyAttackAndAway::isChangeable() const { return forwardChildBool<0x34u>(this); }
+
 BOTW_EXPORT(0x025905d8, &EnemyAttackAndAway::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0258f6f8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0258fd78, &EnemyAttackAndAway::loadParams_);
+
+BOTW_EXPORT(0x02590694, &EnemyAttackAndAway::isChangeable);
 
 } // namespace uking::ai

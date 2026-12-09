@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiHeightSelectTwoAction.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -20,9 +21,16 @@ void HeightSelectTwoAction::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool HeightSelectTwoAction::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool HeightSelectTwoAction::isFailed() const { return forwardChildBool<0x24u>(this); }
+
 BOTW_EXPORT(0x026a7d3c, &HeightSelectTwoAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026a70a8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x026a761c, &HeightSelectTwoAction::leave_);
 BOTW_EXPORT(0x026a7620, &HeightSelectTwoAction::loadParams_);
+
+BOTW_EXPORT(0x026a7df8, &HeightSelectTwoAction::isFinished);
+BOTW_EXPORT(0x026a7e34, &HeightSelectTwoAction::isFailed);
 
 } // namespace uking::ai

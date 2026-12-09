@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiNearCreateAppearTypeSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -24,5 +25,7 @@ BOTW_EXPORT(0x02786e1c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x02786e70, &NearCreateAppearTypeSelect::init_);
 BOTW_EXPORT(0x02786ea8, &NearCreateAppearTypeSelect::leave_);
 BOTW_EXPORT(0x02786eac, &NearCreateAppearTypeSelect::loadParams_);
+
+BOTW_EXPORT(0x02786db0, (&constructAiZero<NearCreateAppearTypeSelect, kAiCtor, 0x1012c31cu>));
 
 } // namespace uking::ai

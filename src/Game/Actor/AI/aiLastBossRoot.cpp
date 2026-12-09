@@ -22,8 +22,12 @@ void LastBossRoot::loadParams_() {
     getStaticParam(&mAuraDemoDownEntry_s, "AuraDemoDownEntry");
 }
 
+bool LastBossRoot::hasPreDeleteCb() { return true; }
+
 BOTW_EXPORT(0x02720c04, &LastBossRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02720cc8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x027206d8, &LastBossRoot::loadParams_);
+
+BOTW_EXPORT(0x02720cc0, &LastBossRoot::hasPreDeleteCb);
 
 } // namespace uking::ai

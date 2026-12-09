@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiDamageAttrSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -20,10 +21,19 @@ void DamageAttrSelect::loadParams_() {
     getStaticParam(&mOption_s, "Option");
 }
 
+bool DamageAttrSelect::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool DamageAttrSelect::isFailed() const { return forwardChildBool<0x24u>(this); }
+
 BOTW_EXPORT(0x0255acfc, &DamageAttrSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0255aa08, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0255aa5c, &DamageAttrSelect::init_);
 BOTW_EXPORT(0x0255abc8, &DamageAttrSelect::leave_);
 BOTW_EXPORT(0x0255abcc, &DamageAttrSelect::loadParams_);
+
+BOTW_EXPORT(0x0255adb8, &DamageAttrSelect::isFinished);
+BOTW_EXPORT(0x0255adf4, &DamageAttrSelect::isFailed);
+
+BOTW_EXPORT(0x0255a998, (&constructAiZero<DamageAttrSelect, kAiCtor, 0x100de9c0u>));
 
 } // namespace uking::ai

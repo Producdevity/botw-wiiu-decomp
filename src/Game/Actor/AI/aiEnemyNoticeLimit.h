@@ -11,6 +11,9 @@ class EnemyNoticeLimit : public ksys::act::ai::Ai {
     bool init_(sead::Heap* heap);
     void loadParams_();
 
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<s32>> mOverNum_s{};
 

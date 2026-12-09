@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiTimeControlTagRoot.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -36,5 +37,7 @@ BOTW_EXPORT(0x029350a4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x029350f8, &TimeControlTagRoot::init_);
 BOTW_EXPORT(0x02935654, &TimeControlTagRoot::leave_);
 BOTW_EXPORT(0x02935658, &TimeControlTagRoot::loadParams_);
+
+BOTW_EXPORT(0x02934ff0, (&constructAiZero<TimeControlTagRoot, kAiCtor, 0x1016a6c0u>));
 
 } // namespace uking::ai

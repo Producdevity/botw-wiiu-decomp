@@ -9,6 +9,10 @@ class NPCHorseRide : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool hasPreDeleteCb();
+
   protected:
     u8 mStatePad[0x74]{};
     gptr<const be<s32>> mGearLevel_s{};

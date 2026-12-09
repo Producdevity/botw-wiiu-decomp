@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGiantRoamSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -22,5 +23,7 @@ BOTW_EXPORT(0x02656e14, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x02656e68, &GiantRoamSelect::init_);
 BOTW_EXPORT(0x02656f38, &GiantRoamSelect::leave_);
 BOTW_EXPORT(0x02656f3c, &GiantRoamSelect::loadParams_);
+
+BOTW_EXPORT(0x02656da8, (&constructAiZero<GiantRoamSelect, kAiCtor, 0x101013b8u>));
 
 } // namespace uking::ai

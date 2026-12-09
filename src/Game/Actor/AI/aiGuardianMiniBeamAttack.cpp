@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianMiniBeamAttack.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -17,5 +18,8 @@ void GuardianMiniBeamAttack::loadParams_() {
 }
 
 BOTW_EXPORT(0x02684580, &GuardianMiniBeamAttack::loadParams_);
+
+BOTW_EXPORT(0x02682ef0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x026a4a38u>);
+BOTW_EXPORT(0x02684da8, &aiHandlePendingChildChange);
 
 } // namespace uking::ai

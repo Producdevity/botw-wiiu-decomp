@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiRailMoveRandomIgnoreStop.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 

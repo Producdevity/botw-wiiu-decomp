@@ -11,6 +11,8 @@ class NPCTravel : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool hasPreDeleteCb();
+
   protected:
     u8 mStatePad[0x2c]{};
     gptr<const be<f32>> mWaitHorseReturnDist_s{};

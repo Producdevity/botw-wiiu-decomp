@@ -28,9 +28,13 @@ void ChangeWeatherTagRoot::loadParams_() {
     getMapUnitParam(&mFogMinusCorrection_m, "FogMinusCorrection");
 }
 
+void ChangeWeatherTagRoot::leave_() { botw::abi::call<void>(0x025380d4u, this); }
+
 BOTW_EXPORT(0x02539024, &ChangeWeatherTagRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025390e0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02537f84, &ChangeWeatherTagRoot::init_);
 BOTW_EXPORT(0x025385b8, &ChangeWeatherTagRoot::loadParams_);
+
+BOTW_EXPORT(0x025385b4, &ChangeWeatherTagRoot::leave_);
 
 } // namespace uking::ai

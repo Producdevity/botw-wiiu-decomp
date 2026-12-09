@@ -24,10 +24,14 @@ void LandHumEnemyThrowWeapon::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool LandHumEnemyThrowWeapon::isChangeable() const { return false; }
+
 BOTW_EXPORT(0x02709220, &LandHumEnemyThrowWeapon::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02707764, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02707a68, &LandHumEnemyThrowWeapon::enter_);
 BOTW_EXPORT(0x02708900, &LandHumEnemyThrowWeapon::leave_);
 BOTW_EXPORT(0x02708904, &LandHumEnemyThrowWeapon::loadParams_);
+
+BOTW_EXPORT(0x027092dc, &LandHumEnemyThrowWeapon::isChangeable);
 
 } // namespace uking::ai

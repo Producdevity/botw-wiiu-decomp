@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiSignalSendingMagneStickAcceptor.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -24,5 +25,7 @@ BOTW_EXPORT(0x028a1398, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x028a13ec, &SignalSendingMagneStickAcceptor::init_);
 BOTW_EXPORT(0x028a1808, &SignalSendingMagneStickAcceptor::leave_);
 BOTW_EXPORT(0x028a180c, &SignalSendingMagneStickAcceptor::loadParams_);
+
+BOTW_EXPORT(0x028a132c, (&constructAiZero<SignalSendingMagneStickAcceptor, kAiCtor, 0x10153088u>));
 
 } // namespace uking::ai

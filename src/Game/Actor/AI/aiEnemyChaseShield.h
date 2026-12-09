@@ -9,6 +9,8 @@ class EnemyChaseShield : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<ksys::act::BaseProcLink> mTargetWeapon_d{};
     gptr<const be<s32>> mEquipItemSearchIdx_s{};

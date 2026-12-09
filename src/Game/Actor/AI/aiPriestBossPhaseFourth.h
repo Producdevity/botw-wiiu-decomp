@@ -9,6 +9,8 @@ class PriestBossPhaseFourth : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+
   protected:
     u8 mStatePad[0x30]{};
     gptr<const be<s32>> mSimAtkMax_s{};

@@ -35,6 +35,16 @@ void DragonRoot::loadParams_() {
     getAITreeVariable(&mCreateRailName_a, "CreateRailName");
 }
 
+bool DragonRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048baa8u, 0x1048baacu, 0x100e4000u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048b8dcu, 0x1048b8d8u, 0x100e3eb0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x100e3ea0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100e3e90u>>(type);
+}
+
 BOTW_EXPORT(0x0257a494, &DragonRoot::loadParams_);
+
+BOTW_EXPORT(0x0257e9ac, &DragonRoot::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

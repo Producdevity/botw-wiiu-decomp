@@ -10,6 +10,10 @@ class LifeChangeDemoCaller : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
+    bool isFinished() const;
+    bool isFailed() const;
+    bool isChangeable() const;
+
   protected:
     gptr<const be<f32>> mLifeRatio_s{};
     gptr<const be<bool>> mOnlyOnce_s{};

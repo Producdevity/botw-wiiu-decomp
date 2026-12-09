@@ -13,6 +13,19 @@ void MagicBattle::loadParams_() {
     getStaticParam(&mAttackPowDirect_s, "AttackPowDirect");
 }
 
+bool MagicBattle::init_(sead::Heap* heap) { return true; }
+
+bool MagicBattle::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048cba0u, 0x1048cba4u, 0x10124ce8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048b288u, 0x1048b284u, 0x10124cc8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x10124cb8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10124c40u>>(type);
+}
+
 BOTW_EXPORT(0x02756d78, &MagicBattle::loadParams_);
+
+BOTW_EXPORT(0x02756798, &MagicBattle::init_);
+BOTW_EXPORT(0x027579fc, &MagicBattle::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

@@ -9,6 +9,9 @@ class HorseRiddenByNPC : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x8]{};
     gptr<const be<f32>> mNavMeshCharacterScaleAtPrecise_s{};

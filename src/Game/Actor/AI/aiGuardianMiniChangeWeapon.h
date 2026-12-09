@@ -10,6 +10,8 @@ class GuardianMiniChangeWeapon : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
+    bool isChangeable() const;
+
   protected:
     gptr<const be<s32>> mRotValue_s{};
     gptr<const be<f32>> mRotSpeed_s{};

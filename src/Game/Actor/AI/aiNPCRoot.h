@@ -9,6 +9,10 @@ class NPCRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool hasPreDeleteCb();
+
   protected:
     gptr<const be<s32>> mReleaseInterest2Time_s{};
     gptr<const be<f32>> mPlayerHitVelocity_s{};

@@ -29,8 +29,12 @@ void EnemyNoiseTarget::loadParams_() {
     getAITreeVariable(&mIsTrgChangeUnderWaterState_a, "IsTrgChangeUnderWaterState");
 }
 
+void EnemyNoiseTarget::leave_() { botw::abi::call<void>(0x025bee94u, this); }
+
 BOTW_EXPORT(0x025c18e4, &EnemyNoiseTarget::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025bee8c, &EnemyNoiseTarget::init_);
 BOTW_EXPORT(0x025c1038, &EnemyNoiseTarget::loadParams_);
+
+BOTW_EXPORT(0x025c1034, &EnemyNoiseTarget::leave_);
 
 } // namespace uking::ai
