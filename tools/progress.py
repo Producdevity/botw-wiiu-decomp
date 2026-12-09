@@ -137,7 +137,7 @@ def write_progress_map(
     total_h = header_h + map_h + legend_h
     states_spec = (
         ("decompiled", "#2ea043", "Decompiled"),
-        ("named", "#1f6feb", "Named (ready to port)"),
+        ("named", "#1f6feb", "Named"),
         ("remaining", "#21262d", "Remaining .text"),
     )
 
