@@ -8,6 +8,7 @@ namespace uking::ai {
 class TargetTypeSelector : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void leave_();
 
   protected:
     u8 mStatePad[0x8]{};

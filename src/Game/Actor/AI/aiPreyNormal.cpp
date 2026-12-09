@@ -1,8 +1,17 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiPreyNormal.h"
+
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+bool PreyNormal::init_(sead::Heap* heap) {
+    virtualCall<void>(this, 0x0Cu, 8, heap);
+    return true;
+}
+
+void PreyNormal::leave_() { botw::abi::call<void>(0x02950880u, rawPtr(mActor)); }
 
 void PreyNormal::loadParams_() {
     getStaticParam(&mChangeBattleStateRadius_s, "ChangeBattleStateRadius");
@@ -34,8 +43,9 @@ bool PreyNormal::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10160c64u>>(type);
 }
 
+BOTW_EXPORT(0x027f0ce8, &PreyNormal::init_);
+BOTW_EXPORT(0x027f5fa0, &PreyNormal::leave_);
 BOTW_EXPORT(0x027f606c, &PreyNormal::loadParams_);
-
 BOTW_EXPORT(0x027f9758, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x027f9794, &aiPostLeave);
 BOTW_EXPORT(0x0290777c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x027f0bf0u>);

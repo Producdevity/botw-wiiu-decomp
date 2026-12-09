@@ -7,7 +7,9 @@ namespace uking::ai {
 
 class SiteBossRoot : public ksys::act::ai::Ai {
   public:
+    void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message& message);
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

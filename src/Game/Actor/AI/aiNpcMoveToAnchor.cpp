@@ -1,7 +1,18 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiNpcMoveToAnchor.h"
 
+#include "Game/Actor/AI/aiGuest.h"
+
 namespace uking::ai {
+
+namespace {
+
+struct AnchorParamPack {
+    u8 entries[32 * 52];
+    be<s32> count;
+};
+
+} // namespace
 
 void NpcMoveToAnchor::loadParams_() {
     getDynamicParam(&mIsTurnToAnchorDir_d, "IsTurnToAnchorDir");
@@ -11,7 +22,44 @@ void NpcMoveToAnchor::loadParams_() {
     getDynamicParam(&mASKeyName_d, "ASKeyName");
 }
 
-bool NpcMoveToAnchor::init_(sead::Heap* heap) { return true; }
+bool NpcMoveToAnchor::init_(sead::Heap*) { return true; }
+
+void NpcMoveToAnchor::enter_(ksys::act::ai::InlineParamPack*) {
+    if (!botw::abi::call<bool>(0x027b0cd0u, this, reinterpret_cast<u8*>(this) + 0x40u,
+                               reinterpret_cast<u8*>(this) + 0x4Cu)) {
+        aiSetFailed(this);
+        return;
+    }
+
+    const char* as_key_top = rawPtr(mASKeyName_d.mStringTop);
+    const u8 empty_ch = botw::global_at<u8, 0x10263a00u>();
+    const char* chosen_key =
+        (static_cast<u8>(as_key_top[0]) == empty_ch) ? rodataStr<0x1012feb0u>("Wait") : as_key_top;
+    botw::GuestLocal<sead::SafeString> key_ss(chosen_key);
+
+    botw::GuestLocal<AnchorParamPack> pack;
+    botw::abi::call<void>(0x0420cbd8u, pack.ptr(), 32u, 52u, 0x027b1a94u);
+    pack->count = 0;
+
+    {
+        botw::GuestCString cs("TargetPos");
+        botw::GuestLocal<sead::SafeString> key(cs.cstr());
+        botw::abi::call<void>(0x030ec7dcu, pack.ptr(), reinterpret_cast<u8*>(this) + 0x40u,
+                              key.ptr(), -1);
+    }
+
+    {
+        botw::GuestCString cs("DynASKeyName");
+        botw::GuestLocal<sead::SafeString> key(cs.cstr());
+        virtualCall<void>(key_ss.ptr(), 0x04u, 2);
+        botw::abi::call<void>(0x030ec604u, pack.ptr(), rawPtr(key_ss->mStringTop), key.ptr(), 0u,
+                              -1);
+    }
+
+    aiChangeChildRaw(this, rodataStr<0x1012feb8u>("移動"),
+                     reinterpret_cast<ksys::act::ai::InlineParamPack*>(pack.ptr()));
+    botw::abi::call<void>(0x0420cd64u, pack.ptr(), 32u, 52u, 0x027b1b30u, 0u, 0u);
+}
 
 void NpcMoveToAnchor::leave_() {}
 
@@ -27,6 +75,7 @@ BOTW_EXPORT(0x027b13f4, &NpcMoveToAnchor::loadParams_);
 
 BOTW_EXPORT(0x027b0c74, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x027b0cc8, &NpcMoveToAnchor::init_);
+BOTW_EXPORT(0x027b0d94, &NpcMoveToAnchor::enter_);
 BOTW_EXPORT(0x027b13f0, &NpcMoveToAnchor::leave_);
 BOTW_EXPORT(0x027b1f74, &NpcMoveToAnchor::checkDerivedRuntimeTypeInfo);
 

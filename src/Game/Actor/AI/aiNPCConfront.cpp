@@ -1,7 +1,31 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiNPCConfront.h"
 
+#include "Game/Actor/AI/aiGuest.h"
+
 namespace uking::ai {
+
+namespace {
+
+using NpcTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104868f8u, 0x104868f4u, 0x1012e318u>;
+using ActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485cdcu, 0x10485cd8u, 0x1012e2e8u>;
+
+struct ActorAcquireHandle {
+    u8 flag0{};
+    u8 pad1[3]{};
+    be<u32> ptr4{};
+    u8 flag8{};
+    u8 pad9[3]{};
+};
+
+struct InlineParamPackBuf {
+    u8 entries[52 * 32]{};
+    be<s32> count{};
+};
+
+} // namespace
+
+void NPCConfront::leave_() { botw::abi::call<void>(0x0294c5ccu, rawPtr(mActor), 1); }
 
 void NPCConfront::loadParams_() {
     getStaticParam(&mCounterGuardCount_s, "CounterGuardCount");
@@ -24,6 +48,7 @@ bool NPCConfront::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1012e2b8u>>(type);
 }
 
+BOTW_EXPORT(0x02798ee0, &NPCConfront::leave_);
 BOTW_EXPORT(0x02798eec, &NPCConfront::loadParams_);
 
 BOTW_EXPORT(0x0279715c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);

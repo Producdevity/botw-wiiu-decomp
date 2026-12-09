@@ -8,6 +8,7 @@ namespace uking::ai {
 class TreasureBox : public ksys::act::ai::Ai {
   public:
     void loadParams_();
+    bool handleMessage_(const ksys::Message& message);
 
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

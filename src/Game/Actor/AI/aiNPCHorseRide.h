@@ -7,8 +7,8 @@ namespace uking::ai {
 
 class NPCHorseRide : public ksys::act::ai::Ai {
   public:
+    bool init_(sead::Heap* heap);
     void loadParams_();
-
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
     bool hasPreDeleteCb();
