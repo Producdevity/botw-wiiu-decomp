@@ -11,6 +11,18 @@ void LastBossRandomHighWarp::loadParams_() {
     getStaticParam(&mLifeCondition_s, "LifeCondition");
 }
 
+bool LastBossRandomHighWarp::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048990cu, 0x10489910u, 0x100784f8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104898f0u, 0x104898ecu, 0x100784e8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100784d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100784c8u>>(type);
+}
+
 BOTW_EXPORT(0x022ddb28, &LastBossRandomHighWarp::loadParams_);
+
+BOTW_EXPORT(0x022dd864, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022d2f54u>);
+BOTW_EXPORT(0x022ddef0, &LastBossRandomHighWarp::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

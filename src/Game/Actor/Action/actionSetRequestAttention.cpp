@@ -21,10 +21,14 @@ void SetRequestAttention::loadParams_() {
     getStaticParam(&mAttName_s, "AttName");
 }
 
+void SetRequestAttention::calc_() {}
+
 BOTW_EXPORT(0x023a9200, &SetRequestAttention::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023a8f90, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023a8fe4, &SetRequestAttention::init_);
 BOTW_EXPORT(0x023a9088, &SetRequestAttention::leave_);
 BOTW_EXPORT(0x023a908c, &SetRequestAttention::loadParams_);
+
+BOTW_EXPORT(0x023a9084, &SetRequestAttention::calc_);
 
 } // namespace uking::action

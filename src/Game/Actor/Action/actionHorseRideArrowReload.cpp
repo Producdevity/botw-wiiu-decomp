@@ -1,0 +1,18 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionHorseRideArrowReload.h"
+
+namespace uking::action {
+
+bool HorseRideArrowReload::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489510u, 0x10489514u, 0x1006d6c8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104894e0u, 0x104894e4u, 0x1006d6b8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1006d6a8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006d698u>>(type);
+}
+
+BOTW_EXPORT(0x02295888, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02296800u>);
+BOTW_EXPORT(0x02295ff8, &HorseRideArrowReload::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

@@ -1,0 +1,19 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionBackStepAttack.h"
+
+namespace uking::action {
+
+bool BackStepAttack::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487824u, 0x10487828u, 0x10020120u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487814u, 0x10487818u, 0x10020110u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048780cu, 0x10487810u, 0x10020100u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100200c8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100200b8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100200a8u>>(type);
+}
+
+BOTW_EXPORT(0x020fb4f0, &BackStepAttack::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

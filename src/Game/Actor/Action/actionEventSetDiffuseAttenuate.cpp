@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventSetDiffuseAttenuate.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool EventSetDiffuseAttenuate::checkDerivedRuntimeTypeInfo(
@@ -25,5 +27,7 @@ BOTW_EXPORT(0x021bc6d8, &EventSetDiffuseAttenuate::init_);
 BOTW_EXPORT(0x021bc6e0, &EventSetDiffuseAttenuate::enter_);
 BOTW_EXPORT(0x021bc720, &EventSetDiffuseAttenuate::leave_);
 BOTW_EXPORT(0x021bc724, &EventSetDiffuseAttenuate::loadParams_);
+
+BOTW_EXPORT(0x021bc618, &constructAction<EventSetDiffuseAttenuate, 0x1004244cu>);
 
 } // namespace uking::action

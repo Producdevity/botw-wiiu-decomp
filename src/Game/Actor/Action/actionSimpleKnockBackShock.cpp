@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSimpleKnockBackShock.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool SimpleKnockBackShock::checkDerivedRuntimeTypeInfo(
@@ -26,5 +28,7 @@ BOTW_EXPORT(0x023b9aec, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023b9b40, &SimpleKnockBackShock::init_);
 BOTW_EXPORT(0x023ba028, &SimpleKnockBackShock::leave_);
 BOTW_EXPORT(0x023ba02c, &SimpleKnockBackShock::loadParams_);
+
+BOTW_EXPORT(0x023b9a60, &constructAction<SimpleKnockBackShock, 0x1009f8fcu>);
 
 } // namespace uking::action

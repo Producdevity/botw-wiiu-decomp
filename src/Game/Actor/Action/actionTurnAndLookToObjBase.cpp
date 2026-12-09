@@ -14,6 +14,25 @@ void TurnAndLookToObjBase::loadParams_() {
     getDynamicParam(&mTurnPosition_d, "TurnPosition");
 }
 
+bool TurnAndLookToObjBase::init_(sead::Heap* heap) { return true; }
+
+void TurnAndLookToObjBase::leave_() {}
+
+bool TurnAndLookToObjBase::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104899a4u, 0x104899a8u, 0x100b436cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048999cu, 0x104899a0u, 0x100b435cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100b433cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100b432cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b431cu>>(type);
+}
+
 BOTW_EXPORT(0x02432958, &TurnAndLookToObjBase::loadParams_);
+
+BOTW_EXPORT(0x024328f0, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x02432944, &TurnAndLookToObjBase::init_);
+BOTW_EXPORT(0x02432954, &TurnAndLookToObjBase::leave_);
+BOTW_EXPORT(0x024353f0, &TurnAndLookToObjBase::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

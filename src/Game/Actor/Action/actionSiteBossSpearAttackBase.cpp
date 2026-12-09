@@ -25,6 +25,20 @@ void SiteBossSpearAttackBase::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool SiteBossSpearAttackBase::init_(sead::Heap* heap) { return true; }
+
+bool SiteBossSpearAttackBase::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a794u, 0x1048a790u, 0x100a3b30u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100a3b20u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a3b10u>>(type);
+}
+
 BOTW_EXPORT(0x023d76dc, &SiteBossSpearAttackBase::loadParams_);
+
+BOTW_EXPORT(0x023d6b38, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x023d6b8c, &SiteBossSpearAttackBase::init_);
+BOTW_EXPORT(0x023d8004, &SiteBossSpearAttackBase::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

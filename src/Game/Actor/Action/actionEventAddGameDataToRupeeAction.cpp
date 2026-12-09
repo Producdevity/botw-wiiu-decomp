@@ -8,6 +8,23 @@ void EventAddGameDataToRupeeAction::loadParams_() {
     getDynamicParam(&mGameDataIntAddValueName_d, "GameDataIntAddValueName");
 }
 
+bool EventAddGameDataToRupeeAction::init_(sead::Heap* heap) { return true; }
+
+void EventAddGameDataToRupeeAction::leave_() {}
+
+bool EventAddGameDataToRupeeAction::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104882bcu, 0x104882c0u, 0x1003badcu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1003baccu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003babcu>>(type);
+}
+
 BOTW_EXPORT(0x02197414, &EventAddGameDataToRupeeAction::loadParams_);
+
+BOTW_EXPORT(0x021972d0, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x02197324, &EventAddGameDataToRupeeAction::init_);
+BOTW_EXPORT(0x02197410, &EventAddGameDataToRupeeAction::leave_);
+BOTW_EXPORT(0x02197ac4, &EventAddGameDataToRupeeAction::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

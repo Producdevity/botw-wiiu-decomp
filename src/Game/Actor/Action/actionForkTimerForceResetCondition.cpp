@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkTimerForceResetCondition.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 void ForkTimerForceResetCondition::loadParams_() {
@@ -8,6 +10,23 @@ void ForkTimerForceResetCondition::loadParams_() {
     getStaticParam(&mResetCondition_s, "ResetCondition");
 }
 
+bool ForkTimerForceResetCondition::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488e4cu, 0x10488e50u, 0x1005ace0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104881a0u, 0x104881a4u, 0x1005acd0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488198u, 0x1048819cu, 0x1005acc0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487c80u, 0x10487c84u, 0x1005acb0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1005aca0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005ac90u>>(type);
+}
+
 BOTW_EXPORT(0x02225e5c, &ForkTimerForceResetCondition::loadParams_);
+
+BOTW_EXPORT(0x02225d10, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022254ecu>);
+BOTW_EXPORT(0x02226074, &ForkTimerForceResetCondition::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x02225ca4,
+            &constructActionWithPad<ForkTimerForceResetCondition, 0x1005ad38u, 0x0222547cu, 0x14u>);
 
 } // namespace uking::action

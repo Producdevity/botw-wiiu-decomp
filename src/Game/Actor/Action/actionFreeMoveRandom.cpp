@@ -15,6 +15,18 @@ void FreeMoveRandom::loadParams_() {
     getStaticParam(&mMoveAreaRadius_s, "MoveAreaRadius");
 }
 
+bool FreeMoveRandom::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488ec0u, 0x10488ebcu, 0x1005c584u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104882a0u, 0x1048829cu, 0x1005c574u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1005c564u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005c554u>>(type);
+}
+
 BOTW_EXPORT(0x0222d098, &FreeMoveRandom::loadParams_);
+
+BOTW_EXPORT(0x0222d000, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0222a804u>);
+BOTW_EXPORT(0x0222e4dc, &FreeMoveRandom::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

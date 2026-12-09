@@ -20,6 +20,15 @@ void BalloonBase::loadParams_() {
     getAITreeVariable(&mIsFlyingBalloon_a, "IsFlyingBalloon");
 }
 
+bool BalloonBase::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048784cu, 0x10487850u, 0x10021404u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100213e4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100213d4u>>(type);
+}
+
 BOTW_EXPORT(0x02102ec4, &BalloonBase::loadParams_);
+
+BOTW_EXPORT(0x02103960, &BalloonBase::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

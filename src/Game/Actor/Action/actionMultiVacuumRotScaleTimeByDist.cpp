@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionMultiVacuumRotScaleTimeByDist.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool MultiVacuumRotScaleTimeByDist::checkDerivedRuntimeTypeInfo(
@@ -29,5 +31,9 @@ BOTW_EXPORT(0x023047f8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02303d0
 BOTW_EXPORT(0x0230484c, &MultiVacuumRotScaleTimeByDist::init_);
 BOTW_EXPORT(0x023048fc, &MultiVacuumRotScaleTimeByDist::leave_);
 BOTW_EXPORT(0x02304900, &MultiVacuumRotScaleTimeByDist::loadParams_);
+
+BOTW_EXPORT(
+    0x0230478c,
+    &constructActionWithPad<MultiVacuumRotScaleTimeByDist, 0x1007ef3cu, 0x02303c58u, 0x140u>);
 
 } // namespace uking::action

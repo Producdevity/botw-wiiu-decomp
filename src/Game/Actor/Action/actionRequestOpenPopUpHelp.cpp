@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionRequestOpenPopUpHelp.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool RequestOpenPopUpHelp::checkDerivedRuntimeTypeInfo(
@@ -19,5 +21,7 @@ BOTW_EXPORT(0x023868f8, &RequestOpenPopUpHelp::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02386220, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023862fc, &RequestOpenPopUpHelp::init_);
 BOTW_EXPORT(0x02386304, &RequestOpenPopUpHelp::loadParams_);
+
+BOTW_EXPORT(0x023861b4, &constructAction<RequestOpenPopUpHelp, 0x100953b0u>);
 
 } // namespace uking::action

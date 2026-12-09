@@ -22,6 +22,18 @@ void RemainsWaterChaseBulletMove::loadParams_() {
     getMapUnitParam(&mRemainsWaterBulletOffset_m, "RemainsWaterBulletOffset");
 }
 
+bool RemainsWaterChaseBulletMove::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a2a4u, 0x1048a2a0u, 0x10094084u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048a274u, 0x1048a270u, 0x10094074u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10094064u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10094054u>>(type);
+}
+
 BOTW_EXPORT(0x0237f844, &RemainsWaterChaseBulletMove::loadParams_);
+
+BOTW_EXPORT(0x0237f568, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0237aebcu>);
+BOTW_EXPORT(0x02380bd0, &RemainsWaterChaseBulletMove::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

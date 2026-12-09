@@ -7,6 +7,8 @@ namespace uking::action {
 
 class PlayerSideStep : public ksys::act::ai::Action {
   public:
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isChangeable() const;
     void loadParams_();
 
   protected:

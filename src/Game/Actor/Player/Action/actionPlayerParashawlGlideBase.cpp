@@ -18,6 +18,22 @@ void PlayerParashawlGlideBase::loadParams_() {
     getStaticParam(&mGlideNoSideAngle_s, "GlideNoSideAngle");
 }
 
+bool PlayerParashawlGlideBase::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048ff70u, 0x10491010u, 0x101d5038u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048999cu, 0x104899a0u, 0x101d5028u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x101d5018u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x101d5008u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d4ff8u>>(type);
+}
+
+bool PlayerParashawlGlideBase::isChangeable() const { return true; }
+
 BOTW_EXPORT(0x02cb8a48, &PlayerParashawlGlideBase::loadParams_);
+
+BOTW_EXPORT(0x02cb8eb4, &PlayerParashawlGlideBase::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02cb8ff4, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x02cb9048, &PlayerParashawlGlideBase::isChangeable);
 
 } // namespace uking::action

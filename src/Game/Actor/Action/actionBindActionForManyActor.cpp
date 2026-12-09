@@ -1,0 +1,17 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionBindActionForManyActor.h"
+
+namespace uking::action {
+
+bool BindActionForManyActor::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487a00u, 0x10487a04u, 0x100259c8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104879f8u, 0x104879fcu, 0x100259b8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10025998u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10025988u>>(type);
+}
+
+BOTW_EXPORT(0x0211809c, &BindActionForManyActor::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

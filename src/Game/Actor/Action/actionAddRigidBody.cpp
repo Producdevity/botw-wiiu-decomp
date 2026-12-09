@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAddRigidBody.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool AddRigidBody::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -24,5 +26,7 @@ BOTW_EXPORT(0x020b4cb0, &AddRigidBody::init_);
 BOTW_EXPORT(0x020b4cb8, &AddRigidBody::enter_);
 BOTW_EXPORT(0x020b4dc4, &AddRigidBody::leave_);
 BOTW_EXPORT(0x020b4dc8, &AddRigidBody::loadParams_);
+
+BOTW_EXPORT(0x020b4bf0, &constructAction<AddRigidBody, 0x10015228u>);
 
 } // namespace uking::action

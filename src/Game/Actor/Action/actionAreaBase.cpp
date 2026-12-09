@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAreaBase.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool AreaBase::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -15,5 +17,7 @@ void AreaBase::loadParams_() { getMapUnitParam(&mEnableCharacterOn_m, "EnableCha
 BOTW_EXPORT(0x020dd724, &AreaBase::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020dd7e0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x020dd5f4, &AreaBase::loadParams_);
+
+BOTW_EXPORT(0x020dd4d8, &constructAction<AreaBase, 0x1001bb30u>);
 
 } // namespace uking::action

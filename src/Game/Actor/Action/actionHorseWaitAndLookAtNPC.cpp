@@ -1,0 +1,23 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionHorseWaitAndLookAtNPC.h"
+
+#include "Game/Actor/Action/actionSkeleton.h"
+
+namespace uking::action {
+
+bool HorseWaitAndLookAtNPC::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104895b8u, 0x104895bcu, 0x1006fd38u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104874d8u, 0x104874dcu, 0x1006fd28u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1006fd18u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006fd08u>>(type);
+}
+
+BOTW_EXPORT(0x0229eab4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x032d3604u>);
+BOTW_EXPORT(0x0229ee88, &HorseWaitAndLookAtNPC::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x0229ea50,
+            &constructActionWithPad<HorseWaitAndLookAtNPC, 0x1006fd70u, 0x032d3558u, 0x24u>);
+
+} // namespace uking::action

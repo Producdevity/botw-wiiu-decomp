@@ -9,6 +9,19 @@ void FlyingBirdDie::loadParams_() {
     getStaticParam(&mIsChangeStateFallOnce_s, "IsChangeStateFallOnce");
 }
 
+bool FlyingBirdDie::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488694u, 0x10488698u, 0x100476f8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488688u, 0x10488684u, 0x100476e8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488680u, 0x1048867cu, 0x100476d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100476c8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100476b8u>>(type);
+}
+
 BOTW_EXPORT(0x021d672c, &FlyingBirdDie::loadParams_);
+
+BOTW_EXPORT(0x021d6674, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021d54c0u>);
+BOTW_EXPORT(0x021d698c, &FlyingBirdDie::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

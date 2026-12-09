@@ -16,6 +16,23 @@ void LastBossFlyWait::loadParams_() {
     getDynamicParam(&mIsResetEndTime_d, "IsResetEndTime");
 }
 
+bool LastBossFlyWait::init_(sead::Heap* heap) { return true; }
+
+bool LastBossFlyWait::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104898d4u, 0x104898d8u, 0x10077598u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10077588u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10077578u>>(type);
+}
+
+bool LastBossFlyWait::isChangeable() const { return true; }
+
 BOTW_EXPORT(0x022d1254, &LastBossFlyWait::loadParams_);
+
+BOTW_EXPORT(0x022d0e88, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x022d0edc, &LastBossFlyWait::init_);
+BOTW_EXPORT(0x022d1a18, &LastBossFlyWait::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x022d1ad4, &LastBossFlyWait::isChangeable);
 
 } // namespace uking::action

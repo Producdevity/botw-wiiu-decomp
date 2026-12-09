@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSetTreasureBoxOpenAndClose.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool SetTreasureBoxOpenAndClose::checkDerivedRuntimeTypeInfo(
@@ -25,5 +27,7 @@ BOTW_EXPORT(0x023aabc4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023aac18, &SetTreasureBoxOpenAndClose::init_);
 BOTW_EXPORT(0x023aad60, &SetTreasureBoxOpenAndClose::leave_);
 BOTW_EXPORT(0x023aad64, &SetTreasureBoxOpenAndClose::loadParams_);
+
+BOTW_EXPORT(0x023aab54, &constructAction<SetTreasureBoxOpenAndClose, 0x1009cad8u>);
 
 } // namespace uking::action

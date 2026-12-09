@@ -9,6 +9,19 @@ void DieHomeRun::loadParams_() {
     getStaticParam(&mFallHeight_s, "FallHeight");
 }
 
+bool DieHomeRun::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487ee8u, 0x10487eecu, 0x10032010u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487ec8u, 0x10487eccu, 0x10032000u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048710cu, 0x10487110u, 0x10031ff0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487104u, 0x10487108u, 0x10031fe0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10031fd0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10031fc0u>>(type);
+}
+
 BOTW_EXPORT(0x02160d18, &DieHomeRun::loadParams_);
+
+BOTW_EXPORT(0x02160ba8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0215fa04u>);
+BOTW_EXPORT(0x02160e7c, &DieHomeRun::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

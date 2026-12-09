@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventSetYfogRatio.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool EventSetYfogRatio::checkDerivedRuntimeTypeInfo(
@@ -25,5 +27,7 @@ BOTW_EXPORT(0x021c333c, &EventSetYfogRatio::init_);
 BOTW_EXPORT(0x021c3344, &EventSetYfogRatio::enter_);
 BOTW_EXPORT(0x021c33f8, &EventSetYfogRatio::leave_);
 BOTW_EXPORT(0x021c33fc, &EventSetYfogRatio::loadParams_);
+
+BOTW_EXPORT(0x021c327c, &constructAction<EventSetYfogRatio, 0x10043848u>);
 
 } // namespace uking::action

@@ -1,0 +1,23 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Horse/Action/actionHorseMoveToTargetAction.h"
+
+#include "Game/Actor/Action/actionSkeleton.h"
+
+namespace uking::action {
+
+bool HorseMoveToTargetAction::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048fdd8u, 0x10492cecu, 0x102a821cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x104874b0u, 0x104874bcu, 0x102a820cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x102a81fcu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102a81ecu>>(type);
+}
+
+BOTW_EXPORT(0x032ca67c, &HorseMoveToTargetAction::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x032ca778, &ksys::act::ai::ActionBase::destroyActionDefault);
+
+BOTW_EXPORT(0x032c9fa4,
+            &constructActionWithPad<HorseMoveToTargetAction, 0x102a8260u, 0x032ca7ccu, 0x30u>);
+
+} // namespace uking::action

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionShowMemoryPhoto.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ShowMemoryPhoto::checkDerivedRuntimeTypeInfo(
@@ -19,5 +21,7 @@ BOTW_EXPORT(0x023b3de0, &ShowMemoryPhoto::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023b375c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023b37e4, &ShowMemoryPhoto::init_);
 BOTW_EXPORT(0x023b37ec, &ShowMemoryPhoto::loadParams_);
+
+BOTW_EXPORT(0x023b36f0, &constructAction<ShowMemoryPhoto, 0x1009e1ccu>);
 
 } // namespace uking::action

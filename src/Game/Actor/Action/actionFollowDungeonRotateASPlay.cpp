@@ -14,6 +14,18 @@ void FollowDungeonRotateASPlay::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+bool FollowDungeonRotateASPlay::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048870cu, 0x10488710u, 0x1004910cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x104886fcu, 0x10488700u, 0x100490fcu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100490ecu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100490dcu>>(type);
+}
+
 BOTW_EXPORT(0x021dc4b0, &FollowDungeonRotateASPlay::loadParams_);
+
+BOTW_EXPORT(0x021dc32c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021dbeb4u>);
+BOTW_EXPORT(0x021dc6ac, &FollowDungeonRotateASPlay::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -1,0 +1,20 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionTurnIgnite.h"
+
+namespace uking::action {
+
+bool TurnIgnite::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048ad60u, 0x1048ad5cu, 0x100b4f84u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048a98cu, 0x1048a988u, 0x100b4f74u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104877bcu, 0x104877c0u, 0x100b4f64u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048739cu, 0x104873a0u, 0x100b4f54u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487388u, 0x10487384u, 0x100b4f44u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100b4f34u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100b4f24u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b4f14u>>(type);
+}
+
+BOTW_EXPORT(0x0243a8d0, &TurnIgnite::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

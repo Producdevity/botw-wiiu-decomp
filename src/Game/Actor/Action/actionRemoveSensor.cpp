@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionRemoveSensor.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool RemoveSensor::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -14,9 +16,14 @@ bool RemoveSensor::init_(sead::Heap* heap) { return true; }
 
 void RemoveSensor::loadParams_() { getStaticParam(&mAddSensorOnLeave_s, "AddSensorOnLeave"); }
 
+void RemoveSensor::calc_() {}
+
 BOTW_EXPORT(0x02383ec4, &RemoveSensor::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02383c80, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02383cd4, &RemoveSensor::init_);
 BOTW_EXPORT(0x02383da4, &RemoveSensor::loadParams_);
+
+BOTW_EXPORT(0x02383c14, &constructAction<RemoveSensor, 0x1009488cu>);
+BOTW_EXPORT(0x02383d88, &RemoveSensor::calc_);
 
 } // namespace uking::action

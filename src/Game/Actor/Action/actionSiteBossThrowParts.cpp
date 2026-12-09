@@ -22,6 +22,23 @@ void SiteBossThrowParts::loadParams_() {
     getDynamicParam(&mIgniteBaseProcHandle_d, "IgniteBaseProcHandle");
 }
 
+bool SiteBossThrowParts::init_(sead::Heap* heap) { return true; }
+
+void SiteBossThrowParts::leave_() {}
+
+bool SiteBossThrowParts::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a814u, 0x1048a810u, 0x100a6454u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100a6444u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a6434u>>(type);
+}
+
 BOTW_EXPORT(0x023e6234, &SiteBossThrowParts::loadParams_);
+
+BOTW_EXPORT(0x023e60a4, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x023e60f8, &SiteBossThrowParts::init_);
+BOTW_EXPORT(0x023e6230, &SiteBossThrowParts::leave_);
+BOTW_EXPORT(0x023e7a04, &SiteBossThrowParts::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -17,10 +17,14 @@ void ObservationPointAction::leave_() {}
 
 void ObservationPointAction::loadParams_() { getMapUnitParam(&mPointName_m, "PointName"); }
 
+void ObservationPointAction::calc_() {}
+
 BOTW_EXPORT(0x0326ad68, &ObservationPointAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0326ae30, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0326ae24, &ObservationPointAction::enter_);
 BOTW_EXPORT(0x0326ae2c, &ObservationPointAction::leave_);
 BOTW_EXPORT(0x0326ac80, &ObservationPointAction::loadParams_);
+
+BOTW_EXPORT(0x0326ae28, &ObservationPointAction::calc_);
 
 } // namespace uking::action

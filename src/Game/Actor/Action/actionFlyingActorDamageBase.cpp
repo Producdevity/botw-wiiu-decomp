@@ -23,6 +23,18 @@ void FlyingActorDamageBase::loadParams_() {
     getStaticParam(&mOnGroundAS_s, "OnGroundAS");
 }
 
+bool FlyingActorDamageBase::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488688u, 0x10488684u, 0x100471e8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488680u, 0x1048867cu, 0x100471d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100471c8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100471b8u>>(type);
+}
+
 BOTW_EXPORT(0x021d5a2c, &FlyingActorDamageBase::loadParams_);
+
+BOTW_EXPORT(0x021d54c0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021d81a8u>);
+BOTW_EXPORT(0x021d6128, &FlyingActorDamageBase::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

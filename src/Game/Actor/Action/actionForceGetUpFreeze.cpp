@@ -1,0 +1,20 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionForceGetUpFreeze.h"
+
+namespace uking::action {
+
+bool ForceGetUpFreeze::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048873cu, 0x10488740u, 0x10049920u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487b40u, 0x10487b44u, 0x10049910u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487388u, 0x10487384u, 0x100498f0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100498e0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100498d0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100498c0u>>(type);
+}
+
+BOTW_EXPORT(0x021dd920, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);
+BOTW_EXPORT(0x021ddd20, &ForceGetUpFreeze::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

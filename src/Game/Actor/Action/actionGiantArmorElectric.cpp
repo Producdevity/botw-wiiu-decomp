@@ -8,6 +8,20 @@ void GiantArmorElectric::loadParams_() {
     getStaticParam(&mTimeMin_s, "TimeMin");
 }
 
+bool GiantArmorElectric::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104890c8u, 0x104890ccu, 0x10063780u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104890b8u, 0x104890bcu, 0x10063770u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487388u, 0x10487384u, 0x10063760u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x10063750u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10063740u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10063730u>>(type);
+}
+
 BOTW_EXPORT(0x022587dc, &GiantArmorElectric::loadParams_);
+
+BOTW_EXPORT(0x022586d0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022579d0u>);
+BOTW_EXPORT(0x02258ba4, &GiantArmorElectric::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -10,6 +10,16 @@ void Balloon::loadParams_() {
     getMapUnitParam(&mRopeHungActOffset_m, "RopeHungActOffset");
 }
 
+bool Balloon::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487854u, 0x10487858u, 0x10021240u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048784cu, 0x10487850u, 0x10021230u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10021210u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10021200u>>(type);
+}
+
 BOTW_EXPORT(0x02101404, &Balloon::loadParams_);
+
+BOTW_EXPORT(0x021015fc, &Balloon::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

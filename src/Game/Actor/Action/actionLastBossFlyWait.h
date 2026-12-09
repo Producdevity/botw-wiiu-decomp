@@ -7,6 +7,9 @@ namespace uking::action {
 
 class LastBossFlyWait : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isChangeable() const;
     void loadParams_();
 
   protected:

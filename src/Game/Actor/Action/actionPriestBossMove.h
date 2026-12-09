@@ -7,6 +7,8 @@ namespace uking::action {
 
 class PriestBossMove : public ksys::act::ai::Action {
   public:
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void leave_();
     void loadParams_();
 
   protected:

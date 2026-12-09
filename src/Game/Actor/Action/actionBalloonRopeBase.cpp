@@ -13,6 +13,18 @@ void BalloonRopeBase::loadParams_() {
     getDynamicParam(&mRopeActorHandle_d, "RopeActorHandle");
 }
 
+bool BalloonRopeBase::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487868u, 0x10487864u, 0x100216e8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048784cu, 0x10487850u, 0x100216d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100216b8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100216a8u>>(type);
+}
+
 BOTW_EXPORT(0x02103f64, &BalloonRopeBase::loadParams_);
+
+BOTW_EXPORT(0x02103b74, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0210187cu>);
+BOTW_EXPORT(0x02104b70, &BalloonRopeBase::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -12,6 +12,19 @@ void WaterFloatBase::loadParams_() {
     getStaticParam(&mIsCheckWaterFall_s, "IsCheckWaterFall");
 }
 
+bool WaterFloatBase::init_(sead::Heap* heap) { return true; }
+
+bool WaterFloatBase::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104875b8u, 0x104875bcu, 0x100baebcu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100baeacu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bae9cu>>(type);
+}
+
 BOTW_EXPORT(0x0245cc9c, &WaterFloatBase::loadParams_);
+
+BOTW_EXPORT(0x0245ca08, &WaterFloatBase::init_);
+BOTW_EXPORT(0x0245cf74, &WaterFloatBase::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

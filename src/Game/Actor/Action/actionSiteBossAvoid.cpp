@@ -14,6 +14,20 @@ void SiteBossAvoid::loadParams_() {
     getDynamicParam(&mPlayerPos_d, "PlayerPos");
 }
 
+bool SiteBossAvoid::init_(sead::Heap* heap) { return true; }
+
+bool SiteBossAvoid::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a6b0u, 0x1048a6acu, 0x100a0080u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100a0070u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a0060u>>(type);
+}
+
 BOTW_EXPORT(0x023bcb24, &SiteBossAvoid::loadParams_);
+
+BOTW_EXPORT(0x023bc3e0, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x023bc434, &SiteBossAvoid::init_);
+BOTW_EXPORT(0x023bd8b4, &SiteBossAvoid::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

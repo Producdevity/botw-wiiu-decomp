@@ -7,6 +7,9 @@ namespace uking::action {
 
 class PlayerWakeBoardReady : public ksys::act::ai::Action {
   public:
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isChangeable() const;
+    void leave_();
     void loadParams_();
 
   protected:

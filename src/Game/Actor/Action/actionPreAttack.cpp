@@ -10,6 +10,18 @@ void PreAttack::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool PreAttack::init_(sead::Heap* heap) { return true; }
+
+bool PreAttack::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a100u, 0x1048a0fcu, 0x1008f4dcu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1008f4a4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008f494u>>(type);
+}
+
 BOTW_EXPORT(0x023615d4, &PreAttack::loadParams_);
+
+BOTW_EXPORT(0x023611d4, &PreAttack::init_);
+BOTW_EXPORT(0x02361a60, &PreAttack::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

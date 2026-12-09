@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkASHoldLinearMove.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ForkASHoldLinearMove::checkDerivedRuntimeTypeInfo(
@@ -28,5 +30,7 @@ BOTW_EXPORT(0x021ea544, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021ea598, &ForkASHoldLinearMove::init_);
 BOTW_EXPORT(0x021ea76c, &ForkASHoldLinearMove::leave_);
 BOTW_EXPORT(0x021ea770, &ForkASHoldLinearMove::loadParams_);
+
+BOTW_EXPORT(0x021ea4b0, &constructAction<ForkASHoldLinearMove, 0x1004ccc0u>);
 
 } // namespace uking::action

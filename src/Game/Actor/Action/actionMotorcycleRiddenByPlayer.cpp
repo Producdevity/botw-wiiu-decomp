@@ -32,7 +32,11 @@ void MotorcycleRiddenByPlayer::loadParams_() {
     getStaticParam(&mAttackChargeBoneOffset_s, "AttackChargeBoneOffset");
 }
 
+bool MotorcycleRiddenByPlayer::hasUpdateForPreDeleteCb() { return true; }
+
 BOTW_EXPORT(0x02086248, &MotorcycleRiddenByPlayer::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02085c14, &MotorcycleRiddenByPlayer::loadParams_);
+
+BOTW_EXPORT(0x0208634c, &MotorcycleRiddenByPlayer::hasUpdateForPreDeleteCb);
 
 } // namespace uking::action

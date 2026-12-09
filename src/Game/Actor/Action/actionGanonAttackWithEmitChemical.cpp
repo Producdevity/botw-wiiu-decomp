@@ -27,6 +27,17 @@ void GanonAttackWithEmitChemical::loadParams_() {
     getStaticParam(&mEmitBoneRotateOffset_s, "EmitBoneRotateOffset");
 }
 
+bool GanonAttackWithEmitChemical::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488f44u, 0x10488f48u, 0x1005e644u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488f3cu, 0x10488f40u, 0x1005e624u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1005e5acu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005e59cu>>(type);
+}
+
 BOTW_EXPORT(0x0223a304, &GanonAttackWithEmitChemical::loadParams_);
+
+BOTW_EXPORT(0x0223ac58, &GanonAttackWithEmitChemical::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

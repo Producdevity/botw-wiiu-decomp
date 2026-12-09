@@ -1,0 +1,17 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionGuardianStopWait.h"
+
+namespace uking::action {
+
+bool GuardianStopWait::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489368u, 0x10489364u, 0x1006a068u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048926cu, 0x10489270u, 0x1006a058u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1006a048u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006a038u>>(type);
+}
+
+BOTW_EXPORT(0x02279030, &GuardianStopWait::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

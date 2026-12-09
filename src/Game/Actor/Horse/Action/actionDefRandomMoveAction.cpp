@@ -15,6 +15,18 @@ void DefRandomMoveAction::loadParams_() {
     getDynamicParam(&mBasePos_d, "BasePos");
 }
 
+bool DefRandomMoveAction::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048fcf0u, 0x10492cccu, 0x102a7000u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104881d4u, 0x104881d0u, 0x102a6ff0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x102a6fe0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102a6fd0u>>(type);
+}
+
 BOTW_EXPORT(0x032c00e4, &DefRandomMoveAction::loadParams_);
+
+BOTW_EXPORT(0x032c041c, &DefRandomMoveAction::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x032c06a8, &ksys::act::ai::ActionBase::destroyActionDefault);
 
 } // namespace uking::action

@@ -1,0 +1,27 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionSendPlayerNoticeMessage.h"
+
+#include "Game/Actor/Action/actionSkeleton.h"
+
+namespace uking::action {
+
+bool SendPlayerNoticeMessage::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a444u, 0x1048a448u, 0x10099178u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048a43cu, 0x1048a440u, 0x10099168u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104877bcu, 0x104877c0u, 0x10099148u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048739cu, 0x104873a0u, 0x10099138u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487388u, 0x10487384u, 0x10099128u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x10099118u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10099108u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100990f8u>>(type);
+}
+
+BOTW_EXPORT(0x0239ba78, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0239b494u>);
+BOTW_EXPORT(0x0239bfd4, &SendPlayerNoticeMessage::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x0239ba14,
+            &constructActionWithPad<SendPlayerNoticeMessage, 0x1009919cu, 0x0239b2d4u, 0x60u>);
+
+} // namespace uking::action

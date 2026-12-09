@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Horse/Action/actionGetOffFromHorseAction.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool GetOffFromHorseAction::checkDerivedRuntimeTypeInfo(
@@ -21,5 +23,7 @@ BOTW_EXPORT(0x032c7118, &GetOffFromHorseAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x032c6a64, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x032c6cf0, &GetOffFromHorseAction::init_);
 BOTW_EXPORT(0x032c6cf8, &GetOffFromHorseAction::loadParams_);
+
+BOTW_EXPORT(0x032c69f8, &constructAction<GetOffFromHorseAction, 0x102a7900u>);
 
 } // namespace uking::action

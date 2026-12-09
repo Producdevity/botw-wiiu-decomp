@@ -11,6 +11,17 @@ void ForkWeaponShockWave::loadParams_() {
     getStaticParam(&mUnderRayLength_s, "UnderRayLength");
 }
 
+bool ForkWeaponShockWave::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488e94u, 0x10488e98u, 0x1005bd50u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1005bd40u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005bd30u>>(type);
+}
+
 BOTW_EXPORT(0x02229c50, &ForkWeaponShockWave::loadParams_);
+
+BOTW_EXPORT(0x02229744, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x0222a0d4, &ForkWeaponShockWave::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

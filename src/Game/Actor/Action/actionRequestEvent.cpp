@@ -24,10 +24,14 @@ void RequestEvent::loadParams_() {
     getStaticParam(&mEntryPointName_s, "EntryPointName");
 }
 
+void RequestEvent::calc_() {}
+
 BOTW_EXPORT(0x0238550c, &RequestEvent::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02384684, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023855c8, &RequestEvent::init_);
 BOTW_EXPORT(0x02384a2c, &RequestEvent::leave_);
 BOTW_EXPORT(0x02384a30, &RequestEvent::loadParams_);
+
+BOTW_EXPORT(0x02384a28, &RequestEvent::calc_);
 
 } // namespace uking::action

@@ -13,6 +13,20 @@ void EmitAttackBase::loadParams_() {
     getMapUnitParam(&mRigidBodyName_m, "RigidBodyName");
 }
 
+bool EmitAttackBase::init_(sead::Heap* heap) { return true; }
+
+bool EmitAttackBase::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487c38u, 0x10487c3cu, 0x10038468u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10038458u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10038448u>>(type);
+}
+
 BOTW_EXPORT(0x02182104, &EmitAttackBase::loadParams_);
+
+BOTW_EXPORT(0x02181ae8, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x02181b3c, &EmitAttackBase::init_);
+BOTW_EXPORT(0x021824b4, &EmitAttackBase::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

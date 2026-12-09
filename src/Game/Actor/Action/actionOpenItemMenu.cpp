@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionOpenItemMenu.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool OpenItemMenu::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -18,5 +20,7 @@ BOTW_EXPORT(0x0234ec88, &OpenItemMenu::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0234e604, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0234e68c, &OpenItemMenu::init_);
 BOTW_EXPORT(0x0234e694, &OpenItemMenu::loadParams_);
+
+BOTW_EXPORT(0x0234e598, &constructAction<OpenItemMenu, 0x1008c53cu>);
 
 } // namespace uking::action

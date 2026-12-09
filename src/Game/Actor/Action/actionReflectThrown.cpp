@@ -1,0 +1,26 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionReflectThrown.h"
+
+namespace uking::action {
+
+void ReflectThrown::loadParams_() {
+    getStaticParam(&mReactionLevel_s, "ReactionLevel");
+    getStaticParam(&mFinishWaterDepth_s, "FinishWaterDepth");
+    getDynamicParam(&mPower_d, "Power");
+    getDynamicParam(&mTargetDir_d, "TargetDir");
+    getAITreeVariable(&mIsReflectThrownBullet_a, "IsReflectThrownBullet");
+}
+
+bool ReflectThrown::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487374u, 0x10487378u, 0x10091cf8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10091ce8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10091cd8u>>(type);
+}
+
+BOTW_EXPORT(0x0236fffc, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x023704b8, &ReflectThrown::loadParams_);
+BOTW_EXPORT(0x02370c10, &ReflectThrown::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

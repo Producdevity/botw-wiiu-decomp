@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkStalEnemyForceDamage.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ForkStalEnemyForceDamage::checkDerivedRuntimeTypeInfo(
@@ -28,5 +30,7 @@ BOTW_EXPORT(0x02220338, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0222038c, &ForkStalEnemyForceDamage::init_);
 BOTW_EXPORT(0x02220610, &ForkStalEnemyForceDamage::leave_);
 BOTW_EXPORT(0x02220614, &ForkStalEnemyForceDamage::loadParams_);
+
+BOTW_EXPORT(0x022202a4, &constructAction<ForkStalEnemyForceDamage, 0x10059978u>);
 
 } // namespace uking::action

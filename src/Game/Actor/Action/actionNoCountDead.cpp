@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNoCountDead.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool NoCountDead::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -16,10 +18,15 @@ void NoCountDead::leave_() {}
 
 void NoCountDead::loadParams_() { getStaticParam(&mIsFadeout_s, "IsFadeout"); }
 
+void NoCountDead::calc_() {}
+
 BOTW_EXPORT(0x0230a4d4, &NoCountDead::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0230a320, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0230a374, &NoCountDead::init_);
 BOTW_EXPORT(0x0230a3b0, &NoCountDead::leave_);
 BOTW_EXPORT(0x0230a3b4, &NoCountDead::loadParams_);
+
+BOTW_EXPORT(0x0230a2b4, &constructAction<NoCountDead, 0x10080f3cu>);
+BOTW_EXPORT(0x0230a3ac, &NoCountDead::calc_);
 
 } // namespace uking::action

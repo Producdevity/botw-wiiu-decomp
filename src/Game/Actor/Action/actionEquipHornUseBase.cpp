@@ -25,8 +25,12 @@ void EquipHornUseBase::loadParams_() {
     getStaticParam(&mSignalOnTime_s, "SignalOnTime");
 }
 
+bool EquipHornUseBase::hasPreDeleteCb() { return true; }
+
 BOTW_EXPORT(0x02195a50, &EquipHornUseBase::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02195640, &EquipHornUseBase::init_);
 BOTW_EXPORT(0x021958e4, &EquipHornUseBase::loadParams_);
+
+BOTW_EXPORT(0x02195c14, &EquipHornUseBase::hasPreDeleteCb);
 
 } // namespace uking::action

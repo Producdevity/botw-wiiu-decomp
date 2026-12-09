@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/System/Action/actionSystemSetWindAction.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 void SystemSetWindAction::loadParams_() {
@@ -11,6 +13,24 @@ void SystemSetWindAction::loadParams_() {
     getDynamicParam(&mIsAutoWind_d, "IsAutoWind");
 }
 
+bool SystemSetWindAction::init_(sead::Heap* heap) { return true; }
+
+void SystemSetWindAction::enter_(ksys::act::ai::InlineParamPack* params) {}
+
+bool SystemSetWindAction::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10490134u, 0x10493a0cu, 0x102b8344u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x102b8334u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102b8324u>>(type);
+}
+
 BOTW_EXPORT(0x0338e9c8, &SystemSetWindAction::loadParams_);
+
+BOTW_EXPORT(0x0338e898, &constructAction<SystemSetWindAction, 0x102b8390u>);
+BOTW_EXPORT(0x0338e930, &SystemSetWindAction::init_);
+BOTW_EXPORT(0x0338e938, &SystemSetWindAction::enter_);
+BOTW_EXPORT(0x0338f3b8, &SystemSetWindAction::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0338f474, &ksys::act::ai::ActionBase::destroyActionDefault);
 
 } // namespace uking::action

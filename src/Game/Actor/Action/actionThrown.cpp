@@ -15,6 +15,16 @@ void Thrown::loadParams_() {
     getDynamicParam(&mTargetDir_d, "TargetDir");
 }
 
+bool Thrown::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048729cu, 0x104872a0u, 0x100b1768u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100b1730u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100b1720u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b1710u>>(type);
+}
+
 BOTW_EXPORT(0x02425604, &Thrown::loadParams_);
+
+BOTW_EXPORT(0x02426ae0, &Thrown::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

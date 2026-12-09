@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventFireControl.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool EventFireControl::checkDerivedRuntimeTypeInfo(
@@ -19,5 +21,7 @@ BOTW_EXPORT(0x021a723c, &EventFireControl::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021a6d44, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021a6e14, &EventFireControl::init_);
 BOTW_EXPORT(0x021a6e1c, &EventFireControl::loadParams_);
+
+BOTW_EXPORT(0x021a6cd8, &constructAction<EventFireControl, 0x1003e6f4u>);
 
 } // namespace uking::action

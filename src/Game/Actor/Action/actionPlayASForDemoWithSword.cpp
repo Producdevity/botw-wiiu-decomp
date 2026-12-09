@@ -1,0 +1,23 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionPlayASForDemoWithSword.h"
+
+#include "Game/Actor/Action/actionSkeleton.h"
+
+namespace uking::action {
+
+bool PlayASForDemoWithSword::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a08cu, 0x1048a090u, 0x1008dea0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487fccu, 0x10487fd0u, 0x1008de90u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1008de80u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008de70u>>(type);
+}
+
+BOTW_EXPORT(0x0235ae00, &PlayASForDemoWithSword::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0235aefc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02357a28u>);
+
+BOTW_EXPORT(0x0235a420,
+            &constructActionWithPad<PlayASForDemoWithSword, 0x1008defcu, 0x02357934u, 0x68u>);
+
+} // namespace uking::action

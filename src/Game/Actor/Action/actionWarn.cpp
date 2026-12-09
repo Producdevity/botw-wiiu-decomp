@@ -1,0 +1,22 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionWarn.h"
+
+#include "Game/Actor/Action/actionSkeleton.h"
+
+namespace uking::action {
+
+bool Warn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048ae7cu, 0x1048ae80u, 0x100b87f8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048795cu, 0x10487960u, 0x100b87e8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487388u, 0x10487384u, 0x100b87d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100b87c8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100b87b8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b87a8u>>(type);
+}
+
+BOTW_EXPORT(0x0244c1a0, &Warn::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x0244bf60, &constructActionWithPad<Warn, 0x100b8810u, 0x023fe510u, 0x14u>);
+
+} // namespace uking::action

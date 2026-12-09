@@ -1,0 +1,23 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionWeaponDrawn.h"
+
+#include "Game/Actor/Action/actionSkeleton.h"
+
+namespace uking::action {
+
+bool WeaponDrawn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048afe0u, 0x1048afe4u, 0x100bc4e0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104877bcu, 0x104877c0u, 0x100bc4d0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048739cu, 0x104873a0u, 0x100bc4c0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487388u, 0x10487384u, 0x100bc4b0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100bc4a0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100bc490u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bc480u>>(type);
+}
+
+BOTW_EXPORT(0x02462e10, &WeaponDrawn::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x02462b30, &constructActionWithPad<WeaponDrawn, 0x100bc504u, 0x02344874u, 0x14u>);
+
+} // namespace uking::action

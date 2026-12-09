@@ -1,0 +1,18 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionSubAnmBlownOff.h"
+
+namespace uking::action {
+
+bool SubAnmBlownOff::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a9e0u, 0x1048a9e4u, 0x100aae74u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487514u, 0x10487510u, 0x100aae64u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100aae54u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100aae44u>>(type);
+}
+
+BOTW_EXPORT(0x02403f70, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020cd3d0u>);
+BOTW_EXPORT(0x024041ec, &SubAnmBlownOff::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

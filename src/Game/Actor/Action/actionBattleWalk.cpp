@@ -1,0 +1,21 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionBattleWalk.h"
+
+#include "Game/Actor/Action/actionSkeleton.h"
+
+namespace uking::action {
+
+bool BattleWalk::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048794cu, 0x10487950u, 0x100241b4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487160u, 0x1048715cu, 0x100241a4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x10024194u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10024184u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10024174u>>(type);
+}
+
+BOTW_EXPORT(0x0211067c, &BattleWalk::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x02110504, &constructActionWithPad<BattleWalk, 0x100241d8u, 0x022f88ccu, 0x80u>);
+
+} // namespace uking::action

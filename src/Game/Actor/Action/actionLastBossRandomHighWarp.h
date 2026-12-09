@@ -7,6 +7,7 @@ namespace uking::action {
 
 class LastBossRandomHighWarp : public ksys::act::ai::Action {
   public:
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
   protected:

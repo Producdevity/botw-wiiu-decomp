@@ -1,0 +1,18 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionHorseRideOneTimeASPlay.h"
+
+namespace uking::action {
+
+bool HorseRideOneTimeASPlay::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489558u, 0x1048955cu, 0x1006e8e8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104894e0u, 0x104894e4u, 0x1006e8d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1006e8c8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006e8b8u>>(type);
+}
+
+BOTW_EXPORT(0x02299edc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02296800u>);
+BOTW_EXPORT(0x0229a0ec, &HorseRideOneTimeASPlay::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

@@ -1,0 +1,26 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionForkNoCountActionReservedTimer.h"
+
+#include "Game/Actor/Action/actionSkeleton.h"
+
+namespace uking::action {
+
+bool ForkNoCountActionReservedTimer::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488c78u, 0x10488c7cu, 0x100567c0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104881a0u, 0x104881a4u, 0x100567b0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488198u, 0x1048819cu, 0x100567a0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487c80u, 0x10487c84u, 0x10056790u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10056780u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10056770u>>(type);
+}
+
+BOTW_EXPORT(0x022154fc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022254ecu>);
+BOTW_EXPORT(0x02215788, &ForkNoCountActionReservedTimer::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(
+    0x02215490,
+    &constructActionWithPad<ForkNoCountActionReservedTimer, 0x10056800u, 0x0222547cu, 0x14u>);
+
+} // namespace uking::action

@@ -14,6 +14,16 @@ void EquipedRod::loadParams_() {
     getAITreeVariable(&mMagicCreateUnit_a, "MagicCreateUnit");
 }
 
+bool EquipedRod::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488268u, 0x10488264u, 0x1003b150u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10486efcu, 0x10486f00u, 0x1003b140u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1003b120u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003b110u>>(type);
+}
+
 BOTW_EXPORT(0x02194b6c, &EquipedRod::loadParams_);
+
+BOTW_EXPORT(0x02194f58, &EquipedRod::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

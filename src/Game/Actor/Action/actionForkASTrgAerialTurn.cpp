@@ -12,6 +12,23 @@ void ForkASTrgAerialTurn::loadParams_() {
     getStaticParam(&mIsUpdateRotSpd_s, "IsUpdateRotSpd");
 }
 
+bool ForkASTrgAerialTurn::init_(sead::Heap* heap) { return true; }
+
+void ForkASTrgAerialTurn::leave_() {}
+
+bool ForkASTrgAerialTurn::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104888a0u, 0x1048889cu, 0x1004d0ecu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1004d0dcu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004d0ccu>>(type);
+}
+
 BOTW_EXPORT(0x021eb974, &ForkASTrgAerialTurn::loadParams_);
+
+BOTW_EXPORT(0x021eb51c, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x021eb570, &ForkASTrgAerialTurn::init_);
+BOTW_EXPORT(0x021eb970, &ForkASTrgAerialTurn::leave_);
+BOTW_EXPORT(0x021ec118, &ForkASTrgAerialTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

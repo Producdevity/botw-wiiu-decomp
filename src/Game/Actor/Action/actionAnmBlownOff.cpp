@@ -19,6 +19,22 @@ void AnmBlownOff::loadParams_() {
     getStaticParam(&mAS_s, "AS");
 }
 
+bool AnmBlownOff::init_(sead::Heap* heap) { return true; }
+
+void AnmBlownOff::leave_() {}
+
+bool AnmBlownOff::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487514u, 0x10487510u, 0x10018ce8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10018cd8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10018cc8u>>(type);
+}
+
 BOTW_EXPORT(0x020cdb04, &AnmBlownOff::loadParams_);
+
+BOTW_EXPORT(0x020cd3d0, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x020cd424, &AnmBlownOff::init_);
+BOTW_EXPORT(0x020cdb00, &AnmBlownOff::leave_);
+BOTW_EXPORT(0x020cddf8, &AnmBlownOff::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

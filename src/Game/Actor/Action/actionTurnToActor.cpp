@@ -13,6 +13,17 @@ void TurnToActor::loadParams_() {
     getDynamicParam(&mDemoASName_d, "DemoASName");
 }
 
+bool TurnToActor::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487e80u, 0x10487e7cu, 0x1028254cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487e78u, 0x10487e74u, 0x1028253cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1028252cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1028251cu>>(type);
+}
+
 BOTW_EXPORT(0x03118038, &TurnToActor::loadParams_);
+
+BOTW_EXPORT(0x03117f30, &ksys::act::ai::ActionBase::destroyBaseDefault<0x03119680u>);
+BOTW_EXPORT(0x03119500, &TurnToActor::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

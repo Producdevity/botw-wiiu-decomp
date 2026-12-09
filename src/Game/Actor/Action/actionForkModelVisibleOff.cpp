@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkModelVisibleOff.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ForkModelVisibleOff::checkDerivedRuntimeTypeInfo(
@@ -26,5 +28,8 @@ BOTW_EXPORT(0x02213180, &ForkModelVisibleOff::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02212e4c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221d998u>);
 BOTW_EXPORT(0x02212ea0, &ForkModelVisibleOff::init_);
 BOTW_EXPORT(0x02213010, &ForkModelVisibleOff::loadParams_);
+
+BOTW_EXPORT(0x02212ddc,
+            &constructActionWithPad<ForkModelVisibleOff, 0x10055d5cu, 0x0221d928u, 0x8u>);
 
 } // namespace uking::action

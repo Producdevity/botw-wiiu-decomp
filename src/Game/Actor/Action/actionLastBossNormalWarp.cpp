@@ -24,6 +24,19 @@ void LastBossNormalWarp::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool LastBossNormalWarp::init_(sead::Heap* heap) { return true; }
+
+bool LastBossNormalWarp::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104898f0u, 0x104898ecu, 0x10077ab0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10077aa0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10077a90u>>(type);
+}
+
 BOTW_EXPORT(0x022d78fc, &LastBossNormalWarp::loadParams_);
+
+BOTW_EXPORT(0x022d2fcc, &LastBossNormalWarp::init_);
+BOTW_EXPORT(0x022d86fc, &LastBossNormalWarp::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

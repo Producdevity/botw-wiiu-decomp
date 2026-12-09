@@ -9,6 +9,18 @@ void Flint::loadParams_() {
     getStaticParam(&mSetDelete_s, "SetDelete");
 }
 
+bool Flint::init_(sead::Heap* heap) { return true; }
+
+bool Flint::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048864cu, 0x10488650u, 0x10046ba4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10046b6cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10046b5cu>>(type);
+}
+
 BOTW_EXPORT(0x021d3ecc, &Flint::loadParams_);
+
+BOTW_EXPORT(0x021d3c1c, &Flint::init_);
+BOTW_EXPORT(0x021d40fc, &Flint::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

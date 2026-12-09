@@ -11,6 +11,17 @@ void AnchorSummon::loadParams_() {
     getDynamicParam(&mSummonActorEquip2_d, "SummonActorEquip2");
 }
 
+bool AnchorSummon::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487390u, 0x1048738cu, 0x10016aa4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487388u, 0x10487384u, 0x10016a54u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x10016a44u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10016a34u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10016a24u>>(type);
+}
+
 BOTW_EXPORT(0x020c07b4, &AnchorSummon::loadParams_);
+
+BOTW_EXPORT(0x020c0eb0, &AnchorSummon::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

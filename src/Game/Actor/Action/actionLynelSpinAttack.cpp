@@ -13,6 +13,20 @@ void LynelSpinAttack::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool LynelSpinAttack::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489a1cu, 0x10489a18u, 0x1007b4d0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488e84u, 0x10488e88u, 0x1007b4c0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488e7cu, 0x10488e80u, 0x1007b4b0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488978u, 0x1048897cu, 0x1007b4a0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1007b490u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007b480u>>(type);
+}
+
 BOTW_EXPORT(0x022ef190, &LynelSpinAttack::loadParams_);
+
+BOTW_EXPORT(0x022eeb38, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02228630u>);
+BOTW_EXPORT(0x022ef670, &LynelSpinAttack::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

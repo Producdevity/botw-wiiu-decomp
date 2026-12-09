@@ -11,6 +11,17 @@ void GuardianMoveToPosition::loadParams_() {
     getDynamicParam(&mDynStartPos_d, "DynStartPos");
 }
 
+bool GuardianMoveToPosition::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489348u, 0x10489344u, 0x10069b34u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048926cu, 0x10489270u, 0x10069b24u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10069b14u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10069b04u>>(type);
+}
+
 BOTW_EXPORT(0x02276660, &GuardianMoveToPosition::loadParams_);
+
+BOTW_EXPORT(0x02276dac, &GuardianMoveToPosition::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

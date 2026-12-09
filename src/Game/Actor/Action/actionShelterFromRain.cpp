@@ -7,6 +7,20 @@ void ShelterFromRain::loadParams_() {
     getMapUnitParam(&mShelterFromRainTagType_m, "ShelterFromRainTagType");
 }
 
+void ShelterFromRain::leave_() {}
+
+bool ShelterFromRain::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a5bcu, 0x1048a5c0u, 0x1009d0f8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10486d78u, 0x10486e2cu, 0x1009d0e8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1009d0d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009d0c8u>>(type);
+}
+
 BOTW_EXPORT(0x023ac800, &ShelterFromRain::loadParams_);
+
+BOTW_EXPORT(0x023ac7fc, &ShelterFromRain::leave_);
+BOTW_EXPORT(0x023aca8c, &ShelterFromRain::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

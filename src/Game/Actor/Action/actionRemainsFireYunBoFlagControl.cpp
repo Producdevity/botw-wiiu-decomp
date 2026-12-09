@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionRemainsFireYunBoFlagControl.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool RemainsFireYunBoFlagControl::checkDerivedRuntimeTypeInfo(
@@ -19,10 +21,15 @@ void RemainsFireYunBoFlagControl::loadParams_() {
     getMapUnitParam(&mRemainsFireYunBoFlagType_m, "RemainsFireYunBoFlagType");
 }
 
+void RemainsFireYunBoFlagControl::calc_() {}
+
 BOTW_EXPORT(0x0237a86c, &RemainsFireYunBoFlagControl::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0237a520, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0237a574, &RemainsFireYunBoFlagControl::init_);
 BOTW_EXPORT(0x0237a748, &RemainsFireYunBoFlagControl::leave_);
 BOTW_EXPORT(0x0237a74c, &RemainsFireYunBoFlagControl::loadParams_);
+
+BOTW_EXPORT(0x0237a4b4, &constructAction<RemainsFireYunBoFlagControl, 0x1009341cu>);
+BOTW_EXPORT(0x0237a744, &RemainsFireYunBoFlagControl::calc_);
 
 } // namespace uking::action
