@@ -9,6 +9,7 @@ namespace uking::query {
 class CheckFlag : public ksys::act::ai::Query {
   public:
     void loadParams();
+    void loadParams(const evfl::QueryArg& arg);
 
   protected:
     sead::SafeString mFlagName;

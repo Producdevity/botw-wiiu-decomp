@@ -9,6 +9,7 @@ namespace uking::query {
 class CheckGameDataInt : public ksys::act::ai::Query {
   public:
     void loadParams();
+    void loadParams(const evfl::QueryArg& arg);
 
   protected:
     gptr<be<s32>> mValue{};
