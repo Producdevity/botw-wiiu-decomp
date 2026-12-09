@@ -15,6 +15,13 @@ bool LookAtObject::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007a1d4u>>(type);
 }
 
+bool LookAtObject::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02432944u, this, heap);
+}
+void LookAtObject::loadParams_() { botw::abi::tail_call<void>(0x02432958u, this); }
+
+BOTW_EXPORT(0x022e78a0, &LookAtObject::init_);
+BOTW_EXPORT(0x022e78a4, &LookAtObject::loadParams_);
 BOTW_EXPORT(0x022e764c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x024328f0u>);
 BOTW_EXPORT(0x022e7d94, &LookAtObject::checkDerivedRuntimeTypeInfo);
 

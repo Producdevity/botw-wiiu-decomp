@@ -17,6 +17,13 @@ bool SiteBossSwordGuardBreak::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a5650u>>(type);
 }
 
+void SiteBossSwordGuardBreak::calc_() { botw::abi::tail_call<void>(0x0234498cu, this); }
+void SiteBossSwordGuardBreak::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+void SiteBossSwordGuardBreak::loadParams_() { botw::abi::tail_call<void>(0x02344994u, this); }
+
+BOTW_EXPORT(0x023e0314, &SiteBossSwordGuardBreak::calc_);
+BOTW_EXPORT(0x023e0318, &SiteBossSwordGuardBreak::leave_);
+BOTW_EXPORT(0x023e031c, &SiteBossSwordGuardBreak::loadParams_);
 BOTW_EXPORT(0x023e0620, &SiteBossSwordGuardBreak::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x023e010c,

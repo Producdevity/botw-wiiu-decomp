@@ -15,6 +15,15 @@ bool ThrowWeaponByBodyCenter::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b21f4u>>(type);
 }
 
+void ThrowWeaponByBodyCenter::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x024285f0u, this, params);
+}
+void ThrowWeaponByBodyCenter::calc_() { botw::abi::tail_call<void>(0x0242889cu, this); }
+void ThrowWeaponByBodyCenter::leave_() { botw::abi::tail_call<void>(0x02428ffcu, this); }
+
+BOTW_EXPORT(0x02429b0c, &ThrowWeaponByBodyCenter::enter_);
+BOTW_EXPORT(0x02429b10, &ThrowWeaponByBodyCenter::calc_);
+BOTW_EXPORT(0x02429b14, &ThrowWeaponByBodyCenter::leave_);
 BOTW_EXPORT(0x02429ab0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0242859cu>);
 BOTW_EXPORT(0x0242a030, &ThrowWeaponByBodyCenter::checkDerivedRuntimeTypeInfo);
 

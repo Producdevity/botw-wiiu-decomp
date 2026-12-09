@@ -13,6 +13,13 @@ bool HorseFollow::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006c088u>>(type);
 }
 
+bool HorseFollow::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02281eacu, this, heap);
+}
+void HorseFollow::calc_() { botw::abi::tail_call<void>(0x022820f4u, this); }
+
+BOTW_EXPORT(0x022813ec, &HorseFollow::init_);
+BOTW_EXPORT(0x0228144c, &HorseFollow::calc_);
 BOTW_EXPORT(0x02281398, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02281e58u>);
 BOTW_EXPORT(0x02281c34, &HorseFollow::checkDerivedRuntimeTypeInfo);
 

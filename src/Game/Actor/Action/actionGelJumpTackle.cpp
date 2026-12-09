@@ -21,6 +21,11 @@ bool GelJumpTackle::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10061da4u>>(type);
 }
 
+bool GelJumpTackle::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022bf118u, this, heap);
+}
+
+BOTW_EXPORT(0x022518c0, &GelJumpTackle::init_);
 BOTW_EXPORT(0x02251d68, &GelJumpTackle::loadParams_);
 
 BOTW_EXPORT(0x02252100, &GelJumpTackle::checkDerivedRuntimeTypeInfo);

@@ -17,6 +17,17 @@ bool AnmTimingBackWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10019bd0u>>(type);
 }
 
+bool AnmTimingBackWalk::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0230b0c4u, this, heap);
+}
+void AnmTimingBackWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02100a58u, this, params);
+}
+void AnmTimingBackWalk::leave_() { botw::abi::tail_call<void>(0x0230b264u, this); }
+
+BOTW_EXPORT(0x020d2568, &AnmTimingBackWalk::init_);
+BOTW_EXPORT(0x020d256c, &AnmTimingBackWalk::enter_);
+BOTW_EXPORT(0x020d2674, &AnmTimingBackWalk::leave_);
 BOTW_EXPORT(0x020d2514, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02100a04u>);
 BOTW_EXPORT(0x020d27e4, &AnmTimingBackWalk::checkDerivedRuntimeTypeInfo);
 

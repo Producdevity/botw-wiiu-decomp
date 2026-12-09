@@ -20,6 +20,15 @@ bool SmallDamageBackward::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a7548u>>(type);
 }
 
+bool SmallDamageBackward::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022c41ccu, this, heap);
+}
+void SmallDamageBackward::calc_() { botw::abi::tail_call<void>(0x022c42b8u, this); }
+void SmallDamageBackward::leave_() { botw::abi::tail_call<void>(0x022c4430u, this); }
+
+BOTW_EXPORT(0x023ec134, &SmallDamageBackward::init_);
+BOTW_EXPORT(0x023ec198, &SmallDamageBackward::calc_);
+BOTW_EXPORT(0x023ec19c, &SmallDamageBackward::leave_);
 BOTW_EXPORT(0x023ec1a0, &SmallDamageBackward::loadParams_);
 
 BOTW_EXPORT(0x023ec0e0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022c4170u>);

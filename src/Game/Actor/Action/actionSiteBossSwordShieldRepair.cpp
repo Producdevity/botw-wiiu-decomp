@@ -15,6 +15,11 @@ bool SiteBossSwordShieldRepair::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a5a90u>>(type);
 }
 
+void SiteBossSwordShieldRepair::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+void SiteBossSwordShieldRepair::loadParams_() { botw::abi::tail_call<void>(0x02344994u, this); }
+
+BOTW_EXPORT(0x023e2998, &SiteBossSwordShieldRepair::leave_);
+BOTW_EXPORT(0x023e299c, &SiteBossSwordShieldRepair::loadParams_);
 BOTW_EXPORT(0x023e2cac, &SiteBossSwordShieldRepair::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

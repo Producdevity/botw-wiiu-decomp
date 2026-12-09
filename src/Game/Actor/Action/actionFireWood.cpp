@@ -11,6 +11,13 @@ bool FireWood::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10046134u>>(type);
 }
 
+bool FireWood::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021d052cu, this, heap);
+}
+void FireWood::leave_() { botw::abi::tail_call<void>(0x021d06a0u, this); }
+
+BOTW_EXPORT(0x021d0afc, &FireWood::init_);
+BOTW_EXPORT(0x021d0cc4, &FireWood::leave_);
 BOTW_EXPORT(0x021d0aa8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021d04d8u>);
 BOTW_EXPORT(0x021d181c, &FireWood::checkDerivedRuntimeTypeInfo);
 

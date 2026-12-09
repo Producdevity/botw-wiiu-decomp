@@ -12,6 +12,15 @@ bool AnmDrivenMoveAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10019830u>>(type);
 }
 
+bool AnmDrivenMoveAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022fa484u, this, heap);
+}
+void AnmDrivenMoveAttack::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022fa48cu, this, params);
+}
+
+BOTW_EXPORT(0x020d0b28, &AnmDrivenMoveAttack::init_);
+BOTW_EXPORT(0x020d0b2c, &AnmDrivenMoveAttack::enter_);
 BOTW_EXPORT(0x020d0ad4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022fa430u>);
 BOTW_EXPORT(0x020d0f44, &AnmDrivenMoveAttack::checkDerivedRuntimeTypeInfo);
 

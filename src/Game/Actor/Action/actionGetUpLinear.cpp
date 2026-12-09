@@ -11,6 +11,13 @@ bool GetUpLinear::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10062eecu>>(type);
 }
 
+bool GetUpLinear::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02254d80u, this, heap);
+}
+void GetUpLinear::calc_() { botw::abi::tail_call<void>(0x02255324u, this); }
+
+BOTW_EXPORT(0x022565ac, &GetUpLinear::init_);
+BOTW_EXPORT(0x022565e8, &GetUpLinear::calc_);
 BOTW_EXPORT(0x02256558, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02254c50u>);
 BOTW_EXPORT(0x02256e1c, &GetUpLinear::checkDerivedRuntimeTypeInfo);
 

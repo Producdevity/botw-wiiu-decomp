@@ -21,6 +21,13 @@ bool SideMoveBase::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009eb20u>>(type);
 }
 
+void SideMoveBase::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022f89fcu, this, params);
+}
+void SideMoveBase::leave_() { botw::abi::tail_call<void>(0x022fa2f8u, this); }
+
+BOTW_EXPORT(0x023b6550, &SideMoveBase::enter_);
+BOTW_EXPORT(0x023b6558, &SideMoveBase::leave_);
 BOTW_EXPORT(0x023b655c, &SideMoveBase::loadParams_);
 
 BOTW_EXPORT(0x023b6548, &SideMoveBase::init_);

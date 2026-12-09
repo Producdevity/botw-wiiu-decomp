@@ -17,6 +17,17 @@ bool OnetimeChangeableASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008a4a4u>>(type);
 }
 
+void OnetimeChangeableASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02344914u, this, params);
+}
+void OnetimeChangeableASPlay::calc_() { botw::abi::tail_call<void>(0x0234498cu, this); }
+void OnetimeChangeableASPlay::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+void OnetimeChangeableASPlay::loadParams_() { botw::abi::tail_call<void>(0x02344994u, this); }
+
+BOTW_EXPORT(0x02343b08, &OnetimeChangeableASPlay::enter_);
+BOTW_EXPORT(0x02343b0c, &OnetimeChangeableASPlay::calc_);
+BOTW_EXPORT(0x02343b10, &OnetimeChangeableASPlay::leave_);
+BOTW_EXPORT(0x02343b14, &OnetimeChangeableASPlay::loadParams_);
 BOTW_EXPORT(0x02343bf0, &OnetimeChangeableASPlay::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02343a40,

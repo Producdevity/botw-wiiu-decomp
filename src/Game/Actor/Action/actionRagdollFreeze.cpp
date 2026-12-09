@@ -16,6 +16,13 @@ bool RagdollFreeze::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10090d20u>>(type);
 }
 
+bool RagdollFreeze::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02231b00u, this, heap);
+}
+void RagdollFreeze::leave_() { botw::abi::tail_call<void>(0x022321ecu, this); }
+
+BOTW_EXPORT(0x0236a258, &RagdollFreeze::init_);
+BOTW_EXPORT(0x0236a564, &RagdollFreeze::leave_);
 BOTW_EXPORT(0x0236a204, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);
 BOTW_EXPORT(0x0236a8cc, &RagdollFreeze::checkDerivedRuntimeTypeInfo);
 

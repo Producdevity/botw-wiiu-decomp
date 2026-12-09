@@ -14,6 +14,19 @@ bool ForkNoWeaponAttackDirectParam::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10057348u>>(type);
 }
 
+bool ForkNoWeaponAttackDirectParam::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022168e0u, this, heap);
+}
+void ForkNoWeaponAttackDirectParam::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022168e4u, this, params);
+}
+void ForkNoWeaponAttackDirectParam::calc_() { botw::abi::tail_call<void>(0x022168e8u, this); }
+void ForkNoWeaponAttackDirectParam::leave_() { botw::abi::tail_call<void>(0x022169d8u, this); }
+
+BOTW_EXPORT(0x022181bc, &ForkNoWeaponAttackDirectParam::init_);
+BOTW_EXPORT(0x022181c0, &ForkNoWeaponAttackDirectParam::enter_);
+BOTW_EXPORT(0x022181c4, &ForkNoWeaponAttackDirectParam::calc_);
+BOTW_EXPORT(0x022181c8, &ForkNoWeaponAttackDirectParam::leave_);
 BOTW_EXPORT(0x02218168, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221688cu>);
 BOTW_EXPORT(0x02218408, &ForkNoWeaponAttackDirectParam::checkDerivedRuntimeTypeInfo);
 

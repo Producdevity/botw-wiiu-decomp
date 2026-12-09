@@ -12,6 +12,9 @@ bool NavMeshFly::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007f3a0u>>(type);
 }
 
+void NavMeshFly::calc_() { botw::abi::tail_call<void>(0x02306c54u, this); }
+
+BOTW_EXPORT(0x023052b8, &NavMeshFly::calc_);
 BOTW_EXPORT(0x02305490, &NavMeshFly::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -12,6 +12,15 @@ bool NoAtTackleMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10080d8cu>>(type);
 }
 
+bool NoAtTackleMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0241bd34u, this, heap);
+}
+void NoAtTackleMove::calc_() { botw::abi::tail_call<void>(0x0241be5cu, this); }
+void NoAtTackleMove::leave_() { botw::abi::tail_call<void>(0x0241c470u, this); }
+
+BOTW_EXPORT(0x0230a030, &NoAtTackleMove::init_);
+BOTW_EXPORT(0x0230a0a0, &NoAtTackleMove::calc_);
+BOTW_EXPORT(0x0230a0a4, &NoAtTackleMove::leave_);
 BOTW_EXPORT(0x02309fdc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0241bce0u>);
 BOTW_EXPORT(0x0230a1b4, &NoAtTackleMove::checkDerivedRuntimeTypeInfo);
 

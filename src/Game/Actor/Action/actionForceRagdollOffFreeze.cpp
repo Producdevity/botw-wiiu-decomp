@@ -14,6 +14,11 @@ bool ForceRagdollOffFreeze::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10049fa8u>>(type);
 }
 
+void ForceRagdollOffFreeze::calc_() { botw::abi::tail_call<void>(0x02232060u, this); }
+void ForceRagdollOffFreeze::leave_() { botw::abi::tail_call<void>(0x022321ecu, this); }
+
+BOTW_EXPORT(0x021df718, &ForceRagdollOffFreeze::calc_);
+BOTW_EXPORT(0x021df71c, &ForceRagdollOffFreeze::leave_);
 BOTW_EXPORT(0x021df9f0, &ForceRagdollOffFreeze::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

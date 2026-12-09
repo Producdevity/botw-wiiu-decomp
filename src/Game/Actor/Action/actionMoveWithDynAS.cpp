@@ -13,6 +13,11 @@ bool MoveWithDynAS::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007e2f0u>>(type);
 }
 
+void MoveWithDynAS::calc_() { botw::abi::tail_call<void>(0x022f90a4u, this); }
+void MoveWithDynAS::leave_() { botw::abi::tail_call<void>(0x022fa2f8u, this); }
+
+BOTW_EXPORT(0x02300c18, &MoveWithDynAS::calc_);
+BOTW_EXPORT(0x02300c1c, &MoveWithDynAS::leave_);
 BOTW_EXPORT(0x02301030, &MoveWithDynAS::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

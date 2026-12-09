@@ -14,6 +14,15 @@ bool EquipedDeadlyBlowWeapon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1000d4e0u>>(type);
 }
 
+void EquipedDeadlyBlowWeapon::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x03267784u, this, params);
+}
+void EquipedDeadlyBlowWeapon::leave_() { botw::abi::tail_call<void>(0x03267a58u, this); }
+void EquipedDeadlyBlowWeapon::loadParams_() { botw::abi::tail_call<void>(0x03267a68u, this); }
+
+BOTW_EXPORT(0x02077fcc, &EquipedDeadlyBlowWeapon::enter_);
+BOTW_EXPORT(0x020780ec, &EquipedDeadlyBlowWeapon::leave_);
+BOTW_EXPORT(0x020781f8, &EquipedDeadlyBlowWeapon::loadParams_);
 BOTW_EXPORT(0x020784bc, &EquipedDeadlyBlowWeapon::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02077f04,

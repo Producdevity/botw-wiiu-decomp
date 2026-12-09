@@ -20,6 +20,13 @@ bool CollaboShootingStarAreaTag::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1000bc74u>>(type);
 }
 
+void CollaboShootingStarAreaTag::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0327eeccu, this, params);
+}
+void CollaboShootingStarAreaTag::calc_() { botw::abi::tail_call<void>(0x0327eed4u, this); }
+
+BOTW_EXPORT(0x020706f8, &CollaboShootingStarAreaTag::enter_);
+BOTW_EXPORT(0x020706fc, &CollaboShootingStarAreaTag::calc_);
 BOTW_EXPORT(0x02070704, &CollaboShootingStarAreaTag::loadParams_);
 
 BOTW_EXPORT(0x020706f0, &CollaboShootingStarAreaTag::init_);

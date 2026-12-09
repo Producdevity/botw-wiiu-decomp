@@ -13,6 +13,9 @@ bool PriestBossBlownOff::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10010f5cu>>(type);
 }
 
+void PriestBossBlownOff::loadParams_() { botw::abi::tail_call<void>(0x0211bf18u, this); }
+
+BOTW_EXPORT(0x0208bd2c, &PriestBossBlownOff::loadParams_);
 BOTW_EXPORT(0x0208bb64, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0211bb00u>);
 BOTW_EXPORT(0x0208be98, &PriestBossBlownOff::checkDerivedRuntimeTypeInfo);
 

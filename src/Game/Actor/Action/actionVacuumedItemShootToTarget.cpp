@@ -15,6 +15,9 @@ bool VacuumedItemShootToTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b6914u>>(type);
 }
 
+void VacuumedItemShootToTarget::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+
+BOTW_EXPORT(0x02444f50, &VacuumedItemShootToTarget::leave_);
 BOTW_EXPORT(0x024450d8, &VacuumedItemShootToTarget::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

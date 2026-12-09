@@ -12,6 +12,13 @@ bool GanonThrowMultiIce::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10060834u>>(type);
 }
 
+bool GanonThrowMultiIce::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022471a8u, this, heap);
+}
+void GanonThrowMultiIce::leave_() { botw::abi::tail_call<void>(0x0224781cu, this); }
+
+BOTW_EXPORT(0x02248904, &GanonThrowMultiIce::init_);
+BOTW_EXPORT(0x02248a50, &GanonThrowMultiIce::leave_);
 BOTW_EXPORT(0x022488b0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02247144u>);
 BOTW_EXPORT(0x0224978c, &GanonThrowMultiIce::checkDerivedRuntimeTypeInfo);
 

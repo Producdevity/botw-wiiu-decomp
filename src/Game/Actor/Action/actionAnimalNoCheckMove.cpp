@@ -15,6 +15,21 @@ bool AnimalNoCheckMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100180f0u>>(type);
 }
 
+bool AnimalNoCheckMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020c5af8u, this, heap);
+}
+void AnimalNoCheckMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x020c5afcu, this, params);
+}
+void AnimalNoCheckMove::calc_() { botw::abi::tail_call<void>(0x020c5b00u, this); }
+void AnimalNoCheckMove::leave_() { botw::abi::tail_call<void>(0x020c5b04u, this); }
+void AnimalNoCheckMove::loadParams_() { botw::abi::tail_call<void>(0x020c5b08u, this); }
+
+BOTW_EXPORT(0x020c80ac, &AnimalNoCheckMove::init_);
+BOTW_EXPORT(0x020c80b0, &AnimalNoCheckMove::enter_);
+BOTW_EXPORT(0x020c80b4, &AnimalNoCheckMove::calc_);
+BOTW_EXPORT(0x020c80b8, &AnimalNoCheckMove::leave_);
+BOTW_EXPORT(0x020c80bc, &AnimalNoCheckMove::loadParams_);
 BOTW_EXPORT(0x020c8058, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020c5aa4u>);
 BOTW_EXPORT(0x020c81a8, &AnimalNoCheckMove::checkDerivedRuntimeTypeInfo);
 

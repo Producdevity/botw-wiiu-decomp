@@ -14,6 +14,13 @@ bool ForkAITreeValWeakPointTimer::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004ae28u>>(type);
 }
 
+bool ForkAITreeValWeakPointTimer::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0221d9ecu, this, heap);
+}
+void ForkAITreeValWeakPointTimer::leave_() { botw::abi::tail_call<void>(0x0221da18u, this); }
+
+BOTW_EXPORT(0x021e32e4, &ForkAITreeValWeakPointTimer::init_);
+BOTW_EXPORT(0x021e3494, &ForkAITreeValWeakPointTimer::leave_);
 BOTW_EXPORT(0x021e3290, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221d998u>);
 BOTW_EXPORT(0x021e35f4, &ForkAITreeValWeakPointTimer::checkDerivedRuntimeTypeInfo);
 

@@ -22,6 +22,11 @@ bool GiantCatchTreeWeapon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10063fc4u>>(type);
 }
 
+void GiantCatchTreeWeapon::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021341f0u, this, params);
+}
+
+BOTW_EXPORT(0x02259c24, &GiantCatchTreeWeapon::enter_);
 BOTW_EXPORT(0x0225a1f4, &GiantCatchTreeWeapon::loadParams_);
 
 BOTW_EXPORT(0x02259c1c, &GiantCatchTreeWeapon::init_);

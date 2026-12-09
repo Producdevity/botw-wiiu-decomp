@@ -15,6 +15,19 @@ bool ForkDynActorNoTargetSelf::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10050f2cu>>(type);
 }
 
+bool ForkDynActorNoTargetSelf::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02202afcu, this, heap);
+}
+void ForkDynActorNoTargetSelf::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02202b00u, this, params);
+}
+void ForkDynActorNoTargetSelf::calc_() { botw::abi::tail_call<void>(0x02202b04u, this); }
+void ForkDynActorNoTargetSelf::leave_() { botw::abi::tail_call<void>(0x02202b54u, this); }
+
+BOTW_EXPORT(0x021fe088, &ForkDynActorNoTargetSelf::init_);
+BOTW_EXPORT(0x021fe08c, &ForkDynActorNoTargetSelf::enter_);
+BOTW_EXPORT(0x021fe090, &ForkDynActorNoTargetSelf::calc_);
+BOTW_EXPORT(0x021fe094, &ForkDynActorNoTargetSelf::leave_);
 BOTW_EXPORT(0x021fe034, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02202aa8u>);
 BOTW_EXPORT(0x021fe7d0, &ForkDynActorNoTargetSelf::checkDerivedRuntimeTypeInfo);
 

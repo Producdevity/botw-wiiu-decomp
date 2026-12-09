@@ -12,6 +12,15 @@ bool BattleCloseLevelFlyMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10022ce8u>>(type);
 }
 
+bool BattleCloseLevelFlyMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0210a20cu, this, heap);
+}
+void BattleCloseLevelFlyMove::calc_() { botw::abi::tail_call<void>(0x0210aea0u, this); }
+void BattleCloseLevelFlyMove::leave_() { botw::abi::tail_call<void>(0x0210b7f8u, this); }
+
+BOTW_EXPORT(0x02109e50, &BattleCloseLevelFlyMove::init_);
+BOTW_EXPORT(0x02109eb4, &BattleCloseLevelFlyMove::calc_);
+BOTW_EXPORT(0x02109eb8, &BattleCloseLevelFlyMove::leave_);
 BOTW_EXPORT(0x02109dfc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0210a1a0u>);
 BOTW_EXPORT(0x02109fb0, &BattleCloseLevelFlyMove::checkDerivedRuntimeTypeInfo);
 

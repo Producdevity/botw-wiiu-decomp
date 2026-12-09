@@ -23,6 +23,9 @@ bool RodMagicPhysBallDivision::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10096b60u>>(type);
 }
 
+void RodMagicPhysBallDivision::leave_() { botw::abi::tail_call<void>(0x0238f574u, this); }
+
+BOTW_EXPORT(0x0239093c, &RodMagicPhysBallDivision::leave_);
 BOTW_EXPORT(0x02390940, &RodMagicPhysBallDivision::loadParams_);
 
 BOTW_EXPORT(0x02390b94, &RodMagicPhysBallDivision::checkDerivedRuntimeTypeInfo);

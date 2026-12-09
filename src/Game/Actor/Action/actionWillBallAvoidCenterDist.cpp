@@ -20,6 +20,17 @@ bool WillBallAvoidCenterDist::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bccfcu>>(type);
 }
 
+bool WillBallAvoidCenterDist::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02466484u, this, heap);
+}
+void WillBallAvoidCenterDist::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0246648cu, this, params);
+}
+void WillBallAvoidCenterDist::leave_() { botw::abi::tail_call<void>(0x02466d4cu, this); }
+
+BOTW_EXPORT(0x02465928, &WillBallAvoidCenterDist::init_);
+BOTW_EXPORT(0x0246592c, &WillBallAvoidCenterDist::enter_);
+BOTW_EXPORT(0x024659c8, &WillBallAvoidCenterDist::leave_);
 BOTW_EXPORT(0x024659cc, &WillBallAvoidCenterDist::loadParams_);
 
 BOTW_EXPORT(0x024658d4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02466430u>);

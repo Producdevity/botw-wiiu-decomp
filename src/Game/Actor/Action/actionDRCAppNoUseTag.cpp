@@ -19,6 +19,19 @@ bool DRCAppNoUseTag::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10034cb0u>>(type);
 }
 
+bool DRCAppNoUseTag::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0210732cu, this, heap);
+}
+void DRCAppNoUseTag::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02107334u, this, params);
+}
+void DRCAppNoUseTag::calc_() { botw::abi::tail_call<void>(0x02107338u, this); }
+void DRCAppNoUseTag::leave_() { botw::abi::tail_call<void>(0x021073a4u, this); }
+
+BOTW_EXPORT(0x0216fafc, &DRCAppNoUseTag::init_);
+BOTW_EXPORT(0x0216fb00, &DRCAppNoUseTag::enter_);
+BOTW_EXPORT(0x0216fb04, &DRCAppNoUseTag::calc_);
+BOTW_EXPORT(0x0216fb08, &DRCAppNoUseTag::leave_);
 BOTW_EXPORT(0x0216fb0c, &DRCAppNoUseTag::loadParams_);
 
 BOTW_EXPORT(0x0216faa8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021072d8u>);

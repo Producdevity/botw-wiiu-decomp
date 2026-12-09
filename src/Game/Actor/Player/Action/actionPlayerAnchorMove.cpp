@@ -14,6 +14,15 @@ bool PlayerAnchorMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101c8280u>>(type);
 }
 
+void PlayerAnchorMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02c7f47cu, this, params);
+}
+void PlayerAnchorMove::calc_() { botw::abi::tail_call<void>(0x02c7fdd0u, this); }
+void PlayerAnchorMove::leave_() { botw::abi::tail_call<void>(0x02c81850u, this); }
+
+BOTW_EXPORT(0x02c5fca8, &PlayerAnchorMove::enter_);
+BOTW_EXPORT(0x02c5fcac, &PlayerAnchorMove::calc_);
+BOTW_EXPORT(0x02c5fcb0, &PlayerAnchorMove::leave_);
 BOTW_EXPORT(0x02c5fc4c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02c607c8, &PlayerAnchorMove::checkDerivedRuntimeTypeInfo);
 

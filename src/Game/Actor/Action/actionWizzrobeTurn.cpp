@@ -21,6 +21,17 @@ bool WizzrobeTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bde60u>>(type);
 }
 
+bool WizzrobeTurn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022a0df4u, this, heap);
+}
+void WizzrobeTurn::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022a0dfcu, this, params);
+}
+void WizzrobeTurn::leave_() { botw::abi::tail_call<void>(0x022a0ea4u, this); }
+
+BOTW_EXPORT(0x0246c1dc, &WizzrobeTurn::init_);
+BOTW_EXPORT(0x0246c1e0, &WizzrobeTurn::enter_);
+BOTW_EXPORT(0x0246c240, &WizzrobeTurn::leave_);
 BOTW_EXPORT(0x0246c244, &WizzrobeTurn::loadParams_);
 
 BOTW_EXPORT(0x0246c188, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022a0d8cu>);

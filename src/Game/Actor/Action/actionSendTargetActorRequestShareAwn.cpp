@@ -13,6 +13,23 @@ bool SendTargetActorRequestShareAwn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009955cu>>(type);
 }
 
+bool SendTargetActorRequestShareAwn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0239c980u, this, heap);
+}
+void SendTargetActorRequestShareAwn::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0239c984u, this, params);
+}
+void SendTargetActorRequestShareAwn::calc_() { botw::abi::tail_call<void>(0x0239c988u, this); }
+void SendTargetActorRequestShareAwn::leave_() { botw::abi::tail_call<void>(0x0239c98cu, this); }
+void SendTargetActorRequestShareAwn::loadParams_() {
+    botw::abi::tail_call<void>(0x0239c990u, this);
+}
+
+BOTW_EXPORT(0x0239d0c4, &SendTargetActorRequestShareAwn::init_);
+BOTW_EXPORT(0x0239d0c8, &SendTargetActorRequestShareAwn::enter_);
+BOTW_EXPORT(0x0239d0cc, &SendTargetActorRequestShareAwn::calc_);
+BOTW_EXPORT(0x0239d0d0, &SendTargetActorRequestShareAwn::leave_);
+BOTW_EXPORT(0x0239d0d4, &SendTargetActorRequestShareAwn::loadParams_);
 BOTW_EXPORT(0x0239d238, &SendTargetActorRequestShareAwn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

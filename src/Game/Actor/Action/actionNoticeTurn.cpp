@@ -18,6 +18,17 @@ bool NoticeTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100816f0u>>(type);
 }
 
+bool NoticeTurn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020eba98u, this, heap);
+}
+void NoticeTurn::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x020ebafcu, this, params);
+}
+void NoticeTurn::calc_() { botw::abi::tail_call<void>(0x020ebf44u, this); }
+
+BOTW_EXPORT(0x0230bab8, &NoticeTurn::init_);
+BOTW_EXPORT(0x0230babc, &NoticeTurn::enter_);
+BOTW_EXPORT(0x0230bac0, &NoticeTurn::calc_);
 BOTW_EXPORT(0x0230bb84, &NoticeTurn::loadParams_);
 
 BOTW_EXPORT(0x0230ba64, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020eba44u>);

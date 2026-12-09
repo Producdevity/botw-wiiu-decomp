@@ -20,6 +20,11 @@ bool ChemicalAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002b39cu>>(type);
 }
 
+bool ChemicalAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02181b3cu, this, heap);
+}
+
+BOTW_EXPORT(0x0213ee88, &ChemicalAttack::init_);
 BOTW_EXPORT(0x0213efc0, &ChemicalAttack::loadParams_);
 
 BOTW_EXPORT(0x0213ee34, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02181ae8u>);

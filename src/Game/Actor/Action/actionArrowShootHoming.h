@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ArrowShootHoming : public ksys::act::ai::Action {
   public:
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

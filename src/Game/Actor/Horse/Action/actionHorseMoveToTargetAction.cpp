@@ -14,6 +14,15 @@ bool HorseMoveToTargetAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102a81ecu>>(type);
 }
 
+bool HorseMoveToTargetAction::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x032ca8b0u, this, heap);
+}
+void HorseMoveToTargetAction::calc_() { botw::abi::tail_call<void>(0x032ca9bcu, this); }
+void HorseMoveToTargetAction::leave_() { botw::abi::tail_call<void>(0x032cbc00u, this); }
+
+BOTW_EXPORT(0x032ca014, &HorseMoveToTargetAction::init_);
+BOTW_EXPORT(0x032ca220, &HorseMoveToTargetAction::calc_);
+BOTW_EXPORT(0x032ca224, &HorseMoveToTargetAction::leave_);
 BOTW_EXPORT(0x032ca67c, &HorseMoveToTargetAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x032ca778, &ksys::act::ai::ActionBase::destroyActionDefault);
 

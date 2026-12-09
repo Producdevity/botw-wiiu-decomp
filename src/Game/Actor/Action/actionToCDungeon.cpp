@@ -13,6 +13,17 @@ bool ToCDungeon::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b2e24u>>(type);
 }
 
+bool ToCDungeon::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021399c4u, this, heap);
+}
+void ToCDungeon::calc_() { botw::abi::tail_call<void>(0x021399ecu, this); }
+void ToCDungeon::leave_() { botw::abi::tail_call<void>(0x021399f0u, this); }
+void ToCDungeon::loadParams_() { botw::abi::tail_call<void>(0x021399f4u, this); }
+
+BOTW_EXPORT(0x0242c258, &ToCDungeon::init_);
+BOTW_EXPORT(0x0242c4f8, &ToCDungeon::calc_);
+BOTW_EXPORT(0x0242c4fc, &ToCDungeon::leave_);
+BOTW_EXPORT(0x0242c500, &ToCDungeon::loadParams_);
 BOTW_EXPORT(0x0242c204, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02139970u>);
 BOTW_EXPORT(0x0242d160, &ToCDungeon::checkDerivedRuntimeTypeInfo);
 

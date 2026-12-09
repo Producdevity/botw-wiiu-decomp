@@ -14,6 +14,15 @@ bool ForkBeastGanonMessageDialogCtrl::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004f480u>>(type);
 }
 
+bool ForkBeastGanonMessageDialogCtrl::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021f6398u, this, heap);
+}
+void ForkBeastGanonMessageDialogCtrl::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021f64ecu, this, params);
+}
+
+BOTW_EXPORT(0x021f7160, &ForkBeastGanonMessageDialogCtrl::init_);
+BOTW_EXPORT(0x021f7164, &ForkBeastGanonMessageDialogCtrl::enter_);
 BOTW_EXPORT(0x021f710c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021f6280u>);
 BOTW_EXPORT(0x021f73cc, &ForkBeastGanonMessageDialogCtrl::checkDerivedRuntimeTypeInfo);
 

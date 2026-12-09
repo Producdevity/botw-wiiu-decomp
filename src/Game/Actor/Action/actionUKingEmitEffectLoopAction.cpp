@@ -32,6 +32,11 @@ bool UKingEmitEffectLoopAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b55ccu>>(type);
 }
 
+void UKingEmitEffectLoopAction::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0243c110u, this, params);
+}
+
+BOTW_EXPORT(0x0243cb74, &UKingEmitEffectLoopAction::enter_);
 BOTW_EXPORT(0x0243c0b4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0243ccf8, &UKingEmitEffectLoopAction::loadParams_);
 BOTW_EXPORT(0x0243f190, &UKingEmitEffectLoopAction::checkDerivedRuntimeTypeInfo);

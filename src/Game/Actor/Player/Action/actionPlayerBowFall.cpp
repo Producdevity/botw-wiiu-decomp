@@ -16,6 +16,9 @@ bool PlayerBowFall::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101c91ecu>>(type);
 }
 
+void PlayerBowFall::loadParams_() { botw::abi::tail_call<void>(0x02c8d6c4u, this); }
+
+BOTW_EXPORT(0x02c662e4, &PlayerBowFall::loadParams_);
 BOTW_EXPORT(0x02c665a0, &PlayerBowFall::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c66720, &ksys::act::ai::ActionBase::destroyActionDefault);
 

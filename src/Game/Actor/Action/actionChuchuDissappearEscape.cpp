@@ -17,6 +17,13 @@ bool ChuchuDissappearEscape::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002c1c4u>>(type);
 }
 
+bool ChuchuDissappearEscape::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02161e98u, this, heap);
+}
+void ChuchuDissappearEscape::loadParams_() { botw::abi::tail_call<void>(0x02161ef8u, this); }
+
+BOTW_EXPORT(0x02144430, &ChuchuDissappearEscape::init_);
+BOTW_EXPORT(0x021445e0, &ChuchuDissappearEscape::loadParams_);
 BOTW_EXPORT(0x021443dc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02161e44u>);
 BOTW_EXPORT(0x02144894, &ChuchuDissappearEscape::checkDerivedRuntimeTypeInfo);
 

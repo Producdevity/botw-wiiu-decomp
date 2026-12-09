@@ -12,6 +12,9 @@ bool NPCTurnToObjectGreeting::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10087d74u>>(type);
 }
 
+void NPCTurnToObjectGreeting::calc_() { botw::abi::tail_call<void>(0x02336038u, this); }
+
+BOTW_EXPORT(0x023387e4, &NPCTurnToObjectGreeting::calc_);
 BOTW_EXPORT(0x02337b38, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02334c20u>);
 BOTW_EXPORT(0x02339580, &NPCTurnToObjectGreeting::checkDerivedRuntimeTypeInfo);
 

@@ -12,6 +12,13 @@ bool HorseRideOneTimeASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006e8b8u>>(type);
 }
 
+bool HorseRideOneTimeASPlay::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02296accu, this, heap);
+}
+void HorseRideOneTimeASPlay::leave_() { botw::abi::tail_call<void>(0x02296adcu, this); }
+
+BOTW_EXPORT(0x02299f30, &HorseRideOneTimeASPlay::init_);
+BOTW_EXPORT(0x02299fcc, &HorseRideOneTimeASPlay::leave_);
 BOTW_EXPORT(0x02299edc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02296800u>);
 BOTW_EXPORT(0x0229a0ec, &HorseRideOneTimeASPlay::checkDerivedRuntimeTypeInfo);
 

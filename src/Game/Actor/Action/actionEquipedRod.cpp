@@ -22,6 +22,9 @@ bool EquipedRod::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003b110u>>(type);
 }
 
+void EquipedRod::leave_() { botw::abi::tail_call<void>(0x03267a58u, this); }
+
+BOTW_EXPORT(0x02194b68, &EquipedRod::leave_);
 BOTW_EXPORT(0x02194b6c, &EquipedRod::loadParams_);
 
 BOTW_EXPORT(0x02194f58, &EquipedRod::checkDerivedRuntimeTypeInfo);

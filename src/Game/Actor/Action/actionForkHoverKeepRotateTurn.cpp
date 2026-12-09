@@ -12,6 +12,15 @@ bool ForkHoverKeepRotateTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10054a2cu>>(type);
 }
 
+bool ForkHoverKeepRotateTurn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02210184u, this, heap);
+}
+void ForkHoverKeepRotateTurn::calc_() { botw::abi::tail_call<void>(0x022101e8u, this); }
+void ForkHoverKeepRotateTurn::loadParams_() { botw::abi::tail_call<void>(0x022105d0u, this); }
+
+BOTW_EXPORT(0x0220e518, &ForkHoverKeepRotateTurn::init_);
+BOTW_EXPORT(0x0220e568, &ForkHoverKeepRotateTurn::calc_);
+BOTW_EXPORT(0x0220e5c8, &ForkHoverKeepRotateTurn::loadParams_);
 BOTW_EXPORT(0x0220e6ac, &ForkHoverKeepRotateTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

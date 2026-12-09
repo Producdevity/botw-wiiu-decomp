@@ -23,6 +23,9 @@ bool GiantArmorAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100633e8u>>(type);
 }
 
+void GiantArmorAction::leave_() { botw::abi::tail_call<void>(0x023fec98u, this); }
+
+BOTW_EXPORT(0x02257db4, &GiantArmorAction::leave_);
 BOTW_EXPORT(0x02257db8, &GiantArmorAction::loadParams_);
 
 BOTW_EXPORT(0x022579d0, &ksys::act::ai::ActionBase::destroyActionDefault);

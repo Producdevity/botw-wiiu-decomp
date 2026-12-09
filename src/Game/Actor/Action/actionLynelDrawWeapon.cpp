@@ -15,6 +15,19 @@ bool LynelDrawWeapon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007acd0u>>(type);
 }
 
+bool LynelDrawWeapon::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02212854u, this, heap);
+}
+void LynelDrawWeapon::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02212858u, this, params);
+}
+void LynelDrawWeapon::leave_() { botw::abi::tail_call<void>(0x022128b0u, this); }
+void LynelDrawWeapon::loadParams_() { botw::abi::tail_call<void>(0x022128b4u, this); }
+
+BOTW_EXPORT(0x022ec9e8, &LynelDrawWeapon::init_);
+BOTW_EXPORT(0x022ec9ec, &LynelDrawWeapon::enter_);
+BOTW_EXPORT(0x022eca74, &LynelDrawWeapon::leave_);
+BOTW_EXPORT(0x022eca78, &LynelDrawWeapon::loadParams_);
 BOTW_EXPORT(0x022ec994, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02212800u>);
 BOTW_EXPORT(0x022ecb5c, &LynelDrawWeapon::checkDerivedRuntimeTypeInfo);
 

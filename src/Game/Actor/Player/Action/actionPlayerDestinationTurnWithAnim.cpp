@@ -23,6 +23,15 @@ bool PlayerDestinationTurnWithAnim::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101cd4a0u>>(type);
 }
 
+void PlayerDestinationTurnWithAnim::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02c818ecu, this, params);
+}
+void PlayerDestinationTurnWithAnim::calc_() { botw::abi::tail_call<void>(0x02c81bacu, this); }
+void PlayerDestinationTurnWithAnim::leave_() { botw::abi::tail_call<void>(0x02c8285cu, this); }
+
+BOTW_EXPORT(0x02c844f4, &PlayerDestinationTurnWithAnim::enter_);
+BOTW_EXPORT(0x02c844f8, &PlayerDestinationTurnWithAnim::calc_);
+BOTW_EXPORT(0x02c844fc, &PlayerDestinationTurnWithAnim::leave_);
 BOTW_EXPORT(0x02c84500, &PlayerDestinationTurnWithAnim::loadParams_);
 
 BOTW_EXPORT(0x02c84498, &ksys::act::ai::ActionBase::destroyActionDefault);

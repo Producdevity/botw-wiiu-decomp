@@ -18,6 +18,9 @@ bool Flint::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* 
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10046b5cu>>(type);
 }
 
+void Flint::leave_() { botw::abi::tail_call<void>(0x021d3e14u, this); }
+
+BOTW_EXPORT(0x021d3ec8, &Flint::leave_);
 BOTW_EXPORT(0x021d3ecc, &Flint::loadParams_);
 
 BOTW_EXPORT(0x021d3c1c, &Flint::init_);

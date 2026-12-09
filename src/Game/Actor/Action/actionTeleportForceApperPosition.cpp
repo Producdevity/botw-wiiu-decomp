@@ -21,6 +21,13 @@ bool TeleportForceApperPosition::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b0ae0u>>(type);
 }
 
+bool TeleportForceApperPosition::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x024211f4u, this, heap);
+}
+void TeleportForceApperPosition::leave_() { botw::abi::tail_call<void>(0x02421a50u, this); }
+
+BOTW_EXPORT(0x02422588, &TeleportForceApperPosition::init_);
+BOTW_EXPORT(0x02422814, &TeleportForceApperPosition::leave_);
 BOTW_EXPORT(0x02422818, &TeleportForceApperPosition::loadParams_);
 
 BOTW_EXPORT(0x02422534, &ksys::act::ai::ActionBase::destroyBaseDefault<0x024211a0u>);

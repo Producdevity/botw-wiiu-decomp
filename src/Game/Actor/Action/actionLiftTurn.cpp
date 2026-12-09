@@ -14,6 +14,13 @@ bool LiftTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10079a10u>>(type);
 }
 
+void LiftTurn::calc_() { botw::abi::tail_call<void>(0x024384e0u, this); }
+void LiftTurn::leave_() { botw::abi::tail_call<void>(0x02438dfcu, this); }
+void LiftTurn::loadParams_() { botw::abi::tail_call<void>(0x0243800cu, this); }
+
+BOTW_EXPORT(0x022e5778, &LiftTurn::calc_);
+BOTW_EXPORT(0x022e577c, &LiftTurn::leave_);
+BOTW_EXPORT(0x022e5780, &LiftTurn::loadParams_);
 BOTW_EXPORT(0x022e5890, &LiftTurn::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x022e56bc, &constructActionWithPad<LiftTurn, 0x10079a7cu, 0x02437f54u, 0x50u>);

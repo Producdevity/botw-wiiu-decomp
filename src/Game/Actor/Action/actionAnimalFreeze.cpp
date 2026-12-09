@@ -15,6 +15,13 @@ bool AnimalFreeze::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10017648u>>(type);
 }
 
+bool AnimalFreeze::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02283b44u, this, heap);
+}
+void AnimalFreeze::loadParams_() { botw::abi::tail_call<void>(0x022840fcu, this); }
+
+BOTW_EXPORT(0x020c4138, &AnimalFreeze::init_);
+BOTW_EXPORT(0x020c4308, &AnimalFreeze::loadParams_);
 BOTW_EXPORT(0x020c40e4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02283af0u>);
 BOTW_EXPORT(0x020c45d4, &AnimalFreeze::checkDerivedRuntimeTypeInfo);
 

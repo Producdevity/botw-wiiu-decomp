@@ -18,6 +18,15 @@ bool GiantPunchWithAddEntitySensor::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006524cu>>(type);
 }
 
+bool GiantPunchWithAddEntitySensor::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0225efbcu, this, heap);
+}
+void GiantPunchWithAddEntitySensor::calc_() { botw::abi::tail_call<void>(0x0225eff4u, this); }
+void GiantPunchWithAddEntitySensor::loadParams_() { botw::abi::tail_call<void>(0x0225f038u, this); }
+
+BOTW_EXPORT(0x0225f4c4, &GiantPunchWithAddEntitySensor::init_);
+BOTW_EXPORT(0x0225f568, &GiantPunchWithAddEntitySensor::calc_);
+BOTW_EXPORT(0x0225f5fc, &GiantPunchWithAddEntitySensor::loadParams_);
 BOTW_EXPORT(0x0225f470, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0225ef68u>);
 BOTW_EXPORT(0x0225f738, &GiantPunchWithAddEntitySensor::checkDerivedRuntimeTypeInfo);
 

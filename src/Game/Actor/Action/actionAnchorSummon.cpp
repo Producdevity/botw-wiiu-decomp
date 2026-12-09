@@ -20,6 +20,9 @@ bool AnchorSummon::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10016a24u>>(type);
 }
 
+void AnchorSummon::leave_() { botw::abi::tail_call<void>(0x023fec98u, this); }
+
+BOTW_EXPORT(0x020c07b0, &AnchorSummon::leave_);
 BOTW_EXPORT(0x020c07b4, &AnchorSummon::loadParams_);
 
 BOTW_EXPORT(0x020c0eb0, &AnchorSummon::checkDerivedRuntimeTypeInfo);

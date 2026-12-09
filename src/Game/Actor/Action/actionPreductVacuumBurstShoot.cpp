@@ -20,6 +20,15 @@ bool PreductVacuumBurstShoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008f81cu>>(type);
 }
 
+bool PreductVacuumBurstShoot::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022a0a1cu, this, heap);
+}
+void PreductVacuumBurstShoot::calc_() { botw::abi::tail_call<void>(0x022a0a90u, this); }
+void PreductVacuumBurstShoot::leave_() { botw::abi::tail_call<void>(0x022a0a94u, this); }
+
+BOTW_EXPORT(0x02362464, &PreductVacuumBurstShoot::init_);
+BOTW_EXPORT(0x0236250c, &PreductVacuumBurstShoot::calc_);
+BOTW_EXPORT(0x02362510, &PreductVacuumBurstShoot::leave_);
 BOTW_EXPORT(0x02362514, &PreductVacuumBurstShoot::loadParams_);
 
 BOTW_EXPORT(0x02362410, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022a09bcu>);

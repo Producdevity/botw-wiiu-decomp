@@ -13,6 +13,9 @@ bool DisappearNumHeroSeal::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1000d098u>>(type);
 }
 
+bool DisappearNumHeroSeal::oneShot_() { return botw::abi::tail_call<bool>(0x03075454u, this); }
+
+BOTW_EXPORT(0x02076b78, &DisappearNumHeroSeal::oneShot_);
 BOTW_EXPORT(0x02076ac0, &constructAction<DisappearNumHeroSeal, 0x1000d0dcu>);
 BOTW_EXPORT(0x02076b24, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02076e40, &DisappearNumHeroSeal::checkDerivedRuntimeTypeInfo);

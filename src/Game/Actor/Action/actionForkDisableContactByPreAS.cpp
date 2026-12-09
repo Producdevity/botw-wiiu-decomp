@@ -12,6 +12,13 @@ bool ForkDisableContactByPreAS::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10050210u>>(type);
 }
 
+bool ForkDisableContactByPreAS::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021fa6ccu, this, heap);
+}
+void ForkDisableContactByPreAS::leave_() { botw::abi::tail_call<void>(0x021fad6cu, this); }
+
+BOTW_EXPORT(0x021fb470, &ForkDisableContactByPreAS::init_);
+BOTW_EXPORT(0x021fb784, &ForkDisableContactByPreAS::leave_);
 BOTW_EXPORT(0x021fbc14, &ForkDisableContactByPreAS::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

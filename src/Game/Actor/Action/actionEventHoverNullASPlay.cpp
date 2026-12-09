@@ -12,6 +12,15 @@ bool EventHoverNullASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003e7f4u>>(type);
 }
 
+bool EventHoverNullASPlay::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021aac2cu, this, heap);
+}
+void EventHoverNullASPlay::calc_() { botw::abi::tail_call<void>(0x021aaca8u, this); }
+void EventHoverNullASPlay::loadParams_() { botw::abi::tail_call<void>(0x021aad14u, this); }
+
+BOTW_EXPORT(0x021a73c4, &EventHoverNullASPlay::init_);
+BOTW_EXPORT(0x021a7414, &EventHoverNullASPlay::calc_);
+BOTW_EXPORT(0x021a7474, &EventHoverNullASPlay::loadParams_);
 BOTW_EXPORT(0x021a7558, &EventHoverNullASPlay::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -11,6 +11,13 @@ bool SwarmFlyMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100abf40u>>(type);
 }
 
+bool SwarmFlyMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021da624u, this, heap);
+}
+void SwarmFlyMove::leave_() { botw::abi::tail_call<void>(0x021db090u, this); }
+
+BOTW_EXPORT(0x02409a08, &SwarmFlyMove::init_);
+BOTW_EXPORT(0x0240a10c, &SwarmFlyMove::leave_);
 BOTW_EXPORT(0x0240a50c, &SwarmFlyMove::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

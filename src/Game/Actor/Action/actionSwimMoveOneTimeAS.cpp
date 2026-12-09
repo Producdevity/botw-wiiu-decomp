@@ -13,6 +13,13 @@ bool SwimMoveOneTimeAS::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ad5a4u>>(type);
 }
 
+bool SwimMoveOneTimeAS::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x024104b4u, this, heap);
+}
+void SwimMoveOneTimeAS::leave_() { botw::abi::tail_call<void>(0x02410decu, this); }
+
+BOTW_EXPORT(0x02411678, &SwimMoveOneTimeAS::init_);
+BOTW_EXPORT(0x0241172c, &SwimMoveOneTimeAS::leave_);
 BOTW_EXPORT(0x0241184c, &SwimMoveOneTimeAS::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

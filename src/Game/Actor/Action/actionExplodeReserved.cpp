@@ -16,6 +16,9 @@ bool ExplodeReserved::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10045664u>>(type);
 }
 
+void ExplodeReserved::loadParams_() { botw::abi::tail_call<void>(0x023fe630u, this); }
+
+BOTW_EXPORT(0x021cd88c, &ExplodeReserved::loadParams_);
 BOTW_EXPORT(0x021cd970, &ExplodeReserved::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x021cd59c, &constructActionWithPad<ExplodeReserved, 0x100456d8u, 0x023fe510u, 0x14u>);

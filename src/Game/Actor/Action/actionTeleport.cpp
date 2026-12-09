@@ -11,6 +11,15 @@ bool Teleport::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b0748u>>(type);
 }
 
+bool Teleport::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x024211f4u, this, heap);
+}
+void Teleport::calc_() { botw::abi::tail_call<void>(0x0242169cu, this); }
+void Teleport::leave_() { botw::abi::tail_call<void>(0x02421a50u, this); }
+
+BOTW_EXPORT(0x02420c68, &Teleport::init_);
+BOTW_EXPORT(0x02420d58, &Teleport::calc_);
+BOTW_EXPORT(0x02420d5c, &Teleport::leave_);
 BOTW_EXPORT(0x02420c14, &ksys::act::ai::ActionBase::destroyBaseDefault<0x024211a0u>);
 BOTW_EXPORT(0x02420f70, &Teleport::checkDerivedRuntimeTypeInfo);
 

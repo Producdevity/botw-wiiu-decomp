@@ -13,6 +13,11 @@ bool NPCCloseHorseCustom::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10082454u>>(type);
 }
 
+void NPCCloseHorseCustom::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x03076cc4u, this, params);
+}
+
+BOTW_EXPORT(0x0230ffa4, &NPCCloseHorseCustom::enter_);
 BOTW_EXPORT(0x0230fee4, &constructAction<NPCCloseHorseCustom, 0x10082498u>);
 BOTW_EXPORT(0x0230ff48, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02310330, &NPCCloseHorseCustom::checkDerivedRuntimeTypeInfo);

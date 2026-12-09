@@ -12,6 +12,15 @@ bool HoverPredictVacuumShoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100704acu>>(type);
 }
 
+bool HoverPredictVacuumShoot::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02361c70u, this, heap);
+}
+void HoverPredictVacuumShoot::calc_() { botw::abi::tail_call<void>(0x02361d84u, this); }
+void HoverPredictVacuumShoot::loadParams_() { botw::abi::tail_call<void>(0x02362030u, this); }
+
+BOTW_EXPORT(0x022a0a1c, &HoverPredictVacuumShoot::init_);
+BOTW_EXPORT(0x022a0a90, &HoverPredictVacuumShoot::calc_);
+BOTW_EXPORT(0x022a0ad8, &HoverPredictVacuumShoot::loadParams_);
 BOTW_EXPORT(0x022a0be8, &HoverPredictVacuumShoot::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

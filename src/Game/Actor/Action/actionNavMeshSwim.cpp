@@ -12,6 +12,9 @@ bool NavMeshSwim::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100806dcu>>(type);
 }
 
+void NavMeshSwim::calc_() { botw::abi::tail_call<void>(0x02306c54u, this); }
+
+BOTW_EXPORT(0x02308d28, &NavMeshSwim::calc_);
 BOTW_EXPORT(0x0230910c, &NavMeshSwim::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

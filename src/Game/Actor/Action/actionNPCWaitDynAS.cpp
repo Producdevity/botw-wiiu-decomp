@@ -11,6 +11,11 @@ bool NPCWaitDynAS::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10088574u>>(type);
 }
 
+void NPCWaitDynAS::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0233ac44u, this, params);
+}
+
+BOTW_EXPORT(0x0233b1e0, &NPCWaitDynAS::enter_);
 BOTW_EXPORT(0x0233b18c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0233ab60u>);
 BOTW_EXPORT(0x0233b5e8, &NPCWaitDynAS::checkDerivedRuntimeTypeInfo);
 

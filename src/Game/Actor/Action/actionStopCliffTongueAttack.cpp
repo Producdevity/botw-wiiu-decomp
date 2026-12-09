@@ -12,6 +12,11 @@ bool StopCliffTongueAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100aa070u>>(type);
 }
 
+bool StopCliffTongueAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023415ecu, this, heap);
+}
+
+BOTW_EXPORT(0x023fedf8, &StopCliffTongueAttack::init_);
 BOTW_EXPORT(0x023feda4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02341598u>);
 BOTW_EXPORT(0x023ffcb0, &StopCliffTongueAttack::checkDerivedRuntimeTypeInfo);
 

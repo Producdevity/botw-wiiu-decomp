@@ -14,6 +14,23 @@ bool ForkAlwayForceGetUpVelocityDir::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004b118u>>(type);
 }
 
+bool ForkAlwayForceGetUpVelocityDir::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021e4384u, this, heap);
+}
+void ForkAlwayForceGetUpVelocityDir::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021e45b4u, this, params);
+}
+void ForkAlwayForceGetUpVelocityDir::calc_() { botw::abi::tail_call<void>(0x021e46b4u, this); }
+void ForkAlwayForceGetUpVelocityDir::leave_() { botw::abi::tail_call<void>(0x021e4860u, this); }
+void ForkAlwayForceGetUpVelocityDir::loadParams_() {
+    botw::abi::tail_call<void>(0x021e4924u, this);
+}
+
+BOTW_EXPORT(0x021e3b68, &ForkAlwayForceGetUpVelocityDir::init_);
+BOTW_EXPORT(0x021e3b6c, &ForkAlwayForceGetUpVelocityDir::enter_);
+BOTW_EXPORT(0x021e3b70, &ForkAlwayForceGetUpVelocityDir::calc_);
+BOTW_EXPORT(0x021e3b74, &ForkAlwayForceGetUpVelocityDir::leave_);
+BOTW_EXPORT(0x021e3b78, &ForkAlwayForceGetUpVelocityDir::loadParams_);
 BOTW_EXPORT(0x021e3b14, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021e4268u>);
 BOTW_EXPORT(0x021e3df0, &ForkAlwayForceGetUpVelocityDir::checkDerivedRuntimeTypeInfo);
 

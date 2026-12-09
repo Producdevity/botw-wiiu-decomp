@@ -15,6 +15,21 @@ bool HorseRideTurnCommand::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006f40cu>>(type);
 }
 
+bool HorseRideTurnCommand::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02297cc8u, this, heap);
+}
+void HorseRideTurnCommand::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02297d30u, this, params);
+}
+void HorseRideTurnCommand::calc_() { botw::abi::tail_call<void>(0x02297dacu, this); }
+void HorseRideTurnCommand::leave_() { botw::abi::tail_call<void>(0x02297e00u, this); }
+void HorseRideTurnCommand::loadParams_() { botw::abi::tail_call<void>(0x02297e04u, this); }
+
+BOTW_EXPORT(0x0229c6bc, &HorseRideTurnCommand::init_);
+BOTW_EXPORT(0x0229c6c0, &HorseRideTurnCommand::enter_);
+BOTW_EXPORT(0x0229c6c4, &HorseRideTurnCommand::calc_);
+BOTW_EXPORT(0x0229c6c8, &HorseRideTurnCommand::leave_);
+BOTW_EXPORT(0x0229c6cc, &HorseRideTurnCommand::loadParams_);
 BOTW_EXPORT(0x0229c8e0, &HorseRideTurnCommand::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

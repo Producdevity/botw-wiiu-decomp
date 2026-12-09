@@ -14,6 +14,17 @@ bool GetCapturedActor::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006219cu>>(type);
 }
 
+bool GetCapturedActor::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022532b8u, this, heap);
+}
+void GetCapturedActor::calc_() { botw::abi::tail_call<void>(0x0225345cu, this); }
+void GetCapturedActor::leave_() { botw::abi::tail_call<void>(0x0225346cu, this); }
+void GetCapturedActor::loadParams_() { botw::abi::tail_call<void>(0x022537fcu, this); }
+
+BOTW_EXPORT(0x02252768, &GetCapturedActor::init_);
+BOTW_EXPORT(0x02252800, &GetCapturedActor::calc_);
+BOTW_EXPORT(0x02252804, &GetCapturedActor::leave_);
+BOTW_EXPORT(0x02252808, &GetCapturedActor::loadParams_);
 BOTW_EXPORT(0x02252714, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022528f8, &GetCapturedActor::checkDerivedRuntimeTypeInfo);
 

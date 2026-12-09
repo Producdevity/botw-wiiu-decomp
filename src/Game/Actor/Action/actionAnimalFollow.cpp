@@ -13,6 +13,15 @@ bool AnimalFollow::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100174d8u>>(type);
 }
 
+bool AnimalFollow::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02281eacu, this, heap);
+}
+void AnimalFollow::calc_() { botw::abi::tail_call<void>(0x022820f4u, this); }
+void AnimalFollow::leave_() { botw::abi::tail_call<void>(0x022831f8u, this); }
+
+BOTW_EXPORT(0x020c3d64, &AnimalFollow::init_);
+BOTW_EXPORT(0x020c3df0, &AnimalFollow::calc_);
+BOTW_EXPORT(0x020c3df4, &AnimalFollow::leave_);
 BOTW_EXPORT(0x020c3d10, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02281e58u>);
 BOTW_EXPORT(0x020c3f78, &AnimalFollow::checkDerivedRuntimeTypeInfo);
 

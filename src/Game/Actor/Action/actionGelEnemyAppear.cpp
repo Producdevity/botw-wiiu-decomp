@@ -17,6 +17,11 @@ bool GelEnemyAppear::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10061614u>>(type);
 }
 
+void GelEnemyAppear::calc_() { botw::abi::tail_call<void>(0x0234565cu, this); }
+void GelEnemyAppear::loadParams_() { botw::abi::tail_call<void>(0x023fea2cu, this); }
+
+BOTW_EXPORT(0x0224ee2c, &GelEnemyAppear::calc_);
+BOTW_EXPORT(0x0224eec8, &GelEnemyAppear::loadParams_);
 BOTW_EXPORT(0x0224ed24, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0224f1d8, &GelEnemyAppear::checkDerivedRuntimeTypeInfo);
 

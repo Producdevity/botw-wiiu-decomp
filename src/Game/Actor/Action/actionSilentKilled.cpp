@@ -13,6 +13,17 @@ bool SilentKilled::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009f29cu>>(type);
 }
 
+bool SilentKilled::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0236adf8u, this, heap);
+}
+void SilentKilled::calc_() { botw::abi::tail_call<void>(0x0236b7f8u, this); }
+void SilentKilled::leave_() { botw::abi::tail_call<void>(0x0236bf90u, this); }
+void SilentKilled::loadParams_() { botw::abi::tail_call<void>(0x0236c0a4u, this); }
+
+BOTW_EXPORT(0x023b8d80, &SilentKilled::init_);
+BOTW_EXPORT(0x023b8ef0, &SilentKilled::calc_);
+BOTW_EXPORT(0x023b8ef4, &SilentKilled::leave_);
+BOTW_EXPORT(0x023b8ef8, &SilentKilled::loadParams_);
 BOTW_EXPORT(0x023b8d2c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0236ac44u>);
 BOTW_EXPORT(0x023b8ffc, &SilentKilled::checkDerivedRuntimeTypeInfo);
 

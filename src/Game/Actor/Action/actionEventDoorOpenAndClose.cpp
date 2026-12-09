@@ -24,6 +24,9 @@ void EventDoorOpenAndClose::loadParams_() {
     getAITreeVariable(&mIsOpenToInside_a, "IsOpenToInside");
 }
 
+void EventDoorOpenAndClose::calc_() { botw::abi::tail_call<void>(0x02163bdcu, this); }
+
+BOTW_EXPORT(0x021a3828, &EventDoorOpenAndClose::calc_);
 BOTW_EXPORT(0x021a3d8c, &EventDoorOpenAndClose::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021a3724, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02163b24u>);
 BOTW_EXPORT(0x021a382c, &EventDoorOpenAndClose::leave_);

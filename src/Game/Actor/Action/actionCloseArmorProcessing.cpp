@@ -13,6 +13,11 @@ bool CloseArmorProcessing::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002c744u>>(type);
 }
 
+void CloseArmorProcessing::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x03075eb8u, this, params);
+}
+
+BOTW_EXPORT(0x02145c38, &CloseArmorProcessing::enter_);
 BOTW_EXPORT(0x02145b78, &constructAction<CloseArmorProcessing, 0x1002c788u>);
 BOTW_EXPORT(0x02145bdc, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02145f34, &CloseArmorProcessing::checkDerivedRuntimeTypeInfo);

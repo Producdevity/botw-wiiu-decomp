@@ -13,6 +13,11 @@ bool GetUpMoveAnmDriven::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10063090u>>(type);
 }
 
+bool GetUpMoveAnmDriven::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022544ccu, this, heap);
+}
+
+BOTW_EXPORT(0x02257008, &GetUpMoveAnmDriven::init_);
 BOTW_EXPORT(0x02256fb4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02254478u>);
 BOTW_EXPORT(0x022573f0, &GetUpMoveAnmDriven::checkDerivedRuntimeTypeInfo);
 

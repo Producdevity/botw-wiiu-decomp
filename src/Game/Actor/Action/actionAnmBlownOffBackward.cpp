@@ -14,6 +14,17 @@ bool AnmBlownOffBackward::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10018f14u>>(type);
 }
 
+bool AnmBlownOffBackward::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020cd424u, this, heap);
+}
+void AnmBlownOffBackward::calc_() { botw::abi::tail_call<void>(0x020cd870u, this); }
+void AnmBlownOffBackward::leave_() { botw::abi::tail_call<void>(0x020cdb00u, this); }
+void AnmBlownOffBackward::loadParams_() { botw::abi::tail_call<void>(0x020cdb04u, this); }
+
+BOTW_EXPORT(0x020cdf7c, &AnmBlownOffBackward::init_);
+BOTW_EXPORT(0x020cdfb8, &AnmBlownOffBackward::calc_);
+BOTW_EXPORT(0x020cdfbc, &AnmBlownOffBackward::leave_);
+BOTW_EXPORT(0x020cdfc0, &AnmBlownOffBackward::loadParams_);
 BOTW_EXPORT(0x020cdf28, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020cd3d0u>);
 BOTW_EXPORT(0x020ce224, &AnmBlownOffBackward::checkDerivedRuntimeTypeInfo);
 

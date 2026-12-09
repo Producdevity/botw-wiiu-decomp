@@ -12,6 +12,19 @@ bool OpenMessageDialog::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008c798u>>(type);
 }
 
+bool OpenMessageDialog::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0234ff70u, this, heap);
+}
+void OpenMessageDialog::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0234ff78u, this, params);
+}
+void OpenMessageDialog::calc_() { botw::abi::tail_call<void>(0x02350390u, this); }
+void OpenMessageDialog::leave_() { botw::abi::tail_call<void>(0x02351034u, this); }
+
+BOTW_EXPORT(0x0234f8b0, &OpenMessageDialog::init_);
+BOTW_EXPORT(0x0234f8b4, &OpenMessageDialog::enter_);
+BOTW_EXPORT(0x0234f8b8, &OpenMessageDialog::calc_);
+BOTW_EXPORT(0x0234f8bc, &OpenMessageDialog::leave_);
 BOTW_EXPORT(0x0234f85c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0234ff10u>);
 BOTW_EXPORT(0x0234fce0, &OpenMessageDialog::checkDerivedRuntimeTypeInfo);
 

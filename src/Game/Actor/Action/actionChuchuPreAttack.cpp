@@ -28,6 +28,11 @@ bool ChuchuPreAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002c41cu>>(type);
 }
 
+bool ChuchuPreAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022502a8u, this, heap);
+}
+
+BOTW_EXPORT(0x02144ea0, &ChuchuPreAttack::init_);
 BOTW_EXPORT(0x021454c4, &ChuchuPreAttack::loadParams_);
 
 BOTW_EXPORT(0x02145a3c, &ChuchuPreAttack::checkDerivedRuntimeTypeInfo);

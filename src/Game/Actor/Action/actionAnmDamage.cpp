@@ -13,6 +13,9 @@ bool AnmDamage::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10019080u>>(type);
 }
 
+void AnmDamage::calc_() { botw::abi::tail_call<void>(0x022c53a0u, this); }
+
+BOTW_EXPORT(0x020ce4c4, &AnmDamage::calc_);
 BOTW_EXPORT(0x020ce620, &AnmDamage::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

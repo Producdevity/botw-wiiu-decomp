@@ -19,6 +19,15 @@ bool FreeMoveToTargetWithBank::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005cddcu>>(type);
 }
 
+bool FreeMoveToTargetWithBank::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0222f1f8u, this, heap);
+}
+void FreeMoveToTargetWithBank::calc_() { botw::abi::tail_call<void>(0x0222f274u, this); }
+void FreeMoveToTargetWithBank::leave_() { botw::abi::tail_call<void>(0x0222f338u, this); }
+
+BOTW_EXPORT(0x02230aa8, &FreeMoveToTargetWithBank::init_);
+BOTW_EXPORT(0x02230aec, &FreeMoveToTargetWithBank::calc_);
+BOTW_EXPORT(0x02230af0, &FreeMoveToTargetWithBank::leave_);
 BOTW_EXPORT(0x02230af4, &FreeMoveToTargetWithBank::loadParams_);
 
 BOTW_EXPORT(0x02230a54, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0222f1a4u>);

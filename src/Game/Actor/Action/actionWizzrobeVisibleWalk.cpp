@@ -21,6 +21,13 @@ bool WizzrobeVisibleWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100be020u>>(type);
 }
 
+bool WizzrobeVisibleWalk::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022e1330u, this, heap);
+}
+void WizzrobeVisibleWalk::leave_() { botw::abi::tail_call<void>(0x022e1398u, this); }
+
+BOTW_EXPORT(0x0246c710, &WizzrobeVisibleWalk::init_);
+BOTW_EXPORT(0x0246c848, &WizzrobeVisibleWalk::leave_);
 BOTW_EXPORT(0x0246c84c, &WizzrobeVisibleWalk::loadParams_);
 
 BOTW_EXPORT(0x0246c6bc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e176cu>);

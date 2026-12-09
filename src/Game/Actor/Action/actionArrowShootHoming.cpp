@@ -21,6 +21,9 @@ bool ArrowShootHoming::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001c8e4u>>(type);
 }
 
+void ArrowShootHoming::calc_() { botw::abi::tail_call<void>(0x020e45dcu, this); }
+
+BOTW_EXPORT(0x020e1534, &ArrowShootHoming::calc_);
 BOTW_EXPORT(0x020e1538, &ArrowShootHoming::loadParams_);
 
 BOTW_EXPORT(0x020e2600, &ArrowShootHoming::checkDerivedRuntimeTypeInfo);

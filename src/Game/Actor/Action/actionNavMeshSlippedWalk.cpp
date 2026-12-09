@@ -13,6 +13,15 @@ bool NavMeshSlippedWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008052cu>>(type);
 }
 
+void NavMeshSlippedWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x023067f8u, this, params);
+}
+void NavMeshSlippedWalk::calc_() { botw::abi::tail_call<void>(0x02306c54u, this); }
+void NavMeshSlippedWalk::leave_() { botw::abi::tail_call<void>(0x02306cb8u, this); }
+
+BOTW_EXPORT(0x02308604, &NavMeshSlippedWalk::enter_);
+BOTW_EXPORT(0x02308608, &NavMeshSlippedWalk::calc_);
+BOTW_EXPORT(0x0230860c, &NavMeshSlippedWalk::leave_);
 BOTW_EXPORT(0x02308a6c, &NavMeshSlippedWalk::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

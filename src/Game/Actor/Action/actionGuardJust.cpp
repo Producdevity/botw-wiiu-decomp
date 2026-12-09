@@ -16,6 +16,13 @@ bool GuardJust::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006a1ecu>>(type);
 }
 
+void GuardJust::calc_() { botw::abi::tail_call<void>(0x0234498cu, this); }
+void GuardJust::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+void GuardJust::loadParams_() { botw::abi::tail_call<void>(0x02344994u, this); }
+
+BOTW_EXPORT(0x02279244, &GuardJust::calc_);
+BOTW_EXPORT(0x02279248, &GuardJust::leave_);
+BOTW_EXPORT(0x0227924c, &GuardJust::loadParams_);
 BOTW_EXPORT(0x02279334, &GuardJust::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x0227912c, &constructActionWithPad<GuardJust, 0x1006a26cu, 0x02344874u, 0x14u>);

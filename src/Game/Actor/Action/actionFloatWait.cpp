@@ -11,6 +11,13 @@ bool FloatWait::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10046e98u>>(type);
 }
 
+bool FloatWait::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0245ca08u, this, heap);
+}
+void FloatWait::leave_() { botw::abi::tail_call<void>(0x0245cc48u, this); }
+
+BOTW_EXPORT(0x021d4900, &FloatWait::init_);
+BOTW_EXPORT(0x021d4df8, &FloatWait::leave_);
 BOTW_EXPORT(0x021d4f6c, &FloatWait::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

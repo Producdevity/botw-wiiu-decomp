@@ -20,6 +20,11 @@ bool AscendingCurrentFixedSize::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001d5f4u>>(type);
 }
 
+void AscendingCurrentFixedSize::calc_() { botw::abi::tail_call<void>(0x020eb100u, this); }
+void AscendingCurrentFixedSize::leave_() { botw::abi::tail_call<void>(0x020eb134u, this); }
+
+BOTW_EXPORT(0x020eb610, &AscendingCurrentFixedSize::calc_);
+BOTW_EXPORT(0x020eb614, &AscendingCurrentFixedSize::leave_);
 BOTW_EXPORT(0x020eb618, &AscendingCurrentFixedSize::loadParams_);
 
 BOTW_EXPORT(0x020eb51c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020ea5bcu>);

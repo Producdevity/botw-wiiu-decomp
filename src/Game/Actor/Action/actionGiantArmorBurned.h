@@ -7,6 +7,11 @@ namespace uking::action {
 
 class GiantArmorBurned : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
+    void leave_();
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

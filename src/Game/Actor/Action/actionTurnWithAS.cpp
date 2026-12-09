@@ -12,6 +12,11 @@ bool TurnWithAS::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b53dcu>>(type);
 }
 
+void TurnWithAS::calc_() { botw::abi::tail_call<void>(0x024384e0u, this); }
+void TurnWithAS::leave_() { botw::abi::tail_call<void>(0x02438dfcu, this); }
+
+BOTW_EXPORT(0x0243bc44, &TurnWithAS::calc_);
+BOTW_EXPORT(0x0243bc48, &TurnWithAS::leave_);
 BOTW_EXPORT(0x0243bdec, &TurnWithAS::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

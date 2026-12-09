@@ -20,6 +20,15 @@ bool WaterUpDownMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bc1bcu>>(type);
 }
 
+bool WaterUpDownMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0245a998u, this, heap);
+}
+void WaterUpDownMove::calc_() { botw::abi::tail_call<void>(0x0245ac58u, this); }
+void WaterUpDownMove::leave_() { botw::abi::tail_call<void>(0x0245adc4u, this); }
+
+BOTW_EXPORT(0x02462594, &WaterUpDownMove::init_);
+BOTW_EXPORT(0x024625d0, &WaterUpDownMove::calc_);
+BOTW_EXPORT(0x024625d4, &WaterUpDownMove::leave_);
 BOTW_EXPORT(0x024625d8, &WaterUpDownMove::loadParams_);
 
 BOTW_EXPORT(0x02462540, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0245a92cu>);

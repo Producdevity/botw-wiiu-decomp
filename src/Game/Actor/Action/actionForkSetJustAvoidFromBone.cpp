@@ -19,6 +19,19 @@ bool ForkSetJustAvoidFromBone::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100592acu>>(type);
 }
 
+bool ForkSetJustAvoidFromBone::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0221dd5cu, this, heap);
+}
+void ForkSetJustAvoidFromBone::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0221dd64u, this, params);
+}
+void ForkSetJustAvoidFromBone::calc_() { botw::abi::tail_call<void>(0x0221de3cu, this); }
+void ForkSetJustAvoidFromBone::leave_() { botw::abi::tail_call<void>(0x0221e05cu, this); }
+
+BOTW_EXPORT(0x0221e84c, &ForkSetJustAvoidFromBone::init_);
+BOTW_EXPORT(0x0221e850, &ForkSetJustAvoidFromBone::enter_);
+BOTW_EXPORT(0x0221e854, &ForkSetJustAvoidFromBone::calc_);
+BOTW_EXPORT(0x0221e858, &ForkSetJustAvoidFromBone::leave_);
 BOTW_EXPORT(0x0221e85c, &ForkSetJustAvoidFromBone::loadParams_);
 
 BOTW_EXPORT(0x0221e7f8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221dd08u>);

@@ -14,6 +14,13 @@ bool WillBallAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bcb88u>>(type);
 }
 
+bool WillBallAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02466484u, this, heap);
+}
+void WillBallAttack::calc_() { botw::abi::tail_call<void>(0x02466798u, this); }
+
+BOTW_EXPORT(0x024654c4, &WillBallAttack::init_);
+BOTW_EXPORT(0x024655a0, &WillBallAttack::calc_);
 BOTW_EXPORT(0x02465470, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02466430u>);
 BOTW_EXPORT(0x02465748, &WillBallAttack::checkDerivedRuntimeTypeInfo);
 

@@ -18,6 +18,11 @@ bool BlownOff::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100265b0u>>(type);
 }
 
+bool BlownOff::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0236adf8u, this, heap);
+}
+
+BOTW_EXPORT(0x0211bb9c, &BlownOff::init_);
 BOTW_EXPORT(0x0211bf18, &BlownOff::loadParams_);
 
 BOTW_EXPORT(0x0211c414, &BlownOff::checkDerivedRuntimeTypeInfo);

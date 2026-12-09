@@ -24,6 +24,9 @@ void ForkHopInAir::loadParams_() {
     getStaticParam(&mHopHeight_s, "HopHeight");
 }
 
+void ForkHopInAir::calc_() { botw::abi::tail_call<void>(0x0221da14u, this); }
+
+BOTW_EXPORT(0x0220ddd0, &ForkHopInAir::calc_);
 BOTW_EXPORT(0x0220e064, &ForkHopInAir::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0220dd14, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221d998u>);
 BOTW_EXPORT(0x0220dd68, &ForkHopInAir::init_);

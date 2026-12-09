@@ -21,6 +21,9 @@ void PhysBodyPartLod::loadParams_() {
     getStaticParam(&mRemoveDistanceOffset_s, "RemoveDistanceOffset");
 }
 
+void PhysBodyPartLod::calc_() { botw::abi::tail_call<void>(0x02356590u, this); }
+
+BOTW_EXPORT(0x02356e0c, &PhysBodyPartLod::calc_);
 BOTW_EXPORT(0x02357170, &PhysBodyPartLod::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0235646c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023564c0, &PhysBodyPartLod::init_);

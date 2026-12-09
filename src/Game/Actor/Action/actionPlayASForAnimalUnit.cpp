@@ -14,6 +14,19 @@ bool PlayASForAnimalUnit::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008d7b8u>>(type);
 }
 
+bool PlayASForAnimalUnit::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021e7c74u, this, heap);
+}
+void PlayASForAnimalUnit::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021e7c7cu, this, params);
+}
+void PlayASForAnimalUnit::leave_() { botw::abi::tail_call<void>(0x021e8108u, this); }
+void PlayASForAnimalUnit::loadParams_() { botw::abi::tail_call<void>(0x021e810cu, this); }
+
+BOTW_EXPORT(0x023572e4, &PlayASForAnimalUnit::init_);
+BOTW_EXPORT(0x023572e8, &PlayASForAnimalUnit::enter_);
+BOTW_EXPORT(0x02357394, &PlayASForAnimalUnit::leave_);
+BOTW_EXPORT(0x02357398, &PlayASForAnimalUnit::loadParams_);
 BOTW_EXPORT(0x02357290, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021e7c20u>);
 BOTW_EXPORT(0x0235747c, &PlayASForAnimalUnit::checkDerivedRuntimeTypeInfo);
 

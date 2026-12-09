@@ -12,6 +12,13 @@ bool FlyingCharacterFreeze::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10048620u>>(type);
 }
 
+bool FlyingCharacterFreeze::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021d8208u, this, heap);
+}
+void FlyingCharacterFreeze::calc_() { botw::abi::tail_call<void>(0x021d83a0u, this); }
+
+BOTW_EXPORT(0x021d94f0, &FlyingCharacterFreeze::init_);
+BOTW_EXPORT(0x021d95bc, &FlyingCharacterFreeze::calc_);
 BOTW_EXPORT(0x021d9af4, &FlyingCharacterFreeze::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021d9bf0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021d81a8u>);
 

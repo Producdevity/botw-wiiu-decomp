@@ -13,6 +13,15 @@ bool EnemyAreaInOutSendMessage::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100389a8u>>(type);
 }
 
+void EnemyAreaInOutSendMessage::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x020deb88u, this, params);
+}
+void EnemyAreaInOutSendMessage::calc_() { botw::abi::tail_call<void>(0x020debe8u, this); }
+void EnemyAreaInOutSendMessage::leave_() { botw::abi::tail_call<void>(0x020debecu, this); }
+
+BOTW_EXPORT(0x02183500, &EnemyAreaInOutSendMessage::enter_);
+BOTW_EXPORT(0x02183504, &EnemyAreaInOutSendMessage::calc_);
+BOTW_EXPORT(0x02183508, &EnemyAreaInOutSendMessage::leave_);
 BOTW_EXPORT(0x02183708, &EnemyAreaInOutSendMessage::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -24,6 +24,13 @@ bool LynelSpinAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007b480u>>(type);
 }
 
+bool LynelSpinAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022289e8u, this, heap);
+}
+void LynelSpinAttack::leave_() { botw::abi::tail_call<void>(0x02228b14u, this); }
+
+BOTW_EXPORT(0x022eeb8c, &LynelSpinAttack::init_);
+BOTW_EXPORT(0x022ef18c, &LynelSpinAttack::leave_);
 BOTW_EXPORT(0x022ef190, &LynelSpinAttack::loadParams_);
 
 BOTW_EXPORT(0x022eeb38, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02228630u>);

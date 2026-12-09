@@ -12,6 +12,17 @@ bool HorseRideSearch::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006ecb0u>>(type);
 }
 
+bool HorseRideSearch::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02296accu, this, heap);
+}
+void HorseRideSearch::leave_() { botw::abi::tail_call<void>(0x02296adcu, this); }
+void HorseRideSearch::loadParams_() { botw::abi::tail_call<void>(0x02296ae0u, this); }
+bool HorseRideSearch::isFinished() const { return botw::abi::tail_call<bool>(0x02296aa0u, this); }
+
+BOTW_EXPORT(0x0229a97c, &HorseRideSearch::init_);
+BOTW_EXPORT(0x0229aaa0, &HorseRideSearch::leave_);
+BOTW_EXPORT(0x0229aaa4, &HorseRideSearch::loadParams_);
+BOTW_EXPORT(0x0229ac8c, &HorseRideSearch::isFinished);
 BOTW_EXPORT(0x0229a928, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02296800u>);
 BOTW_EXPORT(0x0229ab90, &HorseRideSearch::checkDerivedRuntimeTypeInfo);
 

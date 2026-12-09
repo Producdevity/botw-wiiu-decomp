@@ -13,6 +13,13 @@ bool SubAnmKnockBackShock::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ab018u>>(type);
 }
 
+bool SubAnmKnockBackShock::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022c57a4u, this, heap);
+}
+void SubAnmKnockBackShock::calc_() { botw::abi::tail_call<void>(0x022c582cu, this); }
+
+BOTW_EXPORT(0x02404420, &SubAnmKnockBackShock::init_);
+BOTW_EXPORT(0x02404488, &SubAnmKnockBackShock::calc_);
 BOTW_EXPORT(0x024043cc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022c5750u>);
 BOTW_EXPORT(0x02404648, &SubAnmKnockBackShock::checkDerivedRuntimeTypeInfo);
 

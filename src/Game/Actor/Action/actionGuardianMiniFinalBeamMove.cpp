@@ -13,6 +13,9 @@ bool GuardianMiniFinalBeamMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100686b0u>>(type);
 }
 
+void GuardianMiniFinalBeamMove::loadParams_() { botw::abi::tail_call<void>(0x0226dd2cu, this); }
+
+BOTW_EXPORT(0x0226ff64, &GuardianMiniFinalBeamMove::loadParams_);
 BOTW_EXPORT(0x0226fabc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0226dcc8u>);
 BOTW_EXPORT(0x02270414, &GuardianMiniFinalBeamMove::checkDerivedRuntimeTypeInfo);
 

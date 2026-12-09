@@ -28,6 +28,11 @@ bool TurnAndLookToObjBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b431cu>>(type);
 }
 
+void TurnAndLookToObjBase::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02c64378u, this, params);
+}
+
+BOTW_EXPORT(0x0243294c, &TurnAndLookToObjBase::enter_);
 BOTW_EXPORT(0x02432958, &TurnAndLookToObjBase::loadParams_);
 
 BOTW_EXPORT(0x024328f0, &ksys::act::ai::ActionBase::destroyActionDefault);

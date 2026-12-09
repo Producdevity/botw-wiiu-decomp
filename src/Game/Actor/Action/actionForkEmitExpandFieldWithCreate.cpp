@@ -19,6 +19,11 @@ bool ForkEmitExpandFieldWithCreate::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10051884u>>(type);
 }
 
+void ForkEmitExpandFieldWithCreate::calc_() { botw::abi::tail_call<void>(0x0220003cu, this); }
+void ForkEmitExpandFieldWithCreate::leave_() { botw::abi::tail_call<void>(0x02200040u, this); }
+
+BOTW_EXPORT(0x02200e7c, &ForkEmitExpandFieldWithCreate::calc_);
+BOTW_EXPORT(0x02200e80, &ForkEmitExpandFieldWithCreate::leave_);
 BOTW_EXPORT(0x02200e84, &ForkEmitExpandFieldWithCreate::loadParams_);
 
 BOTW_EXPORT(0x02201088, &ForkEmitExpandFieldWithCreate::checkDerivedRuntimeTypeInfo);

@@ -17,6 +17,13 @@ bool HideBarrelCarried::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006aaa4u>>(type);
 }
 
+bool HideBarrelCarried::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02132984u, this, heap);
+}
+void HideBarrelCarried::calc_() { botw::abi::tail_call<void>(0x02132f34u, this); }
+
+BOTW_EXPORT(0x0227a878, &HideBarrelCarried::init_);
+BOTW_EXPORT(0x0227a9b0, &HideBarrelCarried::calc_);
 BOTW_EXPORT(0x0227aa58, &HideBarrelCarried::loadParams_);
 
 BOTW_EXPORT(0x0227a824, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021329d8u>);

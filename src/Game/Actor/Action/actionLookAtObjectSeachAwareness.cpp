@@ -22,6 +22,15 @@ bool LookAtObjectSeachAwareness::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007a3b8u>>(type);
 }
 
+bool LookAtObjectSeachAwareness::oneShot_() {
+    return botw::abi::tail_call<bool>(0x022e76a0u, this);
+}
+bool LookAtObjectSeachAwareness::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022e78a0u, this, heap);
+}
+
+BOTW_EXPORT(0x022e7fd4, &LookAtObjectSeachAwareness::oneShot_);
+BOTW_EXPORT(0x022e7fd8, &LookAtObjectSeachAwareness::init_);
 BOTW_EXPORT(0x022e7fdc, &LookAtObjectSeachAwareness::loadParams_);
 
 BOTW_EXPORT(0x022e7f80, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e764cu>);

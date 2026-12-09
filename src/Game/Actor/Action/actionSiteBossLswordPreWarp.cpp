@@ -17,6 +17,17 @@ bool SiteBossLswordPreWarp::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a23b8u>>(type);
 }
 
+bool SiteBossLswordPreWarp::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022da314u, this, heap);
+}
+void SiteBossLswordPreWarp::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022da31cu, this, params);
+}
+void SiteBossLswordPreWarp::leave_() { botw::abi::tail_call<void>(0x022da954u, this); }
+
+BOTW_EXPORT(0x023ca7c0, &SiteBossLswordPreWarp::init_);
+BOTW_EXPORT(0x023ca7c4, &SiteBossLswordPreWarp::enter_);
+BOTW_EXPORT(0x023ca9a8, &SiteBossLswordPreWarp::leave_);
 BOTW_EXPORT(0x023ca9ac, &SiteBossLswordPreWarp::loadParams_);
 
 BOTW_EXPORT(0x023ca76c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022da2c0u>);

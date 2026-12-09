@@ -21,6 +21,13 @@ bool EnemyRigidBodySpinDie::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10039cf4u>>(type);
 }
 
+bool EnemyRigidBodySpinDie::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02189064u, this, heap);
+}
+void EnemyRigidBodySpinDie::leave_() { botw::abi::tail_call<void>(0x02189480u, this); }
+
+BOTW_EXPORT(0x02189df8, &EnemyRigidBodySpinDie::init_);
+BOTW_EXPORT(0x02189f18, &EnemyRigidBodySpinDie::leave_);
 BOTW_EXPORT(0x02189f1c, &EnemyRigidBodySpinDie::loadParams_);
 
 BOTW_EXPORT(0x02189da4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02189010u>);

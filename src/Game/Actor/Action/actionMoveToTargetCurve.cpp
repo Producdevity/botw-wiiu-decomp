@@ -14,6 +14,19 @@ bool MoveToTargetCurve::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007dfa8u>>(type);
 }
 
+bool MoveToTargetCurve::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0214e44cu, this, heap);
+}
+void MoveToTargetCurve::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0214e454u, this, params);
+}
+void MoveToTargetCurve::calc_() { botw::abi::tail_call<void>(0x0214e790u, this); }
+void MoveToTargetCurve::leave_() { botw::abi::tail_call<void>(0x0214e980u, this); }
+
+BOTW_EXPORT(0x0230034c, &MoveToTargetCurve::init_);
+BOTW_EXPORT(0x02300350, &MoveToTargetCurve::enter_);
+BOTW_EXPORT(0x02300354, &MoveToTargetCurve::calc_);
+BOTW_EXPORT(0x02300358, &MoveToTargetCurve::leave_);
 BOTW_EXPORT(0x023002f8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0214e3f8u>);
 BOTW_EXPORT(0x023005bc, &MoveToTargetCurve::checkDerivedRuntimeTypeInfo);
 

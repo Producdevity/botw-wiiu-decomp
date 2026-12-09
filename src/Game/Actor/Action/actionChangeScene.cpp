@@ -11,6 +11,13 @@ bool ChangeScene::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002a370u>>(type);
 }
 
+bool ChangeScene::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021399c4u, this, heap);
+}
+void ChangeScene::leave_() { botw::abi::tail_call<void>(0x021399f0u, this); }
+
+BOTW_EXPORT(0x02138698, &ChangeScene::init_);
+BOTW_EXPORT(0x02138844, &ChangeScene::leave_);
 BOTW_EXPORT(0x02138644, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02139970u>);
 BOTW_EXPORT(0x02139788, &ChangeScene::checkDerivedRuntimeTypeInfo);
 

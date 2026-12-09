@@ -14,6 +14,13 @@ bool PlayASForTimeline::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008e024u>>(type);
 }
 
+void PlayASForTimeline::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02357db4u, this, params);
+}
+void PlayASForTimeline::calc_() { botw::abi::tail_call<void>(0x023587f4u, this); }
+
+BOTW_EXPORT(0x0235b014, &PlayASForTimeline::enter_);
+BOTW_EXPORT(0x0235b018, &PlayASForTimeline::calc_);
 BOTW_EXPORT(0x0235afbc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02357a28u>);
 BOTW_EXPORT(0x0235bb68, &PlayASForTimeline::checkDerivedRuntimeTypeInfo);
 

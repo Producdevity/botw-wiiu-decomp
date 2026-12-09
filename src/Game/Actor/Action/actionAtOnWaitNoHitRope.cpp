@@ -12,6 +12,15 @@ bool AtOnWaitNoHitRope::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001e6a4u>>(type);
 }
 
+bool AtOnWaitNoHitRope::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020f2030u, this, heap);
+}
+void AtOnWaitNoHitRope::calc_() { botw::abi::tail_call<void>(0x020f21f4u, this); }
+void AtOnWaitNoHitRope::leave_() { botw::abi::tail_call<void>(0x020f22bcu, this); }
+
+BOTW_EXPORT(0x020f2684, &AtOnWaitNoHitRope::init_);
+BOTW_EXPORT(0x020f2718, &AtOnWaitNoHitRope::calc_);
+BOTW_EXPORT(0x020f271c, &AtOnWaitNoHitRope::leave_);
 BOTW_EXPORT(0x020f2630, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x020f2868, &AtOnWaitNoHitRope::checkDerivedRuntimeTypeInfo);
 

@@ -12,6 +12,13 @@ bool HorseRideWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006f748u>>(type);
 }
 
+bool HorseRideWait::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02296accu, this, heap);
+}
+void HorseRideWait::leave_() { botw::abi::tail_call<void>(0x02296adcu, this); }
+
+BOTW_EXPORT(0x0229d30c, &HorseRideWait::init_);
+BOTW_EXPORT(0x0229d434, &HorseRideWait::leave_);
 BOTW_EXPORT(0x0229d2b8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02296800u>);
 BOTW_EXPORT(0x0229d554, &HorseRideWait::checkDerivedRuntimeTypeInfo);
 

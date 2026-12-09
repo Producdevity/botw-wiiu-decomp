@@ -25,6 +25,15 @@ bool WizzrobeSummon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bdba8u>>(type);
 }
 
+void WizzrobeSummon::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02439d64u, this, params);
+}
+void WizzrobeSummon::calc_() { botw::abi::tail_call<void>(0x0243a148u, this); }
+void WizzrobeSummon::leave_() { botw::abi::tail_call<void>(0x0243a434u, this); }
+
+BOTW_EXPORT(0x0246b2d8, &WizzrobeSummon::enter_);
+BOTW_EXPORT(0x0246b2dc, &WizzrobeSummon::calc_);
+BOTW_EXPORT(0x0246b2e0, &WizzrobeSummon::leave_);
 BOTW_EXPORT(0x0246b2e4, &WizzrobeSummon::loadParams_);
 
 BOTW_EXPORT(0x0246bea0, &WizzrobeSummon::checkDerivedRuntimeTypeInfo);

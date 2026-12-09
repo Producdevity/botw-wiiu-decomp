@@ -13,6 +13,9 @@ bool ElectricParalysis::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100382a8u>>(type);
 }
 
+void ElectricParalysis::leave_() { botw::abi::tail_call<void>(0x023fec98u, this); }
+
+BOTW_EXPORT(0x02181534, &ElectricParalysis::leave_);
 BOTW_EXPORT(0x02181854, &ElectricParalysis::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02181994, &ksys::act::ai::ActionBase::destroyActionDefault);
 

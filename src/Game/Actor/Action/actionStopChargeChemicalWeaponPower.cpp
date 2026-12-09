@@ -14,6 +14,13 @@ bool StopChargeChemicalWeaponPower::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10012468u>>(type);
 }
 
+bool StopChargeChemicalWeaponPower::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02091a48u, this, heap);
+}
+void StopChargeChemicalWeaponPower::loadParams_() { botw::abi::tail_call<void>(0x02091a70u, this); }
+
+BOTW_EXPORT(0x02092a88, &StopChargeChemicalWeaponPower::init_);
+BOTW_EXPORT(0x02092a8c, &StopChargeChemicalWeaponPower::loadParams_);
 BOTW_EXPORT(0x020928d4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020919f4u>);
 BOTW_EXPORT(0x02092d50, &StopChargeChemicalWeaponPower::checkDerivedRuntimeTypeInfo);
 

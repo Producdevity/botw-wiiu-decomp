@@ -14,6 +14,13 @@ bool EatForSunazarashiSPC::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100373a8u>>(type);
 }
 
+bool EatForSunazarashiSPC::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x032c7334u, this, heap);
+}
+void EatForSunazarashiSPC::calc_() { botw::abi::tail_call<void>(0x032c7440u, this); }
+
+BOTW_EXPORT(0x0217cecc, &EatForSunazarashiSPC::init_);
+BOTW_EXPORT(0x0217d0bc, &EatForSunazarashiSPC::calc_);
 BOTW_EXPORT(0x0217ce78, &ksys::act::ai::ActionBase::destroyBaseDefault<0x032c72e0u>);
 BOTW_EXPORT(0x0217d9f8, &EatForSunazarashiSPC::checkDerivedRuntimeTypeInfo);
 

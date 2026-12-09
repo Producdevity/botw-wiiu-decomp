@@ -25,6 +25,15 @@ bool TurnToEmptySpace::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b51acu>>(type);
 }
 
+bool TurnToEmptySpace::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02436b28u, this, heap);
+}
+void TurnToEmptySpace::calc_() { botw::abi::tail_call<void>(0x02436d94u, this); }
+void TurnToEmptySpace::leave_() { botw::abi::tail_call<void>(0x02436e3cu, this); }
+
+BOTW_EXPORT(0x0243acd0, &TurnToEmptySpace::init_);
+BOTW_EXPORT(0x0243b54c, &TurnToEmptySpace::calc_);
+BOTW_EXPORT(0x0243b550, &TurnToEmptySpace::leave_);
 BOTW_EXPORT(0x0243b554, &TurnToEmptySpace::loadParams_);
 
 BOTW_EXPORT(0x0243ac7c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02436ad4u>);

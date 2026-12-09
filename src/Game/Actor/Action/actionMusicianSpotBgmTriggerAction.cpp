@@ -13,6 +13,17 @@ bool MusicianSpotBgmTriggerAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102d23b4u>>(type);
 }
 
+bool MusicianSpotBgmTriggerAction::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0350e070u, this, heap);
+}
+void MusicianSpotBgmTriggerAction::calc_() { botw::abi::tail_call<void>(0x0350e384u, this); }
+void MusicianSpotBgmTriggerAction::leave_() { botw::abi::tail_call<void>(0x0350e388u, this); }
+void MusicianSpotBgmTriggerAction::loadParams_() { botw::abi::tail_call<void>(0x0350e3d0u, this); }
+
+BOTW_EXPORT(0x035048d8, &MusicianSpotBgmTriggerAction::init_);
+BOTW_EXPORT(0x03504920, &MusicianSpotBgmTriggerAction::calc_);
+BOTW_EXPORT(0x03504924, &MusicianSpotBgmTriggerAction::leave_);
+BOTW_EXPORT(0x03504928, &MusicianSpotBgmTriggerAction::loadParams_);
 BOTW_EXPORT(0x03504884, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0350dfd4u>);
 BOTW_EXPORT(0x03504a0c, &MusicianSpotBgmTriggerAction::checkDerivedRuntimeTypeInfo);
 

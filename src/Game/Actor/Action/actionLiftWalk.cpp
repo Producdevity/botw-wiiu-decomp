@@ -14,6 +14,13 @@ bool LiftWalk::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10079ba4u>>(type);
 }
 
+void LiftWalk::calc_() { botw::abi::tail_call<void>(0x022f90a4u, this); }
+void LiftWalk::leave_() { botw::abi::tail_call<void>(0x022fa2f8u, this); }
+void LiftWalk::loadParams_() { botw::abi::tail_call<void>(0x022f9758u, this); }
+
+BOTW_EXPORT(0x022e5ae8, &LiftWalk::calc_);
+BOTW_EXPORT(0x022e5aec, &LiftWalk::leave_);
+BOTW_EXPORT(0x022e5af0, &LiftWalk::loadParams_);
 BOTW_EXPORT(0x022e5ba0, &LiftWalk::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x022e5a2c, &constructActionWithPad<LiftWalk, 0x10079c08u, 0x022f88ccu, 0x80u>);

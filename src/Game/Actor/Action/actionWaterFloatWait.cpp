@@ -22,6 +22,13 @@ bool WaterFloatWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bb998u>>(type);
 }
 
+bool WaterFloatWait::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0245f004u, this, heap);
+}
+void WaterFloatWait::leave_() { botw::abi::tail_call<void>(0x0245f134u, this); }
+
+BOTW_EXPORT(0x0245f5e4, &WaterFloatWait::init_);
+BOTW_EXPORT(0x0245f7c0, &WaterFloatWait::leave_);
 BOTW_EXPORT(0x0245f7c4, &WaterFloatWait::loadParams_);
 
 BOTW_EXPORT(0x0245f980, &WaterFloatWait::checkDerivedRuntimeTypeInfo);

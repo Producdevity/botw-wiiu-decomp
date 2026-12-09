@@ -14,6 +14,19 @@ bool MotorcycleWaitUntilFellOver::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1000ffb0u>>(type);
 }
 
+bool MotorcycleWaitUntilFellOver::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0208640cu, this, heap);
+}
+void MotorcycleWaitUntilFellOver::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02086414u, this, params);
+}
+void MotorcycleWaitUntilFellOver::leave_() { botw::abi::tail_call<void>(0x020865a0u, this); }
+void MotorcycleWaitUntilFellOver::loadParams_() { botw::abi::tail_call<void>(0x020865a4u, this); }
+
+BOTW_EXPORT(0x02086be0, &MotorcycleWaitUntilFellOver::init_);
+BOTW_EXPORT(0x02086be4, &MotorcycleWaitUntilFellOver::enter_);
+BOTW_EXPORT(0x02086c94, &MotorcycleWaitUntilFellOver::leave_);
+BOTW_EXPORT(0x02086c98, &MotorcycleWaitUntilFellOver::loadParams_);
 BOTW_EXPORT(0x02086b8c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020863b8u>);
 BOTW_EXPORT(0x02086d90, &MotorcycleWaitUntilFellOver::checkDerivedRuntimeTypeInfo);
 

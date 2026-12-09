@@ -21,6 +21,11 @@ bool JumpAttack::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10073c7cu>>(type);
 }
 
+void JumpAttack::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x026dcc24u, this, params);
+}
+
+BOTW_EXPORT(0x026dcccc, &JumpAttack::enter_);
 BOTW_EXPORT(0x022bbd78, &JumpAttack::loadParams_);
 BOTW_EXPORT(0x022bc30c, &JumpAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026dd6ac, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);

@@ -23,6 +23,9 @@ void ForkASHoldLegTurn::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+void ForkASHoldLegTurn::calc_() { botw::abi::tail_call<void>(0x021e9dd8u, this); }
+
+BOTW_EXPORT(0x021e9ed4, &ForkASHoldLegTurn::calc_);
 BOTW_EXPORT(0x021ea3f4, &ForkASHoldLegTurn::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021e9c40, &ForkASHoldLegTurn::init_);
 BOTW_EXPORT(0x021e9f08, &ForkASHoldLegTurn::loadParams_);

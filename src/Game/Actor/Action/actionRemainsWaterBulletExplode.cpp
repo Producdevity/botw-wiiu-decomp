@@ -20,6 +20,17 @@ bool RemainsWaterBulletExplode::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009351cu>>(type);
 }
 
+bool RemainsWaterBulletExplode::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021ccac8u, this, heap);
+}
+void RemainsWaterBulletExplode::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021ccbd8u, this, params);
+}
+void RemainsWaterBulletExplode::calc_() { botw::abi::tail_call<void>(0x021cccd8u, this); }
+
+BOTW_EXPORT(0x0237a9ec, &RemainsWaterBulletExplode::init_);
+BOTW_EXPORT(0x0237a9f0, &RemainsWaterBulletExplode::enter_);
+BOTW_EXPORT(0x0237a9f4, &RemainsWaterBulletExplode::calc_);
 BOTW_EXPORT(0x0237aa5c, &RemainsWaterBulletExplode::loadParams_);
 
 BOTW_EXPORT(0x0237a998, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021cca40u>);

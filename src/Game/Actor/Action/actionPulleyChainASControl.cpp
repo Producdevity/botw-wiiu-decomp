@@ -17,6 +17,9 @@ bool PulleyChainASControl::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10090310u>>(type);
 }
 
+void PulleyChainASControl::calc_() { botw::abi::tail_call<void>(0x0236668cu, this); }
+
+BOTW_EXPORT(0x0236685c, &PulleyChainASControl::calc_);
 BOTW_EXPORT(0x023664d4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02366864, &PulleyChainASControl::loadParams_);
 BOTW_EXPORT(0x023669d8, &PulleyChainASControl::checkDerivedRuntimeTypeInfo);

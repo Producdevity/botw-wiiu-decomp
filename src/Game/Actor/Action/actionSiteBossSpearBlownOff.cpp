@@ -22,6 +22,15 @@ bool SiteBossSpearBlownOff::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a4064u>>(type);
 }
 
+bool SiteBossSpearBlownOff::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023bda54u, this, heap);
+}
+void SiteBossSpearBlownOff::calc_() { botw::abi::tail_call<void>(0x023bdb54u, this); }
+void SiteBossSpearBlownOff::leave_() { botw::abi::tail_call<void>(0x023bdc40u, this); }
+
+BOTW_EXPORT(0x023d8b68, &SiteBossSpearBlownOff::init_);
+BOTW_EXPORT(0x023d8c64, &SiteBossSpearBlownOff::calc_);
+BOTW_EXPORT(0x023d8c68, &SiteBossSpearBlownOff::leave_);
 BOTW_EXPORT(0x023d8c6c, &SiteBossSpearBlownOff::loadParams_);
 
 BOTW_EXPORT(0x023d8b14, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023bda00u>);

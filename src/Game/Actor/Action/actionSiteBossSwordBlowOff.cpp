@@ -17,6 +17,21 @@ bool SiteBossSwordBlowOff::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a4b10u>>(type);
 }
 
+bool SiteBossSwordBlowOff::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023bda54u, this, heap);
+}
+void SiteBossSwordBlowOff::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x023bda58u, this, params);
+}
+void SiteBossSwordBlowOff::calc_() { botw::abi::tail_call<void>(0x023bdb54u, this); }
+void SiteBossSwordBlowOff::leave_() { botw::abi::tail_call<void>(0x023bdc40u, this); }
+void SiteBossSwordBlowOff::loadParams_() { botw::abi::tail_call<void>(0x023bdcf8u, this); }
+
+BOTW_EXPORT(0x023dbf70, &SiteBossSwordBlowOff::init_);
+BOTW_EXPORT(0x023dbf74, &SiteBossSwordBlowOff::enter_);
+BOTW_EXPORT(0x023dbf78, &SiteBossSwordBlowOff::calc_);
+BOTW_EXPORT(0x023dbf7c, &SiteBossSwordBlowOff::leave_);
+BOTW_EXPORT(0x023dbf80, &SiteBossSwordBlowOff::loadParams_);
 BOTW_EXPORT(0x023dbf1c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023bda00u>);
 BOTW_EXPORT(0x023dc254, &SiteBossSwordBlowOff::checkDerivedRuntimeTypeInfo);
 

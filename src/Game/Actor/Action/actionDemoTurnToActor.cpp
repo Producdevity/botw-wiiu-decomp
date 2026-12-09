@@ -13,6 +13,15 @@ bool DemoTurnToActor::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10030c4cu>>(type);
 }
 
+bool DemoTurnToActor::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x03117f84u, this, heap);
+}
+void DemoTurnToActor::calc_() { botw::abi::tail_call<void>(0x03117ff4u, this); }
+void DemoTurnToActor::leave_() { botw::abi::tail_call<void>(0x03117ff8u, this); }
+
+BOTW_EXPORT(0x0215ab1c, &DemoTurnToActor::init_);
+BOTW_EXPORT(0x0215b0ec, &DemoTurnToActor::calc_);
+BOTW_EXPORT(0x0215b0f0, &DemoTurnToActor::leave_);
 BOTW_EXPORT(0x0215b748, &DemoTurnToActor::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

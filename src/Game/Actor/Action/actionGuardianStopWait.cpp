@@ -12,6 +12,11 @@ bool GuardianStopWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006a038u>>(type);
 }
 
+bool GuardianStopWait::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0226c884u, this, heap);
+}
+
+BOTW_EXPORT(0x02278628, &GuardianStopWait::init_);
 BOTW_EXPORT(0x02279030, &GuardianStopWait::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

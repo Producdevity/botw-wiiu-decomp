@@ -26,6 +26,9 @@ void MultiVacuumRotScaleTimeByDist::loadParams_() {
     getStaticParam(&mMaxTimeDist_s, "MaxTimeDist");
 }
 
+void MultiVacuumRotScaleTimeByDist::calc_() { botw::abi::tail_call<void>(0x02303da0u, this); }
+
+BOTW_EXPORT(0x023048f8, &MultiVacuumRotScaleTimeByDist::calc_);
 BOTW_EXPORT(0x02304a2c, &MultiVacuumRotScaleTimeByDist::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023047f8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02303d00u>);
 BOTW_EXPORT(0x0230484c, &MultiVacuumRotScaleTimeByDist::init_);

@@ -21,6 +21,13 @@ bool ForkWeaponShockWaveCheckValue::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005bf10u>>(type);
 }
 
+void ForkWeaponShockWaveCheckValue::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02229798u, this, params);
+}
+void ForkWeaponShockWaveCheckValue::calc_() { botw::abi::tail_call<void>(0x02229bf4u, this); }
+
+BOTW_EXPORT(0x0222a280, &ForkWeaponShockWaveCheckValue::enter_);
+BOTW_EXPORT(0x0222a284, &ForkWeaponShockWaveCheckValue::calc_);
 BOTW_EXPORT(0x0222a28c, &ForkWeaponShockWaveCheckValue::loadParams_);
 
 BOTW_EXPORT(0x0222a224, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02229744u>);

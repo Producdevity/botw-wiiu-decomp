@@ -19,6 +19,15 @@ bool FlyingBirdDie::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100476b8u>>(type);
 }
 
+bool FlyingBirdDie::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021d5514u, this, heap);
+}
+void FlyingBirdDie::calc_() { botw::abi::tail_call<void>(0x021d59ccu, this); }
+void FlyingBirdDie::leave_() { botw::abi::tail_call<void>(0x021d5a28u, this); }
+
+BOTW_EXPORT(0x021d66c8, &FlyingBirdDie::init_);
+BOTW_EXPORT(0x021d6724, &FlyingBirdDie::calc_);
+BOTW_EXPORT(0x021d6728, &FlyingBirdDie::leave_);
 BOTW_EXPORT(0x021d672c, &FlyingBirdDie::loadParams_);
 
 BOTW_EXPORT(0x021d6674, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021d54c0u>);

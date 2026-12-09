@@ -18,6 +18,13 @@ bool ForkNoWeaponAttackAllTime::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10056e4cu>>(type);
 }
 
+bool ForkNoWeaponAttackAllTime::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0221776cu, this, heap);
+}
+void ForkNoWeaponAttackAllTime::calc_() { botw::abi::tail_call<void>(0x022177acu, this); }
+
+BOTW_EXPORT(0x02216f7c, &ForkNoWeaponAttackAllTime::init_);
+BOTW_EXPORT(0x02216fb8, &ForkNoWeaponAttackAllTime::calc_);
 BOTW_EXPORT(0x02216ff0, &ForkNoWeaponAttackAllTime::loadParams_);
 
 BOTW_EXPORT(0x02216f28, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022176f0u>);

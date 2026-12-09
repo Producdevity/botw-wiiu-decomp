@@ -11,6 +11,19 @@ bool WarpPlayer::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b8dc8u>>(type);
 }
 
+bool WarpPlayer::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0215c3e0u, this, heap);
+}
+void WarpPlayer::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0215c3e8u, this, params);
+}
+void WarpPlayer::calc_() { botw::abi::tail_call<void>(0x0215c714u, this); }
+void WarpPlayer::leave_() { botw::abi::tail_call<void>(0x0215c9f0u, this); }
+
+BOTW_EXPORT(0x0244e120, &WarpPlayer::init_);
+BOTW_EXPORT(0x0244e124, &WarpPlayer::enter_);
+BOTW_EXPORT(0x0244e128, &WarpPlayer::calc_);
+BOTW_EXPORT(0x0244e12c, &WarpPlayer::leave_);
 BOTW_EXPORT(0x0244e0cc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0215c38cu>);
 BOTW_EXPORT(0x0244e930, &WarpPlayer::checkDerivedRuntimeTypeInfo);
 

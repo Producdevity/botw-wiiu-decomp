@@ -15,6 +15,9 @@ bool SubAnmSmallDamage::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ab1ccu>>(type);
 }
 
+void SubAnmSmallDamage::calc_() { botw::abi::tail_call<void>(0x022c53a0u, this); }
+
+BOTW_EXPORT(0x02404934, &SubAnmSmallDamage::calc_);
 BOTW_EXPORT(0x02404b5c, &SubAnmSmallDamage::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

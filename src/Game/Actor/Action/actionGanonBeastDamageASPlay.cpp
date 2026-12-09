@@ -20,6 +20,19 @@ bool GanonBeastDamageASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005f430u>>(type);
 }
 
+bool GanonBeastDamageASPlay::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021eae40u, this, heap);
+}
+void GanonBeastDamageASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021eae48u, this, params);
+}
+void GanonBeastDamageASPlay::calc_() { botw::abi::tail_call<void>(0x021eaf7cu, this); }
+void GanonBeastDamageASPlay::leave_() { botw::abi::tail_call<void>(0x021eb0e4u, this); }
+
+BOTW_EXPORT(0x0223e67c, &GanonBeastDamageASPlay::init_);
+BOTW_EXPORT(0x0223e680, &GanonBeastDamageASPlay::enter_);
+BOTW_EXPORT(0x0223e684, &GanonBeastDamageASPlay::calc_);
+BOTW_EXPORT(0x0223e688, &GanonBeastDamageASPlay::leave_);
 BOTW_EXPORT(0x0223e68c, &GanonBeastDamageASPlay::loadParams_);
 
 BOTW_EXPORT(0x0223e628, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021eadecu>);

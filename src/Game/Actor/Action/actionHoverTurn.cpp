@@ -12,6 +12,9 @@ bool HoverTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10070604u>>(type);
 }
 
+void HoverTurn::calc_() { botw::abi::tail_call<void>(0x024384e0u, this); }
+
+BOTW_EXPORT(0x022a0ea0, &HoverTurn::calc_);
 BOTW_EXPORT(0x022a1110, &HoverTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

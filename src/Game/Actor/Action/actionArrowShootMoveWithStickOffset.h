@@ -7,6 +7,9 @@ namespace uking::action {
 
 class ArrowShootMoveWithStickOffset : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
+    void leave_();
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

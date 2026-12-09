@@ -14,6 +14,15 @@ bool PlayASForDemoPreMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008dcf4u>>(type);
 }
 
+bool PlayASForDemoPreMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02357a88u, this, heap);
+}
+void PlayASForDemoPreMove::leave_() { botw::abi::tail_call<void>(0x02358b30u, this); }
+void PlayASForDemoPreMove::loadParams_() { botw::abi::tail_call<void>(0x02358bdcu, this); }
+
+BOTW_EXPORT(0x02359fe4, &PlayASForDemoPreMove::init_);
+BOTW_EXPORT(0x0235a214, &PlayASForDemoPreMove::leave_);
+BOTW_EXPORT(0x0235a218, &PlayASForDemoPreMove::loadParams_);
 BOTW_EXPORT(0x02359f90, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02357a28u>);
 BOTW_EXPORT(0x0235a318, &PlayASForDemoPreMove::checkDerivedRuntimeTypeInfo);
 

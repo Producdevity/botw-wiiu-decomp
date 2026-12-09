@@ -16,6 +16,9 @@ bool WaterFloatElectricParalysis::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bb040u>>(type);
 }
 
+void WaterFloatElectricParalysis::loadParams_() { botw::abi::tail_call<void>(0x02345a8cu, this); }
+
+BOTW_EXPORT(0x0245d218, &WaterFloatElectricParalysis::loadParams_);
 BOTW_EXPORT(0x0245d4e4, &WaterFloatElectricParalysis::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x0245d090,

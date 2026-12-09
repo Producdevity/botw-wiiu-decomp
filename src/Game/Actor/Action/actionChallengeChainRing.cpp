@@ -18,6 +18,9 @@ bool ChallengeChainRing::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1000b69cu>>(type);
 }
 
+void ChallengeChainRing::leave_() { botw::abi::tail_call<void>(0x020680a8u, this); }
+
+BOTW_EXPORT(0x0206ee50, &ChallengeChainRing::leave_);
 BOTW_EXPORT(0x0206ee54, &ChallengeChainRing::loadParams_);
 
 BOTW_EXPORT(0x0206d63c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02067b38u>);

@@ -15,6 +15,13 @@ bool TurnIgnite::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b4f14u>>(type);
 }
 
+bool TurnIgnite::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023fd8f0u, this, heap);
+}
+void TurnIgnite::leave_() { botw::abi::tail_call<void>(0x023fd984u, this); }
+
+BOTW_EXPORT(0x02439d60, &TurnIgnite::init_);
+BOTW_EXPORT(0x0243a434, &TurnIgnite::leave_);
 BOTW_EXPORT(0x0243a8d0, &TurnIgnite::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

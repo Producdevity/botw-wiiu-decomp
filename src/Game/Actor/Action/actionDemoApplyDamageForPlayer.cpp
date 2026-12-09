@@ -14,6 +14,13 @@ bool DemoApplyDamageForPlayer::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002f6ccu>>(type);
 }
 
+bool DemoApplyDamageForPlayer::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02153240u, this, heap);
+}
+void DemoApplyDamageForPlayer::loadParams_() { botw::abi::tail_call<void>(0x02153248u, this); }
+
+BOTW_EXPORT(0x021538d8, &DemoApplyDamageForPlayer::init_);
+BOTW_EXPORT(0x021538dc, &DemoApplyDamageForPlayer::loadParams_);
 BOTW_EXPORT(0x02153788, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0215314cu>);
 BOTW_EXPORT(0x02153bac, &DemoApplyDamageForPlayer::checkDerivedRuntimeTypeInfo);
 

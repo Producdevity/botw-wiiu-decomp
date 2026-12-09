@@ -16,6 +16,19 @@ bool ViewLevelFlyMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b6d00u>>(type);
 }
 
+bool ViewLevelFlyMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0246c710u, this, heap);
+}
+void ViewLevelFlyMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0246c714u, this, params);
+}
+void ViewLevelFlyMove::calc_() { botw::abi::tail_call<void>(0x0246c778u, this); }
+void ViewLevelFlyMove::leave_() { botw::abi::tail_call<void>(0x0246c848u, this); }
+
+BOTW_EXPORT(0x02445b48, &ViewLevelFlyMove::init_);
+BOTW_EXPORT(0x02445b4c, &ViewLevelFlyMove::enter_);
+BOTW_EXPORT(0x02445b50, &ViewLevelFlyMove::calc_);
+BOTW_EXPORT(0x02445b54, &ViewLevelFlyMove::leave_);
 BOTW_EXPORT(0x02445af4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0246c6bcu>);
 BOTW_EXPORT(0x0244637c, &ViewLevelFlyMove::checkDerivedRuntimeTypeInfo);
 

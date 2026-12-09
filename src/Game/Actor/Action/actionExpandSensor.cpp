@@ -17,6 +17,9 @@ bool ExpandSensor::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004526cu>>(type);
 }
 
+void ExpandSensor::leave_() { botw::abi::tail_call<void>(0x021cc1a8u, this); }
+
+BOTW_EXPORT(0x021cc6bc, &ExpandSensor::leave_);
 BOTW_EXPORT(0x021cc6c0, &ExpandSensor::loadParams_);
 
 BOTW_EXPORT(0x021cc888, &ExpandSensor::checkDerivedRuntimeTypeInfo);

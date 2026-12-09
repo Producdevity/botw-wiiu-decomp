@@ -12,6 +12,13 @@ bool PriestBossAimBeamWithAS::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10010b74u>>(type);
 }
 
+bool PriestBossAimBeamWithAS::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02088d8cu, this, heap);
+}
+void PriestBossAimBeamWithAS::leave_() { botw::abi::tail_call<void>(0x02088e68u, this); }
+
+BOTW_EXPORT(0x02089c10, &PriestBossAimBeamWithAS::init_);
+BOTW_EXPORT(0x02089ca4, &PriestBossAimBeamWithAS::leave_);
 BOTW_EXPORT(0x02089bbc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02088d2cu>);
 BOTW_EXPORT(0x02089e58, &PriestBossAimBeamWithAS::checkDerivedRuntimeTypeInfo);
 

@@ -12,6 +12,13 @@ bool RisingAirOneTime::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100966fcu>>(type);
 }
 
+bool RisingAirOneTime::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020ea704u, this, heap);
+}
+void RisingAirOneTime::leave_() { botw::abi::tail_call<void>(0x020eb134u, this); }
+
+BOTW_EXPORT(0x0238d600, &RisingAirOneTime::init_);
+BOTW_EXPORT(0x0238d7a8, &RisingAirOneTime::leave_);
 BOTW_EXPORT(0x0238d5ac, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020ea5bcu>);
 BOTW_EXPORT(0x0238dad8, &RisingAirOneTime::checkDerivedRuntimeTypeInfo);
 

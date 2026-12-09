@@ -20,6 +20,11 @@ bool AnimalPlayASAndKeepOnGround::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10018268u>>(type);
 }
 
+bool AnimalPlayASAndKeepOnGround::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023572e4u, this, heap);
+}
+
+BOTW_EXPORT(0x020c83e4, &AnimalPlayASAndKeepOnGround::init_);
 BOTW_EXPORT(0x020c88b4, &AnimalPlayASAndKeepOnGround::loadParams_);
 
 BOTW_EXPORT(0x020c8390, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02357290u>);

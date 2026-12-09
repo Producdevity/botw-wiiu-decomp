@@ -15,6 +15,17 @@ bool NavMeshBattleWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007f084u>>(type);
 }
 
+void NavMeshBattleWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x023067f8u, this, params);
+}
+void NavMeshBattleWalk::calc_() { botw::abi::tail_call<void>(0x02306c54u, this); }
+void NavMeshBattleWalk::leave_() { botw::abi::tail_call<void>(0x02306cb8u, this); }
+void NavMeshBattleWalk::loadParams_() { botw::abi::tail_call<void>(0x02306df8u, this); }
+
+BOTW_EXPORT(0x02304c2c, &NavMeshBattleWalk::enter_);
+BOTW_EXPORT(0x02304c30, &NavMeshBattleWalk::calc_);
+BOTW_EXPORT(0x02304c34, &NavMeshBattleWalk::leave_);
+BOTW_EXPORT(0x02304c38, &NavMeshBattleWalk::loadParams_);
 BOTW_EXPORT(0x02304cfc, &NavMeshBattleWalk::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02304bc0,

@@ -13,6 +13,13 @@ bool TimeredPreJumpAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b2a80u>>(type);
 }
 
+bool TimeredPreJumpAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02362a4cu, this, heap);
+}
+void TimeredPreJumpAttack::leave_() { botw::abi::tail_call<void>(0x02362a58u, this); }
+
+BOTW_EXPORT(0x0242b368, &TimeredPreJumpAttack::init_);
+BOTW_EXPORT(0x0242b450, &TimeredPreJumpAttack::leave_);
 BOTW_EXPORT(0x0242b570, &TimeredPreJumpAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0242b6b0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023629f8u>);
 

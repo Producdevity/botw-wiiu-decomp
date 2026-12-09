@@ -12,6 +12,13 @@ bool JumpToTargetFromWater::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10074954u>>(type);
 }
 
+bool JumpToTargetFromWater::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022c05f0u, this, heap);
+}
+void JumpToTargetFromWater::calc_() { botw::abi::tail_call<void>(0x022c0b94u, this); }
+
+BOTW_EXPORT(0x022c1b78, &JumpToTargetFromWater::init_);
+BOTW_EXPORT(0x022c1bd0, &JumpToTargetFromWater::calc_);
 BOTW_EXPORT(0x022c22d0, &JumpToTargetFromWater::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

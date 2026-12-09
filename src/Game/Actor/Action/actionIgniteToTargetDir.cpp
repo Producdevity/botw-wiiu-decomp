@@ -18,6 +18,9 @@ bool IgniteToTargetDir::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007157cu>>(type);
 }
 
+void IgniteToTargetDir::loadParams_() { botw::abi::tail_call<void>(0x022a6960u, this); }
+
+BOTW_EXPORT(0x022a6094, &IgniteToTargetDir::loadParams_);
 BOTW_EXPORT(0x022a6040, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022a686cu>);
 BOTW_EXPORT(0x022a653c, &IgniteToTargetDir::checkDerivedRuntimeTypeInfo);
 

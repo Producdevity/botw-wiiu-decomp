@@ -19,6 +19,13 @@ bool GiantSleep::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100653dcu>>(type);
 }
 
+bool GiantSleep::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023e7b9cu, this, heap);
+}
+void GiantSleep::calc_() { botw::abi::tail_call<void>(0x023e7c4cu, this); }
+
+BOTW_EXPORT(0x0225fa54, &GiantSleep::init_);
+BOTW_EXPORT(0x0225fb8c, &GiantSleep::calc_);
 BOTW_EXPORT(0x0225fcc4, &GiantSleep::loadParams_);
 
 BOTW_EXPORT(0x0225fa00, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023e7b48u>);

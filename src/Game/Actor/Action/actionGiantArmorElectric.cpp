@@ -19,6 +19,13 @@ bool GiantArmorElectric::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10063730u>>(type);
 }
 
+bool GiantArmorElectric::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02257a24u, this, heap);
+}
+void GiantArmorElectric::leave_() { botw::abi::tail_call<void>(0x02257db4u, this); }
+
+BOTW_EXPORT(0x02258724, &GiantArmorElectric::init_);
+BOTW_EXPORT(0x022587d8, &GiantArmorElectric::leave_);
 BOTW_EXPORT(0x022587dc, &GiantArmorElectric::loadParams_);
 
 BOTW_EXPORT(0x022586d0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022579d0u>);

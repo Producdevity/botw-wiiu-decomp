@@ -24,6 +24,11 @@ bool BackStepToTargetPos::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10020778u>>(type);
 }
 
+void BackStepToTargetPos::calc_() { botw::abi::tail_call<void>(0x020fbff0u, this); }
+void BackStepToTargetPos::leave_() { botw::abi::tail_call<void>(0x020fc170u, this); }
+
+BOTW_EXPORT(0x020fd254, &BackStepToTargetPos::calc_);
+BOTW_EXPORT(0x020fd258, &BackStepToTargetPos::leave_);
 BOTW_EXPORT(0x020fd25c, &BackStepToTargetPos::loadParams_);
 
 BOTW_EXPORT(0x020fd22c, &BackStepToTargetPos::init_);

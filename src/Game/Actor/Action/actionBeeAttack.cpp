@@ -11,6 +11,15 @@ bool BeeAttack::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10024de8u>>(type);
 }
 
+bool BeeAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021da624u, this, heap);
+}
+void BeeAttack::calc_() { botw::abi::tail_call<void>(0x021db02cu, this); }
+void BeeAttack::leave_() { botw::abi::tail_call<void>(0x021db090u, this); }
+
+BOTW_EXPORT(0x02113ce0, &BeeAttack::init_);
+BOTW_EXPORT(0x02113de8, &BeeAttack::calc_);
+BOTW_EXPORT(0x02113dec, &BeeAttack::leave_);
 BOTW_EXPORT(0x02114128, &BeeAttack::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

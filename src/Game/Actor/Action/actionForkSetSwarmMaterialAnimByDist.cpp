@@ -24,6 +24,9 @@ bool ForkSetSwarmMaterialAnimByDist::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10059438u>>(type);
 }
 
+void ForkSetSwarmMaterialAnimByDist::calc_() { botw::abi::tail_call<void>(0x0221f02cu, this); }
+
+BOTW_EXPORT(0x0221f1fc, &ForkSetSwarmMaterialAnimByDist::calc_);
 BOTW_EXPORT(0x0221f204, &ForkSetSwarmMaterialAnimByDist::loadParams_);
 
 BOTW_EXPORT(0x0221efc0, &ksys::act::ai::ActionBase::destroyActionDefault);

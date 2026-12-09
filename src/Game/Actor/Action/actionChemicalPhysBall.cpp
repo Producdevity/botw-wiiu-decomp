@@ -13,6 +13,11 @@ bool ChemicalPhysBall::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002b7c8u>>(type);
 }
 
+bool ChemicalPhysBall::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0213ee88u, this, heap);
+}
+
+BOTW_EXPORT(0x02140480, &ChemicalPhysBall::init_);
 BOTW_EXPORT(0x0214042c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0213ee34u>);
 BOTW_EXPORT(0x021407d8, &ChemicalPhysBall::checkDerivedRuntimeTypeInfo);
 

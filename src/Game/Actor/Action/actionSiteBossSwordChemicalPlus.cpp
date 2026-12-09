@@ -13,6 +13,11 @@ bool SiteBossSwordChemicalPlus::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a4ce4u>>(type);
 }
 
+void SiteBossSwordChemicalPlus::leave_() { botw::abi::tail_call<void>(0x023fec98u, this); }
+void SiteBossSwordChemicalPlus::loadParams_() { botw::abi::tail_call<void>(0x023fea2cu, this); }
+
+BOTW_EXPORT(0x023dc7e8, &SiteBossSwordChemicalPlus::leave_);
+BOTW_EXPORT(0x023dc7ec, &SiteBossSwordChemicalPlus::loadParams_);
 BOTW_EXPORT(0x023dc48c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023dcab8, &SiteBossSwordChemicalPlus::checkDerivedRuntimeTypeInfo);
 

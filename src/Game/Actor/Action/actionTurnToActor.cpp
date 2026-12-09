@@ -21,6 +21,11 @@ bool TurnToActor::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1028251cu>>(type);
 }
 
+bool TurnToActor::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x031196d4u, this, heap);
+}
+
+BOTW_EXPORT(0x03117f84, &TurnToActor::init_);
 BOTW_EXPORT(0x03118038, &TurnToActor::loadParams_);
 
 BOTW_EXPORT(0x03117f30, &ksys::act::ai::ActionBase::destroyBaseDefault<0x03119680u>);

@@ -18,6 +18,15 @@ bool PlayerAreaInOutSendMessage::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008e558u>>(type);
 }
 
+void PlayerAreaInOutSendMessage::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x020deb88u, this, params);
+}
+void PlayerAreaInOutSendMessage::calc_() { botw::abi::tail_call<void>(0x020debe8u, this); }
+void PlayerAreaInOutSendMessage::leave_() { botw::abi::tail_call<void>(0x020debecu, this); }
+
+BOTW_EXPORT(0x0235c9f8, &PlayerAreaInOutSendMessage::enter_);
+BOTW_EXPORT(0x0235c9fc, &PlayerAreaInOutSendMessage::calc_);
+BOTW_EXPORT(0x0235ca00, &PlayerAreaInOutSendMessage::leave_);
 BOTW_EXPORT(0x0235ca04, &PlayerAreaInOutSendMessage::loadParams_);
 
 BOTW_EXPORT(0x0235ccc0, &PlayerAreaInOutSendMessage::checkDerivedRuntimeTypeInfo);

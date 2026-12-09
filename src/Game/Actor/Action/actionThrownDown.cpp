@@ -13,6 +13,19 @@ bool ThrownDown::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b1ac4u>>(type);
 }
 
+bool ThrownDown::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0236adf8u, this, heap);
+}
+void ThrownDown::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0236b44cu, this, params);
+}
+void ThrownDown::calc_() { botw::abi::tail_call<void>(0x0236b7f8u, this); }
+void ThrownDown::leave_() { botw::abi::tail_call<void>(0x0236bf90u, this); }
+
+BOTW_EXPORT(0x0242708c, &ThrownDown::init_);
+BOTW_EXPORT(0x02427090, &ThrownDown::enter_);
+BOTW_EXPORT(0x02427094, &ThrownDown::calc_);
+BOTW_EXPORT(0x02427098, &ThrownDown::leave_);
 BOTW_EXPORT(0x02427038, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0236ac44u>);
 BOTW_EXPORT(0x02427678, &ThrownDown::checkDerivedRuntimeTypeInfo);
 

@@ -14,6 +14,15 @@ bool ForkASTrgEmitShockWaveAtEnter::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004da0cu>>(type);
 }
 
+bool ForkASTrgEmitShockWaveAtEnter::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02201940u, this, heap);
+}
+void ForkASTrgEmitShockWaveAtEnter::calc_() { botw::abi::tail_call<void>(0x02201dbcu, this); }
+void ForkASTrgEmitShockWaveAtEnter::leave_() { botw::abi::tail_call<void>(0x02201e58u, this); }
+
+BOTW_EXPORT(0x021ed7ac, &ForkASTrgEmitShockWaveAtEnter::init_);
+BOTW_EXPORT(0x021ed84c, &ForkASTrgEmitShockWaveAtEnter::calc_);
+BOTW_EXPORT(0x021ed850, &ForkASTrgEmitShockWaveAtEnter::leave_);
 BOTW_EXPORT(0x021ed758, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022012c0u>);
 BOTW_EXPORT(0x021ed988, &ForkASTrgEmitShockWaveAtEnter::checkDerivedRuntimeTypeInfo);
 

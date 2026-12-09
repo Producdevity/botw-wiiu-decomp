@@ -15,6 +15,13 @@ bool IgniteToTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10071328u>>(type);
 }
 
+void IgniteToTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02344914u, this, params);
+}
+void IgniteToTarget::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+
+BOTW_EXPORT(0x022a4ff4, &IgniteToTarget::enter_);
+BOTW_EXPORT(0x022a554c, &IgniteToTarget::leave_);
 BOTW_EXPORT(0x022a5e08, &IgniteToTarget::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

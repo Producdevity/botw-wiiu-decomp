@@ -13,6 +13,15 @@ bool ForkAlwaysHoverTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004b718u>>(type);
 }
 
+bool ForkAlwaysHoverTurn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021e7090u, this, heap);
+}
+void ForkAlwaysHoverTurn::calc_() { botw::abi::tail_call<void>(0x021e7098u, this); }
+void ForkAlwaysHoverTurn::loadParams_() { botw::abi::tail_call<void>(0x021e70a0u, this); }
+
+BOTW_EXPORT(0x021e5348, &ForkAlwaysHoverTurn::init_);
+BOTW_EXPORT(0x021e539c, &ForkAlwaysHoverTurn::calc_);
+BOTW_EXPORT(0x021e53fc, &ForkAlwaysHoverTurn::loadParams_);
 BOTW_EXPORT(0x021e5528, &ForkAlwaysHoverTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action
