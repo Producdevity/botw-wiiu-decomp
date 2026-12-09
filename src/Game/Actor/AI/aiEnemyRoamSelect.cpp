@@ -1,8 +1,76 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiEnemyRoamSelect.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace {
+
+struct InlineParamPackStorage {
+    u8 raw[0x684];
+};
+
+class ScopedInlineParamPack {
+  public:
+    ScopedInlineParamPack() {
+        botw::abi::call<void>(0x0420cbd8u, mPack.ptr(), 32u, 52u, 0x025e59ecu);
+        fieldAt<be<s32>>(mPack.ptr(), 0x680) = 0;
+    }
+
+    ~ScopedInlineParamPack() {
+        botw::abi::call<void>(0x0420cd64u, mPack.ptr(), 32u, 52u, 0x025e5a88u, 0u, 0u);
+    }
+
+    ksys::act::ai::InlineParamPack* ptr() {
+        return reinterpret_cast<ksys::act::ai::InlineParamPack*>(mPack.ptr());
+    }
+
+    void addVec3(const void* vec, const char* name) {
+        botw::GuestCString cs(name);
+        botw::GuestLocal<sead::SafeString> key(cs.cstr());
+        botw::abi::call<void>(0x030ec7dcu, mPack.ptr(), vec, key.ptr(), -1);
+    }
+
+    void addBaseProcLink(const void* link, const char* name) {
+        botw::GuestCString cs(name);
+        botw::GuestLocal<sead::SafeString> key(cs.cstr());
+        botw::abi::call<void>(0x030ec8d0u, mPack.ptr(), link, key.ptr(), -1);
+    }
+
+    void addBool(u32 val, const char* name) {
+        botw::GuestCString cs(name);
+        botw::GuestLocal<sead::SafeString> key(cs.cstr());
+        botw::abi::call<void>(0x030ec860u, mPack.ptr(), val, key.ptr(), -1);
+    }
+
+  private:
+    botw::GuestLocal<InlineParamPackStorage> mPack;
+};
+
+void changeToSimpleRoam(EnemyRoamSelect* self, const sead::Vector3f* central_pos,
+                        const char* child_name) {
+    ScopedInlineParamPack pack;
+    pack.addVec3(central_pos, "CentralPos");
+    pack.addVec3(central_pos, "TargetPos");
+    aiChangeChildRaw(self, child_name, pack.ptr());
+}
+
+void changeToSmallGroup(EnemyRoamSelect* self, const char* child_name, u32 is_changed,
+                        bool copy_prev_link) {
+    ScopedInlineParamPack pack;
+    auto* link = &fieldAt<u8>(self, 0x2C);
+    pack.addBaseProcLink(link, "TargetActor");
+    botw::GuestLocal<sead::Vector3f> target_pos;
+    botw::abi::call<void>(0x0339f404u, target_pos.ptr(), link);
+    pack.addVec3(target_pos.ptr(), "TargetPos");
+    pack.addBool(is_changed, "IsChanged");
+    aiChangeChildRaw(self, child_name, pack.ptr());
+    if (copy_prev_link)
+        botw::abi::call<void>(0x0378dc60u, &fieldAt<u8>(self, 0x38), link);
+}
+
+} // namespace
 
 bool EnemyRoamSelect::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -13,6 +81,50 @@ bool EnemyRoamSelect::checkDerivedRuntimeTypeInfo(
 }
 
 bool EnemyRoamSelect::init_(sead::Heap* heap) { return true; }
+
+void EnemyRoamSelect::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0378da14u, &fieldAt<u8>(this, 0x2C));
+    fieldAt<be<bool>>(this, 0x4C) = false;
+    fieldAt<be<s32>>(this, 0x48) = -1;
+    auto& actor_flags = fieldAt<be<u32>>(static_cast<void*>(mActor), 0x364);
+    actor_flags = static_cast<u32>(actor_flags) & ~0x03000000u;
+    fieldAt<be<f32>>(this, 0x44) = 0.0f;
+
+    if (fieldAt<gptr<void>>(static_cast<void*>(mActor), 0x4FC) != nullptr) {
+        if (botw::abi::call<bool>(0x025e4700u, this)) {
+            changeToSimpleRoam(this, static_cast<sead::Vector3f*>(mCentralPos_d),
+                               rodataStr<0x100f0fd0u>("Unexplored"));
+            return;
+        }
+        if (botw::abi::call<bool>(0x0294f4f4u, static_cast<void*>(mActor))) {
+            aiChangeChildRaw(this, rodataStr<0x100f0fa8u>("Rail"));
+            return;
+        }
+        if (botw::abi::call<bool>(0x025e4850u, this)) {
+            changeToSmallGroup(this, rodataStr<0x100f0ff4u>("Group"), 0u, false);
+            return;
+        }
+    }
+
+    botw::GuestLocal<be<f32>> grass_height(0.0f);
+    botw::GuestLocal<sead::Vector3f> pos;
+    const void* actor = mActor;
+    pos->x = fieldAt<be<f32>>(actor, 0x204);
+    pos->y = fieldAt<be<f32>>(actor, 0x214);
+    pos->z = fieldAt<be<f32>>(actor, 0x224);
+    const s32 grass_ret = botw::abi::call<s32>(0x02b63720u, grass_height.ptr(), pos.ptr());
+    const f32 hide_grass_height = *mHideGrassHeight_s;
+    if (!(hide_grass_height < 0.0f) &&
+        (grass_ret == 1 || static_cast<f32>(*grass_height) > hide_grass_height)) {
+        aiChangeChildRaw(this, rodataStr<0x100f1004u>("Wait"));
+        return;
+    }
+    changeToSimpleRoam(this, static_cast<sead::Vector3f*>(mCentralPos_d),
+                       rodataStr<0x100f1014u>("Single"));
+}
+
+void EnemyRoamSelect::leave_() { fieldAt<be<bool>>(this, 0x4C) = false; }
 
 void EnemyRoamSelect::loadParams_() {
     getStaticParam(&mHideGrassHeight_s, "HideGrassHeight");
@@ -28,8 +140,9 @@ bool EnemyRoamSelect::isChangeable() const { return forwardChildBool<0x34u>(this
 
 BOTW_EXPORT(0x025e5d04, &EnemyRoamSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025e46f8, &EnemyRoamSelect::init_);
+BOTW_EXPORT(0x025e4ab4, &EnemyRoamSelect::enter_);
+BOTW_EXPORT(0x025e55e8, &EnemyRoamSelect::leave_);
 BOTW_EXPORT(0x025e55f4, &EnemyRoamSelect::loadParams_);
-
 BOTW_EXPORT(0x025e5dc0, &EnemyRoamSelect::isFinished);
 BOTW_EXPORT(0x025e5dfc, &EnemyRoamSelect::isFailed);
 BOTW_EXPORT(0x025e5e38, &EnemyRoamSelect::isChangeable);

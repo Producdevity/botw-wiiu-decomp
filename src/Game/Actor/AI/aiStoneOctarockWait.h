@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class StoneOctarockWait : public ksys::act::ai::Ai {
   public:
+    void calc_();
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

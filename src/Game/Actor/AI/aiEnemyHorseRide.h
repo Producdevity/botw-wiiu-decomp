@@ -8,6 +8,8 @@ namespace uking::ai {
 class EnemyHorseRide : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
+    void leave_();
+    bool handleMessage_(const ksys::Message* message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

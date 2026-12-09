@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GolemRoot : public ksys::act::ai::Ai {
   public:
+    void leave_();
     void loadParams_();
 
   protected:

@@ -1,8 +1,15 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianMiniFinalBattle.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+void GuardianMiniFinalBattle::leave_() {
+    botw::abi::call<void>(0x0268ab78u, this);
+    botw::abi::call<void>(0x0268ab88u, this);
+    botw::abi::call<void>(0x02596e60u, this);
+}
 
 void GuardianMiniFinalBattle::loadParams_() {
     botw::abi::call<void>(0x025964c4u, this); // uking::ai::EnemyBattle::loadParams_
@@ -13,6 +20,12 @@ void GuardianMiniFinalBattle::loadParams_() {
     getStaticParam(&mIsPreAttackMove_s, "IsPreAttackMove");
     getStaticParam(&mRotNeckRate_s, "RotNeckRate");
     getAITreeVariable(&mGuardianMiniChanceTimeState_a, "GuardianMiniChanceTimeState");
+}
+
+bool GuardianMiniFinalBattle::handleMessage_(const ksys::Message& msg) {
+    if (static_cast<u32>(*virtualCall<const be<u32>*>(&msg, 0x00u, 3)) == 0x08000043u)
+        fieldAt<be<s32>>(this, 0x74) = static_cast<s32>(fieldAt<be<s32>>(this, 0x74)) + 1;
+    return false;
 }
 
 bool GuardianMiniFinalBattle::checkDerivedRuntimeTypeInfo(
@@ -26,7 +39,9 @@ bool GuardianMiniFinalBattle::checkDerivedRuntimeTypeInfo(
 
 bool GuardianMiniFinalBattle::isChangeable() const { return false; }
 
+BOTW_EXPORT(0x0268ab98, &GuardianMiniFinalBattle::leave_);
 BOTW_EXPORT(0x0268abd4, &GuardianMiniFinalBattle::loadParams_);
+BOTW_EXPORT(0x0268ad74, &GuardianMiniFinalBattle::handleMessage_);
 
 BOTW_EXPORT(0x0268b38c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0268b414, &GuardianMiniFinalBattle::checkDerivedRuntimeTypeInfo);
