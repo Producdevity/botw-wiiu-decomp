@@ -9,6 +9,8 @@ class SiteBossLswordRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x70]{};
     gptr<const be<s32>> mFireBallAttackPower_s{};

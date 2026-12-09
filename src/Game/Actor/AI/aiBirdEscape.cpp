@@ -18,7 +18,11 @@ void BirdEscape::loadParams_() {
     getMapUnitParam(&mIsLocatorCreate_m, "IsLocatorCreate");
 }
 
+bool BirdEscape::isChangeable() const { return false; }
+
 BOTW_EXPORT(0x02514e74, &BirdEscape::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025148e0, &BirdEscape::loadParams_);
+
+BOTW_EXPORT(0x02514f30, &BirdEscape::isChangeable);
 
 } // namespace uking::ai

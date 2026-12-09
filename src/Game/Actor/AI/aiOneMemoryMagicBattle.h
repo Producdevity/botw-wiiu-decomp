@@ -1,0 +1,14 @@
+// Dual-mode Wii U / native layout.
+#pragma once
+
+#include "Game/Actor/AI/aiSkeleton.h"
+
+namespace uking::ai {
+
+class OneMemoryMagicBattle : public ksys::act::ai::Ai {
+  public:
+    void leave_();
+    bool isChangeable() const;
+};
+
+} // namespace uking::ai

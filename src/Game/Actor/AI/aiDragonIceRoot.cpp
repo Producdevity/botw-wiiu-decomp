@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiDragonIceRoot.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -32,5 +33,7 @@ void DragonIceRoot::loadParams_() {
 }
 
 BOTW_EXPORT(0x02570f68, &DragonIceRoot::loadParams_);
+
+BOTW_EXPORT(0x02574d2c, &aiHandlePendingChildChange);
 
 } // namespace uking::ai

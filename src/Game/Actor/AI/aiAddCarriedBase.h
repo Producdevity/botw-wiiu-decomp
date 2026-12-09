@@ -9,6 +9,10 @@ class AddCarriedBase : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool hasUpdateForPreDeleteCb();
+
   protected:
     gptr<const be<f32>> mFailDistance_s{};
     gptr<const be<bool>> mIsRecoverCharCtrlAxis_s{};

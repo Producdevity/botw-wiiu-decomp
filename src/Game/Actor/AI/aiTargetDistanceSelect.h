@@ -9,6 +9,13 @@ class TargetDistanceSelect : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool isFailed() const;
+    bool isFinished() const;
+
   protected:
     gptr<const be<f32>> mBoundaryDistance_s{};
     gptr<const be<f32>> mOverlapDistance_s{};

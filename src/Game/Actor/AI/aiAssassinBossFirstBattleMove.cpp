@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiAssassinBossFirstBattleMove.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -20,9 +21,16 @@ void AssassinBossFirstBattleMove::loadParams_() {
     getStaticParam(&mAnchorName_s, "AnchorName");
 }
 
+bool AssassinBossFirstBattleMove::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool AssassinBossFirstBattleMove::isFailed() const { return forwardChildBool<0x24u>(this); }
+
 BOTW_EXPORT(0x024f0004, &AssassinBossFirstBattleMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024eedf8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x024efbbc, &AssassinBossFirstBattleMove::leave_);
 BOTW_EXPORT(0x024efbc0, &AssassinBossFirstBattleMove::loadParams_);
+
+BOTW_EXPORT(0x024f00c0, &AssassinBossFirstBattleMove::isFinished);
+BOTW_EXPORT(0x024f00fc, &AssassinBossFirstBattleMove::isFailed);
 
 } // namespace uking::ai

@@ -9,6 +9,12 @@ class SetTargetPosToPlayer : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isFailed() const;
+    bool isFinished() const;
+
   protected:
     gptr<const be<s32>> mUpdateTargetInterval_s{};
     gptr<const be<s32>> mMaxUpdateNum_s{};

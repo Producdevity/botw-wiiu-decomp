@@ -9,6 +9,9 @@ class AssassinShooterBattle : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<s32>> mWeaponIdx_s{};
     gptr<const be<s32>> mTiredTime_s{};

@@ -9,6 +9,8 @@ class CommonPickedItem : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<bool>> mCanGetOnBurning_s{};
     gptr<const be<bool>> mIsControlNoticeDo_s{};

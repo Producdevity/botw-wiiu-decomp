@@ -19,8 +19,12 @@ void NPCTravel::loadParams_() {
     getStaticParam(&mGiveUpWaitHorseTime_s, "GiveUpWaitHorseTime");
 }
 
+bool NPCTravel::hasPreDeleteCb() { return true; }
+
 BOTW_EXPORT(0x027d04bc, &NPCTravel::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x027d05b8, &NPCTravel::leave_);
 BOTW_EXPORT(0x027cfd24, &NPCTravel::loadParams_);
+
+BOTW_EXPORT(0x027d05bc, &NPCTravel::hasPreDeleteCb);
 
 } // namespace uking::ai

@@ -10,6 +10,8 @@ class EnemyAttackAndAway : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
+    bool isChangeable() const;
+
   protected:
     gptr<const be<s32>> mWeaponIdx_s{};
     gptr<const be<f32>> mAwayStartDist_s{};

@@ -9,6 +9,10 @@ class AssassinCallSelect : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     sead::SafeString mChangeDemoName_s{};
     sead::SafeString mChangeDemoEPName_s{};

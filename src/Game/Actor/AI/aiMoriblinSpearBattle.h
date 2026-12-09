@@ -9,6 +9,9 @@ class MoriblinSpearBattle : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool isChangeable() const;
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<f32>> mFarDist_s{};
     gptr<const be<f32>> mOutDist_s{};

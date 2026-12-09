@@ -11,6 +11,10 @@ class EnemyRoamSelect : public ksys::act::ai::Ai {
     bool init_(sead::Heap* heap);
     void loadParams_();
 
+    bool isFinished() const;
+    bool isFailed() const;
+    bool isChangeable() const;
+
   protected:
     gptr<const be<f32>> mHideGrassHeight_s{};
     gptr<const be<f32>> mNotReturnDist_s{};

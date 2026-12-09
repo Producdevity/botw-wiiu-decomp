@@ -9,6 +9,9 @@ class WizzrobeCircleMove : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+
   protected:
     u8 mStatePad[0x1c]{};
     gptr<const be<f32>> mFinRadius_s{};

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiEnemyPursuingAttackCheck.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -20,9 +21,13 @@ void EnemyPursuingAttackCheck::loadParams_() {
     getStaticParam(&mAttackAng_s, "AttackAng");
 }
 
+bool EnemyPursuingAttackCheck::isChangeable() const { return forwardChildBool<0x34u>(this); }
+
 BOTW_EXPORT(0x025d55f8, &EnemyPursuingAttackCheck::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025d46e0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x025d51a8, &EnemyPursuingAttackCheck::leave_);
 BOTW_EXPORT(0x025d51ac, &EnemyPursuingAttackCheck::loadParams_);
+
+BOTW_EXPORT(0x025d56b4, &EnemyPursuingAttackCheck::isChangeable);
 
 } // namespace uking::ai

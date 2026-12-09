@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiLinkTagCheck.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -26,5 +27,7 @@ BOTW_EXPORT(0x02730ddc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x0273075c, &LinkTagCheck::init_);
 BOTW_EXPORT(0x02730b94, &LinkTagCheck::leave_);
 BOTW_EXPORT(0x02730b98, &LinkTagCheck::loadParams_);
+
+BOTW_EXPORT(0x027306cc, (&constructAiZero<LinkTagCheck, kAiCtor, 0x1011fd8cu>));
 
 } // namespace uking::ai

@@ -15,6 +15,22 @@ void GuideBeamAttackEnemyBattle::loadParams_() {
     getStaticParam(&mAimEffectName_s, "AimEffectName");
 }
 
+bool GuideBeamAttackEnemyBattle::init_(sead::Heap* heap) {
+    return botw::abi::call<bool>(0x0252e008u, this, heap);
+}
+
+bool GuideBeamAttackEnemyBattle::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048c470u, 0x1048c46cu, 0x1010d138u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048b6fcu, 0x1048b700u, 0x1010d100u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x1010d0f0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1010d0e0u>>(type);
+}
+
 BOTW_EXPORT(0x026a52ec, &GuideBeamAttackEnemyBattle::loadParams_);
+
+BOTW_EXPORT(0x026a4aec, &GuideBeamAttackEnemyBattle::init_);
+BOTW_EXPORT(0x026a5a0c, &GuideBeamAttackEnemyBattle::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

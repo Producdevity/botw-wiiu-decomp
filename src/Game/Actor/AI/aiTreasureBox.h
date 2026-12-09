@@ -9,6 +9,9 @@ class TreasureBox : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<s32>> mSharpWeaponJudgeType_m{};
     sead::SafeString mDropActor_m{};

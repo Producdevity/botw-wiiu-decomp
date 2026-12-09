@@ -9,6 +9,9 @@ class GolemPartRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x38]{};
     gptr<const be<f32>> mChemFieldScale_s{};

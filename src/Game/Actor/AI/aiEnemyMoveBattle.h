@@ -9,6 +9,9 @@ class EnemyMoveBattle : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isChangeable() const;
+
   protected:
     u8 mStatePad[0x2c]{};
     gptr<sead::Vector3f> mTargetPos_d{};

@@ -9,6 +9,8 @@ class DogNormal : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+
   protected:
     u8 mStatePad[0x27c]{};
     gptr<const be<s32>> mNumFriendlyFoodForLeadTreasure_s{};

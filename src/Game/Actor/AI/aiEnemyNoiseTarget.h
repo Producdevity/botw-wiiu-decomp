@@ -11,6 +11,8 @@ class EnemyNoiseTarget : public ksys::act::ai::Ai {
     bool init_(sead::Heap* heap);
     void loadParams_();
 
+    void leave_();
+
   protected:
     gptr<be<bool>> mIsTrgChangeUnderWaterState_a{};
     gptr<const be<s32>> mLostTime_s{};

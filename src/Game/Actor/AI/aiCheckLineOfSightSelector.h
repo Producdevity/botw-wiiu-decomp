@@ -9,6 +9,10 @@ class CheckLineOfSightSelector : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<s32>> mDirectionNum_s{};
     gptr<const be<f32>> mDirectionAngle_s{};

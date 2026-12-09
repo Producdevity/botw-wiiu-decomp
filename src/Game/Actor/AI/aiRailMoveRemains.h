@@ -9,6 +9,10 @@ class RailMoveRemains : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void leave_();
+
   protected:
     gptr<const be<f32>> mReactivateTime_s{};
     gptr<const be<f32>> mFrontCheckMinDist_s{};

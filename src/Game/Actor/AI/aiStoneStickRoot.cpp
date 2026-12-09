@@ -13,7 +13,11 @@ bool StoneStickRoot::checkDerivedRuntimeTypeInfo(
 
 void StoneStickRoot::loadParams_() { getStaticParam(&mFixPoint_s, "FixPoint"); }
 
+bool StoneStickRoot::hasUpdateForPreDeleteCb() { return true; }
+
 BOTW_EXPORT(0x029036dc, &StoneStickRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x029034a4, &StoneStickRoot::loadParams_);
+
+BOTW_EXPORT(0x02903798, &StoneStickRoot::hasUpdateForPreDeleteCb);
 
 } // namespace uking::ai

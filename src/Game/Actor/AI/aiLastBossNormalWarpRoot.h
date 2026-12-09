@@ -9,6 +9,11 @@ class LastBossNormalWarpRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool isChangeable() const;
+
   protected:
     gptr<const be<bool>> mIsKeepDisableDraw_s{};
     sead::SafeString mSleepPartsActorName_s{};

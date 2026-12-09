@@ -9,6 +9,10 @@ class EnemyRangeKeepMove : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isChangeable() const;
+
   protected:
     gptr<void> mRefPosVibrateCheckerForAI_a{};
     gptr<void> mRefVelRotVibrateCheckerforAI_a{};

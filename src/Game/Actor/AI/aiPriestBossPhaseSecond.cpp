@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiPriestBossPhaseSecond.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -29,5 +30,7 @@ void PriestBossPhaseSecond::loadParams_() {
 }
 
 BOTW_EXPORT(0x0283a558, &PriestBossPhaseSecond::loadParams_);
+
+BOTW_EXPORT(0x0283ab18, &aiHandlePendingChildChange);
 
 } // namespace uking::ai

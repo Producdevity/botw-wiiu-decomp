@@ -9,6 +9,9 @@ class TrolleyOnRail : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<be<f32>> mRailDist_d{};
     gptr<be<f32>> mVelocityReduce_d{};

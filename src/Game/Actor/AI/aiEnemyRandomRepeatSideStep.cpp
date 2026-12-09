@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiEnemyRandomRepeatSideStep.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -22,8 +23,12 @@ void EnemyRandomRepeatSideStep::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool EnemyRandomRepeatSideStep::isChangeable() const { return forwardChildBool<0x34u>(this); }
+
 BOTW_EXPORT(0x025d7940, &EnemyRandomRepeatSideStep::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025d65cc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x025d7308, &EnemyRandomRepeatSideStep::loadParams_);
+
+BOTW_EXPORT(0x025d79fc, &EnemyRandomRepeatSideStep::isChangeable);
 
 } // namespace uking::ai

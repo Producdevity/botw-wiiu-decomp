@@ -9,6 +9,11 @@ class SiteBossSwordSeqThreeAI : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool isChangeable() const;
+
   protected:
     gptr<const be<bool>> mIsSkipLastAction_s{};
     gptr<be<bool>> mIsResetEndTime_d{};

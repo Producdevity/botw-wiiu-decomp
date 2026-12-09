@@ -10,6 +10,8 @@ class LumberjackFallenTree : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
+    bool hasUpdateForPreDeleteCb();
+
   protected:
     u8 mStatePad[0x30]{};
     gptr<const be<f32>> mToLogAngVel_s{};

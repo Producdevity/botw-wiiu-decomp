@@ -10,6 +10,8 @@ class LastBossRoot : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
+    bool hasPreDeleteCb();
+
   protected:
     gptr<const be<s32>> mForceRecoverHitMax_s{};
     gptr<const be<s32>> mForceRecoverDamageMax_s{};

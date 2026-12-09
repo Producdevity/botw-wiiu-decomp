@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiBokoblinArrowBattle.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -33,7 +34,11 @@ void BokoblinArrowBattle::loadParams_() {
     getStaticParam(&mIsUpdateNoticeState_s, "IsUpdateNoticeState");
 }
 
+bool BokoblinArrowBattle::isChangeable() const { return forwardChildBool<0x34u>(this); }
+
 BOTW_EXPORT(0x0251a848, &BokoblinArrowBattle::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02518cd4, &BokoblinArrowBattle::loadParams_);
+
+BOTW_EXPORT(0x02518c98, &BokoblinArrowBattle::isChangeable);
 
 } // namespace uking::ai

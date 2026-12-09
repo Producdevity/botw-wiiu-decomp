@@ -9,6 +9,9 @@ class EnemyBattle : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isChangeable() const;
+
   protected:
     gptr<const be<s32>> mRetFrmGrdAtkTimer_s{};
     gptr<const be<s32>> mRetFrmGrdAtkPrcTimer_s{};

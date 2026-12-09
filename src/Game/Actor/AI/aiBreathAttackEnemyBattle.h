@@ -9,6 +9,9 @@ class BreathAttackEnemyBattle : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<s32>> mEnlargeTime_s{};
     gptr<const be<f32>> mAttackAngle_s{};

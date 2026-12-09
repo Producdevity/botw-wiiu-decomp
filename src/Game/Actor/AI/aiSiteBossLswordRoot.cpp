@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiSiteBossLswordRoot.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -20,6 +21,18 @@ void SiteBossLswordRoot::loadParams_() {
     getStaticParam(&mBigFireBallRotOffset_s, "BigFireBallRotOffset");
 }
 
+bool SiteBossLswordRoot::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048db18u, 0x1048db1cu, 0x101568b8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048dae0u, 0x1048dae4u, 0x101568a8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x10156898u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10156888u>>(type);
+}
+
 BOTW_EXPORT(0x028bc3bc, &SiteBossLswordRoot::loadParams_);
+
+BOTW_EXPORT(0x028bc924, &aiHandlePendingChildChange);
+BOTW_EXPORT(0x028bc974, &SiteBossLswordRoot::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

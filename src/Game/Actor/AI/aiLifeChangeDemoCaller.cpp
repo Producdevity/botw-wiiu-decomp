@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiLifeChangeDemoCaller.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -19,7 +20,17 @@ void LifeChangeDemoCaller::loadParams_() {
     getStaticParam(&mDemoEntryPoint_s, "DemoEntryPoint");
 }
 
+bool LifeChangeDemoCaller::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool LifeChangeDemoCaller::isFailed() const { return forwardChildBool<0x24u>(this); }
+
+bool LifeChangeDemoCaller::isChangeable() const { return forwardChildBool<0x34u>(this); }
+
 BOTW_EXPORT(0x0272d184, &LifeChangeDemoCaller::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0272c8dc, &LifeChangeDemoCaller::loadParams_);
+
+BOTW_EXPORT(0x0272d240, &LifeChangeDemoCaller::isFinished);
+BOTW_EXPORT(0x0272d27c, &LifeChangeDemoCaller::isFailed);
+BOTW_EXPORT(0x0272d2b8, &LifeChangeDemoCaller::isChangeable);
 
 } // namespace uking::ai

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiSnowBallNormal.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -20,6 +21,17 @@ void SnowBallNormal::loadParams_() {
     getStaticParam(&mMinImpulseRatio_s, "MinImpulseRatio");
 }
 
+bool SnowBallNormal::init_(sead::Heap* heap) {
+    return botw::abi::call<bool>(0x02614d6cu, this, heap);
+}
+
+void SnowBallNormal::leave_() { botw::abi::call<void>(0x02614fc4u, this); }
+
 BOTW_EXPORT(0x028ea174, &SnowBallNormal::loadParams_);
+
+BOTW_EXPORT(0x028e9880, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02614c9cu>);
+BOTW_EXPORT(0x028e98d4, &SnowBallNormal::init_);
+BOTW_EXPORT(0x028ea170, &SnowBallNormal::leave_);
+BOTW_EXPORT(0x028ea510, &aiHandlePendingChildChange);
 
 } // namespace uking::ai

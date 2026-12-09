@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiPriestBossNormalReaction.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -10,6 +11,21 @@ void PriestBossNormalReaction::loadParams_() {
     getAITreeVariable(&mPriestBossMetaAIUnit_a, "PriestBossMetaAIUnit");
 }
 
+bool PriestBossNormalReaction::init_(sead::Heap* heap) { return true; }
+
+bool PriestBossNormalReaction::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048d4bcu, 0x1048d4c0u, 0x101412e8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048b1d4u, 0x1048b1d8u, 0x10141290u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x10141280u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10141270u>>(type);
+}
+
 BOTW_EXPORT(0x02833aec, &PriestBossNormalReaction::loadParams_);
+
+BOTW_EXPORT(0x02833570, &PriestBossNormalReaction::init_);
+BOTW_EXPORT(0x02834020, &aiHandlePendingChildChange);
+BOTW_EXPORT(0x02834070, &PriestBossNormalReaction::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

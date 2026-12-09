@@ -9,6 +9,10 @@ class GuardianMiniFinalBattle : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool isChangeable() const;
+
   protected:
     u8 mStatePad[0x2c]{};
     gptr<const be<s32>> mASSlotRight_s{};

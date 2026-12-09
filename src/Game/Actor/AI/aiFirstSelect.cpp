@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiFirstSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -14,9 +15,16 @@ void FirstSelect::leave_() {}
 
 void FirstSelect::loadParams_() { getStaticParam(&mResetFromDemo_s, "ResetFromDemo"); }
 
+bool FirstSelect::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool FirstSelect::isFailed() const { return forwardChildBool<0x24u>(this); }
+
 BOTW_EXPORT(0x0260acf0, &FirstSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0260aafc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0260abf0, &FirstSelect::leave_);
 BOTW_EXPORT(0x0260abf4, &FirstSelect::loadParams_);
+
+BOTW_EXPORT(0x0260adac, &FirstSelect::isFinished);
+BOTW_EXPORT(0x0260ade8, &FirstSelect::isFailed);
 
 } // namespace uking::ai

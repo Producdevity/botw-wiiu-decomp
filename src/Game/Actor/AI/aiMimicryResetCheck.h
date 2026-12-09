@@ -9,6 +9,11 @@ class MimicryResetCheck : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<f32>> mResetRate_s{};
     gptr<be<s32>> mMimicryMaterial_a{};

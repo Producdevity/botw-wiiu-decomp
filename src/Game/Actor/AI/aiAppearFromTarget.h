@@ -9,6 +9,11 @@ class AppearFromTarget : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool isChangeable() const;
+
   protected:
     gptr<const be<f32>> mDist_s{};
     gptr<const be<f32>> mTeraDist_s{};

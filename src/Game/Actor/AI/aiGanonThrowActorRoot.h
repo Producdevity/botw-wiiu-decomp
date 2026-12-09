@@ -9,6 +9,8 @@ class GanonThrowActorRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<s32>> mAttackDamage_s{};
     gptr<const be<s32>> mAtMinDamage_s{};

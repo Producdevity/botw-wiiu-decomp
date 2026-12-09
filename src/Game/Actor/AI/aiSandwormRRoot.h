@@ -9,6 +9,8 @@ class SandwormRRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x110]{};
     gptr<const be<f32>> mSandOffset_s{};

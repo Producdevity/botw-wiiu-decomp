@@ -9,6 +9,8 @@ class GuardianMini2ndBattle : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+
   protected:
     u8 mStatePad[0xe8]{};
     gptr<const be<s32>> mAttackHitNum_s{};

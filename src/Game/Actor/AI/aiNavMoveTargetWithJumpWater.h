@@ -9,6 +9,10 @@ class NavMoveTargetWithJumpWater : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x24c]{};
     gptr<const be<f32>> mJumpDist_s{};

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiYunBoCannon.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -10,6 +11,23 @@ void YunBoCannon::loadParams_() {
     getMapUnitParam(&mActorName_m, "ActorName");
 }
 
+bool YunBoCannon::init_(sead::Heap* heap) { return botw::abi::call<bool>(0x02512408u, this, heap); }
+
+void YunBoCannon::leave_() { botw::abi::call<void>(0x02512b38u, this); }
+
+bool YunBoCannon::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048e3a8u, 0x1048e3acu, 0x101774f8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048b61cu, 0x1048b618u, 0x10177490u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x10177480u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10177470u>>(type);
+}
+
 BOTW_EXPORT(0x029a3d8c, &YunBoCannon::loadParams_);
+
+BOTW_EXPORT(0x029a32e4, &YunBoCannon::init_);
+BOTW_EXPORT(0x029a3d88, &YunBoCannon::leave_);
+BOTW_EXPORT(0x029a43d8, &aiHandlePendingChildChange);
+BOTW_EXPORT(0x029a4420, &YunBoCannon::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

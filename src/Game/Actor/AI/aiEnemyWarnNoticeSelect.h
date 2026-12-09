@@ -9,6 +9,13 @@ class EnemyWarnNoticeSelect : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isChangeable() const;
+
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<s32>> mWarnNoticeTime_s{};
     gptr<const be<s32>> mWarnNoticeTimeRnd_s{};

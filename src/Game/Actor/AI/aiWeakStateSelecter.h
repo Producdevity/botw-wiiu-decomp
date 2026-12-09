@@ -9,6 +9,12 @@ class WeakStateSelecter : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<bool>> mIsAlwaysUpdate_s{};
     gptr<be<bool>> mIsWeakPointAppearMode_a{};

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiAddSwarmMove.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -24,10 +25,14 @@ void AddSwarmMove::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool AddSwarmMove::isFinished() const { return forwardOrFlagBool<0x01u, 0x2cu>(this); }
+
 BOTW_EXPORT(0x024c2bc0, &AddSwarmMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024c1f20, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x024c1f74, &AddSwarmMove::init_);
 BOTW_EXPORT(0x024c2414, &AddSwarmMove::leave_);
 BOTW_EXPORT(0x024c2418, &AddSwarmMove::loadParams_);
+
+BOTW_EXPORT(0x024c2c7c, &AddSwarmMove::isFinished);
 
 } // namespace uking::ai

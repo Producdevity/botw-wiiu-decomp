@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiTemperatureRandSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -22,10 +23,19 @@ void TemperatureRandSelect::loadParams_() {
     getStaticParam(&mBaseTemperature_s, "BaseTemperature");
 }
 
+bool TemperatureRandSelect::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool TemperatureRandSelect::isFailed() const { return forwardChildBool<0x24u>(this); }
+
 BOTW_EXPORT(0x029336b0, &TemperatureRandSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x029332a4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x029332f8, &TemperatureRandSelect::init_);
 BOTW_EXPORT(0x0293353c, &TemperatureRandSelect::leave_);
 BOTW_EXPORT(0x02933540, &TemperatureRandSelect::loadParams_);
+
+BOTW_EXPORT(0x0293376c, &TemperatureRandSelect::isFinished);
+BOTW_EXPORT(0x029337a8, &TemperatureRandSelect::isFailed);
+
+BOTW_EXPORT(0x02933214, (&constructAiZero<TemperatureRandSelect, kAiCtor, 0x10169bd4u>));
 
 } // namespace uking::ai

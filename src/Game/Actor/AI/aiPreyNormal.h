@@ -9,6 +9,8 @@ class PreyNormal : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<f32>> mChangeBattleStateRadius_s{};
     gptr<const be<f32>> mCounterAttackRadius_s{};

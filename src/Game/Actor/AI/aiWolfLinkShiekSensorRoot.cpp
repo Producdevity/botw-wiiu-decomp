@@ -19,7 +19,15 @@ void WolfLinkShiekSensorRoot::loadParams_() {
     getDynamicParam(&mUpdateTarget_d, "UpdateTarget");
 }
 
+bool WolfLinkShiekSensorRoot::init_(sead::Heap* heap) { return true; }
+
+void WolfLinkShiekSensorRoot::leave_() {}
+
 BOTW_EXPORT(0x029a07dc, &WolfLinkShiekSensorRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x029a00a4, &WolfLinkShiekSensorRoot::loadParams_);
+
+BOTW_EXPORT(0x0299fd38, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x0299fd8c, &WolfLinkShiekSensorRoot::init_);
+BOTW_EXPORT(0x029a00a0, &WolfLinkShiekSensorRoot::leave_);
 
 } // namespace uking::ai

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiMoriblinSpearNearBattle.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -21,9 +22,13 @@ void MoriblinSpearNearBattle::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool MoriblinSpearNearBattle::isChangeable() const { return forwardChildBool<0x34u>(this); }
+
 BOTW_EXPORT(0x0276d790, &MoriblinSpearNearBattle::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0276d84c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0276d8a0, &MoriblinSpearNearBattle::leave_);
 BOTW_EXPORT(0x0276d034, &MoriblinSpearNearBattle::loadParams_);
+
+BOTW_EXPORT(0x0276c754, &MoriblinSpearNearBattle::isChangeable);
 
 } // namespace uking::ai

@@ -12,6 +12,10 @@ class GolemClimbedSelect : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isFinished() const;
+
+    bool isFailed() const;
+
   protected:
     gptr<const be<s32>> mClimbTime_s{};
     gptr<be<f32>> mGolemClimbedTime_a{};

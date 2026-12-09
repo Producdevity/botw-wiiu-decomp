@@ -9,6 +9,9 @@ class RememberMesOneActorEnemyRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     u8 mStatePad[0x110]{};
     sead::SafeString mRememberKey_s{};

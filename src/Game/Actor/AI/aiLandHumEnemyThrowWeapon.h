@@ -12,6 +12,8 @@ class LandHumEnemyThrowWeapon : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isChangeable() const;
+
   protected:
     gptr<const be<s32>> mWeaponIdx_s{};
     gptr<const be<f32>> mThrowWeaponNearDist_s{};

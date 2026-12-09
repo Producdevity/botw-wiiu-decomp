@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiFishRoot.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -18,6 +19,17 @@ void FishRoot::loadParams_() {
     getStaticParam(&mIgnoreFoodAfterSuccessRand_s, "IgnoreFoodAfterSuccessRand");
 }
 
+bool FishRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048bf80u, 0x1048bf7cu, 0x100f67c0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048b5c8u, 0x1048b5ccu, 0x100f67a0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x100f6728u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100f6718u>>(type);
+}
+
 BOTW_EXPORT(0x02610b38, &FishRoot::loadParams_);
+
+BOTW_EXPORT(0x02613040, &aiHandlePendingChildChange);
+BOTW_EXPORT(0x02613088, &FishRoot::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

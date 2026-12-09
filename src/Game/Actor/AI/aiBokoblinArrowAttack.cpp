@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiBokoblinArrowAttack.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -19,8 +20,16 @@ void BokoblinArrowAttack::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool BokoblinArrowAttack::isChangeable() const { return forwardChildBool<0x34u>(this); }
+
+bool BokoblinArrowAttack::isFinished() const { return forwardOrFlagBool<0x01u, 0x2cu>(this); }
+
 BOTW_EXPORT(0x0251890c, &BokoblinArrowAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025189c8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02517044, &BokoblinArrowAttack::loadParams_);
+
+BOTW_EXPORT(0x02517008, &BokoblinArrowAttack::isChangeable);
+
+BOTW_EXPORT(0x02518a1c, &BokoblinArrowAttack::isFinished);
 
 } // namespace uking::ai

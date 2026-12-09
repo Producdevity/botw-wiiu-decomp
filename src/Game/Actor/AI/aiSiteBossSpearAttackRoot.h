@@ -9,6 +9,8 @@ class SiteBossSpearAttackRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<s32>> mThrowSpearRate_s{};
     gptr<const be<s32>> mBeamRate_s{};

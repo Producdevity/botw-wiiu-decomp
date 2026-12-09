@@ -11,6 +11,19 @@ void InvincibleNearTargetBase::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool InvincibleNearTargetBase::init_(sead::Heap* heap) { return true; }
+
+bool InvincibleNearTargetBase::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048c700u, 0x1048c704u, 0x101145bcu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x10114584u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10114574u>>(type);
+}
+
 BOTW_EXPORT(0x026d6fbc, &InvincibleNearTargetBase::loadParams_);
+
+BOTW_EXPORT(0x026d6688, &InvincibleNearTargetBase::init_);
+BOTW_EXPORT(0x026d7958, &InvincibleNearTargetBase::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

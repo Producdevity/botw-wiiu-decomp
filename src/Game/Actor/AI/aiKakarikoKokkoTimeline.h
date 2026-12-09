@@ -9,6 +9,8 @@ class KakarikoKokkoTimeline : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+
   protected:
     u8 mStatePad[0x34]{};
     sead::SafeString mForceChangeChildKeyName_s{};

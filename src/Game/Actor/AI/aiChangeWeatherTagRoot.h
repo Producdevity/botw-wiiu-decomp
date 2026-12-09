@@ -11,6 +11,8 @@ class ChangeWeatherTagRoot : public ksys::act::ai::Ai {
     bool init_(sead::Heap* heap);
     void loadParams_();
 
+    void leave_();
+
   protected:
     gptr<const be<s32>> mWeather_m{};
     gptr<const be<s32>> mWeatherEff_m{};

@@ -9,6 +9,9 @@ class RodEnemyFindPlayer : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+
   protected:
     u8 mStatePad[0xfc]{};
     gptr<const be<s32>> mMagicPer_s{};

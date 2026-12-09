@@ -12,6 +12,8 @@ class LynelTackleMove : public ksys::act::ai::Ai {
     void leave_();
     void loadParams_();
 
+    bool isChangeable() const;
+
   protected:
     gptr<const be<f32>> mThroughDist_s{};
     gptr<const be<f32>> mCloseEndAngle_s{};

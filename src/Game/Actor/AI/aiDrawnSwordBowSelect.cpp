@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiDrawnSwordBowSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -25,5 +26,7 @@ BOTW_EXPORT(0x02581158, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x025811ac, &DrawnSwordBowSelect::init_);
 BOTW_EXPORT(0x02581628, &DrawnSwordBowSelect::leave_);
 BOTW_EXPORT(0x0258162c, &DrawnSwordBowSelect::loadParams_);
+
+BOTW_EXPORT(0x025810e8, (&constructAiZero<DrawnSwordBowSelect, kAiCtor, 0x100e4818u>));
 
 } // namespace uking::ai

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiInitFromInCarryBoxSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -20,10 +21,19 @@ void InitFromInCarryBoxSelect::loadParams_() {
     getAITreeVariable(&mIsInitFromCarryBox_a, "IsInitFromCarryBox");
 }
 
+bool InitFromInCarryBoxSelect::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
+bool InitFromInCarryBoxSelect::isFailed() const { return forwardChildBool<0x24u>(this); }
+
 BOTW_EXPORT(0x026d1ca0, &InitFromInCarryBoxSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026d1ab4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x026d1b08, &InitFromInCarryBoxSelect::init_);
 BOTW_EXPORT(0x026d1b6c, &InitFromInCarryBoxSelect::leave_);
 BOTW_EXPORT(0x026d1b70, &InitFromInCarryBoxSelect::loadParams_);
+
+BOTW_EXPORT(0x026d1d5c, &InitFromInCarryBoxSelect::isFinished);
+BOTW_EXPORT(0x026d1d98, &InitFromInCarryBoxSelect::isFailed);
+
+BOTW_EXPORT(0x026d1a44, (&constructAiZero<InitFromInCarryBoxSelect, kAiCtor, 0x101136ecu>));
 
 } // namespace uking::ai

@@ -22,10 +22,14 @@ void LynelTackleMove::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool LynelTackleMove::isChangeable() const { return false; }
+
 BOTW_EXPORT(0x02754788, &LynelTackleMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02753238, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0275328c, &LynelTackleMove::init_);
 BOTW_EXPORT(0x02753eb8, &LynelTackleMove::leave_);
 BOTW_EXPORT(0x02753ebc, &LynelTackleMove::loadParams_);
+
+BOTW_EXPORT(0x02754844, &LynelTackleMove::isChangeable);
 
 } // namespace uking::ai

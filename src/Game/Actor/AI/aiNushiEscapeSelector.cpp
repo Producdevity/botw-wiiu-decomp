@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiNushiEscapeSelector.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -24,5 +25,7 @@ BOTW_EXPORT(0x027d65cc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x027d6620, &NushiEscapeSelector::init_);
 BOTW_EXPORT(0x027d6870, &NushiEscapeSelector::leave_);
 BOTW_EXPORT(0x027d6874, &NushiEscapeSelector::loadParams_);
+
+BOTW_EXPORT(0x027d6560, (&constructAiZero<NushiEscapeSelector, kAiCtor, 0x1013393cu>));
 
 } // namespace uking::ai

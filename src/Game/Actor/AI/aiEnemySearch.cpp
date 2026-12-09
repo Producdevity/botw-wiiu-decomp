@@ -13,6 +13,16 @@ void EnemySearch::loadParams_() {
     getStaticParam(&mLineReachableWeaponDist_s, "LineReachableWeaponDist");
 }
 
+bool EnemySearch::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048be28u, 0x1048be24u, 0x100f1898u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048bc40u, 0x1048bc44u, 0x100f1878u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x100f1868u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100f1858u>>(type);
+}
+
 BOTW_EXPORT(0x025ebd64, &EnemySearch::loadParams_);
+
+BOTW_EXPORT(0x025edf44, &EnemySearch::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

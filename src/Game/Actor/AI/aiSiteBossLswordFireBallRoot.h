@@ -10,6 +10,8 @@ class SiteBossLswordFireBallRoot : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
+    bool isChangeable() const;
+
   protected:
     gptr<const be<f32>> mPredictPosRate_s{};
     gptr<const be<f32>> mPosReduceRatio_s{};

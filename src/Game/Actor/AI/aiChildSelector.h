@@ -9,6 +9,11 @@ class ChildSelector : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isFinished() const;
+
   protected:
     gptr<const be<bool>> mIsNoChildForceEnd_s{};
     gptr<const be<bool>> mIsCheckEveryFrame_s{};

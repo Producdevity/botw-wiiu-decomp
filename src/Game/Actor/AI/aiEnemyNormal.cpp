@@ -29,6 +29,15 @@ void EnemyNormal::loadParams_() {
     getAITreeVariable(&mSealNoPlayerAwnRequestCount_a, "SealNoPlayerAwnRequestCount");
 }
 
+bool EnemyNormal::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048b490u, 0x1048b494u, 0x100ed560u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x100ed550u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ed540u>>(type);
+}
+
 BOTW_EXPORT(0x025c6c6c, &EnemyNormal::loadParams_);
+
+BOTW_EXPORT(0x025cb960, &EnemyNormal::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

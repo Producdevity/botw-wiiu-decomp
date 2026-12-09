@@ -29,10 +29,14 @@ void WizzrobeCombatMove::loadParams_() {
     getAITreeVariable(&mIsWizzrobeInBattleAreaFlag_a, "IsWizzrobeInBattleAreaFlag");
 }
 
+bool WizzrobeCombatMove::isChangeable() const { return false; }
+
 BOTW_EXPORT(0x02985d78, &WizzrobeCombatMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02983be4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02983c38, &WizzrobeCombatMove::init_);
 BOTW_EXPORT(0x02985214, &WizzrobeCombatMove::leave_);
 BOTW_EXPORT(0x02985218, &WizzrobeCombatMove::loadParams_);
+
+BOTW_EXPORT(0x02985e34, &WizzrobeCombatMove::isChangeable);
 
 } // namespace uking::ai

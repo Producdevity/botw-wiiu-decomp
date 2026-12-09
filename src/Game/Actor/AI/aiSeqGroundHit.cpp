@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiSeqGroundHit.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -25,5 +26,7 @@ BOTW_EXPORT(0x02890bb8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x02890c0c, &SeqGroundHit::init_);
 BOTW_EXPORT(0x02890e28, &SeqGroundHit::leave_);
 BOTW_EXPORT(0x02890e2c, &SeqGroundHit::loadParams_);
+
+BOTW_EXPORT(0x02890b2c, (&constructAiZero<SeqGroundHit, kAiCtor, 0x1014f79cu>));
 
 } // namespace uking::ai

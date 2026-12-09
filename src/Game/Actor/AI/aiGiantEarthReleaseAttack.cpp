@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGiantEarthReleaseAttack.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -12,6 +13,24 @@ void GiantEarthReleaseAttack::loadParams_() {
     getAITreeVariable(&mDestinationPos_a, "DestinationPos");
 }
 
+bool GiantEarthReleaseAttack::init_(sead::Heap* heap) {
+    return botw::abi::call<bool>(0x0258ceecu, this, heap);
+}
+
+bool GiantEarthReleaseAttack::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048c1f0u, 0x1048c1f4u, 0x101009e0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048bbf0u, 0x1048bbf4u, 0x101009d0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x101009c0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101009b0u>>(type);
+}
+
 BOTW_EXPORT(0x02652cc0, &GiantEarthReleaseAttack::loadParams_);
+
+BOTW_EXPORT(0x02652b80, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0258ca78u>);
+BOTW_EXPORT(0x02652bd4, &GiantEarthReleaseAttack::init_);
+BOTW_EXPORT(0x02652e28, &aiHandlePendingChildChange);
+BOTW_EXPORT(0x02652e70, &GiantEarthReleaseAttack::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

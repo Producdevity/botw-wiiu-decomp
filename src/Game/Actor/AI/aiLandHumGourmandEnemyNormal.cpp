@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiLandHumGourmandEnemyNormal.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -12,6 +13,11 @@ void LandHumGourmandEnemyNormal::loadParams_() {
     getAITreeVariable(&mIsTrgChangeUnderWaterState_a, "IsTrgChangeUnderWaterState");
 }
 
+void LandHumGourmandEnemyNormal::leave_() { botw::abi::call<void>(0x026fb110u, this); }
+
 BOTW_EXPORT(0x027120c8, &LandHumGourmandEnemyNormal::loadParams_);
+
+BOTW_EXPORT(0x027120c4, &LandHumGourmandEnemyNormal::leave_);
+BOTW_EXPORT(0x02713da8, &aiHandlePendingChildChange);
 
 } // namespace uking::ai

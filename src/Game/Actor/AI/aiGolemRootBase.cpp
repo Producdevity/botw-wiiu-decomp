@@ -27,6 +27,17 @@ void GolemRootBase::loadParams_() {
     getAITreeVariable(&mGolemChemicalController_a, "GolemChemicalController");
 }
 
+bool GolemRootBase::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048c298u, 0x1048c29cu, 0x10103668u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104892c8u, 0x1048b1fcu, 0x10103648u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x10103638u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10103628u>>(type);
+}
+
 BOTW_EXPORT(0x02663b64, &GolemRootBase::loadParams_);
+
+BOTW_EXPORT(0x026642b8, &GolemRootBase::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

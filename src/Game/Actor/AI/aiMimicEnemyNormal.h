@@ -9,6 +9,10 @@ class MimicEnemyNormal : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isChangeable() const;
+
   protected:
     u8 mStatePad[0x284]{};
     gptr<const be<f32>> mPlayerForceFindDist_s{};

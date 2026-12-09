@@ -9,6 +9,9 @@ class MiniGolemRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+
   protected:
     u8 mStatePad[0x1ac]{};
     gptr<be<bool>> mIsAllowReactionLift_a{};

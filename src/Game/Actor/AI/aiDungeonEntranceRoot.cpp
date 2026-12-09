@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiDungeonEntranceRoot.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -22,5 +23,7 @@ BOTW_EXPORT(0x02582e78, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x02582ecc, &DungeonEntranceRoot::init_);
 BOTW_EXPORT(0x02583150, &DungeonEntranceRoot::leave_);
 BOTW_EXPORT(0x02583154, &DungeonEntranceRoot::loadParams_);
+
+BOTW_EXPORT(0x02582e0c, (&constructAiZero<DungeonEntranceRoot, kAiCtor, 0x100e4fa8u>));
 
 } // namespace uking::ai

@@ -27,7 +27,11 @@ void LumberjackTree::loadParams_() {
     getAITreeVariable(&mMoveDirection_a, "MoveDirection");
 }
 
+bool LumberjackTree::hasPreDeleteCb() { return true; }
+
 BOTW_EXPORT(0x02738ae8, &LumberjackTree::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02737df8, &LumberjackTree::loadParams_);
+
+BOTW_EXPORT(0x02738ba4, &LumberjackTree::hasPreDeleteCb);
 
 } // namespace uking::ai

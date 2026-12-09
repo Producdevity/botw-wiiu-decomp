@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiPriestBossMeta.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -29,5 +30,7 @@ BOTW_EXPORT(0x028303c4, &PriestBossMeta::init_);
 BOTW_EXPORT(0x028303cc, &PriestBossMeta::enter_);
 BOTW_EXPORT(0x028303d4, &PriestBossMeta::leave_);
 BOTW_EXPORT(0x02830000, &PriestBossMeta::loadParams_);
+
+BOTW_EXPORT(0x0282fdd4, (&constructAiZero<PriestBossMeta, kAiCtor, 0x10140ac4u>));
 
 } // namespace uking::ai

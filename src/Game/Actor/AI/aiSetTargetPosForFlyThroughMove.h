@@ -9,6 +9,12 @@ class SetTargetPosForFlyThroughMove : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool isFinished() const;
+    bool isFailed() const;
+
   protected:
     gptr<const be<f32>> mTargetPosFixDist_s{};
     gptr<const be<f32>> mThroughDist_s{};

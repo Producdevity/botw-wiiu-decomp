@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiInWaterSelect.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -26,11 +27,20 @@ void InWaterSelect::loadParams_() {
     getStaticParam(&mIsForceChange_s, "IsForceChange");
 }
 
+bool InWaterSelect::isFailed() const { return forwardChildBool<0x24u>(this); }
+
+bool InWaterSelect::isFinished() const { return forwardChildBool<0x2cu>(this); }
+
 BOTW_EXPORT(0x026d86f4, &InWaterSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026d8360, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x026d83b4, &InWaterSelect::init_);
 BOTW_EXPORT(0x026d84fc, &InWaterSelect::enter_);
 BOTW_EXPORT(0x026d8580, &InWaterSelect::leave_);
 BOTW_EXPORT(0x026d8584, &InWaterSelect::loadParams_);
+
+BOTW_EXPORT(0x026d87b0, &InWaterSelect::isFailed);
+BOTW_EXPORT(0x026d87ec, &InWaterSelect::isFinished);
+
+BOTW_EXPORT(0x026d82d0, (&constructAiZero<InWaterSelect, kAiCtor, 0x10114c38u>));
 
 } // namespace uking::ai

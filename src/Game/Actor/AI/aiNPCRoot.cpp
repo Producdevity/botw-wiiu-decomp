@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiNPCRoot.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -10,6 +11,20 @@ void NPCRoot::loadParams_() {
     getStaticParam(&mStaggerUpperRunASName_s, "StaggerUpperRunASName");
 }
 
+bool NPCRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048b4f8u, 0x1048b4fcu, 0x10130cc4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x10130cb4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10130bd4u>>(type);
+}
+
+bool NPCRoot::hasPreDeleteCb() { return true; }
+
 BOTW_EXPORT(0x027bdaac, &NPCRoot::loadParams_);
+
+BOTW_EXPORT(0x027c0098, &aiHandlePendingChildChange);
+BOTW_EXPORT(0x027c0260, &NPCRoot::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x027c04cc, &NPCRoot::hasPreDeleteCb);
 
 } // namespace uking::ai

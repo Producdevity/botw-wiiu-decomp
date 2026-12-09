@@ -9,6 +9,9 @@ class ForestGiantStoneShootBattle : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+
   protected:
     u8 mStatePad[0x3c]{};
     gptr<const be<s32>> mShootItemRate1_s{};

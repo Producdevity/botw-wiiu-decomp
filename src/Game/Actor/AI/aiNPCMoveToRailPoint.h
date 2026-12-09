@@ -9,6 +9,10 @@ class NPCMoveToRailPoint : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<be<s32>> mRailPointIndex_d{};
     gptr<be<bool>> mIsTurnToRailPointDir_d{};

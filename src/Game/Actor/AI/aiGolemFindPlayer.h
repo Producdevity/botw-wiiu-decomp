@@ -9,6 +9,9 @@ class GolemFindPlayer : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+
   protected:
     u8 mStatePad[0x9c]{};
     gptr<const be<f32>> mSearchExplosiveDist_s{};

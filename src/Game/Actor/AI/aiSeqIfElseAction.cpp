@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiSeqIfElseAction.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -22,5 +23,7 @@ BOTW_EXPORT(0x02891b50, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d9
 BOTW_EXPORT(0x02891ba4, &SeqIfElseAction::init_);
 BOTW_EXPORT(0x02891ce0, &SeqIfElseAction::leave_);
 BOTW_EXPORT(0x02891ce4, &SeqIfElseAction::loadParams_);
+
+BOTW_EXPORT(0x02891ae4, (&constructAiZero<SeqIfElseAction, kAiCtor, 0x1014fc64u>));
 
 } // namespace uking::ai

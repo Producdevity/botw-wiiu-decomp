@@ -9,6 +9,10 @@ class SiteBossRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+    bool hasPreDeleteCb();
+
   protected:
     gptr<const be<s32>> mOffFlagIndexAtClipping_s{};
     gptr<const be<s32>> mAddAttackPower_s{};

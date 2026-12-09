@@ -9,6 +9,10 @@ class PriestBossSlowWarpMove : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    bool init_(sead::Heap* heap);
+    void leave_();
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
   protected:
     gptr<const be<f32>> mAfterImage0AppearFrame_s{};
     gptr<const be<f32>> mAfterImage1AppearFrame_s{};
