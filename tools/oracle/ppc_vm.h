@@ -31,6 +31,7 @@ struct CallEvent {
     uint32_t target = 0;
     uint32_t gpr[8] = {}; // r3..r10
     double fpr[8] = {};   // f1..f8
+    std::string str_arg[8];
     bool is_tail = false;
 };
 

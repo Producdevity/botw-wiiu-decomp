@@ -1,0 +1,30 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::ai {
+
+class GolemPartRoot : public ksys::act::ai::Ai {
+  public:
+    void loadParams_();
+
+  protected:
+    u8 mStatePad[0x38]{};
+    gptr<const be<f32>> mChemFieldScale_s{};
+    sead::SafeString mNormalAS_s{};
+    sead::SafeString mActiveAS_s{};
+    gptr<be<bool>> mGolemPartInitialIceMagic_a{};
+    gptr<be<bool>> mGolemPartInitialBurn_a{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(GolemPartRoot, mChemFieldScale_s, 0x58);
+        BOTW_CHECK_OFFSET(GolemPartRoot, mNormalAS_s, 0x5c);
+        BOTW_CHECK_OFFSET(GolemPartRoot, mActiveAS_s, 0x64);
+        BOTW_CHECK_OFFSET(GolemPartRoot, mGolemPartInitialIceMagic_a, 0x6c);
+        BOTW_CHECK_OFFSET(GolemPartRoot, mGolemPartInitialBurn_a, 0x70);
+    }
+};
+BOTW_CHECK_SIZE(GolemPartRoot, 0x74);
+
+} // namespace uking::ai

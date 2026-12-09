@@ -1,0 +1,26 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::ai {
+
+class YunBoCannon : public ksys::act::ai::Ai {
+  public:
+    void loadParams_();
+
+  protected:
+    u8 mStatePad[0xa0]{};
+    sead::SafeString mReturnAnchorName_s{};
+    gptr<const be<s32>> mCannonSpot_m{};
+    sead::SafeString mActorName_m{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(YunBoCannon, mReturnAnchorName_s, 0xc0);
+        BOTW_CHECK_OFFSET(YunBoCannon, mCannonSpot_m, 0xc8);
+        BOTW_CHECK_OFFSET(YunBoCannon, mActorName_m, 0xcc);
+    }
+};
+BOTW_CHECK_SIZE(YunBoCannon, 0xd4);
+
+} // namespace uking::ai

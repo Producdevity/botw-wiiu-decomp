@@ -1,0 +1,30 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::ai {
+
+class DgnObj_DLC_CogWheel2 : public ksys::act::ai::Ai {
+  public:
+    void loadParams_();
+
+  protected:
+    u8 mStatePad[0x18]{};
+    gptr<const be<bool>> mCorrectConstraint_s{};
+    gptr<const be<f32>> mGearRatio_m{};
+    gptr<const be<bool>> mRegistFromBeginning_m{};
+    gptr<const be<bool>> mJoinSystemGroup_m{};
+    gptr<be<f32>> mRotationOffset_a{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(DgnObj_DLC_CogWheel2, mCorrectConstraint_s, 0x38);
+        BOTW_CHECK_OFFSET(DgnObj_DLC_CogWheel2, mGearRatio_m, 0x3c);
+        BOTW_CHECK_OFFSET(DgnObj_DLC_CogWheel2, mRegistFromBeginning_m, 0x40);
+        BOTW_CHECK_OFFSET(DgnObj_DLC_CogWheel2, mJoinSystemGroup_m, 0x44);
+        BOTW_CHECK_OFFSET(DgnObj_DLC_CogWheel2, mRotationOffset_a, 0x48);
+    }
+};
+BOTW_CHECK_SIZE(DgnObj_DLC_CogWheel2, 0x4c);
+
+} // namespace uking::ai

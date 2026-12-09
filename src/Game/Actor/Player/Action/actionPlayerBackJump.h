@@ -1,0 +1,34 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::action {
+
+class PlayerBackJump : public ksys::act::ai::Action {
+  public:
+    void loadParams_();
+
+  protected:
+    u8 mStatePad[0x4]{};
+    gptr<const be<f32>> mBJSpeedF_s{};
+    gptr<const be<f32>> mBJHeight_s{};
+    gptr<const be<f32>> mNoDamageTime_s{};
+    gptr<const be<f32>> mJustAvoidTime_s{};
+    gptr<const be<f32>> mForceSlowTime_s{};
+    gptr<const be<f32>> mMySlowStartFrame_s{};
+    gptr<be<bool>> mEnableSwordInput_d{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(PlayerBackJump, mBJSpeedF_s, 0x14);
+        BOTW_CHECK_OFFSET(PlayerBackJump, mBJHeight_s, 0x18);
+        BOTW_CHECK_OFFSET(PlayerBackJump, mNoDamageTime_s, 0x1c);
+        BOTW_CHECK_OFFSET(PlayerBackJump, mJustAvoidTime_s, 0x20);
+        BOTW_CHECK_OFFSET(PlayerBackJump, mForceSlowTime_s, 0x24);
+        BOTW_CHECK_OFFSET(PlayerBackJump, mMySlowStartFrame_s, 0x28);
+        BOTW_CHECK_OFFSET(PlayerBackJump, mEnableSwordInput_d, 0x2c);
+    }
+};
+BOTW_CHECK_SIZE(PlayerBackJump, 0x30);
+
+} // namespace uking::action

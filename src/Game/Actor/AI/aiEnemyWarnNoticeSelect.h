@@ -1,0 +1,45 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::ai {
+
+class EnemyWarnNoticeSelect : public ksys::act::ai::Ai {
+  public:
+    void loadParams_();
+
+  protected:
+    gptr<const be<s32>> mWarnNoticeTime_s{};
+    gptr<const be<s32>> mWarnNoticeTimeRnd_s{};
+    gptr<const be<s32>> mWarnBlinkTime_s{};
+    gptr<const be<s32>> mLostCounter_s{};
+    gptr<const be<s32>> mPenaltyStair2Num_s{};
+    gptr<const be<f32>> mMaxCountUp_s{};
+    gptr<const be<f32>> mPenalty_s{};
+    gptr<const be<s32>> mNoPenaltyNum_s{};
+    gptr<const be<bool>> mIsSight_s{};
+    gptr<const be<bool>> mIsWorry_s{};
+    gptr<be<bool>> mForceNotice_d{};
+    gptr<ksys::act::BaseProcLink> mTargetActor_d{};
+    gptr<be<bool>> mIsTrgChangeUnderWaterState_a{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mWarnNoticeTime_s, 0x20);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mWarnNoticeTimeRnd_s, 0x24);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mWarnBlinkTime_s, 0x28);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mLostCounter_s, 0x2c);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mPenaltyStair2Num_s, 0x30);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mMaxCountUp_s, 0x34);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mPenalty_s, 0x38);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mNoPenaltyNum_s, 0x3c);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mIsSight_s, 0x40);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mIsWorry_s, 0x44);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mForceNotice_d, 0x48);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mTargetActor_d, 0x4c);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mIsTrgChangeUnderWaterState_a, 0x50);
+    }
+};
+BOTW_CHECK_SIZE(EnemyWarnNoticeSelect, 0x54);
+
+} // namespace uking::ai

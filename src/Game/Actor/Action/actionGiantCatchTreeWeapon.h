@@ -1,0 +1,22 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::action {
+
+class GiantCatchTreeWeapon : public ksys::act::ai::Action {
+  public:
+    void loadParams_();
+
+  protected:
+    u8 mStatePad[0x54]{};
+    gptr<const sead::Vector3f> mCatchPosOffset_s{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(GiantCatchTreeWeapon, mCatchPosOffset_s, 0x64);
+    }
+};
+BOTW_CHECK_SIZE(GiantCatchTreeWeapon, 0x68);
+
+} // namespace uking::action

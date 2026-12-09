@@ -1,0 +1,27 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::action {
+
+class DemoBeastGanonGrudgeDrop : public ksys::act::ai::Action {
+  public:
+    void loadParams_();
+
+  protected:
+    sead::SafeString mGrudeRainObject_s{};
+    gptr<be<s32>> mTimer_d{};
+    sead::SafeString mASName_d{};
+    gptr<sead::Vector3f> mFallPoint1_d{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(DemoBeastGanonGrudgeDrop, mGrudeRainObject_s, 0x10);
+        BOTW_CHECK_OFFSET(DemoBeastGanonGrudgeDrop, mTimer_d, 0x18);
+        BOTW_CHECK_OFFSET(DemoBeastGanonGrudgeDrop, mASName_d, 0x1c);
+        BOTW_CHECK_OFFSET(DemoBeastGanonGrudgeDrop, mFallPoint1_d, 0x24);
+    }
+};
+BOTW_CHECK_SIZE(DemoBeastGanonGrudgeDrop, 0x28);
+
+} // namespace uking::action

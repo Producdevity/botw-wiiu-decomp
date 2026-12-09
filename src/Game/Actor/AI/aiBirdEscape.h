@@ -1,0 +1,30 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::ai {
+
+class BirdEscape : public ksys::act::ai::Ai {
+  public:
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    gptr<const be<s32>> mForceEndTimer_s{};
+    gptr<const be<bool>> mIsUseEscapeBefore_s{};
+    gptr<const be<bool>> mIsUseEscapeEnd_s{};
+    gptr<sead::Vector3f> mTargetPos_d{};
+    gptr<const be<bool>> mIsLocatorCreate_m{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(BirdEscape, mForceEndTimer_s, 0x20);
+        BOTW_CHECK_OFFSET(BirdEscape, mIsUseEscapeBefore_s, 0x24);
+        BOTW_CHECK_OFFSET(BirdEscape, mIsUseEscapeEnd_s, 0x28);
+        BOTW_CHECK_OFFSET(BirdEscape, mTargetPos_d, 0x2c);
+        BOTW_CHECK_OFFSET(BirdEscape, mIsLocatorCreate_m, 0x30);
+    }
+};
+BOTW_CHECK_SIZE(BirdEscape, 0x34);
+
+} // namespace uking::ai

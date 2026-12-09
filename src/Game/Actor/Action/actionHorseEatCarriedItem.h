@@ -1,0 +1,29 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::action {
+
+class HorseEatCarriedItem : public ksys::act::ai::Action {
+  public:
+    void loadParams_();
+
+  protected:
+    gptr<const be<f32>> mThresholdForEat_s{};
+    gptr<const sead::Vector3f> mCarriedItemPosRTYOffset_s{};
+    gptr<const sead::Vector3f> mCarriedItemPosRTYWidth_s{};
+    gptr<const be<f32>> mDelayFrames_s{};
+    gptr<ksys::act::BaseProcLink> mTargetActor_d{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(HorseEatCarriedItem, mThresholdForEat_s, 0x10);
+        BOTW_CHECK_OFFSET(HorseEatCarriedItem, mCarriedItemPosRTYOffset_s, 0x14);
+        BOTW_CHECK_OFFSET(HorseEatCarriedItem, mCarriedItemPosRTYWidth_s, 0x18);
+        BOTW_CHECK_OFFSET(HorseEatCarriedItem, mDelayFrames_s, 0x1c);
+        BOTW_CHECK_OFFSET(HorseEatCarriedItem, mTargetActor_d, 0x20);
+    }
+};
+BOTW_CHECK_SIZE(HorseEatCarriedItem, 0x24);
+
+} // namespace uking::action

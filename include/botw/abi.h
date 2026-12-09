@@ -81,6 +81,9 @@ template <typename T> inline void pack_arg(BotwCallArgs& io, int& gi, int& fi, T
         if constexpr (std::is_floating_point_v<D>) {
             if (fi < 8)
                 io.fpr[fi++] = static_cast<double>(val);
+        } else if constexpr (std::is_null_pointer_v<D>) {
+            if (gi < 8)
+                io.gpr[gi++] = 0u;
         } else if constexpr (std::is_pointer_v<D>) {
 #if BOTW_GUEST_LAYOUT
             if (gi < 8)
@@ -191,7 +194,7 @@ template <typename R> inline R load_ret(const BotwCallArgs& io) {
             return reinterpret_cast<D>(static_cast<uintptr_t>(io.ret_r3));
 #endif
         } else if constexpr (std::is_same_v<D, bool>) {
-            return (io.ret_r3 & 0xFFu) != 0;
+            return io.ret_r3 != 0;
         } else if constexpr (sizeof(D) == 8) {
             return static_cast<D>((uint64_t(io.ret_r3) << 32) | io.ret_r4);
         } else {
@@ -325,17 +328,17 @@ struct Registrar {
 #define BOTW_CAT(a, b) BOTW_CAT_IMPL(a, b)
 
 #if BOTW_GUEST_LAYOUT
-#define BOTW_EXPORT(Address, FnPtr)                                                                \
+#define BOTW_EXPORT(Address, ...)                                                                  \
     static const ::botw::abi::Registrar BOTW_CAT(_botw_export_reg_, __LINE__)(                     \
-        static_cast<uint32_t>(Address), #FnPtr, ::botw::abi::Exporter<FnPtr>::sig(),               \
-        &::botw::abi::Exporter<FnPtr>::thunk)
+        static_cast<uint32_t>(Address), #__VA_ARGS__, ::botw::abi::Exporter<__VA_ARGS__>::sig(),   \
+        &::botw::abi::Exporter<__VA_ARGS__>::thunk)
 
-#define BOTW_EXPORT_OVERLOAD(Address, Sig, FnPtr)                                                  \
+#define BOTW_EXPORT_OVERLOAD(Address, Sig, ...)                                                    \
     static const ::botw::abi::Registrar BOTW_CAT(_botw_export_reg_, __LINE__)(                     \
-        static_cast<uint32_t>(Address), #FnPtr,                                                    \
-        ::botw::abi::Exporter<static_cast<Sig>(FnPtr)>::sig(),                                     \
-        &::botw::abi::Exporter<static_cast<Sig>(FnPtr)>::thunk)
+        static_cast<uint32_t>(Address), #__VA_ARGS__,                                              \
+        ::botw::abi::Exporter<static_cast<Sig>(__VA_ARGS__)>::sig(),                               \
+        &::botw::abi::Exporter<static_cast<Sig>(__VA_ARGS__)>::thunk)
 #else
-#define BOTW_EXPORT(Address, FnPtr)
-#define BOTW_EXPORT_OVERLOAD(Address, Sig, FnPtr)
+#define BOTW_EXPORT(Address, ...)
+#define BOTW_EXPORT_OVERLOAD(Address, Sig, ...)
 #endif

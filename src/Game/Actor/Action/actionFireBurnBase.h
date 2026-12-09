@@ -1,0 +1,23 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::action {
+
+class FireBurnBase : public ksys::act::ai::Action {
+  public:
+    void loadParams_();
+
+  protected:
+    gptr<const be<bool>> mChemicalRigidOn_s{};
+    gptr<const be<bool>> mInitBurnState_m{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(FireBurnBase, mChemicalRigidOn_s, 0x10);
+        BOTW_CHECK_OFFSET(FireBurnBase, mInitBurnState_m, 0x14);
+    }
+};
+BOTW_CHECK_SIZE(FireBurnBase, 0x18);
+
+} // namespace uking::action

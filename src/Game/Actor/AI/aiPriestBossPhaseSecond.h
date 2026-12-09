@@ -1,0 +1,62 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::ai {
+
+class PriestBossPhaseSecond : public ksys::act::ai::Ai {
+  public:
+    void loadParams_();
+
+  protected:
+    u8 mStatePad[0x30]{};
+    gptr<const be<s32>> mModeChangeLife_s{};
+    gptr<const be<s32>> mSimAtkMax_s{};
+    gptr<const be<s32>> mBowEquipMax_s{};
+    gptr<const be<s32>> mSyncAtkMax_s{};
+    gptr<const be<f32>> mModeChangeBlockTime_s{};
+    gptr<const be<f32>> mRespawnSpan_s{};
+    gptr<const be<f32>> mRespawnBaseSpace_s{};
+    gptr<const be<f32>> mRespawnBaseMoveTime_s{};
+    gptr<const be<f32>> mRespawnBaseInterval_s{};
+    gptr<const be<f32>> mCircleFormRange_s{};
+    gptr<const be<f32>> mCircleFormRushWait_s{};
+    gptr<const be<f32>> mCircleFormRushInterval_s{};
+    gptr<const be<f32>> mCircleFormShootWait_s{};
+    gptr<const be<f32>> mCircleFormShootInterval_s{};
+    gptr<const be<f32>> mLineFormDistFromPlayer_s{};
+    gptr<const be<f32>> mLineFormSpace_s{};
+    gptr<const be<f32>> mLineFormRushWait_s{};
+    gptr<const be<f32>> mLineFormRushInterval_s{};
+    gptr<const be<f32>> mLineFormFallWait_s{};
+    gptr<const be<f32>> mLineFormFallInterval_s{};
+    gptr<const be<s32>> mPriestBossStartPhase_m{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mModeChangeLife_s, 0x50);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mSimAtkMax_s, 0x54);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mBowEquipMax_s, 0x58);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mSyncAtkMax_s, 0x5c);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mModeChangeBlockTime_s, 0x60);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mRespawnSpan_s, 0x64);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mRespawnBaseSpace_s, 0x68);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mRespawnBaseMoveTime_s, 0x6c);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mRespawnBaseInterval_s, 0x70);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mCircleFormRange_s, 0x74);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mCircleFormRushWait_s, 0x78);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mCircleFormRushInterval_s, 0x7c);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mCircleFormShootWait_s, 0x80);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mCircleFormShootInterval_s, 0x84);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mLineFormDistFromPlayer_s, 0x88);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mLineFormSpace_s, 0x8c);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mLineFormRushWait_s, 0x90);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mLineFormRushInterval_s, 0x94);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mLineFormFallWait_s, 0x98);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mLineFormFallInterval_s, 0x9c);
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mPriestBossStartPhase_m, 0xa0);
+    }
+};
+BOTW_CHECK_SIZE(PriestBossPhaseSecond, 0xa4);
+
+} // namespace uking::ai

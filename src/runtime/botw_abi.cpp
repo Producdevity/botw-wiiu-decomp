@@ -7,6 +7,7 @@ extern "C" {
 
 uint8_t* botw_guest_mem = nullptr;
 uint32_t botw_guest_sp = 0;
+uint32_t botw_guest_strpool_cur = 0x7FEE0000u;
 
 namespace {
 BotwExternalHandler g_external_handler = nullptr;
@@ -15,6 +16,7 @@ BotwExternalHandler g_external_handler = nullptr;
 void botw_bind_runtime(uint8_t* guest_mem, uint32_t init_sp, BotwExternalHandler handler) {
     botw_guest_mem = guest_mem;
     botw_guest_sp = init_sp;
+    botw_guest_strpool_cur = 0x7FEE0000u;
     g_external_handler = handler;
 }
 

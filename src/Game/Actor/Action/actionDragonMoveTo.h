@@ -1,0 +1,42 @@
+// Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiActionBase.h"
+
+namespace uking::action {
+
+class DragonMoveTo : public ksys::act::ai::Action {
+  public:
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    gptr<const be<f32>> mRollMax_s{};
+    gptr<const be<f32>> mRollSpeed_s{};
+    gptr<const be<f32>> mRollMaxSpeed_s{};
+    gptr<const be<f32>> mRollAmount_s{};
+    gptr<const be<f32>> mRestoreUp_s{};
+    gptr<const be<f32>> mBackAdjustAngle_s{};
+    gptr<const be<f32>> mBackAdjustRestoreUp_s{};
+    gptr<const be<f32>> mFixAngle_s{};
+    sead::SafeString mASName_s{};
+    gptr<sead::Vector3f> mFrontDir_d{};
+    gptr<sead::Vector3f> mTargetPos_d{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(DragonMoveTo, mRollMax_s, 0x10);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mRollSpeed_s, 0x14);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mRollMaxSpeed_s, 0x18);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mRollAmount_s, 0x1c);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mRestoreUp_s, 0x20);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mBackAdjustAngle_s, 0x24);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mBackAdjustRestoreUp_s, 0x28);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mFixAngle_s, 0x2c);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mASName_s, 0x30);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mFrontDir_d, 0x38);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mTargetPos_d, 0x3c);
+    }
+};
+BOTW_CHECK_SIZE(DragonMoveTo, 0x40);
+
+} // namespace uking::action
