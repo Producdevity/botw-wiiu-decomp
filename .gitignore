@@ -1,4 +1,6 @@
 .local/
+.agents/
+.claude/
 .venv/
 __pycache__/
 *.py[cod]
@@ -25,6 +27,3 @@ gamefiles/
 *.tar*
 ._*
 .DS_Store
-
-# Generated text-only test archive, not a game dump.
-!tests/fixtures/wua/synthetic.wua

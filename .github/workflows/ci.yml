@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    name: Dual-mode build, oracle tests & lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y cmake ninja-build clang clang-format zlib1g-dev
+      - name: Build guest layout and PPC32 oracle
+        run: |
+          cmake -B build/guest -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DBOTW_NATIVE_LAYOUT=OFF
+          cmake --build build/guest
+      - name: Run oracle unit tests
+        run: ctest --test-dir build/guest --output-on-failure
+      - name: Build native 64-bit layout
+        run: |
+          cmake -B build/native -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DBOTW_NATIVE_LAYOUT=ON
+          cmake --build build/native
+      - name: Run style, hygiene & catalog checks
+        run: |
+          python3 tools/style_lint.py
+          python3 tools/progress.py --check
+
+  publish-progress:
+    needs: build-and-check
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish progress badge and JSON
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          progress_dir=$(mktemp -d)
+          python3 tools/progress.py --write-progress "$progress_dir"
+          remote="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          gh auth setup-git --hostname github.com
+          git -C "$progress_dir" init -q
+          git -C "$progress_dir" remote add origin "$remote"
+          if git -C "$progress_dir" ls-remote --exit-code origin refs/heads/progress >/dev/null 2>&1; then
+            git -C "$progress_dir" fetch --depth=1 origin refs/heads/progress
+            git -C "$progress_dir" reset -q --soft FETCH_HEAD
+          fi
+          cd "$progress_dir"
+          git add progress.json progress.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Update decompilation progress for $GITHUB_SHA"
+          git push origin HEAD:refs/heads/progress
