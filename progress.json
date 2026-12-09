@@ -1,11 +1,47 @@
 {
-  "schema_version": 1,
-  "run_id": 47696970066,
-  "target": "wiiu-usa-v208",
-  "base_commit": "40fe30736e1eb9a228d484f76e154a6019ed6cee",
-  "commit": "40fe30736e1eb9a228d484f76e154a6019ed6cee",
   "text_bytes": 36994060,
-  "matched_bytes": 3471412,
-  "matched_functions": 90365,
-  "failed_functions": 0
+  "catalog_functions": 201784,
+  "catalog_bytes": 36246484,
+  "decompiled_functions": 3,
+  "decompiled_bytes": 196,
+  "decompiled_percent": 0.0005,
+  "subsystems": {
+    "sead": {
+      "functions": 3,
+      "bytes": 196
+    }
+  },
+  "size_buckets": {
+    "<=64 B": {
+      "done_functions": 1,
+      "total_functions": 117665,
+      "done_bytes": 36,
+      "total_bytes": 1655840
+    },
+    "65-255 B": {
+      "done_functions": 2,
+      "total_functions": 53404,
+      "done_bytes": 160,
+      "total_bytes": 7456988
+    },
+    "256-1023 B": {
+      "done_functions": 0,
+      "total_functions": 24113,
+      "done_bytes": 0,
+      "total_bytes": 11513016
+    },
+    "1-4 KB": {
+      "done_functions": 0,
+      "total_functions": 5869,
+      "done_bytes": 0,
+      "total_bytes": 10779628
+    },
+    ">=4 KB": {
+      "done_functions": 0,
+      "total_functions": 733,
+      "done_bytes": 0,
+      "total_bytes": 4841012
+    }
+  },
+  "issues": []
 }
