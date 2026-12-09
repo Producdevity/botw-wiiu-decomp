@@ -57,6 +57,10 @@ void ChangeEnableNearTrigger::loadParams() {
     getStaticParam(&mIsRestoreWhenLeave_s, "IsRestoreWhenLeave");
 }
 
+BOTW_EXPORT(
+    0x0332c9d4,
+    (&ksys::act::ai::Behavior::constructBehavior<ChangeEnableNearTrigger, 0x102b1af0u, 9u>));
+BOTW_EXPORT(0x0332ca48, &ksys::act::ai::Behavior::destroyBehaviorDefault);
 BOTW_EXPORT(0x0332ca64, &ChangeEnableNearTrigger::enter);
 BOTW_EXPORT(0x0332ca94, &ChangeEnableNearTrigger::leave);
 BOTW_EXPORT(0x0332cac4, &ChangeEnableNearTrigger::loadParams);

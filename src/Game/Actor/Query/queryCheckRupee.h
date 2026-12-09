@@ -8,6 +8,7 @@ namespace uking::query {
 class CheckRupee : public ksys::act::ai::Query {
   public:
     void loadParams();
+    void loadParams(const evfl::QueryArg& arg);
 
   protected:
     gptr<be<s32>> mValue{};

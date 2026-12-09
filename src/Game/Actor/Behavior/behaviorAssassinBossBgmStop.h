@@ -1,0 +1,14 @@
+// Verified against Wii U v208.
+#pragma once
+
+#include "KingSystem/ActorSystem/actAiBehavior.h"
+
+namespace uking::behavior {
+
+class AssassinBossBgmStop : public ksys::act::ai::Behavior {
+  public:
+    void enter();
+};
+BOTW_CHECK_SIZE(AssassinBossBgmStop, 0x14);
+
+} // namespace uking::behavior

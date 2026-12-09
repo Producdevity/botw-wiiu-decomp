@@ -47,6 +47,43 @@ class Behavior {
         return callParamLookup(out, kGetStaticParamBool, key);
     }
 
+    static constexpr u32 kOperatorNew = 0x0308e578u;
+    static constexpr u32 kOperatorDelete = 0x0308e6d0u;
+    static constexpr u32 kBehaviorCtor = 0x030ff6a0u;
+
+    template <typename T, u32 VtableAddr, u32 ZeroSize = 0>
+    static T* constructBehavior(T* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+        if (!self)
+            self = botw::abi::call<T*>(kOperatorNew, static_cast<u32>(sizeof(T)));
+        if (self) {
+            botw::abi::call<void>(kBehaviorCtor, self, arg);
+            self->mVtable = gptr<const void>::from_raw(VtableAddr);
+            if constexpr (ZeroSize > 0) {
+                auto* bytes = reinterpret_cast<u8*>(self) + sizeof(Behavior);
+                for (u32 i = 0; i < ZeroSize; ++i)
+                    bytes[i] = 0;
+            }
+        }
+        return self;
+#else
+        (void)arg;
+        return self;
+#endif
+    }
+
+    static void destroyBehaviorDefault(Behavior* self, u32 flags) {
+#if BOTW_GUEST_LAYOUT
+        if (!self)
+            return;
+        if ((flags & 1u) != 0u)
+            botw::abi::tail_call<void>(kOperatorDelete, self);
+#else
+        (void)self;
+        (void)flags;
+#endif
+    }
+
     bool hasPreDeleteCb() { return false; }
     bool hasUpdateForPreDeleteCb() { return false; }
     bool init_(sead::Heap*) { return true; }

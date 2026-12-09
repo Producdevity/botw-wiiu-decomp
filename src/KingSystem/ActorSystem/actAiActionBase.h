@@ -471,7 +471,17 @@ class Ai : public ActionBase {
 
     s32 getNumChildren() const { return mChildren.size(); }
     ActionType getType() const { return ActionType::AI; }
-    ActionBase* getChild(s32 idx) const { return mChildren[static_cast<u32>(idx)]; }
+    ActionBase* getChild(s32 idx) const {
+#if BOTW_GUEST_LAYOUT
+        u32 u_idx = static_cast<u32>(idx);
+        u32 addr = mChildren.mBuffer.raw();
+        if (mChildren.isRangeValid(u_idx))
+            addr += u_idx * sizeof(gptr<ActionBase>);
+        return *botw::guest_to_host<gptr<ActionBase>>(addr);
+#else
+        return mChildren[static_cast<u32>(idx)];
+#endif
+    }
     void calc_() {}
 
     be<u16> mChildIdx;

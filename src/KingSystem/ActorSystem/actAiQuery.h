@@ -8,8 +8,13 @@
 #include "prim/seadSafeString.h"
 
 namespace evfl {
-class ParamAccessor;
-struct QueryArg;
+struct ParamAccessor {
+    u8 _00[4];
+};
+struct QueryArg {
+    BOTW_PAD(0x00, 0x14);
+    ParamAccessor param_accessor;
+};
 } // namespace evfl
 
 namespace sead {
@@ -37,6 +42,39 @@ class Query {
     static constexpr u32 kGetStaticParam = 0x0314b7b0u;
     static constexpr u32 kGetAITreeVarString = 0x0314b7f8u;
     static constexpr u32 kGetAITreeVarPtr = 0x0314b840u;
+
+    static constexpr u32 kOperatorNew = 0x0308e578u;
+    static constexpr u32 kOperatorDelete = 0x0308e6d0u;
+    static constexpr u32 kQueryCtor = 0x0314b124u;
+    static constexpr u32 kParamPackDtor = 0x030eb73cu;
+
+    template <typename T, u32 VtableAddr> static T* constructQuery(T* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+        if (!self)
+            self = botw::abi::call<T*>(kOperatorNew, static_cast<u32>(sizeof(T)));
+        if (self) {
+            botw::abi::call<void>(kQueryCtor, self, arg);
+            self->mVtable = gptr<const void>::from_raw(VtableAddr);
+        }
+        return self;
+#else
+        (void)arg;
+        return self;
+#endif
+    }
+
+    static void destroyQueryDefault(Query* self, u32 flags) {
+#if BOTW_GUEST_LAYOUT
+        if (self) {
+            botw::abi::call<void>(kParamPackDtor, &self->mParamPack, 2u);
+            if ((flags & 1u) != 0u)
+                botw::abi::call<void>(kOperatorDelete, self);
+        }
+#else
+        (void)self;
+        (void)flags;
+#endif
+    }
 
     bool hasPreDeleteCb() { return false; }
     bool hasUpdateForPreDeleteCb() { return false; }
