@@ -25,8 +25,12 @@ void ForkFourFootActorLustGrass::loadParams_() {
     getAITreeVariable(&mGanonBeastGrudgeMarkMgr_a, "GanonBeastGrudgeMarkMgr");
 }
 
+bool ForkFourFootActorLustGrass::hasUpdateForPreDeleteCb() { return true; }
+
 BOTW_EXPORT(0x02206c98, &ForkFourFootActorLustGrass::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0220696c, &ForkFourFootActorLustGrass::leave_);
 BOTW_EXPORT(0x02206970, &ForkFourFootActorLustGrass::loadParams_);
+
+BOTW_EXPORT(0x02206d7c, &ForkFourFootActorLustGrass::hasUpdateForPreDeleteCb);
 
 } // namespace uking::action

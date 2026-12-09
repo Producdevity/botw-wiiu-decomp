@@ -8,6 +8,17 @@ void SiteBossSpearAttackVertical::loadParams_() {
     getStaticParam(&mShockWaveAttackPower_s, "ShockWaveAttackPower");
 }
 
+bool SiteBossSpearAttackVertical::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a798u, 0x1048a79cu, 0x100a3e5cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048a794u, 0x1048a790u, 0x100a3e4cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100a3e3cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a3e2cu>>(type);
+}
+
 BOTW_EXPORT(0x023d8684, &SiteBossSpearAttackVertical::loadParams_);
+
+BOTW_EXPORT(0x023d89ac, &SiteBossSpearAttackVertical::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

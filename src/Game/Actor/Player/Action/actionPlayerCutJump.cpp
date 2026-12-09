@@ -27,6 +27,19 @@ void PlayerCutJump::loadParams_() {
     getStaticParam(&mParashawlInvalidTime_s, "ParashawlInvalidTime");
 }
 
+bool PlayerCutJump::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048fe9cu, 0x10490f10u, 0x101ca9e8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048999cu, 0x104899a0u, 0x101ca9d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x101ca998u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x101ca988u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101ca978u>>(type);
+}
+
 BOTW_EXPORT(0x02c716c0, &PlayerCutJump::loadParams_);
+
+BOTW_EXPORT(0x02c71c88, &PlayerCutJump::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02c71dc8, &ksys::act::ai::ActionBase::destroyActionDefault);
 
 } // namespace uking::action

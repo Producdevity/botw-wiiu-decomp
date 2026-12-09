@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBasicSignalChangeDamping.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool BasicSignalChangeDamping::checkDerivedRuntimeTypeInfo(
@@ -28,5 +30,7 @@ BOTW_EXPORT(0x021064e4, &BasicSignalChangeDamping::init_);
 BOTW_EXPORT(0x021064ec, &BasicSignalChangeDamping::enter_);
 BOTW_EXPORT(0x02106560, &BasicSignalChangeDamping::leave_);
 BOTW_EXPORT(0x02106564, &BasicSignalChangeDamping::loadParams_);
+
+BOTW_EXPORT(0x02106420, &constructAction<BasicSignalChangeDamping, 0x10021dd4u>);
 
 } // namespace uking::action

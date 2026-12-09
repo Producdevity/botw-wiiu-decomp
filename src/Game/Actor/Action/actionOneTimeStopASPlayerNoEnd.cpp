@@ -1,0 +1,24 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionOneTimeStopASPlayerNoEnd.h"
+
+#include "Game/Actor/Action/actionSkeleton.h"
+
+namespace uking::action {
+
+bool OneTimeStopASPlayerNoEnd::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489f8cu, 0x10489f90u, 0x1008aae0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048795cu, 0x10487960u, 0x1008aad0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487388u, 0x10487384u, 0x1008aac0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x1008aab0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1008aaa0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008aa90u>>(type);
+}
+
+BOTW_EXPORT(0x02344f08, &OneTimeStopASPlayerNoEnd::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x02344cd0,
+            &constructActionWithPad<OneTimeStopASPlayerNoEnd, 0x1008aaf8u, 0x023fe510u, 0x14u>);
+
+} // namespace uking::action

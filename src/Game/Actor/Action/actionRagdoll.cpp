@@ -24,6 +24,15 @@ void Ragdoll::loadParams_() {
     getAITreeVariable(&mCRBOffsetUnit_a, "CRBOffsetUnit");
 }
 
+bool Ragdoll::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487104u, 0x10487108u, 0x10090f60u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10090f40u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10090f30u>>(type);
+}
+
 BOTW_EXPORT(0x0236c0a4, &Ragdoll::loadParams_);
+
+BOTW_EXPORT(0x0236d088, &Ragdoll::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

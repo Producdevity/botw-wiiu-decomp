@@ -8,6 +8,19 @@ void ForkNoWeaponAttackAllTime::loadParams_() {
     getStaticParam(&mAtDirString_s, "AtDirString");
 }
 
+bool ForkNoWeaponAttackAllTime::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104889d0u, 0x104889d4u, 0x10056e8cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x104889c8u, 0x104889ccu, 0x10056e7cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488978u, 0x1048897cu, 0x10056e6cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10056e5cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10056e4cu>>(type);
+}
+
 BOTW_EXPORT(0x02216ff0, &ForkNoWeaponAttackAllTime::loadParams_);
+
+BOTW_EXPORT(0x02216f28, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022176f0u>);
+BOTW_EXPORT(0x0221712c, &ForkNoWeaponAttackAllTime::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -1,0 +1,21 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionTurnAndLookToObject.h"
+
+namespace uking::action {
+
+bool TurnAndLookToObject::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048ad50u, 0x1048ad4cu, 0x100b47b4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104899acu, 0x104899b0u, 0x100b47a4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104899a4u, 0x104899a8u, 0x100b4784u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048999cu, 0x104899a0u, 0x100b4774u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100b4744u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100b4734u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b4724u>>(type);
+}
+
+BOTW_EXPORT(0x02435744, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e764cu>);
+BOTW_EXPORT(0x0243685c, &TurnAndLookToObject::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

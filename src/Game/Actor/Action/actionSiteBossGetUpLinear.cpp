@@ -10,6 +10,19 @@ void SiteBossGetUpLinear::loadParams_() {
     getStaticParam(&mForceRecoverDist_s, "ForceRecoverDist");
 }
 
+bool SiteBossGetUpLinear::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a6fcu, 0x1048a700u, 0x100a148cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048909cu, 0x10489098u, 0x100a147cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048908cu, 0x10489088u, 0x100a146cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100a144cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a143cu>>(type);
+}
+
 BOTW_EXPORT(0x023c4074, &SiteBossGetUpLinear::loadParams_);
+
+BOTW_EXPORT(0x023c39f0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02256558u>);
+BOTW_EXPORT(0x023c43e0, &SiteBossGetUpLinear::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

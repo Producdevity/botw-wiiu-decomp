@@ -1,0 +1,18 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionNavMeshSlippedWalk.h"
+
+namespace uking::action {
+
+bool NavMeshSlippedWalk::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489c24u, 0x10489c20u, 0x1008056cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10489128u, 0x1048912cu, 0x1008055cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x1008054cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1008053cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008052cu>>(type);
+}
+
+BOTW_EXPORT(0x02308a6c, &NavMeshSlippedWalk::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

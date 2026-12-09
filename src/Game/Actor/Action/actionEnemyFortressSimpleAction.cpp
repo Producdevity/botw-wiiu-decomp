@@ -9,6 +9,19 @@ void EnemyFortressSimpleAction::loadParams_() {
     getAITreeVariable(&mRegistedActorUnit_a, "RegistedActorUnit");
 }
 
+bool EnemyFortressSimpleAction::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104881a8u, 0x104881acu, 0x100396d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104881a0u, 0x104881a4u, 0x10039698u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488198u, 0x1048819cu, 0x10039688u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487c80u, 0x10487c84u, 0x10039678u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10039668u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10039658u>>(type);
+}
+
 BOTW_EXPORT(0x02188458, &EnemyFortressSimpleAction::loadParams_);
+
+BOTW_EXPORT(0x02188698, &EnemyFortressSimpleAction::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

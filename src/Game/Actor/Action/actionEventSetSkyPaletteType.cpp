@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventSetSkyPaletteType.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool EventSetSkyPaletteType::checkDerivedRuntimeTypeInfo(
@@ -25,5 +27,7 @@ BOTW_EXPORT(0x021c2724, &EventSetSkyPaletteType::init_);
 BOTW_EXPORT(0x021c272c, &EventSetSkyPaletteType::enter_);
 BOTW_EXPORT(0x021c2768, &EventSetSkyPaletteType::leave_);
 BOTW_EXPORT(0x021c276c, &EventSetSkyPaletteType::loadParams_);
+
+BOTW_EXPORT(0x021c2664, &constructAction<EventSetSkyPaletteType, 0x10043588u>);
 
 } // namespace uking::action

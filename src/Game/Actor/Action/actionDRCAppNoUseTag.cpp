@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionDRCAppNoUseTag.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 void DRCAppNoUseTag::loadParams_() {
@@ -8,6 +10,20 @@ void DRCAppNoUseTag::loadParams_() {
     getMapUnitParam(&mDRCAppNoUseCause_m, "DRCAppNoUseCause");
 }
 
+bool DRCAppNoUseTag::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488018u, 0x1048801cu, 0x10034ce0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487894u, 0x10487898u, 0x10034cd0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10034cc0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10034cb0u>>(type);
+}
+
 BOTW_EXPORT(0x0216fb0c, &DRCAppNoUseTag::loadParams_);
+
+BOTW_EXPORT(0x0216faa8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021072d8u>);
+BOTW_EXPORT(0x0216fe74, &DRCAppNoUseTag::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x0216fa3c, &constructActionWithPad<DRCAppNoUseTag, 0x10034d18u, 0x02107274u, 0x0u>);
 
 } // namespace uking::action

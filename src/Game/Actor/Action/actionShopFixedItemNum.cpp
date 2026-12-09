@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionShopFixedItemNum.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ShopFixedItemNum::checkDerivedRuntimeTypeInfo(
@@ -22,5 +24,7 @@ BOTW_EXPORT(0x023b2f08, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023b2f5c, &ShopFixedItemNum::init_);
 BOTW_EXPORT(0x023b302c, &ShopFixedItemNum::leave_);
 BOTW_EXPORT(0x023b3030, &ShopFixedItemNum::loadParams_);
+
+BOTW_EXPORT(0x023b2e9c, &constructAction<ShopFixedItemNum, 0x1009e080u>);
 
 } // namespace uking::action

@@ -14,6 +14,18 @@ void PlayerInAreaAutoEnemyForbidTag::loadParams_() {
     getMapUnitParam(&mNonEnemySearchPlayer_m, "NonEnemySearchPlayer");
 }
 
+bool PlayerInAreaAutoEnemyForbidTag::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a0bcu, 0x1048a0c0u, 0x1008e9f0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487894u, 0x10487898u, 0x1008e9e0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1008e9d0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008e9c0u>>(type);
+}
+
 BOTW_EXPORT(0x0235db8c, &PlayerInAreaAutoEnemyForbidTag::loadParams_);
+
+BOTW_EXPORT(0x0235da98, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021072d8u>);
+BOTW_EXPORT(0x0235e004, &PlayerInAreaAutoEnemyForbidTag::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

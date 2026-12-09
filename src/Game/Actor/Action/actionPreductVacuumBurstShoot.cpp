@@ -10,6 +10,19 @@ void PreductVacuumBurstShoot::loadParams_() {
     getStaticParam(&mPartsKey3_s, "PartsKey3");
 }
 
+bool PreductVacuumBurstShoot::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a110u, 0x1048a10cu, 0x1008f85cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x104895e8u, 0x104895ecu, 0x1008f84cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x104895e0u, 0x104895e4u, 0x1008f83cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1008f82cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008f81cu>>(type);
+}
+
 BOTW_EXPORT(0x02362514, &PreductVacuumBurstShoot::loadParams_);
+
+BOTW_EXPORT(0x02362410, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022a09bcu>);
+BOTW_EXPORT(0x02362854, &PreductVacuumBurstShoot::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

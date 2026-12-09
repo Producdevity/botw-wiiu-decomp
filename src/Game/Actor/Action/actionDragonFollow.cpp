@@ -1,0 +1,16 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionDragonFollow.h"
+
+namespace uking::action {
+
+bool DragonFollow::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487fa0u, 0x10487f9cu, 0x10034088u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10486d58u, 0x10486d54u, 0x10034078u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10034048u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10034038u>>(type);
+}
+
+BOTW_EXPORT(0x0216ae88, &DragonFollow::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

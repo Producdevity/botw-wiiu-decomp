@@ -23,6 +23,17 @@ void EquipedDefaultWindWeapon::loadParams_() {
     getStaticParam(&mWindFlyingDistRate3_s, "WindFlyingDistRate3");
 }
 
+bool EquipedDefaultWindWeapon::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488230u, 0x1048822cu, 0x1003ab9cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10486efcu, 0x10486f00u, 0x1003ab8cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1003ab6cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003ab5cu>>(type);
+}
+
 BOTW_EXPORT(0x0218f268, &EquipedDefaultWindWeapon::loadParams_);
+
+BOTW_EXPORT(0x02190530, &EquipedDefaultWindWeapon::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

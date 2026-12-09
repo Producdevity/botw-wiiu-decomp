@@ -11,6 +11,18 @@ void WillBallAvoidCenterDist::loadParams_() {
     getDynamicParam(&mCenterPos_d, "CenterPos");
 }
 
+bool WillBallAvoidCenterDist::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048b014u, 0x1048b010u, 0x100bcd2cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048b000u, 0x1048b004u, 0x100bcd1cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100bcd0cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bccfcu>>(type);
+}
+
 BOTW_EXPORT(0x024659cc, &WillBallAvoidCenterDist::loadParams_);
+
+BOTW_EXPORT(0x024658d4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02466430u>);
+BOTW_EXPORT(0x02466250, &WillBallAvoidCenterDist::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -8,6 +8,19 @@ void SiteBossDie::loadParams_() {
     getStaticParam(&mIsUseYAxisSignal_s, "IsUseYAxisSignal");
 }
 
+bool SiteBossDie::init_(sead::Heap* heap) { return true; }
+
+bool SiteBossDie::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a6ecu, 0x1048a6f0u, 0x100a108cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100a106cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a105cu>>(type);
+}
+
 BOTW_EXPORT(0x023c2ef4, &SiteBossDie::loadParams_);
+
+BOTW_EXPORT(0x023c2868, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x023c28bc, &SiteBossDie::init_);
+BOTW_EXPORT(0x023c3288, &SiteBossDie::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

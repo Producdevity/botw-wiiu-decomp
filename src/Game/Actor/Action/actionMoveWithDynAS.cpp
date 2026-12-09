@@ -1,0 +1,18 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionMoveWithDynAS.h"
+
+namespace uking::action {
+
+bool MoveWithDynAS::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489b50u, 0x10489b54u, 0x1007e330u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487160u, 0x1048715cu, 0x1007e320u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x1007e310u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1007e300u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007e2f0u>>(type);
+}
+
+BOTW_EXPORT(0x02301030, &MoveWithDynAS::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

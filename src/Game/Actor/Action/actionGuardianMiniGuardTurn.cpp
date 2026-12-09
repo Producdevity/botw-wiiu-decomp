@@ -1,0 +1,19 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionGuardianMiniGuardTurn.h"
+
+namespace uking::action {
+
+bool GuardianMiniGuardTurn::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489304u, 0x10489300u, 0x10068fd0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104892fcu, 0x104892f8u, 0x10068fc0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10489210u, 0x1048920cu, 0x10068fb0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x10068fa0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10068f90u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10068f80u>>(type);
+}
+
+BOTW_EXPORT(0x02271ed8, &GuardianMiniGuardTurn::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

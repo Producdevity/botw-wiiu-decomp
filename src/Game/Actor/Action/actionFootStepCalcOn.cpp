@@ -1,0 +1,16 @@
+#include "Game/Actor/Action/actionFootStepCalcOn.h"
+
+namespace uking::action {
+
+bool FootStepCalcOn::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048fdacu, 0x10492814u, 0x1028e228u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1028e218u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1028e208u>>(type);
+}
+
+BOTW_EXPORT(0x031af0a8, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x031affac, &FootStepCalcOn::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

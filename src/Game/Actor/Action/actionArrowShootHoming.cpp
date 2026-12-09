@@ -12,6 +12,17 @@ void ArrowShootHoming::loadParams_() {
     getDynamicParam(&mHomingTargetPos_d, "HomingTargetPos");
 }
 
+bool ArrowShootHoming::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104876acu, 0x104876a8u, 0x1001c924u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104876a4u, 0x104876a0u, 0x1001c904u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1001c8f4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001c8e4u>>(type);
+}
+
 BOTW_EXPORT(0x020e1538, &ArrowShootHoming::loadParams_);
+
+BOTW_EXPORT(0x020e2600, &ArrowShootHoming::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

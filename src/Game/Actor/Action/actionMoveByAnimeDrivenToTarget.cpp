@@ -9,6 +9,17 @@ void MoveByAnimeDrivenToTarget::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool MoveByAnimeDrivenToTarget::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489b00u, 0x10489afcu, 0x1007d3f0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487558u, 0x1048755cu, 0x1007d3e0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1007d3d0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007d3c0u>>(type);
+}
+
 BOTW_EXPORT(0x022fc16c, &MoveByAnimeDrivenToTarget::loadParams_);
+
+BOTW_EXPORT(0x022fc5ec, &MoveByAnimeDrivenToTarget::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

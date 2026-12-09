@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkSlipAndStop.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ForkSlipAndStop::checkDerivedRuntimeTypeInfo(
@@ -28,5 +30,7 @@ BOTW_EXPORT(0x0221fe70, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0221fec4, &ForkSlipAndStop::init_);
 BOTW_EXPORT(0x0222001c, &ForkSlipAndStop::leave_);
 BOTW_EXPORT(0x02220020, &ForkSlipAndStop::loadParams_);
+
+BOTW_EXPORT(0x0221fddc, &constructAction<ForkSlipAndStop, 0x10059800u>);
 
 } // namespace uking::action

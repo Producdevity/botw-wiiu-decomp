@@ -5,6 +5,21 @@ namespace uking::action {
 
 void PlayerClimbRest::loadParams_() { getStaticParam(&mEnergyClimb_s, "EnergyClimb"); }
 
+bool PlayerClimbRest::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048fe7cu, 0x10490ef0u, 0x101c9904u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048999cu, 0x104899a0u, 0x101c98f4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x101c98b4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x101c98a4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101c9894u>>(type);
+}
+
+bool PlayerClimbRest::isChangeable() const { return false; }
+
 BOTW_EXPORT(0x02c698d0, &PlayerClimbRest::loadParams_);
+
+BOTW_EXPORT(0x02c69c14, &PlayerClimbRest::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02c69db0, &PlayerClimbRest::isChangeable);
 
 } // namespace uking::action

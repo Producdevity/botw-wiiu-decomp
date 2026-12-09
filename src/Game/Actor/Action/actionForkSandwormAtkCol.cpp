@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkSandwormAtkCol.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ForkSandwormAtkCol::checkDerivedRuntimeTypeInfo(
@@ -19,9 +21,14 @@ void ForkSandwormAtkCol::loadParams_() {
     getStaticParam(&mIsColNoHitPlayer_s, "IsColNoHitPlayer");
 }
 
+void ForkSandwormAtkCol::calc_() {}
+
 BOTW_EXPORT(0x0221bc50, &ForkSandwormAtkCol::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0221b7ac, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0221b800, &ForkSandwormAtkCol::init_);
 BOTW_EXPORT(0x0221b8f4, &ForkSandwormAtkCol::loadParams_);
+
+BOTW_EXPORT(0x0221b720, &constructAction<ForkSandwormAtkCol, 0x10058558u>);
+BOTW_EXPORT(0x0221b894, &ForkSandwormAtkCol::calc_);
 
 } // namespace uking::action

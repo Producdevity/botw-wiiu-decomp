@@ -1,0 +1,23 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionEventSetWeather.h"
+
+#include "Game/Actor/Action/actionSkeleton.h"
+
+namespace uking::action {
+
+void EventSetWeather::loadParams_() { getDynamicParam(&mWeatherType_d, "WeatherType"); }
+
+bool EventSetWeather::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488580u, 0x10488584u, 0x100436e0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100436d0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100436c0u>>(type);
+}
+
+BOTW_EXPORT(0x021c2c84, &constructAction<EventSetWeather, 0x10043704u>);
+BOTW_EXPORT(0x021c2cf0, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x021c2da4, &EventSetWeather::loadParams_);
+BOTW_EXPORT(0x021c31c0, &EventSetWeather::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

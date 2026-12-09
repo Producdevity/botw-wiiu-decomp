@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkSetCustomPallete.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ForkSetCustomPallete::checkDerivedRuntimeTypeInfo(
@@ -25,5 +27,7 @@ BOTW_EXPORT(0x0221d3e4, &ForkSetCustomPallete::init_);
 BOTW_EXPORT(0x0221d3ec, &ForkSetCustomPallete::enter_);
 BOTW_EXPORT(0x0221d430, &ForkSetCustomPallete::leave_);
 BOTW_EXPORT(0x0221d434, &ForkSetCustomPallete::loadParams_);
+
+BOTW_EXPORT(0x0221d324, &constructAction<ForkSetCustomPallete, 0x10058c88u>);
 
 } // namespace uking::action

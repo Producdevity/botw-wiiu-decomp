@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGiantHandClapToTarget.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool GiantHandClapToTarget::checkDerivedRuntimeTypeInfo(
@@ -29,5 +31,8 @@ BOTW_EXPORT(0x0225df7c, &GiantHandClapToTarget::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0225d8bc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02367b30u>);
 BOTW_EXPORT(0x0225d910, &GiantHandClapToTarget::init_);
 BOTW_EXPORT(0x0225dae4, &GiantHandClapToTarget::loadParams_);
+
+BOTW_EXPORT(0x0225d84c,
+            &constructActionWithPad<GiantHandClapToTarget, 0x10064998u, 0x023679e8u, 0x5cu>);
 
 } // namespace uking::action

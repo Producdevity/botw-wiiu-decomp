@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventSetFocusDist.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool EventSetFocusDist::checkDerivedRuntimeTypeInfo(
@@ -25,5 +27,7 @@ BOTW_EXPORT(0x021be618, &EventSetFocusDist::init_);
 BOTW_EXPORT(0x021be620, &EventSetFocusDist::enter_);
 BOTW_EXPORT(0x021be6b0, &EventSetFocusDist::leave_);
 BOTW_EXPORT(0x021be6b4, &EventSetFocusDist::loadParams_);
+
+BOTW_EXPORT(0x021be558, &constructAction<EventSetFocusDist, 0x10042be0u>);
 
 } // namespace uking::action

@@ -15,6 +15,17 @@ void WindCutter::loadParams_() {
     getAITreeVariable(&mAttackAttrEventKill_a, "AttackAttrEventKill");
 }
 
+bool WindCutter::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a0acu, 0x1048a0b0u, 0x100bd438u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487c38u, 0x10487c3cu, 0x100bd428u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100bd418u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bd408u>>(type);
+}
+
 BOTW_EXPORT(0x02469258, &WindCutter::loadParams_);
+
+BOTW_EXPORT(0x02468d28, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02181ae8u>);
+BOTW_EXPORT(0x024696e8, &WindCutter::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

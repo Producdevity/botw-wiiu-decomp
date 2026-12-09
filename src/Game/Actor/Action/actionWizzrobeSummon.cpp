@@ -11,6 +11,22 @@ void WizzrobeSummon::loadParams_() {
     getAITreeVariable(&mSummonCount_a, "SummonCount");
 }
 
+bool WizzrobeSummon::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048b044u, 0x1048b040u, 0x100bdc28u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048ad60u, 0x1048ad5cu, 0x100bdc18u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048a98cu, 0x1048a988u, 0x100bdc08u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104877bcu, 0x104877c0u, 0x100bdbf8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048739cu, 0x104873a0u, 0x100bdbe8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487388u, 0x10487384u, 0x100bdbd8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100bdbc8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100bdbb8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bdba8u>>(type);
+}
+
 BOTW_EXPORT(0x0246b2e4, &WizzrobeSummon::loadParams_);
+
+BOTW_EXPORT(0x0246bea0, &WizzrobeSummon::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

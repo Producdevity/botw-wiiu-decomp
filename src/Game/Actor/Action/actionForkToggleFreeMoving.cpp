@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkToggleFreeMoving.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ForkToggleFreeMoving::checkDerivedRuntimeTypeInfo(
@@ -18,9 +20,14 @@ void ForkToggleFreeMoving::loadParams_() {
     getStaticParam(&mLeaveChoice_s, "LeaveChoice");
 }
 
+void ForkToggleFreeMoving::calc_() {}
+
 BOTW_EXPORT(0x0207db30, &ForkToggleFreeMoving::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0207d798, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0207d7ec, &ForkToggleFreeMoving::init_);
 BOTW_EXPORT(0x0207d9bc, &ForkToggleFreeMoving::loadParams_);
+
+BOTW_EXPORT(0x0207d728, &constructAction<ForkToggleFreeMoving, 0x1000e3e8u>);
+BOTW_EXPORT(0x0207d9ac, &ForkToggleFreeMoving::calc_);
 
 } // namespace uking::action

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkHopInAir.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ForkHopInAir::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -27,5 +29,7 @@ BOTW_EXPORT(0x0220dd14, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221d99
 BOTW_EXPORT(0x0220dd68, &ForkHopInAir::init_);
 BOTW_EXPORT(0x0220ddd4, &ForkHopInAir::leave_);
 BOTW_EXPORT(0x0220ddd8, &ForkHopInAir::loadParams_);
+
+BOTW_EXPORT(0x0220dca8, &constructActionWithPad<ForkHopInAir, 0x100547d4u, 0x0221d928u, 0x8u>);
 
 } // namespace uking::action

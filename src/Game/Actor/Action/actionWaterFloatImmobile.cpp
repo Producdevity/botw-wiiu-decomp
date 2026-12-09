@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWaterFloatImmobile.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool WaterFloatImmobile::checkDerivedRuntimeTypeInfo(
@@ -33,5 +35,8 @@ BOTW_EXPORT(0x0245f004, &WaterFloatImmobile::init_);
 BOTW_EXPORT(0x0245f008, &WaterFloatImmobile::enter_);
 BOTW_EXPORT(0x0245f134, &WaterFloatImmobile::leave_);
 BOTW_EXPORT(0x0245f138, &WaterFloatImmobile::loadParams_);
+
+BOTW_EXPORT(0x0245ef94,
+            &constructActionWithPad<WaterFloatImmobile, 0x100bb708u, 0x0245c95cu, 0x24u>);
 
 } // namespace uking::action

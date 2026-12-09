@@ -9,6 +9,22 @@ void PlayerWallDashUp::loadParams_() {
     getStaticParam(&mMaxSpeedF_s, "MaxSpeedF");
 }
 
+bool PlayerWallDashUp::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104900b8u, 0x1049115cu, 0x101dce6cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048999cu, 0x104899a0u, 0x101dce5cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x101dce4cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x101dce3cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101dce2cu>>(type);
+}
+
+bool PlayerWallDashUp::isChangeable() const { return true; }
+
 BOTW_EXPORT(0x02cf6690, &PlayerWallDashUp::loadParams_);
+
+BOTW_EXPORT(0x02cf69e8, &PlayerWallDashUp::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02cf6b28, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x02cf6b7c, &PlayerWallDashUp::isChangeable);
 
 } // namespace uking::action

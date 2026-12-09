@@ -11,6 +11,17 @@ void LandTeleport::loadParams_() {
     getStaticParam(&mIsNormalizeAxisY_s, "IsNormalizeAxisY");
 }
 
+bool LandTeleport::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487040u, 0x1048703cu, 0x10076930u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487038u, 0x10487034u, 0x10076920u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100768f0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100768e0u>>(type);
+}
+
 BOTW_EXPORT(0x022cc3e4, &LandTeleport::loadParams_);
+
+BOTW_EXPORT(0x022cc174, &ksys::act::ai::ActionBase::destroyBaseDefault<0x024211a0u>);
+BOTW_EXPORT(0x022ccc58, &LandTeleport::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

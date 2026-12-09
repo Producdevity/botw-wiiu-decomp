@@ -10,6 +10,17 @@ void ForkEmitExpandFieldWithCreate::loadParams_() {
     getStaticParam(&mIsSetPartsLink_s, "IsSetPartsLink");
 }
 
+bool ForkEmitExpandFieldWithCreate::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488a7cu, 0x10488a80u, 0x100518c4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104888ccu, 0x104888d0u, 0x100518b4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10051894u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10051884u>>(type);
+}
+
 BOTW_EXPORT(0x02200e84, &ForkEmitExpandFieldWithCreate::loadParams_);
+
+BOTW_EXPORT(0x02201088, &ForkEmitExpandFieldWithCreate::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -1,0 +1,18 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionPriestBossSlowWarpMove.h"
+
+namespace uking::action {
+
+bool PriestBossSlowWarpMove::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048716cu, 0x10487170u, 0x10011940u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487160u, 0x1048715cu, 0x10011930u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x10011920u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10011910u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10011900u>>(type);
+}
+
+BOTW_EXPORT(0x02090b24, &PriestBossSlowWarpMove::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

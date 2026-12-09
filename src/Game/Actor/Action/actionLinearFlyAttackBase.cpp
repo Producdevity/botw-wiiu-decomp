@@ -12,6 +12,19 @@ void LinearFlyAttackBase::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool LinearFlyAttackBase::init_(sead::Heap* heap) { return true; }
+
+bool LinearFlyAttackBase::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489984u, 0x10489988u, 0x10079ee0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10079ea8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10079e98u>>(type);
+}
+
 BOTW_EXPORT(0x022e6a50, &LinearFlyAttackBase::loadParams_);
+
+BOTW_EXPORT(0x022e620c, &LinearFlyAttackBase::init_);
+BOTW_EXPORT(0x022e7074, &LinearFlyAttackBase::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

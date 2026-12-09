@@ -11,6 +11,20 @@ void HorseReinsBindAction::loadParams_() {
     getDynamicParam(&mHorse_d, "Horse");
 }
 
+bool HorseReinsBindAction::init_(sead::Heap* heap) { return true; }
+
+bool HorseReinsBindAction::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048fde4u, 0x10492cf8u, 0x102a87b4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048fde0u, 0x10492cf4u, 0x102a87a4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x102a8774u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102a8764u>>(type);
+}
+
 BOTW_EXPORT(0x032ccabc, &HorseReinsBindAction::loadParams_);
+
+BOTW_EXPORT(0x032cc6fc, &HorseReinsBindAction::init_);
+BOTW_EXPORT(0x032cd088, &HorseReinsBindAction::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

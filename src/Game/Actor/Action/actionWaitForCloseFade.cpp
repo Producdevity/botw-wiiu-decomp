@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWaitForCloseFade.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool WaitForCloseFade::checkDerivedRuntimeTypeInfo(
@@ -25,5 +27,7 @@ BOTW_EXPORT(0x02448834, &WaitForCloseFade::init_);
 BOTW_EXPORT(0x0244883c, &WaitForCloseFade::enter_);
 BOTW_EXPORT(0x02448918, &WaitForCloseFade::leave_);
 BOTW_EXPORT(0x0244891c, &WaitForCloseFade::loadParams_);
+
+BOTW_EXPORT(0x02448774, &constructAction<WaitForCloseFade, 0x100b76ecu>);
 
 } // namespace uking::action

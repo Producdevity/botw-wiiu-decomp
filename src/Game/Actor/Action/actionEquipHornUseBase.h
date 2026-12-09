@@ -7,6 +7,7 @@ namespace uking::action {
 
 class EquipHornUseBase : public ksys::act::ai::Action {
   public:
+    bool hasPreDeleteCb();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();

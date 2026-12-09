@@ -7,6 +7,8 @@ namespace uking::action {
 
 class WindControl : public ksys::act::ai::Action {
   public:
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool hasUpdateForPreDeleteCb();
     void loadParams_();
 
   protected:

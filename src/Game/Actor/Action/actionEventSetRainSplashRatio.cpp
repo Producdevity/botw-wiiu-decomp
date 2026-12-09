@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventSetRainSplashRatio.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool EventSetRainSplashRatio::checkDerivedRuntimeTypeInfo(
@@ -27,5 +29,7 @@ BOTW_EXPORT(0x021c2080, &EventSetRainSplashRatio::init_);
 BOTW_EXPORT(0x021c2088, &EventSetRainSplashRatio::enter_);
 BOTW_EXPORT(0x021c2148, &EventSetRainSplashRatio::leave_);
 BOTW_EXPORT(0x021c214c, &EventSetRainSplashRatio::loadParams_);
+
+BOTW_EXPORT(0x021c1fc0, &constructAction<EventSetRainSplashRatio, 0x1004340cu>);
 
 } // namespace uking::action

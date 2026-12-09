@@ -44,4 +44,6 @@ BOTW_EXPORT(0x023f2894, &StalEnemyBlownOff::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023f2968, &StalEnemyBlownOff::handleMessage_);
 BOTW_EXPORT(0x023f20b4, &StalEnemyBlownOff::loadParams_);
 
+BOTW_EXPORT(0x028eb580, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+
 } // namespace uking::action

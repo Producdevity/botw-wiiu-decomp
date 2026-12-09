@@ -7,6 +7,9 @@ namespace uking::action {
 
 class SystemApplyEnvSetAction : public ksys::act::ai::Action {
   public:
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void calc_();
+    void leave_();
     void loadParams_();
 
   protected:

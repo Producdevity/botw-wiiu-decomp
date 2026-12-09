@@ -9,6 +9,20 @@ void SmallDamageBackward::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+bool SmallDamageBackward::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a870u, 0x1048a874u, 0x100a7598u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10489820u, 0x1048981cu, 0x100a7588u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487520u, 0x10487524u, 0x100a7578u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100a7568u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100a7558u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a7548u>>(type);
+}
+
 BOTW_EXPORT(0x023ec1a0, &SmallDamageBackward::loadParams_);
+
+BOTW_EXPORT(0x023ec0e0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022c4170u>);
+BOTW_EXPORT(0x023ec33c, &SmallDamageBackward::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

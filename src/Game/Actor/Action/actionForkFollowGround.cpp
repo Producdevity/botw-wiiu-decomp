@@ -11,6 +11,23 @@ void ForkFollowGround::loadParams_() {
     getStaticParam(&mUpdateTargetUpDirRatio_s, "UpdateTargetUpDirRatio");
 }
 
+bool ForkFollowGround::init_(sead::Heap* heap) { return true; }
+
+void ForkFollowGround::leave_() {}
+
+bool ForkFollowGround::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488ac0u, 0x10488abcu, 0x10052798u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10052788u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10052778u>>(type);
+}
+
 BOTW_EXPORT(0x022055c8, &ForkFollowGround::loadParams_);
+
+BOTW_EXPORT(0x02205294, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x022052e8, &ForkFollowGround::init_);
+BOTW_EXPORT(0x022055c4, &ForkFollowGround::leave_);
+BOTW_EXPORT(0x02205c3c, &ForkFollowGround::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -16,7 +16,11 @@ void ForkRagdollOff::loadParams_() {
     getAITreeVariable(&mCRBOffsetUnit_a, "CRBOffsetUnit");
 }
 
+void ForkRagdollOff::calc_() {}
+
 BOTW_EXPORT(0x0221b664, &ForkRagdollOff::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0221b388, &ForkRagdollOff::loadParams_);
+
+BOTW_EXPORT(0x0221b260, &ForkRagdollOff::calc_);
 
 } // namespace uking::action

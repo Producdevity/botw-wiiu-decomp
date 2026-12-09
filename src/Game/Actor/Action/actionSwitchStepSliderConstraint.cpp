@@ -16,6 +16,16 @@ void SwitchStepSliderConstraint::loadParams_() {
     getStaticParam(&mOffASName_s, "OffASName");
 }
 
+bool SwitchStepSliderConstraint::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048ab1cu, 0x1048ab20u, 0x100ae6dcu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100ae6ccu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ae6bcu>>(type);
+}
+
 BOTW_EXPORT(0x02418388, &SwitchStepSliderConstraint::loadParams_);
+
+BOTW_EXPORT(0x024188b0, &SwitchStepSliderConstraint::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

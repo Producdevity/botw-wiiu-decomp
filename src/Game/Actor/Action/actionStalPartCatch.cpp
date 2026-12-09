@@ -36,4 +36,6 @@ BOTW_EXPORT(0x023f7d78, &StalPartCatch::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023f55e8, &StalPartCatch::init_);
 BOTW_EXPORT(0x023f76ac, &StalPartCatch::loadParams_);
 
+BOTW_EXPORT(0x028fbfb0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+
 } // namespace uking::action

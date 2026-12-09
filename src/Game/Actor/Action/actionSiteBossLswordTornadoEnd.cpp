@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSiteBossLswordTornadoEnd.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool SiteBossLswordTornadoEnd::checkDerivedRuntimeTypeInfo(
@@ -25,5 +27,7 @@ BOTW_EXPORT(0x023ce26c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023ce2c0, &SiteBossLswordTornadoEnd::init_);
 BOTW_EXPORT(0x023ce3e8, &SiteBossLswordTornadoEnd::leave_);
 BOTW_EXPORT(0x023ce3ec, &SiteBossLswordTornadoEnd::loadParams_);
+
+BOTW_EXPORT(0x023ce1fc, &constructAction<SiteBossLswordTornadoEnd, 0x100a2ae4u>);
 
 } // namespace uking::action

@@ -12,6 +12,18 @@ void TeleportForceApperPosition::loadParams_() {
     getDynamicParam(&mAppearPosition_d, "AppearPosition");
 }
 
+bool TeleportForceApperPosition::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048abd8u, 0x1048abd4u, 0x100b0b10u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487038u, 0x10487034u, 0x100b0b00u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100b0af0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b0ae0u>>(type);
+}
+
 BOTW_EXPORT(0x02422818, &TeleportForceApperPosition::loadParams_);
+
+BOTW_EXPORT(0x02422534, &ksys::act::ai::ActionBase::destroyBaseDefault<0x024211a0u>);
+BOTW_EXPORT(0x02422d20, &TeleportForceApperPosition::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

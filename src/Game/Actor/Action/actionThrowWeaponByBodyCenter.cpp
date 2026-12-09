@@ -1,0 +1,21 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionThrowWeaponByBodyCenter.h"
+
+namespace uking::action {
+
+bool ThrowWeaponByBodyCenter::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048ac7cu, 0x1048ac80u, 0x100b2254u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048ac78u, 0x1048ac74u, 0x100b2244u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048739cu, 0x104873a0u, 0x100b2234u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487388u, 0x10487384u, 0x100b2224u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100b2214u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100b2204u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b21f4u>>(type);
+}
+
+BOTW_EXPORT(0x02429ab0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0242859cu>);
+BOTW_EXPORT(0x0242a030, &ThrowWeaponByBodyCenter::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

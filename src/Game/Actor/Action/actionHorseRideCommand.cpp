@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHorseRideCommand.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 void HorseRideCommand::loadParams_() {
@@ -8,6 +10,22 @@ void HorseRideCommand::loadParams_() {
     getStaticParam(&mCommandTiming_s, "CommandTiming");
 }
 
+bool HorseRideCommand::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104894f8u, 0x104894fcu, 0x1006e0a8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104894f0u, 0x104894f4u, 0x1006e098u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104894e8u, 0x104894ecu, 0x1006e088u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104894e0u, 0x104894e4u, 0x1006e078u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1006e068u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006e058u>>(type);
+}
+
 BOTW_EXPORT(0x02297e04, &HorseRideCommand::loadParams_);
+
+BOTW_EXPORT(0x02297c74, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0229a24cu>);
+BOTW_EXPORT(0x02297f4c, &HorseRideCommand::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x02297c08, &constructActionWithPad<HorseRideCommand, 0x1006e0d0u, 0x0229a1e8u, 0x18u>);
 
 } // namespace uking::action

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSwitchElectricOn.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool SwitchElectricOn::checkDerivedRuntimeTypeInfo(
@@ -28,5 +30,7 @@ BOTW_EXPORT(0x024153b4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02414ec8, &SwitchElectricOn::init_);
 BOTW_EXPORT(0x02415140, &SwitchElectricOn::leave_);
 BOTW_EXPORT(0x02415144, &SwitchElectricOn::loadParams_);
+
+BOTW_EXPORT(0x02414e34, &constructAction<SwitchElectricOn, 0x100ae2c8u>);
 
 } // namespace uking::action

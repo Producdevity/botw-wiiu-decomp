@@ -1,0 +1,20 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionSlippedBackWalk.h"
+
+namespace uking::action {
+
+bool SlippedBackWalk::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a840u, 0x1048a844u, 0x100a6ab4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048a838u, 0x1048a83cu, 0x100a6aa4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487578u, 0x1048757cu, 0x100a6a94u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100a6a84u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100a6a74u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a6a64u>>(type);
+}
+
+BOTW_EXPORT(0x023e8a08, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023e8da4u>);
+BOTW_EXPORT(0x023e8bb8, &SlippedBackWalk::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

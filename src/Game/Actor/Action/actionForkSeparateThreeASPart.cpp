@@ -17,7 +17,11 @@ void ForkSeparateThreeASPart::loadParams_() {
     getStaticParam(&mSlot2StartNode_s, "Slot2StartNode");
 }
 
+void ForkSeparateThreeASPart::calc_() {}
+
 BOTW_EXPORT(0x0221c438, &ForkSeparateThreeASPart::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0221c2c4, &ForkSeparateThreeASPart::loadParams_);
+
+BOTW_EXPORT(0x0221c250, &ForkSeparateThreeASPart::calc_);
 
 } // namespace uking::action

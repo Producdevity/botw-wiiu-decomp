@@ -12,6 +12,18 @@ void HorseSaddleBindAction::loadParams_() {
     getDynamicParam(&mHorse_d, "Horse");
 }
 
+bool HorseSaddleBindAction::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048fdecu, 0x10492d00u, 0x102a8c2cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048fde8u, 0x10492cfcu, 0x102a8c1cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x102a8bfcu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102a8becu>>(type);
+}
+
 BOTW_EXPORT(0x032ceeb4, &HorseSaddleBindAction::loadParams_);
+
+BOTW_EXPORT(0x032cea2c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x032cfb3cu>);
+BOTW_EXPORT(0x032cf4e0, &HorseSaddleBindAction::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

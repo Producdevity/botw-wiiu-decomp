@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPowerupRune.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool PowerupRune::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -18,5 +20,7 @@ BOTW_EXPORT(0x02360f60, &PowerupRune::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02360aac, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02360b38, &PowerupRune::init_);
 BOTW_EXPORT(0x02360b40, &PowerupRune::loadParams_);
+
+BOTW_EXPORT(0x02360a40, &constructAction<PowerupRune, 0x1008f394u>);
 
 } // namespace uking::action

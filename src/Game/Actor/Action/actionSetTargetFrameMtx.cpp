@@ -23,9 +23,13 @@ void SetTargetFrameMtx::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+void SetTargetFrameMtx::calc_() {}
+
 BOTW_EXPORT(0x023aa178, &SetTargetFrameMtx::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023a9be0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023a9c34, &SetTargetFrameMtx::init_);
 BOTW_EXPORT(0x023a9f84, &SetTargetFrameMtx::loadParams_);
+
+BOTW_EXPORT(0x023a9f5c, &SetTargetFrameMtx::calc_);
 
 } // namespace uking::action

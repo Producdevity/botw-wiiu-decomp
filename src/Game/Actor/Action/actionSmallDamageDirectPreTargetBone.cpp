@@ -10,6 +10,20 @@ void SmallDamageDirectPreTargetBone::loadParams_() {
     getStaticParam(&mIsSetHitPosSelecter_s, "IsSetHitPosSelecter");
 }
 
+bool SmallDamageDirectPreTargetBone::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048a878u, 0x1048a87cu, 0x100a7918u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048a868u, 0x1048a86cu, 0x100a7908u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487528u, 0x1048752cu, 0x100a78f8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487520u, 0x10487524u, 0x100a78e8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x100a78d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100a78c8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a78b8u>>(type);
+}
+
 BOTW_EXPORT(0x023eca08, &SmallDamageDirectPreTargetBone::loadParams_);
+
+BOTW_EXPORT(0x023ece10, &SmallDamageDirectPreTargetBone::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

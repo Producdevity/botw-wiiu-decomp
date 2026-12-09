@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkToggleWeaponXLinkSleep.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ForkToggleWeaponXLinkSleep::checkDerivedRuntimeTypeInfo(
@@ -16,5 +18,7 @@ void ForkToggleWeaponXLinkSleep::loadParams_() { getStaticParam(&mToggle_s, "Tog
 BOTW_EXPORT(0x0207e4b8, &ForkToggleWeaponXLinkSleep::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0207df50, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0207e1a0, &ForkToggleWeaponXLinkSleep::loadParams_);
+
+BOTW_EXPORT(0x0207dee4, &constructAction<ForkToggleWeaponXLinkSleep, 0x1000e6bcu>);
 
 } // namespace uking::action

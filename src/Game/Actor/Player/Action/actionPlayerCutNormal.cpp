@@ -19,6 +19,19 @@ void PlayerCutNormal::loadParams_() {
     getStaticParam(&mSwordSearchAngle_s, "SwordSearchAngle");
 }
 
+bool PlayerCutNormal::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048fea0u, 0x10490f1cu, 0x101cadf0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048999cu, 0x104899a0u, 0x101cade0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x101cadd0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x101cadc0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101cadb0u>>(type);
+}
+
 BOTW_EXPORT(0x02c73530, &PlayerCutNormal::loadParams_);
+
+BOTW_EXPORT(0x02c739c8, &PlayerCutNormal::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02c73b08, &ksys::act::ai::ActionBase::destroyActionDefault);
 
 } // namespace uking::action

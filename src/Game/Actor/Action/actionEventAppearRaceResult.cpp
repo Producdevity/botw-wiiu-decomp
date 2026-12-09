@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventAppearRaceResult.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool EventAppearRaceResult::checkDerivedRuntimeTypeInfo(
@@ -19,5 +21,7 @@ BOTW_EXPORT(0x02199c74, &EventAppearRaceResult::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021995f8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02199678, &EventAppearRaceResult::init_);
 BOTW_EXPORT(0x02199680, &EventAppearRaceResult::loadParams_);
+
+BOTW_EXPORT(0x0219958c, &constructAction<EventAppearRaceResult, 0x1003c09cu>);
 
 } // namespace uking::action

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventPrizeSuccess.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool EventPrizeSuccess::checkDerivedRuntimeTypeInfo(
@@ -19,5 +21,7 @@ BOTW_EXPORT(0x021b7614, &EventPrizeSuccess::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021b71d8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021b76d0, &EventPrizeSuccess::oneShot_);
 BOTW_EXPORT(0x021b722c, &EventPrizeSuccess::loadParams_);
+
+BOTW_EXPORT(0x021b716c, &constructAction<EventPrizeSuccess, 0x10041170u>);
 
 } // namespace uking::action

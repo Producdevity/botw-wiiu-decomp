@@ -18,8 +18,12 @@ void ForkGanonAscendingCreateManage::loadParams_() {
     getStaticParam(&mCreateGrudgeName_s, "CreateGrudgeName");
 }
 
+bool ForkGanonAscendingCreateManage::hasUpdateForPreDeleteCb() { return true; }
+
 BOTW_EXPORT(0x022075e4, &ForkGanonAscendingCreateManage::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02207394, &ForkGanonAscendingCreateManage::enter_);
 BOTW_EXPORT(0x0220740c, &ForkGanonAscendingCreateManage::loadParams_);
+
+BOTW_EXPORT(0x022076c8, &ForkGanonAscendingCreateManage::hasUpdateForPreDeleteCb);
 
 } // namespace uking::action

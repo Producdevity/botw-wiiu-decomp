@@ -12,6 +12,21 @@ void BackStepToTargetPos::loadParams_() {
     getStaticParam(&mEndAS_s, "EndAS");
 }
 
+bool BackStepToTargetPos::init_(sead::Heap* heap) { return true; }
+
+bool BackStepToTargetPos::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487830u, 0x1048782cu, 0x100207e0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048780cu, 0x10487810u, 0x100207d0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x10020798u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10020788u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10020778u>>(type);
+}
+
 BOTW_EXPORT(0x020fd25c, &BackStepToTargetPos::loadParams_);
+
+BOTW_EXPORT(0x020fd22c, &BackStepToTargetPos::init_);
+BOTW_EXPORT(0x020fd7d8, &BackStepToTargetPos::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

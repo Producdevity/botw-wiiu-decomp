@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionScrapEquip.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool ScrapEquip::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -28,5 +30,7 @@ BOTW_EXPORT(0x02398e38, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02398e8c, &ScrapEquip::init_);
 BOTW_EXPORT(0x02398fe8, &ScrapEquip::leave_);
 BOTW_EXPORT(0x02398fec, &ScrapEquip::loadParams_);
+
+BOTW_EXPORT(0x02398dc8, &constructActionWithPad<ScrapEquip, 0x100986c8u, 0x023455c0u, 0x8u>);
 
 } // namespace uking::action

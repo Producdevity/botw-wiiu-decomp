@@ -12,6 +12,17 @@ void Move2HomePos::loadParams_() {
     getStaticParam(&mIsVibration_s, "IsVibration");
 }
 
+bool Move2HomePos::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10489ae4u, 0x10489ae8u, 0x1007cb38u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10489adcu, 0x10489ae0u, 0x1007cb28u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1007cb18u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007cb08u>>(type);
+}
+
 BOTW_EXPORT(0x022f85a0, &Move2HomePos::loadParams_);
+
+BOTW_EXPORT(0x022f82f4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022fc7a8u>);
+BOTW_EXPORT(0x022f87d0, &Move2HomePos::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

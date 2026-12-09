@@ -1,0 +1,24 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Player/Action/actionPlayerLargeDamageUp.h"
+
+#include "Game/Actor/Action/actionSkeleton.h"
+
+namespace uking::action {
+
+bool PlayerLargeDamageUp::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048ffa4u, 0x10491044u, 0x101d3924u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048999cu, 0x104899a0u, 0x101d3914u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x101d3904u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x101d38f4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d38e4u>>(type);
+}
+
+BOTW_EXPORT(0x02cad6cc, &PlayerLargeDamageUp::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02cad80c, &ksys::act::ai::ActionBase::destroyActionDefault);
+
+BOTW_EXPORT(0x02cac7c4,
+            &constructActionWithPad<PlayerLargeDamageUp, 0x101d3978u, 0x02c6430cu, 0x4u>);
+
+} // namespace uking::action

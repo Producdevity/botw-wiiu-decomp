@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSendMessage.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool SendMessage::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -14,9 +16,14 @@ bool SendMessage::init_(sead::Heap* heap) { return true; }
 
 void SendMessage::loadParams_() { getStaticParam(&mSendTiming_s, "SendTiming"); }
 
+void SendMessage::calc_() {}
+
 BOTW_EXPORT(0x0239a358, &SendMessage::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0239a158, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0239a1ac, &SendMessage::init_);
 BOTW_EXPORT(0x0239a238, &SendMessage::loadParams_);
+
+BOTW_EXPORT(0x0239a0ec, &constructAction<SendMessage, 0x10098ae8u>);
+BOTW_EXPORT(0x0239a214, &SendMessage::calc_);
 
 } // namespace uking::action

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionMoveToHomeMtx.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool MoveToHomeMtx::checkDerivedRuntimeTypeInfo(
@@ -29,5 +31,7 @@ BOTW_EXPORT(0x022ff364, &MoveToHomeMtx::init_);
 BOTW_EXPORT(0x022ff36c, &MoveToHomeMtx::enter_);
 BOTW_EXPORT(0x022ff440, &MoveToHomeMtx::leave_);
 BOTW_EXPORT(0x022ff444, &MoveToHomeMtx::loadParams_);
+
+BOTW_EXPORT(0x022ff284, &constructAction<MoveToHomeMtx, 0x1007db88u>);
 
 } // namespace uking::action

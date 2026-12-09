@@ -1,0 +1,20 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Player/Action/actionPlayerAnchorMove.h"
+
+namespace uking::action {
+
+bool PlayerAnchorMove::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048fe48u, 0x10490ebcu, 0x101c8348u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048fe44u, 0x10490eb8u, 0x101c8338u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048999cu, 0x104899a0u, 0x101c8328u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x101c82a0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x101c8290u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101c8280u>>(type);
+}
+
+BOTW_EXPORT(0x02c5fc4c, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x02c607c8, &PlayerAnchorMove::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

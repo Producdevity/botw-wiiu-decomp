@@ -1,0 +1,19 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionFreeMoveToNearGround.h"
+
+namespace uking::action {
+
+bool FreeMoveToNearGround::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488ec8u, 0x10488ec4u, 0x1005c7c8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104882a8u, 0x104882a4u, 0x1005c7b8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104882a0u, 0x1048829cu, 0x1005c7a8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1005c798u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005c788u>>(type);
+}
+
+BOTW_EXPORT(0x0222e698, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0222f1a4u>);
+BOTW_EXPORT(0x0222efa4, &FreeMoveToNearGround::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

@@ -14,6 +14,19 @@ void BeamNeckSpin::loadParams_() {
     getMapUnitParam(&mBeamRange_m, "BeamRange");
 }
 
+bool BeamNeckSpin::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048796cu, 0x10487970u, 0x10024588u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487964u, 0x10487968u, 0x10024578u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048795cu, 0x10487960u, 0x10024568u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487388u, 0x10487384u, 0x10024558u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x10024548u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10024538u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10024528u>>(type);
+}
+
 BOTW_EXPORT(0x02112678, &BeamNeckSpin::loadParams_);
+
+BOTW_EXPORT(0x0211291c, &BeamNeckSpin::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

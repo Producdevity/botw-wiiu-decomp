@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Horse/Action/actionHorseTurnAction.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool HorseTurnAction::checkDerivedRuntimeTypeInfo(
@@ -23,5 +25,7 @@ BOTW_EXPORT(0x032d349c, &HorseTurnAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x032d2750, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x032d27a4, &HorseTurnAction::init_);
 BOTW_EXPORT(0x032d3044, &HorseTurnAction::loadParams_);
+
+BOTW_EXPORT(0x032d26c4, &constructAction<HorseTurnAction, 0x102a94c8u>);
 
 } // namespace uking::action

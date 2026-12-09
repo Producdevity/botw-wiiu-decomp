@@ -1,0 +1,18 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionGanonThrowMultiIce.h"
+
+namespace uking::action {
+
+bool GanonThrowMultiIce::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488fccu, 0x10488fd0u, 0x10060864u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488fc0u, 0x10488fc4u, 0x10060854u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10060844u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10060834u>>(type);
+}
+
+BOTW_EXPORT(0x022488b0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02247144u>);
+BOTW_EXPORT(0x0224978c, &GanonThrowMultiIce::checkDerivedRuntimeTypeInfo);
+
+} // namespace uking::action

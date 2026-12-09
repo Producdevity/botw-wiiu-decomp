@@ -14,6 +14,21 @@ void EquipDisplay::loadParams_() {
     getAITreeVariable(&mEquipDisplayChild_a, "EquipDisplayChild");
 }
 
+bool EquipDisplay::init_(sead::Heap* heap) { return true; }
+
+void EquipDisplay::leave_() {}
+
+bool EquipDisplay::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104881f4u, 0x104881f8u, 0x1003a1b4u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1003a194u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003a184u>>(type);
+}
+
 BOTW_EXPORT(0x0218c450, &EquipDisplay::loadParams_);
+
+BOTW_EXPORT(0x0218bee0, &EquipDisplay::init_);
+BOTW_EXPORT(0x0218c44c, &EquipDisplay::leave_);
+BOTW_EXPORT(0x0218c86c, &EquipDisplay::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

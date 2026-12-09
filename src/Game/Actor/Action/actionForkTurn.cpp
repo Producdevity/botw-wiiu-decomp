@@ -18,6 +18,19 @@ void ForkTurn::loadParams_() {
     getStaticParam(&mIsUpFollow_s, "IsUpFollow");
 }
 
+bool ForkTurn::init_(sead::Heap* heap) { return true; }
+
+bool ForkTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487e58u, 0x10487e5cu, 0x1005b24cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1005b23cu>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005b22cu>>(type);
+}
+
 BOTW_EXPORT(0x022275cc, &ForkTurn::loadParams_);
+
+BOTW_EXPORT(0x02226e7c, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x02226ed0, &ForkTurn::init_);
+BOTW_EXPORT(0x02227a4c, &ForkTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

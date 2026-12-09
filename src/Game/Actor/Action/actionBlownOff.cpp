@@ -10,6 +10,16 @@ void BlownOff::loadParams_() {
     botw::abi::call<void>(0x0236c0a4u, this); // uking::action::Ragdoll::loadParams_
 }
 
+bool BlownOff::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048710cu, 0x10487110u, 0x10026618u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487104u, 0x10487108u, 0x100265e0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100265c0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100265b0u>>(type);
+}
+
 BOTW_EXPORT(0x0211bf18, &BlownOff::loadParams_);
+
+BOTW_EXPORT(0x0211c414, &BlownOff::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

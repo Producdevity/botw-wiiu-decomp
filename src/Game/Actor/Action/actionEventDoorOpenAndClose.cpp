@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventDoorOpenAndClose.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool EventDoorOpenAndClose::checkDerivedRuntimeTypeInfo(
@@ -26,5 +28,8 @@ BOTW_EXPORT(0x021a3d8c, &EventDoorOpenAndClose::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021a3724, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02163b24u>);
 BOTW_EXPORT(0x021a382c, &EventDoorOpenAndClose::leave_);
 BOTW_EXPORT(0x021a3830, &EventDoorOpenAndClose::loadParams_);
+
+BOTW_EXPORT(0x021a36ac,
+            &constructActionWithPad<EventDoorOpenAndClose, 0x1003dd50u, 0x02163a88u, 0xcu>);
 
 } // namespace uking::action

@@ -12,6 +12,18 @@ void ElectricBlownOff::loadParams_() {
     getStaticParam(&mElectricActorKey_s, "ElectricActorKey");
 }
 
+bool ElectricBlownOff::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10488130u, 0x10488134u, 0x10037d48u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048710cu, 0x10487110u, 0x10037d38u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487104u, 0x10487108u, 0x10037d28u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x10037d08u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10037cf8u>>(type);
+}
+
 BOTW_EXPORT(0x02180708, &ElectricBlownOff::loadParams_);
+
+BOTW_EXPORT(0x02180ac0, &ElectricBlownOff::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -16,6 +16,21 @@ void PlayerJump::loadParams_() {
     getStaticParam(&mEnergyUseDiam3_s, "EnergyUseDiam3");
 }
 
+bool PlayerJump::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048ff6cu, 0x1049100cu, 0x101d1da8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x1048999cu, 0x104899a0u, 0x101d1d98u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10487130u, 0x10487158u, 0x101d1d88u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x101d1d78u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d1d68u>>(type);
+}
+
+bool PlayerJump::isChangeable() const { return true; }
+
 BOTW_EXPORT(0x02ca242c, &PlayerJump::loadParams_);
+
+BOTW_EXPORT(0x02ca2858, &PlayerJump::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02ca2998, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x02ca29ec, &PlayerJump::isChangeable);
 
 } // namespace uking::action

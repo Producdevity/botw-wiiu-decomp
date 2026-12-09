@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionVanish.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool Vanish::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -28,5 +30,7 @@ BOTW_EXPORT(0x024458c4, &Vanish::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024453b0, &Vanish::init_);
 BOTW_EXPORT(0x0244557c, &Vanish::leave_);
 BOTW_EXPORT(0x02445580, &Vanish::loadParams_);
+
+BOTW_EXPORT(0x024452e4, &constructActionWithPad<Vanish, 0x100b6c00u, 0x0242a57cu, 0x24u>);
 
 } // namespace uking::action

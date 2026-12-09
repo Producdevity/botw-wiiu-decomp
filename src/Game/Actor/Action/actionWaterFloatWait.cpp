@@ -12,6 +12,18 @@ void WaterFloatWait::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+bool WaterFloatWait::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048af90u, 0x1048af94u, 0x100bb9d8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10488744u, 0x10488748u, 0x100bb9c8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104875b8u, 0x104875bcu, 0x100bb9b8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100bb9a8u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bb998u>>(type);
+}
+
 BOTW_EXPORT(0x0245f7c4, &WaterFloatWait::loadParams_);
+
+BOTW_EXPORT(0x0245f980, &WaterFloatWait::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

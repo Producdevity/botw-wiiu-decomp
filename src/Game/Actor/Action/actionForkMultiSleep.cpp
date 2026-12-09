@@ -18,8 +18,12 @@ void ForkMultiSleep::loadParams_() {
     getStaticParam(&mPartsBaseName_s, "PartsBaseName");
 }
 
+void ForkMultiSleep::calc_() {}
+
 BOTW_EXPORT(0x02214510, &ForkMultiSleep::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02214000, &ForkMultiSleep::leave_);
 BOTW_EXPORT(0x02214004, &ForkMultiSleep::loadParams_);
+
+BOTW_EXPORT(0x02213ffc, &ForkMultiSleep::calc_);
 
 } // namespace uking::action

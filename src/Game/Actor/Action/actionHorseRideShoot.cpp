@@ -15,6 +15,18 @@ void HorseRideShoot::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool HorseRideShoot::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x1048957cu, 0x10489578u, 0x1006f060u>,
+        sead::RuntimeTypeInfo::TypeNode<0x104894e0u, 0x104894e4u, 0x1006f050u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1006f040u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006f030u>>(type);
+}
+
 BOTW_EXPORT(0x0229b968, &HorseRideShoot::loadParams_);
+
+BOTW_EXPORT(0x0229b26c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02296800u>);
+BOTW_EXPORT(0x0229c050, &HorseRideShoot::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

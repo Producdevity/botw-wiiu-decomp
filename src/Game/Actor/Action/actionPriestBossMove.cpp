@@ -27,6 +27,20 @@ void PriestBossMove::loadParams_() {
     getDynamicParam(&mMoveTargetPos_d, "MoveTargetPos");
 }
 
+bool PriestBossMove::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x10487138u, 0x10487134u, 0x10011300u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x100112f0u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100112e0u>>(type);
+}
+
+void PriestBossMove::leave_() {}
+
 BOTW_EXPORT(0x0208ece0, &PriestBossMove::loadParams_);
+
+BOTW_EXPORT(0x0208df7c, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x0208fc2c, &PriestBossMove::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0208fce8, &PriestBossMove::leave_);
 
 } // namespace uking::action

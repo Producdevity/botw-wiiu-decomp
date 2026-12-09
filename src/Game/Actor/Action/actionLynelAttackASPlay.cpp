@@ -22,6 +22,19 @@ void LynelAttackASPlay::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool LynelAttackASPlay::init_(sead::Heap* heap) { return true; }
+
+bool LynelAttackASPlay::checkDerivedRuntimeTypeInfo(
+    const sead::RuntimeTypeInfo::Interface* type) const {
+    return sead::RuntimeTypeInfo::checkChain<
+        sead::RuntimeTypeInfo::TypeNode<0x104899e0u, 0x104899dcu, 0x1007a958u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1007a948u>,
+        sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007a938u>>(type);
+}
+
 BOTW_EXPORT(0x022eb7f8, &LynelAttackASPlay::loadParams_);
+
+BOTW_EXPORT(0x022e9c10, &LynelAttackASPlay::init_);
+BOTW_EXPORT(0x022ebe04, &LynelAttackASPlay::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

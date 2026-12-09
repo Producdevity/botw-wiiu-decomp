@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionDemoSweep.h"
 
+#include "Game/Actor/Action/actionSkeleton.h"
+
 namespace uking::action {
 
 bool DemoSweep::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -21,5 +23,7 @@ BOTW_EXPORT(0x0215a244, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0215a298, &DemoSweep::init_);
 BOTW_EXPORT(0x0215a4f4, &DemoSweep::leave_);
 BOTW_EXPORT(0x0215a4f8, &DemoSweep::loadParams_);
+
+BOTW_EXPORT(0x0215a1d8, &constructAction<DemoSweep, 0x10030b4cu>);
 
 } // namespace uking::action
