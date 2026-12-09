@@ -7,7 +7,7 @@
 
 C++20 decompilation of **The Legend of Zelda: Breath of the Wild** for **Wii U (USA v208)**.
 
-The map tiles the `.text` section of `U-King.rpx` (37.0 MB) into 1 MiB regions split by inferred source unit. Green is decompiled and verified, blue is named (mapped from the Switch decompilation) and ready to port, and dark gray is everything remaining.
+The map tiles the `.text` section of `U-King.rpx` (37.0 MB) into 1 MiB regions split by inferred source unit. Green is decompiled and verified, blue is named, and dark gray is everything remaining.
 
 ## How it works
 
