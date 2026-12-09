@@ -223,7 +223,8 @@ template <s32 N> class Parameter<sead::FixedSafeString<N>> : public ParameterBas
         if (len >= buf_size)
             len = buf_size - 1;
         botw::abi::call<void>(0x04004fd0u, dst_top, src_top, static_cast<u32>(len), 0u);
-        dst_top[len] = static_cast<char>(nul);
+        *botw::guest_to_host<char>(mValue.mStringTop.raw() + static_cast<u32>(len)) =
+            static_cast<char>(nul);
 #else
         (void)value;
 #endif

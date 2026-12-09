@@ -263,6 +263,7 @@ bool Awareness::parse_(u8* data, u32, void*) {
     return true;
 }
 
+BOTW_EXPORT(0x03934648, &Awareness::parse_);
 BOTW_EXPORT(0x03935cf0, &destroyAwarenessSafeString);
 BOTW_EXPORT(0x03935e98, &constructAwarenessSafeString);
 BOTW_EXPORT(0x03935ee8, &destroyAwarenessSafeString);
