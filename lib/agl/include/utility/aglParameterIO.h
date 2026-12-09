@@ -1,0 +1,51 @@
+// Adapted from open-ead/agl (see CREDITS.md) for dual-mode Wii U / native layout.
+#pragma once
+
+#include "utility/aglParameterList.h"
+
+namespace agl::utl {
+
+static constexpr u32 kIParameterIOCtor = 0x03ad3140u;
+static constexpr u32 kResParameterArchiveCtor = 0x03adf318u;
+
+struct ResParameterArchive {
+    gptr<void> mData;
+};
+BOTW_CHECK_SIZE(ResParameterArchive, 4);
+
+class IParameterIO : public IParameterList {
+  public:
+    IParameterIO() : IParameterList(NoInitTag{}) {}
+
+    void constructIO(const sead::SafeString& name, u32 version) {
+#if BOTW_GUEST_LAYOUT
+        botw::abi::call<void>(kIParameterIOCtor, this, &name, version);
+#else
+        (void)name;
+        (void)version;
+#endif
+    }
+
+    void applyResParameterArchiveVirtual(const ResParameterArchive& archive) {
+#if BOTW_GUEST_LAYOUT
+        u32 fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x54u);
+        botw::abi::call<void>(fn, this, &archive);
+#else
+        (void)archive;
+#endif
+    }
+
+    union {
+        struct {
+            sead::FixedSafeString<64> mType;
+            be<u32> mVersion;
+            gptr<void> mDelegate;
+            sead::FixedSafeString<256> mPath;
+            be<u32> mResFileSize;
+            be<u32> mFlags;
+        };
+    };
+};
+BOTW_CHECK_SIZE(IParameterIO, 0x18c);
+
+} // namespace agl::utl

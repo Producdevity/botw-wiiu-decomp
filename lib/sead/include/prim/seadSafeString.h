@@ -10,7 +10,10 @@ namespace sead {
 // SafeString).
 class SafeString {
   public:
+    struct NoInitTag {};
     static constexpr u32 kWiiUVtable = 0x10263910u;
+
+    explicit SafeString(NoInitTag) {}
 
     SafeString() : mStringTop(nullptr) {
 #if BOTW_GUEST_LAYOUT
@@ -37,6 +40,19 @@ class SafeString {
 
     const char* cstr() const { return mStringTop; }
 
+    void assureTerminationImpl_() const;
+    SafeString& assign(const SafeString& other);
+    void destroy(s32 flags);
+
+    void callAssureTermination() const {
+#if BOTW_GUEST_LAYOUT
+        u32 fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x1cu);
+        botw::abi::call<void>(fn, this);
+#else
+        assureTerminationImpl_();
+#endif
+    }
+
     void assignVirtual(const SafeString& other) {
 #if BOTW_GUEST_LAYOUT
         u32 fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x14u); // SafeString::operator=
@@ -56,6 +72,12 @@ BOTW_CHECK_SIZE(SafeString, 8);
 
 class BufferedSafeString : public SafeString {
   public:
+    BufferedSafeString() = default;
+    explicit BufferedSafeString(NoInitTag) : SafeString(NoInitTag{}) {}
+
+    void assureTerminationImpl_() const;
+    BufferedSafeString& assignCopy(const SafeString& other);
+
     be<s32> mBufferSize;
 };
 
@@ -63,6 +85,8 @@ BOTW_CHECK_SIZE(BufferedSafeString, 12);
 
 template <s32 N> class FixedSafeString : public BufferedSafeString {
   public:
+    FixedSafeString() = default;
+    explicit FixedSafeString(NoInitTag) : BufferedSafeString(NoInitTag{}) {}
     char mBuffer[N];
 };
 
