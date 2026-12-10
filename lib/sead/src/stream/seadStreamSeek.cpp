@@ -1,20 +1,13 @@
 // Verified against Wii U v208.
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
+#include "stream/seadStreamSpan64.h"
 
 namespace sead {
 
-namespace {
+namespace detail {
 
-struct StreamSpan64 {
-    BOTW_PAD(0x00, 0x08);
-    be<s64> mPosition;
-    be<s64> mBaseOffset;
-    be<s64> mSize;
-};
-BOTW_CHECK_SIZE(StreamSpan64, 0x20);
-
-[[maybe_unused]] s64 seekStream64(StreamSpan64* self, s32 offset, u32 origin) {
+s64 seekStream64(StreamSpan64* self, s32 offset, u32 origin) {
     const s64 end = static_cast<s64>(self->mBaseOffset) + static_cast<s64>(self->mSize);
     s64 target = 0;
     switch (origin) {
@@ -56,7 +49,20 @@ BOTW_CHECK_SIZE(StreamSpan64, 0x20);
     return 0;
 }
 
-} // namespace
+[[maybe_unused]] s32 skipStream64(void* /*self*/, s32 offset, StreamSpan64* stream) {
+    if (stream == nullptr)
+        return 0;
+    if (static_cast<s64>(stream->mPosition) >= static_cast<s64>(stream->mSize))
+        return 0;
+    seekStream64(stream, offset, 2);
+    return offset;
+}
+
+} // namespace detail
+
+using detail::checkStreamAvailable;
+using detail::seekStream64;
+using detail::skipStream64;
 
 BOTW_EXPORT(0x03c92e3c, &seekStream64);
 BOTW_EXPORT(0x03c9a998, &seekStream64);
@@ -166,5 +172,52 @@ BOTW_EXPORT(0x03cc584c, &checkStreamAvailable);
 BOTW_EXPORT(0x03cc608c, &checkStreamAvailable);
 BOTW_EXPORT(0x03cc6918, &checkStreamAvailable);
 BOTW_EXPORT(0x03cc7500, &checkStreamAvailable);
+
+BOTW_EXPORT(0x03c93088, &skipStream64);
+BOTW_EXPORT(0x03c9ab6c, &skipStream64);
+BOTW_EXPORT(0x03c9c270, &skipStream64);
+BOTW_EXPORT(0x03c9d9a4, &skipStream64);
+BOTW_EXPORT(0x03c9e8f0, &skipStream64);
+BOTW_EXPORT(0x03c9f154, &skipStream64);
+BOTW_EXPORT(0x03c9ff34, &skipStream64);
+BOTW_EXPORT(0x03ca0718, &skipStream64);
+BOTW_EXPORT(0x03ca19c8, &skipStream64);
+BOTW_EXPORT(0x03ca36f0, &skipStream64);
+BOTW_EXPORT(0x03ca455c, &skipStream64);
+BOTW_EXPORT(0x03ca4dec, &skipStream64);
+BOTW_EXPORT(0x03ca55b4, &skipStream64);
+BOTW_EXPORT(0x03ca6270, &skipStream64);
+BOTW_EXPORT(0x03ca7480, &skipStream64);
+BOTW_EXPORT(0x03ca7bdc, &skipStream64);
+BOTW_EXPORT(0x03ca845c, &skipStream64);
+BOTW_EXPORT(0x03cac118, &skipStream64);
+BOTW_EXPORT(0x03caef68, &skipStream64);
+BOTW_EXPORT(0x03cb2c5c, &skipStream64);
+BOTW_EXPORT(0x03cb4048, &skipStream64);
+BOTW_EXPORT(0x03cb46b8, &skipStream64);
+BOTW_EXPORT(0x03cb5108, &skipStream64);
+BOTW_EXPORT(0x03cb5aa0, &skipStream64);
+BOTW_EXPORT(0x03cb832c, &skipStream64);
+BOTW_EXPORT(0x03cb8c9c, &skipStream64);
+BOTW_EXPORT(0x03cb9580, &skipStream64);
+BOTW_EXPORT(0x03cba598, &skipStream64);
+BOTW_EXPORT(0x03cbac7c, &skipStream64);
+BOTW_EXPORT(0x03cbb450, &skipStream64);
+BOTW_EXPORT(0x03cbca5c, &skipStream64);
+BOTW_EXPORT(0x03cbd2f8, &skipStream64);
+BOTW_EXPORT(0x03cbde18, &skipStream64);
+BOTW_EXPORT(0x03cbf3c8, &skipStream64);
+BOTW_EXPORT(0x03cbfb74, &skipStream64);
+BOTW_EXPORT(0x03cc01dc, &skipStream64);
+BOTW_EXPORT(0x03cc0858, &skipStream64);
+BOTW_EXPORT(0x03cc1f64, &skipStream64);
+BOTW_EXPORT(0x03cc25e0, &skipStream64);
+BOTW_EXPORT(0x03cc390c, &skipStream64);
+BOTW_EXPORT(0x03cc4750, &skipStream64);
+BOTW_EXPORT(0x03cc51c4, &skipStream64);
+BOTW_EXPORT(0x03cc58f0, &skipStream64);
+BOTW_EXPORT(0x03cc6130, &skipStream64);
+BOTW_EXPORT(0x03cc6a50, &skipStream64);
+BOTW_EXPORT(0x03cc7638, &skipStream64);
 
 } // namespace sead
