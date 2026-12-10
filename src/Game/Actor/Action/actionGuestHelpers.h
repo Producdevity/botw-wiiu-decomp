@@ -129,4 +129,28 @@ inline f64 bitsToDouble(u64 bits) {
     return out;
 }
 
+inline s32 floatToS32(f64 value) {
+    if (std::isnan(value))
+        return static_cast<s32>(0x80000000u);
+    if (value >= 2147483647.0)
+        return 0x7FFFFFFF;
+    if (value <= -2147483648.0)
+        return static_cast<s32>(0x80000000u);
+    return static_cast<s32>(value);
+}
+
+inline f64 floatToFctiwzDouble(f64 value) {
+    u64 bits = 0xFFF8000000000000ull | static_cast<u32>(floatToS32(value));
+    return bitsToDouble(bits);
+}
+
+inline u32 countLeadingZeros(u32 value) {
+    return value ? static_cast<u32>(__builtin_clz(value)) : 32u;
+}
+
+inline u32 rotateLeft32(u32 value, u32 shift) {
+    u32 s = shift & 31u;
+    return s ? ((value << s) | (value >> (32u - s))) : value;
+}
+
 } // namespace uking::action::detail
