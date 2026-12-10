@@ -8,6 +8,7 @@ namespace uking::ai {
 class RailMoveRndIgnrStopPlayAS : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
 
     void loadParams_();

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class ForestGiantRecognizeTarget : public ksys::act::ai::Ai {
   public:
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(ForestGiantRecognizeTarget, 0x20);

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GuardianMiniFinalBattle : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
     bool handleMessage_(const ksys::Message& msg);

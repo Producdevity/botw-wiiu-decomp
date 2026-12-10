@@ -8,6 +8,7 @@ namespace uking::ai {
 class SiteBossPierceBulletAttack : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
+    void calc_();
 };
 
 } // namespace uking::ai

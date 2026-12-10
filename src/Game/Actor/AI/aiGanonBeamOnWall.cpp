@@ -6,6 +6,11 @@ bool GanonBeamOnWall::init_(sead::Heap* heap) {
     return botw::abi::call<bool>(0x027231fcu, this, heap);
 }
 
+void GanonBeamOnWall::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x027233b4u, this, params);
+    mFlags.set(Flag_Changeable);
+}
+
 void GanonBeamOnWall::leave_() { botw::abi::call<void>(0x02724a1cu, this); }
 
 bool GanonBeamOnWall::checkDerivedRuntimeTypeInfo(
@@ -21,6 +26,7 @@ void GanonBeamOnWall::loadParams_() { botw::abi::call<void>(0x02724aa4u, this); 
 
 BOTW_EXPORT(0x02636524, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02722ee0u>);
 BOTW_EXPORT(0x02636578, &GanonBeamOnWall::init_);
+BOTW_EXPORT(0x0263657c, &GanonBeamOnWall::enter_);
 BOTW_EXPORT(0x026365b8, &GanonBeamOnWall::leave_);
 BOTW_EXPORT(0x02636640, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0263667c, &aiPostLeave);

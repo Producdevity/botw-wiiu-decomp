@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiEnemyLost.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
@@ -12,6 +13,12 @@ void EnemyLost::loadParams_() {
 }
 
 bool EnemyLost::init_(sead::Heap* heap) { return true; }
+
+void EnemyLost::enter_(ksys::act::ai::InlineParamPack* params) {
+    auto* state = actorState(rawPtr(mActor));
+    state->mActorFlags2 = static_cast<u32>(state->mActorFlags2) & ~0x03000000u;
+    vcallSelf<void, 0x114u>(this, params);
+}
 
 void EnemyLost::leave_() {}
 
@@ -32,6 +39,7 @@ BOTW_EXPORT(0x025baa68, &EnemyLost::loadParams_);
 
 BOTW_EXPORT(0x025ba678, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x025ba6cc, &EnemyLost::init_);
+BOTW_EXPORT(0x025ba6d4, &EnemyLost::enter_);
 BOTW_EXPORT(0x025baa64, &EnemyLost::leave_);
 BOTW_EXPORT(0x025bb2cc, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x025bb314, &EnemyLost::checkDerivedRuntimeTypeInfo);

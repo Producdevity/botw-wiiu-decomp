@@ -1,6 +1,9 @@
 #include "Game/Actor/AI/aiViewWaitWithFaceView.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
+
+void ViewWaitWithFaceView::leave_() { botw::abi::call<void>(0x02950880u, rawPtr(mActor)); }
 
 bool ViewWaitWithFaceView::isChangeable() const { return forwardChildBool<0x34u>(this); }
 
@@ -14,6 +17,7 @@ bool ViewWaitWithFaceView::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x02962c68, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x02962d40, &ViewWaitWithFaceView::leave_);
 BOTW_EXPORT(0x02962e30, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02962e6c, &aiPostLeave);
 BOTW_EXPORT(0x02962e78, &ViewWaitWithFaceView::isChangeable);

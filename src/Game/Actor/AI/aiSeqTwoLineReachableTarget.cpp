@@ -11,6 +11,10 @@ void SeqTwoLineReachableTarget::loadParams_() {
 
 bool SeqTwoLineReachableTarget::init_(sead::Heap* heap) { return true; }
 
+void SeqTwoLineReachableTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    vcallSelf<void, 0x114u>(this, params);
+}
+
 void SeqTwoLineReachableTarget::leave_() {}
 
 bool SeqTwoLineReachableTarget::checkDerivedRuntimeTypeInfo(
@@ -25,6 +29,7 @@ BOTW_EXPORT(0x02898f4c, &SeqTwoLineReachableTarget::loadParams_);
 
 BOTW_EXPORT(0x02898c5c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02898cb0, &SeqTwoLineReachableTarget::init_);
+BOTW_EXPORT(0x02898cb8, &SeqTwoLineReachableTarget::enter_);
 BOTW_EXPORT(0x02898f48, &SeqTwoLineReachableTarget::leave_);
 BOTW_EXPORT(0x028990c8, &SeqTwoLineReachableTarget::checkDerivedRuntimeTypeInfo);
 

@@ -6,6 +6,17 @@ bool ZoraHeroSoulGiftRoot::init_(sead::Heap* heap) {
     return botw::abi::call<bool>(0x026a7f90u, this, heap);
 }
 
+void ZoraHeroSoulGiftRoot::calc_() {
+    botw::abi::call<void>(0x026a80e8u, this);
+    s32 timer = mGiftTimer;
+    if (timer != 0) {
+        --timer;
+        mGiftTimer = timer;
+        if (timer == 1)
+            mIsGiftReady = true;
+    }
+}
+
 bool ZoraHeroSoulGiftRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -19,6 +30,7 @@ void ZoraHeroSoulGiftRoot::loadParams_() { botw::abi::call<void>(0x026a82ccu, th
 
 BOTW_EXPORT(0x029ac200, &ksys::act::ai::ActionBase::destroyBaseDefault<0x026a7f3cu>);
 BOTW_EXPORT(0x029ac254, &ZoraHeroSoulGiftRoot::init_);
+BOTW_EXPORT(0x029ac2a8, &ZoraHeroSoulGiftRoot::calc_);
 BOTW_EXPORT(0x029ac62c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x029ac668, &aiPostLeave);
 BOTW_EXPORT(0x029ac674, &ZoraHeroSoulGiftRoot::checkDerivedRuntimeTypeInfo);

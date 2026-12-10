@@ -9,6 +9,7 @@ class NPCSuspend : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 
@@ -18,6 +19,10 @@ class NPCSuspend : public ksys::act::ai::Ai {
     gptr<const be<s32>> mRetryCount_s{};
     gptr<const be<f32>> mSearchRadius_s{};
     sead::SafeString mASName_d{};
+    be<s32> mRetryCount{};
+    be<f32> mWaitTimer{};
+    be<f32> mWaitDuration{};
+    be<f32> mSuspendTimer{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCSuspend, mWaitTime_s, 0x20);
@@ -25,8 +30,12 @@ class NPCSuspend : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NPCSuspend, mRetryCount_s, 0x28);
         BOTW_CHECK_OFFSET(NPCSuspend, mSearchRadius_s, 0x2c);
         BOTW_CHECK_OFFSET(NPCSuspend, mASName_d, 0x30);
+        BOTW_CHECK_OFFSET(NPCSuspend, mRetryCount, 0x38);
+        BOTW_CHECK_OFFSET(NPCSuspend, mWaitTimer, 0x3c);
+        BOTW_CHECK_OFFSET(NPCSuspend, mWaitDuration, 0x40);
+        BOTW_CHECK_OFFSET(NPCSuspend, mSuspendTimer, 0x44);
     }
 };
-BOTW_CHECK_SIZE(NPCSuspend, 0x38);
+BOTW_CHECK_SIZE(NPCSuspend, 0x48);
 
 } // namespace uking::ai

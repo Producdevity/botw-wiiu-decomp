@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiDungeonCannonBallAutoDelete.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
 
@@ -13,6 +14,15 @@ bool DungeonCannonBallAutoDelete::checkDerivedRuntimeTypeInfo(
 
 bool DungeonCannonBallAutoDelete::init_(sead::Heap* heap) { return true; }
 
+void DungeonCannonBallAutoDelete::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    const f32 time = static_cast<f32>(static_cast<s32>(*mTriggerVelocityKeepTime_s));
+    mKeepTime = time;
+    mKeepTimer = time;
+    mDeleteTimer = -1.0f;
+    aiChangeChildRaw(this, rodataStr<0x100e4da4u>("通常"), nullptr);
+}
+
 void DungeonCannonBallAutoDelete::leave_() {}
 
 void DungeonCannonBallAutoDelete::loadParams_() {
@@ -23,6 +33,7 @@ void DungeonCannonBallAutoDelete::loadParams_() {
 BOTW_EXPORT(0x02582d50, &DungeonCannonBallAutoDelete::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02582a68, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02582abc, &DungeonCannonBallAutoDelete::init_);
+BOTW_EXPORT(0x02582ac4, &DungeonCannonBallAutoDelete::enter_);
 BOTW_EXPORT(0x02582be4, &DungeonCannonBallAutoDelete::leave_);
 BOTW_EXPORT(0x02582be8, &DungeonCannonBallAutoDelete::loadParams_);
 

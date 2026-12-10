@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class DogNormal : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     void leave_();
@@ -30,6 +31,8 @@ class DogNormal : public ksys::act::ai::Ai {
     gptr<const be<f32>> mFramesKeepMaxFriendly_s{};
     gptr<const be<f32>> mFramesStayAfterLead_s{};
     gptr<const be<f32>> mAngleTurnToPlayer_s{};
+    be<f32> mFriendTickTimer{};
+    be<f32> mFriendTickDuration{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DogNormal, mNumFriendlyFoodForLeadTreasure_s, 0x29c);
@@ -49,8 +52,10 @@ class DogNormal : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(DogNormal, mFramesKeepMaxFriendly_s, 0x2d4);
         BOTW_CHECK_OFFSET(DogNormal, mFramesStayAfterLead_s, 0x2d8);
         BOTW_CHECK_OFFSET(DogNormal, mAngleTurnToPlayer_s, 0x2dc);
+        BOTW_CHECK_OFFSET(DogNormal, mFriendTickTimer, 0x2e0);
+        BOTW_CHECK_OFFSET(DogNormal, mFriendTickDuration, 0x2e4);
     }
 };
-BOTW_CHECK_SIZE(DogNormal, 0x2e0);
+BOTW_CHECK_SIZE(DogNormal, 0x2e8);
 
 } // namespace uking::ai
