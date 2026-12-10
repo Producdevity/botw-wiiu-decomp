@@ -15,6 +15,9 @@ bool MimicFreeze::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007c5f0u>>(type);
 }
 
+void MimicFreeze::loadParams_() { botw::abi::tail_call<void>(0x02232514u, this); }
+
+BOTW_EXPORT(0x022f70fc, &MimicFreeze::loadParams_);
 BOTW_EXPORT(0x022f6ea0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);
 BOTW_EXPORT(0x022f73c8, &MimicFreeze::checkDerivedRuntimeTypeInfo);
 

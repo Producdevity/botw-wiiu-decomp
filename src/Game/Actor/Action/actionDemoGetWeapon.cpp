@@ -14,6 +14,13 @@ bool DemoGetWeapon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100305e4u>>(type);
 }
 
+bool DemoGetWeapon::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x031124f8u, this, heap);
+}
+void DemoGetWeapon::loadParams_() { botw::abi::tail_call<void>(0x03112500u, this); }
+
+BOTW_EXPORT(0x021589a0, &DemoGetWeapon::init_);
+BOTW_EXPORT(0x021589a4, &DemoGetWeapon::loadParams_);
 BOTW_EXPORT(0x02158804, &ksys::act::ai::ActionBase::destroyBaseDefault<0x03112434u>);
 BOTW_EXPORT(0x02158c74, &DemoGetWeapon::checkDerivedRuntimeTypeInfo);
 

@@ -26,6 +26,9 @@ void Vanish::loadParams_() {
     getStaticParam(&mNoDrop_s, "NoDrop");
 }
 
+void Vanish::calc_() { botw::abi::tail_call<void>(0x0242a690u, this); }
+
+BOTW_EXPORT(0x02445578, &Vanish::calc_);
 BOTW_EXPORT(0x024458c4, &Vanish::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024453b0, &Vanish::init_);
 BOTW_EXPORT(0x0244557c, &Vanish::leave_);

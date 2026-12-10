@@ -21,6 +21,15 @@ bool FreeMoveToTargetInWataer::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005cb48u>>(type);
 }
 
+bool FreeMoveToTargetInWataer::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0222f1f8u, this, heap);
+}
+void FreeMoveToTargetInWataer::calc_() { botw::abi::tail_call<void>(0x0222f274u, this); }
+void FreeMoveToTargetInWataer::leave_() { botw::abi::tail_call<void>(0x0222f338u, this); }
+
+BOTW_EXPORT(0x0222fc10, &FreeMoveToTargetInWataer::init_);
+BOTW_EXPORT(0x0222fcd4, &FreeMoveToTargetInWataer::calc_);
+BOTW_EXPORT(0x0222fcd8, &FreeMoveToTargetInWataer::leave_);
 BOTW_EXPORT(0x0222fcdc, &FreeMoveToTargetInWataer::loadParams_);
 
 BOTW_EXPORT(0x0222fbbc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0222f1a4u>);

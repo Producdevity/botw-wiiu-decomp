@@ -13,6 +13,11 @@ bool EventInitTalkAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102a5668u>>(type);
 }
 
+void EventInitTalkAction::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x030ea2ccu, this, params);
+}
+
+BOTW_EXPORT(0x032b5320, &EventInitTalkAction::enter_);
 BOTW_EXPORT(0x032b52b4, &constructAction<EventInitTalkAction, 0x102a5698u>);
 BOTW_EXPORT(0x032b53d0, &EventInitTalkAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x032b548c, &ksys::act::ai::ActionBase::destroyActionDefault);

@@ -21,6 +21,13 @@ bool HorseSaddleBindAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102a8becu>>(type);
 }
 
+bool HorseSaddleBindAction::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x032cfbe8u, this, heap);
+}
+void HorseSaddleBindAction::calc_() { botw::abi::tail_call<void>(0x032cfc2cu, this); }
+
+BOTW_EXPORT(0x032cea80, &HorseSaddleBindAction::init_);
+BOTW_EXPORT(0x032ced74, &HorseSaddleBindAction::calc_);
 BOTW_EXPORT(0x032ceeb4, &HorseSaddleBindAction::loadParams_);
 
 BOTW_EXPORT(0x032cea2c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x032cfb3cu>);

@@ -12,6 +12,15 @@ bool DgnObjDLCSpurGearB01::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1000cad4u>>(type);
 }
 
+bool DgnObjDLCSpurGearB01::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0224dd90u, this, heap);
+}
+void DgnObjDLCSpurGearB01::leave_() { botw::abi::tail_call<void>(0x0224e464u, this); }
+void DgnObjDLCSpurGearB01::loadParams_() { botw::abi::tail_call<void>(0x0224e508u, this); }
+
+BOTW_EXPORT(0x02075e84, &DgnObjDLCSpurGearB01::init_);
+BOTW_EXPORT(0x02075f3c, &DgnObjDLCSpurGearB01::leave_);
+BOTW_EXPORT(0x02075f40, &DgnObjDLCSpurGearB01::loadParams_);
 BOTW_EXPORT(0x02075e30, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0224dd18u>);
 BOTW_EXPORT(0x0207601c, &DgnObjDLCSpurGearB01::checkDerivedRuntimeTypeInfo);
 

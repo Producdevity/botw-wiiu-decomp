@@ -20,6 +20,9 @@ bool ArrowSkyShootMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001d1d8u>>(type);
 }
 
+void ArrowSkyShootMove::calc_() { botw::abi::tail_call<void>(0x020e45dcu, this); }
+
+BOTW_EXPORT(0x020e9314, &ArrowSkyShootMove::calc_);
 BOTW_EXPORT(0x020e932c, &ArrowSkyShootMove::loadParams_);
 
 BOTW_EXPORT(0x020ea378, &ArrowSkyShootMove::checkDerivedRuntimeTypeInfo);

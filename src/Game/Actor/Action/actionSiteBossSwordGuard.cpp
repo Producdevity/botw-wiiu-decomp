@@ -16,6 +16,9 @@ bool SiteBossSwordGuard::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a536cu>>(type);
 }
 
+void SiteBossSwordGuard::loadParams_() { botw::abi::tail_call<void>(0x0226b3ccu, this); }
+
+BOTW_EXPORT(0x023df960, &SiteBossSwordGuard::loadParams_);
 BOTW_EXPORT(0x023dff8c, &SiteBossSwordGuard::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x023df3d0,

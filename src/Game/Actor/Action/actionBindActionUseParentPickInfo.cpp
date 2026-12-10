@@ -15,6 +15,15 @@ bool BindActionUseParentPickInfo::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10025b20u>>(type);
 }
 
+bool BindActionUseParentPickInfo::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0211754cu, this, heap);
+}
+void BindActionUseParentPickInfo::calc_() { botw::abi::tail_call<void>(0x02117718u, this); }
+void BindActionUseParentPickInfo::loadParams_() { botw::abi::tail_call<void>(0x02117804u, this); }
+
+BOTW_EXPORT(0x02118254, &BindActionUseParentPickInfo::init_);
+BOTW_EXPORT(0x021182ac, &BindActionUseParentPickInfo::calc_);
+BOTW_EXPORT(0x021182ec, &BindActionUseParentPickInfo::loadParams_);
 BOTW_EXPORT(0x02118200, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021174c8u>);
 BOTW_EXPORT(0x021183cc, &BindActionUseParentPickInfo::checkDerivedRuntimeTypeInfo);
 

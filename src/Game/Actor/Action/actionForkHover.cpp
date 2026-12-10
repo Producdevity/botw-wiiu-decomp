@@ -14,6 +14,21 @@ bool ForkHover::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100548d4u>>(type);
 }
 
+bool ForkHover::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022a01c0u, this, heap);
+}
+void ForkHover::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022a01c4u, this, params);
+}
+void ForkHover::calc_() { botw::abi::tail_call<void>(0x022a01fcu, this); }
+void ForkHover::leave_() { botw::abi::tail_call<void>(0x022a02a8u, this); }
+void ForkHover::loadParams_() { botw::abi::tail_call<void>(0x022a02acu, this); }
+
+BOTW_EXPORT(0x0220e218, &ForkHover::init_);
+BOTW_EXPORT(0x0220e21c, &ForkHover::enter_);
+BOTW_EXPORT(0x0220e220, &ForkHover::calc_);
+BOTW_EXPORT(0x0220e224, &ForkHover::leave_);
+BOTW_EXPORT(0x0220e228, &ForkHover::loadParams_);
 BOTW_EXPORT(0x0220e1c4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022316e4u>);
 BOTW_EXPORT(0x0220e30c, &ForkHover::checkDerivedRuntimeTypeInfo);
 

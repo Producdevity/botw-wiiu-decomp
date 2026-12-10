@@ -14,6 +14,13 @@ bool SystemHideChase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100af004u>>(type);
 }
 
+bool SystemHideChase::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02419ba4u, this, heap);
+}
+void SystemHideChase::leave_() { botw::abi::tail_call<void>(0x0241a10cu, this); }
+
+BOTW_EXPORT(0x0241a6e0, &SystemHideChase::init_);
+BOTW_EXPORT(0x0241a754, &SystemHideChase::leave_);
 BOTW_EXPORT(0x0241a68c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02419b50u>);
 BOTW_EXPORT(0x0241ab78, &SystemHideChase::checkDerivedRuntimeTypeInfo);
 

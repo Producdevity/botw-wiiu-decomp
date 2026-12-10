@@ -11,6 +11,15 @@ bool NPCLerpDynAS::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100841f4u>>(type);
 }
 
+void NPCLerpDynAS::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x03324f50u, this, params);
+}
+void NPCLerpDynAS::calc_() { botw::abi::tail_call<void>(0x03325260u, this); }
+void NPCLerpDynAS::leave_() { botw::abi::tail_call<void>(0x033255b8u, this); }
+
+BOTW_EXPORT(0x023191b4, &NPCLerpDynAS::enter_);
+BOTW_EXPORT(0x023191b8, &NPCLerpDynAS::calc_);
+BOTW_EXPORT(0x023191bc, &NPCLerpDynAS::leave_);
 BOTW_EXPORT(0x023195c4, &NPCLerpDynAS::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -12,6 +12,17 @@ bool EnemyFortressChatSpeak::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100390ccu>>(type);
 }
 
+void EnemyFortressChatSpeak::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02186788u, this, params);
+}
+void EnemyFortressChatSpeak::calc_() { botw::abi::tail_call<void>(0x02186844u, this); }
+void EnemyFortressChatSpeak::leave_() { botw::abi::tail_call<void>(0x0218693cu, this); }
+void EnemyFortressChatSpeak::loadParams_() { botw::abi::tail_call<void>(0x02186940u, this); }
+
+BOTW_EXPORT(0x0218602c, &EnemyFortressChatSpeak::enter_);
+BOTW_EXPORT(0x02186030, &EnemyFortressChatSpeak::calc_);
+BOTW_EXPORT(0x02186034, &EnemyFortressChatSpeak::leave_);
+BOTW_EXPORT(0x02186230, &EnemyFortressChatSpeak::loadParams_);
 BOTW_EXPORT(0x02186360, &EnemyFortressChatSpeak::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

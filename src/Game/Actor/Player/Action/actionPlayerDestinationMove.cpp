@@ -14,6 +14,11 @@ bool PlayerDestinationMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101ccb84u>>(type);
 }
 
+void PlayerDestinationMove::calc_() { botw::abi::tail_call<void>(0x02c7fdd0u, this); }
+void PlayerDestinationMove::leave_() { botw::abi::tail_call<void>(0x02c81850u, this); }
+
+BOTW_EXPORT(0x02c7e988, &PlayerDestinationMove::calc_);
+BOTW_EXPORT(0x02c7e98c, &PlayerDestinationMove::leave_);
 BOTW_EXPORT(0x02c7f1d0, &PlayerDestinationMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c7f350, &ksys::act::ai::ActionBase::destroyActionDefault);
 

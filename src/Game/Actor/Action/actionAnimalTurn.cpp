@@ -20,6 +20,13 @@ bool AnimalTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10018594u>>(type);
 }
 
+bool AnimalTurn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023572e4u, this, heap);
+}
+void AnimalTurn::leave_() { botw::abi::tail_call<void>(0x02357394u, this); }
+
+BOTW_EXPORT(0x020c9284, &AnimalTurn::init_);
+BOTW_EXPORT(0x020c9ba0, &AnimalTurn::leave_);
 BOTW_EXPORT(0x020c9ba4, &AnimalTurn::loadParams_);
 
 BOTW_EXPORT(0x020c9230, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02357290u>);

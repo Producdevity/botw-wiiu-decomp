@@ -12,6 +12,9 @@ bool BindActionForManyActor::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10025988u>>(type);
 }
 
+void BindActionForManyActor::leave_() { botw::abi::tail_call<void>(0x0326182cu, this); }
+
+BOTW_EXPORT(0x02117800, &BindActionForManyActor::leave_);
 BOTW_EXPORT(0x0211809c, &BindActionForManyActor::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

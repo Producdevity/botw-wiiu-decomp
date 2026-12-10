@@ -12,6 +12,13 @@ bool SubAnmBlownOff::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100aae44u>>(type);
 }
 
+bool SubAnmBlownOff::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020cd424u, this, heap);
+}
+void SubAnmBlownOff::calc_() { botw::abi::tail_call<void>(0x020cd870u, this); }
+
+BOTW_EXPORT(0x02403fc4, &SubAnmBlownOff::init_);
+BOTW_EXPORT(0x0240402c, &SubAnmBlownOff::calc_);
 BOTW_EXPORT(0x02403f70, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020cd3d0u>);
 BOTW_EXPORT(0x024041ec, &SubAnmBlownOff::checkDerivedRuntimeTypeInfo);
 

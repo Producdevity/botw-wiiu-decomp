@@ -12,6 +12,11 @@ bool ForkSeqNoWeaponAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005891cu>>(type);
 }
 
+void ForkSeqNoWeaponAttack::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021f5eccu, this, params);
+}
+
+BOTW_EXPORT(0x0221c7a8, &ForkSeqNoWeaponAttack::enter_);
 BOTW_EXPORT(0x0221cc58, &ForkSeqNoWeaponAttack::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

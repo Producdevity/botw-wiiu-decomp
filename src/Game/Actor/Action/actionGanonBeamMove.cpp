@@ -12,6 +12,15 @@ bool GanonBeamMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005edecu>>(type);
 }
 
+bool GanonBeamMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02110a84u, this, heap);
+}
+void GanonBeamMove::calc_() { botw::abi::tail_call<void>(0x02110eb8u, this); }
+void GanonBeamMove::leave_() { botw::abi::tail_call<void>(0x021115a4u, this); }
+
+BOTW_EXPORT(0x0223ca5c, &GanonBeamMove::init_);
+BOTW_EXPORT(0x0223cb50, &GanonBeamMove::calc_);
+BOTW_EXPORT(0x0223cb54, &GanonBeamMove::leave_);
 BOTW_EXPORT(0x0223ca08, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021108f0u>);
 BOTW_EXPORT(0x0223ce9c, &GanonBeamMove::checkDerivedRuntimeTypeInfo);
 

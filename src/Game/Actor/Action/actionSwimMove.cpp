@@ -12,6 +12,15 @@ bool SwimMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ad0d0u>>(type);
 }
 
+bool SwimMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x024104b4u, this, heap);
+}
+void SwimMove::calc_() { botw::abi::tail_call<void>(0x024106e4u, this); }
+void SwimMove::leave_() { botw::abi::tail_call<void>(0x02410decu, this); }
+
+BOTW_EXPORT(0x0240fa44, &SwimMove::init_);
+BOTW_EXPORT(0x0240fac0, &SwimMove::calc_);
+BOTW_EXPORT(0x0240fac4, &SwimMove::leave_);
 BOTW_EXPORT(0x0240fbbc, &SwimMove::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

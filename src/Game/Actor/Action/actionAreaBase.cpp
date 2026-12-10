@@ -14,6 +14,9 @@ bool AreaBase::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
 
 void AreaBase::loadParams_() { getMapUnitParam(&mEnableCharacterOn_m, "EnableCharacterOn"); }
 
+void AreaBase::calc_() { botw::abi::tail_call<void>(0x020dd544u, this); }
+
+BOTW_EXPORT(0x020dd5f0, &AreaBase::calc_);
 BOTW_EXPORT(0x020dd724, &AreaBase::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020dd7e0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x020dd5f4, &AreaBase::loadParams_);

@@ -12,6 +12,19 @@ bool ForkLynelBreathShoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10055730u>>(type);
 }
 
+bool ForkLynelBreathShoot::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02227bf0u, this, heap);
+}
+void ForkLynelBreathShoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02227bf8u, this, params);
+}
+void ForkLynelBreathShoot::calc_() { botw::abi::tail_call<void>(0x02227c68u, this); }
+void ForkLynelBreathShoot::leave_() { botw::abi::tail_call<void>(0x02227ce8u, this); }
+
+BOTW_EXPORT(0x02211974, &ForkLynelBreathShoot::init_);
+BOTW_EXPORT(0x02211978, &ForkLynelBreathShoot::enter_);
+BOTW_EXPORT(0x0221197c, &ForkLynelBreathShoot::calc_);
+BOTW_EXPORT(0x02211980, &ForkLynelBreathShoot::leave_);
 BOTW_EXPORT(0x02211920, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02227b90u>);
 BOTW_EXPORT(0x02211f30, &ForkLynelBreathShoot::checkDerivedRuntimeTypeInfo);
 

@@ -14,6 +14,17 @@ bool GetSmallKeyItemGet::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100629dcu>>(type);
 }
 
+void GetSmallKeyItemGet::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022532c0u, this, params);
+}
+void GetSmallKeyItemGet::calc_() { botw::abi::tail_call<void>(0x0225345cu, this); }
+void GetSmallKeyItemGet::leave_() { botw::abi::tail_call<void>(0x0225346cu, this); }
+void GetSmallKeyItemGet::loadParams_() { botw::abi::tail_call<void>(0x022537fcu, this); }
+
+BOTW_EXPORT(0x02254204, &GetSmallKeyItemGet::enter_);
+BOTW_EXPORT(0x02254208, &GetSmallKeyItemGet::calc_);
+BOTW_EXPORT(0x0225420c, &GetSmallKeyItemGet::leave_);
+BOTW_EXPORT(0x02254210, &GetSmallKeyItemGet::loadParams_);
 BOTW_EXPORT(0x022542b4, &GetSmallKeyItemGet::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022543b0, &ksys::act::ai::ActionBase::destroyActionDefault);
 

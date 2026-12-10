@@ -18,6 +18,11 @@ bool Balloon::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10021200u>>(type);
 }
 
+void Balloon::calc_() { botw::abi::tail_call<void>(0x02102254u, this); }
+void Balloon::leave_() { botw::abi::tail_call<void>(0x02102d60u, this); }
+
+BOTW_EXPORT(0x021013fc, &Balloon::calc_);
+BOTW_EXPORT(0x02101400, &Balloon::leave_);
 BOTW_EXPORT(0x02101404, &Balloon::loadParams_);
 
 BOTW_EXPORT(0x021015fc, &Balloon::checkDerivedRuntimeTypeInfo);

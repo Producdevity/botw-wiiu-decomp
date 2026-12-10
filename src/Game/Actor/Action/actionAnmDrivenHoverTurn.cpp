@@ -12,6 +12,13 @@ bool AnmDrivenHoverTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10019698u>>(type);
 }
 
+bool AnmDrivenHoverTurn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020cf5ecu, this, heap);
+}
+void AnmDrivenHoverTurn::leave_() { botw::abi::tail_call<void>(0x020cf9d4u, this); }
+
+BOTW_EXPORT(0x020d007c, &AnmDrivenHoverTurn::init_);
+BOTW_EXPORT(0x020d0494, &AnmDrivenHoverTurn::leave_);
 BOTW_EXPORT(0x020d0028, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020cf58cu>);
 BOTW_EXPORT(0x020d094c, &AnmDrivenHoverTurn::checkDerivedRuntimeTypeInfo);
 

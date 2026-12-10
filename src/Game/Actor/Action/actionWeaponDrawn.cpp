@@ -16,6 +16,13 @@ bool WeaponDrawn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bc480u>>(type);
 }
 
+void WeaponDrawn::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02344914u, this, params);
+}
+void WeaponDrawn::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+
+BOTW_EXPORT(0x02462c00, &WeaponDrawn::enter_);
+BOTW_EXPORT(0x02462c80, &WeaponDrawn::leave_);
 BOTW_EXPORT(0x02462e10, &WeaponDrawn::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02462b30, &constructActionWithPad<WeaponDrawn, 0x100bc504u, 0x02344874u, 0x14u>);

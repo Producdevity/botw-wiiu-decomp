@@ -12,6 +12,13 @@ bool SendMessageBroadCast::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10098d58u>>(type);
 }
 
+bool SendMessageBroadCast::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0239a1acu, this, heap);
+}
+void SendMessageBroadCast::leave_() { botw::abi::tail_call<void>(0x0239a218u, this); }
+
+BOTW_EXPORT(0x0239ac3c, &SendMessageBroadCast::init_);
+BOTW_EXPORT(0x0239ad68, &SendMessageBroadCast::leave_);
 BOTW_EXPORT(0x0239b12c, &SendMessageBroadCast::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

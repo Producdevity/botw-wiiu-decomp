@@ -13,6 +13,9 @@ bool EventMiniGameTimeMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003eea4u>>(type);
 }
 
+void EventMiniGameTimeMove::calc_() { botw::abi::tail_call<void>(0x030ea2ccu, this); }
+
+BOTW_EXPORT(0x021a9be8, &EventMiniGameTimeMove::calc_);
 BOTW_EXPORT(0x021a9af4, &constructAction<EventMiniGameTimeMove, 0x1003eee8u>);
 BOTW_EXPORT(0x021a9b58, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021a9ea8, &EventMiniGameTimeMove::checkDerivedRuntimeTypeInfo);

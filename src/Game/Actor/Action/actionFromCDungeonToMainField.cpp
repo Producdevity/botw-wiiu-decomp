@@ -14,6 +14,17 @@ bool FromCDungeonToMainField::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005d498u>>(type);
 }
 
+bool FromCDungeonToMainField::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021399c4u, this, heap);
+}
+void FromCDungeonToMainField::calc_() { botw::abi::tail_call<void>(0x021399ecu, this); }
+void FromCDungeonToMainField::leave_() { botw::abi::tail_call<void>(0x021399f0u, this); }
+void FromCDungeonToMainField::loadParams_() { botw::abi::tail_call<void>(0x021399f4u, this); }
+
+BOTW_EXPORT(0x02233018, &FromCDungeonToMainField::init_);
+BOTW_EXPORT(0x022331a4, &FromCDungeonToMainField::calc_);
+BOTW_EXPORT(0x022331a8, &FromCDungeonToMainField::leave_);
+BOTW_EXPORT(0x022331ac, &FromCDungeonToMainField::loadParams_);
 BOTW_EXPORT(0x02232fc4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02139970u>);
 BOTW_EXPORT(0x02233b78, &FromCDungeonToMainField::checkDerivedRuntimeTypeInfo);
 

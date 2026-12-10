@@ -16,6 +16,11 @@ bool ForkKnockBackNoRot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100552a4u>>(type);
 }
 
+void ForkKnockBackNoRot::calc_() { botw::abi::tail_call<void>(0x022c53a0u, this); }
+void ForkKnockBackNoRot::loadParams_() { botw::abi::tail_call<void>(0x022c4d7cu, this); }
+
+BOTW_EXPORT(0x02210bfc, &ForkKnockBackNoRot::calc_);
+BOTW_EXPORT(0x02210c04, &ForkKnockBackNoRot::loadParams_);
 BOTW_EXPORT(0x02210cf0, &ForkKnockBackNoRot::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02210afc,

@@ -22,6 +22,9 @@ bool TimeredNeckSpin::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b28b0u>>(type);
 }
 
+void TimeredNeckSpin::leave_() { botw::abi::tail_call<void>(0x02309b60u, this); }
+
+BOTW_EXPORT(0x0242afa0, &TimeredNeckSpin::leave_);
 BOTW_EXPORT(0x0242afa4, &TimeredNeckSpin::loadParams_);
 
 BOTW_EXPORT(0x0242b120, &TimeredNeckSpin::checkDerivedRuntimeTypeInfo);

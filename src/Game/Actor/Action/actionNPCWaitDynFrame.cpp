@@ -13,6 +13,15 @@ bool NPCWaitDynFrame::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100886d0u>>(type);
 }
 
+bool NPCWaitDynFrame::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0233c180u, this, heap);
+}
+void NPCWaitDynFrame::calc_() { botw::abi::tail_call<void>(0x0233c1f0u, this); }
+void NPCWaitDynFrame::leave_() { botw::abi::tail_call<void>(0x0233c254u, this); }
+
+BOTW_EXPORT(0x0233b7e0, &NPCWaitDynFrame::init_);
+BOTW_EXPORT(0x0233b850, &NPCWaitDynFrame::calc_);
+BOTW_EXPORT(0x0233b854, &NPCWaitDynFrame::leave_);
 BOTW_EXPORT(0x0233b78c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0233c12cu>);
 BOTW_EXPORT(0x0233bf4c, &NPCWaitDynFrame::checkDerivedRuntimeTypeInfo);
 

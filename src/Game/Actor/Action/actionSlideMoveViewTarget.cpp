@@ -13,6 +13,9 @@ bool SlideMoveViewTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a68ccu>>(type);
 }
 
+void SlideMoveViewTarget::leave_() { botw::abi::tail_call<void>(0x022fa2f8u, this); }
+
+BOTW_EXPORT(0x023e853c, &SlideMoveViewTarget::leave_);
 BOTW_EXPORT(0x023e8834, &SlideMoveViewTarget::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

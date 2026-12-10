@@ -13,6 +13,13 @@ bool SpinFlyAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a7c40u>>(type);
 }
 
+bool SpinFlyAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022e5da0u, this, heap);
+}
+void SpinFlyAttack::leave_() { botw::abi::tail_call<void>(0x022e5df8u, this); }
+
+BOTW_EXPORT(0x023ed718, &SpinFlyAttack::init_);
+BOTW_EXPORT(0x023ed7a4, &SpinFlyAttack::leave_);
 BOTW_EXPORT(0x023ed6c4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e6184u>);
 BOTW_EXPORT(0x023edaa8, &SpinFlyAttack::checkDerivedRuntimeTypeInfo);
 

@@ -14,6 +14,9 @@ bool BowArrowReload::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002737cu>>(type);
 }
 
+void BowArrowReload::calc_() { botw::abi::tail_call<void>(0x03261828u, this); }
+
+BOTW_EXPORT(0x02121ec0, &BowArrowReload::calc_);
 BOTW_EXPORT(0x021223e8, &BowArrowReload::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02121e24, &constructActionWithPad<BowArrowReload, 0x1002740cu, 0x03261350u, 0x7cu>);

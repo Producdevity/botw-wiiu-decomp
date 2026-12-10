@@ -14,6 +14,15 @@ bool GuardianBeamFire::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10068120u>>(type);
 }
 
+void GuardianBeamFire::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02110b50u, this, params);
+}
+void GuardianBeamFire::calc_() { botw::abi::tail_call<void>(0x02110eb8u, this); }
+void GuardianBeamFire::leave_() { botw::abi::tail_call<void>(0x021115a4u, this); }
+
+BOTW_EXPORT(0x0226dd20, &GuardianBeamFire::enter_);
+BOTW_EXPORT(0x0226dd24, &GuardianBeamFire::calc_);
+BOTW_EXPORT(0x0226dd28, &GuardianBeamFire::leave_);
 BOTW_EXPORT(0x0226dcc8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021108f0u>);
 BOTW_EXPORT(0x0226e228, &GuardianBeamFire::checkDerivedRuntimeTypeInfo);
 

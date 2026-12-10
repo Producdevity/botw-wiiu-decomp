@@ -17,6 +17,9 @@ bool ArmorBindNodeAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10299804u>>(type);
 }
 
+void ArmorBindNodeAction::calc_() { botw::abi::tail_call<void>(0x03260264u, this); }
+
+BOTW_EXPORT(0x032602d0, &ArmorBindNodeAction::calc_);
 BOTW_EXPORT(0x032600b8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0326031c, &ArmorBindNodeAction::loadParams_);
 BOTW_EXPORT(0x03260798, &ArmorBindNodeAction::checkDerivedRuntimeTypeInfo);

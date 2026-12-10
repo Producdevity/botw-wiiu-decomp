@@ -20,6 +20,19 @@ bool ForkASTrgShootArrowWithBaseBone::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004e62cu>>(type);
 }
 
+bool ForkASTrgShootArrowWithBaseBone::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021f0a4cu, this, heap);
+}
+void ForkASTrgShootArrowWithBaseBone::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021f0a54u, this, params);
+}
+void ForkASTrgShootArrowWithBaseBone::calc_() { botw::abi::tail_call<void>(0x021f1144u, this); }
+void ForkASTrgShootArrowWithBaseBone::leave_() { botw::abi::tail_call<void>(0x021f1254u, this); }
+
+BOTW_EXPORT(0x021f1c3c, &ForkASTrgShootArrowWithBaseBone::init_);
+BOTW_EXPORT(0x021f1c40, &ForkASTrgShootArrowWithBaseBone::enter_);
+BOTW_EXPORT(0x021f1c44, &ForkASTrgShootArrowWithBaseBone::calc_);
+BOTW_EXPORT(0x021f1c48, &ForkASTrgShootArrowWithBaseBone::leave_);
 BOTW_EXPORT(0x021f1c4c, &ForkASTrgShootArrowWithBaseBone::loadParams_);
 
 BOTW_EXPORT(0x021f1be8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021f09f8u>);

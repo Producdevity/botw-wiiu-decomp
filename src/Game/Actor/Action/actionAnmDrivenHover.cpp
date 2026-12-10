@@ -14,6 +14,17 @@ bool AnmDrivenHover::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100193c4u>>(type);
 }
 
+bool AnmDrivenHover::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020cf5ecu, this, heap);
+}
+void AnmDrivenHover::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x020cf5f4u, this, params);
+}
+void AnmDrivenHover::leave_() { botw::abi::tail_call<void>(0x020cf9d4u, this); }
+
+BOTW_EXPORT(0x020cf234, &AnmDrivenHover::init_);
+BOTW_EXPORT(0x020cf238, &AnmDrivenHover::enter_);
+BOTW_EXPORT(0x020cf278, &AnmDrivenHover::leave_);
 BOTW_EXPORT(0x020cf1e0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020cf58cu>);
 BOTW_EXPORT(0x020cf3c4, &AnmDrivenHover::checkDerivedRuntimeTypeInfo);
 

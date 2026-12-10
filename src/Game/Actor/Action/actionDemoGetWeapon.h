@@ -7,6 +7,8 @@ namespace uking::action {
 
 class DemoGetWeapon : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(DemoGetWeapon, 0x10);

@@ -14,6 +14,13 @@ bool ForceGetUpWaterFloatFreeze::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10049a54u>>(type);
 }
 
+bool ForceGetUpWaterFloatFreeze::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0245f004u, this, heap);
+}
+void ForceGetUpWaterFloatFreeze::leave_() { botw::abi::tail_call<void>(0x0245d8b4u, this); }
+
+BOTW_EXPORT(0x021ddf90, &ForceGetUpWaterFloatFreeze::init_);
+BOTW_EXPORT(0x021de1f0, &ForceGetUpWaterFloatFreeze::leave_);
 BOTW_EXPORT(0x021ddf3c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0245d6d0u>);
 BOTW_EXPORT(0x021de33c, &ForceGetUpWaterFloatFreeze::checkDerivedRuntimeTypeInfo);
 

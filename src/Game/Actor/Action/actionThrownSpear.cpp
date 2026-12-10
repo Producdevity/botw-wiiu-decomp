@@ -14,6 +14,11 @@ bool ThrownSpear::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 
 void ThrownSpear::loadParams_() { getStaticParam(&mRotSpeedZ_s, "RotSpeedZ"); }
 
+void ThrownSpear::calc_() { botw::abi::tail_call<void>(0x02427844u, this); }
+void ThrownSpear::leave_() { botw::abi::tail_call<void>(0x02427d78u, this); }
+
+BOTW_EXPORT(0x02427d74, &ThrownSpear::calc_);
+BOTW_EXPORT(0x02427e24, &ThrownSpear::leave_);
 BOTW_EXPORT(0x02428138, &ThrownSpear::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024277e0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02427e28, &ThrownSpear::loadParams_);

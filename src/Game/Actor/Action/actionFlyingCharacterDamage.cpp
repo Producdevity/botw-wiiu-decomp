@@ -15,6 +15,21 @@ bool FlyingCharacterDamage::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10047c1cu>>(type);
 }
 
+bool FlyingCharacterDamage::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021d5514u, this, heap);
+}
+void FlyingCharacterDamage::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021d5860u, this, params);
+}
+void FlyingCharacterDamage::calc_() { botw::abi::tail_call<void>(0x021d59ccu, this); }
+void FlyingCharacterDamage::leave_() { botw::abi::tail_call<void>(0x021d5a28u, this); }
+void FlyingCharacterDamage::loadParams_() { botw::abi::tail_call<void>(0x021d5a2cu, this); }
+
+BOTW_EXPORT(0x021d77b0, &FlyingCharacterDamage::init_);
+BOTW_EXPORT(0x021d77b4, &FlyingCharacterDamage::enter_);
+BOTW_EXPORT(0x021d77b8, &FlyingCharacterDamage::calc_);
+BOTW_EXPORT(0x021d77bc, &FlyingCharacterDamage::leave_);
+BOTW_EXPORT(0x021d77c0, &FlyingCharacterDamage::loadParams_);
 BOTW_EXPORT(0x021d786c, &FlyingCharacterDamage::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021d79ac, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021d54c0u>);
 

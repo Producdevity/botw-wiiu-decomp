@@ -13,6 +13,17 @@ bool AmbushThrown::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100168d8u>>(type);
 }
 
+bool AmbushThrown::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023701a4u, this, heap);
+}
+void AmbushThrown::calc_() { botw::abi::tail_call<void>(0x02370420u, this); }
+void AmbushThrown::leave_() { botw::abi::tail_call<void>(0x02370478u, this); }
+void AmbushThrown::loadParams_() { botw::abi::tail_call<void>(0x023704b8u, this); }
+
+BOTW_EXPORT(0x020bf6ec, &AmbushThrown::init_);
+BOTW_EXPORT(0x020bf730, &AmbushThrown::calc_);
+BOTW_EXPORT(0x020bf734, &AmbushThrown::leave_);
+BOTW_EXPORT(0x020bf738, &AmbushThrown::loadParams_);
 BOTW_EXPORT(0x020bf698, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0236fffcu>);
 BOTW_EXPORT(0x020bf810, &AmbushThrown::checkDerivedRuntimeTypeInfo);
 

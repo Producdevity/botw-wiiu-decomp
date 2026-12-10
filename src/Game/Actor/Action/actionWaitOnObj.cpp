@@ -11,6 +11,13 @@ bool WaitOnObj::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b7fa0u>>(type);
 }
 
+bool WaitOnObj::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x024014f0u, this, heap);
+}
+void WaitOnObj::leave_() { botw::abi::tail_call<void>(0x02401d90u, this); }
+
+BOTW_EXPORT(0x0244a854, &WaitOnObj::init_);
+BOTW_EXPORT(0x0244a9e8, &WaitOnObj::leave_);
 BOTW_EXPORT(0x0244a800, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02401490u>);
 BOTW_EXPORT(0x0244ab28, &WaitOnObj::checkDerivedRuntimeTypeInfo);
 

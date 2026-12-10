@@ -23,6 +23,9 @@ bool GanonBeastBeamMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005f1e0u>>(type);
 }
 
+void GanonBeastBeamMove::leave_() { botw::abi::tail_call<void>(0x023ba638u, this); }
+
+BOTW_EXPORT(0x0223e180, &GanonBeastBeamMove::leave_);
 BOTW_EXPORT(0x0223e184, &GanonBeastBeamMove::loadParams_);
 
 BOTW_EXPORT(0x0223d82c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023ba32cu>);

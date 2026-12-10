@@ -7,6 +7,9 @@ namespace uking::action {
 
 class PlayASForDemoPreMove : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
+    void leave_();
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

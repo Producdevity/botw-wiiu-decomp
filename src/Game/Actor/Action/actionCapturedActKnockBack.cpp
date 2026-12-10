@@ -16,6 +16,15 @@ bool CapturedActKnockBack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10029218u>>(type);
 }
 
+void CapturedActKnockBack::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022c539cu, this, params);
+}
+void CapturedActKnockBack::calc_() { botw::abi::tail_call<void>(0x022c53a0u, this); }
+void CapturedActKnockBack::loadParams_() { botw::abi::tail_call<void>(0x022c4d7cu, this); }
+
+BOTW_EXPORT(0x0213261c, &CapturedActKnockBack::enter_);
+BOTW_EXPORT(0x02132620, &CapturedActKnockBack::calc_);
+BOTW_EXPORT(0x02132628, &CapturedActKnockBack::loadParams_);
 BOTW_EXPORT(0x02132720, &CapturedActKnockBack::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02132554,

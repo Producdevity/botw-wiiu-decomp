@@ -13,6 +13,13 @@ bool FreeMoveToNearGround::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005c788u>>(type);
 }
 
+bool FreeMoveToNearGround::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0222f1f8u, this, heap);
+}
+void FreeMoveToNearGround::leave_() { botw::abi::tail_call<void>(0x0222f338u, this); }
+
+BOTW_EXPORT(0x0222e6ec, &FreeMoveToNearGround::init_);
+BOTW_EXPORT(0x0222eaf4, &FreeMoveToNearGround::leave_);
 BOTW_EXPORT(0x0222e698, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0222f1a4u>);
 BOTW_EXPORT(0x0222efa4, &FreeMoveToNearGround::checkDerivedRuntimeTypeInfo);
 

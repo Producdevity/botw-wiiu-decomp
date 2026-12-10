@@ -15,6 +15,13 @@ bool AwarenessShareOnePartsASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001f5b4u>>(type);
 }
 
+void AwarenessShareOnePartsASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02344914u, this, params);
+}
+void AwarenessShareOnePartsASPlay::calc_() { botw::abi::tail_call<void>(0x0234498cu, this); }
+
+BOTW_EXPORT(0x020f6f54, &AwarenessShareOnePartsASPlay::enter_);
+BOTW_EXPORT(0x020f6f58, &AwarenessShareOnePartsASPlay::calc_);
 BOTW_EXPORT(0x020f7478, &AwarenessShareOnePartsASPlay::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

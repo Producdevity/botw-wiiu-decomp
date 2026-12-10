@@ -11,6 +11,15 @@ bool LevelFlyMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100790ecu>>(type);
 }
 
+bool LevelFlyMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022e192cu, this, heap);
+}
+void LevelFlyMove::calc_() { botw::abi::tail_call<void>(0x022e297cu, this); }
+void LevelFlyMove::leave_() { botw::abi::tail_call<void>(0x022e2a1cu, this); }
+
+BOTW_EXPORT(0x022e1330, &LevelFlyMove::init_);
+BOTW_EXPORT(0x022e1394, &LevelFlyMove::calc_);
+BOTW_EXPORT(0x022e1398, &LevelFlyMove::leave_);
 BOTW_EXPORT(0x022e1498, &LevelFlyMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022e1594, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e176cu>);
 

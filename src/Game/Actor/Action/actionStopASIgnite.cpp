@@ -27,6 +27,13 @@ bool StopASIgnite::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a9b60u>>(type);
 }
 
+void StopASIgnite::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02344914u, this, params);
+}
+void StopASIgnite::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+
+BOTW_EXPORT(0x023fd8f8, &StopASIgnite::enter_);
+BOTW_EXPORT(0x023fd984, &StopASIgnite::leave_);
 BOTW_EXPORT(0x023fd988, &StopASIgnite::loadParams_);
 
 BOTW_EXPORT(0x023fd8f0, &StopASIgnite::init_);

@@ -20,6 +20,13 @@ bool Move2HomePos::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007cb08u>>(type);
 }
 
+bool Move2HomePos::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022fc7fcu, this, heap);
+}
+void Move2HomePos::calc_() { botw::abi::tail_call<void>(0x022fc940u, this); }
+
+BOTW_EXPORT(0x022f8348, &Move2HomePos::init_);
+BOTW_EXPORT(0x022f8558, &Move2HomePos::calc_);
 BOTW_EXPORT(0x022f85a0, &Move2HomePos::loadParams_);
 
 BOTW_EXPORT(0x022f82f4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022fc7a8u>);

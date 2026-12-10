@@ -14,6 +14,15 @@ bool SiteBossMoveAndAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a2f94u>>(type);
 }
 
+bool SiteBossMoveAndAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023cf2f8u, this, heap);
+}
+void SiteBossMoveAndAttack::leave_() { botw::abi::tail_call<void>(0x023cffdcu, this); }
+void SiteBossMoveAndAttack::loadParams_() { botw::abi::tail_call<void>(0x023cffe0u, this); }
+
+BOTW_EXPORT(0x023d0938, &SiteBossMoveAndAttack::init_);
+BOTW_EXPORT(0x023d0b00, &SiteBossMoveAndAttack::leave_);
+BOTW_EXPORT(0x023d0b04, &SiteBossMoveAndAttack::loadParams_);
 BOTW_EXPORT(0x023d08e4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023cf2a4u>);
 BOTW_EXPORT(0x023d0dd8, &SiteBossMoveAndAttack::checkDerivedRuntimeTypeInfo);
 

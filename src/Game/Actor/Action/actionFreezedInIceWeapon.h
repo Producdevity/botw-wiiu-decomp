@@ -7,6 +7,7 @@ namespace uking::action {
 
 class FreezedInIceWeapon : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(FreezedInIceWeapon, 0x10);

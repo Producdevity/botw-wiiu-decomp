@@ -13,6 +13,13 @@ bool InsectLevelFlyMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100723ecu>>(type);
 }
 
+bool InsectLevelFlyMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022e1330u, this, heap);
+}
+void InsectLevelFlyMove::leave_() { botw::abi::tail_call<void>(0x022e1398u, this); }
+
+BOTW_EXPORT(0x022ab638, &InsectLevelFlyMove::init_);
+BOTW_EXPORT(0x022ab80c, &InsectLevelFlyMove::leave_);
 BOTW_EXPORT(0x022ab5e4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e176cu>);
 BOTW_EXPORT(0x022ab974, &InsectLevelFlyMove::checkDerivedRuntimeTypeInfo);
 

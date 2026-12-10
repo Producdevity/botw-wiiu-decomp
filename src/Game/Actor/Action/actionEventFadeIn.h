@@ -7,6 +7,8 @@ namespace uking::action {
 
 class EventFadeIn : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

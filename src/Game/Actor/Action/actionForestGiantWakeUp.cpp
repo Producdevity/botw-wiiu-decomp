@@ -15,6 +15,15 @@ bool ForestGiantWakeUp::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004a838u>>(type);
 }
 
+bool ForestGiantWakeUp::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023572e4u, this, heap);
+}
+void ForestGiantWakeUp::calc_() { botw::abi::tail_call<void>(0x023572ecu, this); }
+void ForestGiantWakeUp::loadParams_() { botw::abi::tail_call<void>(0x02357398u, this); }
+
+BOTW_EXPORT(0x021e1c4c, &ForestGiantWakeUp::init_);
+BOTW_EXPORT(0x021e1ce4, &ForestGiantWakeUp::calc_);
+BOTW_EXPORT(0x021e1d88, &ForestGiantWakeUp::loadParams_);
 BOTW_EXPORT(0x021e1bf8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02357290u>);
 BOTW_EXPORT(0x021e1e6c, &ForestGiantWakeUp::checkDerivedRuntimeTypeInfo);
 

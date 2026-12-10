@@ -16,6 +16,13 @@ bool PlayerLookAtObject::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d3e50u>>(type);
 }
 
+bool PlayerLookAtObject::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02432944u, this, heap);
+}
+void PlayerLookAtObject::loadParams_() { botw::abi::tail_call<void>(0x02432958u, this); }
+
+BOTW_EXPORT(0x02caf1f4, &PlayerLookAtObject::init_);
+BOTW_EXPORT(0x02caf1f8, &PlayerLookAtObject::loadParams_);
 BOTW_EXPORT(0x02caf05c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x024328f0u>);
 BOTW_EXPORT(0x02caf5e4, &PlayerLookAtObject::checkDerivedRuntimeTypeInfo);
 

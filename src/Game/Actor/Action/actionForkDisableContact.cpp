@@ -11,6 +11,9 @@ bool ForkDisableContact::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10050000u>>(type);
 }
 
+void ForkDisableContact::leave_() { botw::abi::tail_call<void>(0x021facb0u, this); }
+
+BOTW_EXPORT(0x021fad6c, &ForkDisableContact::leave_);
 BOTW_EXPORT(0x021fb1ac, &ForkDisableContact::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

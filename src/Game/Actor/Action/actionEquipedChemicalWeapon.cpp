@@ -14,6 +14,11 @@ bool EquipedChemicalWeapon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003a9b8u>>(type);
 }
 
+void EquipedChemicalWeapon::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x03267784u, this, params);
+}
+
+BOTW_EXPORT(0x0218e70c, &EquipedChemicalWeapon::enter_);
 BOTW_EXPORT(0x0218eec4, &EquipedChemicalWeapon::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x0218e64c,

@@ -18,6 +18,21 @@ bool SendPlayerNoticeMessage::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100990f8u>>(type);
 }
 
+bool SendPlayerNoticeMessage::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0239b508u, this, heap);
+}
+void SendPlayerNoticeMessage::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0239b510u, this, params);
+}
+void SendPlayerNoticeMessage::calc_() { botw::abi::tail_call<void>(0x0239b58cu, this); }
+void SendPlayerNoticeMessage::leave_() { botw::abi::tail_call<void>(0x0239b590u, this); }
+void SendPlayerNoticeMessage::loadParams_() { botw::abi::tail_call<void>(0x0239b594u, this); }
+
+BOTW_EXPORT(0x0239bacc, &SendPlayerNoticeMessage::init_);
+BOTW_EXPORT(0x0239bad0, &SendPlayerNoticeMessage::enter_);
+BOTW_EXPORT(0x0239bad4, &SendPlayerNoticeMessage::calc_);
+BOTW_EXPORT(0x0239bad8, &SendPlayerNoticeMessage::leave_);
+BOTW_EXPORT(0x0239badc, &SendPlayerNoticeMessage::loadParams_);
 BOTW_EXPORT(0x0239ba78, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0239b494u>);
 BOTW_EXPORT(0x0239bfd4, &SendPlayerNoticeMessage::checkDerivedRuntimeTypeInfo);
 

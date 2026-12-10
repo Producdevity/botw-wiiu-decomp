@@ -20,6 +20,11 @@ bool GuardianMoveToPosition::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10069b04u>>(type);
 }
 
+bool GuardianMoveToPosition::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0226c884u, this, heap);
+}
+
+BOTW_EXPORT(0x02275f4c, &GuardianMoveToPosition::init_);
 BOTW_EXPORT(0x02276660, &GuardianMoveToPosition::loadParams_);
 
 BOTW_EXPORT(0x02276dac, &GuardianMoveToPosition::checkDerivedRuntimeTypeInfo);

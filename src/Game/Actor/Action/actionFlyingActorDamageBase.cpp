@@ -32,6 +32,13 @@ bool FlyingActorDamageBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100471b8u>>(type);
 }
 
+bool FlyingActorDamageBase::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021d8208u, this, heap);
+}
+void FlyingActorDamageBase::leave_() { botw::abi::tail_call<void>(0x021d8494u, this); }
+
+BOTW_EXPORT(0x021d5514, &FlyingActorDamageBase::init_);
+BOTW_EXPORT(0x021d5a28, &FlyingActorDamageBase::leave_);
 BOTW_EXPORT(0x021d5a2c, &FlyingActorDamageBase::loadParams_);
 
 BOTW_EXPORT(0x021d54c0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021d81a8u>);

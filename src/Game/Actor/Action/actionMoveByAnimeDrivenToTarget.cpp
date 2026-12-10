@@ -18,6 +18,13 @@ bool MoveByAnimeDrivenToTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007d3c0u>>(type);
 }
 
+bool MoveByAnimeDrivenToTarget::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022fa484u, this, heap);
+}
+void MoveByAnimeDrivenToTarget::leave_() { botw::abi::tail_call<void>(0x022fac4cu, this); }
+
+BOTW_EXPORT(0x022fbb80, &MoveByAnimeDrivenToTarget::init_);
+BOTW_EXPORT(0x022fc168, &MoveByAnimeDrivenToTarget::leave_);
 BOTW_EXPORT(0x022fc16c, &MoveByAnimeDrivenToTarget::loadParams_);
 
 BOTW_EXPORT(0x022fc5ec, &MoveByAnimeDrivenToTarget::checkDerivedRuntimeTypeInfo);

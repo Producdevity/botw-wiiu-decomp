@@ -18,6 +18,11 @@ bool ShelterFromRain::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009d0c8u>>(type);
 }
 
+void ShelterFromRain::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0327eeccu, this, params);
+}
+
+BOTW_EXPORT(0x023ac7c4, &ShelterFromRain::enter_);
 BOTW_EXPORT(0x023ac800, &ShelterFromRain::loadParams_);
 
 BOTW_EXPORT(0x023ac7fc, &ShelterFromRain::leave_);

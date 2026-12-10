@@ -12,6 +12,13 @@ bool SetComebackPosition::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10099ea8u>>(type);
 }
 
+void SetComebackPosition::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0327eeccu, this, params);
+}
+void SetComebackPosition::calc_() { botw::abi::tail_call<void>(0x0327eed4u, this); }
+
+BOTW_EXPORT(0x0239f62c, &SetComebackPosition::enter_);
+BOTW_EXPORT(0x0239f630, &SetComebackPosition::calc_);
 BOTW_EXPORT(0x0239f948, &SetComebackPosition::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

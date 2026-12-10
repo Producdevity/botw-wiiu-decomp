@@ -15,6 +15,21 @@ bool RegistedActorDeadCheck::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10092124u>>(type);
 }
 
+bool RegistedActorDeadCheck::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02370d8cu, this, heap);
+}
+void RegistedActorDeadCheck::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02370de4u, this, params);
+}
+void RegistedActorDeadCheck::calc_() { botw::abi::tail_call<void>(0x02370de8u, this); }
+void RegistedActorDeadCheck::leave_() { botw::abi::tail_call<void>(0x02370edcu, this); }
+void RegistedActorDeadCheck::loadParams_() { botw::abi::tail_call<void>(0x02370ee0u, this); }
+
+BOTW_EXPORT(0x0237161c, &RegistedActorDeadCheck::init_);
+BOTW_EXPORT(0x02371620, &RegistedActorDeadCheck::enter_);
+BOTW_EXPORT(0x02371624, &RegistedActorDeadCheck::calc_);
+BOTW_EXPORT(0x02371628, &RegistedActorDeadCheck::leave_);
+BOTW_EXPORT(0x0237162c, &RegistedActorDeadCheck::loadParams_);
 BOTW_EXPORT(0x023715c8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02370d38u>);
 BOTW_EXPORT(0x0237182c, &RegistedActorDeadCheck::checkDerivedRuntimeTypeInfo);
 

@@ -12,6 +12,13 @@ bool EnemyFortressChatTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100394c4u>>(type);
 }
 
+void EnemyFortressChatTurn::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0218526cu, this, params);
+}
+void EnemyFortressChatTurn::leave_() { botw::abi::tail_call<void>(0x02185478u, this); }
+
+BOTW_EXPORT(0x021879c4, &EnemyFortressChatTurn::enter_);
+BOTW_EXPORT(0x02187a58, &EnemyFortressChatTurn::leave_);
 BOTW_EXPORT(0x02187ec0, &EnemyFortressChatTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

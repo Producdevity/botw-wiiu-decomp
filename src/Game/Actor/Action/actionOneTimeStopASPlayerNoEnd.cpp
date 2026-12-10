@@ -16,6 +16,11 @@ bool OneTimeStopASPlayerNoEnd::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008aa90u>>(type);
 }
 
+void OneTimeStopASPlayerNoEnd::leave_() { botw::abi::tail_call<void>(0x023fe894u, this); }
+void OneTimeStopASPlayerNoEnd::loadParams_() { botw::abi::tail_call<void>(0x023fe630u, this); }
+
+BOTW_EXPORT(0x02344e20, &OneTimeStopASPlayerNoEnd::leave_);
+BOTW_EXPORT(0x02344e24, &OneTimeStopASPlayerNoEnd::loadParams_);
 BOTW_EXPORT(0x02344f08, &OneTimeStopASPlayerNoEnd::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02344cd0,

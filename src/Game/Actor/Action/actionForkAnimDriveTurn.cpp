@@ -14,6 +14,15 @@ bool ForkAnimDriveTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004c748u>>(type);
 }
 
+bool ForkAnimDriveTurn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021e8a00u, this, heap);
+}
+void ForkAnimDriveTurn::calc_() { botw::abi::tail_call<void>(0x021e8c00u, this); }
+void ForkAnimDriveTurn::leave_() { botw::abi::tail_call<void>(0x021e8c80u, this); }
+
+BOTW_EXPORT(0x021e8f4c, &ForkAnimDriveTurn::init_);
+BOTW_EXPORT(0x021e90b0, &ForkAnimDriveTurn::calc_);
+BOTW_EXPORT(0x021e90b4, &ForkAnimDriveTurn::leave_);
 BOTW_EXPORT(0x021e8ef8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021e89acu>);
 BOTW_EXPORT(0x021e950c, &ForkAnimDriveTurn::checkDerivedRuntimeTypeInfo);
 

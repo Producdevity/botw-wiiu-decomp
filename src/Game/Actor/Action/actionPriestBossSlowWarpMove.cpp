@@ -13,6 +13,11 @@ bool PriestBossSlowWarpMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10011900u>>(type);
 }
 
+void PriestBossSlowWarpMove::calc_() { botw::abi::tail_call<void>(0x022f90a4u, this); }
+void PriestBossSlowWarpMove::leave_() { botw::abi::tail_call<void>(0x022fa2f8u, this); }
+
+BOTW_EXPORT(0x020909dc, &PriestBossSlowWarpMove::calc_);
+BOTW_EXPORT(0x020909e0, &PriestBossSlowWarpMove::leave_);
 BOTW_EXPORT(0x02090b24, &PriestBossSlowWarpMove::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

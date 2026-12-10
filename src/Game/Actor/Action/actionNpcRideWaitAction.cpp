@@ -12,6 +12,9 @@ bool NpcRideWaitAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10085258u>>(type);
 }
 
+void NpcRideWaitAction::leave_() { botw::abi::tail_call<void>(0x03329004u, this); }
+
+BOTW_EXPORT(0x0231dd4c, &NpcRideWaitAction::leave_);
 BOTW_EXPORT(0x0231e178, &NpcRideWaitAction::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

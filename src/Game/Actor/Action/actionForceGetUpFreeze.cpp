@@ -14,6 +14,13 @@ bool ForceGetUpFreeze::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100498c0u>>(type);
 }
 
+bool ForceGetUpFreeze::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02231b00u, this, heap);
+}
+void ForceGetUpFreeze::leave_() { botw::abi::tail_call<void>(0x022321ecu, this); }
+
+BOTW_EXPORT(0x021dd974, &ForceGetUpFreeze::init_);
+BOTW_EXPORT(0x021ddbd4, &ForceGetUpFreeze::leave_);
 BOTW_EXPORT(0x021dd920, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);
 BOTW_EXPORT(0x021ddd20, &ForceGetUpFreeze::checkDerivedRuntimeTypeInfo);
 

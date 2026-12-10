@@ -22,6 +22,11 @@ bool DragonReleaseGrudgeForDemo::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10034a38u>>(type);
 }
 
+bool DragonReleaseGrudgeForDemo::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0216e7a8u, this, heap);
+}
+
+BOTW_EXPORT(0x0216f1a0, &DragonReleaseGrudgeForDemo::init_);
 BOTW_EXPORT(0x0216f550, &DragonReleaseGrudgeForDemo::loadParams_);
 
 BOTW_EXPORT(0x0216f14c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0216e754u>);

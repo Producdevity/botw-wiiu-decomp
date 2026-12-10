@@ -14,6 +14,9 @@ bool ForkAlwaysTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004bf94u>>(type);
 }
 
+void ForkAlwaysTurn::calc_() { botw::abi::tail_call<void>(0x02227334u, this); }
+
+BOTW_EXPORT(0x021e7098, &ForkAlwaysTurn::calc_);
 BOTW_EXPORT(0x021e703c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02226e7cu>);
 BOTW_EXPORT(0x021e74cc, &ForkAlwaysTurn::checkDerivedRuntimeTypeInfo);
 

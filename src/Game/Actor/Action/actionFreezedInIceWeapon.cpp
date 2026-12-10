@@ -14,6 +14,9 @@ bool FreezedInIceWeapon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005d33cu>>(type);
 }
 
+void FreezedInIceWeapon::loadParams_() { botw::abi::tail_call<void>(0x03269ec0u, this); }
+
+BOTW_EXPORT(0x02232d80, &FreezedInIceWeapon::loadParams_);
 BOTW_EXPORT(0x02232bcc, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02232e64, &FreezedInIceWeapon::checkDerivedRuntimeTypeInfo);
 

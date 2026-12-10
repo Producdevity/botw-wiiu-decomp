@@ -20,6 +20,11 @@ bool SwarmFlyAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100abd20u>>(type);
 }
 
+bool SwarmFlyAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02409a08u, this, heap);
+}
+
+BOTW_EXPORT(0x02408df8, &SwarmFlyAttack::init_);
 BOTW_EXPORT(0x0240936c, &SwarmFlyAttack::loadParams_);
 
 BOTW_EXPORT(0x02408da4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x024099a0u>);

@@ -21,6 +21,9 @@ void AtAndBodyOnWait::loadParams_() {
     getStaticParam(&mBodyName_s, "BodyName");
 }
 
+void AtAndBodyOnWait::calc_() { botw::abi::tail_call<void>(0x020f21f4u, this); }
+
+BOTW_EXPORT(0x0206b9f0, &AtAndBodyOnWait::calc_);
 BOTW_EXPORT(0x0206bb80, &AtAndBodyOnWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0206b7cc, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0206b820, &AtAndBodyOnWait::init_);

@@ -16,6 +16,17 @@ bool BattleCloseGuardWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10022b38u>>(type);
 }
 
+bool BattleCloseGuardWalk::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0210da98u, this, heap);
+}
+void BattleCloseGuardWalk::calc_() { botw::abi::tail_call<void>(0x0210daa0u, this); }
+void BattleCloseGuardWalk::leave_() { botw::abi::tail_call<void>(0x0210daa4u, this); }
+void BattleCloseGuardWalk::loadParams_() { botw::abi::tail_call<void>(0x020f464cu, this); }
+
+BOTW_EXPORT(0x02109a88, &BattleCloseGuardWalk::init_);
+BOTW_EXPORT(0x02109adc, &BattleCloseGuardWalk::calc_);
+BOTW_EXPORT(0x02109ae0, &BattleCloseGuardWalk::leave_);
+BOTW_EXPORT(0x02109ae4, &BattleCloseGuardWalk::loadParams_);
 BOTW_EXPORT(0x02109b94, &BattleCloseGuardWalk::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02109d14, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020f4538u>);
 

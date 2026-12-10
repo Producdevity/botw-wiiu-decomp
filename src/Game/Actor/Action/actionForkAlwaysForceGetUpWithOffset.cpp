@@ -14,6 +14,17 @@ bool ForkAlwaysForceGetUpWithOffset::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004b5b8u>>(type);
 }
 
+bool ForkAlwaysForceGetUpWithOffset::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021e4384u, this, heap);
+}
+void ForkAlwaysForceGetUpWithOffset::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021e45b4u, this, params);
+}
+void ForkAlwaysForceGetUpWithOffset::leave_() { botw::abi::tail_call<void>(0x021e4860u, this); }
+
+BOTW_EXPORT(0x021e4ee8, &ForkAlwaysForceGetUpWithOffset::init_);
+BOTW_EXPORT(0x021e4eec, &ForkAlwaysForceGetUpWithOffset::enter_);
+BOTW_EXPORT(0x021e5034, &ForkAlwaysForceGetUpWithOffset::leave_);
 BOTW_EXPORT(0x021e4e94, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021e4268u>);
 BOTW_EXPORT(0x021e5180, &ForkAlwaysForceGetUpWithOffset::checkDerivedRuntimeTypeInfo);
 

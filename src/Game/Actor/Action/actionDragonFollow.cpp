@@ -11,6 +11,11 @@ bool DragonFollow::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10034038u>>(type);
 }
 
+void DragonFollow::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02067bd8u, this, params);
+}
+
+BOTW_EXPORT(0x0216a658, &DragonFollow::enter_);
 BOTW_EXPORT(0x0216ae88, &DragonFollow::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

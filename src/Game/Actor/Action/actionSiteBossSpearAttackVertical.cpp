@@ -17,6 +17,11 @@ bool SiteBossSpearAttackVertical::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a3e2cu>>(type);
 }
 
+bool SiteBossSpearAttackVertical::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023d6b8cu, this, heap);
+}
+
+BOTW_EXPORT(0x023d81b0, &SiteBossSpearAttackVertical::init_);
 BOTW_EXPORT(0x023d8684, &SiteBossSpearAttackVertical::loadParams_);
 
 BOTW_EXPORT(0x023d89ac, &SiteBossSpearAttackVertical::checkDerivedRuntimeTypeInfo);

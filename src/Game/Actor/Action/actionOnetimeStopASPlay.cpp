@@ -14,6 +14,11 @@ bool OnetimeStopASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008a914u>>(type);
 }
 
+void OnetimeStopASPlay::calc_() { botw::abi::tail_call<void>(0x0234565cu, this); }
+void OnetimeStopASPlay::leave_() { botw::abi::tail_call<void>(0x023fec98u, this); }
+
+BOTW_EXPORT(0x0234498c, &OnetimeStopASPlay::calc_);
+BOTW_EXPORT(0x02344990, &OnetimeStopASPlay::leave_);
 BOTW_EXPORT(0x02344afc, &OnetimeStopASPlay::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02344c7c, &ksys::act::ai::ActionBase::destroyActionDefault);
 

@@ -12,6 +12,11 @@ bool SetGetFlagByActorName::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009b1acu>>(type);
 }
 
+bool SetGetFlagByActorName::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023a3f54u, this, heap);
+}
+
+BOTW_EXPORT(0x023a57b0, &SetGetFlagByActorName::init_);
 BOTW_EXPORT(0x023a5158, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023a3c14u>);
 BOTW_EXPORT(0x023a5f84, &SetGetFlagByActorName::checkDerivedRuntimeTypeInfo);
 

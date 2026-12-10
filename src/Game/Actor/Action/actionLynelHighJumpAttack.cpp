@@ -12,6 +12,11 @@ bool LynelHighJumpAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007ae28u>>(type);
 }
 
+void LynelHighJumpAttack::calc_() { botw::abi::tail_call<void>(0x022bb624u, this); }
+void LynelHighJumpAttack::loadParams_() { botw::abi::tail_call<void>(0x022bbd78u, this); }
+
+BOTW_EXPORT(0x022eceb4, &LynelHighJumpAttack::calc_);
+BOTW_EXPORT(0x022ecfa4, &LynelHighJumpAttack::loadParams_);
 BOTW_EXPORT(0x022ed3cc, &LynelHighJumpAttack::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -14,6 +14,11 @@ bool CapturedActElectricParalyisis::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10028eecu>>(type);
 }
 
+bool CapturedActElectricParalyisis::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02181400u, this, heap);
+}
+
+BOTW_EXPORT(0x02131944, &CapturedActElectricParalyisis::init_);
 BOTW_EXPORT(0x02131cac, &CapturedActElectricParalyisis::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

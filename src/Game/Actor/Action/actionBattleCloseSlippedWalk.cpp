@@ -14,6 +14,15 @@ bool BattleCloseSlippedWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10023984u>>(type);
 }
 
+bool BattleCloseSlippedWalk::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0210dec4u, this, heap);
+}
+void BattleCloseSlippedWalk::calc_() { botw::abi::tail_call<void>(0x0210deccu, this); }
+void BattleCloseSlippedWalk::leave_() { botw::abi::tail_call<void>(0x0210ded0u, this); }
+
+BOTW_EXPORT(0x0210e290, &BattleCloseSlippedWalk::init_);
+BOTW_EXPORT(0x0210e2f4, &BattleCloseSlippedWalk::calc_);
+BOTW_EXPORT(0x0210e2f8, &BattleCloseSlippedWalk::leave_);
 BOTW_EXPORT(0x0210e23c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0210de70u>);
 BOTW_EXPORT(0x0210e3fc, &BattleCloseSlippedWalk::checkDerivedRuntimeTypeInfo);
 

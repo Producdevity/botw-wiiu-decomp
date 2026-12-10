@@ -22,6 +22,9 @@ bool WaterFloatBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bae9cu>>(type);
 }
 
+void WaterFloatBase::calc_() { botw::abi::tail_call<void>(0x0245cb20u, this); }
+
+BOTW_EXPORT(0x0245cc44, &WaterFloatBase::calc_);
 BOTW_EXPORT(0x0245cc9c, &WaterFloatBase::loadParams_);
 
 BOTW_EXPORT(0x0245ca08, &WaterFloatBase::init_);

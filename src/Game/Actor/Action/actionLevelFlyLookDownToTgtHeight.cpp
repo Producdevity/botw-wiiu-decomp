@@ -14,6 +14,21 @@ bool LevelFlyLookDownToTgtHeight::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10078e34u>>(type);
 }
 
+bool LevelFlyLookDownToTgtHeight::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022e4908u, this, heap);
+}
+void LevelFlyLookDownToTgtHeight::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022e4910u, this, params);
+}
+void LevelFlyLookDownToTgtHeight::calc_() { botw::abi::tail_call<void>(0x022e4a0cu, this); }
+void LevelFlyLookDownToTgtHeight::leave_() { botw::abi::tail_call<void>(0x022e50f4u, this); }
+void LevelFlyLookDownToTgtHeight::loadParams_() { botw::abi::tail_call<void>(0x022e50f8u, this); }
+
+BOTW_EXPORT(0x022e0d20, &LevelFlyLookDownToTgtHeight::init_);
+BOTW_EXPORT(0x022e0d24, &LevelFlyLookDownToTgtHeight::enter_);
+BOTW_EXPORT(0x022e0d28, &LevelFlyLookDownToTgtHeight::calc_);
+BOTW_EXPORT(0x022e0d2c, &LevelFlyLookDownToTgtHeight::leave_);
+BOTW_EXPORT(0x022e0d30, &LevelFlyLookDownToTgtHeight::loadParams_);
 BOTW_EXPORT(0x022e0ccc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e48b4u>);
 BOTW_EXPORT(0x022e0e6c, &LevelFlyLookDownToTgtHeight::checkDerivedRuntimeTypeInfo);
 

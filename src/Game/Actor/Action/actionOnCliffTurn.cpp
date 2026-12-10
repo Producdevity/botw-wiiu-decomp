@@ -12,6 +12,9 @@ bool OnCliffTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008993cu>>(type);
 }
 
+void OnCliffTurn::calc_() { botw::abi::tail_call<void>(0x024384e0u, this); }
+
+BOTW_EXPORT(0x02341104, &OnCliffTurn::calc_);
 BOTW_EXPORT(0x02341334, &OnCliffTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

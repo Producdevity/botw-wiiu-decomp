@@ -17,6 +17,17 @@ bool GiantBattleCloseMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10063a9cu>>(type);
 }
 
+bool GiantBattleCloseMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0225953cu, this, heap);
+}
+void GiantBattleCloseMove::calc_() { botw::abi::tail_call<void>(0x02259544u, this); }
+void GiantBattleCloseMove::leave_() { botw::abi::tail_call<void>(0x02259548u, this); }
+void GiantBattleCloseMove::loadParams_() { botw::abi::tail_call<void>(0x0225954cu, this); }
+
+BOTW_EXPORT(0x022591ac, &GiantBattleCloseMove::init_);
+BOTW_EXPORT(0x02259200, &GiantBattleCloseMove::calc_);
+BOTW_EXPORT(0x02259204, &GiantBattleCloseMove::leave_);
+BOTW_EXPORT(0x02259208, &GiantBattleCloseMove::loadParams_);
 BOTW_EXPORT(0x02259158, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022594e8u>);
 BOTW_EXPORT(0x022592b8, &GiantBattleCloseMove::checkDerivedRuntimeTypeInfo);
 

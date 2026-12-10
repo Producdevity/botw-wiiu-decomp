@@ -16,6 +16,11 @@ bool PlayerNavMeshMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d4c5cu>>(type);
 }
 
+void PlayerNavMeshMove::calc_() { botw::abi::tail_call<void>(0x02c7fdd0u, this); }
+void PlayerNavMeshMove::loadParams_() { botw::abi::tail_call<void>(0x02c81090u, this); }
+
+BOTW_EXPORT(0x02cb6558, &PlayerNavMeshMove::calc_);
+BOTW_EXPORT(0x02cb673c, &PlayerNavMeshMove::loadParams_);
 BOTW_EXPORT(0x02cb6a24, &PlayerNavMeshMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cb6ba4, &ksys::act::ai::ActionBase::destroyActionDefault);
 

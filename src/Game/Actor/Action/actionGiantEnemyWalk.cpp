@@ -16,6 +16,17 @@ bool GiantEnemyWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006476cu>>(type);
 }
 
+bool GiantEnemyWalk::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0225d274u, this, heap);
+}
+void GiantEnemyWalk::calc_() { botw::abi::tail_call<void>(0x0225d280u, this); }
+void GiantEnemyWalk::leave_() { botw::abi::tail_call<void>(0x0225d284u, this); }
+void GiantEnemyWalk::loadParams_() { botw::abi::tail_call<void>(0x0225d288u, this); }
+
+BOTW_EXPORT(0x0225d5c0, &GiantEnemyWalk::init_);
+BOTW_EXPORT(0x0225d614, &GiantEnemyWalk::calc_);
+BOTW_EXPORT(0x0225d618, &GiantEnemyWalk::leave_);
+BOTW_EXPORT(0x0225d61c, &GiantEnemyWalk::loadParams_);
 BOTW_EXPORT(0x0225d56c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0225d218u>);
 BOTW_EXPORT(0x0225d6cc, &GiantEnemyWalk::checkDerivedRuntimeTypeInfo);
 

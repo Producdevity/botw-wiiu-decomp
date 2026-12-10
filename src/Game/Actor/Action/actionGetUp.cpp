@@ -11,6 +11,13 @@ bool GetUp::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* 
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10062b24u>>(type);
 }
 
+bool GetUp::init_(sead::Heap* heap) { return botw::abi::tail_call<bool>(0x02254d80u, this, heap); }
+void GetUp::calc_() { botw::abi::tail_call<void>(0x02255324u, this); }
+void GetUp::leave_() { botw::abi::tail_call<void>(0x02255df4u, this); }
+
+BOTW_EXPORT(0x022544cc, &GetUp::init_);
+BOTW_EXPORT(0x0225450c, &GetUp::calc_);
+BOTW_EXPORT(0x02254510, &GetUp::leave_);
 BOTW_EXPORT(0x02254478, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02254c50u>);
 BOTW_EXPORT(0x022549f8, &GetUp::checkDerivedRuntimeTypeInfo);
 

@@ -15,6 +15,19 @@ bool GiantDownSwingAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10064468u>>(type);
 }
 
+bool GiantDownSwingAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020f40ccu, this, heap);
+}
+void GiantDownSwingAttack::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x020f40d0u, this, params);
+}
+void GiantDownSwingAttack::calc_() { botw::abi::tail_call<void>(0x020f41d4u, this); }
+void GiantDownSwingAttack::leave_() { botw::abi::tail_call<void>(0x020f4228u, this); }
+
+BOTW_EXPORT(0x0225ce50, &GiantDownSwingAttack::init_);
+BOTW_EXPORT(0x0225ce54, &GiantDownSwingAttack::enter_);
+BOTW_EXPORT(0x0225ce58, &GiantDownSwingAttack::calc_);
+BOTW_EXPORT(0x0225ce5c, &GiantDownSwingAttack::leave_);
 BOTW_EXPORT(0x0225cdfc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020f4078u>);
 BOTW_EXPORT(0x0225d06c, &GiantDownSwingAttack::checkDerivedRuntimeTypeInfo);
 

@@ -11,6 +11,13 @@ bool SetGetFlag::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009af78u>>(type);
 }
 
+bool SetGetFlag::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023a3f54u, this, heap);
+}
+void SetGetFlag::loadParams_() { botw::abi::tail_call<void>(0x023a3f5cu, this); }
+
+BOTW_EXPORT(0x023a4a7c, &SetGetFlag::init_);
+BOTW_EXPORT(0x023a4a80, &SetGetFlag::loadParams_);
 BOTW_EXPORT(0x023a4858, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023a3c14u>);
 BOTW_EXPORT(0x023a4d60, &SetGetFlag::checkDerivedRuntimeTypeInfo);
 

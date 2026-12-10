@@ -19,6 +19,15 @@ bool LandTeleport::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100768e0u>>(type);
 }
 
+bool LandTeleport::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x024211f4u, this, heap);
+}
+void LandTeleport::calc_() { botw::abi::tail_call<void>(0x0242169cu, this); }
+void LandTeleport::leave_() { botw::abi::tail_call<void>(0x02421a50u, this); }
+
+BOTW_EXPORT(0x022cc1c8, &LandTeleport::init_);
+BOTW_EXPORT(0x022cc3dc, &LandTeleport::calc_);
+BOTW_EXPORT(0x022cc3e0, &LandTeleport::leave_);
 BOTW_EXPORT(0x022cc3e4, &LandTeleport::loadParams_);
 
 BOTW_EXPORT(0x022cc174, &ksys::act::ai::ActionBase::destroyBaseDefault<0x024211a0u>);

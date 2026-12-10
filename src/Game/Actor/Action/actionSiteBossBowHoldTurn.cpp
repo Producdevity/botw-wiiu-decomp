@@ -13,6 +13,9 @@ bool SiteBossBowHoldTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a0638u>>(type);
 }
 
+void SiteBossBowHoldTurn::leave_() { botw::abi::tail_call<void>(0x02438dfcu, this); }
+
+BOTW_EXPORT(0x023bec4c, &SiteBossBowHoldTurn::leave_);
 BOTW_EXPORT(0x023bee4c, &SiteBossBowHoldTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

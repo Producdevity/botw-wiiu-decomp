@@ -23,6 +23,11 @@ bool WindCutter::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bd408u>>(type);
 }
 
+bool WindCutter::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02181b3cu, this, heap);
+}
+
+BOTW_EXPORT(0x02468d7c, &WindCutter::init_);
 BOTW_EXPORT(0x02469258, &WindCutter::loadParams_);
 
 BOTW_EXPORT(0x02468d28, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02181ae8u>);

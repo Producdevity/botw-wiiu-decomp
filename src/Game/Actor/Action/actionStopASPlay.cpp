@@ -12,6 +12,9 @@ bool StopASPlay::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a9d98u>>(type);
 }
 
+void StopASPlay::calc_() { botw::abi::tail_call<void>(0x023fe96cu, this); }
+
+BOTW_EXPORT(0x023fe62c, &StopASPlay::calc_);
 BOTW_EXPORT(0x023fe754, &StopASPlay::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023fe898, &ksys::act::ai::ActionBase::destroyActionDefault);
 

@@ -13,6 +13,17 @@ bool EatAndHeal::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100371f8u>>(type);
 }
 
+bool EatAndHeal::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020c2b54u, this, heap);
+}
+void EatAndHeal::calc_() { botw::abi::tail_call<void>(0x020c2c84u, this); }
+void EatAndHeal::leave_() { botw::abi::tail_call<void>(0x020c30d0u, this); }
+void EatAndHeal::loadParams_() { botw::abi::tail_call<void>(0x020c30d4u, this); }
+
+BOTW_EXPORT(0x0217c5c8, &EatAndHeal::init_);
+BOTW_EXPORT(0x0217c720, &EatAndHeal::calc_);
+BOTW_EXPORT(0x0217c724, &EatAndHeal::leave_);
+BOTW_EXPORT(0x0217c728, &EatAndHeal::loadParams_);
 BOTW_EXPORT(0x0217c574, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020c2b00u>);
 BOTW_EXPORT(0x0217cd10, &EatAndHeal::checkDerivedRuntimeTypeInfo);
 

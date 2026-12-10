@@ -16,6 +16,17 @@ bool OnEnterSwapDropTableActor::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008a32cu>>(type);
 }
 
+bool OnEnterSwapDropTableActor::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023432d4u, this, heap);
+}
+void OnEnterSwapDropTableActor::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x023432d8u, this, params);
+}
+void OnEnterSwapDropTableActor::leave_() { botw::abi::tail_call<void>(0x023432e0u, this); }
+
+BOTW_EXPORT(0x023436ec, &OnEnterSwapDropTableActor::init_);
+BOTW_EXPORT(0x023436f0, &OnEnterSwapDropTableActor::enter_);
+BOTW_EXPORT(0x02343774, &OnEnterSwapDropTableActor::leave_);
 BOTW_EXPORT(0x02343698, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02343280u>);
 BOTW_EXPORT(0x023438c0, &OnEnterSwapDropTableActor::checkDerivedRuntimeTypeInfo);
 

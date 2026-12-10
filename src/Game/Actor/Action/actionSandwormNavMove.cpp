@@ -14,6 +14,9 @@ bool SandwormNavMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10097fb0u>>(type);
 }
 
+void SandwormNavMove::leave_() { botw::abi::tail_call<void>(0x02306cb8u, this); }
+
+BOTW_EXPORT(0x023972d4, &SandwormNavMove::leave_);
 BOTW_EXPORT(0x02397810, &SandwormNavMove::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

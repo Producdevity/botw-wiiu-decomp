@@ -12,6 +12,11 @@ bool AnimalASPlayWithLegTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10016fc0u>>(type);
 }
 
+bool AnimalASPlayWithLegTurn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021e7c74u, this, heap);
+}
+
+BOTW_EXPORT(0x020c1da0, &AnimalASPlayWithLegTurn::init_);
 BOTW_EXPORT(0x020c28d8, &AnimalASPlayWithLegTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

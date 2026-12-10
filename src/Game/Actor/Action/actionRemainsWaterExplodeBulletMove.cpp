@@ -25,6 +25,11 @@ bool RemainsWaterExplodeBulletMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10094318u>>(type);
 }
 
+bool RemainsWaterExplodeBulletMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0237af10u, this, heap);
+}
+
+BOTW_EXPORT(0x02380dfc, &RemainsWaterExplodeBulletMove::init_);
 BOTW_EXPORT(0x02382028, &RemainsWaterExplodeBulletMove::loadParams_);
 
 BOTW_EXPORT(0x02380da8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0237aebcu>);

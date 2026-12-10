@@ -14,6 +14,13 @@ bool GelEnemyFreeze::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100617e8u>>(type);
 }
 
+bool GelEnemyFreeze::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02231b00u, this, heap);
+}
+void GelEnemyFreeze::calc_() { botw::abi::tail_call<void>(0x02232060u, this); }
+
+BOTW_EXPORT(0x0224f484, &GelEnemyFreeze::init_);
+BOTW_EXPORT(0x0224f570, &GelEnemyFreeze::calc_);
 BOTW_EXPORT(0x0224f430, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);
 BOTW_EXPORT(0x0224f930, &GelEnemyFreeze::checkDerivedRuntimeTypeInfo);
 

@@ -12,6 +12,15 @@ bool DummyDropTable::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102819f0u>>(type);
 }
 
+void DummyDropTable::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x031142dcu, this, params);
+}
+void DummyDropTable::calc_() { botw::abi::tail_call<void>(0x03114450u, this); }
+void DummyDropTable::leave_() { botw::abi::tail_call<void>(0x03114454u, this); }
+
+BOTW_EXPORT(0x031145a0, &DummyDropTable::enter_);
+BOTW_EXPORT(0x031145a4, &DummyDropTable::calc_);
+BOTW_EXPORT(0x031145a8, &DummyDropTable::leave_);
 BOTW_EXPORT(0x03114544, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x031146e0, &DummyDropTable::checkDerivedRuntimeTypeInfo);
 

@@ -14,6 +14,19 @@ bool WindControlLength::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10012978u>>(type);
 }
 
+bool WindControlLength::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0246822cu, this, heap);
+}
+void WindControlLength::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02468350u, this, params);
+}
+void WindControlLength::calc_() { botw::abi::tail_call<void>(0x0246841cu, this); }
+void WindControlLength::leave_() { botw::abi::tail_call<void>(0x024688f0u, this); }
+
+BOTW_EXPORT(0x02093e98, &WindControlLength::init_);
+BOTW_EXPORT(0x02093e9c, &WindControlLength::enter_);
+BOTW_EXPORT(0x02093ea0, &WindControlLength::calc_);
+BOTW_EXPORT(0x02093ea4, &WindControlLength::leave_);
 BOTW_EXPORT(0x02093ff4, &WindControlLength::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02093db0,

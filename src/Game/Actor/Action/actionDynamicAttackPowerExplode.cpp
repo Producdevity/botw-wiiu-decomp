@@ -20,6 +20,19 @@ bool DynamicAttackPowerExplode::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10036cf0u>>(type);
 }
 
+bool DynamicAttackPowerExplode::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0217dff4u, this, heap);
+}
+void DynamicAttackPowerExplode::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0217dff8u, this, params);
+}
+void DynamicAttackPowerExplode::calc_() { botw::abi::tail_call<void>(0x0217dffcu, this); }
+void DynamicAttackPowerExplode::leave_() { botw::abi::tail_call<void>(0x0217e000u, this); }
+
+BOTW_EXPORT(0x0217b704, &DynamicAttackPowerExplode::init_);
+BOTW_EXPORT(0x0217b708, &DynamicAttackPowerExplode::enter_);
+BOTW_EXPORT(0x0217b70c, &DynamicAttackPowerExplode::calc_);
+BOTW_EXPORT(0x0217b710, &DynamicAttackPowerExplode::leave_);
 BOTW_EXPORT(0x0217b714, &DynamicAttackPowerExplode::loadParams_);
 
 BOTW_EXPORT(0x0217b6b0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0217dfa0u>);

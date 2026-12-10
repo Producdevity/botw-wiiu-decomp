@@ -12,6 +12,15 @@ bool SlippedCircleWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a6f10u>>(type);
 }
 
+bool SlippedCircleWalk::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023e93b8u, this, heap);
+}
+void SlippedCircleWalk::calc_() { botw::abi::tail_call<void>(0x023e9488u, this); }
+void SlippedCircleWalk::leave_() { botw::abi::tail_call<void>(0x023e9bd4u, this); }
+
+BOTW_EXPORT(0x023ea500, &SlippedCircleWalk::init_);
+BOTW_EXPORT(0x023ea564, &SlippedCircleWalk::calc_);
+BOTW_EXPORT(0x023ea568, &SlippedCircleWalk::leave_);
 BOTW_EXPORT(0x023ea4ac, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023e9364u>);
 BOTW_EXPORT(0x023ea660, &SlippedCircleWalk::checkDerivedRuntimeTypeInfo);
 

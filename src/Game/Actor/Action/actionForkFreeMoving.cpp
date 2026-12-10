@@ -14,6 +14,17 @@ bool ForkFreeMoving::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10052de4u>>(type);
 }
 
+bool ForkFreeMoving::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02231744u, this, heap);
+}
+void ForkFreeMoving::calc_() { botw::abi::tail_call<void>(0x02231758u, this); }
+void ForkFreeMoving::leave_() { botw::abi::tail_call<void>(0x0223175cu, this); }
+void ForkFreeMoving::loadParams_() { botw::abi::tail_call<void>(0x02231768u, this); }
+
+BOTW_EXPORT(0x02206eb4, &ForkFreeMoving::init_);
+BOTW_EXPORT(0x02206ef0, &ForkFreeMoving::calc_);
+BOTW_EXPORT(0x02206ef4, &ForkFreeMoving::leave_);
+BOTW_EXPORT(0x02206ef8, &ForkFreeMoving::loadParams_);
 BOTW_EXPORT(0x02206e60, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022316e4u>);
 BOTW_EXPORT(0x02206fdc, &ForkFreeMoving::checkDerivedRuntimeTypeInfo);
 

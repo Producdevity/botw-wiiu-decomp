@@ -15,6 +15,17 @@ bool ForkGanonBeastWeakPointOn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10053e90u>>(type);
 }
 
+bool ForkGanonBeastWeakPointOn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022092c0u, this, heap);
+}
+void ForkGanonBeastWeakPointOn::calc_() { botw::abi::tail_call<void>(0x022093e4u, this); }
+void ForkGanonBeastWeakPointOn::leave_() { botw::abi::tail_call<void>(0x022094c4u, this); }
+void ForkGanonBeastWeakPointOn::loadParams_() { botw::abi::tail_call<void>(0x022094c8u, this); }
+
+BOTW_EXPORT(0x0220c27c, &ForkGanonBeastWeakPointOn::init_);
+BOTW_EXPORT(0x0220c390, &ForkGanonBeastWeakPointOn::calc_);
+BOTW_EXPORT(0x0220c394, &ForkGanonBeastWeakPointOn::leave_);
+BOTW_EXPORT(0x0220c398, &ForkGanonBeastWeakPointOn::loadParams_);
 BOTW_EXPORT(0x0220c228, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0220926cu>);
 BOTW_EXPORT(0x0220c484, &ForkGanonBeastWeakPointOn::checkDerivedRuntimeTypeInfo);
 

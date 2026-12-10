@@ -12,6 +12,15 @@ bool BasicSignalEnemyForceNotice::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10021ed8u>>(type);
 }
 
+bool BasicSignalEnemyForceNotice::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02106fc4u, this, heap);
+}
+void BasicSignalEnemyForceNotice::calc_() { botw::abi::tail_call<void>(0x02107000u, this); }
+void BasicSignalEnemyForceNotice::leave_() { botw::abi::tail_call<void>(0x021070c0u, this); }
+
+BOTW_EXPORT(0x02106980, &BasicSignalEnemyForceNotice::init_);
+BOTW_EXPORT(0x021069bc, &BasicSignalEnemyForceNotice::calc_);
+BOTW_EXPORT(0x021069c0, &BasicSignalEnemyForceNotice::leave_);
 BOTW_EXPORT(0x02106e00, &BasicSignalEnemyForceNotice::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -13,6 +13,19 @@ bool LandRagdoll::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007672cu>>(type);
 }
 
+bool LandRagdoll::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0236adf8u, this, heap);
+}
+void LandRagdoll::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0236b44cu, this, params);
+}
+void LandRagdoll::calc_() { botw::abi::tail_call<void>(0x0236b7f8u, this); }
+void LandRagdoll::loadParams_() { botw::abi::tail_call<void>(0x0236c0a4u, this); }
+
+BOTW_EXPORT(0x022cbd88, &LandRagdoll::init_);
+BOTW_EXPORT(0x022cbd8c, &LandRagdoll::enter_);
+BOTW_EXPORT(0x022cbd90, &LandRagdoll::calc_);
+BOTW_EXPORT(0x022cbe34, &LandRagdoll::loadParams_);
 BOTW_EXPORT(0x022cbd34, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0236ac44u>);
 BOTW_EXPORT(0x022cbf38, &LandRagdoll::checkDerivedRuntimeTypeInfo);
 

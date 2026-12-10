@@ -12,6 +12,13 @@ bool SandwichDetectionAreaTag::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10011ac0u>>(type);
 }
 
+void SandwichDetectionAreaTag::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0327eeccu, this, params);
+}
+void SandwichDetectionAreaTag::calc_() { botw::abi::tail_call<void>(0x0327eed4u, this); }
+
+BOTW_EXPORT(0x02091180, &SandwichDetectionAreaTag::enter_);
+BOTW_EXPORT(0x02091184, &SandwichDetectionAreaTag::calc_);
 BOTW_EXPORT(0x02091270, &SandwichDetectionAreaTag::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

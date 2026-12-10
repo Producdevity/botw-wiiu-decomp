@@ -12,6 +12,19 @@ bool ForkEmitShockWaveByContact::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10051d54u>>(type);
 }
 
+bool ForkEmitShockWaveByContact::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02201940u, this, heap);
+}
+void ForkEmitShockWaveByContact::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02201ae4u, this, params);
+}
+void ForkEmitShockWaveByContact::calc_() { botw::abi::tail_call<void>(0x02201dbcu, this); }
+void ForkEmitShockWaveByContact::leave_() { botw::abi::tail_call<void>(0x02201e58u, this); }
+
+BOTW_EXPORT(0x02202640, &ForkEmitShockWaveByContact::init_);
+BOTW_EXPORT(0x02202644, &ForkEmitShockWaveByContact::enter_);
+BOTW_EXPORT(0x02202648, &ForkEmitShockWaveByContact::calc_);
+BOTW_EXPORT(0x0220264c, &ForkEmitShockWaveByContact::leave_);
 BOTW_EXPORT(0x022025ec, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022012c0u>);
 BOTW_EXPORT(0x022028c8, &ForkEmitShockWaveByContact::checkDerivedRuntimeTypeInfo);
 

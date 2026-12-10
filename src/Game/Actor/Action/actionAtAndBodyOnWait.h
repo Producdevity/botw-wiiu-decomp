@@ -7,6 +7,7 @@ namespace uking::action {
 
 class AtAndBodyOnWait : public ksys::act::ai::Action {
   public:
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();

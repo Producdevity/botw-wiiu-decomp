@@ -15,6 +15,9 @@ bool IgniteThreeActorAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10071060u>>(type);
 }
 
+void IgniteThreeActorAttack::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+
+BOTW_EXPORT(0x022a4390, &IgniteThreeActorAttack::leave_);
 BOTW_EXPORT(0x022a4ac4, &IgniteThreeActorAttack::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

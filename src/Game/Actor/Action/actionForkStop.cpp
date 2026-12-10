@@ -14,6 +14,17 @@ bool ForkStop::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005a158u>>(type);
 }
 
+void ForkStop::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x023fe95cu, this, params);
+}
+void ForkStop::calc_() { botw::abi::tail_call<void>(0x023fe96cu, this); }
+void ForkStop::leave_() { botw::abi::tail_call<void>(0x023fec98u, this); }
+void ForkStop::loadParams_() { botw::abi::tail_call<void>(0x023fea2cu, this); }
+
+BOTW_EXPORT(0x02223718, &ForkStop::enter_);
+BOTW_EXPORT(0x0222371c, &ForkStop::calc_);
+BOTW_EXPORT(0x02223720, &ForkStop::leave_);
+BOTW_EXPORT(0x02223724, &ForkStop::loadParams_);
 BOTW_EXPORT(0x022236bc, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02223808, &ForkStop::checkDerivedRuntimeTypeInfo);
 

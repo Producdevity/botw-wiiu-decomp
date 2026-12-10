@@ -12,6 +12,11 @@ bool GuardianMoveToTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10069cccu>>(type);
 }
 
+bool GuardianMoveToTarget::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0226c884u, this, heap);
+}
+
+BOTW_EXPORT(0x022774d0, &GuardianMoveToTarget::init_);
 BOTW_EXPORT(0x02277c5c, &GuardianMoveToTarget::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

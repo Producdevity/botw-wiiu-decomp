@@ -16,6 +16,13 @@ bool Die::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* ty
 
 bool Die::isChangeable() const { return false; }
 
+bool Die::init_(sead::Heap* heap) { return botw::abi::tail_call<bool>(0x0211bb9cu, this, heap); }
+void Die::calc_() { botw::abi::tail_call<void>(0x0211bd70u, this); }
+void Die::loadParams_() { botw::abi::tail_call<void>(0x0211bf18u, this); }
+
+BOTW_EXPORT(0x0215fa58, &Die::init_);
+BOTW_EXPORT(0x0215fa90, &Die::calc_);
+BOTW_EXPORT(0x0215facc, &Die::loadParams_);
 BOTW_EXPORT(0x0215fa04, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0211bb00u>);
 BOTW_EXPORT(0x0215fbc4, &Die::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02160e74, &Die::isChangeable);

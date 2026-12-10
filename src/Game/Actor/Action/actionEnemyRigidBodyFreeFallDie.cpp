@@ -12,6 +12,13 @@ bool EnemyRigidBodyFreeFallDie::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10039b98u>>(type);
 }
 
+bool EnemyRigidBodyFreeFallDie::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02189064u, this, heap);
+}
+void EnemyRigidBodyFreeFallDie::leave_() { botw::abi::tail_call<void>(0x02189480u, this); }
+
+BOTW_EXPORT(0x021899e0, &EnemyRigidBodyFreeFallDie::init_);
+BOTW_EXPORT(0x02189aa8, &EnemyRigidBodyFreeFallDie::leave_);
 BOTW_EXPORT(0x0218998c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02189010u>);
 BOTW_EXPORT(0x02189be0, &EnemyRigidBodyFreeFallDie::checkDerivedRuntimeTypeInfo);
 

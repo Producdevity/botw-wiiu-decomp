@@ -11,6 +11,15 @@ bool RailMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100913f4u>>(type);
 }
 
+bool RailMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0215d16cu, this, heap);
+}
+void RailMove::calc_() { botw::abi::tail_call<void>(0x0215d1f4u, this); }
+void RailMove::leave_() { botw::abi::tail_call<void>(0x0215d3c8u, this); }
+
+BOTW_EXPORT(0x0236d8b8, &RailMove::init_);
+BOTW_EXPORT(0x0236d9e4, &RailMove::calc_);
+BOTW_EXPORT(0x0236d9e8, &RailMove::leave_);
 BOTW_EXPORT(0x0236d864, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0215d118u>);
 BOTW_EXPORT(0x0236df74, &RailMove::checkDerivedRuntimeTypeInfo);
 

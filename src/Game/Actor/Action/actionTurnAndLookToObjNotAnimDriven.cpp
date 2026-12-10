@@ -23,6 +23,11 @@ bool TurnAndLookToObjNotAnimDriven::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b4958u>>(type);
 }
 
+bool TurnAndLookToObjNotAnimDriven::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02432944u, this, heap);
+}
+
+BOTW_EXPORT(0x02436b28, &TurnAndLookToObjNotAnimDriven::init_);
 BOTW_EXPORT(0x02436e84, &TurnAndLookToObjNotAnimDriven::loadParams_);
 
 BOTW_EXPORT(0x02436ad4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x024328f0u>);

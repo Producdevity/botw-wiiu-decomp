@@ -13,6 +13,19 @@ bool AnimalMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100179acu>>(type);
 }
 
+bool AnimalMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020c5eecu, this, heap);
+}
+void AnimalMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x020c5ef4u, this, params);
+}
+void AnimalMove::calc_() { botw::abi::tail_call<void>(0x020c614cu, this); }
+void AnimalMove::leave_() { botw::abi::tail_call<void>(0x020c68f0u, this); }
+
+BOTW_EXPORT(0x020c5af8, &AnimalMove::init_);
+BOTW_EXPORT(0x020c5afc, &AnimalMove::enter_);
+BOTW_EXPORT(0x020c5b00, &AnimalMove::calc_);
+BOTW_EXPORT(0x020c5b04, &AnimalMove::leave_);
 BOTW_EXPORT(0x020c5aa4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020c5e98u>);
 BOTW_EXPORT(0x020c5cf0, &AnimalMove::checkDerivedRuntimeTypeInfo);
 

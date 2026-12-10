@@ -12,6 +12,15 @@ bool EquipedASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003a800u>>(type);
 }
 
+void EquipedASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x03267784u, this, params);
+}
+void EquipedASPlay::calc_() { botw::abi::tail_call<void>(0x032679b8u, this); }
+void EquipedASPlay::leave_() { botw::abi::tail_call<void>(0x03267a58u, this); }
+
+BOTW_EXPORT(0x0218e374, &EquipedASPlay::enter_);
+BOTW_EXPORT(0x0218e378, &EquipedASPlay::calc_);
+BOTW_EXPORT(0x0218e37c, &EquipedASPlay::leave_);
 BOTW_EXPORT(0x0218e510, &EquipedASPlay::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

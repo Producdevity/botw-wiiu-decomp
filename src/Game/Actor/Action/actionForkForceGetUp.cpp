@@ -14,6 +14,21 @@ bool ForkForceGetUp::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10052950u>>(type);
 }
 
+bool ForkForceGetUp::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021e4384u, this, heap);
+}
+void ForkForceGetUp::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021e45b4u, this, params);
+}
+void ForkForceGetUp::calc_() { botw::abi::tail_call<void>(0x021e46b4u, this); }
+void ForkForceGetUp::leave_() { botw::abi::tail_call<void>(0x021e4860u, this); }
+void ForkForceGetUp::loadParams_() { botw::abi::tail_call<void>(0x021e4924u, this); }
+
+BOTW_EXPORT(0x02205db0, &ForkForceGetUp::init_);
+BOTW_EXPORT(0x02205db4, &ForkForceGetUp::enter_);
+BOTW_EXPORT(0x02205db8, &ForkForceGetUp::calc_);
+BOTW_EXPORT(0x02205dbc, &ForkForceGetUp::leave_);
+BOTW_EXPORT(0x02205dc0, &ForkForceGetUp::loadParams_);
 BOTW_EXPORT(0x02205d5c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021e4268u>);
 BOTW_EXPORT(0x02205e98, &ForkForceGetUp::checkDerivedRuntimeTypeInfo);
 

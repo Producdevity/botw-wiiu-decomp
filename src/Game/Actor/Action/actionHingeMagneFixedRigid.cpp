@@ -15,6 +15,21 @@ bool HingeMagneFixedRigid::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1000e7bcu>>(type);
 }
 
+bool HingeMagneFixedRigid::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0207aa74u, this, heap);
+}
+void HingeMagneFixedRigid::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0207aa78u, this, params);
+}
+void HingeMagneFixedRigid::calc_() { botw::abi::tail_call<void>(0x0207aa7cu, this); }
+void HingeMagneFixedRigid::leave_() { botw::abi::tail_call<void>(0x0207aa80u, this); }
+void HingeMagneFixedRigid::loadParams_() { botw::abi::tail_call<void>(0x0207aa84u, this); }
+
+BOTW_EXPORT(0x0207e62c, &HingeMagneFixedRigid::init_);
+BOTW_EXPORT(0x0207e630, &HingeMagneFixedRigid::enter_);
+BOTW_EXPORT(0x0207e634, &HingeMagneFixedRigid::calc_);
+BOTW_EXPORT(0x0207e638, &HingeMagneFixedRigid::leave_);
+BOTW_EXPORT(0x0207e63c, &HingeMagneFixedRigid::loadParams_);
 BOTW_EXPORT(0x0207e5d8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0207aa20u>);
 BOTW_EXPORT(0x0207ea58, &HingeMagneFixedRigid::checkDerivedRuntimeTypeInfo);
 

@@ -19,6 +19,11 @@ bool SwarmChemicalDamaged::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ab718u>>(type);
 }
 
+bool SwarmChemicalDamaged::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x024071acu, this, heap);
+}
+
+BOTW_EXPORT(0x02406398, &SwarmChemicalDamaged::init_);
 BOTW_EXPORT(0x02406750, &SwarmChemicalDamaged::loadParams_);
 
 BOTW_EXPORT(0x02406344, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02407158u>);

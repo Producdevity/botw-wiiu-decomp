@@ -14,6 +14,15 @@ bool GoronHeroDescendentJump::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10066368u>>(type);
 }
 
+bool GoronHeroDescendentJump::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0214e44cu, this, heap);
+}
+void GoronHeroDescendentJump::calc_() { botw::abi::tail_call<void>(0x0214e790u, this); }
+void GoronHeroDescendentJump::leave_() { botw::abi::tail_call<void>(0x0214e980u, this); }
+
+BOTW_EXPORT(0x02266050, &GoronHeroDescendentJump::init_);
+BOTW_EXPORT(0x022660a4, &GoronHeroDescendentJump::calc_);
+BOTW_EXPORT(0x022660a8, &GoronHeroDescendentJump::leave_);
 BOTW_EXPORT(0x02265ffc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0214e3f8u>);
 BOTW_EXPORT(0x02266b30, &GoronHeroDescendentJump::checkDerivedRuntimeTypeInfo);
 

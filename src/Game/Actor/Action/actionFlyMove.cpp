@@ -11,6 +11,15 @@ bool FlyMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100489b8u>>(type);
 }
 
+bool FlyMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021da624u, this, heap);
+}
+void FlyMove::calc_() { botw::abi::tail_call<void>(0x021db02cu, this); }
+void FlyMove::leave_() { botw::abi::tail_call<void>(0x021db090u, this); }
+
+BOTW_EXPORT(0x021da298, &FlyMove::init_);
+BOTW_EXPORT(0x021da2fc, &FlyMove::calc_);
+BOTW_EXPORT(0x021da300, &FlyMove::leave_);
 BOTW_EXPORT(0x021da3f8, &FlyMove::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

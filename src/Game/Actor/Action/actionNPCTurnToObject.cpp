@@ -17,6 +17,9 @@ bool NPCTurnToObject::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100878ecu>>(type);
 }
 
+void NPCTurnToObject::leave_() { botw::abi::tail_call<void>(0x02334c7cu, this); }
+
+BOTW_EXPORT(0x02336474, &NPCTurnToObject::leave_);
 BOTW_EXPORT(0x02336478, &NPCTurnToObject::loadParams_);
 BOTW_EXPORT(0x023379dc, &NPCTurnToObject::checkDerivedRuntimeTypeInfo);
 

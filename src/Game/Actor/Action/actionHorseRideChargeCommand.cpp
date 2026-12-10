@@ -16,6 +16,21 @@ bool HorseRideChargeCommand::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006dcc0u>>(type);
 }
 
+bool HorseRideChargeCommand::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0229ae38u, this, heap);
+}
+void HorseRideChargeCommand::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0229ae3cu, this, params);
+}
+void HorseRideChargeCommand::calc_() { botw::abi::tail_call<void>(0x0229ae40u, this); }
+void HorseRideChargeCommand::leave_() { botw::abi::tail_call<void>(0x0229ae44u, this); }
+void HorseRideChargeCommand::loadParams_() { botw::abi::tail_call<void>(0x0229ae48u, this); }
+
+BOTW_EXPORT(0x02297284, &HorseRideChargeCommand::init_);
+BOTW_EXPORT(0x02297288, &HorseRideChargeCommand::enter_);
+BOTW_EXPORT(0x0229728c, &HorseRideChargeCommand::calc_);
+BOTW_EXPORT(0x02297290, &HorseRideChargeCommand::leave_);
+BOTW_EXPORT(0x02297294, &HorseRideChargeCommand::loadParams_);
 BOTW_EXPORT(0x02297434, &HorseRideChargeCommand::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

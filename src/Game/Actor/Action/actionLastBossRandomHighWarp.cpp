@@ -20,6 +20,9 @@ bool LastBossRandomHighWarp::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100784c8u>>(type);
 }
 
+void LastBossRandomHighWarp::calc_() { botw::abi::tail_call<void>(0x022d57e8u, this); }
+
+BOTW_EXPORT(0x022ddab8, &LastBossRandomHighWarp::calc_);
 BOTW_EXPORT(0x022ddb28, &LastBossRandomHighWarp::loadParams_);
 
 BOTW_EXPORT(0x022dd864, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022d2f54u>);

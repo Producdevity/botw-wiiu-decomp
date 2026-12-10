@@ -15,6 +15,9 @@ bool PlayerWakeBoardEnd::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101dc93cu>>(type);
 }
 
+void PlayerWakeBoardEnd::calc_() { botw::abi::tail_call<void>(0x030ea2ccu, this); }
+
+BOTW_EXPORT(0x02cf3b88, &PlayerWakeBoardEnd::calc_);
 BOTW_EXPORT(0x02cf3e50, &PlayerWakeBoardEnd::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cf3f90, &ksys::act::ai::ActionBase::destroyActionDefault);
 

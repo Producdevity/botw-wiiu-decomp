@@ -16,6 +16,13 @@ bool WeaponHold::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bc60cu>>(type);
 }
 
+void WeaponHold::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02344914u, this, params);
+}
+void WeaponHold::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+
+BOTW_EXPORT(0x024630a4, &WeaponHold::enter_);
+BOTW_EXPORT(0x02463124, &WeaponHold::leave_);
 BOTW_EXPORT(0x024632b4, &WeaponHold::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02462fd4, &constructActionWithPad<WeaponHold, 0x100bc690u, 0x02344874u, 0x14u>);

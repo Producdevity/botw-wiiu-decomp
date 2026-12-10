@@ -18,6 +18,13 @@ bool FlyingCharacterFreeFallEx::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10048470u>>(type);
 }
 
+bool FlyingCharacterFreeFallEx::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021d7df0u, this, heap);
+}
+void FlyingCharacterFreeFallEx::calc_() { botw::abi::tail_call<void>(0x021d7e44u, this); }
+
+BOTW_EXPORT(0x021d9144, &FlyingCharacterFreeFallEx::init_);
+BOTW_EXPORT(0x021d9198, &FlyingCharacterFreeFallEx::calc_);
 BOTW_EXPORT(0x021d91e0, &FlyingCharacterFreeFallEx::loadParams_);
 
 BOTW_EXPORT(0x021d90f0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021d7d9cu>);

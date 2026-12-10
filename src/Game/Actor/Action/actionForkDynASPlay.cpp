@@ -12,6 +12,19 @@ bool ForkDynASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100510b4u>>(type);
 }
 
+bool ForkDynASPlay::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021eae40u, this, heap);
+}
+void ForkDynASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021eae48u, this, params);
+}
+void ForkDynASPlay::calc_() { botw::abi::tail_call<void>(0x021eaf7cu, this); }
+void ForkDynASPlay::leave_() { botw::abi::tail_call<void>(0x021eb0e4u, this); }
+
+BOTW_EXPORT(0x021fe9f8, &ForkDynASPlay::init_);
+BOTW_EXPORT(0x021fe9fc, &ForkDynASPlay::enter_);
+BOTW_EXPORT(0x021fea00, &ForkDynASPlay::calc_);
+BOTW_EXPORT(0x021fea04, &ForkDynASPlay::leave_);
 BOTW_EXPORT(0x021fe9a4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021eadecu>);
 BOTW_EXPORT(0x021fee00, &ForkDynASPlay::checkDerivedRuntimeTypeInfo);
 

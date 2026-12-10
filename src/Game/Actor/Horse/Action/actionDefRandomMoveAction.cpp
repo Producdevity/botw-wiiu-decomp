@@ -24,6 +24,9 @@ bool DefRandomMoveAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102a6fd0u>>(type);
 }
 
+void DefRandomMoveAction::leave_() { botw::abi::tail_call<void>(0x03116c10u, this); }
+
+BOTW_EXPORT(0x032c00e0, &DefRandomMoveAction::leave_);
 BOTW_EXPORT(0x032c00e4, &DefRandomMoveAction::loadParams_);
 
 BOTW_EXPORT(0x032c041c, &DefRandomMoveAction::checkDerivedRuntimeTypeInfo);

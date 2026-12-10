@@ -15,6 +15,11 @@ bool TurnAndLookToObject::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b4724u>>(type);
 }
 
+bool TurnAndLookToObject::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022e78a0u, this, heap);
+}
+
+BOTW_EXPORT(0x02435798, &TurnAndLookToObject::init_);
 BOTW_EXPORT(0x02435744, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e764cu>);
 BOTW_EXPORT(0x0243685c, &TurnAndLookToObject::checkDerivedRuntimeTypeInfo);
 

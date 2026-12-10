@@ -21,6 +21,9 @@ void RemainElectricCannonBeamFire::loadParams_() {
     getDynamicParam(&mSafePos_d, "SafePos");
 }
 
+void RemainElectricCannonBeamFire::leave_() { botw::abi::tail_call<void>(0x023739a4u, this); }
+
+BOTW_EXPORT(0x023739ec, &RemainElectricCannonBeamFire::leave_);
 BOTW_EXPORT(0x02374268, &RemainElectricCannonBeamFire::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02372bc4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02372c18, &RemainElectricCannonBeamFire::init_);

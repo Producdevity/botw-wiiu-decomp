@@ -14,6 +14,17 @@ bool DragonItemInCarryBox::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100341e0u>>(type);
 }
 
+bool DragonItemInCarryBox::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022a7f64u, this, heap);
+}
+void DragonItemInCarryBox::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022a7f6cu, this, params);
+}
+void DragonItemInCarryBox::leave_() { botw::abi::tail_call<void>(0x022a8148u, this); }
+
+BOTW_EXPORT(0x0216b044, &DragonItemInCarryBox::init_);
+BOTW_EXPORT(0x0216b048, &DragonItemInCarryBox::enter_);
+BOTW_EXPORT(0x0216b084, &DragonItemInCarryBox::leave_);
 BOTW_EXPORT(0x0216aff0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022a7f10u>);
 BOTW_EXPORT(0x0216b3fc, &DragonItemInCarryBox::checkDerivedRuntimeTypeInfo);
 

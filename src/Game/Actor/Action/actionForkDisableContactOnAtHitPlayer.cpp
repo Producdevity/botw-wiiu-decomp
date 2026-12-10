@@ -14,6 +14,23 @@ bool ForkDisableContactOnAtHitPlayer::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10050554u>>(type);
 }
 
+bool ForkDisableContactOnAtHitPlayer::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021fa6ccu, this, heap);
+}
+void ForkDisableContactOnAtHitPlayer::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x021fa874u, this, params);
+}
+void ForkDisableContactOnAtHitPlayer::calc_() { botw::abi::tail_call<void>(0x021fabc4u, this); }
+void ForkDisableContactOnAtHitPlayer::leave_() { botw::abi::tail_call<void>(0x021fad6cu, this); }
+void ForkDisableContactOnAtHitPlayer::loadParams_() {
+    botw::abi::tail_call<void>(0x021fad70u, this);
+}
+
+BOTW_EXPORT(0x021fc0ac, &ForkDisableContactOnAtHitPlayer::init_);
+BOTW_EXPORT(0x021fc0b0, &ForkDisableContactOnAtHitPlayer::enter_);
+BOTW_EXPORT(0x021fc0b4, &ForkDisableContactOnAtHitPlayer::calc_);
+BOTW_EXPORT(0x021fc0b8, &ForkDisableContactOnAtHitPlayer::leave_);
+BOTW_EXPORT(0x021fc0bc, &ForkDisableContactOnAtHitPlayer::loadParams_);
 BOTW_EXPORT(0x021fc058, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021fa658u>);
 BOTW_EXPORT(0x021fc278, &ForkDisableContactOnAtHitPlayer::checkDerivedRuntimeTypeInfo);
 

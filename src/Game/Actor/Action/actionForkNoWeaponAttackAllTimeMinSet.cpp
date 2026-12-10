@@ -16,6 +16,19 @@ bool ForkNoWeaponAttackAllTimeMinSet::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10056fd0u>>(type);
 }
 
+bool ForkNoWeaponAttackAllTimeMinSet::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02216f7cu, this, heap);
+}
+void ForkNoWeaponAttackAllTimeMinSet::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02216f80u, this, params);
+}
+void ForkNoWeaponAttackAllTimeMinSet::calc_() { botw::abi::tail_call<void>(0x02216fb8u, this); }
+void ForkNoWeaponAttackAllTimeMinSet::leave_() { botw::abi::tail_call<void>(0x02216fbcu, this); }
+
+BOTW_EXPORT(0x0221732c, &ForkNoWeaponAttackAllTimeMinSet::init_);
+BOTW_EXPORT(0x02217330, &ForkNoWeaponAttackAllTimeMinSet::enter_);
+BOTW_EXPORT(0x02217334, &ForkNoWeaponAttackAllTimeMinSet::calc_);
+BOTW_EXPORT(0x02217338, &ForkNoWeaponAttackAllTimeMinSet::leave_);
 BOTW_EXPORT(0x022172d8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02216f28u>);
 BOTW_EXPORT(0x02217470, &ForkNoWeaponAttackAllTimeMinSet::checkDerivedRuntimeTypeInfo);
 

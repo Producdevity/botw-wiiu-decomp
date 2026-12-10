@@ -16,6 +16,9 @@ bool BattleCloseWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10023b30u>>(type);
 }
 
+void BattleCloseWalk::loadParams_() { botw::abi::tail_call<void>(0x020f464cu, this); }
+
+BOTW_EXPORT(0x0210e63c, &BattleCloseWalk::loadParams_);
 BOTW_EXPORT(0x0210e6ec, &BattleCloseWalk::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0210e86c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020f4538u>);
 

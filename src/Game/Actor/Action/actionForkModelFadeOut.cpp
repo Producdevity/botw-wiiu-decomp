@@ -14,6 +14,17 @@ bool ForkModelFadeOut::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10055bb0u>>(type);
 }
 
+bool ForkModelFadeOut::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0221d9ecu, this, heap);
+}
+void ForkModelFadeOut::calc_() { botw::abi::tail_call<void>(0x0221da14u, this); }
+void ForkModelFadeOut::leave_() { botw::abi::tail_call<void>(0x0221da18u, this); }
+void ForkModelFadeOut::loadParams_() { botw::abi::tail_call<void>(0x0221da1cu, this); }
+
+BOTW_EXPORT(0x02212b4c, &ForkModelFadeOut::init_);
+BOTW_EXPORT(0x02212b88, &ForkModelFadeOut::calc_);
+BOTW_EXPORT(0x02212b8c, &ForkModelFadeOut::leave_);
+BOTW_EXPORT(0x02212b90, &ForkModelFadeOut::loadParams_);
 BOTW_EXPORT(0x02212af8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221d998u>);
 BOTW_EXPORT(0x02212ce0, &ForkModelFadeOut::checkDerivedRuntimeTypeInfo);
 

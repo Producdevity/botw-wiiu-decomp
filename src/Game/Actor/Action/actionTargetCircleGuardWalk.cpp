@@ -14,6 +14,17 @@ bool TargetCircleGuardWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100afde4u>>(type);
 }
 
+bool TargetCircleGuardWalk::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0241e5b8u, this, heap);
+}
+void TargetCircleGuardWalk::calc_() { botw::abi::tail_call<void>(0x0241e7d0u, this); }
+void TargetCircleGuardWalk::leave_() { botw::abi::tail_call<void>(0x0241ef84u, this); }
+void TargetCircleGuardWalk::loadParams_() { botw::abi::tail_call<void>(0x0241ef88u, this); }
+
+BOTW_EXPORT(0x0241e298, &TargetCircleGuardWalk::init_);
+BOTW_EXPORT(0x0241e2ec, &TargetCircleGuardWalk::calc_);
+BOTW_EXPORT(0x0241e2f0, &TargetCircleGuardWalk::leave_);
+BOTW_EXPORT(0x0241e2f4, &TargetCircleGuardWalk::loadParams_);
 BOTW_EXPORT(0x0241e3a4, &TargetCircleGuardWalk::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x0241e234,

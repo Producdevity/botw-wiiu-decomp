@@ -20,6 +20,13 @@ bool SiteBossGetUpLinear::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a143cu>>(type);
 }
 
+bool SiteBossGetUpLinear::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022565acu, this, heap);
+}
+void SiteBossGetUpLinear::calc_() { botw::abi::tail_call<void>(0x022565e8u, this); }
+
+BOTW_EXPORT(0x023c3a44, &SiteBossGetUpLinear::init_);
+BOTW_EXPORT(0x023c3f0c, &SiteBossGetUpLinear::calc_);
 BOTW_EXPORT(0x023c4074, &SiteBossGetUpLinear::loadParams_);
 
 BOTW_EXPORT(0x023c39f0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02256558u>);

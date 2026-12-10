@@ -21,6 +21,17 @@ bool ForkTimerForceResetCondition::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005ac90u>>(type);
 }
 
+bool ForkTimerForceResetCondition::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02225984u, this, heap);
+}
+void ForkTimerForceResetCondition::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02225988u, this, params);
+}
+void ForkTimerForceResetCondition::leave_() { botw::abi::tail_call<void>(0x02225aacu, this); }
+
+BOTW_EXPORT(0x02225d64, &ForkTimerForceResetCondition::init_);
+BOTW_EXPORT(0x02225d68, &ForkTimerForceResetCondition::enter_);
+BOTW_EXPORT(0x02225e58, &ForkTimerForceResetCondition::leave_);
 BOTW_EXPORT(0x02225e5c, &ForkTimerForceResetCondition::loadParams_);
 
 BOTW_EXPORT(0x02225d10, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022254ecu>);

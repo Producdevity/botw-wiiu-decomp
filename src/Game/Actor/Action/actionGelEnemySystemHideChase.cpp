@@ -15,6 +15,13 @@ bool GelEnemySystemHideChase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100619b8u>>(type);
 }
 
+bool GelEnemySystemHideChase::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0241a6e0u, this, heap);
+}
+void GelEnemySystemHideChase::loadParams_() { botw::abi::tail_call<void>(0x0241a758u, this); }
+
+BOTW_EXPORT(0x0224fb68, &GelEnemySystemHideChase::init_);
+BOTW_EXPORT(0x0224fd48, &GelEnemySystemHideChase::loadParams_);
 BOTW_EXPORT(0x0224fb14, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0241a68cu>);
 BOTW_EXPORT(0x02250014, &GelEnemySystemHideChase::checkDerivedRuntimeTypeInfo);
 

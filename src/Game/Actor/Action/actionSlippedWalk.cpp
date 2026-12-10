@@ -11,6 +11,15 @@ bool SlippedWalk::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a724cu>>(type);
 }
 
+bool SlippedWalk::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023ea8b0u, this, heap);
+}
+void SlippedWalk::calc_() { botw::abi::tail_call<void>(0x023eac04u, this); }
+void SlippedWalk::leave_() { botw::abi::tail_call<void>(0x023eb334u, this); }
+
+BOTW_EXPORT(0x023eba28, &SlippedWalk::init_);
+BOTW_EXPORT(0x023eba8c, &SlippedWalk::calc_);
+BOTW_EXPORT(0x023eba90, &SlippedWalk::leave_);
 BOTW_EXPORT(0x023eb9d4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023ea85cu>);
 BOTW_EXPORT(0x023ebb88, &SlippedWalk::checkDerivedRuntimeTypeInfo);
 

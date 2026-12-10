@@ -14,6 +14,19 @@ bool ForkWeaponAttackWithAtkBody::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005bb78u>>(type);
 }
 
+bool ForkWeaponAttackWithAtkBody::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022289e8u, this, heap);
+}
+void ForkWeaponAttackWithAtkBody::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022289f0u, this, params);
+}
+void ForkWeaponAttackWithAtkBody::calc_() { botw::abi::tail_call<void>(0x02228a30u, this); }
+void ForkWeaponAttackWithAtkBody::leave_() { botw::abi::tail_call<void>(0x02228b14u, this); }
+
+BOTW_EXPORT(0x02229090, &ForkWeaponAttackWithAtkBody::init_);
+BOTW_EXPORT(0x02229094, &ForkWeaponAttackWithAtkBody::enter_);
+BOTW_EXPORT(0x02229098, &ForkWeaponAttackWithAtkBody::calc_);
+BOTW_EXPORT(0x0222909c, &ForkWeaponAttackWithAtkBody::leave_);
 BOTW_EXPORT(0x0222903c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02228630u>);
 BOTW_EXPORT(0x0222952c, &ForkWeaponAttackWithAtkBody::checkDerivedRuntimeTypeInfo);
 

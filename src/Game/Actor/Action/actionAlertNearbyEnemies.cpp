@@ -21,6 +21,11 @@ bool AlertNearbyEnemies::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100166fcu>>(type);
 }
 
+bool AlertNearbyEnemies::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023572e4u, this, heap);
+}
+
+BOTW_EXPORT(0x020bef94, &AlertNearbyEnemies::init_);
 BOTW_EXPORT(0x020bf33c, &AlertNearbyEnemies::loadParams_);
 
 BOTW_EXPORT(0x020bf4ec, &AlertNearbyEnemies::checkDerivedRuntimeTypeInfo);

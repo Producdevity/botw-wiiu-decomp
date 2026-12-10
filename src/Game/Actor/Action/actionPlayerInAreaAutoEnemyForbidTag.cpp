@@ -23,6 +23,13 @@ bool PlayerInAreaAutoEnemyForbidTag::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008e9c0u>>(type);
 }
 
+void PlayerInAreaAutoEnemyForbidTag::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02107334u, this, params);
+}
+void PlayerInAreaAutoEnemyForbidTag::calc_() { botw::abi::tail_call<void>(0x02107338u, this); }
+
+BOTW_EXPORT(0x0235db44, &PlayerInAreaAutoEnemyForbidTag::enter_);
+BOTW_EXPORT(0x0235db48, &PlayerInAreaAutoEnemyForbidTag::calc_);
 BOTW_EXPORT(0x0235db8c, &PlayerInAreaAutoEnemyForbidTag::loadParams_);
 
 BOTW_EXPORT(0x0235da98, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021072d8u>);

@@ -12,6 +12,11 @@ bool LynelNavMeshMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007b1a0u>>(type);
 }
 
+bool LynelNavMeshMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x032ca8b0u, this, heap);
+}
+
+BOTW_EXPORT(0x022eddc4, &LynelNavMeshMove::init_);
 BOTW_EXPORT(0x022ee38c, &LynelNavMeshMove::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -12,6 +12,15 @@ bool FlyingCharacterBlownOff::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10047888u>>(type);
 }
 
+bool FlyingCharacterBlownOff::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021d8208u, this, heap);
+}
+void FlyingCharacterBlownOff::calc_() { botw::abi::tail_call<void>(0x021d83a0u, this); }
+void FlyingCharacterBlownOff::leave_() { botw::abi::tail_call<void>(0x021d8494u, this); }
+
+BOTW_EXPORT(0x021d6bfc, &FlyingCharacterBlownOff::init_);
+BOTW_EXPORT(0x021d6da8, &FlyingCharacterBlownOff::calc_);
+BOTW_EXPORT(0x021d6dac, &FlyingCharacterBlownOff::leave_);
 BOTW_EXPORT(0x021d6ba8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021d81a8u>);
 BOTW_EXPORT(0x021d72f8, &FlyingCharacterBlownOff::checkDerivedRuntimeTypeInfo);
 

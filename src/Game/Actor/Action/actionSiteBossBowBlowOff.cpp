@@ -22,6 +22,11 @@ bool SiteBossBowBlowOff::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a0238u>>(type);
 }
 
+bool SiteBossBowBlowOff::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022ce3c0u, this, heap);
+}
+
+BOTW_EXPORT(0x023bda54, &SiteBossBowBlowOff::init_);
 BOTW_EXPORT(0x023bdcf8, &SiteBossBowBlowOff::loadParams_);
 
 BOTW_EXPORT(0x023bda00, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022ce36cu>);

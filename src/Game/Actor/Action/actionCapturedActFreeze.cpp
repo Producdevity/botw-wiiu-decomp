@@ -14,6 +14,11 @@ bool CapturedActFreeze::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10029080u>>(type);
 }
 
+bool CapturedActFreeze::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02231b00u, this, heap);
+}
+
+BOTW_EXPORT(0x02131f4c, &CapturedActFreeze::init_);
 BOTW_EXPORT(0x02131ef8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);
 BOTW_EXPORT(0x021323d4, &CapturedActFreeze::checkDerivedRuntimeTypeInfo);
 

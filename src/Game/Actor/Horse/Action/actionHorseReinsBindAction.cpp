@@ -22,6 +22,9 @@ bool HorseReinsBindAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102a8764u>>(type);
 }
 
+void HorseReinsBindAction::calc_() { botw::abi::tail_call<void>(0x032cd8a4u, this); }
+
+BOTW_EXPORT(0x032cc97c, &HorseReinsBindAction::calc_);
 BOTW_EXPORT(0x032ccabc, &HorseReinsBindAction::loadParams_);
 
 BOTW_EXPORT(0x032cc6fc, &HorseReinsBindAction::init_);

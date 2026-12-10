@@ -15,6 +15,11 @@ bool AttackPartBind::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001ec24u>>(type);
 }
 
+void AttackPartBind::calc_() { botw::abi::tail_call<void>(0x020f2a8cu, this); }
+void AttackPartBind::leave_() { botw::abi::tail_call<void>(0x020f2adcu, this); }
+
+BOTW_EXPORT(0x020f3a5c, &AttackPartBind::calc_);
+BOTW_EXPORT(0x020f3a60, &AttackPartBind::leave_);
 BOTW_EXPORT(0x020f3e08, &AttackPartBind::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

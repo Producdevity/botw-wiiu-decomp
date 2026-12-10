@@ -12,6 +12,11 @@ bool OpenThanksE3::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008d2d4u>>(type);
 }
 
+void OpenThanksE3::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0307e3b4u, this, params);
+}
+
+BOTW_EXPORT(0x02355c20, &OpenThanksE3::enter_);
 BOTW_EXPORT(0x02355b60, &constructAction<OpenThanksE3, 0x1008d318u>);
 BOTW_EXPORT(0x02355bc4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02355f2c, &OpenThanksE3::checkDerivedRuntimeTypeInfo);

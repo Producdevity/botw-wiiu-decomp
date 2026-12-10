@@ -21,6 +21,15 @@ bool ArrowShootMoveWithStickOffset::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001d018u>>(type);
 }
 
+void ArrowShootMoveWithStickOffset::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x020e3f5cu, this, params);
+}
+void ArrowShootMoveWithStickOffset::calc_() { botw::abi::tail_call<void>(0x020e45dcu, this); }
+void ArrowShootMoveWithStickOffset::leave_() { botw::abi::tail_call<void>(0x020e5140u, this); }
+
+BOTW_EXPORT(0x020e8de0, &ArrowShootMoveWithStickOffset::enter_);
+BOTW_EXPORT(0x020e8de4, &ArrowShootMoveWithStickOffset::calc_);
+BOTW_EXPORT(0x020e8de8, &ArrowShootMoveWithStickOffset::leave_);
 BOTW_EXPORT(0x020e8dec, &ArrowShootMoveWithStickOffset::loadParams_);
 
 BOTW_EXPORT(0x020e8dd8, &ArrowShootMoveWithStickOffset::init_);

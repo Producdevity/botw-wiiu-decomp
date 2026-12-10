@@ -14,6 +14,21 @@ bool LevelFlyRiseLookingTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10079700u>>(type);
 }
 
+bool LevelFlyRiseLookingTarget::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022e4908u, this, heap);
+}
+void LevelFlyRiseLookingTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022e4910u, this, params);
+}
+void LevelFlyRiseLookingTarget::calc_() { botw::abi::tail_call<void>(0x022e4a0cu, this); }
+void LevelFlyRiseLookingTarget::leave_() { botw::abi::tail_call<void>(0x022e50f4u, this); }
+void LevelFlyRiseLookingTarget::loadParams_() { botw::abi::tail_call<void>(0x022e50f8u, this); }
+
+BOTW_EXPORT(0x022e4520, &LevelFlyRiseLookingTarget::init_);
+BOTW_EXPORT(0x022e4524, &LevelFlyRiseLookingTarget::enter_);
+BOTW_EXPORT(0x022e4528, &LevelFlyRiseLookingTarget::calc_);
+BOTW_EXPORT(0x022e452c, &LevelFlyRiseLookingTarget::leave_);
+BOTW_EXPORT(0x022e4530, &LevelFlyRiseLookingTarget::loadParams_);
 BOTW_EXPORT(0x022e44cc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e48b4u>);
 BOTW_EXPORT(0x022e4638, &LevelFlyRiseLookingTarget::checkDerivedRuntimeTypeInfo);
 

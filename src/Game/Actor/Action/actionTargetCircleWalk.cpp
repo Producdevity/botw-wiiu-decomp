@@ -14,6 +14,9 @@ bool TargetCircleWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b042cu>>(type);
 }
 
+void TargetCircleWalk::loadParams_() { botw::abi::tail_call<void>(0x0241ef88u, this); }
+
+BOTW_EXPORT(0x024202d0, &TargetCircleWalk::loadParams_);
 BOTW_EXPORT(0x02420380, &TargetCircleWalk::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02420210, &constructActionWithPad<TargetCircleWalk, 0x100b047cu, 0x0241e4fcu, 0x4cu>);

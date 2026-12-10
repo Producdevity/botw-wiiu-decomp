@@ -18,6 +18,11 @@ bool AnimalStop::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10018428u>>(type);
 }
 
+bool AnimalStop::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x032d3658u, this, heap);
+}
+
+BOTW_EXPORT(0x020c8c44, &AnimalStop::init_);
 BOTW_EXPORT(0x020c8f7c, &AnimalStop::loadParams_);
 
 BOTW_EXPORT(0x020c8bf0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x032d3604u>);

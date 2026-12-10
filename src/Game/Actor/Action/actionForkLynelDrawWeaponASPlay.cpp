@@ -14,6 +14,17 @@ bool ForkLynelDrawWeaponASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10055a68u>>(type);
 }
 
+bool ForkLynelDrawWeaponASPlay::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02212144u, this, heap);
+}
+void ForkLynelDrawWeaponASPlay::calc_() { botw::abi::tail_call<void>(0x02212214u, this); }
+void ForkLynelDrawWeaponASPlay::leave_() { botw::abi::tail_call<void>(0x02212320u, this); }
+void ForkLynelDrawWeaponASPlay::loadParams_() { botw::abi::tail_call<void>(0x02212324u, this); }
+
+BOTW_EXPORT(0x02212854, &ForkLynelDrawWeaponASPlay::init_);
+BOTW_EXPORT(0x022128ac, &ForkLynelDrawWeaponASPlay::calc_);
+BOTW_EXPORT(0x022128b0, &ForkLynelDrawWeaponASPlay::leave_);
+BOTW_EXPORT(0x022128b4, &ForkLynelDrawWeaponASPlay::loadParams_);
 BOTW_EXPORT(0x02212800, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022120f0u>);
 BOTW_EXPORT(0x02212998, &ForkLynelDrawWeaponASPlay::checkDerivedRuntimeTypeInfo);
 

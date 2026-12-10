@@ -15,6 +15,11 @@ bool Warn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* t
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b87a8u>>(type);
 }
 
+void Warn::calc_() { botw::abi::tail_call<void>(0x023fe62cu, this); }
+void Warn::loadParams_() { botw::abi::tail_call<void>(0x023fe630u, this); }
+
+BOTW_EXPORT(0x0244c070, &Warn::calc_);
+BOTW_EXPORT(0x0244c0bc, &Warn::loadParams_);
 BOTW_EXPORT(0x0244c1a0, &Warn::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x0244bf60, &constructActionWithPad<Warn, 0x100b8810u, 0x023fe510u, 0x14u>);

@@ -15,6 +15,21 @@ bool SiteBossFlyWaitTurnToTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a1250u>>(type);
 }
 
+bool SiteBossFlyWaitTurnToTarget::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022d0edcu, this, heap);
+}
+void SiteBossFlyWaitTurnToTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022d1c64u, this, params);
+}
+void SiteBossFlyWaitTurnToTarget::calc_() { botw::abi::tail_call<void>(0x022d1050u, this); }
+void SiteBossFlyWaitTurnToTarget::leave_() { botw::abi::tail_call<void>(0x022d1c14u, this); }
+void SiteBossFlyWaitTurnToTarget::loadParams_() { botw::abi::tail_call<void>(0x022d1ca4u, this); }
+
+BOTW_EXPORT(0x023c3464, &SiteBossFlyWaitTurnToTarget::init_);
+BOTW_EXPORT(0x023c3468, &SiteBossFlyWaitTurnToTarget::enter_);
+BOTW_EXPORT(0x023c346c, &SiteBossFlyWaitTurnToTarget::calc_);
+BOTW_EXPORT(0x023c3470, &SiteBossFlyWaitTurnToTarget::leave_);
+BOTW_EXPORT(0x023c3474, &SiteBossFlyWaitTurnToTarget::loadParams_);
 BOTW_EXPORT(0x023c3410, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022d1bc0u>);
 BOTW_EXPORT(0x023c3824, &SiteBossFlyWaitTurnToTarget::checkDerivedRuntimeTypeInfo);
 

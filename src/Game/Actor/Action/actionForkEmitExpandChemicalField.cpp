@@ -14,6 +14,17 @@ bool ForkEmitExpandChemicalField::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10051534u>>(type);
 }
 
+bool ForkEmitExpandChemicalField::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02200024u, this, heap);
+}
+void ForkEmitExpandChemicalField::calc_() { botw::abi::tail_call<void>(0x0220003cu, this); }
+void ForkEmitExpandChemicalField::leave_() { botw::abi::tail_call<void>(0x02200040u, this); }
+void ForkEmitExpandChemicalField::loadParams_() { botw::abi::tail_call<void>(0x02200044u, this); }
+
+BOTW_EXPORT(0x021ffc88, &ForkEmitExpandChemicalField::init_);
+BOTW_EXPORT(0x021ffcc8, &ForkEmitExpandChemicalField::calc_);
+BOTW_EXPORT(0x021ffccc, &ForkEmitExpandChemicalField::leave_);
+BOTW_EXPORT(0x021ffcd0, &ForkEmitExpandChemicalField::loadParams_);
 BOTW_EXPORT(0x021ffc34, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021fffd0u>);
 BOTW_EXPORT(0x021ffdb4, &ForkEmitExpandChemicalField::checkDerivedRuntimeTypeInfo);
 

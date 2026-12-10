@@ -12,6 +12,13 @@ bool ForkInWaterDropWeaponWithSpeed::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10054de8u>>(type);
 }
 
+bool ForkInWaterDropWeaponWithSpeed::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021fd330u, this, heap);
+}
+void ForkInWaterDropWeaponWithSpeed::leave_() { botw::abi::tail_call<void>(0x021fd34cu, this); }
+
+BOTW_EXPORT(0x0220efd8, &ForkInWaterDropWeaponWithSpeed::init_);
+BOTW_EXPORT(0x0220f0bc, &ForkInWaterDropWeaponWithSpeed::leave_);
 BOTW_EXPORT(0x0220ef84, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021fd2dcu>);
 BOTW_EXPORT(0x0220f21c, &ForkInWaterDropWeaponWithSpeed::checkDerivedRuntimeTypeInfo);
 

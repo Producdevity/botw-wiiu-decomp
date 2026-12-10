@@ -13,6 +13,15 @@ bool SwimTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100add34u>>(type);
 }
 
+bool SwimTurn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02413dccu, this, heap);
+}
+void SwimTurn::calc_() { botw::abi::tail_call<void>(0x02413dd4u, this); }
+void SwimTurn::leave_() { botw::abi::tail_call<void>(0x02414138u, this); }
+
+BOTW_EXPORT(0x0241397c, &SwimTurn::init_);
+BOTW_EXPORT(0x024139f8, &SwimTurn::calc_);
+BOTW_EXPORT(0x024139fc, &SwimTurn::leave_);
 BOTW_EXPORT(0x02413b1c, &SwimTurn::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02413c9c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02413d78u>);
 

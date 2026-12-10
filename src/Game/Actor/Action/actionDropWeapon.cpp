@@ -14,6 +14,13 @@ bool DropWeapon::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10035194u>>(type);
 }
 
+void DropWeapon::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02344914u, this, params);
+}
+void DropWeapon::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+
+BOTW_EXPORT(0x02170b70, &DropWeapon::enter_);
+BOTW_EXPORT(0x02170d6c, &DropWeapon::leave_);
 BOTW_EXPORT(0x021711d0, &DropWeapon::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

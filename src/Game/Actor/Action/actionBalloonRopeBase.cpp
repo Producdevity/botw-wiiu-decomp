@@ -22,6 +22,11 @@ bool BalloonRopeBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100216a8u>>(type);
 }
 
+bool BalloonRopeBase::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021019fcu, this, heap);
+}
+
+BOTW_EXPORT(0x02103bc8, &BalloonRopeBase::init_);
 BOTW_EXPORT(0x02103f64, &BalloonRopeBase::loadParams_);
 
 BOTW_EXPORT(0x02103b74, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0210187cu>);

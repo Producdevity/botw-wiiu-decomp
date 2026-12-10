@@ -14,6 +14,13 @@ bool ArrowChargeAndShoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100cc844u>>(type);
 }
 
+void ArrowChargeAndShoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0289849cu, this, params);
+}
+void ArrowChargeAndShoot::calc_() { botw::abi::tail_call<void>(0x02898520u, this); }
+
+BOTW_EXPORT(0x024e532c, &ArrowChargeAndShoot::enter_);
+BOTW_EXPORT(0x024e5330, &ArrowChargeAndShoot::calc_);
 BOTW_EXPORT(0x024e52d0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x024e5628, &ArrowChargeAndShoot::checkDerivedRuntimeTypeInfo);
 

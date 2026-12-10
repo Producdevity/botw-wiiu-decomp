@@ -13,6 +13,13 @@ bool OnetimeHoverASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008a614u>>(type);
 }
 
+bool OnetimeHoverASPlay::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022a01c0u, this, heap);
+}
+void OnetimeHoverASPlay::leave_() { botw::abi::tail_call<void>(0x022a02a8u, this); }
+
+BOTW_EXPORT(0x02343eb0, &OnetimeHoverASPlay::init_);
+BOTW_EXPORT(0x02343f6c, &OnetimeHoverASPlay::leave_);
 BOTW_EXPORT(0x02343e5c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022316e4u>);
 BOTW_EXPORT(0x02344080, &OnetimeHoverASPlay::checkDerivedRuntimeTypeInfo);
 

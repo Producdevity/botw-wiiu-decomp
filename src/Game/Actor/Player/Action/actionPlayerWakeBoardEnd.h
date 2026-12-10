@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerWakeBoardEnd : public ksys::act::ai::Action {
   public:
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

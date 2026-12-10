@@ -17,6 +17,9 @@ bool DemoFindPlayer::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10030114u>>(type);
 }
 
+void DemoFindPlayer::loadParams_() { botw::abi::tail_call<void>(0x0242a698u, this); }
+
+BOTW_EXPORT(0x02157574, &DemoFindPlayer::loadParams_);
 BOTW_EXPORT(0x0215766c, &DemoFindPlayer::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02157460, &constructActionWithPad<DemoFindPlayer, 0x1003018cu, 0x0242a57cu, 0x24u>);

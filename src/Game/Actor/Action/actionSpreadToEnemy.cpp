@@ -15,6 +15,15 @@ bool SpreadToEnemy::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a7e2cu>>(type);
 }
 
+void SpreadToEnemy::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02344914u, this, params);
+}
+void SpreadToEnemy::calc_() { botw::abi::tail_call<void>(0x0234498cu, this); }
+void SpreadToEnemy::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+
+BOTW_EXPORT(0x023ede44, &SpreadToEnemy::enter_);
+BOTW_EXPORT(0x023ede48, &SpreadToEnemy::calc_);
+BOTW_EXPORT(0x023ede4c, &SpreadToEnemy::leave_);
 BOTW_EXPORT(0x023edfe4, &SpreadToEnemy::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

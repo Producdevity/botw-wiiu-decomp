@@ -13,6 +13,9 @@ bool Attack::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface*
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001e7fcu>>(type);
 }
 
+void Attack::leave_() { botw::abi::tail_call<void>(0x02402228u, this); }
+
+BOTW_EXPORT(0x020f2adc, &Attack::leave_);
 BOTW_EXPORT(0x020f2c30, &Attack::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

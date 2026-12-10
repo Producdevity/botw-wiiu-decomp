@@ -13,6 +13,15 @@ bool HoverNoticeTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10070338u>>(type);
 }
 
+bool HoverNoticeTurn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0230bab8u, this, heap);
+}
+void HoverNoticeTurn::calc_() { botw::abi::tail_call<void>(0x0230bac0u, this); }
+void HoverNoticeTurn::loadParams_() { botw::abi::tail_call<void>(0x0230bb84u, this); }
+
+BOTW_EXPORT(0x022a068c, &HoverNoticeTurn::init_);
+BOTW_EXPORT(0x022a06c8, &HoverNoticeTurn::calc_);
+BOTW_EXPORT(0x022a0708, &HoverNoticeTurn::loadParams_);
 BOTW_EXPORT(0x022a0810, &HoverNoticeTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

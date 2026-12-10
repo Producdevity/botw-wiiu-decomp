@@ -29,6 +29,9 @@ bool SiteBossSwordAttackBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a4850u>>(type);
 }
 
+void SiteBossSwordAttackBase::leave_() { botw::abi::tail_call<void>(0x023dae9cu, this); }
+
+BOTW_EXPORT(0x023db514, &SiteBossSwordAttackBase::leave_);
 BOTW_EXPORT(0x023daaf0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023db518, &SiteBossSwordAttackBase::loadParams_);
 BOTW_EXPORT(0x023dbdd4, &SiteBossSwordAttackBase::checkDerivedRuntimeTypeInfo);

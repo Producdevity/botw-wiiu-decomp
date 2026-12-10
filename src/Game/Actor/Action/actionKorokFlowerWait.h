@@ -7,6 +7,7 @@ namespace uking::action {
 
 class KorokFlowerWait : public ksys::act::ai::Action {
   public:
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(KorokFlowerWait, 0x10);

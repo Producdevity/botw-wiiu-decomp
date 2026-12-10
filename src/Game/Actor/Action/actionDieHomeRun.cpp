@@ -19,6 +19,13 @@ bool DieHomeRun::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10031fc0u>>(type);
 }
 
+bool DieHomeRun::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0215fa58u, this, heap);
+}
+void DieHomeRun::leave_() { botw::abi::tail_call<void>(0x0215fa94u, this); }
+
+BOTW_EXPORT(0x02160bfc, &DieHomeRun::init_);
+BOTW_EXPORT(0x02160d14, &DieHomeRun::leave_);
 BOTW_EXPORT(0x02160d18, &DieHomeRun::loadParams_);
 
 BOTW_EXPORT(0x02160ba8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0215fa04u>);

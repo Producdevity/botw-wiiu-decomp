@@ -15,6 +15,19 @@ bool ForkMoveDistanceCheckByMapUnit::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10056020u>>(type);
 }
 
+bool ForkMoveDistanceCheckByMapUnit::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0221338cu, this, heap);
+}
+void ForkMoveDistanceCheckByMapUnit::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02213390u, this, params);
+}
+void ForkMoveDistanceCheckByMapUnit::calc_() { botw::abi::tail_call<void>(0x022133d8u, this); }
+void ForkMoveDistanceCheckByMapUnit::leave_() { botw::abi::tail_call<void>(0x022134ecu, this); }
+
+BOTW_EXPORT(0x022137ec, &ForkMoveDistanceCheckByMapUnit::init_);
+BOTW_EXPORT(0x022137f0, &ForkMoveDistanceCheckByMapUnit::enter_);
+BOTW_EXPORT(0x022137f4, &ForkMoveDistanceCheckByMapUnit::calc_);
+BOTW_EXPORT(0x022137f8, &ForkMoveDistanceCheckByMapUnit::leave_);
 BOTW_EXPORT(0x02213798, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02213338u>);
 BOTW_EXPORT(0x02213930, &ForkMoveDistanceCheckByMapUnit::checkDerivedRuntimeTypeInfo);
 

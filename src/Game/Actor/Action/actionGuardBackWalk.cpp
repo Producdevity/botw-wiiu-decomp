@@ -16,6 +16,17 @@ bool GuardBackWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10067798u>>(type);
 }
 
+bool GuardBackWalk::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0230b0c4u, this, heap);
+}
+void GuardBackWalk::calc_() { botw::abi::tail_call<void>(0x0230b260u, this); }
+void GuardBackWalk::leave_() { botw::abi::tail_call<void>(0x0230b264u, this); }
+void GuardBackWalk::loadParams_() { botw::abi::tail_call<void>(0x0230b268u, this); }
+
+BOTW_EXPORT(0x0226b734, &GuardBackWalk::init_);
+BOTW_EXPORT(0x0226b788, &GuardBackWalk::calc_);
+BOTW_EXPORT(0x0226b78c, &GuardBackWalk::leave_);
+BOTW_EXPORT(0x0226b790, &GuardBackWalk::loadParams_);
 BOTW_EXPORT(0x0226b830, &GuardBackWalk::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0226b9b0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0230b068u>);
 

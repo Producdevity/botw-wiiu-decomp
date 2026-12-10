@@ -12,6 +12,11 @@ bool Hover::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* 
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006ffe0u>>(type);
 }
 
+bool Hover::init_(sead::Heap* heap) { return botw::abi::tail_call<bool>(0x022a01c0u, this, heap); }
+void Hover::leave_() { botw::abi::tail_call<void>(0x022a02a8u, this); }
+
+BOTW_EXPORT(0x0229fcdc, &Hover::init_);
+BOTW_EXPORT(0x0229fe7c, &Hover::leave_);
 BOTW_EXPORT(0x0229ffbc, &Hover::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022a00fc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022316e4u>);
 

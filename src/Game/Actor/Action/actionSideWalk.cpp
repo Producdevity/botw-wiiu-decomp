@@ -13,6 +13,15 @@ bool SideWalk::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009f0f8u>>(type);
 }
 
+bool SideWalk::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023b6548u, this, heap);
+}
+void SideWalk::calc_() { botw::abi::tail_call<void>(0x023b6554u, this); }
+void SideWalk::leave_() { botw::abi::tail_call<void>(0x023b6558u, this); }
+
+BOTW_EXPORT(0x023b8998, &SideWalk::init_);
+BOTW_EXPORT(0x023b8a18, &SideWalk::calc_);
+BOTW_EXPORT(0x023b8a1c, &SideWalk::leave_);
 BOTW_EXPORT(0x023b8944, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023b64ecu>);
 BOTW_EXPORT(0x023b8b48, &SideWalk::checkDerivedRuntimeTypeInfo);
 

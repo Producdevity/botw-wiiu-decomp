@@ -16,6 +16,17 @@ bool ForkNoCountActionReservedTimer::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10056770u>>(type);
 }
 
+bool ForkNoCountActionReservedTimer::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02225984u, this, heap);
+}
+void ForkNoCountActionReservedTimer::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02225988u, this, params);
+}
+void ForkNoCountActionReservedTimer::leave_() { botw::abi::tail_call<void>(0x02225aacu, this); }
+
+BOTW_EXPORT(0x02215550, &ForkNoCountActionReservedTimer::init_);
+BOTW_EXPORT(0x02215554, &ForkNoCountActionReservedTimer::enter_);
+BOTW_EXPORT(0x0221556c, &ForkNoCountActionReservedTimer::leave_);
 BOTW_EXPORT(0x022154fc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022254ecu>);
 BOTW_EXPORT(0x02215788, &ForkNoCountActionReservedTimer::checkDerivedRuntimeTypeInfo);
 

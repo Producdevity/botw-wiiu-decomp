@@ -16,6 +16,13 @@ bool AnimalElectricParalysis::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10017330u>>(type);
 }
 
+bool AnimalElectricParalysis::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022807e4u, this, heap);
+}
+void AnimalElectricParalysis::loadParams_() { botw::abi::tail_call<void>(0x02280d48u, this); }
+
+BOTW_EXPORT(0x020c3688, &AnimalElectricParalysis::init_);
+BOTW_EXPORT(0x020c3858, &AnimalElectricParalysis::loadParams_);
 BOTW_EXPORT(0x020c3634, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02280790u>);
 BOTW_EXPORT(0x020c3b24, &AnimalElectricParalysis::checkDerivedRuntimeTypeInfo);
 

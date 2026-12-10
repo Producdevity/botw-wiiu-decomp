@@ -15,6 +15,23 @@ bool SwimEnemyAnmBackBlownOffFromPL::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100aca54u>>(type);
 }
 
+bool SwimEnemyAnmBackBlownOffFromPL::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0240dbbcu, this, heap);
+}
+void SwimEnemyAnmBackBlownOffFromPL::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0240dbc0u, this, params);
+}
+void SwimEnemyAnmBackBlownOffFromPL::calc_() { botw::abi::tail_call<void>(0x0240dc98u, this); }
+void SwimEnemyAnmBackBlownOffFromPL::leave_() { botw::abi::tail_call<void>(0x0240dc9cu, this); }
+void SwimEnemyAnmBackBlownOffFromPL::loadParams_() {
+    botw::abi::tail_call<void>(0x0240dca0u, this);
+}
+
+BOTW_EXPORT(0x0240e108, &SwimEnemyAnmBackBlownOffFromPL::init_);
+BOTW_EXPORT(0x0240e10c, &SwimEnemyAnmBackBlownOffFromPL::enter_);
+BOTW_EXPORT(0x0240e110, &SwimEnemyAnmBackBlownOffFromPL::calc_);
+BOTW_EXPORT(0x0240e114, &SwimEnemyAnmBackBlownOffFromPL::leave_);
+BOTW_EXPORT(0x0240e118, &SwimEnemyAnmBackBlownOffFromPL::loadParams_);
 BOTW_EXPORT(0x0240e0b4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0240db68u>);
 BOTW_EXPORT(0x0240e364, &SwimEnemyAnmBackBlownOffFromPL::checkDerivedRuntimeTypeInfo);
 

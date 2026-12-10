@@ -23,6 +23,11 @@ bool PlayerTurnAndLookToObject::checkDerivedRuntimeTypeInfo(
 
 bool PlayerTurnAndLookToObject::isChangeable() const { return false; }
 
+bool PlayerTurnAndLookToObject::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02caf1f4u, this, heap);
+}
+
+BOTW_EXPORT(0x02ceaa84, &PlayerTurnAndLookToObject::init_);
 BOTW_EXPORT(0x02cead7c, &PlayerTurnAndLookToObject::loadParams_);
 
 BOTW_EXPORT(0x02ceaa30, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02caf05cu>);

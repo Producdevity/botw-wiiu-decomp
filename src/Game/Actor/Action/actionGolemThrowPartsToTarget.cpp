@@ -15,6 +15,19 @@ bool GolemThrowPartsToTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10066018u>>(type);
 }
 
+bool GolemThrowPartsToTarget::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02264100u, this, heap);
+}
+void GolemThrowPartsToTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02264108u, this, params);
+}
+void GolemThrowPartsToTarget::calc_() { botw::abi::tail_call<void>(0x02264700u, this); }
+void GolemThrowPartsToTarget::leave_() { botw::abi::tail_call<void>(0x022647a4u, this); }
+
+BOTW_EXPORT(0x02265088, &GolemThrowPartsToTarget::init_);
+BOTW_EXPORT(0x0226508c, &GolemThrowPartsToTarget::enter_);
+BOTW_EXPORT(0x02265090, &GolemThrowPartsToTarget::calc_);
+BOTW_EXPORT(0x02265094, &GolemThrowPartsToTarget::leave_);
 BOTW_EXPORT(0x02265034, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02264050u>);
 BOTW_EXPORT(0x022658d0, &GolemThrowPartsToTarget::checkDerivedRuntimeTypeInfo);
 

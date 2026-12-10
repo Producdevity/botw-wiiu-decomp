@@ -15,6 +15,13 @@ bool GanonBeamIgnite::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005eb8cu>>(type);
 }
 
+void GanonBeamIgnite::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02344914u, this, params);
+}
+void GanonBeamIgnite::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
+
+BOTW_EXPORT(0x0223b6e8, &GanonBeamIgnite::enter_);
+BOTW_EXPORT(0x0223bd60, &GanonBeamIgnite::leave_);
 BOTW_EXPORT(0x0223c7a8, &GanonBeamIgnite::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

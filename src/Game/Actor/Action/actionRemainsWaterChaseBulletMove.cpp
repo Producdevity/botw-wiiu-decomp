@@ -31,6 +31,13 @@ bool RemainsWaterChaseBulletMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10094054u>>(type);
 }
 
+bool RemainsWaterChaseBulletMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0237af10u, this, heap);
+}
+void RemainsWaterChaseBulletMove::leave_() { botw::abi::tail_call<void>(0x0237b0e4u, this); }
+
+BOTW_EXPORT(0x0237f5bc, &RemainsWaterChaseBulletMove::init_);
+BOTW_EXPORT(0x0237f840, &RemainsWaterChaseBulletMove::leave_);
 BOTW_EXPORT(0x0237f844, &RemainsWaterChaseBulletMove::loadParams_);
 
 BOTW_EXPORT(0x0237f568, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0237aebcu>);

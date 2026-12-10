@@ -15,6 +15,19 @@ bool HorseRideDynSetGearCommand::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006e1d8u>>(type);
 }
 
+bool HorseRideDynSetGearCommand::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02297cc8u, this, heap);
+}
+void HorseRideDynSetGearCommand::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02297d30u, this, params);
+}
+void HorseRideDynSetGearCommand::calc_() { botw::abi::tail_call<void>(0x02297dacu, this); }
+void HorseRideDynSetGearCommand::leave_() { botw::abi::tail_call<void>(0x02297e00u, this); }
+
+BOTW_EXPORT(0x02298274, &HorseRideDynSetGearCommand::init_);
+BOTW_EXPORT(0x02298278, &HorseRideDynSetGearCommand::enter_);
+BOTW_EXPORT(0x0229827c, &HorseRideDynSetGearCommand::calc_);
+BOTW_EXPORT(0x02298280, &HorseRideDynSetGearCommand::leave_);
 BOTW_EXPORT(0x02298220, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02297c74u>);
 BOTW_EXPORT(0x022986e0, &HorseRideDynSetGearCommand::checkDerivedRuntimeTypeInfo);
 

@@ -15,6 +15,11 @@ bool PlayASForTimelineWithSword::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008e394u>>(type);
 }
 
+void PlayASForTimelineWithSword::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0235b014u, this, params);
+}
+
+BOTW_EXPORT(0x0235bd18, &PlayASForTimelineWithSword::enter_);
 BOTW_EXPORT(0x0235c588, &PlayASForTimelineWithSword::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0235c6c8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0235afbcu>);
 

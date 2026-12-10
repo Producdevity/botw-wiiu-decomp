@@ -12,6 +12,13 @@ bool ControlBombEffect::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002d14cu>>(type);
 }
 
+void ControlBombEffect::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0327eeccu, this, params);
+}
+void ControlBombEffect::calc_() { botw::abi::tail_call<void>(0x0327eed4u, this); }
+
+BOTW_EXPORT(0x02148b3c, &ControlBombEffect::enter_);
+BOTW_EXPORT(0x02148b40, &ControlBombEffect::calc_);
 BOTW_EXPORT(0x02148c34, &ControlBombEffect::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

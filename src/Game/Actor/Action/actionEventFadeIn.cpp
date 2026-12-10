@@ -11,6 +11,13 @@ bool EventFadeIn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003e254u>>(type);
 }
 
+bool EventFadeIn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021a4674u, this, heap);
+}
+void EventFadeIn::loadParams_() { botw::abi::tail_call<void>(0x021a4840u, this); }
+
+BOTW_EXPORT(0x021a51b4, &EventFadeIn::init_);
+BOTW_EXPORT(0x021a5b10, &EventFadeIn::loadParams_);
 BOTW_EXPORT(0x021a5160, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021a4620u>);
 BOTW_EXPORT(0x021a5c08, &EventFadeIn::checkDerivedRuntimeTypeInfo);
 

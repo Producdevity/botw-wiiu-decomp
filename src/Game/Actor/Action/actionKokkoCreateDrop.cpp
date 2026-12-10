@@ -14,6 +14,21 @@ bool KokkoCreateDrop::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10075764u>>(type);
 }
 
+bool KokkoCreateDrop::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0214bb9cu, this, heap);
+}
+void KokkoCreateDrop::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0214bba4u, this, params);
+}
+void KokkoCreateDrop::calc_() { botw::abi::tail_call<void>(0x0214bc08u, this); }
+void KokkoCreateDrop::leave_() { botw::abi::tail_call<void>(0x0214bc0cu, this); }
+void KokkoCreateDrop::loadParams_() { botw::abi::tail_call<void>(0x0214bc10u, this); }
+
+BOTW_EXPORT(0x022c5b24, &KokkoCreateDrop::init_);
+BOTW_EXPORT(0x022c5b28, &KokkoCreateDrop::enter_);
+BOTW_EXPORT(0x022c5b2c, &KokkoCreateDrop::calc_);
+BOTW_EXPORT(0x022c5b30, &KokkoCreateDrop::leave_);
+BOTW_EXPORT(0x022c5b34, &KokkoCreateDrop::loadParams_);
 BOTW_EXPORT(0x022c5ad0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0214bb48u>);
 BOTW_EXPORT(0x022c5c74, &KokkoCreateDrop::checkDerivedRuntimeTypeInfo);
 

@@ -24,6 +24,15 @@ bool FreeMoveRandom::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005c554u>>(type);
 }
 
+bool FreeMoveRandom::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0222a858u, this, heap);
+}
+void FreeMoveRandom::calc_() { botw::abi::tail_call<void>(0x0222a9b8u, this); }
+void FreeMoveRandom::leave_() { botw::abi::tail_call<void>(0x0222aa94u, this); }
+
+BOTW_EXPORT(0x0222d054, &FreeMoveRandom::init_);
+BOTW_EXPORT(0x0222d090, &FreeMoveRandom::calc_);
+BOTW_EXPORT(0x0222d094, &FreeMoveRandom::leave_);
 BOTW_EXPORT(0x0222d098, &FreeMoveRandom::loadParams_);
 
 BOTW_EXPORT(0x0222d000, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0222a804u>);

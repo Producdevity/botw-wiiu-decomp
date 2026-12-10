@@ -14,6 +14,19 @@ bool SendMessage4YunBoCannon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10098bf0u>>(type);
 }
 
+bool SendMessage4YunBoCannon::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0239a1acu, this, heap);
+}
+void SendMessage4YunBoCannon::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0239a1b4u, this, params);
+}
+void SendMessage4YunBoCannon::calc_() { botw::abi::tail_call<void>(0x0239a214u, this); }
+void SendMessage4YunBoCannon::leave_() { botw::abi::tail_call<void>(0x0239a218u, this); }
+
+BOTW_EXPORT(0x0239a4d8, &SendMessage4YunBoCannon::init_);
+BOTW_EXPORT(0x0239a4dc, &SendMessage4YunBoCannon::enter_);
+BOTW_EXPORT(0x0239a4e0, &SendMessage4YunBoCannon::calc_);
+BOTW_EXPORT(0x0239a4e4, &SendMessage4YunBoCannon::leave_);
 BOTW_EXPORT(0x0239a484, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0239a158u>);
 BOTW_EXPORT(0x0239a990, &SendMessage4YunBoCannon::checkDerivedRuntimeTypeInfo);
 

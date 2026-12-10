@@ -15,6 +15,19 @@ bool ForkASTrgEmitChmFieldPos::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004d890u>>(type);
 }
 
+bool ForkASTrgEmitChmFieldPos::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0222654cu, this, heap);
+}
+void ForkASTrgEmitChmFieldPos::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02226550u, this, params);
+}
+void ForkASTrgEmitChmFieldPos::calc_() { botw::abi::tail_call<void>(0x022265a0u, this); }
+void ForkASTrgEmitChmFieldPos::leave_() { botw::abi::tail_call<void>(0x02226640u, this); }
+
+BOTW_EXPORT(0x021ed3a4, &ForkASTrgEmitChmFieldPos::init_);
+BOTW_EXPORT(0x021ed3a8, &ForkASTrgEmitChmFieldPos::enter_);
+BOTW_EXPORT(0x021ed3ac, &ForkASTrgEmitChmFieldPos::calc_);
+BOTW_EXPORT(0x021ed3b0, &ForkASTrgEmitChmFieldPos::leave_);
 BOTW_EXPORT(0x021ed350, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022264f8u>);
 BOTW_EXPORT(0x021ed5ac, &ForkASTrgEmitChmFieldPos::checkDerivedRuntimeTypeInfo);
 

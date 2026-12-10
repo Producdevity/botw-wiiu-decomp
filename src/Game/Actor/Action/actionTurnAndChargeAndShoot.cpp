@@ -14,6 +14,15 @@ bool TurnAndChargeAndShoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b3f18u>>(type);
 }
 
+bool TurnAndChargeAndShoot::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x020e0d30u, this, heap);
+}
+void TurnAndChargeAndShoot::calc_() { botw::abi::tail_call<void>(0x020e0d3cu, this); }
+void TurnAndChargeAndShoot::leave_() { botw::abi::tail_call<void>(0x020e0e20u, this); }
+
+BOTW_EXPORT(0x02430df0, &TurnAndChargeAndShoot::init_);
+BOTW_EXPORT(0x02430e48, &TurnAndChargeAndShoot::calc_);
+BOTW_EXPORT(0x02430e4c, &TurnAndChargeAndShoot::leave_);
 BOTW_EXPORT(0x02430d9c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020e0cd4u>);
 BOTW_EXPORT(0x024314d8, &TurnAndChargeAndShoot::checkDerivedRuntimeTypeInfo);
 

@@ -21,6 +21,13 @@ bool OctarockBalloon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10088f50u>>(type);
 }
 
+bool OctarockBalloon::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02103bc8u, this, heap);
+}
+void OctarockBalloon::leave_() { botw::abi::tail_call<void>(0x02103f08u, this); }
+
+BOTW_EXPORT(0x0233ea10, &OctarockBalloon::init_);
+BOTW_EXPORT(0x0233f308, &OctarockBalloon::leave_);
 BOTW_EXPORT(0x0233f30c, &OctarockBalloon::loadParams_);
 
 BOTW_EXPORT(0x0233e9bc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02103b74u>);

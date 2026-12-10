@@ -18,6 +18,19 @@ bool LandTeleportConsiderCameraDir::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1000f320u>>(type);
 }
 
+bool LandTeleportConsiderCameraDir::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022cc1c8u, this, heap);
+}
+void LandTeleportConsiderCameraDir::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x022cc1ccu, this, params);
+}
+void LandTeleportConsiderCameraDir::calc_() { botw::abi::tail_call<void>(0x022cc3dcu, this); }
+void LandTeleportConsiderCameraDir::leave_() { botw::abi::tail_call<void>(0x022cc3e0u, this); }
+
+BOTW_EXPORT(0x0208240c, &LandTeleportConsiderCameraDir::init_);
+BOTW_EXPORT(0x02082410, &LandTeleportConsiderCameraDir::enter_);
+BOTW_EXPORT(0x02082414, &LandTeleportConsiderCameraDir::calc_);
+BOTW_EXPORT(0x02082418, &LandTeleportConsiderCameraDir::leave_);
 BOTW_EXPORT(0x0208241c, &LandTeleportConsiderCameraDir::loadParams_);
 
 BOTW_EXPORT(0x020821f4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022cc174u>);

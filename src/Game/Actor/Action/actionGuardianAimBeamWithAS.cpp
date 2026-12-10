@@ -12,6 +12,13 @@ bool GuardianAimBeamWithAS::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10067f20u>>(type);
 }
 
+bool GuardianAimBeamWithAS::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0226cfd0u, this, heap);
+}
+void GuardianAimBeamWithAS::leave_() { botw::abi::tail_call<void>(0x0226d074u, this); }
+
+BOTW_EXPORT(0x0226d830, &GuardianAimBeamWithAS::init_);
+BOTW_EXPORT(0x0226d8e0, &GuardianAimBeamWithAS::leave_);
 BOTW_EXPORT(0x0226d7dc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0226cf70u>);
 BOTW_EXPORT(0x0226dabc, &GuardianAimBeamWithAS::checkDerivedRuntimeTypeInfo);
 

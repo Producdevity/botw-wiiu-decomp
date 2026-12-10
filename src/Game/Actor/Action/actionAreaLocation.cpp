@@ -15,6 +15,13 @@ void AreaLocation::loadParams_() {
     getMapUnitParam(&mMessageID_m, "MessageID");
 }
 
+void AreaLocation::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x020df5b8u, this, params);
+}
+void AreaLocation::calc_() { botw::abi::tail_call<void>(0x020df5b8u, this); }
+
+BOTW_EXPORT(0x020df66c, &AreaLocation::enter_);
+BOTW_EXPORT(0x020df670, &AreaLocation::calc_);
 BOTW_EXPORT(0x020dfc44, &AreaLocation::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020df730, &AreaLocation::loadParams_);
 

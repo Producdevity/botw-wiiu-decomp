@@ -15,6 +15,13 @@ bool GiantPunchAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100650b4u>>(type);
 }
 
+bool GiantPunchAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02367be0u, this, heap);
+}
+void GiantPunchAttack::leave_() { botw::abi::tail_call<void>(0x02367fdcu, this); }
+
+BOTW_EXPORT(0x0225efbc, &GiantPunchAttack::init_);
+BOTW_EXPORT(0x0225f034, &GiantPunchAttack::leave_);
 BOTW_EXPORT(0x0225ef68, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02367b30u>);
 BOTW_EXPORT(0x0225f248, &GiantPunchAttack::checkDerivedRuntimeTypeInfo);
 

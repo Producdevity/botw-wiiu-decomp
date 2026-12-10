@@ -12,6 +12,13 @@ bool AnimalLegTurnAutoSpeed::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10017828u>>(type);
 }
 
+bool AnimalLegTurnAutoSpeed::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021e7c74u, this, heap);
+}
+void AnimalLegTurnAutoSpeed::leave_() { botw::abi::tail_call<void>(0x021e8108u, this); }
+
+BOTW_EXPORT(0x020c4988, &AnimalLegTurnAutoSpeed::init_);
+BOTW_EXPORT(0x020c5500, &AnimalLegTurnAutoSpeed::leave_);
 BOTW_EXPORT(0x020c5938, &AnimalLegTurnAutoSpeed::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -12,6 +12,11 @@ bool LookAtTarget::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007a5b4u>>(type);
 }
 
+void LookAtTarget::calc_() { botw::abi::tail_call<void>(0x024384e0u, this); }
+void LookAtTarget::leave_() { botw::abi::tail_call<void>(0x02438dfcu, this); }
+
+BOTW_EXPORT(0x022e8fe8, &LookAtTarget::calc_);
+BOTW_EXPORT(0x022e8fec, &LookAtTarget::leave_);
 BOTW_EXPORT(0x022e9184, &LookAtTarget::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

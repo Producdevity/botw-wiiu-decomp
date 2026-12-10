@@ -14,6 +14,17 @@ bool WaterFloatIgniteToTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bb400u>>(type);
 }
 
+bool WaterFloatIgniteToTarget::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x023459c8u, this, heap);
+}
+void WaterFloatIgniteToTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x023459ccu, this, params);
+}
+void WaterFloatIgniteToTarget::leave_() { botw::abi::tail_call<void>(0x02345a88u, this); }
+
+BOTW_EXPORT(0x0245e044, &WaterFloatIgniteToTarget::init_);
+BOTW_EXPORT(0x0245e048, &WaterFloatIgniteToTarget::enter_);
+BOTW_EXPORT(0x0245e590, &WaterFloatIgniteToTarget::leave_);
 BOTW_EXPORT(0x0245edc0, &WaterFloatIgniteToTarget::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

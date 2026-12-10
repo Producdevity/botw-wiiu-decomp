@@ -14,6 +14,13 @@ bool GiantOneHandPunchWithLegTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10064f3cu>>(type);
 }
 
+bool GiantOneHandPunchWithLegTurn::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x02341e40u, this, heap);
+}
+void GiantOneHandPunchWithLegTurn::leave_() { botw::abi::tail_call<void>(0x0234206cu, this); }
+
+BOTW_EXPORT(0x0225ebb4, &GiantOneHandPunchWithLegTurn::init_);
+BOTW_EXPORT(0x0225ec20, &GiantOneHandPunchWithLegTurn::leave_);
 BOTW_EXPORT(0x0225ed3c, &GiantOneHandPunchWithLegTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

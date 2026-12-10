@@ -12,6 +12,9 @@ bool SwimNoticeTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ad720u>>(type);
 }
 
+void SwimNoticeTurn::leave_() { botw::abi::tail_call<void>(0x0245cc48u, this); }
+
+BOTW_EXPORT(0x024120c0, &SwimNoticeTurn::leave_);
 BOTW_EXPORT(0x02412538, &SwimNoticeTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

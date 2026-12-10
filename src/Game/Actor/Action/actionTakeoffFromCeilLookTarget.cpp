@@ -14,6 +14,17 @@ bool TakeoffFromCeilLookTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100afc80u>>(type);
 }
 
+bool TakeoffFromCeilLookTarget::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x0241d154u, this, heap);
+}
+void TakeoffFromCeilLookTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x0241d15cu, this, params);
+}
+void TakeoffFromCeilLookTarget::leave_() { botw::abi::tail_call<void>(0x0241d740u, this); }
+
+BOTW_EXPORT(0x0241daa8, &TakeoffFromCeilLookTarget::init_);
+BOTW_EXPORT(0x0241daac, &TakeoffFromCeilLookTarget::enter_);
+BOTW_EXPORT(0x0241dd00, &TakeoffFromCeilLookTarget::leave_);
 BOTW_EXPORT(0x0241da54, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0241d100u>);
 BOTW_EXPORT(0x0241e138, &TakeoffFromCeilLookTarget::checkDerivedRuntimeTypeInfo);
 

@@ -14,6 +14,17 @@ bool LinearFlyAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10079d28u>>(type);
 }
 
+bool LinearFlyAttack::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022e620cu, this, heap);
+}
+void LinearFlyAttack::calc_() { botw::abi::tail_call<void>(0x022e66d0u, this); }
+void LinearFlyAttack::leave_() { botw::abi::tail_call<void>(0x022e69e0u, this); }
+void LinearFlyAttack::loadParams_() { botw::abi::tail_call<void>(0x022e6a50u, this); }
+
+BOTW_EXPORT(0x022e5da0, &LinearFlyAttack::init_);
+BOTW_EXPORT(0x022e5df4, &LinearFlyAttack::calc_);
+BOTW_EXPORT(0x022e5df8, &LinearFlyAttack::leave_);
+BOTW_EXPORT(0x022e5dfc, &LinearFlyAttack::loadParams_);
 BOTW_EXPORT(0x022e5eb4, &LinearFlyAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022e5fb0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e6184u>);
 

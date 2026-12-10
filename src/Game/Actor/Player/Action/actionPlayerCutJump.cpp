@@ -37,6 +37,9 @@ bool PlayerCutJump::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101ca978u>>(type);
 }
 
+void PlayerCutJump::calc_() { botw::abi::tail_call<void>(0x037b84ecu, this); }
+
+BOTW_EXPORT(0x02d032ec, &PlayerCutJump::calc_);
 BOTW_EXPORT(0x02c716c0, &PlayerCutJump::loadParams_);
 
 BOTW_EXPORT(0x02c71c88, &PlayerCutJump::checkDerivedRuntimeTypeInfo);

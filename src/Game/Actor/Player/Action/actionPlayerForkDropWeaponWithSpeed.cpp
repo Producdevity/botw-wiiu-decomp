@@ -13,6 +13,15 @@ bool PlayerForkDropWeaponWithSpeed::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101cec54u>>(type);
 }
 
+bool PlayerForkDropWeaponWithSpeed::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021fd330u, this, heap);
+}
+void PlayerForkDropWeaponWithSpeed::leave_() { botw::abi::tail_call<void>(0x021fd34cu, this); }
+void PlayerForkDropWeaponWithSpeed::loadParams_() { botw::abi::tail_call<void>(0x021fd350u, this); }
+
+BOTW_EXPORT(0x02c8ddc0, &PlayerForkDropWeaponWithSpeed::init_);
+BOTW_EXPORT(0x02c8e3f8, &PlayerForkDropWeaponWithSpeed::leave_);
+BOTW_EXPORT(0x02c8e3fc, &PlayerForkDropWeaponWithSpeed::loadParams_);
 BOTW_EXPORT(0x02c8dd6c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021fcdc4u>);
 BOTW_EXPORT(0x02c8e6f0, &PlayerForkDropWeaponWithSpeed::checkDerivedRuntimeTypeInfo);
 

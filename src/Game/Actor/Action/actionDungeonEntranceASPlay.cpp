@@ -23,6 +23,9 @@ void DungeonEntranceASPlay::loadParams_() {
     getStaticParam(&mSetDgnName_s, "SetDgnName");
 }
 
+void DungeonEntranceASPlay::calc_() { botw::abi::tail_call<void>(0x0233c8b4u, this); }
+
+BOTW_EXPORT(0x02172170, &DungeonEntranceASPlay::calc_);
 BOTW_EXPORT(0x02172480, &DungeonEntranceASPlay::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021720a8, &DungeonEntranceASPlay::init_);
 BOTW_EXPORT(0x02172174, &DungeonEntranceASPlay::leave_);

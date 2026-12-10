@@ -15,6 +15,9 @@ bool EquipedQuiver::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003aed8u>>(type);
 }
 
+void EquipedQuiver::calc_() { botw::abi::tail_call<void>(0x03261828u, this); }
+
+BOTW_EXPORT(0x02190ce4, &EquipedQuiver::calc_);
 BOTW_EXPORT(0x02191188, &EquipedQuiver::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x021908b0, &constructActionWithPad<EquipedQuiver, 0x1003afecu, 0x03268698u, 0x7cu>);

@@ -14,6 +14,13 @@ bool HorseWaitAndLookAtNPC::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006fd08u>>(type);
 }
 
+bool HorseWaitAndLookAtNPC::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x032d3658u, this, heap);
+}
+void HorseWaitAndLookAtNPC::loadParams_() { botw::abi::tail_call<void>(0x032d44e0u, this); }
+
+BOTW_EXPORT(0x0229eb08, &HorseWaitAndLookAtNPC::init_);
+BOTW_EXPORT(0x0229edb0, &HorseWaitAndLookAtNPC::loadParams_);
 BOTW_EXPORT(0x0229eab4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x032d3604u>);
 BOTW_EXPORT(0x0229ee88, &HorseWaitAndLookAtNPC::checkDerivedRuntimeTypeInfo);
 

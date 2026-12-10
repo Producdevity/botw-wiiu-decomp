@@ -17,6 +17,15 @@ bool IsMorphEndASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10072a88u>>(type);
 }
 
+void IsMorphEndASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::tail_call<void>(0x02344914u, this, params);
+}
+void IsMorphEndASPlay::calc_() { botw::abi::tail_call<void>(0x0234498cu, this); }
+void IsMorphEndASPlay::loadParams_() { botw::abi::tail_call<void>(0x02344994u, this); }
+
+BOTW_EXPORT(0x022ad93c, &IsMorphEndASPlay::enter_);
+BOTW_EXPORT(0x022ad940, &IsMorphEndASPlay::calc_);
+BOTW_EXPORT(0x022ad984, &IsMorphEndASPlay::loadParams_);
 BOTW_EXPORT(0x022ada5c, &IsMorphEndASPlay::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x022ad7c8, &constructActionWithPad<IsMorphEndASPlay, 0x10072b04u, 0x02344874u, 0x14u>);

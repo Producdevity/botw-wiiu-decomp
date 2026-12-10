@@ -23,6 +23,13 @@ bool FollowDungeonRotateASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100490dcu>>(type);
 }
 
+bool FollowDungeonRotateASPlay::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x021dbf08u, this, heap);
+}
+void FollowDungeonRotateASPlay::leave_() { botw::abi::tail_call<void>(0x021dbfacu, this); }
+
+BOTW_EXPORT(0x021dc380, &FollowDungeonRotateASPlay::init_);
+BOTW_EXPORT(0x021dc4ac, &FollowDungeonRotateASPlay::leave_);
 BOTW_EXPORT(0x021dc4b0, &FollowDungeonRotateASPlay::loadParams_);
 
 BOTW_EXPORT(0x021dc32c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021dbeb4u>);

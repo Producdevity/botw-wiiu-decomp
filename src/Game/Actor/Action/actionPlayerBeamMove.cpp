@@ -15,6 +15,9 @@ bool PlayerBeamMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008e7acu>>(type);
 }
 
+void PlayerBeamMove::loadParams_() { botw::abi::tail_call<void>(0x02469258u, this); }
+
+BOTW_EXPORT(0x0235cfc4, &PlayerBeamMove::loadParams_);
 BOTW_EXPORT(0x0235ce78, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02468d28u>);
 BOTW_EXPORT(0x0235d8b8, &PlayerBeamMove::checkDerivedRuntimeTypeInfo);
 

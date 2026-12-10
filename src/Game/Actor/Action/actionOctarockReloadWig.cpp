@@ -16,6 +16,11 @@ bool OctarockReloadWig::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100892a8u>>(type);
 }
 
+bool OctarockReloadWig::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022a1ef0u, this, heap);
+}
+
+BOTW_EXPORT(0x0233fb74, &OctarockReloadWig::init_);
 BOTW_EXPORT(0x0233fb20, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022a1e88u>);
 BOTW_EXPORT(0x0233feec, &OctarockReloadWig::checkDerivedRuntimeTypeInfo);
 

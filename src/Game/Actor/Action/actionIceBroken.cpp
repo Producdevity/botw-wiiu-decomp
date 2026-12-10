@@ -12,6 +12,9 @@ bool IceBroken::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007098cu>>(type);
 }
 
+void IceBroken::calc_() { botw::abi::tail_call<void>(0x030ea2ccu, this); }
+
+BOTW_EXPORT(0x022a1cb0, &IceBroken::calc_);
 BOTW_EXPORT(0x022a1bec, &constructAction<IceBroken, 0x100709bcu>);
 BOTW_EXPORT(0x022a1c50, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022a1d5c, &IceBroken::checkDerivedRuntimeTypeInfo);

@@ -15,6 +15,9 @@ bool ElectricDie::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100380f0u>>(type);
 }
 
+void ElectricDie::loadParams_() { botw::abi::tail_call<void>(0x02180708u, this); }
+
+BOTW_EXPORT(0x021810e0, &ElectricDie::loadParams_);
 BOTW_EXPORT(0x02181020, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0217fca0u>);
 BOTW_EXPORT(0x021811ec, &ElectricDie::checkDerivedRuntimeTypeInfo);
 

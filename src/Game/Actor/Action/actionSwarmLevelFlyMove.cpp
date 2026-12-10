@@ -12,6 +12,13 @@ bool SwarmLevelFlyMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ac520u>>(type);
 }
 
+bool SwarmLevelFlyMove::init_(sead::Heap* heap) {
+    return botw::abi::tail_call<bool>(0x022e192cu, this, heap);
+}
+void SwarmLevelFlyMove::leave_() { botw::abi::tail_call<void>(0x022e2a1cu, this); }
+
+BOTW_EXPORT(0x0240cb28, &SwarmLevelFlyMove::init_);
+BOTW_EXPORT(0x0240d250, &SwarmLevelFlyMove::leave_);
 BOTW_EXPORT(0x0240cad4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e176cu>);
 BOTW_EXPORT(0x0240d678, &SwarmLevelFlyMove::checkDerivedRuntimeTypeInfo);
 

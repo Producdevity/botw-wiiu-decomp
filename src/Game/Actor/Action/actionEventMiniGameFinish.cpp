@@ -15,6 +15,9 @@ bool EventMiniGameFinish::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003e93cu>>(type);
 }
 
+bool EventMiniGameFinish::oneShot_() { return botw::abi::tail_call<bool>(0x03077760u, this); }
+
+BOTW_EXPORT(0x021a7714, &EventMiniGameFinish::oneShot_);
 BOTW_EXPORT(0x021a7654, &constructAction<EventMiniGameFinish, 0x1003e98cu>);
 BOTW_EXPORT(0x021a76c0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021a7720, &EventMiniGameFinish::loadParams_);
