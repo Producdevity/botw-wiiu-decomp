@@ -528,6 +528,10 @@ BOTW_EXPORT(
                                  RuntimeTypeInfo::TypeNode<0x10485eecu, 0x104868ecu, 0x10418550u>,
                                  RuntimeTypeInfo::TypeNode<0x10485ee8u, 0x10486a8cu, 0x10418540u>>);
 BOTW_EXPORT(
+    0x03249258,
+    &checkDerivedRuntimeTypeInfo<RuntimeTypeInfo::TypeNode<0x10485eecu, 0x104868ecu, 0x102982c8u>,
+                                 RuntimeTypeInfo::TypeNode<0x10485ee8u, 0x10486a8cu, 0x102982b8u>>);
+BOTW_EXPORT(
     0x0421688c,
     &checkDerivedRuntimeTypeInfo<RuntimeTypeInfo::TypeNode<0x1048620cu, 0x10490d28u, 0x10418720u>>);
 

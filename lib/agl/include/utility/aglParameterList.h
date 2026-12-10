@@ -21,23 +21,20 @@ class IParameterList {
 
     explicit IParameterList(NoInitTag) {}
 
-    void addList(IParameterList* child, const sead::SafeString& name) {
-#if BOTW_GUEST_LAYOUT
-        botw::abi::call<void>(kIParameterListAddList, this, child, &name);
-#else
-        (void)child;
-        (void)name;
-#endif
-    }
-
-    void addObj(IParameterObj* child, const sead::SafeString& name) {
-#if BOTW_GUEST_LAYOUT
-        botw::abi::call<void>(kIParameterListAddObj, this, child, &name);
-#else
-        (void)child;
-        (void)name;
-#endif
-    }
+    void addList(IParameterList* child, const sead::SafeString& name);
+    void addObj(IParameterObj* child, const sead::SafeString& name);
+    void clearList();
+    void clearObj();
+    void removeList(IParameterList* child);
+    void removeObj(IParameterObj* child);
+    ResParameterObjData* searchResParameterObj_(const ResParameterList* res,
+                                                const IParameterObj& obj) const;
+    IParameterList* searchChildParameterList_(const ResParameterList* res) const;
+    ResParameterListData* searchResParameterList_(const ResParameterList* res,
+                                                  const IParameterList& list) const;
+    void applyResParameterObjB_(bool interpolate, const ResParameterList* res, f32 t);
+    void applyResParameterListB_(bool interpolate, const ResParameterList* res, f32 t);
+    void applyResParameterList(const ResParameterList* list);
 
     union {
         struct {

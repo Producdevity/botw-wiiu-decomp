@@ -23,6 +23,7 @@ class ListImpl {
     ListNode* popBack();
     ListNode* popFront();
     s32 indexOf(const ListNode* node) const;
+    void clear();
 
     ListNode mStartEnd;
     be<s32> mCount;

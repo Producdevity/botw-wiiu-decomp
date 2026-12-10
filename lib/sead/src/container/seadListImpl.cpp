@@ -92,10 +92,25 @@ s32 ListImpl::indexOf(const ListNode* node) const {
     return -1;
 }
 
+void ListImpl::clear() {
+    ListNode* node = mStartEnd.mNext;
+    while (node != &mStartEnd) {
+        ListNode* next = node->mNext;
+        node->mPrev = nullptr;
+        node->mNext = nullptr;
+        node = next;
+    }
+    mStartEnd.mPrev = &mStartEnd;
+    mStartEnd.mNext = &mStartEnd;
+    mCount = 0;
+}
+
 BOTW_EXPORT(0x0308e7c8, &ListNode::insertBack);
+BOTW_EXPORT(0x0308e7e8, &ListNode::insertFront);
 BOTW_EXPORT(0x0308e808, &ListNode::erase);
 BOTW_EXPORT(0x0308e840, &ListImpl::swap);
 BOTW_EXPORT(0x0308e8d0, &ListImpl::popBack);
 BOTW_EXPORT(0x0308e924, &ListImpl::popFront);
+BOTW_EXPORT(0x0308e9e8, &ListImpl::clear);
 
 } // namespace sead

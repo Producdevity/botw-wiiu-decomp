@@ -112,12 +112,12 @@ namespace {
         if (!self)
             return nullptr;
     }
-    self->mUnknown0 = 0;
-    self->mUnknown4 = nullptr;
-    self->mUnknown8 = nullptr;
-    self->mUnknownC = 0;
-    self->mUnknown10 = nullptr;
-    self->mUnknown14 = nullptr;
+    self->mParamListHead = nullptr;
+    self->mParamListTail = nullptr;
+    self->mParamListSize = 0;
+    self->mNameHash = 0;
+    self->mNext = nullptr;
+    self->mName = nullptr;
 #if BOTW_GUEST_LAYOUT
     self->mVtable = gptr<const void>::from_raw(0x1036cb28u);
 #endif
@@ -161,28 +161,178 @@ namespace {
     return self;
 }
 
-[[maybe_unused]] bool parameterBaseCopy(ParameterBase* self, const ParameterBase* other) {
+} // namespace
+
+bool ParameterBase::copy(const ParameterBase& other) {
 #if BOTW_GUEST_LAYOUT
-    const u32 self_vtable = self->mVtable.raw();
-    const u32 other_vtable = other->mVtable.raw();
+    const u32 self_vtable = mVtable.raw();
+    const u32 other_vtable = other.mVtable.raw();
     const u32 self_get_type = *botw::guest_to_host<be<u32>>(self_vtable + 0x3Cu);
-    const u32 self_type = botw::abi::call<u32>(self_get_type, self);
+    const u32 self_type = botw::abi::call<u32>(self_get_type, this);
     const u32 other_get_type = *botw::guest_to_host<be<u32>>(other_vtable + 0x3Cu);
-    const u32 other_type = botw::abi::call<u32>(other_get_type, other);
+    const u32 other_type = botw::abi::call<u32>(other_get_type, &other);
     if (self_type != other_type)
         return false;
-    if (static_cast<u32>(self->mNameHash) != static_cast<u32>(other->mNameHash))
+    if (static_cast<u32>(mNameHash) != static_cast<u32>(other.mNameHash))
         return false;
-    const u32 cur_vtable = self->mVtable.raw();
+    const u32 cur_vtable = mVtable.raw();
     const u32 copy_unsafe = *botw::guest_to_host<be<u32>>(cur_vtable + 0x1Cu);
-    botw::abi::call<void>(copy_unsafe, self, other);
+    botw::abi::call<void>(copy_unsafe, this, &other);
     return true;
 #else
-    if (self->mNameHash != other->mNameHash)
+    if (mNameHash != other.mNameHash)
         return false;
+    copyUnsafe(other);
     return true;
 #endif
 }
+
+void ParameterBase::copyUnsafe(const ParameterBase& other) {
+#if BOTW_GUEST_LAYOUT
+    const u32 other_get_type = *botw::guest_to_host<be<u32>>(other.mVtable.raw() + 0x3Cu);
+    if (static_cast<ParameterType>(botw::abi::call<u32>(other_get_type, &other)) ==
+        ParameterType::StringRef) {
+        const u32 self_type_ptr = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x5Cu);
+        auto* dest = botw::abi::call<sead::SafeString*>(self_type_ptr, this);
+        const u32 other_const_type_ptr = *botw::guest_to_host<be<u32>>(other.mVtable.raw() + 0x54u);
+        const auto* src = botw::abi::call<const sead::SafeString*>(other_const_type_ptr, &other);
+        const u32 assign_fn = *botw::guest_to_host<be<u32>>(dest->mVtable.raw() + 0x14u);
+        botw::abi::call<void>(assign_fn, dest, src);
+        return;
+    }
+
+    const u32 self_ptr_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x4Cu);
+    auto* dest = botw::abi::call<u8*>(self_ptr_fn, this);
+    const u32 other_ptr_fn = *botw::guest_to_host<be<u32>>(other.mVtable.raw() + 0x44u);
+    const auto* src = botw::abi::call<const u8*>(other_ptr_fn, &other);
+    const u32 size_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x64u);
+    const s32 n = botw::abi::call<s32>(size_fn, this);
+    for (s32 i = 0; i < n; ++i)
+        dest[i] = src[i];
+#else
+    (void)other;
+#endif
+}
+
+bool ParameterBase::makeZero() {
+#if BOTW_GUEST_LAYOUT
+    const u32 get_type_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x3Cu);
+    const auto type = static_cast<ParameterType>(botw::abi::call<u32>(get_type_fn, this));
+    switch (type) {
+    case ParameterType::F32: {
+        const u32 ptr_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x4Cu);
+        *botw::abi::call<be<f32>*>(ptr_fn, this) = 0.0f;
+        return true;
+    }
+    case ParameterType::Vec2: {
+        const u32 ptr_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x4Cu);
+        auto* v = botw::abi::call<be<f32>*>(ptr_fn, this);
+        v[0] = 0.0f;
+        v[1] = 0.0f;
+        return true;
+    }
+    case ParameterType::Vec3: {
+        const u32 ptr_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x4Cu);
+        auto* v = botw::abi::call<sead::Vector3f*>(ptr_fn, this);
+        v->x = 0.0f;
+        v->y = 0.0f;
+        v->z = 0.0f;
+        return true;
+    }
+    case ParameterType::Vec4:
+    case ParameterType::Color: {
+        const u32 ptr_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x4Cu);
+        auto* v = botw::abi::call<be<f32>*>(ptr_fn, this);
+        v[0] = 0.0f;
+        v[1] = 0.0f;
+        v[2] = 0.0f;
+        v[3] = 0.0f;
+        return true;
+    }
+    case ParameterType::Quat: {
+        const u32 ptr_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x4Cu);
+        auto* q = botw::abi::call<sead::Quatf*>(ptr_fn, this);
+        q->x = 0.0f;
+        q->y = 0.0f;
+        q->z = 0.0f;
+        q->w = 1.0f;
+        return true;
+    }
+    default:
+        return false;
+    }
+#else
+    return false;
+#endif
+}
+
+bool ParameterBase::isInterpolatable() const {
+#if BOTW_GUEST_LAYOUT
+    const u32 get_type_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x3Cu);
+    const auto type = static_cast<ParameterType>(botw::abi::call<u32>(get_type_fn, this));
+    return type == ParameterType::F32 || type == ParameterType::Vec2 ||
+           type == ParameterType::Vec3 || type == ParameterType::Vec4 ||
+           type == ParameterType::Color || type == ParameterType::Quat;
+#else
+    return false;
+#endif
+}
+
+void ParameterBase::applyResource(const ResParameter* res) {
+#if BOTW_GUEST_LAYOUT
+    constexpr u32 kResParameterGetDataSize = 0x03ade8c0u;
+    constexpr u32 kOSBlockMove = 0x04004fd0u;
+
+    botw::GuestLocal<ResParameter> local_res(*res);
+    const u32 get_type_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x3Cu);
+    const auto type = static_cast<ParameterType>(botw::abi::call<u32>(get_type_fn, this));
+    if (type == ParameterType::Bool) {
+        const u32 ptr_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x4Cu);
+        ResParameterData* rdata = local_res->mPtr;
+        const auto* src_u32 = reinterpret_cast<const be<u32>*>(reinterpret_cast<const u8*>(rdata) +
+                                                               rdata->getOffset());
+        auto* dst = botw::abi::call<be<bool>*>(ptr_fn, this);
+        *dst = (static_cast<u32>(*src_u32) != 0u);
+    } else {
+        const u32 is_internal_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x8Cu);
+        if (botw::abi::call<bool>(is_internal_fn, this)) {
+            const u32 get_type_fn2 = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x3Cu);
+            if (static_cast<ParameterType>(botw::abi::call<u32>(get_type_fn2, this)) ==
+                ParameterType::StringRef) {
+                const u32 type_ptr_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x5Cu);
+                auto* dst = botw::abi::call<sead::SafeString*>(type_ptr_fn, this);
+                ResParameterData* rdata = local_res->mPtr;
+                const char* cstr = reinterpret_cast<const char*>(
+                    reinterpret_cast<const u8*>(rdata) + rdata->getOffset());
+                botw::GuestLocal<sead::SafeString> ss(cstr);
+                const u32 assign_fn = *botw::guest_to_host<be<u32>>(dst->mVtable.raw() + 0x14u);
+                botw::abi::call<void>(assign_fn, dst, ss.ptr());
+            } else {
+                const u32 ptr_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x4Cu);
+                void* dst = botw::abi::call<void*>(ptr_fn, this);
+                const u32 size_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x64u);
+                ResParameterData* rdata = local_res->mPtr;
+                const void* src = reinterpret_cast<const u8*>(rdata) + rdata->getOffset();
+                const u32 data_size = botw::abi::call<u32>(size_fn, this);
+                const u32 res_size =
+                    botw::abi::call<u32>(kResParameterGetDataSize, local_res.ptr());
+                const u32 copy_size = data_size < res_size ? data_size : res_size;
+                botw::abi::call<void>(kOSBlockMove, dst, src, copy_size, 0u);
+            }
+        }
+    }
+
+    ResParameterData* rdata = local_res->mPtr;
+    const void* data_ptr = reinterpret_cast<const u8*>(rdata) + rdata->getOffset();
+    const u32 post_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x7Cu);
+    const u32 res_size = botw::abi::call<u32>(kResParameterGetDataSize, local_res.ptr());
+    botw::abi::call<void>(post_fn, this, data_ptr, res_size);
+#else
+    (void)res;
+#endif
+}
+
+namespace {
 
 [[maybe_unused]] u32 parameterBaseCalcHash(const sead::SafeString* name) {
 #if BOTW_GUEST_LAYOUT
@@ -202,6 +352,8 @@ BOTW_EXPORT(0x03acfdbc, &parameterBaseCalcHash);
 BOTW_EXPORT(0x03acfdfc, &ParameterBase::initializeListNodeImpl);
 BOTW_EXPORT(0x03acfe58, &parameterBaseCtor);
 BOTW_EXPORT(0x03acfef4, &parameterBaseCtorWithArgs);
+BOTW_EXPORT(0x03ad0620, &ParameterBase::isInterpolatable);
+BOTW_EXPORT(0x03ad0684, &ParameterBase::applyResource);
 BOTW_EXPORT(0x03ad4ed0, &iParameterObjCtor);
 BOTW_EXPORT(0x0377190c, &parameterInitString);
 BOTW_EXPORT(0x03771974, &safeStringCtor);
