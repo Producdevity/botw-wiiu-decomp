@@ -1104,7 +1104,6 @@ BOTW_EXPORT(0x0310c9a8, &forwardVirtualTailCall<0xe8u, 0xfcu>);
 BOTW_EXPORT(0x0312aa40, &forwardVirtualTailCall<0x0u, 0x3cu>);
 BOTW_EXPORT(0x031f5c28, &forwardVirtualTailCall<0xe8u, 0xfcu>);
 BOTW_EXPORT(0x0326182c, &forwardVirtualTailCall<0xcu, 0x11cu>);
-BOTW_EXPORT(0x03267a58, &forwardVirtualTailCall<0xcu, 0x11cu>);
 BOTW_EXPORT(0x032711cc, &forwardVirtualTailCall<0xe8u, 0xfcu>);
 BOTW_EXPORT(0x0327eb84, &forwardVirtualTailCall<0xe8u, 0xfcu>);
 BOTW_EXPORT(0x032820d8, &forwardVirtualTailCall<0xe8u, 0xfcu>);
