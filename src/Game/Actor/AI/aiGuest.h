@@ -22,6 +22,11 @@ template <typename T> T& fieldAt(const void* obj, u32 offset) {
     return *reinterpret_cast<T*>(const_cast<u8*>(static_cast<const u8*>(obj)) + offset);
 }
 
+// Guest-stack storage for escaping local buffers (Vector3f, SafeString, out-params).
+template <u32 Size> struct LocalStorage {
+    u8 raw[Size];
+};
+
 // Uniformly unwrap gptr<T> (BOTW_GUEST_LAYOUT) and T* (BOTW_NATIVE_LAYOUT) to T*.
 template <typename T> inline T* rawPtr(T* ptr) noexcept { return ptr; }
 #if BOTW_GUEST_LAYOUT
