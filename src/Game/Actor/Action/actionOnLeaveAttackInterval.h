@@ -7,6 +7,7 @@ namespace uking::action {
 
 class OnLeaveAttackInterval : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(OnLeaveAttackInterval, 0x10);

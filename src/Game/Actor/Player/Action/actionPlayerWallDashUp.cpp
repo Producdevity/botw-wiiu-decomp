@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerWallDashUp.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerWallDashUp::loadParams_() {
@@ -21,6 +23,12 @@ bool PlayerWallDashUp::checkDerivedRuntimeTypeInfo(
 
 bool PlayerWallDashUp::isChangeable() const { return true; }
 
+void PlayerWallDashUp::leave_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x840);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x840, static_cast<u32>((val_1 & 0xfff7ffffu)));
+}
+
+BOTW_EXPORT(0x02cf667c, &PlayerWallDashUp::leave_);
 BOTW_EXPORT(0x02cf6690, &PlayerWallDashUp::loadParams_);
 
 BOTW_EXPORT(0x02cf69e8, &PlayerWallDashUp::checkDerivedRuntimeTypeInfo);

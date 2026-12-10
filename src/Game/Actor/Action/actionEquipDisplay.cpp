@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEquipDisplay.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void EquipDisplay::loadParams_() {
@@ -25,6 +27,12 @@ bool EquipDisplay::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003a184u>>(type);
 }
 
+void EquipDisplay::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0x24, static_cast<u8>(0u));
+}
+
+BOTW_EXPORT(0x0218bee8, &EquipDisplay::enter_);
 BOTW_EXPORT(0x0218c450, &EquipDisplay::loadParams_);
 
 BOTW_EXPORT(0x0218bee0, &EquipDisplay::init_);

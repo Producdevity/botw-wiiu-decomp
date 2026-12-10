@@ -10,6 +10,9 @@ bool EventBgmCtrlAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102d1650u>>(type);
 }
 
+void EventBgmCtrlAction::loadParams_() { getDynamicParam(&mCtrlType_d, "CtrlType"); }
+
+BOTW_EXPORT(0x035005dc, &EventBgmCtrlAction::loadParams_);
 BOTW_EXPORT(0x03500328, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x035009e0, &EventBgmCtrlAction::checkDerivedRuntimeTypeInfo);
 

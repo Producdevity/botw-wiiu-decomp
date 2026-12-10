@@ -25,6 +25,13 @@ void AnmTimingBackWalk::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void AnmTimingBackWalk::leave_() { botw::abi::tail_call<void>(0x0230b264u, this); }
 
+void AnmTimingBackWalk::loadParams_() {
+    botw::abi::call<void>(0x02100b60u, this);
+    getStaticParam(&mAngReduceRatio_s, "AngReduceRatio");
+    getStaticParam(&mPosReduceRatio_s, "PosReduceRatio");
+}
+
+BOTW_EXPORT(0x020d2678, &AnmTimingBackWalk::loadParams_);
 BOTW_EXPORT(0x020d2568, &AnmTimingBackWalk::init_);
 BOTW_EXPORT(0x020d256c, &AnmTimingBackWalk::enter_);
 BOTW_EXPORT(0x020d2674, &AnmTimingBackWalk::leave_);

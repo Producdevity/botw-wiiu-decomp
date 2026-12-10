@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionChemicalAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -24,6 +26,27 @@ bool ChemicalAttack::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02181b3cu, this, heap);
 }
 
+void ChemicalAttack::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02181b44u, this);
+    u32 res_1 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x30c);
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x031983c8u, res_1, 1u);
+}
+
+void ChemicalAttack::leave_() {
+    botw::abi::call<void>(0x021820c8u, this);
+    u32 res_1 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x30c);
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x031983c8u, res_1, 0u);
+}
+
+BOTW_EXPORT(0x0213ee8c, &ChemicalAttack::enter_);
+BOTW_EXPORT(0x0213ef70, &ChemicalAttack::leave_);
 BOTW_EXPORT(0x0213ee88, &ChemicalAttack::init_);
 BOTW_EXPORT(0x0213efc0, &ChemicalAttack::loadParams_);
 

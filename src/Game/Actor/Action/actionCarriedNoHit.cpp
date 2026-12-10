@@ -13,6 +13,19 @@ bool CarriedNoHit::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100295c8u>>(type);
 }
 
+void CarriedNoHit::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02132a6cu, this);
+    botw::abi::call<void>(0x02133df4u, this);
+}
+
+void CarriedNoHit::leave_() {
+    botw::abi::call<void>(0x021333d0u, this);
+    botw::abi::call<void>(0x02133e88u, this);
+}
+
+BOTW_EXPORT(0x02133e54, &CarriedNoHit::enter_);
+BOTW_EXPORT(0x02133edc, &CarriedNoHit::leave_);
 BOTW_EXPORT(0x02133da0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021329d8u>);
 BOTW_EXPORT(0x02134010, &CarriedNoHit::checkDerivedRuntimeTypeInfo);
 

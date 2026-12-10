@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkDisableContact.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkDisableContact::checkDerivedRuntimeTypeInfo(
@@ -13,6 +15,12 @@ bool ForkDisableContact::checkDerivedRuntimeTypeInfo(
 
 void ForkDisableContact::leave_() { botw::abi::tail_call<void>(0x021facb0u, this); }
 
+void ForkDisableContact::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x021fa874, &ForkDisableContact::enter_);
 BOTW_EXPORT(0x021fad6c, &ForkDisableContact::leave_);
 BOTW_EXPORT(0x021fb1ac, &ForkDisableContact::checkDerivedRuntimeTypeInfo);
 

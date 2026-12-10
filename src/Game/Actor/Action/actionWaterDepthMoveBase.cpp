@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWaterDepthMoveBase.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void WaterDepthMoveBase::loadParams_() {
@@ -23,6 +25,12 @@ bool WaterDepthMoveBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ba928u>>(type);
 }
 
+void WaterDepthMoveBase::leave_() {
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b616bcu, detail::fieldPtr(this, 0x44), res_1);
+}
+
+BOTW_EXPORT(0x0245adc4, &WaterDepthMoveBase::leave_);
 BOTW_EXPORT(0x0245ae00, &WaterDepthMoveBase::loadParams_);
 
 BOTW_EXPORT(0x0245a998, &WaterDepthMoveBase::init_);

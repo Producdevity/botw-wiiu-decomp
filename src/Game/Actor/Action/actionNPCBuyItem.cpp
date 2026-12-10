@@ -12,6 +12,12 @@ bool NPCBuyItem::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10081ed0u>>(type);
 }
 
+bool NPCBuyItem::oneShot_() {
+    botw::abi::call<void>(0x03075d54u, this);
+    return true;
+}
+
+BOTW_EXPORT(0x0230e7a4, &NPCBuyItem::oneShot_);
 BOTW_EXPORT(0x0230e6ec, &constructAction<NPCBuyItem, 0x10081f14u>);
 BOTW_EXPORT(0x0230e750, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0230ea8c, &NPCBuyItem::checkDerivedRuntimeTypeInfo);

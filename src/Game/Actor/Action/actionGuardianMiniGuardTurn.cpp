@@ -14,6 +14,20 @@ bool GuardianMiniGuardTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10068f80u>>(type);
 }
 
+void GuardianMiniGuardTurn::loadParams_() {
+    botw::abi::call<void>(0x0243800cu, this);
+    getStaticParam(&mASSlot_s, "ASSlot");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+void GuardianMiniGuardTurn::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02430a14u, this);
+    botw::abi::call<void>(0x02271be4u, this);
+}
+
+BOTW_EXPORT(0x02271cd4, &GuardianMiniGuardTurn::enter_);
+BOTW_EXPORT(0x02271d08, &GuardianMiniGuardTurn::loadParams_);
 BOTW_EXPORT(0x02271ed8, &GuardianMiniGuardTurn::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

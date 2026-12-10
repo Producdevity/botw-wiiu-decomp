@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionOnetimeChangeableASPlay.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -24,6 +26,19 @@ void OnetimeChangeableASPlay::calc_() { botw::abi::tail_call<void>(0x0234498cu, 
 void OnetimeChangeableASPlay::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
 void OnetimeChangeableASPlay::loadParams_() { botw::abi::tail_call<void>(0x02344994u, this); }
 
+bool OnetimeChangeableASPlay::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x02343ba0, &OnetimeChangeableASPlay::isFinished);
 BOTW_EXPORT(0x02343b08, &OnetimeChangeableASPlay::enter_);
 BOTW_EXPORT(0x02343b0c, &OnetimeChangeableASPlay::calc_);
 BOTW_EXPORT(0x02343b10, &OnetimeChangeableASPlay::leave_);

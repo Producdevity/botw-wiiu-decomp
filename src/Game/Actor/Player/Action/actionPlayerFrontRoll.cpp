@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerFrontRoll.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -20,6 +22,23 @@ bool PlayerFrontRoll::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101ceea8u>>(type);
 }
 
+void PlayerFrontRoll::leave_() {
+    detail::writeField<u8>(detail::ptrOf(mActor), 0xfc4, static_cast<u8>(0u));
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return;
+    }
+    u32 val_2 = detail::readField<u32>(detail::ptrOf(mActor), 0x1700);
+    botw::abi::call<void>(0x0344a830u, res_1, val_2);
+}
+
+bool PlayerFrontRoll::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02c8f8d0, &PlayerFrontRoll::leave_);
+BOTW_EXPORT(0x02c8fdfc, &PlayerFrontRoll::isChangeable);
 BOTW_EXPORT(0x02c8f920, &PlayerFrontRoll::loadParams_);
 
 BOTW_EXPORT(0x02c8fc68, &PlayerFrontRoll::checkDerivedRuntimeTypeInfo);

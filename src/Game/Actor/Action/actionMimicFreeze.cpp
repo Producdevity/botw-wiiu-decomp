@@ -17,6 +17,24 @@ bool MimicFreeze::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 
 void MimicFreeze::loadParams_() { botw::abi::tail_call<void>(0x02232514u, this); }
 
+void MimicFreeze::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02231d20u, this);
+    u32 res_1 = botw::abi::call<u32>(0x022f6ef4u, this);
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x022f6f90u, this);
+}
+
+void MimicFreeze::leave_() {
+    botw::abi::call<void>(0x022321ecu, this);
+    botw::abi::call<void>(0x022f7004u, this);
+    botw::abi::call<void>(0x022f7090u, this);
+}
+
+BOTW_EXPORT(0x022f6fc0, &MimicFreeze::enter_);
+BOTW_EXPORT(0x022f70c0, &MimicFreeze::leave_);
 BOTW_EXPORT(0x022f70fc, &MimicFreeze::loadParams_);
 BOTW_EXPORT(0x022f6ea0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);
 BOTW_EXPORT(0x022f73c8, &MimicFreeze::checkDerivedRuntimeTypeInfo);

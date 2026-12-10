@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerStepGuardJust.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,31 @@ bool PlayerStepGuardJust::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d9724u>>(type);
 }
 
+void PlayerStepGuardJust::loadParams_() { getStaticParam(&mJumpHeight_s, "JumpHeight"); }
+
+bool PlayerStepGuardJust::isFinished() const {
+    return botw::abi::tail_call<bool>(0x02d82148u, detail::ptrOf(mActor));
+}
+
+void PlayerStepGuardJust::calc_() {
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mActor), 0x900);
+    if (val_1 == 0) {
+        botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+        return;
+    }
+    botw::abi::call<void>(0x02d4dfb0u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+}
+
+bool PlayerStepGuardJust::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02cdca8c, &PlayerStepGuardJust::isFinished);
+BOTW_EXPORT(0x02cdcb38, &PlayerStepGuardJust::calc_);
+BOTW_EXPORT(0x02cdd008, &PlayerStepGuardJust::isChangeable);
+BOTW_EXPORT(0x02cdcb7c, &PlayerStepGuardJust::loadParams_);
 BOTW_EXPORT(0x02cdce74, &PlayerStepGuardJust::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cdcfb4, &ksys::act::ai::ActionBase::destroyActionDefault);
 

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkASTrgAerialTurn.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ForkASTrgAerialTurn::loadParams_() {
@@ -24,6 +26,18 @@ bool ForkASTrgAerialTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004d0ccu>>(type);
 }
 
+void ForkASTrgAerialTurn::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+}
+
+void ForkASTrgAerialTurn::calc_() {
+    botw::abi::call<void>(0x021eb588u, this);
+    botw::abi::call<void>(0x021eb800u, this);
+}
+
+BOTW_EXPORT(0x021eb578, &ForkASTrgAerialTurn::enter_);
+BOTW_EXPORT(0x021eb93c, &ForkASTrgAerialTurn::calc_);
 BOTW_EXPORT(0x021eb974, &ForkASTrgAerialTurn::loadParams_);
 
 BOTW_EXPORT(0x021eb51c, &ksys::act::ai::ActionBase::destroyActionDefault);

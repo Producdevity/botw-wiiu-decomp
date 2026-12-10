@@ -7,13 +7,16 @@ namespace uking::action {
 
 class HorseSwimToTargetActor : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool init_(sead::Heap* heap);
     void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x4];
+    gptr<ksys::act::BaseProcLink> mTargetActor_d{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(HorseSwimToTargetActor, mTargetActor_d, 0x10); }
 };
 BOTW_CHECK_SIZE(HorseSwimToTargetActor, 0x14);
 

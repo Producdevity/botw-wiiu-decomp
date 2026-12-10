@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkKnockBackNoRot.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -19,6 +21,13 @@ bool ForkKnockBackNoRot::checkDerivedRuntimeTypeInfo(
 void ForkKnockBackNoRot::calc_() { botw::abi::tail_call<void>(0x022c53a0u, this); }
 void ForkKnockBackNoRot::loadParams_() { botw::abi::tail_call<void>(0x022c4d7cu, this); }
 
+void ForkKnockBackNoRot::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x022c539cu, this);
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x02210bc4, &ForkKnockBackNoRot::enter_);
 BOTW_EXPORT(0x02210bfc, &ForkKnockBackNoRot::calc_);
 BOTW_EXPORT(0x02210c04, &ForkKnockBackNoRot::loadParams_);
 BOTW_EXPORT(0x02210cf0, &ForkKnockBackNoRot::checkDerivedRuntimeTypeInfo);

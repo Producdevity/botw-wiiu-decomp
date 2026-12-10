@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPlayASForTimeline.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -19,6 +21,20 @@ void PlayASForTimeline::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void PlayASForTimeline::calc_() { botw::abi::tail_call<void>(0x023587f4u, this); }
 
+void PlayASForTimeline::loadParams_() {
+    botw::abi::call<void>(0x02358bdcu, this);
+    getDynamicParam(&mClipIndex_d, "ClipIndex");
+}
+
+void PlayASForTimeline::leave_() {
+    botw::abi::call<void>(0x02358b30u, this);
+    auto* gval_1 = detail::readGlobalPtr(0x1046d3acu);
+    u32 val_2 = detail::readField<u32>(detail::ptrOf(mClipIndex_d), 0x0);
+    botw::abi::call<void>(0x031cb974u, gval_1, val_2);
+}
+
+BOTW_EXPORT(0x0235b01c, &PlayASForTimeline::leave_);
+BOTW_EXPORT(0x0235b05c, &PlayASForTimeline::loadParams_);
 BOTW_EXPORT(0x0235b014, &PlayASForTimeline::enter_);
 BOTW_EXPORT(0x0235b018, &PlayASForTimeline::calc_);
 BOTW_EXPORT(0x0235afbc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02357a28u>);

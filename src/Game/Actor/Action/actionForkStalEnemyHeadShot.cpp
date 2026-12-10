@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkStalEnemyHeadShot.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkStalEnemyHeadShot::checkDerivedRuntimeTypeInfo(
@@ -23,6 +25,22 @@ void ForkStalEnemyHeadShot::loadParams_() {
     getStaticParam(&mRotVec_s, "RotVec");
 }
 
+void ForkStalEnemyHeadShot::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+    u32 res_2 = botw::abi::call<u32>(0x02221658u, this);
+    if (res_2 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x022216f8u, this);
+    u32 res_3 = botw::abi::call<u32>(0x02b5d8d0u, detail::ptrOf(mActor));
+    if (res_3 != 0) {
+        return;
+    }
+    botw::abi::call<void>(0x02b5ed54u, detail::ptrOf(mActor), detail::globalPtr(0x10549dd0u));
+}
+
+BOTW_EXPORT(0x02221d98, &ForkStalEnemyHeadShot::enter_);
 BOTW_EXPORT(0x022220a0, &ForkStalEnemyHeadShot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022215fc, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02221650, &ForkStalEnemyHeadShot::init_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNPCHorseReceptionResurrect.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool NPCHorseReceptionResurrect::checkDerivedRuntimeTypeInfo(
@@ -11,6 +13,12 @@ bool NPCHorseReceptionResurrect::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10083a24u>>(type);
 }
 
+void NPCHorseReceptionResurrect::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0x10, static_cast<u8>(0u));
+}
+
+BOTW_EXPORT(0x02317078, &NPCHorseReceptionResurrect::enter_);
 BOTW_EXPORT(0x0231701c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023174a4, &NPCHorseReceptionResurrect::checkDerivedRuntimeTypeInfo);
 

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHorseRideShoot.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void HorseRideShoot::loadParams_() {
@@ -28,6 +30,23 @@ bool HorseRideShoot::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02296accu, this, heap);
 }
 
+void HorseRideShoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02296ad4u, this, params);
+    detail::vcallAt<void>(&mASName_s, 0x4, 0x1c);
+    u32 val_1 = detail::readField<u32>(this, 0x30);
+    botw::abi::call<void>(0x02296894u, this, val_1, 1u);
+    botw::abi::call<void>(0x02296854u, this);
+    detail::writeField<u8>(this, 0x3c, static_cast<u8>(0u));
+}
+
+void HorseRideShoot::leave_() {
+    botw::abi::call<void>(0x0295083cu, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x0229685cu, this);
+    botw::abi::call<void>(0x02296adcu, this);
+}
+
+BOTW_EXPORT(0x0229b2c4, &HorseRideShoot::enter_);
+BOTW_EXPORT(0x0229b928, &HorseRideShoot::leave_);
 BOTW_EXPORT(0x0229b2c0, &HorseRideShoot::init_);
 BOTW_EXPORT(0x0229b968, &HorseRideShoot::loadParams_);
 

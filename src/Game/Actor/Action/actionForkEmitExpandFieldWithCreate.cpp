@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkEmitExpandFieldWithCreate.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ForkEmitExpandFieldWithCreate::loadParams_() {
@@ -22,6 +24,13 @@ bool ForkEmitExpandFieldWithCreate::checkDerivedRuntimeTypeInfo(
 void ForkEmitExpandFieldWithCreate::calc_() { botw::abi::tail_call<void>(0x0220003cu, this); }
 void ForkEmitExpandFieldWithCreate::leave_() { botw::abi::tail_call<void>(0x02200040u, this); }
 
+void ForkEmitExpandFieldWithCreate::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0220002cu, this);
+    botw::abi::call<void>(0x022002a4u, this, detail::fieldPtr(detail::ptrOf(mActor), 0x1f8));
+}
+
+BOTW_EXPORT(0x02200e40, &ForkEmitExpandFieldWithCreate::enter_);
 BOTW_EXPORT(0x02200e7c, &ForkEmitExpandFieldWithCreate::calc_);
 BOTW_EXPORT(0x02200e80, &ForkEmitExpandFieldWithCreate::leave_);
 BOTW_EXPORT(0x02200e84, &ForkEmitExpandFieldWithCreate::loadParams_);

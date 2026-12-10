@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWillBallBase.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void WillBallBase::loadParams_() {
@@ -25,6 +27,16 @@ bool WillBallBase::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bce88u>>(type);
 }
 
+void WillBallBase::leave_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0xf4);
+    if (val_1 == 0) {
+        return;
+    }
+    f32 fval_2 = detail::readField<f32>(this, 0x50);
+    botw::abi::tail_call<void>(0x0348cfa4u, val_1, fval_2);
+}
+
+BOTW_EXPORT(0x02466d4c, &WillBallBase::leave_);
 BOTW_EXPORT(0x02466d68, &WillBallBase::loadParams_);
 
 BOTW_EXPORT(0x02466430, &ksys::act::ai::ActionBase::destroyActionDefault);

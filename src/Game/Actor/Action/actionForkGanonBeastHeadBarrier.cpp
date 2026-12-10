@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkGanonBeastHeadBarrier.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkGanonBeastHeadBarrier::checkDerivedRuntimeTypeInfo(
@@ -23,6 +25,12 @@ void ForkGanonBeastHeadBarrier::loadParams_() {
     getStaticParam(&mBarrierHeightMax_s, "BarrierHeightMax");
 }
 
+void ForkGanonBeastHeadBarrier::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x022088b8, &ForkGanonBeastHeadBarrier::enter_);
 BOTW_EXPORT(0x022090c8, &ForkGanonBeastHeadBarrier::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022088b0, &ForkGanonBeastHeadBarrier::init_);
 BOTW_EXPORT(0x02208ce4, &ForkGanonBeastHeadBarrier::leave_);

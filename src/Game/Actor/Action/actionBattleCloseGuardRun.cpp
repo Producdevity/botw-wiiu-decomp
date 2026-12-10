@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBattleCloseGuardRun.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -16,6 +18,13 @@ bool BattleCloseGuardRun::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10022988u>>(type);
 }
 
+void BattleCloseGuardRun::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0210da9cu, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x100229ecu), 1u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x021097a8, &BattleCloseGuardRun::enter_);
 BOTW_EXPORT(0x02109754, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020f4538u>);
 BOTW_EXPORT(0x021098a4, &BattleCloseGuardRun::checkDerivedRuntimeTypeInfo);
 

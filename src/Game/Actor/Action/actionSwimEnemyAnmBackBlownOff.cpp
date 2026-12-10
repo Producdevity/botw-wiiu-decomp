@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSwimEnemyAnmBackBlownOff.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool SwimEnemyAnmBackBlownOff::checkDerivedRuntimeTypeInfo(
@@ -18,6 +20,30 @@ bool SwimEnemyAnmBackBlownOff::init_(sead::Heap* heap) {
 void SwimEnemyAnmBackBlownOff::calc_() { botw::abi::tail_call<void>(0x0240ecfcu, this); }
 void SwimEnemyAnmBackBlownOff::leave_() { botw::abi::tail_call<void>(0x0240ed24u, this); }
 
+void SwimEnemyAnmBackBlownOff::loadParams_() {
+    botw::abi::call<void>(0x0240ed58u, this);
+    getStaticParam(&mRotSpeed_s, "RotSpeed");
+}
+
+bool SwimEnemyAnmBackBlownOff::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0x34);
+    if (val_1 != 0) {
+        return ((0u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x0240ee8cu, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    } else {
+        u32 res_3 = botw::abi::call<u32>(0x0240ef00u, this);
+        if (res_3 == 0) {
+            return ((0u & 0xffu)) != 0;
+        }
+        return ((1u & 0xffu)) != 0;
+    }
+}
+
+BOTW_EXPORT(0x0240deec, &SwimEnemyAnmBackBlownOff::isFinished);
+BOTW_EXPORT(0x0240dca0, &SwimEnemyAnmBackBlownOff::loadParams_);
 BOTW_EXPORT(0x0240dbbc, &SwimEnemyAnmBackBlownOff::init_);
 BOTW_EXPORT(0x0240dc98, &SwimEnemyAnmBackBlownOff::calc_);
 BOTW_EXPORT(0x0240dc9c, &SwimEnemyAnmBackBlownOff::leave_);

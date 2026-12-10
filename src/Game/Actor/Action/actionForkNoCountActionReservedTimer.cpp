@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkNoCountActionReservedTimer.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -24,6 +26,21 @@ void ForkNoCountActionReservedTimer::enter_(ksys::act::ai::InlineParamPack* para
 }
 void ForkNoCountActionReservedTimer::leave_() { botw::abi::tail_call<void>(0x02225aacu, this); }
 
+void ForkNoCountActionReservedTimer::loadParams_() {
+    botw::abi::call<void>(0x02225540u, this);
+    getAITreeVariable(&mIsNextActionReserved_a, "IsNextActionReserved");
+}
+
+void ForkNoCountActionReservedTimer::calc_() {
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsNextActionReserved_a), 0x0);
+    if (val_1 != 0) {
+        return;
+    }
+    botw::abi::tail_call<void>(0x02225a20u, this);
+}
+
+BOTW_EXPORT(0x02215558, &ForkNoCountActionReservedTimer::calc_);
+BOTW_EXPORT(0x02215570, &ForkNoCountActionReservedTimer::loadParams_);
 BOTW_EXPORT(0x02215550, &ForkNoCountActionReservedTimer::init_);
 BOTW_EXPORT(0x02215554, &ForkNoCountActionReservedTimer::enter_);
 BOTW_EXPORT(0x0221556c, &ForkNoCountActionReservedTimer::leave_);

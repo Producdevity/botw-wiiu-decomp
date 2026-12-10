@@ -21,6 +21,13 @@ void WarpPlayerToAnchor::enter_(ksys::act::ai::InlineParamPack* params) {
 void WarpPlayerToAnchor::calc_() { botw::abi::tail_call<void>(0x0215c714u, this); }
 void WarpPlayerToAnchor::leave_() { botw::abi::tail_call<void>(0x0215c9f0u, this); }
 
+void WarpPlayerToAnchor::loadParams_() {
+    botw::abi::call<void>(0x0215c9f4u, this);
+    getDynamicParam(&mUniqueName_d, "UniqueName");
+    getDynamicParam(&mAnchorName_d, "AnchorName");
+}
+
+BOTW_EXPORT(0x024509f0, &WarpPlayerToAnchor::loadParams_);
 BOTW_EXPORT(0x024509e0, &WarpPlayerToAnchor::init_);
 BOTW_EXPORT(0x024509e4, &WarpPlayerToAnchor::enter_);
 BOTW_EXPORT(0x024509e8, &WarpPlayerToAnchor::calc_);

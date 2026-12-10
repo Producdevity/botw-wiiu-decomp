@@ -7,6 +7,7 @@ namespace uking::action {
 
 class StartLifeUpDemo : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(StartLifeUpDemo, 0x10);

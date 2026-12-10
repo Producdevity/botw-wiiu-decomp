@@ -16,6 +16,12 @@ bool HoldArrowBackWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006b184u>>(type);
 }
 
+void HoldArrowBackWalk::loadParams_() {
+    botw::abi::call<void>(0x0230b268u, this);
+    getStaticParam(&mHoldWeaponIdx_s, "HoldWeaponIdx");
+}
+
+BOTW_EXPORT(0x0227c494, &HoldArrowBackWalk::loadParams_);
 BOTW_EXPORT(0x0227c5d8, &HoldArrowBackWalk::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0227c758, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0230b068u>);
 

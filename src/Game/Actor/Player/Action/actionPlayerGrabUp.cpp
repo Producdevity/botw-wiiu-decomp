@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerGrabUp.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -14,6 +16,12 @@ bool PlayerGrabUp::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101cf734u>>(type);
 }
 
+void PlayerGrabUp::leave_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x848);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x848, static_cast<u32>((val_1 & 0xffffbfffu)));
+}
+
+BOTW_EXPORT(0x02c92818, &PlayerGrabUp::leave_);
 BOTW_EXPORT(0x02c92af4, &PlayerGrabUp::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c92c34, &ksys::act::ai::ActionBase::destroyActionDefault);
 

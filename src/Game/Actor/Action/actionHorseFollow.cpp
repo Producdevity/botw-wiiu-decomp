@@ -18,6 +18,13 @@ bool HorseFollow::init_(sead::Heap* heap) {
 }
 void HorseFollow::calc_() { botw::abi::tail_call<void>(0x022820f4u, this); }
 
+void HorseFollow::loadParams_() {
+    botw::abi::call<void>(0x022832e8u, this);
+    getDynamicParam(&mDistanceKept_d, "DistanceKept");
+    getDynamicParam(&mTargetActor_d, "TargetActor");
+}
+
+BOTW_EXPORT(0x022814ac, &HorseFollow::loadParams_);
 BOTW_EXPORT(0x022813ec, &HorseFollow::init_);
 BOTW_EXPORT(0x0228144c, &HorseFollow::calc_);
 BOTW_EXPORT(0x02281398, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02281e58u>);

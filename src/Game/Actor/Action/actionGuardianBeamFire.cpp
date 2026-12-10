@@ -20,6 +20,13 @@ void GuardianBeamFire::enter_(ksys::act::ai::InlineParamPack* params) {
 void GuardianBeamFire::calc_() { botw::abi::tail_call<void>(0x02110eb8u, this); }
 void GuardianBeamFire::leave_() { botw::abi::tail_call<void>(0x021115a4u, this); }
 
+void GuardianBeamFire::loadParams_() {
+    botw::abi::call<void>(0x021115a8u, this);
+    getStaticParam(&mSpeed_s, "Speed");
+    getDynamicParam(&mEyePos_d, "EyePos");
+}
+
+BOTW_EXPORT(0x0226dd2c, &GuardianBeamFire::loadParams_);
 BOTW_EXPORT(0x0226dd20, &GuardianBeamFire::enter_);
 BOTW_EXPORT(0x0226dd24, &GuardianBeamFire::calc_);
 BOTW_EXPORT(0x0226dd28, &GuardianBeamFire::leave_);

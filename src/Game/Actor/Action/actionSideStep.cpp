@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSideStep.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void SideStep::loadParams_() {
@@ -21,6 +23,26 @@ bool SideStep::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
 
 bool SideStep::isChangeable() const { return false; }
 
+void SideStep::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x023b6db4u, this);
+    f32 fres_1 = botw::abi::call<f32>(0x023b6e04u, this);
+    detail::writeField<f32>(this, 0x94, fres_1);
+    f32 fres_2 = botw::abi::call<f32>(0x023b6e6cu, this);
+    detail::writeField<f32>(this, 0x98, fres_2);
+    botw::abi::call<void>(0x0294f720u, detail::ptrOf(mActor), 4u, detail::fieldPtr(this, 0x58));
+}
+
+void SideStep::leave_() {
+    f32 fval_1 = detail::readField<f32>(this, 0x94);
+    botw::abi::call<void>(0x023b720cu, this, fval_1);
+    f32 fval_2 = detail::readField<f32>(this, 0x98);
+    botw::abi::call<void>(0x023b7308u, this, fval_2);
+    botw::abi::call<void>(0x0294f828u, detail::ptrOf(mActor), detail::fieldPtr(this, 0x58));
+}
+
+BOTW_EXPORT(0x023b6eb4, &SideStep::enter_);
+BOTW_EXPORT(0x023b7664, &SideStep::leave_);
 BOTW_EXPORT(0x023b76ac, &SideStep::loadParams_);
 
 BOTW_EXPORT(0x023b7b74, &SideStep::checkDerivedRuntimeTypeInfo);

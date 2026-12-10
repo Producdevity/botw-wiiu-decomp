@@ -7,6 +7,8 @@ namespace uking::action {
 
 class Die : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     bool init_(sead::Heap* heap);
     void calc_();
     void loadParams_();

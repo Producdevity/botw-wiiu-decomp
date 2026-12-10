@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerHorseJump.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerHorseJump::loadParams_() {
@@ -27,6 +29,26 @@ bool PlayerHorseJump::checkDerivedRuntimeTypeInfo(
 
 bool PlayerHorseJump::isChangeable() const { return true; }
 
+bool PlayerHorseJump::isFinished() const {
+    u32 res_1 = botw::abi::call<u32>(0x02d82148u, detail::ptrOf(mActor));
+    if (res_1 != 0) {
+        return true;
+    }
+    f32 fval_2 = detail::readField<f32>(detail::ptrOf(mActor), 0x1b80);
+    f32 fval_3 = detail::readField<f32>(detail::ptrOf(mActor), 0x123c);
+    if (!(fval_3 < (fval_2 - 0.5f))) {
+        return false;
+    }
+    return true;
+}
+
+void PlayerHorseJump::leave_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x840);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x840, static_cast<u32>((val_1 & 0xfffffffdu)));
+}
+
+BOTW_EXPORT(0x02c9cf9c, &PlayerHorseJump::isFinished);
+BOTW_EXPORT(0x02c9d90c, &PlayerHorseJump::leave_);
 BOTW_EXPORT(0x02c9d920, &PlayerHorseJump::loadParams_);
 
 BOTW_EXPORT(0x02c9e2c8, &PlayerHorseJump::checkDerivedRuntimeTypeInfo);

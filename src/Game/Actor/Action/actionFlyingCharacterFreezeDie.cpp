@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFlyingCharacterFreezeDie.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,19 @@ bool FlyingCharacterFreezeDie::init_(sead::Heap* heap) {
 void FlyingCharacterFreezeDie::calc_() { botw::abi::tail_call<void>(0x021d95bcu, this); }
 void FlyingCharacterFreezeDie::loadParams_() { botw::abi::tail_call<void>(0x021d964cu, this); }
 
+bool FlyingCharacterFreezeDie::isFinished() const {
+    u32 res_1 = botw::abi::call<u32>(0x02c1b5c4u, detail::ptrOf(mActor), 0u);
+    if (res_1 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x02c1b6c0u, detail::ptrOf(mActor), 0u);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x021d9f14, &FlyingCharacterFreezeDie::isFinished);
 BOTW_EXPORT(0x021d9cfc, &FlyingCharacterFreezeDie::init_);
 BOTW_EXPORT(0x021d9e00, &FlyingCharacterFreezeDie::calc_);
 BOTW_EXPORT(0x021d9f10, &FlyingCharacterFreezeDie::loadParams_);

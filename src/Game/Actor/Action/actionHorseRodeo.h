@@ -7,6 +7,7 @@ namespace uking::action {
 
 class HorseRodeo : public ksys::act::ai::Action {
   public:
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(HorseRodeo, 0x10);

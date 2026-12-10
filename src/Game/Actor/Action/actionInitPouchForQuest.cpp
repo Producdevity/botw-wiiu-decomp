@@ -13,6 +13,12 @@ bool InitPouchForQuest::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100722a8u>>(type);
 }
 
+bool InitPouchForQuest::oneShot_() {
+    botw::abi::call<void>(0x0307dea4u, this);
+    return true;
+}
+
+BOTW_EXPORT(0x022ab1c8, &InitPouchForQuest::oneShot_);
 BOTW_EXPORT(0x022ab110, &constructAction<InitPouchForQuest, 0x100722ecu>);
 BOTW_EXPORT(0x022ab174, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022ab4b0, &InitPouchForQuest::checkDerivedRuntimeTypeInfo);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSandwormTackleMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void SandwormTackleMove::loadParams_() {
@@ -24,6 +26,19 @@ bool SandwormTackleMove::checkDerivedRuntimeTypeInfo(
 
 bool SandwormTackleMove::isFailed() const { return false; }
 
+bool SandwormTackleMove::init_(sead::Heap* heap) {
+    u32 res_1 = botw::abi::call<u32>(0x0241b690u, this, heap);
+    if (res_1 == 0) {
+        return false;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x02b534e4u, detail::fieldPtr(this, 0xbc), heap);
+    if (res_2 != 0) {
+        return true;
+    }
+    return false;
+}
+
+BOTW_EXPORT(0x02397b40, &SandwormTackleMove::init_);
 BOTW_EXPORT(0x023985b0, &SandwormTackleMove::loadParams_);
 
 BOTW_EXPORT(0x02398a08, &SandwormTackleMove::checkDerivedRuntimeTypeInfo);

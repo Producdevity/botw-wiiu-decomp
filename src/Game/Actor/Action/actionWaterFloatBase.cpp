@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWaterFloatBase.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void WaterFloatBase::loadParams_() {
@@ -24,6 +26,13 @@ bool WaterFloatBase::checkDerivedRuntimeTypeInfo(
 
 void WaterFloatBase::calc_() { botw::abi::tail_call<void>(0x0245cb20u, this); }
 
+void WaterFloatBase::leave_() {
+    botw::abi::call<void>(0x02b616f0u, detail::fieldPtr(this, 0x2c), detail::ptrOf(mActor));
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b616bcu, detail::fieldPtr(this, 0x2c), res_1);
+}
+
+BOTW_EXPORT(0x0245cc48, &WaterFloatBase::leave_);
 BOTW_EXPORT(0x0245cc44, &WaterFloatBase::calc_);
 BOTW_EXPORT(0x0245cc9c, &WaterFloatBase::loadParams_);
 

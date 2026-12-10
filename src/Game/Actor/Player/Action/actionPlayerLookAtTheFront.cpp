@@ -15,6 +15,9 @@ bool PlayerLookAtTheFront::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d4004u>>(type);
 }
 
+void PlayerLookAtTheFront::loadParams_() { getDynamicParam(&mIsValid_d, "IsValid"); }
+
+BOTW_EXPORT(0x02caf870, &PlayerLookAtTheFront::loadParams_);
 BOTW_EXPORT(0x02caf7d0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02cafe74, &PlayerLookAtTheFront::checkDerivedRuntimeTypeInfo);
 

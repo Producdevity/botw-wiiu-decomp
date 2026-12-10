@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSiteBossSpearAttackVertical.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void SiteBossSpearAttackVertical::loadParams_() {
@@ -21,6 +23,23 @@ bool SiteBossSpearAttackVertical::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x023d6b8cu, this, heap);
 }
 
+void SiteBossSpearAttackVertical::leave_() {
+    botw::abi::call<void>(0x023d7618u, this);
+    u32 val_1 = detail::readField<u32>(this, 0x90);
+    if (val_1 != 0) {
+        botw::abi::call<void>(0x0378c734u, detail::fieldPtr(this, 0x90));
+        return;
+    } else {
+        u8 val_2 = detail::readField<u8>(this, 0x94);
+        if (val_2 == 0) {
+            return;
+        }
+        botw::abi::call<void>(0x0378c734u, detail::fieldPtr(this, 0x90));
+        return;
+    }
+}
+
+BOTW_EXPORT(0x023d8638, &SiteBossSpearAttackVertical::leave_);
 BOTW_EXPORT(0x023d81b0, &SiteBossSpearAttackVertical::init_);
 BOTW_EXPORT(0x023d8684, &SiteBossSpearAttackVertical::loadParams_);
 

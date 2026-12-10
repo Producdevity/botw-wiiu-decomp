@@ -15,6 +15,20 @@ bool GuardianMiniGuardBattleWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100688d4u>>(type);
 }
 
+void GuardianMiniGuardBattleWalk::loadParams_() {
+    botw::abi::call<void>(0x0210e63cu, this);
+    getStaticParam(&mASSlot_s, "ASSlot");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+void GuardianMiniGuardBattleWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0210e5e4u, this);
+    botw::abi::call<void>(0x02270654u, this);
+}
+
+BOTW_EXPORT(0x02270744, &GuardianMiniGuardBattleWalk::enter_);
+BOTW_EXPORT(0x02270778, &GuardianMiniGuardBattleWalk::loadParams_);
 BOTW_EXPORT(0x02270600, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020f4538u>);
 BOTW_EXPORT(0x022708e0, &GuardianMiniGuardBattleWalk::checkDerivedRuntimeTypeInfo);
 

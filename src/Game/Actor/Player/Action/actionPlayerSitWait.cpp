@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSitWait.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -22,6 +24,24 @@ bool PlayerSitWait::checkDerivedRuntimeTypeInfo(
 
 bool PlayerSitWait::isChangeable() const { return false; }
 
+void PlayerSitWait::calc_() {
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae4, 0.0f);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae8, 0.0f);
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x16dc, static_cast<u32>(0u));
+    f32 fval_1 = detail::readField<f32>(detail::ptrOf(mEnergyAutoRecover_s), 0x0);
+    botw::abi::call<void>(0x02d37aa0u, detail::ptrOf(mActor), 0u, fval_1);
+    u32 val_2 = detail::readField<u32>(detail::ptrOf(mActor), 0x1298);
+    u32 res_3 = botw::abi::call<u32>(0x02de42bcu, val_2, 14u);
+    if (res_3 == 0) {
+        return;
+    }
+    u32 val_4 = detail::readField<u32>(detail::ptrOf(mActor), 0x16dc);
+    botw::abi::call<void>(0x03073758u, val_4);
+    detail::setFinished(this);
+}
+
+BOTW_EXPORT(0x02cd3838, &PlayerSitWait::calc_);
 BOTW_EXPORT(0x02cd392c, &PlayerSitWait::loadParams_);
 
 BOTW_EXPORT(0x02cd3c64, &PlayerSitWait::checkDerivedRuntimeTypeInfo);

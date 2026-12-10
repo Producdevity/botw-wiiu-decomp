@@ -20,6 +20,13 @@ bool HorseMoveToTargetAction::init_(sead::Heap* heap) {
 void HorseMoveToTargetAction::calc_() { botw::abi::tail_call<void>(0x032ca9bcu, this); }
 void HorseMoveToTargetAction::leave_() { botw::abi::tail_call<void>(0x032cbc00u, this); }
 
+void HorseMoveToTargetAction::loadParams_() {
+    botw::abi::call<void>(0x032cbc04u, this);
+    getStaticParam(&mIsCancelRequestedPathFirst_s, "IsCancelRequestedPathFirst");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x032ca228, &HorseMoveToTargetAction::loadParams_);
 BOTW_EXPORT(0x032ca014, &HorseMoveToTargetAction::init_);
 BOTW_EXPORT(0x032ca220, &HorseMoveToTargetAction::calc_);
 BOTW_EXPORT(0x032ca224, &HorseMoveToTargetAction::leave_);

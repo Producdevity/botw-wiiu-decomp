@@ -18,6 +18,11 @@ bool SmallDamageDirectPreTargetBack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a76f8u>>(type);
 }
 
+bool SmallDamageDirectPreTargetBack::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this);
+}
+
+BOTW_EXPORT(0x023ec6dc, &SmallDamageDirectPreTargetBack::isFinished);
 BOTW_EXPORT(0x023ec520, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023ec9acu>);
 BOTW_EXPORT(0x023ec6e8, &SmallDamageDirectPreTargetBack::checkDerivedRuntimeTypeInfo);
 

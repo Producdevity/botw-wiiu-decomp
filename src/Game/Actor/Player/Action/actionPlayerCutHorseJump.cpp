@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerCutHorseJump.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerCutHorseJump::loadParams_() {
@@ -28,6 +30,12 @@ bool PlayerCutHorseJump::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101ca4d0u>>(type);
 }
 
+bool PlayerCutHorseJump::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02c6f6e8, &PlayerCutHorseJump::isChangeable);
 BOTW_EXPORT(0x02c6f0dc, &PlayerCutHorseJump::loadParams_);
 
 BOTW_EXPORT(0x02c6f554, &PlayerCutHorseJump::checkDerivedRuntimeTypeInfo);

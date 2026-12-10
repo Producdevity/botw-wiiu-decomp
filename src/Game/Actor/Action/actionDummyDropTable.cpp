@@ -18,6 +18,12 @@ void DummyDropTable::enter_(ksys::act::ai::InlineParamPack* params) {
 void DummyDropTable::calc_() { botw::abi::tail_call<void>(0x03114450u, this); }
 void DummyDropTable::leave_() { botw::abi::tail_call<void>(0x03114454u, this); }
 
+void DummyDropTable::loadParams_() {
+    botw::abi::call<void>(0x03114458u, this);
+    getMapUnitParam(&mDropTable_m, "DropTable");
+}
+
+BOTW_EXPORT(0x031145ac, &DummyDropTable::loadParams_);
 BOTW_EXPORT(0x031145a0, &DummyDropTable::enter_);
 BOTW_EXPORT(0x031145a4, &DummyDropTable::calc_);
 BOTW_EXPORT(0x031145a8, &DummyDropTable::leave_);

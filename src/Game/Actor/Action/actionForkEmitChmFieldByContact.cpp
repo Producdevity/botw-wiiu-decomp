@@ -22,6 +22,12 @@ void ForkEmitChmFieldByContact::enter_(ksys::act::ai::InlineParamPack* params) {
 void ForkEmitChmFieldByContact::calc_() { botw::abi::tail_call<void>(0x022265a0u, this); }
 void ForkEmitChmFieldByContact::leave_() { botw::abi::tail_call<void>(0x02226640u, this); }
 
+void ForkEmitChmFieldByContact::loadParams_() {
+    botw::abi::call<void>(0x02226644u, this);
+    getStaticParam(&mRigidBodyName_s, "RigidBodyName");
+}
+
+BOTW_EXPORT(0x021ff034, &ForkEmitChmFieldByContact::loadParams_);
 BOTW_EXPORT(0x021ff024, &ForkEmitChmFieldByContact::init_);
 BOTW_EXPORT(0x021ff028, &ForkEmitChmFieldByContact::enter_);
 BOTW_EXPORT(0x021ff02c, &ForkEmitChmFieldByContact::calc_);

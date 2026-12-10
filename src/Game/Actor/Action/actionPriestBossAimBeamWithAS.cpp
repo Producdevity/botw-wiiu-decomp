@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPriestBossAimBeamWithAS.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PriestBossAimBeamWithAS::checkDerivedRuntimeTypeInfo(
@@ -17,6 +19,22 @@ bool PriestBossAimBeamWithAS::init_(sead::Heap* heap) {
 }
 void PriestBossAimBeamWithAS::leave_() { botw::abi::tail_call<void>(0x02088e68u, this); }
 
+void PriestBossAimBeamWithAS::loadParams_() {
+    botw::abi::call<void>(0x02088e78u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+void PriestBossAimBeamWithAS::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02088d94u, this);
+    detail::vcallAt<void>(&mASName_s, 0x4, 0x1c);
+    u32 val_1 = detail::readField<u32>(this, 0xf8);
+    botw::abi::call<void>(0x037946f0u, this, val_1, 0u, 0u, 0u, -1.0f);
+    detail::writeField<u8>(this, 0x100, static_cast<u8>(0u));
+}
+
+BOTW_EXPORT(0x02089c14, &PriestBossAimBeamWithAS::enter_);
+BOTW_EXPORT(0x02089ca8, &PriestBossAimBeamWithAS::loadParams_);
 BOTW_EXPORT(0x02089c10, &PriestBossAimBeamWithAS::init_);
 BOTW_EXPORT(0x02089ca4, &PriestBossAimBeamWithAS::leave_);
 BOTW_EXPORT(0x02089bbc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02088d2cu>);

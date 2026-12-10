@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerCutAfterJust.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerCutAfterJust::loadParams_() {
@@ -21,6 +23,12 @@ bool PlayerCutAfterJust::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101c9de8u>>(type);
 }
 
+bool PlayerCutAfterJust::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02c6c910, &PlayerCutAfterJust::isChangeable);
 BOTW_EXPORT(0x02c6c3e4, &PlayerCutAfterJust::loadParams_);
 
 BOTW_EXPORT(0x02c6c77c, &PlayerCutAfterJust::checkDerivedRuntimeTypeInfo);

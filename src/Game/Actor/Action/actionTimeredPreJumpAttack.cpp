@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTimeredPreJumpAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool TimeredPreJumpAttack::checkDerivedRuntimeTypeInfo(
@@ -18,6 +20,24 @@ bool TimeredPreJumpAttack::init_(sead::Heap* heap) {
 }
 void TimeredPreJumpAttack::leave_() { botw::abi::tail_call<void>(0x02362a58u, this); }
 
+void TimeredPreJumpAttack::loadParams_() {
+    botw::abi::call<void>(0x02362a5cu, this);
+    getStaticParam(&mTime_s, "Time");
+    getStaticParam(&mTimeRand_s, "TimeRand");
+}
+
+void TimeredPreJumpAttack::calc_() {
+    botw::abi::call<void>(0x02362a54u, this);
+    botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x68), -1.0f);
+    f32 fval_1 = detail::readField<f32>(this, 0x68);
+    if (!(fval_1 < 0.0f)) {
+        return;
+    }
+    detail::setFinished(this);
+}
+
+BOTW_EXPORT(0x0242b3f8, &TimeredPreJumpAttack::calc_);
+BOTW_EXPORT(0x0242b454, &TimeredPreJumpAttack::loadParams_);
 BOTW_EXPORT(0x0242b368, &TimeredPreJumpAttack::init_);
 BOTW_EXPORT(0x0242b450, &TimeredPreJumpAttack::leave_);
 BOTW_EXPORT(0x0242b570, &TimeredPreJumpAttack::checkDerivedRuntimeTypeInfo);

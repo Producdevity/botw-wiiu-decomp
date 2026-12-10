@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAwarenessShareOnePartsASPlay.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool AwarenessShareOnePartsASPlay::checkDerivedRuntimeTypeInfo(
@@ -20,6 +22,25 @@ void AwarenessShareOnePartsASPlay::enter_(ksys::act::ai::InlineParamPack* params
 }
 void AwarenessShareOnePartsASPlay::calc_() { botw::abi::tail_call<void>(0x0234498cu, this); }
 
+void AwarenessShareOnePartsASPlay::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getStaticParam(&mPartsKey_s, "PartsKey");
+}
+
+bool AwarenessShareOnePartsASPlay::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x020f7428, &AwarenessShareOnePartsASPlay::isFinished);
+BOTW_EXPORT(0x020f7110, &AwarenessShareOnePartsASPlay::loadParams_);
 BOTW_EXPORT(0x020f6f54, &AwarenessShareOnePartsASPlay::enter_);
 BOTW_EXPORT(0x020f6f58, &AwarenessShareOnePartsASPlay::calc_);
 BOTW_EXPORT(0x020f7478, &AwarenessShareOnePartsASPlay::checkDerivedRuntimeTypeInfo);

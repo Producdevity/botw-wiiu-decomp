@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWizzrobeTurn.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -29,6 +31,33 @@ void WizzrobeTurn::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void WizzrobeTurn::leave_() { botw::abi::tail_call<void>(0x022a0ea4u, this); }
 
+void WizzrobeTurn::calc_() {
+    botw::abi::call<void>(0x022a0ea0u, this);
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mSucEndWithASFinish_s), 0x0);
+    if (val_1 == 0) {
+        return;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 == 0) {
+        return;
+    }
+    detail::setFinished(this);
+}
+
+bool WizzrobeTurn::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = detail::vcallAt<u32>(this, 0xc, 0x124);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x0246c1e4, &WizzrobeTurn::calc_);
+BOTW_EXPORT(0x0246c5a0, &WizzrobeTurn::isFinished);
 BOTW_EXPORT(0x0246c1dc, &WizzrobeTurn::init_);
 BOTW_EXPORT(0x0246c1e0, &WizzrobeTurn::enter_);
 BOTW_EXPORT(0x0246c240, &WizzrobeTurn::leave_);

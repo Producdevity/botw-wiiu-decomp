@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerRideHorse.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PlayerRideHorse::checkDerivedRuntimeTypeInfo(
@@ -34,6 +36,36 @@ void PlayerRideHorse::loadParams_() {
     getDynamicParam(&mHasToPlayRidingOnAS_d, "HasToPlayRidingOnAS");
 }
 
+void PlayerRideHorse::leave_() {
+    u32 res_1 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x414);
+    if (res_1 == 0) {
+        return;
+    }
+    u16 val_2 = detail::readField<u16>(detail::globalPtr(res_1), 0x18);
+    detail::writeField<u16>(detail::globalPtr(res_1), 0x18, static_cast<u16>((val_2 & 0xfff3u)));
+    auto* gval_3 = detail::readGlobalPtr(0x10487000u);
+    if (gval_3 != nullptr) {
+        u32 res_4 = detail::vcallAt<u32>(detail::globalPtr(res_1), 0x1c, 0xc,
+                                         detail::globalPtr(0x10487e94u));
+        if (res_4 == 0) {
+            return;
+        }
+        detail::writeField<f32>(detail::globalPtr(res_1), 0x1f4, 0.0f);
+        return;
+    } else {
+        detail::writeGlobal<u32>(0x10487000u, static_cast<u32>(1u));
+        detail::writeGlobal<u32>(0x10487e94u, static_cast<u32>(0x101d6738u));
+        u32 res_5 = detail::vcallAt<u32>(detail::globalPtr(res_1), 0x1c, 0xc,
+                                         detail::globalPtr(0x10487e94u));
+        if (res_5 == 0) {
+            return;
+        }
+        detail::writeField<f32>(detail::globalPtr(res_1), 0x1f4, 0.0f);
+        return;
+    }
+}
+
+BOTW_EXPORT(0x02cc729c, &PlayerRideHorse::leave_);
 BOTW_EXPORT(0x02cc86d0, &PlayerRideHorse::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cc2a14, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02cc2a68, &PlayerRideHorse::init_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerWait.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -14,6 +16,12 @@ bool PlayerWait::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101dc328u>>(type);
 }
 
+bool PlayerWait::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02cf0c8c, &PlayerWait::isChangeable);
 BOTW_EXPORT(0x02cf0af8, &PlayerWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cf0c38, &ksys::act::ai::ActionBase::destroyActionDefault);
 

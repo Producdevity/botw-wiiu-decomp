@@ -20,6 +20,13 @@ void WarpPlayer::enter_(ksys::act::ai::InlineParamPack* params) {
 void WarpPlayer::calc_() { botw::abi::tail_call<void>(0x0215c714u, this); }
 void WarpPlayer::leave_() { botw::abi::tail_call<void>(0x0215c9f0u, this); }
 
+void WarpPlayer::loadParams_() {
+    botw::abi::call<void>(0x0215c9f4u, this);
+    getDynamicParam(&mWarpDestMapName_d, "WarpDestMapName");
+    getDynamicParam(&mWarpDestPosName_d, "WarpDestPosName");
+}
+
+BOTW_EXPORT(0x0244e130, &WarpPlayer::loadParams_);
 BOTW_EXPORT(0x0244e120, &WarpPlayer::init_);
 BOTW_EXPORT(0x0244e124, &WarpPlayer::enter_);
 BOTW_EXPORT(0x0244e128, &WarpPlayer::calc_);

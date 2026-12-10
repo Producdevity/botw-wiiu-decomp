@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTargetCircleWalk.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -16,6 +18,13 @@ bool TargetCircleWalk::checkDerivedRuntimeTypeInfo(
 
 void TargetCircleWalk::loadParams_() { botw::abi::tail_call<void>(0x0241ef88u, this); }
 
+void TargetCircleWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0241e5c0u, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x100b0470u), 0u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x02420278, &TargetCircleWalk::enter_);
 BOTW_EXPORT(0x024202d0, &TargetCircleWalk::loadParams_);
 BOTW_EXPORT(0x02420380, &TargetCircleWalk::checkDerivedRuntimeTypeInfo);
 

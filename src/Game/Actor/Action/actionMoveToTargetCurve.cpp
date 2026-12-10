@@ -23,6 +23,12 @@ void MoveToTargetCurve::enter_(ksys::act::ai::InlineParamPack* params) {
 void MoveToTargetCurve::calc_() { botw::abi::tail_call<void>(0x0214e790u, this); }
 void MoveToTargetCurve::leave_() { botw::abi::tail_call<void>(0x0214e980u, this); }
 
+void MoveToTargetCurve::loadParams_() {
+    botw::abi::call<void>(0x0214e984u, this);
+    getMapUnitParam(&mTargetPosition_m, "TargetPosition");
+}
+
+BOTW_EXPORT(0x0230035c, &MoveToTargetCurve::loadParams_);
 BOTW_EXPORT(0x0230034c, &MoveToTargetCurve::init_);
 BOTW_EXPORT(0x02300350, &MoveToTargetCurve::enter_);
 BOTW_EXPORT(0x02300354, &MoveToTargetCurve::calc_);

@@ -25,6 +25,12 @@ void ForkNoWeaponAttackAllTimeMinSet::enter_(ksys::act::ai::InlineParamPack* par
 void ForkNoWeaponAttackAllTimeMinSet::calc_() { botw::abi::tail_call<void>(0x02216fb8u, this); }
 void ForkNoWeaponAttackAllTimeMinSet::leave_() { botw::abi::tail_call<void>(0x02216fbcu, this); }
 
+void ForkNoWeaponAttackAllTimeMinSet::loadParams_() {
+    botw::abi::call<void>(0x02216ff0u, this);
+    getStaticParam(&mMinDamage_s, "MinDamage");
+}
+
+BOTW_EXPORT(0x0221733c, &ForkNoWeaponAttackAllTimeMinSet::loadParams_);
 BOTW_EXPORT(0x0221732c, &ForkNoWeaponAttackAllTimeMinSet::init_);
 BOTW_EXPORT(0x02217330, &ForkNoWeaponAttackAllTimeMinSet::enter_);
 BOTW_EXPORT(0x02217334, &ForkNoWeaponAttackAllTimeMinSet::calc_);

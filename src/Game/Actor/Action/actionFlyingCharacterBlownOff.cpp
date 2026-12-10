@@ -18,6 +18,17 @@ bool FlyingCharacterBlownOff::init_(sead::Heap* heap) {
 void FlyingCharacterBlownOff::calc_() { botw::abi::tail_call<void>(0x021d83a0u, this); }
 void FlyingCharacterBlownOff::leave_() { botw::abi::tail_call<void>(0x021d8494u, this); }
 
+void FlyingCharacterBlownOff::loadParams_() {
+    botw::abi::call<void>(0x021d84e4u, this);
+    getStaticParam(&mPosReduceRatioOnGround_s, "PosReduceRatioOnGround");
+    getStaticParam(&mRotReduceRatioOnGround_s, "RotReduceRatioOnGround");
+    getStaticParam(&mSpeed_s, "Speed");
+    getStaticParam(&mRiseSpeed_s, "RiseSpeed");
+    getStaticParam(&mFallAS_s, "FallAS");
+    getStaticParam(&mOnGroundAS_s, "OnGroundAS");
+}
+
+BOTW_EXPORT(0x021d6db0, &FlyingCharacterBlownOff::loadParams_);
 BOTW_EXPORT(0x021d6bfc, &FlyingCharacterBlownOff::init_);
 BOTW_EXPORT(0x021d6da8, &FlyingCharacterBlownOff::calc_);
 BOTW_EXPORT(0x021d6dac, &FlyingCharacterBlownOff::leave_);

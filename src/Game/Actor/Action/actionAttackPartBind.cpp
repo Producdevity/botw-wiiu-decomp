@@ -18,6 +18,12 @@ bool AttackPartBind::checkDerivedRuntimeTypeInfo(
 void AttackPartBind::calc_() { botw::abi::tail_call<void>(0x020f2a8cu, this); }
 void AttackPartBind::leave_() { botw::abi::tail_call<void>(0x020f2adcu, this); }
 
+void AttackPartBind::loadParams_() {
+    botw::abi::call<void>(0x020f2b3cu, this);
+    getStaticParam(&mASSlot_s, "ASSlot");
+}
+
+BOTW_EXPORT(0x020f3a64, &AttackPartBind::loadParams_);
 BOTW_EXPORT(0x020f3a5c, &AttackPartBind::calc_);
 BOTW_EXPORT(0x020f3a60, &AttackPartBind::leave_);
 BOTW_EXPORT(0x020f3e08, &AttackPartBind::checkDerivedRuntimeTypeInfo);

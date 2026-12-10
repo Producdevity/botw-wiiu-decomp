@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAreaRoot.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool AreaRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -21,6 +23,15 @@ void AreaRoot::loadParams_() {
     getMapUnitParam(&mWarpDestPosName_m, "WarpDestPosName");
 }
 
+bool AreaRoot::init_(sead::Heap* heap) {
+    (void)heap;
+    botw::abi::call<void>(0x020dfebcu, this);
+    detail::writeField<u8>(this, 0x5c, static_cast<u8>(1u));
+    botw::abi::call<void>(0x020dff88u, this);
+    return true;
+}
+
+BOTW_EXPORT(0x020dffa8, &AreaRoot::init_);
 BOTW_EXPORT(0x020e0b20, &AreaRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020e0bdc, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x020e071c, &AreaRoot::loadParams_);

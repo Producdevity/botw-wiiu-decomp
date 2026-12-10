@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionLandRagdoll.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -22,6 +24,51 @@ void LandRagdoll::enter_(ksys::act::ai::InlineParamPack* params) {
 void LandRagdoll::calc_() { botw::abi::tail_call<void>(0x0236b7f8u, this); }
 void LandRagdoll::loadParams_() { botw::abi::tail_call<void>(0x0236c0a4u, this); }
 
+void LandRagdoll::leave_() {
+    botw::abi::call<void>(0x0236bf90u, this);
+    auto* gval_1 = detail::readGlobalPtr(0x10485ce0u);
+    if (gval_1 != nullptr) {
+        if (detail::ptrOf(mActor) == nullptr) {
+            botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
+            return;
+        }
+        u32 res_2 =
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc, detail::globalPtr(0x10485ce4u));
+        if (res_2 == 0) {
+            botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
+            return;
+        }
+        if (detail::ptrOf(mActor) == nullptr) {
+            botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
+            return;
+        }
+        botw::abi::call<void>(0x02af4174u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
+        return;
+    } else {
+        detail::writeGlobal<u32>(0x10485ce0u, static_cast<u32>(1u));
+        detail::writeGlobal<u32>(0x10485ce4u, static_cast<u32>(0x1007677cu));
+        if (detail::ptrOf(mActor) == nullptr) {
+            botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
+            return;
+        }
+        u32 res_3 =
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc, detail::globalPtr(0x10485ce4u));
+        if (res_3 == 0) {
+            botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
+            return;
+        }
+        if (detail::ptrOf(mActor) == nullptr) {
+            botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
+            return;
+        }
+        botw::abi::call<void>(0x02af4174u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
+        return;
+    }
+}
+
+BOTW_EXPORT(0x022cbd94, &LandRagdoll::leave_);
 BOTW_EXPORT(0x022cbd88, &LandRagdoll::init_);
 BOTW_EXPORT(0x022cbd8c, &LandRagdoll::enter_);
 BOTW_EXPORT(0x022cbd90, &LandRagdoll::calc_);

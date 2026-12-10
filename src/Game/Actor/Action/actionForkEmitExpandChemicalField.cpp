@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkEmitExpandChemicalField.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,13 @@ void ForkEmitExpandChemicalField::calc_() { botw::abi::tail_call<void>(0x0220003
 void ForkEmitExpandChemicalField::leave_() { botw::abi::tail_call<void>(0x02200040u, this); }
 void ForkEmitExpandChemicalField::loadParams_() { botw::abi::tail_call<void>(0x02200044u, this); }
 
+void ForkEmitExpandChemicalField::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0220002cu, this);
+    botw::abi::call<void>(0x022002a4u, this, detail::fieldPtr(detail::ptrOf(mActor), 0x1f8));
+}
+
+BOTW_EXPORT(0x021ffc8c, &ForkEmitExpandChemicalField::enter_);
 BOTW_EXPORT(0x021ffc88, &ForkEmitExpandChemicalField::init_);
 BOTW_EXPORT(0x021ffcc8, &ForkEmitExpandChemicalField::calc_);
 BOTW_EXPORT(0x021ffccc, &ForkEmitExpandChemicalField::leave_);

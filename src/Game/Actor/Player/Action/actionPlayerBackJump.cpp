@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerBackJump.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerBackJump::loadParams_() {
@@ -25,6 +27,19 @@ bool PlayerBackJump::checkDerivedRuntimeTypeInfo(
 
 bool PlayerBackJump::isChangeable() const { return true; }
 
+bool PlayerBackJump::isFinished() const {
+    u32 res_1 = botw::abi::call<u32>(0x02d82148u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return ((0u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x02c62258u, this);
+    if (res_2 == 0) {
+        return ((0u & 0xffu)) != 0;
+    }
+    return ((1u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x02c623bc, &PlayerBackJump::isFinished);
 BOTW_EXPORT(0x02c631d0, &PlayerBackJump::loadParams_);
 
 BOTW_EXPORT(0x02c63880, &PlayerBackJump::checkDerivedRuntimeTypeInfo);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBirdEscape.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool BirdEscape::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -28,6 +30,13 @@ void BirdEscape::loadParams_() {
     getStaticParam(&mStartReduceHeightRate_s, "StartReduceHeightRate");
 }
 
+void BirdEscape::leave_() {
+    u32 res_1 =
+        botw::abi::call<u32>(0x02b61950u, detail::fieldPtr(this, 0x44), detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b616bcu, detail::fieldPtr(this, 0x44), res_1);
+}
+
+BOTW_EXPORT(0x0211b644, &BirdEscape::leave_);
 BOTW_EXPORT(0x0211b96c, &BirdEscape::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0211974c, &BirdEscape::init_);
 BOTW_EXPORT(0x0211b684, &BirdEscape::loadParams_);

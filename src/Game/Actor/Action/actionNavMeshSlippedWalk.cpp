@@ -19,6 +19,13 @@ void NavMeshSlippedWalk::enter_(ksys::act::ai::InlineParamPack* params) {
 void NavMeshSlippedWalk::calc_() { botw::abi::tail_call<void>(0x02306c54u, this); }
 void NavMeshSlippedWalk::leave_() { botw::abi::tail_call<void>(0x02306cb8u, this); }
 
+void NavMeshSlippedWalk::loadParams_() {
+    botw::abi::call<void>(0x02306df8u, this);
+    getStaticParam(&mAccRatio_s, "AccRatio");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02308610, &NavMeshSlippedWalk::loadParams_);
 BOTW_EXPORT(0x02308604, &NavMeshSlippedWalk::enter_);
 BOTW_EXPORT(0x02308608, &NavMeshSlippedWalk::calc_);
 BOTW_EXPORT(0x0230860c, &NavMeshSlippedWalk::leave_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGetUpLinear.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool GetUpLinear::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -16,6 +18,22 @@ bool GetUpLinear::init_(sead::Heap* heap) {
 }
 void GetUpLinear::calc_() { botw::abi::tail_call<void>(0x02255324u, this); }
 
+void GetUpLinear::loadParams_() {
+    botw::abi::call<void>(0x02255ebcu, this);
+    getStaticParam(&mRotCenterPos_s, "RotCenterPos");
+}
+
+void GetUpLinear::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02255064u, this);
+    detail::writeField<f32>(this, 0xf4, 0.0f);
+}
+
+bool GetUpLinear::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+
+BOTW_EXPORT(0x022565b0, &GetUpLinear::enter_);
+BOTW_EXPORT(0x02256e04, &GetUpLinear::isFinished);
+BOTW_EXPORT(0x022566f0, &GetUpLinear::loadParams_);
 BOTW_EXPORT(0x022565ac, &GetUpLinear::init_);
 BOTW_EXPORT(0x022565e8, &GetUpLinear::calc_);
 BOTW_EXPORT(0x02256558, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02254c50u>);

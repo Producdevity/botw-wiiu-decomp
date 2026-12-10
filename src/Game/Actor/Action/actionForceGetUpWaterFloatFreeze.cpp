@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForceGetUpWaterFloatFreeze.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForceGetUpWaterFloatFreeze::checkDerivedRuntimeTypeInfo(
@@ -19,6 +21,29 @@ bool ForceGetUpWaterFloatFreeze::init_(sead::Heap* heap) {
 }
 void ForceGetUpWaterFloatFreeze::leave_() { botw::abi::tail_call<void>(0x0245d8b4u, this); }
 
+void ForceGetUpWaterFloatFreeze::loadParams_() {
+    botw::abi::call<void>(0x0245da40u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+void ForceGetUpWaterFloatFreeze::calc_() {
+    u32 val_1 = detail::readField<u32>(this, 0x48);
+    if (static_cast<s32>(val_1) == 2) {
+        botw::abi::call<void>(0x0245d800u, this);
+        return;
+    }
+    if (static_cast<s32>(val_1) != 1) {
+        detail::writeField<u32>(this, 0x48, static_cast<u32>(1u));
+        return;
+    }
+    botw::abi::call<void>(0x0339e0c0u, detail::ptrOf(mActor), detail::globalPtr(0x10549dd0u));
+    botw::abi::call<void>(0x0339e1a4u, detail::ptrOf(mActor), detail::globalPtr(0x10549dd0u));
+    u32 val_2 = detail::readField<u32>(this, 0x48);
+    detail::writeField<u32>(this, 0x48, static_cast<u32>((val_2 + 1u)));
+}
+
+BOTW_EXPORT(0x021de144, &ForceGetUpWaterFloatFreeze::calc_);
+BOTW_EXPORT(0x021de1f4, &ForceGetUpWaterFloatFreeze::loadParams_);
 BOTW_EXPORT(0x021ddf90, &ForceGetUpWaterFloatFreeze::init_);
 BOTW_EXPORT(0x021de1f0, &ForceGetUpWaterFloatFreeze::leave_);
 BOTW_EXPORT(0x021ddf3c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0245d6d0u>);

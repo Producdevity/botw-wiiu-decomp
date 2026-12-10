@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionDropWeapon.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool DropWeapon::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -19,6 +21,39 @@ void DropWeapon::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void DropWeapon::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
 
+void DropWeapon::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mWeaponDropSpeedXZ_s, "WeaponDropSpeedXZ");
+    getStaticParam(&mWeaponDropSpeedY_s, "WeaponDropSpeedY");
+    getStaticParam(&mAngleOffsetY_s, "AngleOffsetY");
+    getStaticParam(&mChemReset_s, "ChemReset");
+}
+
+void DropWeapon::calc_() {
+    botw::abi::call<void>(0x0234498cu, this);
+    u32 res_1 = botw::abi::call<u32>(0x02953498u, detail::ptrOf(mActor), 0x46u, 0u, 0u, 0u);
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x02170b74u, this);
+}
+
+bool DropWeapon::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x02170d18, &DropWeapon::calc_);
+BOTW_EXPORT(0x02171180, &DropWeapon::isFinished);
+BOTW_EXPORT(0x02170d70, &DropWeapon::loadParams_);
 BOTW_EXPORT(0x02170b70, &DropWeapon::enter_);
 BOTW_EXPORT(0x02170d6c, &DropWeapon::leave_);
 BOTW_EXPORT(0x021711d0, &DropWeapon::checkDerivedRuntimeTypeInfo);

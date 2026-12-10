@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSwimDash.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,15 @@ bool PlayerSwimDash::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101da430u>>(type);
 }
 
+void PlayerSwimDash::loadParams_() { getStaticParam(&mEnergyDash_s, "EnergyDash"); }
+
+bool PlayerSwimDash::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02ce2420, &PlayerSwimDash::isChangeable);
+BOTW_EXPORT(0x02ce1f88, &PlayerSwimDash::loadParams_);
 BOTW_EXPORT(0x02ce228c, &PlayerSwimDash::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ce23cc, &ksys::act::ai::ActionBase::destroyActionDefault);
 

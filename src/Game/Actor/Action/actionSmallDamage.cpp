@@ -15,6 +15,9 @@ bool SmallDamage::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a7398u>>(type);
 }
 
+bool SmallDamage::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+
+BOTW_EXPORT(0x023ebfd8, &SmallDamage::isFinished);
 BOTW_EXPORT(0x023ebe58, &SmallDamage::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x023ebc84, &constructActionWithPad<SmallDamage, 0x100a7410u, 0x022c5338u, 0x4cu>);

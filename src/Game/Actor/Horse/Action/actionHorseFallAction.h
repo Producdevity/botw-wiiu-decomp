@@ -7,6 +7,8 @@ namespace uking::action {
 
 class HorseFallAction : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(HorseFallAction, 0x10);

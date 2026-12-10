@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPriestBossAimBeam.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PriestBossAimBeam::loadParams_() {
@@ -27,6 +29,16 @@ bool PriestBossAimBeam::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100108e8u>>(type);
 }
 
+void PriestBossAimBeam::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::vcallAt<void>(this, 0xc, 0x104, detail::globalPtr(0x10010918u));
+    detail::writeField<u8>(this, 0xf4, static_cast<u8>(0u));
+}
+
+void PriestBossAimBeam::leave_() { detail::vcallAt<void>(this, 0xc, 0x114); }
+
+BOTW_EXPORT(0x02088d94, &PriestBossAimBeam::enter_);
+BOTW_EXPORT(0x02088e68, &PriestBossAimBeam::leave_);
 BOTW_EXPORT(0x02088e78, &PriestBossAimBeam::loadParams_);
 
 BOTW_EXPORT(0x02088d8c, &PriestBossAimBeam::init_);

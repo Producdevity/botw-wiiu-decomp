@@ -10,6 +10,12 @@ bool SetTreasure::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009c918u>>(type);
 }
 
+void SetTreasure::loadParams_() {
+    getDynamicParam(&mActorName_d, "ActorName");
+    getAITreeVariable(&mDropActorName_a, "DropActorName");
+}
+
+BOTW_EXPORT(0x023aa674, &SetTreasure::loadParams_);
 BOTW_EXPORT(0x023aa544, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023aaa98, &SetTreasure::checkDerivedRuntimeTypeInfo);
 

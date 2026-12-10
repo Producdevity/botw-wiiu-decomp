@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEquipedQuiver.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -17,6 +19,14 @@ bool EquipedQuiver::checkDerivedRuntimeTypeInfo(
 
 void EquipedQuiver::calc_() { botw::abi::tail_call<void>(0x03261828u, this); }
 
+void EquipedQuiver::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x03261774u, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x1003afd4u), 0u, 0u, 0u, -1.0f);
+    botw::abi::call<void>(0x02190bbcu, this);
+}
+
+BOTW_EXPORT(0x02190c8c, &EquipedQuiver::enter_);
 BOTW_EXPORT(0x02190ce4, &EquipedQuiver::calc_);
 BOTW_EXPORT(0x02191188, &EquipedQuiver::checkDerivedRuntimeTypeInfo);
 

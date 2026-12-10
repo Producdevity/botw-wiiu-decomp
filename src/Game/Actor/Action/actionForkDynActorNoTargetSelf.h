@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ForkDynActorNoTargetSelf : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
@@ -14,7 +15,12 @@ class ForkDynActorNoTargetSelf : public ksys::act::ai::Action {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0xc];
+    BOTW_PAD(0x10, 0x8);
+    gptr<ksys::act::BaseProcLink> mTargetActor_d{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(ForkDynActorNoTargetSelf, mTargetActor_d, 0x18);
+    }
 };
 BOTW_CHECK_SIZE(ForkDynActorNoTargetSelf, 0x1c);
 

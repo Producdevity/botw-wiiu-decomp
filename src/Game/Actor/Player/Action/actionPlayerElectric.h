@@ -7,10 +7,19 @@ namespace uking::action {
 
 class PlayerElectric : public ksys::act::ai::Action {
   public:
+    void calc_();
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0xc];
+    BOTW_PAD(0x10, 0x4);
+    gptr<const be<f32>> mJumpSpeedF_s{};
+    gptr<const be<f32>> mJumpHeight_s{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(PlayerElectric, mJumpSpeedF_s, 0x14);
+        BOTW_CHECK_OFFSET(PlayerElectric, mJumpHeight_s, 0x18);
+    }
 };
 BOTW_CHECK_SIZE(PlayerElectric, 0x1c);
 

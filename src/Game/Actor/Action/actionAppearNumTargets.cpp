@@ -15,6 +15,12 @@ bool AppearNumTargets::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001b074u>>(type);
 }
 
+bool AppearNumTargets::oneShot_() {
+    botw::abi::call<void>(0x03077504u, &mGameDataIntTargetCounter_d);
+    return true;
+}
+
+BOTW_EXPORT(0x020da458, &AppearNumTargets::oneShot_);
 BOTW_EXPORT(0x020da404, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x020da488, &AppearNumTargets::loadParams_);
 BOTW_EXPORT(0x020daa60, &AppearNumTargets::checkDerivedRuntimeTypeInfo);

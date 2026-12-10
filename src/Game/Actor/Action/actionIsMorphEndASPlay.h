@@ -7,6 +7,8 @@ namespace uking::action {
 
 class IsMorphEndASPlay : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
+    void leave_();
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void loadParams_();

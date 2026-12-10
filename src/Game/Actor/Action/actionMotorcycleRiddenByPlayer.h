@@ -7,6 +7,7 @@ namespace uking::action {
 
 class MotorcycleRiddenByPlayer : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
     bool hasUpdateForPreDeleteCb();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

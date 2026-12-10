@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWindmill_Wing.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void Windmill_Wing::loadParams_() {
@@ -25,6 +27,16 @@ bool Windmill_Wing::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bd6b0u>>(type);
 }
 
+void Windmill_Wing::calc_() {
+    detail::vcallAt<void>(this, 0xc, 0x104, 0u);
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsTurnToWindDir_s), 0x0);
+    if (val_1 == 0) {
+        return;
+    }
+    detail::vcallAt<void>(this, 0xc, 0x114, 0.0f);
+}
+
+BOTW_EXPORT(0x02469a00, &Windmill_Wing::calc_);
 BOTW_EXPORT(0x02469a6c, &Windmill_Wing::loadParams_);
 
 BOTW_EXPORT(0x024698d8, &ksys::act::ai::ActionBase::destroyActionDefault);

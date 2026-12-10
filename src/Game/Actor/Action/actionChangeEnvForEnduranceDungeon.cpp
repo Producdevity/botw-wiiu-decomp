@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionChangeEnvForEnduranceDungeon.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ChangeEnvForEnduranceDungeon::checkDerivedRuntimeTypeInfo(
@@ -25,6 +27,12 @@ void ChangeEnvForEnduranceDungeon::loadParams_() {
     getMapUnitParam(&mTemperatureDirectNight_m, "TemperatureDirectNight");
 }
 
+void ChangeEnvForEnduranceDungeon::enter_(ksys::act::ai::InlineParamPack* params) {
+    detail::writeField<u8>(this, 0x10, static_cast<u8>(1u));
+    detail::vcallAt<void>(detail::ptrOf(mActor), 0xe8, 0x35c, params);
+}
+
+BOTW_EXPORT(0x02136414, &ChangeEnvForEnduranceDungeon::enter_);
 BOTW_EXPORT(0x02136aa4, &ChangeEnvForEnduranceDungeon::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021363b8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0213640c, &ChangeEnvForEnduranceDungeon::init_);

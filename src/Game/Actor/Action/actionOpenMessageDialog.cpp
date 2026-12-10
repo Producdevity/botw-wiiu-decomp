@@ -21,6 +21,12 @@ void OpenMessageDialog::enter_(ksys::act::ai::InlineParamPack* params) {
 void OpenMessageDialog::calc_() { botw::abi::tail_call<void>(0x02350390u, this); }
 void OpenMessageDialog::leave_() { botw::abi::tail_call<void>(0x02351034u, this); }
 
+void OpenMessageDialog::loadParams_() {
+    botw::abi::call<void>(0x02351094u, this);
+    getDynamicParam(&mASName_d, "ASName");
+}
+
+BOTW_EXPORT(0x0234f8c0, &OpenMessageDialog::loadParams_);
 BOTW_EXPORT(0x0234f8b0, &OpenMessageDialog::init_);
 BOTW_EXPORT(0x0234f8b4, &OpenMessageDialog::enter_);
 BOTW_EXPORT(0x0234f8b8, &OpenMessageDialog::calc_);

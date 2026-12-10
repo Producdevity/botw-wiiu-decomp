@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerZoraRide.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerZoraRide::loadParams_() {
@@ -20,6 +22,12 @@ bool PlayerZoraRide::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101dddb8u>>(type);
 }
 
+bool PlayerZoraRide::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02cfea1c, &PlayerZoraRide::isChangeable);
 BOTW_EXPORT(0x02cfe3b4, &PlayerZoraRide::loadParams_);
 
 BOTW_EXPORT(0x02cfe888, &PlayerZoraRide::checkDerivedRuntimeTypeInfo);

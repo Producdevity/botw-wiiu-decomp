@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGuardBackWalk.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -23,6 +25,13 @@ void GuardBackWalk::calc_() { botw::abi::tail_call<void>(0x0230b260u, this); }
 void GuardBackWalk::leave_() { botw::abi::tail_call<void>(0x0230b264u, this); }
 void GuardBackWalk::loadParams_() { botw::abi::tail_call<void>(0x0230b268u, this); }
 
+void GuardBackWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0230b0ccu, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x100677fcu), 0u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x0226b738, &GuardBackWalk::enter_);
 BOTW_EXPORT(0x0226b734, &GuardBackWalk::init_);
 BOTW_EXPORT(0x0226b788, &GuardBackWalk::calc_);
 BOTW_EXPORT(0x0226b78c, &GuardBackWalk::leave_);

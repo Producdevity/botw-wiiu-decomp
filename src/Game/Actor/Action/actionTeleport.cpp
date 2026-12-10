@@ -17,6 +17,13 @@ bool Teleport::init_(sead::Heap* heap) {
 void Teleport::calc_() { botw::abi::tail_call<void>(0x0242169cu, this); }
 void Teleport::leave_() { botw::abi::tail_call<void>(0x02421a50u, this); }
 
+void Teleport::loadParams_() {
+    botw::abi::call<void>(0x02421aa8u, this);
+    getStaticParam(&mDistXZ_s, "DistXZ");
+    getStaticParam(&mDistY_s, "DistY");
+}
+
+BOTW_EXPORT(0x02420d60, &Teleport::loadParams_);
 BOTW_EXPORT(0x02420c68, &Teleport::init_);
 BOTW_EXPORT(0x02420d58, &Teleport::calc_);
 BOTW_EXPORT(0x02420d5c, &Teleport::leave_);

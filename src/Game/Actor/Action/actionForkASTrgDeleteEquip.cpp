@@ -14,6 +14,12 @@ bool ForkASTrgDeleteEquip::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004d728u>>(type);
 }
 
+void ForkASTrgDeleteEquip::loadParams_() {
+    botw::abi::call<void>(0x021ec8dcu, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+}
+
+BOTW_EXPORT(0x021ece90, &ForkASTrgDeleteEquip::loadParams_);
 BOTW_EXPORT(0x021ece3c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021ec7f0u>);
 BOTW_EXPORT(0x021ed1e8, &ForkASTrgDeleteEquip::checkDerivedRuntimeTypeInfo);
 

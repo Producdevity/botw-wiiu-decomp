@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSwarmFlyAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void SwarmFlyAttack::loadParams_() {
@@ -24,6 +26,50 @@ bool SwarmFlyAttack::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02409a08u, this, heap);
 }
 
+void SwarmFlyAttack::leave_() {
+    auto* gval_1 = detail::readGlobalPtr(0x104879bcu);
+    if (gval_1 != nullptr) {
+        if (detail::ptrOf(mActor) == nullptr) {
+            botw::abi::call<void>(0x0240a10cu, this);
+            return;
+        }
+        u32 res_2 =
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc, detail::globalPtr(0x104879c8u));
+        if (res_2 == 0) {
+            botw::abi::call<void>(0x0240a10cu, this);
+            return;
+        }
+        if (detail::ptrOf(mActor) == nullptr) {
+            botw::abi::call<void>(0x0240a10cu, this);
+            return;
+        }
+        botw::abi::call<void>(0x02b60288u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0240a10cu, this);
+        return;
+    } else {
+        detail::writeGlobal<u32>(0x104879bcu, static_cast<u32>(1u));
+        detail::writeGlobal<u32>(0x104879c8u, static_cast<u32>(0x100abdb0u));
+        if (detail::ptrOf(mActor) == nullptr) {
+            botw::abi::call<void>(0x0240a10cu, this);
+            return;
+        }
+        u32 res_3 =
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc, detail::globalPtr(0x104879c8u));
+        if (res_3 == 0) {
+            botw::abi::call<void>(0x0240a10cu, this);
+            return;
+        }
+        if (detail::ptrOf(mActor) == nullptr) {
+            botw::abi::call<void>(0x0240a10cu, this);
+            return;
+        }
+        botw::abi::call<void>(0x02b60288u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0240a10cu, this);
+        return;
+    }
+}
+
+BOTW_EXPORT(0x024092d4, &SwarmFlyAttack::leave_);
 BOTW_EXPORT(0x02408df8, &SwarmFlyAttack::init_);
 BOTW_EXPORT(0x0240936c, &SwarmFlyAttack::loadParams_);
 

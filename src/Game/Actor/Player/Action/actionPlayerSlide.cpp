@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSlide.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerSlide::loadParams_() {
@@ -23,6 +25,20 @@ bool PlayerSlide::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d8650u>>(type);
 }
 
+bool PlayerSlide::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    if (val_1 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 val_2 = detail::readField<u32>(detail::ptrOf(mActor), 0x1298);
+    u32 res_3 = botw::abi::call<u32>(0x02de42bcu, val_2, 2u);
+    if (res_3 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x02cd4b68, &PlayerSlide::isChangeable);
 BOTW_EXPORT(0x02cd57cc, &PlayerSlide::loadParams_);
 
 BOTW_EXPORT(0x02cd5bc4, &PlayerSlide::checkDerivedRuntimeTypeInfo);

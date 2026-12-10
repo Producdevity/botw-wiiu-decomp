@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionMove2HomePos.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void Move2HomePos::loadParams_() {
@@ -25,6 +27,17 @@ bool Move2HomePos::init_(sead::Heap* heap) {
 }
 void Move2HomePos::calc_() { botw::abi::tail_call<void>(0x022fc940u, this); }
 
+void Move2HomePos::leave_() {
+    botw::abi::call<void>(0x022fca54u, this);
+    u32 val_1 = detail::readField<u32>(this, 0x48);
+    if (static_cast<s32>(val_1) < 0) {
+        return;
+    }
+    auto* gval_2 = detail::readGlobalPtr(0x1047b444u);
+    botw::abi::call<void>(0x0361f468u, gval_2, val_1);
+}
+
+BOTW_EXPORT(0x022f855c, &Move2HomePos::leave_);
 BOTW_EXPORT(0x022f8348, &Move2HomePos::init_);
 BOTW_EXPORT(0x022f8558, &Move2HomePos::calc_);
 BOTW_EXPORT(0x022f85a0, &Move2HomePos::loadParams_);

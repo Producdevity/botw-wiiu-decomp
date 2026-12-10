@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTornadoMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool TornadoMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -22,6 +24,21 @@ void TornadoMove::loadParams_() {
     getStaticParam(&mIgnoreHitFrame_s, "IgnoreHitFrame");
 }
 
+void TornadoMove::leave_() {
+    u32 val_1 = detail::readField<u32>(this, 0x84);
+    if (val_1 == 0) {
+        return;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03485c18u, val_1);
+    if (res_2 == 0) {
+        return;
+    }
+    u32 val_3 = detail::readField<u32>(this, 0x84);
+    botw::abi::call<void>(0x03485f68u, val_3);
+    detail::writeField<u32>(this, 0x84, static_cast<u32>(0u));
+}
+
+BOTW_EXPORT(0x0242dce4, &TornadoMove::leave_);
 BOTW_EXPORT(0x0242df48, &TornadoMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0242d55c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0242d5b0, &TornadoMove::init_);

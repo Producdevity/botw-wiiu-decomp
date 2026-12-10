@@ -18,6 +18,13 @@ bool GanonBeastASPlayFromActiveWp::init_(sead::Heap* heap) {
 void GanonBeastASPlayFromActiveWp::calc_() { botw::abi::tail_call<void>(0x021eaf7cu, this); }
 void GanonBeastASPlayFromActiveWp::leave_() { botw::abi::tail_call<void>(0x021eb0e4u, this); }
 
+void GanonBeastASPlayFromActiveWp::loadParams_() {
+    botw::abi::call<void>(0x021eb0e8u, this);
+    getStaticParam(&mASName_s, "ASName");
+    getAITreeVariable(&mWeakPointActiveFlag_a, "WeakPointActiveFlag");
+}
+
+BOTW_EXPORT(0x0223d2c4, &GanonBeastASPlayFromActiveWp::loadParams_);
 BOTW_EXPORT(0x0223d12c, &GanonBeastASPlayFromActiveWp::init_);
 BOTW_EXPORT(0x0223d2bc, &GanonBeastASPlayFromActiveWp::calc_);
 BOTW_EXPORT(0x0223d2c0, &GanonBeastASPlayFromActiveWp::leave_);

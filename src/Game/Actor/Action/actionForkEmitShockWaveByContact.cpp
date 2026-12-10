@@ -21,6 +21,12 @@ void ForkEmitShockWaveByContact::enter_(ksys::act::ai::InlineParamPack* params) 
 void ForkEmitShockWaveByContact::calc_() { botw::abi::tail_call<void>(0x02201dbcu, this); }
 void ForkEmitShockWaveByContact::leave_() { botw::abi::tail_call<void>(0x02201e58u, this); }
 
+void ForkEmitShockWaveByContact::loadParams_() {
+    botw::abi::call<void>(0x02201e5cu, this);
+    getStaticParam(&mRigidBodyName_s, "RigidBodyName");
+}
+
+BOTW_EXPORT(0x02202650, &ForkEmitShockWaveByContact::loadParams_);
 BOTW_EXPORT(0x02202640, &ForkEmitShockWaveByContact::init_);
 BOTW_EXPORT(0x02202644, &ForkEmitShockWaveByContact::enter_);
 BOTW_EXPORT(0x02202648, &ForkEmitShockWaveByContact::calc_);

@@ -15,6 +15,9 @@ bool PlayerCleaningAround::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101c96d8u>>(type);
 }
 
+void PlayerCleaningAround::loadParams_() { getStaticParam(&mCleaningTime_s, "CleaningTime"); }
+
+BOTW_EXPORT(0x02c6846c, &PlayerCleaningAround::loadParams_);
 BOTW_EXPORT(0x02c68110, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02c68774, &PlayerCleaningAround::checkDerivedRuntimeTypeInfo);
 

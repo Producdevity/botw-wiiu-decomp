@@ -7,13 +7,20 @@ namespace uking::action {
 
 class DragonItemInCarryBox : public ksys::act::ai::Action {
   public:
+    void calc_();
+    void loadParams_();
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0xc];
+    BOTW_PAD(0x10, 0x8);
+    gptr<be<bool>> mIsInsideObserverArea_a{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(DragonItemInCarryBox, mIsInsideObserverArea_a, 0x18);
+    }
 };
 BOTW_CHECK_SIZE(DragonItemInCarryBox, 0x1c);
 

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGanonSmallDamage.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void GanonSmallDamage::loadParams_() {
@@ -24,6 +26,19 @@ bool GanonSmallDamage::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100601f0u>>(type);
 }
 
+void GanonSmallDamage::calc_() {
+    botw::abi::call<void>(0x022c53a0u, this);
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_1 == 0) {
+        return;
+    }
+    detail::setFinished(this);
+}
+
+bool GanonSmallDamage::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+
+BOTW_EXPORT(0x02246260, &GanonSmallDamage::calc_);
+BOTW_EXPORT(0x0224677c, &GanonSmallDamage::isFinished);
 BOTW_EXPORT(0x022462b0, &GanonSmallDamage::loadParams_);
 
 BOTW_EXPORT(0x0224610c, &GanonSmallDamage::init_);

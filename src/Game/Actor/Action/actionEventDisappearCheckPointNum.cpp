@@ -13,6 +13,12 @@ bool EventDisappearCheckPointNum::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003d7bcu>>(type);
 }
 
+bool EventDisappearCheckPointNum::oneShot_() {
+    botw::abi::call<void>(0x03077754u, this);
+    return true;
+}
+
+BOTW_EXPORT(0x021a25f4, &EventDisappearCheckPointNum::oneShot_);
 BOTW_EXPORT(0x021a253c, &constructAction<EventDisappearCheckPointNum, 0x1003d800u>);
 BOTW_EXPORT(0x021a25a0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021a28dc, &EventDisappearCheckPointNum::checkDerivedRuntimeTypeInfo);

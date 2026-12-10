@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAppearMagneForce.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool AppearMagneForce::checkDerivedRuntimeTypeInfo(
@@ -32,6 +34,13 @@ void AppearMagneForce::loadParams_() {
     getStaticParam(&mGyroRotateSpeed_s, "GyroRotateSpeed");
 }
 
+bool AppearMagneForce::init_(sead::Heap* heap) {
+    (void)heap;
+    detail::writePtr(this, 0xbc, detail::fieldPtr(this, 0x68));
+    return true;
+}
+
+BOTW_EXPORT(0x020d6214, &AppearMagneForce::init_);
 BOTW_EXPORT(0x020d99b0, &AppearMagneForce::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020d89ec, &AppearMagneForce::loadParams_);
 

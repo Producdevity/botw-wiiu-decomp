@@ -13,6 +13,11 @@ bool AppearNumDungeonClearSeal::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001adecu>>(type);
 }
 
+bool AppearNumDungeonClearSeal::oneShot_() {
+    return botw::abi::tail_call<bool>(0x03074bd4u, nullptr);
+}
+
+BOTW_EXPORT(0x020d9ba8, &AppearNumDungeonClearSeal::oneShot_);
 BOTW_EXPORT(0x020d9af0, &constructAction<AppearNumDungeonClearSeal, 0x1001ae30u>);
 BOTW_EXPORT(0x020d9b54, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x020d9e74, &AppearNumDungeonClearSeal::checkDerivedRuntimeTypeInfo);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFlyingCharacterFreeFallEx.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void FlyingCharacterFreeFallEx::loadParams_() {
@@ -23,6 +25,31 @@ bool FlyingCharacterFreeFallEx::init_(sead::Heap* heap) {
 }
 void FlyingCharacterFreeFallEx::calc_() { botw::abi::tail_call<void>(0x021d7e44u, this); }
 
+void FlyingCharacterFreeFallEx::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x021d7df4u, this);
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return;
+    }
+    f32 fval_2 = detail::readField<f32>(detail::globalPtr(res_1), 0xe0);
+    detail::writeField<f32>(this, 0x54, fval_2);
+    f32 fval_3 = detail::readField<f32>(detail::ptrOf(mGravityScaleRate_s), 0x0);
+    botw::abi::call<void>(0x0344a37cu, res_1, fval_3);
+}
+
+void FlyingCharacterFreeFallEx::leave_() {
+    botw::abi::call<void>(0x021d7ec4u, this);
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return;
+    }
+    f32 fval_2 = detail::readField<f32>(this, 0x54);
+    botw::abi::call<void>(0x0344a37cu, res_1, fval_2);
+}
+
+BOTW_EXPORT(0x021d9148, &FlyingCharacterFreeFallEx::enter_);
+BOTW_EXPORT(0x021d919c, &FlyingCharacterFreeFallEx::leave_);
 BOTW_EXPORT(0x021d9144, &FlyingCharacterFreeFallEx::init_);
 BOTW_EXPORT(0x021d9198, &FlyingCharacterFreeFallEx::calc_);
 BOTW_EXPORT(0x021d91e0, &FlyingCharacterFreeFallEx::loadParams_);

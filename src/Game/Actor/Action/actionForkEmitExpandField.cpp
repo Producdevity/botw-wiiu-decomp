@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkEmitExpandField.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ForkEmitExpandField::loadParams_() {
@@ -29,6 +31,12 @@ bool ForkEmitExpandField::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10051688u>>(type);
 }
 
+void ForkEmitExpandField::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x0220002c, &ForkEmitExpandField::enter_);
 BOTW_EXPORT(0x02200044, &ForkEmitExpandField::loadParams_);
 
 BOTW_EXPORT(0x021fffd0, &ksys::act::ai::ActionBase::destroyActionDefault);

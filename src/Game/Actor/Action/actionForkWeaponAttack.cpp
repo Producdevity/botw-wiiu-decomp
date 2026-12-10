@@ -15,6 +15,12 @@ bool ForkWeaponAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005b85cu>>(type);
 }
 
+void ForkWeaponAttack::loadParams_() {
+    botw::abi::call<void>(0x02228b24u, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+}
+
+BOTW_EXPORT(0x02228684, &ForkWeaponAttack::loadParams_);
 BOTW_EXPORT(0x02228630, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02228994u>);
 BOTW_EXPORT(0x022287b8, &ForkWeaponAttack::checkDerivedRuntimeTypeInfo);
 

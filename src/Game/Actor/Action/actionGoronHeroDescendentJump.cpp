@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGoronHeroDescendentJump.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -20,6 +22,20 @@ bool GoronHeroDescendentJump::init_(sead::Heap* heap) {
 void GoronHeroDescendentJump::calc_() { botw::abi::tail_call<void>(0x0214e790u, this); }
 void GoronHeroDescendentJump::leave_() { botw::abi::tail_call<void>(0x0214e980u, this); }
 
+void GoronHeroDescendentJump::loadParams_() {
+    botw::abi::call<void>(0x0214e984u, this);
+    getDynamicParam(&mIsIntoCannon_d, "IsIntoCannon");
+    getDynamicParam(&mJumpTargetPos_d, "JumpTargetPos");
+}
+
+void GoronHeroDescendentJump::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0214e454u, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x100663acu), 0u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x02266054, &GoronHeroDescendentJump::enter_);
+BOTW_EXPORT(0x022660ac, &GoronHeroDescendentJump::loadParams_);
 BOTW_EXPORT(0x02266050, &GoronHeroDescendentJump::init_);
 BOTW_EXPORT(0x022660a4, &GoronHeroDescendentJump::calc_);
 BOTW_EXPORT(0x022660a8, &GoronHeroDescendentJump::leave_);

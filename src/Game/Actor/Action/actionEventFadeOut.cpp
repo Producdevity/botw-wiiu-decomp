@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventFadeOut.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -18,6 +20,37 @@ bool EventFadeOut::init_(sead::Heap* heap) {
 }
 void EventFadeOut::loadParams_() { botw::abi::tail_call<void>(0x021a4840u, this); }
 
+void EventFadeOut::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    u32 res_1 = botw::abi::call<u32>(0x021a5f80u, this);
+    if (res_1 != 0) {
+        detail::setFinished(this);
+        mFlags.set(Flag_Changeable);
+        return;
+    }
+    botw::abi::call<void>(0x021a4724u, this);
+    u32 res_3 = botw::abi::call<u32>(0x021a467cu, this);
+    u32 res_4 = botw::abi::call<u32>(0x03a3e880u, res_3);
+    if (res_4 != 0) {
+        return;
+    }
+    u32 res_5 = botw::abi::call<u32>(0x03a3e8acu, res_3);
+    if (res_5 != 0) {
+        return;
+    }
+    detail::vcallAt<void>(detail::globalPtr(res_3), 0xc, 0x2c, 1u);
+}
+
+void EventFadeOut::leave_() {
+    u32 res_1 = botw::abi::call<u32>(0x021a5f80u, this);
+    if (res_1 != 0) {
+        return;
+    }
+    botw::abi::call<void>(0x021a483cu, this);
+}
+
+BOTW_EXPORT(0x021a66b0, &EventFadeOut::enter_);
+BOTW_EXPORT(0x021a68ec, &EventFadeOut::leave_);
 BOTW_EXPORT(0x021a5f7c, &EventFadeOut::init_);
 BOTW_EXPORT(0x021a6928, &EventFadeOut::loadParams_);
 BOTW_EXPORT(0x021a5f28, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021a4620u>);

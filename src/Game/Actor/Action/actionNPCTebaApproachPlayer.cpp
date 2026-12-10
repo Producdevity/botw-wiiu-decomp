@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNPCTebaApproachPlayer.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool NPCTebaApproachPlayer::checkDerivedRuntimeTypeInfo(
@@ -22,6 +24,15 @@ void NPCTebaApproachPlayer::loadParams_() {
     getStaticParam(&mReduceMaxSpeedChasePlayer_s, "ReduceMaxSpeedChasePlayer");
 }
 
+bool NPCTebaApproachPlayer::handleMessage_(const ksys::Message& message) {
+    u8 val_1 = detail::readField<u8>(this, 0x90);
+    if (val_1 != 0) {
+        return false;
+    }
+    return botw::abi::tail_call<bool>(0x02b343fcu, detail::fieldPtr(this, 0x74), &message);
+}
+
+BOTW_EXPORT(0x02331824, &NPCTebaApproachPlayer::handleMessage_);
 BOTW_EXPORT(0x02332294, &NPCTebaApproachPlayer::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02330904, &NPCTebaApproachPlayer::init_);
 BOTW_EXPORT(0x02331730, &NPCTebaApproachPlayer::loadParams_);

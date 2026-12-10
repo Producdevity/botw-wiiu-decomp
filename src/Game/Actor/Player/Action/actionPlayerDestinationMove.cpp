@@ -17,6 +17,14 @@ bool PlayerDestinationMove::checkDerivedRuntimeTypeInfo(
 void PlayerDestinationMove::calc_() { botw::abi::tail_call<void>(0x02c7fdd0u, this); }
 void PlayerDestinationMove::leave_() { botw::abi::tail_call<void>(0x02c81850u, this); }
 
+void PlayerDestinationMove::loadParams_() {
+    botw::abi::call<void>(0x02c81090u, this);
+    getDynamicParam(&mDestPosX_d, "DestPosX");
+    getDynamicParam(&mDestPosY_d, "DestPosY");
+    getDynamicParam(&mDestPosZ_d, "DestPosZ");
+}
+
+BOTW_EXPORT(0x02c7e990, &PlayerDestinationMove::loadParams_);
 BOTW_EXPORT(0x02c7e988, &PlayerDestinationMove::calc_);
 BOTW_EXPORT(0x02c7e98c, &PlayerDestinationMove::leave_);
 BOTW_EXPORT(0x02c7f1d0, &PlayerDestinationMove::checkDerivedRuntimeTypeInfo);

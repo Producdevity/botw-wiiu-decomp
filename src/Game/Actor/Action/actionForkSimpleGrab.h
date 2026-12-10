@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ForkSimpleGrab : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
@@ -14,7 +15,10 @@ class ForkSimpleGrab : public ksys::act::ai::Action {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x10];
+    BOTW_PAD(0x10, 0xc);
+    gptr<const be<f32>> mCheckRadius_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(ForkSimpleGrab, mCheckRadius_s, 0x1c); }
 };
 BOTW_CHECK_SIZE(ForkSimpleGrab, 0x20);
 

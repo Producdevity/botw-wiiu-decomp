@@ -10,6 +10,14 @@ class GelEnemyFreeze : public ksys::act::ai::Action {
     bool init_(sead::Heap* heap);
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x30);
+    sead::SafeString mASName_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(GelEnemyFreeze, mASName_s, 0x40); }
 };
+BOTW_CHECK_SIZE(GelEnemyFreeze, 0x48);
 
 } // namespace uking::action

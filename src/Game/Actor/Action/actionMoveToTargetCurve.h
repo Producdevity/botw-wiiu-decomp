@@ -7,6 +7,7 @@ namespace uking::action {
 
 class MoveToTargetCurve : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
@@ -14,7 +15,10 @@ class MoveToTargetCurve : public ksys::act::ai::Action {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x40];
+    BOTW_PAD(0x10, 0x3c);
+    gptr<const sead::Vector3f> mTargetPosition_m{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(MoveToTargetCurve, mTargetPosition_m, 0x4c); }
 };
 BOTW_CHECK_SIZE(MoveToTargetCurve, 0x50);
 

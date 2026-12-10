@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHover.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool Hover::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -15,6 +17,29 @@ bool Hover::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* 
 bool Hover::init_(sead::Heap* heap) { return botw::abi::tail_call<bool>(0x022a01c0u, this, heap); }
 void Hover::leave_() { botw::abi::tail_call<void>(0x022a02a8u, this); }
 
+void Hover::loadParams_() {
+    botw::abi::call<void>(0x022a02acu, this);
+    getStaticParam(&mTime_s, "Time");
+    getStaticParam(&mTimeRand_s, "TimeRand");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+void Hover::calc_() {
+    botw::abi::call<void>(0x022a01fcu, this);
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mTime_s), 0x0);
+    if (static_cast<s32>(val_1) <= 0) {
+        return;
+    }
+    f32 fval_2 = detail::readField<f32>(this, 0x38);
+    if (fval_2 <= 1.1920929e-07f) {
+        detail::setFinished(this);
+        return;
+    }
+    botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x38));
+}
+
+BOTW_EXPORT(0x0229fe08, &Hover::calc_);
+BOTW_EXPORT(0x0229fe80, &Hover::loadParams_);
 BOTW_EXPORT(0x0229fcdc, &Hover::init_);
 BOTW_EXPORT(0x0229fe7c, &Hover::leave_);
 BOTW_EXPORT(0x0229ffbc, &Hover::checkDerivedRuntimeTypeInfo);

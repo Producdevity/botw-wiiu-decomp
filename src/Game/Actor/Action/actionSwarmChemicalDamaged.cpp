@@ -23,6 +23,19 @@ bool SwarmChemicalDamaged::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x024071acu, this, heap);
 }
 
+void SwarmChemicalDamaged::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0240648cu, this);
+    botw::abi::call<void>(0x024071b0u, this);
+}
+
+void SwarmChemicalDamaged::leave_() {
+    botw::abi::call<void>(0x024073d8u, this);
+    botw::abi::call<void>(0x0240639cu, this);
+}
+
+BOTW_EXPORT(0x02406660, &SwarmChemicalDamaged::enter_);
+BOTW_EXPORT(0x0240671c, &SwarmChemicalDamaged::leave_);
 BOTW_EXPORT(0x02406398, &SwarmChemicalDamaged::init_);
 BOTW_EXPORT(0x02406750, &SwarmChemicalDamaged::loadParams_);
 

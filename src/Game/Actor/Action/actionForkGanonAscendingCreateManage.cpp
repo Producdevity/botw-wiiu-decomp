@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkGanonAscendingCreateManage.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkGanonAscendingCreateManage::checkDerivedRuntimeTypeInfo(
@@ -20,6 +22,20 @@ void ForkGanonAscendingCreateManage::loadParams_() {
 
 bool ForkGanonAscendingCreateManage::hasUpdateForPreDeleteCb() { return true; }
 
+bool ForkGanonAscendingCreateManage::init_(sead::Heap* heap) {
+    detail::vcallAt<void>(&mCreateGrudgeName_s, 0x4, 0x1c, heap);
+    u32 val_1 = detail::readField<u32>(this, 0x14);
+    u32 val_2 = detail::readField<u32>(detail::ptrOf(mMaxNum_s), 0x0);
+    botw::abi::call<void>(0x02b85948u, detail::fieldPtr(this, 0x1c), heap, val_1, val_2);
+    return true;
+}
+
+void ForkGanonAscendingCreateManage::calc_() {
+    botw::abi::tail_call<void>(0x02b864d8u, detail::fieldPtr(this, 0x1c));
+}
+
+BOTW_EXPORT(0x02207330, &ForkGanonAscendingCreateManage::init_);
+BOTW_EXPORT(0x02207398, &ForkGanonAscendingCreateManage::calc_);
 BOTW_EXPORT(0x022075e4, &ForkGanonAscendingCreateManage::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02207394, &ForkGanonAscendingCreateManage::enter_);
 BOTW_EXPORT(0x0220740c, &ForkGanonAscendingCreateManage::loadParams_);

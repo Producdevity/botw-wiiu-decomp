@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkDisableContactByPreAS.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkDisableContactByPreAS::checkDerivedRuntimeTypeInfo(
@@ -17,6 +19,13 @@ bool ForkDisableContactByPreAS::init_(sead::Heap* heap) {
 }
 void ForkDisableContactByPreAS::leave_() { botw::abi::tail_call<void>(0x021fad6cu, this); }
 
+void ForkDisableContactByPreAS::calc_() {
+    botw::abi::call<void>(0x021fabc4u, this);
+    detail::writeField<u8>(this, 0xa8, static_cast<u8>(0u));
+    botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x9c));
+}
+
+BOTW_EXPORT(0x021fb748, &ForkDisableContactByPreAS::calc_);
 BOTW_EXPORT(0x021fb470, &ForkDisableContactByPreAS::init_);
 BOTW_EXPORT(0x021fb784, &ForkDisableContactByPreAS::leave_);
 BOTW_EXPORT(0x021fbc14, &ForkDisableContactByPreAS::checkDerivedRuntimeTypeInfo);

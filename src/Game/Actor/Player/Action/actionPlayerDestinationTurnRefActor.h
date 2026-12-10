@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerDestinationTurnRefActor : public ksys::act::ai::Action {
   public:
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;

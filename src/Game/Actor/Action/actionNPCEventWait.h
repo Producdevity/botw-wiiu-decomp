@@ -7,6 +7,7 @@ namespace uking::action {
 
 class NPCEventWait : public ksys::act::ai::Action {
   public:
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(NPCEventWait, 0x10);

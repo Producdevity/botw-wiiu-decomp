@@ -15,6 +15,9 @@ bool PlayerLadderUpStart::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d2d14u>>(type);
 }
 
+void PlayerLadderUpStart::loadParams_() { getStaticParam(&mJumpHeight_s, "JumpHeight"); }
+
+BOTW_EXPORT(0x02ca7ec0, &PlayerLadderUpStart::loadParams_);
 BOTW_EXPORT(0x02ca81c4, &PlayerLadderUpStart::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ca8304, &ksys::act::ai::ActionBase::destroyActionDefault);
 

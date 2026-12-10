@@ -11,6 +11,12 @@ bool ControllerRumble::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002d32cu>>(type);
 }
 
+void ControllerRumble::loadParams_() {
+    getStaticParam(&mPattern_s, "Pattern");
+    getDynamicParam(&mCount_d, "Count");
+}
+
+BOTW_EXPORT(0x02148e34, &ControllerRumble::loadParams_);
 BOTW_EXPORT(0x0214927c, &ControllerRumble::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02149338, &ksys::act::ai::ActionBase::destroyActionDefault);
 

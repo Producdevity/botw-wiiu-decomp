@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBowChildArrowRain.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool BowChildArrowRain::checkDerivedRuntimeTypeInfo(
@@ -37,6 +39,18 @@ void BowChildArrowRain::loadParams_() {
     getDynamicParam(&mParentActor_d, "ParentActor");
 }
 
+bool BowChildArrowRain::isChangeable() const {
+    u32 val_1 = detail::readField<u32>(this, 0x5c);
+    if (static_cast<s32>(val_1) == 2) {
+        return ((0u & 0xffu)) != 0;
+    }
+    if (static_cast<s32>(val_1) == 1) {
+        return ((0u & 0xffu)) != 0;
+    }
+    return ((1u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x02122f84, &BowChildArrowRain::isChangeable);
 BOTW_EXPORT(0x02126884, &BowChildArrowRain::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02122f30, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02122fa8, &BowChildArrowRain::init_);

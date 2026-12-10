@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBattleCloseWalk.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -18,6 +20,13 @@ bool BattleCloseWalk::checkDerivedRuntimeTypeInfo(
 
 void BattleCloseWalk::loadParams_() { botw::abi::tail_call<void>(0x020f464cu, this); }
 
+void BattleCloseWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0210da9cu, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x10023b94u), 1u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x0210e5e4, &BattleCloseWalk::enter_);
 BOTW_EXPORT(0x0210e63c, &BattleCloseWalk::loadParams_);
 BOTW_EXPORT(0x0210e6ec, &BattleCloseWalk::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0210e86c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020f4538u>);

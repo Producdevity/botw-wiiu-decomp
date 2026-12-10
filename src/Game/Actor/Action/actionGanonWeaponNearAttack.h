@@ -7,6 +7,8 @@ namespace uking::action {
 
 class GanonWeaponNearAttack : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();

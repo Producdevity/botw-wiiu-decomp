@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFlyingBirdDie.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void FlyingBirdDie::loadParams_() {
@@ -25,6 +27,18 @@ bool FlyingBirdDie::init_(sead::Heap* heap) {
 void FlyingBirdDie::calc_() { botw::abi::tail_call<void>(0x021d59ccu, this); }
 void FlyingBirdDie::leave_() { botw::abi::tail_call<void>(0x021d5a28u, this); }
 
+void FlyingBirdDie::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    f32 fval_1 = detail::readField<f32>(detail::ptrOf(mEnableHitGroundCheckTimer_s), 0x0);
+    detail::writeField<f32>(this, 0xa4, -1.0f);
+    detail::writeField<f32>(this, 0xa0, fval_1);
+    detail::writeField<u8>(this, 0xa8, static_cast<u8>(0u));
+    detail::writeField<f32>(this, 0x9c, fval_1);
+    botw::abi::call<void>(0x021d5860u, this);
+    botw::abi::call<void>(0x02b62e04u, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x021d66cc, &FlyingBirdDie::enter_);
 BOTW_EXPORT(0x021d66c8, &FlyingBirdDie::init_);
 BOTW_EXPORT(0x021d6724, &FlyingBirdDie::calc_);
 BOTW_EXPORT(0x021d6728, &FlyingBirdDie::leave_);

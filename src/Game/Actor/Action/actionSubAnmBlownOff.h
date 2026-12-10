@@ -7,9 +7,25 @@ namespace uking::action {
 
 class SubAnmBlownOff : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     bool init_(sead::Heap* heap);
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x4c);
+    gptr<const be<s32>> mSubASSlot_s{};
+    sead::SafeString mSubAS_s{};
+    sead::SafeString mLeaveSubAS_s{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(SubAnmBlownOff, mSubASSlot_s, 0x5c);
+        BOTW_CHECK_OFFSET(SubAnmBlownOff, mSubAS_s, 0x60);
+        BOTW_CHECK_OFFSET(SubAnmBlownOff, mLeaveSubAS_s, 0x68);
+    }
 };
+BOTW_CHECK_SIZE(SubAnmBlownOff, 0x70);
 
 } // namespace uking::action

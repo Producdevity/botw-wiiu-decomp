@@ -7,6 +7,8 @@ namespace uking::action {
 
 class GanonThrowTornado : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

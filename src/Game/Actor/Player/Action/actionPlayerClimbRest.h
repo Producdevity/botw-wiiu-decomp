@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerClimbRest : public ksys::act::ai::Action {
   public:
+    bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     void loadParams_();

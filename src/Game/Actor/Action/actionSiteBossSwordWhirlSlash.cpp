@@ -24,6 +24,11 @@ void SiteBossSwordWhirlSlash::calc_() { botw::abi::tail_call<void>(0x023daf04u, 
 void SiteBossSwordWhirlSlash::leave_() { botw::abi::tail_call<void>(0x023db514u, this); }
 void SiteBossSwordWhirlSlash::loadParams_() { botw::abi::tail_call<void>(0x023db518u, this); }
 
+bool SiteBossSwordWhirlSlash::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this);
+}
+
+BOTW_EXPORT(0x023e59cc, &SiteBossSwordWhirlSlash::isFinished);
 BOTW_EXPORT(0x023e58e8, &SiteBossSwordWhirlSlash::init_);
 BOTW_EXPORT(0x023e58ec, &SiteBossSwordWhirlSlash::enter_);
 BOTW_EXPORT(0x023e58f0, &SiteBossSwordWhirlSlash::calc_);

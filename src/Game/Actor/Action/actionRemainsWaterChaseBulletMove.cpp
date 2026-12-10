@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionRemainsWaterChaseBulletMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void RemainsWaterChaseBulletMove::loadParams_() {
@@ -36,6 +38,21 @@ bool RemainsWaterChaseBulletMove::init_(sead::Heap* heap) {
 }
 void RemainsWaterChaseBulletMove::leave_() { botw::abi::tail_call<void>(0x0237b0e4u, this); }
 
+void RemainsWaterChaseBulletMove::calc_() {
+    botw::abi::call<void>(0x0237b084u, this);
+    u8 val_1 = detail::readField<u8>(this, 0xa0);
+    if (val_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x03125264u, detail::fieldPtr(this, 0x84));
+    f32 fval_2 = detail::readField<f32>(this, 0x88);
+    if (fval_2 > 1.1920929e-07f) {
+        return;
+    }
+    detail::writeField<u8>(this, 0xa0, static_cast<u8>(0u));
+}
+
+BOTW_EXPORT(0x0237f7e4, &RemainsWaterChaseBulletMove::calc_);
 BOTW_EXPORT(0x0237f5bc, &RemainsWaterChaseBulletMove::init_);
 BOTW_EXPORT(0x0237f840, &RemainsWaterChaseBulletMove::leave_);
 BOTW_EXPORT(0x0237f844, &RemainsWaterChaseBulletMove::loadParams_);

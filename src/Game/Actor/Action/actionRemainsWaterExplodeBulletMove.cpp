@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionRemainsWaterExplodeBulletMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void RemainsWaterExplodeBulletMove::loadParams_() {
@@ -29,6 +31,21 @@ bool RemainsWaterExplodeBulletMove::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x0237af10u, this, heap);
 }
 
+void RemainsWaterExplodeBulletMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0x6c, static_cast<u8>(0u));
+    detail::writeField<f32>(this, 0x84, 1.0f);
+    detail::writeField<f32>(this, 0x80, 1.0f);
+    botw::abi::tail_call<void>(0x0237af18u, this);
+}
+
+void RemainsWaterExplodeBulletMove::calc_() {
+    botw::abi::call<void>(0x02380e1cu, this);
+    botw::abi::call<void>(0x0237b084u, this);
+}
+
+BOTW_EXPORT(0x02380e00, &RemainsWaterExplodeBulletMove::enter_);
+BOTW_EXPORT(0x02381fb0, &RemainsWaterExplodeBulletMove::calc_);
 BOTW_EXPORT(0x02380dfc, &RemainsWaterExplodeBulletMove::init_);
 BOTW_EXPORT(0x02382028, &RemainsWaterExplodeBulletMove::loadParams_);
 

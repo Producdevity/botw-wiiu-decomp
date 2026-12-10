@@ -7,9 +7,22 @@ namespace uking::action {
 
 class ForkInWaterDropWeaponWithSpeed : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x14);
+    gptr<const be<f32>> mInWaterDepth_s{};
+    gptr<const be<f32>> mOutWaterDepth_s{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(ForkInWaterDropWeaponWithSpeed, mInWaterDepth_s, 0x24);
+        BOTW_CHECK_OFFSET(ForkInWaterDropWeaponWithSpeed, mOutWaterDepth_s, 0x28);
+    }
 };
+BOTW_CHECK_SIZE(ForkInWaterDropWeaponWithSpeed, 0x2c);
 
 } // namespace uking::action

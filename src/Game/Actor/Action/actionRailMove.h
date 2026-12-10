@@ -11,6 +11,14 @@ class RailMove : public ksys::act::ai::Action {
     void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x24);
+    sead::SafeString mRailName_d{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(RailMove, mRailName_d, 0x34); }
 };
+BOTW_CHECK_SIZE(RailMove, 0x3c);
 
 } // namespace uking::action

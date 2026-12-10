@@ -19,6 +19,12 @@ bool EatForSunazarashiSPC::init_(sead::Heap* heap) {
 }
 void EatForSunazarashiSPC::calc_() { botw::abi::tail_call<void>(0x032c7440u, this); }
 
+void EatForSunazarashiSPC::loadParams_() {
+    botw::abi::call<void>(0x032c7ac8u, this);
+    getAITreeVariable(&mPrevEatActorName_a, "PrevEatActorName");
+}
+
+BOTW_EXPORT(0x0217d1ec, &EatForSunazarashiSPC::loadParams_);
 BOTW_EXPORT(0x0217cecc, &EatForSunazarashiSPC::init_);
 BOTW_EXPORT(0x0217d0bc, &EatForSunazarashiSPC::calc_);
 BOTW_EXPORT(0x0217ce78, &ksys::act::ai::ActionBase::destroyBaseDefault<0x032c72e0u>);

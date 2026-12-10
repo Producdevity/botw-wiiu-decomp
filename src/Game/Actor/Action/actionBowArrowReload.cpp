@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBowArrowReload.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -16,6 +18,13 @@ bool BowArrowReload::checkDerivedRuntimeTypeInfo(
 
 void BowArrowReload::calc_() { botw::abi::tail_call<void>(0x03261828u, this); }
 
+void BowArrowReload::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x03261774u, this);
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x02121e88, &BowArrowReload::enter_);
 BOTW_EXPORT(0x02121ec0, &BowArrowReload::calc_);
 BOTW_EXPORT(0x021223e8, &BowArrowReload::checkDerivedRuntimeTypeInfo);
 

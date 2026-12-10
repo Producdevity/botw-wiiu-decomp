@@ -22,6 +22,12 @@ void ThrownDown::enter_(ksys::act::ai::InlineParamPack* params) {
 void ThrownDown::calc_() { botw::abi::tail_call<void>(0x0236b7f8u, this); }
 void ThrownDown::leave_() { botw::abi::tail_call<void>(0x0236bf90u, this); }
 
+void ThrownDown::loadParams_() {
+    botw::abi::call<void>(0x0236c0a4u, this);
+    getDynamicParam(&mSetupSpeed_d, "SetupSpeed");
+}
+
+BOTW_EXPORT(0x0242709c, &ThrownDown::loadParams_);
 BOTW_EXPORT(0x0242708c, &ThrownDown::init_);
 BOTW_EXPORT(0x02427090, &ThrownDown::enter_);
 BOTW_EXPORT(0x02427094, &ThrownDown::calc_);

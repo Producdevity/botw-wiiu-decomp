@@ -23,6 +23,12 @@ void ForkASTrgEmitShockWavePos::enter_(ksys::act::ai::InlineParamPack* params) {
 void ForkASTrgEmitShockWavePos::calc_() { botw::abi::tail_call<void>(0x02201dbcu, this); }
 void ForkASTrgEmitShockWavePos::leave_() { botw::abi::tail_call<void>(0x02201e58u, this); }
 
+void ForkASTrgEmitShockWavePos::loadParams_() {
+    botw::abi::call<void>(0x02201e5cu, this);
+    getStaticParam(&mOffsetPos_s, "OffsetPos");
+}
+
+BOTW_EXPORT(0x021edb5c, &ForkASTrgEmitShockWavePos::loadParams_);
 BOTW_EXPORT(0x021edb4c, &ForkASTrgEmitShockWavePos::init_);
 BOTW_EXPORT(0x021edb50, &ForkASTrgEmitShockWavePos::enter_);
 BOTW_EXPORT(0x021edb54, &ForkASTrgEmitShockWavePos::calc_);

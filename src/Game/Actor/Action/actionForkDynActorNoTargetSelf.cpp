@@ -24,6 +24,12 @@ void ForkDynActorNoTargetSelf::enter_(ksys::act::ai::InlineParamPack* params) {
 void ForkDynActorNoTargetSelf::calc_() { botw::abi::tail_call<void>(0x02202b04u, this); }
 void ForkDynActorNoTargetSelf::leave_() { botw::abi::tail_call<void>(0x02202b54u, this); }
 
+void ForkDynActorNoTargetSelf::loadParams_() {
+    botw::abi::call<void>(0x02202b58u, this);
+    getDynamicParam(&mTargetActor_d, "TargetActor");
+}
+
+BOTW_EXPORT(0x021fe098, &ForkDynActorNoTargetSelf::loadParams_);
 BOTW_EXPORT(0x021fe088, &ForkDynActorNoTargetSelf::init_);
 BOTW_EXPORT(0x021fe08c, &ForkDynActorNoTargetSelf::enter_);
 BOTW_EXPORT(0x021fe090, &ForkDynActorNoTargetSelf::calc_);

@@ -21,6 +21,12 @@ void ForkDynASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
 void ForkDynASPlay::calc_() { botw::abi::tail_call<void>(0x021eaf7cu, this); }
 void ForkDynASPlay::leave_() { botw::abi::tail_call<void>(0x021eb0e4u, this); }
 
+void ForkDynASPlay::loadParams_() {
+    botw::abi::call<void>(0x021eb0e8u, this);
+    getDynamicParam(&mDynASKey_d, "DynASKey");
+}
+
+BOTW_EXPORT(0x021fea08, &ForkDynASPlay::loadParams_);
 BOTW_EXPORT(0x021fe9f8, &ForkDynASPlay::init_);
 BOTW_EXPORT(0x021fe9fc, &ForkDynASPlay::enter_);
 BOTW_EXPORT(0x021fea00, &ForkDynASPlay::calc_);

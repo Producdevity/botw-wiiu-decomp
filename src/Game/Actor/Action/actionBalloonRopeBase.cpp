@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBalloonRopeBase.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void BalloonRopeBase::loadParams_() {
@@ -26,6 +28,17 @@ bool BalloonRopeBase::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x021019fcu, this, heap);
 }
 
+void BalloonRopeBase::leave_() {
+    botw::abi::call<void>(0x02102d60u, this);
+    botw::abi::call<void>(0x0210340cu, this);
+    u32 res_1 = botw::abi::call<u32>(0x0378af4cu, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x0378b19cu, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x02103f08, &BalloonRopeBase::leave_);
 BOTW_EXPORT(0x02103bc8, &BalloonRopeBase::init_);
 BOTW_EXPORT(0x02103f64, &BalloonRopeBase::loadParams_);
 

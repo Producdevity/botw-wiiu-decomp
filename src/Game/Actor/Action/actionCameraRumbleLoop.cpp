@@ -13,6 +13,14 @@ bool CameraRumbleLoop::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10299f04u>>(type);
 }
 
+void CameraRumbleLoop::loadParams_() {
+    getDynamicParam(&mPattern_d, "Pattern");
+    getDynamicParam(&mPower_d, "Power");
+    getDynamicParam(&mSideways_d, "Sideways");
+    getAITreeVariable(&mCamVibId_a, "CamVibId");
+}
+
+BOTW_EXPORT(0x03263764, &CameraRumbleLoop::loadParams_);
 BOTW_EXPORT(0x032635f0, &constructAction<CameraRumbleLoop, 0x10299f68u>);
 BOTW_EXPORT(0x03264234, &CameraRumbleLoop::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x032642f0, &ksys::act::ai::ActionBase::destroyActionDefault);

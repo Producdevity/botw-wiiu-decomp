@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionLastBossFlyWaitTurnToTarget.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void LastBossFlyWaitTurnToTarget::loadParams_() {
@@ -20,6 +22,18 @@ bool LastBossFlyWaitTurnToTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10077770u>>(type);
 }
 
+void LastBossFlyWaitTurnToTarget::leave_() {
+    botw::abi::call<void>(0x022d11f8u, this);
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        detail::writeField<u8>(this, 0xa4, static_cast<u8>(0u));
+        return;
+    }
+    botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+    detail::writeField<u8>(this, 0xa4, static_cast<u8>(0u));
+}
+
+BOTW_EXPORT(0x022d1c14, &LastBossFlyWaitTurnToTarget::leave_);
 BOTW_EXPORT(0x022d1ca4, &LastBossFlyWaitTurnToTarget::loadParams_);
 
 BOTW_EXPORT(0x022d1bc0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022d0e88u>);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWaterFloatWait.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void WaterFloatWait::loadParams_() {
@@ -27,6 +29,43 @@ bool WaterFloatWait::init_(sead::Heap* heap) {
 }
 void WaterFloatWait::leave_() { botw::abi::tail_call<void>(0x0245f134u, this); }
 
+void WaterFloatWait::calc_() {
+    botw::abi::call<void>(0x0245f00cu, this);
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsEndWhenASFinished_s), 0x0);
+    if (val_1 == 0) {
+        u32 val_2 = detail::readField<u32>(detail::ptrOf(mTime_s), 0x0);
+        if (static_cast<s32>(val_2) <= 0) {
+            return;
+        }
+        f32 fval_3 = detail::readField<f32>(this, 0x54);
+        if (fval_3 <= 1.1920929e-07f) {
+            detail::setFinished(this);
+            return;
+        }
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x54));
+        return;
+    } else {
+        u32 val_4 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
+        u32 res_5 = botw::abi::call<u32>(0x0370e3bcu, val_4);
+        if (res_5 != 0) {
+            detail::setFinished(this);
+            return;
+        }
+        u32 val_6 = detail::readField<u32>(detail::ptrOf(mTime_s), 0x0);
+        if (static_cast<s32>(val_6) <= 0) {
+            return;
+        }
+        f32 fval_7 = detail::readField<f32>(this, 0x54);
+        if (fval_7 <= 1.1920929e-07f) {
+            detail::setFinished(this);
+            return;
+        }
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x54));
+        return;
+    }
+}
+
+BOTW_EXPORT(0x0245f720, &WaterFloatWait::calc_);
 BOTW_EXPORT(0x0245f5e4, &WaterFloatWait::init_);
 BOTW_EXPORT(0x0245f7c0, &WaterFloatWait::leave_);
 BOTW_EXPORT(0x0245f7c4, &WaterFloatWait::loadParams_);

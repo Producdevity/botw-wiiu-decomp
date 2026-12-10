@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSiteBossBowMoveForArrowRain.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool SiteBossBowMoveForArrowRain::checkDerivedRuntimeTypeInfo(
@@ -22,6 +24,16 @@ void SiteBossBowMoveForArrowRain::loadParams_() {
     getStaticParam(&mMoveTarget_s, "MoveTarget");
 }
 
+void SiteBossBowMoveForArrowRain::leave_() {
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x0344ae90u, res_1, detail::globalPtr(0x10549dd0u));
+    botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+}
+
+BOTW_EXPORT(0x023bf618, &SiteBossBowMoveForArrowRain::leave_);
 BOTW_EXPORT(0x023bf85c, &SiteBossBowMoveForArrowRain::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023bf094, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023bf0e8, &SiteBossBowMoveForArrowRain::init_);

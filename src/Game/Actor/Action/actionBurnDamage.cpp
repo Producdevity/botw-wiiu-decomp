@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBurnDamage.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -22,6 +24,30 @@ bool BurnDamage::init_(sead::Heap* heap) {
 void BurnDamage::leave_() { botw::abi::tail_call<void>(0x0242a694u, this); }
 void BurnDamage::loadParams_() { botw::abi::tail_call<void>(0x0242a698u, this); }
 
+void BurnDamage::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0242a618u, this);
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    detail::writeField<u8>(this, 0xb, static_cast<u8>((val_1 & 0xfffffffbu)));
+}
+
+void BurnDamage::calc_() {
+    botw::abi::call<void>(0x0242a690u, this);
+    if (detail::ptrOf(mActor) == nullptr) {
+        detail::setFinished(this);
+        return;
+    } else {
+        u32 res_1 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x4bc, 2u);
+        if (res_1 != 0) {
+            return;
+        }
+        detail::setFinished(this);
+        return;
+    }
+}
+
+BOTW_EXPORT(0x02130054, &BurnDamage::enter_);
+BOTW_EXPORT(0x0213008c, &BurnDamage::calc_);
 BOTW_EXPORT(0x02130050, &BurnDamage::init_);
 BOTW_EXPORT(0x021300e8, &BurnDamage::leave_);
 BOTW_EXPORT(0x021300ec, &BurnDamage::loadParams_);

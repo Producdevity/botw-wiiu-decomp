@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNavMeshFly.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool NavMeshFly::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -14,6 +16,19 @@ bool NavMeshFly::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
 
 void NavMeshFly::calc_() { botw::abi::tail_call<void>(0x02306c54u, this); }
 
+void NavMeshFly::loadParams_() {
+    botw::abi::call<void>(0x02306df8u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+void NavMeshFly::leave_() {
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b616bcu, detail::fieldPtr(this, 0x7c), res_1);
+    botw::abi::call<void>(0x02306cb8u, this);
+}
+
+BOTW_EXPORT(0x023052bc, &NavMeshFly::leave_);
+BOTW_EXPORT(0x02305300, &NavMeshFly::loadParams_);
 BOTW_EXPORT(0x023052b8, &NavMeshFly::calc_);
 BOTW_EXPORT(0x02305490, &NavMeshFly::checkDerivedRuntimeTypeInfo);
 

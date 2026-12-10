@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAirOctaReactionKorog.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void AirOctaReactionKorog::loadParams_() {
@@ -17,6 +19,66 @@ bool AirOctaReactionKorog::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10015ddcu>>(type);
 }
 
+void AirOctaReactionKorog::calc_() {
+    botw::abi::call<void>(0x020bc3fcu, this);
+    u32 res_1 = botw::abi::call<u32>(0x03799d7cu, detail::ptrOf(mActor), 0u);
+    if (res_1 == 0) {
+        detail::setFinished(this);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+        if (res_2 == 0) {
+            return;
+        }
+        u32 val_3 = detail::readField<u32>(detail::ptrOf(mEndState_s), 0x0);
+        if (val_3 == 1u) {
+            detail::setFinished(this);
+            return;
+        } else {
+            if (val_3 != 2u) {
+                return;
+            }
+            mFlags.set(Flag_Changeable);
+            return;
+        }
+    } else {
+        u16 val_5 = detail::readField<u16>(detail::globalPtr(res_1), 0x84);
+        if ((val_5 & 0x4000u) != 0u) {
+            u32 res_6 = botw::abi::call<u32>(0x03794838u, this);
+            if (res_6 == 0) {
+                return;
+            }
+            u32 val_7 = detail::readField<u32>(detail::ptrOf(mEndState_s), 0x0);
+            if (val_7 == 1u) {
+                detail::setFinished(this);
+                return;
+            } else {
+                if (val_7 != 2u) {
+                    return;
+                }
+                mFlags.set(Flag_Changeable);
+                return;
+            }
+        } else {
+            detail::setFinished(this);
+            u32 res_9 = botw::abi::call<u32>(0x03794838u, this);
+            if (res_9 == 0) {
+                return;
+            }
+            u32 val_10 = detail::readField<u32>(detail::ptrOf(mEndState_s), 0x0);
+            if (val_10 == 1u) {
+                detail::setFinished(this);
+                return;
+            } else {
+                if (val_10 != 2u) {
+                    return;
+                }
+                mFlags.set(Flag_Changeable);
+                return;
+            }
+        }
+    }
+}
+
+BOTW_EXPORT(0x020bc520, &AirOctaReactionKorog::calc_);
 BOTW_EXPORT(0x020bc24c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x020bc5d0, &AirOctaReactionKorog::loadParams_);
 BOTW_EXPORT(0x020bc92c, &AirOctaReactionKorog::checkDerivedRuntimeTypeInfo);

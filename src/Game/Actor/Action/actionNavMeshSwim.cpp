@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNavMeshSwim.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool NavMeshSwim::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -14,6 +16,21 @@ bool NavMeshSwim::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 
 void NavMeshSwim::calc_() { botw::abi::tail_call<void>(0x02306c54u, this); }
 
+void NavMeshSwim::loadParams_() {
+    botw::abi::call<void>(0x02306df8u, this);
+    getStaticParam(&mInWaterDepth_s, "InWaterDepth");
+    getStaticParam(&mFloatDepth_s, "FloatDepth");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+void NavMeshSwim::leave_() {
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b616bcu, detail::fieldPtr(this, 0x84), res_1);
+    botw::abi::call<void>(0x02306cb8u, this);
+}
+
+BOTW_EXPORT(0x02308d2c, &NavMeshSwim::leave_);
+BOTW_EXPORT(0x02308d70, &NavMeshSwim::loadParams_);
 BOTW_EXPORT(0x02308d28, &NavMeshSwim::calc_);
 BOTW_EXPORT(0x0230910c, &NavMeshSwim::checkDerivedRuntimeTypeInfo);
 

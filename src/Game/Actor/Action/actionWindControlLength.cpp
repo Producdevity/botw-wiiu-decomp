@@ -23,6 +23,12 @@ void WindControlLength::enter_(ksys::act::ai::InlineParamPack* params) {
 void WindControlLength::calc_() { botw::abi::tail_call<void>(0x0246841cu, this); }
 void WindControlLength::leave_() { botw::abi::tail_call<void>(0x024688f0u, this); }
 
+void WindControlLength::loadParams_() {
+    botw::abi::call<void>(0x0246893cu, this);
+    getMapUnitParam(&mWindLength_m, "WindLength");
+}
+
+BOTW_EXPORT(0x02093ea8, &WindControlLength::loadParams_);
 BOTW_EXPORT(0x02093e98, &WindControlLength::init_);
 BOTW_EXPORT(0x02093e9c, &WindControlLength::enter_);
 BOTW_EXPORT(0x02093ea0, &WindControlLength::calc_);

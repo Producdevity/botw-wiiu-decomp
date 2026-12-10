@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerEventStartWait : public ksys::act::ai::Action {
   public:
+    bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

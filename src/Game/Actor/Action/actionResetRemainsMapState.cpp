@@ -13,6 +13,12 @@ bool ResetRemainsMapState::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10095b60u>>(type);
 }
 
+bool ResetRemainsMapState::oneShot_() {
+    botw::abi::call<void>(0x0307be1cu, this);
+    return true;
+}
+
+BOTW_EXPORT(0x02388780, &ResetRemainsMapState::oneShot_);
 BOTW_EXPORT(0x023886c8, &constructAction<ResetRemainsMapState, 0x10095ba4u>);
 BOTW_EXPORT(0x0238872c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02388a68, &ResetRemainsMapState::checkDerivedRuntimeTypeInfo);

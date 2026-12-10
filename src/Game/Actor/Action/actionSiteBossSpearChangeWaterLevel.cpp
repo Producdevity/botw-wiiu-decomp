@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSiteBossSpearChangeWaterLevel.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool SiteBossSpearChangeWaterLevel::checkDerivedRuntimeTypeInfo(
@@ -18,6 +20,15 @@ void SiteBossSpearChangeWaterLevel::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+void SiteBossSpearChangeWaterLevel::leave_() {
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x0344ae90u, res_1, detail::globalPtr(0x10549dd0u));
+}
+
+BOTW_EXPORT(0x023d9758, &SiteBossSpearChangeWaterLevel::leave_);
 BOTW_EXPORT(0x023d9acc, &SiteBossSpearChangeWaterLevel::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023d90c0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023d9114, &SiteBossSpearChangeWaterLevel::init_);

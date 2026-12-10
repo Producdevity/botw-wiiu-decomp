@@ -7,6 +7,7 @@ namespace uking::action {
 
 class HideBarrelCarried : public ksys::act::ai::Action {
   public:
+    void leave_();
     bool init_(sead::Heap* heap);
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

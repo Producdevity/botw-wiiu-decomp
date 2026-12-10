@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionThrownAndBreak.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,12 @@ void ThrownAndBreak::enter_(ksys::act::ai::InlineParamPack* params) {
 void ThrownAndBreak::calc_() { botw::abi::tail_call<void>(0x02425f40u, this); }
 void ThrownAndBreak::loadParams_() { botw::abi::tail_call<void>(0x02425604u, this); }
 
+void ThrownAndBreak::leave_() {
+    botw::abi::call<void>(0x02426290u, this);
+    botw::abi::call<void>(0x0294ba9cu, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x02426d68, &ThrownAndBreak::leave_);
 BOTW_EXPORT(0x02426d60, &ThrownAndBreak::enter_);
 BOTW_EXPORT(0x02426d64, &ThrownAndBreak::calc_);
 BOTW_EXPORT(0x02426da0, &ThrownAndBreak::loadParams_);

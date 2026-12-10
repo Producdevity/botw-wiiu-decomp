@@ -8,6 +8,21 @@ namespace uking::action {
 class ShutterClose : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    sead::SafeString mASName_s{};
+    gptr<const be<s32>> mMoveAxis_m{};
+    gptr<const be<f32>> mMoveDis_m{};
+    gptr<const be<f32>> mMoveSpeed_m{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(ShutterClose, mASName_s, 0x10);
+        BOTW_CHECK_OFFSET(ShutterClose, mMoveAxis_m, 0x18);
+        BOTW_CHECK_OFFSET(ShutterClose, mMoveDis_m, 0x1c);
+        BOTW_CHECK_OFFSET(ShutterClose, mMoveSpeed_m, 0x20);
+    }
 };
+BOTW_CHECK_SIZE(ShutterClose, 0x24);
 
 } // namespace uking::action

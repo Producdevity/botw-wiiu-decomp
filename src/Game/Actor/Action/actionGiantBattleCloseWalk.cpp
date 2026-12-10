@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGiantBattleCloseWalk.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -24,6 +26,13 @@ void GiantBattleCloseWalk::calc_() { botw::abi::tail_call<void>(0x02259544u, thi
 void GiantBattleCloseWalk::leave_() { botw::abi::tail_call<void>(0x02259548u, this); }
 void GiantBattleCloseWalk::loadParams_() { botw::abi::tail_call<void>(0x0225954cu, this); }
 
+void GiantBattleCloseWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02259540u, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x10063e78u), 1u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x02259888, &GiantBattleCloseWalk::enter_);
 BOTW_EXPORT(0x02259884, &GiantBattleCloseWalk::init_);
 BOTW_EXPORT(0x022598d8, &GiantBattleCloseWalk::calc_);
 BOTW_EXPORT(0x022598dc, &GiantBattleCloseWalk::leave_);

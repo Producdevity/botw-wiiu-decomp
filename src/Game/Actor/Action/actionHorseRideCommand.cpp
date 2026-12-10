@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHorseRideCommand.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -26,6 +28,27 @@ bool HorseRideCommand::init_(sead::Heap* heap) {
 }
 void HorseRideCommand::leave_() { botw::abi::tail_call<void>(0x0229a320u, this); }
 
+void HorseRideCommand::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    void* ptr_1 = detail::readPtr(this, 0x1c);
+    const u8 gval_2 = detail::readGlobal<u8>(0x10263a00u);
+    u8 val_3 = detail::readField<u8>(ptr_1, 0x0);
+    if (static_cast<u32>(val_3) == static_cast<u32>(gval_2)) {
+        botw::abi::call<void>(0x02297cccu, this);
+        detail::setFinished(this);
+        return;
+    } else {
+        botw::abi::call<void>(0x0229a2a4u, this);
+        u32 val_4 = detail::readField<u32>(detail::ptrOf(mCommandTiming_s), 0x0);
+        if (static_cast<s32>(val_4) != 1) {
+            return;
+        }
+        botw::abi::call<void>(0x02297cccu, this);
+        return;
+    }
+}
+
+BOTW_EXPORT(0x02297d30, &HorseRideCommand::enter_);
 BOTW_EXPORT(0x02297cc8, &HorseRideCommand::init_);
 BOTW_EXPORT(0x02297e00, &HorseRideCommand::leave_);
 BOTW_EXPORT(0x02297e04, &HorseRideCommand::loadParams_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionRemainsWaterBulletWait.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void RemainsWaterBulletWait::loadParams_() {
@@ -28,6 +30,13 @@ bool RemainsWaterBulletWait::init_(sead::Heap* heap) {
 void RemainsWaterBulletWait::calc_() { botw::abi::tail_call<void>(0x0237b084u, this); }
 void RemainsWaterBulletWait::leave_() { botw::abi::tail_call<void>(0x0237b0e4u, this); }
 
+void RemainsWaterBulletWait::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0237af18u, this);
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x0237de30, &RemainsWaterBulletWait::enter_);
 BOTW_EXPORT(0x0237de2c, &RemainsWaterBulletWait::init_);
 BOTW_EXPORT(0x0237de68, &RemainsWaterBulletWait::calc_);
 BOTW_EXPORT(0x0237de6c, &RemainsWaterBulletWait::leave_);

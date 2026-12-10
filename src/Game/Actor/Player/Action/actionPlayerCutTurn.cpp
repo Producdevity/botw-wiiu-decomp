@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerCutTurn.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerCutTurn::loadParams_() {
@@ -25,6 +27,12 @@ bool PlayerCutTurn::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101cb200u>>(type);
 }
 
+bool PlayerCutTurn::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02c75aa4, &PlayerCutTurn::isChangeable);
 BOTW_EXPORT(0x02c75328, &PlayerCutTurn::loadParams_);
 
 BOTW_EXPORT(0x02c75910, &PlayerCutTurn::checkDerivedRuntimeTypeInfo);

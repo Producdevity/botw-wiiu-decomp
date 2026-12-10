@@ -7,6 +7,7 @@ namespace uking::action {
 
 class NPCTurnAction : public ksys::act::ai::Action {
   public:
+    void leave_();
     void loadParams_();
 
   protected:

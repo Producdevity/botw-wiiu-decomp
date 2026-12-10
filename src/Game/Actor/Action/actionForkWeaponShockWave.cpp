@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkWeaponShockWave.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ForkWeaponShockWave::loadParams_() {
@@ -19,6 +21,13 @@ bool ForkWeaponShockWave::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005bd30u>>(type);
 }
 
+void ForkWeaponShockWave::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0x24, static_cast<u8>(0u));
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x02229798, &ForkWeaponShockWave::enter_);
 BOTW_EXPORT(0x02229c50, &ForkWeaponShockWave::loadParams_);
 
 BOTW_EXPORT(0x02229744, &ksys::act::ai::ActionBase::destroyActionDefault);

@@ -21,6 +21,14 @@ void DemoNoAnimDrivenTurn::enter_(ksys::act::ai::InlineParamPack* params) {
 void DemoNoAnimDrivenTurn::calc_() { botw::abi::tail_call<void>(0x02227334u, this); }
 void DemoNoAnimDrivenTurn::leave_() { botw::abi::tail_call<void>(0x022275acu, this); }
 
+void DemoNoAnimDrivenTurn::loadParams_() {
+    botw::abi::call<void>(0x022275ccu, this);
+    getDynamicParam(&mObjectId_d, "ObjectId");
+    getDynamicParam(&mActorName_d, "ActorName");
+    getDynamicParam(&mUniqueName_d, "UniqueName");
+}
+
+BOTW_EXPORT(0x0215956c, &DemoNoAnimDrivenTurn::loadParams_);
 BOTW_EXPORT(0x0215955c, &DemoNoAnimDrivenTurn::init_);
 BOTW_EXPORT(0x02159560, &DemoNoAnimDrivenTurn::enter_);
 BOTW_EXPORT(0x02159564, &DemoNoAnimDrivenTurn::calc_);

@@ -14,6 +14,12 @@ bool FishOnGround::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 
 void FishOnGround::calc_() { botw::abi::tail_call<void>(0x023fe96cu, this); }
 
+void FishOnGround::loadParams_() {
+    botw::abi::call<void>(0x023fea2cu, this);
+    getStaticParam(&mASKey_s, "ASKey");
+}
+
+BOTW_EXPORT(0x021d20ec, &FishOnGround::loadParams_);
 BOTW_EXPORT(0x021d209c, &FishOnGround::calc_);
 BOTW_EXPORT(0x021d1f80, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021d2220, &FishOnGround::checkDerivedRuntimeTypeInfo);

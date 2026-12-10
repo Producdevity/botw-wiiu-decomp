@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerIceBlockRemove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PlayerIceBlockRemove::checkDerivedRuntimeTypeInfo(
@@ -13,6 +15,12 @@ bool PlayerIceBlockRemove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d18acu>>(type);
 }
 
+void PlayerIceBlockRemove::calc_() {
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+    detail::setFinished(this);
+}
+
+BOTW_EXPORT(0x02ca031c, &PlayerIceBlockRemove::calc_);
 BOTW_EXPORT(0x02ca061c, &PlayerIceBlockRemove::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

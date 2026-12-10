@@ -7,6 +7,7 @@ namespace uking::action {
 
 class NPCLerpAction : public ksys::act::ai::Action {
   public:
+    void leave_();
     void loadParams_();
 
   protected:

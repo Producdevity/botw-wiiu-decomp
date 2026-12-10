@@ -23,6 +23,12 @@ void ForkASTrgForceDirAerialTurn::enter_(ksys::act::ai::InlineParamPack* params)
 void ForkASTrgForceDirAerialTurn::calc_() { botw::abi::tail_call<void>(0x021eb93cu, this); }
 void ForkASTrgForceDirAerialTurn::leave_() { botw::abi::tail_call<void>(0x021eb970u, this); }
 
+void ForkASTrgForceDirAerialTurn::loadParams_() {
+    botw::abi::call<void>(0x021eb974u, this);
+    getStaticParam(&mDir_s, "Dir");
+}
+
+BOTW_EXPORT(0x021edf74, &ForkASTrgForceDirAerialTurn::loadParams_);
 BOTW_EXPORT(0x021edf64, &ForkASTrgForceDirAerialTurn::init_);
 BOTW_EXPORT(0x021edf68, &ForkASTrgForceDirAerialTurn::enter_);
 BOTW_EXPORT(0x021edf6c, &ForkASTrgForceDirAerialTurn::calc_);

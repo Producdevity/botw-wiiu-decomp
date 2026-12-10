@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkInWaterDropWeaponWithSpeed.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkInWaterDropWeaponWithSpeed::checkDerivedRuntimeTypeInfo(
@@ -17,6 +19,20 @@ bool ForkInWaterDropWeaponWithSpeed::init_(sead::Heap* heap) {
 }
 void ForkInWaterDropWeaponWithSpeed::leave_() { botw::abi::tail_call<void>(0x021fd34cu, this); }
 
+void ForkInWaterDropWeaponWithSpeed::loadParams_() {
+    botw::abi::call<void>(0x021fd350u, this);
+    getStaticParam(&mInWaterDepth_s, "InWaterDepth");
+    getStaticParam(&mOutWaterDepth_s, "OutWaterDepth");
+}
+
+void ForkInWaterDropWeaponWithSpeed::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x021fd338u, this);
+    detail::writeField<u8>(this, 0x2c, static_cast<u8>(0u));
+}
+
+BOTW_EXPORT(0x0220efdc, &ForkInWaterDropWeaponWithSpeed::enter_);
+BOTW_EXPORT(0x0220f0c0, &ForkInWaterDropWeaponWithSpeed::loadParams_);
 BOTW_EXPORT(0x0220efd8, &ForkInWaterDropWeaponWithSpeed::init_);
 BOTW_EXPORT(0x0220f0bc, &ForkInWaterDropWeaponWithSpeed::leave_);
 BOTW_EXPORT(0x0220ef84, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021fd2dcu>);

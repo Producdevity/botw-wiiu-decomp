@@ -9,6 +9,20 @@ class HorseRideLookWait : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x8);
+    gptr<const be<f32>> mRotRatio_s{};
+    sead::SafeString mASName_s{};
+    gptr<sead::Vector3f> mTargetPos_d{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(HorseRideLookWait, mRotRatio_s, 0x18);
+        BOTW_CHECK_OFFSET(HorseRideLookWait, mASName_s, 0x1c);
+        BOTW_CHECK_OFFSET(HorseRideLookWait, mTargetPos_d, 0x24);
+    }
 };
+BOTW_CHECK_SIZE(HorseRideLookWait, 0x28);
 
 } // namespace uking::action

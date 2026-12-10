@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSetTargetFrameMtx.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool SetTargetFrameMtx::checkDerivedRuntimeTypeInfo(
@@ -25,6 +27,19 @@ void SetTargetFrameMtx::loadParams_() {
 
 void SetTargetFrameMtx::calc_() {}
 
+void SetTargetFrameMtx::leave_() {
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mResetTransBoneOnLeave_s), 0x0);
+    if (val_1 == 0) {
+        return;
+    }
+    u32 val_2 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
+    if (val_2 == 0) {
+        return;
+    }
+    botw::abi::tail_call<void>(0x0370ea10u, val_2);
+}
+
+BOTW_EXPORT(0x023a9f60, &SetTargetFrameMtx::leave_);
 BOTW_EXPORT(0x023aa178, &SetTargetFrameMtx::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023a9be0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023a9c34, &SetTargetFrameMtx::init_);

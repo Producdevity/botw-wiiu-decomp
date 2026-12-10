@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionIgniteToTargetSimple.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool IgniteToTargetSimple::checkDerivedRuntimeTypeInfo(
@@ -15,6 +17,33 @@ bool IgniteToTargetSimple::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100717a8u>>(type);
 }
 
+void IgniteToTargetSimple::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getStaticParam(&mIgniteSpeed_s, "IgniteSpeed");
+    getStaticParam(&mOffsetHeight_s, "OffsetHeight");
+    getStaticParam(&mIsConnectChild_s, "IsConnectChild");
+    getStaticParam(&mBaseNode_s, "BaseNode");
+    getStaticParam(&mIgniteOffset_s, "IgniteOffset");
+    getStaticParam(&mIgniteRotate_s, "IgniteRotate");
+    getStaticParam(&mIgniteRotSpeed_s, "IgniteRotSpeed");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mIgniteHandle_d, "IgniteHandle");
+}
+
+bool IgniteToTargetSimple::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x022a75d8, &IgniteToTargetSimple::isFinished);
+BOTW_EXPORT(0x022a6960, &IgniteToTargetSimple::loadParams_);
 BOTW_EXPORT(0x022a7628, &IgniteToTargetSimple::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

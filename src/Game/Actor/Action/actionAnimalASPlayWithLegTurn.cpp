@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAnimalASPlayWithLegTurn.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool AnimalASPlayWithLegTurn::checkDerivedRuntimeTypeInfo(
@@ -16,6 +18,29 @@ bool AnimalASPlayWithLegTurn::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x021e7c74u, this, heap);
 }
 
+void AnimalASPlayWithLegTurn::loadParams_() {
+    botw::abi::call<void>(0x021e810cu, this);
+    getStaticParam(&mRotSpeed_s, "RotSpeed");
+    getStaticParam(&mRotAccRatio_s, "RotAccRatio");
+    getStaticParam(&mRotRatio_s, "RotRatio");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+void AnimalASPlayWithLegTurn::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0x124, static_cast<u8>(0u));
+    botw::abi::call<void>(0x020c1da4u, this);
+    botw::abi::call<void>(0x021e7c7cu, this);
+}
+
+void AnimalASPlayWithLegTurn::leave_() {
+    botw::abi::call<void>(0x02b39830u, detail::fieldPtr(this, 0x44));
+    botw::abi::call<void>(0x021e8108u, this);
+}
+
+BOTW_EXPORT(0x020c1fa8, &AnimalASPlayWithLegTurn::enter_);
+BOTW_EXPORT(0x020c240c, &AnimalASPlayWithLegTurn::leave_);
+BOTW_EXPORT(0x020c2444, &AnimalASPlayWithLegTurn::loadParams_);
 BOTW_EXPORT(0x020c1da0, &AnimalASPlayWithLegTurn::init_);
 BOTW_EXPORT(0x020c28d8, &AnimalASPlayWithLegTurn::checkDerivedRuntimeTypeInfo);
 

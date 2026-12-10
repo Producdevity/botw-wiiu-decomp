@@ -7,6 +7,7 @@ namespace uking::action {
 
 class LevelFlyRise : public ksys::act::ai::Action {
   public:
+    void leave_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

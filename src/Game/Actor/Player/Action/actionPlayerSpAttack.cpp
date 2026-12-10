@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSpAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,18 @@ bool PlayerSpAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d8a64u>>(type);
 }
 
+void PlayerSpAttack::loadParams_() {
+    getStaticParam(&mSwordSearchFrame_s, "SwordSearchFrame");
+    getStaticParam(&mSwordSearchAngle_s, "SwordSearchAngle");
+}
+
+bool PlayerSpAttack::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02cd764c, &PlayerSpAttack::isChangeable);
+BOTW_EXPORT(0x02cd7180, &PlayerSpAttack::loadParams_);
 BOTW_EXPORT(0x02cd74b8, &PlayerSpAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cd75f8, &ksys::act::ai::ActionBase::destroyActionDefault);
 

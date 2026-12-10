@@ -13,6 +13,14 @@ bool PlayerSuperBlow::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d9d68u>>(type);
 }
 
+void PlayerSuperBlow::loadParams_() {
+    getStaticParam(&mInitSpeed_s, "InitSpeed");
+    getStaticParam(&mJumpHeight_s, "JumpHeight");
+    getStaticParam(&mDecSpeed_s, "DecSpeed");
+    getStaticParam(&mNoRagdollTime_s, "NoRagdollTime");
+}
+
+BOTW_EXPORT(0x02cdfc00, &PlayerSuperBlow::loadParams_);
 BOTW_EXPORT(0x02cdff78, &PlayerSuperBlow::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ce00b8, &ksys::act::ai::ActionBase::destroyActionDefault);
 

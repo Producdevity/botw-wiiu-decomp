@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionLynelAttackASPlay.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void LynelAttackASPlay::loadParams_() {
@@ -32,6 +34,11 @@ bool LynelAttackASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007a938u>>(type);
 }
 
+void LynelAttackASPlay::leave_() {
+    botw::abi::tail_call<void>(0x02b39830u, detail::fieldPtr(this, 0x54));
+}
+
+BOTW_EXPORT(0x022eb7f0, &LynelAttackASPlay::leave_);
 BOTW_EXPORT(0x022eb7f8, &LynelAttackASPlay::loadParams_);
 
 BOTW_EXPORT(0x022e9c10, &LynelAttackASPlay::init_);

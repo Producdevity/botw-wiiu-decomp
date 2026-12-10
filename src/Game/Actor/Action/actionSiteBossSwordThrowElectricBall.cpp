@@ -12,6 +12,18 @@ bool SiteBossSwordThrowElectricBall::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a5eecu>>(type);
 }
 
+void SiteBossSwordThrowElectricBall::loadParams_() {
+    botw::abi::call<void>(0x023e6234u, this);
+    getStaticParam(&mMoveSpeed_s, "MoveSpeed");
+    getStaticParam(&mMoveOffset_s, "MoveOffset");
+}
+
+bool SiteBossSwordThrowElectricBall::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this);
+}
+
+BOTW_EXPORT(0x023e5458, &SiteBossSwordThrowElectricBall::isFinished);
+BOTW_EXPORT(0x023e4fe4, &SiteBossSwordThrowElectricBall::loadParams_);
 BOTW_EXPORT(0x023e546c, &SiteBossSwordThrowElectricBall::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

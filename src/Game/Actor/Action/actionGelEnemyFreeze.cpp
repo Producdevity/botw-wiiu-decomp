@@ -19,6 +19,12 @@ bool GelEnemyFreeze::init_(sead::Heap* heap) {
 }
 void GelEnemyFreeze::calc_() { botw::abi::tail_call<void>(0x02232060u, this); }
 
+void GelEnemyFreeze::loadParams_() {
+    botw::abi::call<void>(0x02232514u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0224f614, &GelEnemyFreeze::loadParams_);
 BOTW_EXPORT(0x0224f484, &GelEnemyFreeze::init_);
 BOTW_EXPORT(0x0224f570, &GelEnemyFreeze::calc_);
 BOTW_EXPORT(0x0224f430, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);

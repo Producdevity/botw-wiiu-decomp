@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGiantHandClapToTarget.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -27,6 +29,12 @@ void GiantHandClapToTarget::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+void GiantHandClapToTarget::calc_() {
+    botw::abi::call<void>(0x02367f38u, this);
+    botw::abi::call<void>(0x02950718u, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x0225d9e0, &GiantHandClapToTarget::calc_);
 BOTW_EXPORT(0x0225df7c, &GiantHandClapToTarget::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0225d8bc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02367b30u>);
 BOTW_EXPORT(0x0225d910, &GiantHandClapToTarget::init_);

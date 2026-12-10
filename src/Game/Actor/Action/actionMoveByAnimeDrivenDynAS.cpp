@@ -21,6 +21,12 @@ void MoveByAnimeDrivenDynAS::enter_(ksys::act::ai::InlineParamPack* params) {
 void MoveByAnimeDrivenDynAS::calc_() { botw::abi::tail_call<void>(0x022fa8e0u, this); }
 void MoveByAnimeDrivenDynAS::leave_() { botw::abi::tail_call<void>(0x022fac4cu, this); }
 
+void MoveByAnimeDrivenDynAS::loadParams_() {
+    botw::abi::call<void>(0x022fac6cu, this);
+    getDynamicParam(&mDynASKeyName_d, "DynASKeyName");
+}
+
+BOTW_EXPORT(0x022fb568, &MoveByAnimeDrivenDynAS::loadParams_);
 BOTW_EXPORT(0x022fb558, &MoveByAnimeDrivenDynAS::init_);
 BOTW_EXPORT(0x022fb55c, &MoveByAnimeDrivenDynAS::enter_);
 BOTW_EXPORT(0x022fb560, &MoveByAnimeDrivenDynAS::calc_);

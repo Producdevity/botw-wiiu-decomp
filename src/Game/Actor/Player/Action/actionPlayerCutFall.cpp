@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerCutFall.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerCutFall::loadParams_() {
@@ -26,6 +28,12 @@ bool PlayerCutFall::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101ca220u>>(type);
 }
 
+bool PlayerCutFall::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02c6e6f4, &PlayerCutFall::isChangeable);
 BOTW_EXPORT(0x02c6e128, &PlayerCutFall::loadParams_);
 
 BOTW_EXPORT(0x02c6e560, &PlayerCutFall::checkDerivedRuntimeTypeInfo);

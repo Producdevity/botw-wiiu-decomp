@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWait.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,13 @@ bool Wait::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* t
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b6eb0u>>(type);
 }
 
+void Wait::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0244694cu, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x100b6f14u), 1u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x02446560, &Wait::enter_);
 BOTW_EXPORT(0x02446658, &Wait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024467d8, &ksys::act::ai::ActionBase::destroyActionDefault);
 

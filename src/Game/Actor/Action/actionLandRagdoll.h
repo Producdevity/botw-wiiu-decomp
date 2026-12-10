@@ -7,6 +7,7 @@ namespace uking::action {
 
 class LandRagdoll : public ksys::act::ai::Action {
   public:
+    void leave_();
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();

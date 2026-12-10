@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionIgniteToTarget.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool IgniteToTarget::checkDerivedRuntimeTypeInfo(
@@ -20,6 +22,35 @@ void IgniteToTarget::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void IgniteToTarget::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
 
+void IgniteToTarget::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getStaticParam(&mIgniteSpeed_s, "IgniteSpeed");
+    getStaticParam(&mMaxNoiseDist_s, "MaxNoiseDist");
+    getStaticParam(&mOffsetHeight_s, "OffsetHeight");
+    getStaticParam(&mIgniteOffset_s, "IgniteOffset");
+    getStaticParam(&mIgniteRotate_s, "IgniteRotate");
+    getStaticParam(&mIgniteRotSpeed_s, "IgniteRotSpeed");
+    getStaticParam(&mDirMinAngle_s, "DirMinAngle");
+    getStaticParam(&mDirMaxAngle_s, "DirMaxAngle");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mIgniteHandle_d, "IgniteHandle");
+    getStaticParam(&mBaseNode_s, "BaseNode");
+}
+
+bool IgniteToTarget::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x022a5db8, &IgniteToTarget::isFinished);
+BOTW_EXPORT(0x022a5550, &IgniteToTarget::loadParams_);
 BOTW_EXPORT(0x022a4ff4, &IgniteToTarget::enter_);
 BOTW_EXPORT(0x022a554c, &IgniteToTarget::leave_);
 BOTW_EXPORT(0x022a5e08, &IgniteToTarget::checkDerivedRuntimeTypeInfo);

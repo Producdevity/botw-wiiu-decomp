@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerParashawlGlideBase.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerParashawlGlideBase::loadParams_() {
@@ -30,6 +32,11 @@ bool PlayerParashawlGlideBase::checkDerivedRuntimeTypeInfo(
 
 bool PlayerParashawlGlideBase::isChangeable() const { return true; }
 
+bool PlayerParashawlGlideBase::isFinished() const {
+    return botw::abi::tail_call<bool>(0x02d82148u, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x02cb7aa4, &PlayerParashawlGlideBase::isFinished);
 BOTW_EXPORT(0x02cb8a48, &PlayerParashawlGlideBase::loadParams_);
 
 BOTW_EXPORT(0x02cb8eb4, &PlayerParashawlGlideBase::checkDerivedRuntimeTypeInfo);

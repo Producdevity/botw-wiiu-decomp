@@ -14,6 +14,13 @@ bool GuardianMiniGuardNavMeshWalk::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10068c44u>>(type);
 }
 
+void GuardianMiniGuardNavMeshWalk::loadParams_() {
+    botw::abi::call<void>(0x02306df8u, this);
+    getStaticParam(&mASSlot_s, "ASSlot");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02271248, &GuardianMiniGuardNavMeshWalk::loadParams_);
 BOTW_EXPORT(0x022714a0, &GuardianMiniGuardNavMeshWalk::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

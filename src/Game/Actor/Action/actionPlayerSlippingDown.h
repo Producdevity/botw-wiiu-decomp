@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerSlippingDown : public ksys::act::ai::Action {
   public:
+    bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();

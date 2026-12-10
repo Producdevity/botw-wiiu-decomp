@@ -7,6 +7,9 @@ namespace uking::action {
 
 class StalPartCatch : public ksys::act::ai::Action {
   public:
+    void calc_();
+    bool isFinished() const;
+    bool isFailed() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();

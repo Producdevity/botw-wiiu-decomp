@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkTurnASHold.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,16 @@ bool ForkTurnASHold::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005b0a8u>>(type);
 }
 
+void ForkTurnASHold::calc_() {
+    botw::abi::call<void>(0x021e7098u, this);
+    u32 res_2 = detail::vcallAt<u32>(this, 0xc, 0x104);
+    if (res_2 != 0) {
+        return;
+    }
+    botw::abi::call<void>(0x02b746c0u, detail::ptrOf(mActor), 0.0f);
+}
+
+BOTW_EXPORT(0x02226adc, &ForkTurnASHold::calc_);
 BOTW_EXPORT(0x02226a88, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021e703cu>);
 BOTW_EXPORT(0x02226c64, &ForkTurnASHold::checkDerivedRuntimeTypeInfo);
 

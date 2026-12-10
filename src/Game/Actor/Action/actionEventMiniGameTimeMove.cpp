@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventMiniGameTimeMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,12 @@ bool EventMiniGameTimeMove::checkDerivedRuntimeTypeInfo(
 
 void EventMiniGameTimeMove::calc_() { botw::abi::tail_call<void>(0x030ea2ccu, this); }
 
+void EventMiniGameTimeMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x030773e0u, this, params);
+    detail::setFinished(this);
+}
+
+BOTW_EXPORT(0x021a9bb4, &EventMiniGameTimeMove::enter_);
 BOTW_EXPORT(0x021a9be8, &EventMiniGameTimeMove::calc_);
 BOTW_EXPORT(0x021a9af4, &constructAction<EventMiniGameTimeMove, 0x1003eee8u>);
 BOTW_EXPORT(0x021a9b58, &ksys::act::ai::ActionBase::destroyActionDefault);

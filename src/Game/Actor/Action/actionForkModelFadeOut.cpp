@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkModelFadeOut.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,13 @@ void ForkModelFadeOut::calc_() { botw::abi::tail_call<void>(0x0221da14u, this); 
 void ForkModelFadeOut::leave_() { botw::abi::tail_call<void>(0x0221da18u, this); }
 void ForkModelFadeOut::loadParams_() { botw::abi::tail_call<void>(0x0221da1cu, this); }
 
+void ForkModelFadeOut::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0221d9f4u, this);
+    detail::writeField<u8>(detail::ptrOf(mActor), 0x434, static_cast<u8>(1u));
+}
+
+BOTW_EXPORT(0x02212b50, &ForkModelFadeOut::enter_);
 BOTW_EXPORT(0x02212b4c, &ForkModelFadeOut::init_);
 BOTW_EXPORT(0x02212b88, &ForkModelFadeOut::calc_);
 BOTW_EXPORT(0x02212b8c, &ForkModelFadeOut::leave_);

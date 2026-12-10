@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNoDeleteCurrentActor.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -13,6 +15,16 @@ bool NoDeleteCurrentActor::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008103cu>>(type);
 }
 
+bool NoDeleteCurrentActor::oneShot_() {
+    auto* gval_1 = detail::readGlobalPtr(0x1046d3acu);
+    if (gval_1 == nullptr) {
+        return true;
+    }
+    botw::abi::call<void>(0x031cb4e8u, gval_1);
+    return true;
+}
+
+BOTW_EXPORT(0x0230a648, &NoDeleteCurrentActor::oneShot_);
 BOTW_EXPORT(0x0230a590, &constructAction<NoDeleteCurrentActor, 0x10081260u>);
 BOTW_EXPORT(0x0230a5f4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0230ae48, &NoDeleteCurrentActor::checkDerivedRuntimeTypeInfo);

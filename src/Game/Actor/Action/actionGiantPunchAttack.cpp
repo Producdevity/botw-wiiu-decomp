@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGiantPunchAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool GiantPunchAttack::checkDerivedRuntimeTypeInfo(
@@ -20,6 +22,38 @@ bool GiantPunchAttack::init_(sead::Heap* heap) {
 }
 void GiantPunchAttack::leave_() { botw::abi::tail_call<void>(0x02367fdcu, this); }
 
+void GiantPunchAttack::loadParams_() {
+    botw::abi::call<void>(0x0236801cu, this);
+    getStaticParam(&mCoBodyName_s, "CoBodyName");
+}
+
+void GiantPunchAttack::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02367be8u, this);
+    detail::writeField<u8>(this, 0x74, static_cast<u8>(0u));
+}
+
+void GiantPunchAttack::calc_() {
+    botw::abi::call<void>(0x02367f38u, this);
+    detail::vcallAt<void>(this, 0xc, 0x104);
+}
+
+bool GiantPunchAttack::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x0225efc0, &GiantPunchAttack::enter_);
+BOTW_EXPORT(0x0225eff4, &GiantPunchAttack::calc_);
+BOTW_EXPORT(0x0225f1f8, &GiantPunchAttack::isFinished);
+BOTW_EXPORT(0x0225f038, &GiantPunchAttack::loadParams_);
 BOTW_EXPORT(0x0225efbc, &GiantPunchAttack::init_);
 BOTW_EXPORT(0x0225f034, &GiantPunchAttack::leave_);
 BOTW_EXPORT(0x0225ef68, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02367b30u>);

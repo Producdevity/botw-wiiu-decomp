@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFloatDrownDeath.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void FloatDrownDeath::loadParams_() {
@@ -19,6 +21,13 @@ bool FloatDrownDeath::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10046d28u>>(type);
 }
 
+void FloatDrownDeath::leave_() {
+    u32 res_1 =
+        botw::abi::call<u32>(0x02b61950u, detail::fieldPtr(this, 0x20), detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b616bcu, detail::fieldPtr(this, 0x20), res_1);
+}
+
+BOTW_EXPORT(0x021d4574, &FloatDrownDeath::leave_);
 BOTW_EXPORT(0x021d45b4, &FloatDrownDeath::loadParams_);
 
 BOTW_EXPORT(0x021d42d8, &FloatDrownDeath::init_);

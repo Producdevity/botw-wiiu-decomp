@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkSetJustAvoid.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -29,6 +31,12 @@ bool ForkSetJustAvoid::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10059068u>>(type);
 }
 
+void ForkSetJustAvoid::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x0221dd64, &ForkSetJustAvoid::enter_);
 BOTW_EXPORT(0x0221e060, &ForkSetJustAvoid::loadParams_);
 
 BOTW_EXPORT(0x0221dc64, &constructAction<ForkSetJustAvoid, 0x100591a4u>);

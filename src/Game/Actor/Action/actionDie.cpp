@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionDie.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -20,6 +22,19 @@ bool Die::init_(sead::Heap* heap) { return botw::abi::tail_call<bool>(0x0211bb9c
 void Die::calc_() { botw::abi::tail_call<void>(0x0211bd70u, this); }
 void Die::loadParams_() { botw::abi::tail_call<void>(0x0211bf18u, this); }
 
+void Die::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0211bd20u, this);
+    botw::abi::call<void>(0x02b62e04u, detail::ptrOf(mActor));
+}
+
+void Die::leave_() {
+    botw::abi::call<void>(0x02c1a75cu, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x0211bedcu, this);
+}
+
+BOTW_EXPORT(0x0215fa5c, &Die::enter_);
+BOTW_EXPORT(0x0215fa94, &Die::leave_);
 BOTW_EXPORT(0x0215fa58, &Die::init_);
 BOTW_EXPORT(0x0215fa90, &Die::calc_);
 BOTW_EXPORT(0x0215facc, &Die::loadParams_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionOpenItemCategory.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,13 @@ bool OpenItemCategory::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008c234u>>(type);
 }
 
+bool OpenItemCategory::oneShot_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mCategory_d), 0x0);
+    botw::abi::call<void>(0x02e194acu, 1u, val_1, 0u);
+    return true;
+}
+
+BOTW_EXPORT(0x0234d254, &OpenItemCategory::oneShot_);
 BOTW_EXPORT(0x0234d194, &constructAction<OpenItemCategory, 0x1008c278u>);
 BOTW_EXPORT(0x0234d200, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0234d290, &OpenItemCategory::loadParams_);

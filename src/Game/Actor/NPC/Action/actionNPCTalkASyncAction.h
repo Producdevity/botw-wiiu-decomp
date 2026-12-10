@@ -7,6 +7,7 @@ namespace uking::action {
 
 class NPCTalkASyncAction : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
     void loadParams_();
 
   protected:

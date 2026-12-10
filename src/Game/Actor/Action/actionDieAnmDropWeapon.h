@@ -7,10 +7,15 @@ namespace uking::action {
 
 class DieAnmDropWeapon : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x14];
+    BOTW_PAD(0x10, 0x10);
+    gptr<const be<f32>> mWeaponDropSpeedY_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(DieAnmDropWeapon, mWeaponDropSpeedY_s, 0x20); }
 };
 BOTW_CHECK_SIZE(DieAnmDropWeapon, 0x24);
 

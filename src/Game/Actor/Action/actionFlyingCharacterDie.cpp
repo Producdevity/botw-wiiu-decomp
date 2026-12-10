@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFlyingCharacterDie.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -22,6 +24,13 @@ void FlyingCharacterDie::calc_() { botw::abi::tail_call<void>(0x021d59ccu, this)
 void FlyingCharacterDie::leave_() { botw::abi::tail_call<void>(0x021d5a28u, this); }
 void FlyingCharacterDie::loadParams_() { botw::abi::tail_call<void>(0x021d5a2cu, this); }
 
+void FlyingCharacterDie::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x021d5860u, this);
+    botw::abi::call<void>(0x02b62e04u, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x021d7a68, &FlyingCharacterDie::enter_);
 BOTW_EXPORT(0x021d7a64, &FlyingCharacterDie::init_);
 BOTW_EXPORT(0x021d7a9c, &FlyingCharacterDie::calc_);
 BOTW_EXPORT(0x021d7aa0, &FlyingCharacterDie::leave_);

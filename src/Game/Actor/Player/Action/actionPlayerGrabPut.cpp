@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerGrabPut.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerGrabPut::loadParams_() { getStaticParam(&mPutStartFrmae_s, "PutStartFrmae"); }
@@ -17,6 +19,12 @@ bool PlayerGrabPut::checkDerivedRuntimeTypeInfo(
 
 bool PlayerGrabPut::isChangeable() const { return false; }
 
+void PlayerGrabPut::leave_() {
+    detail::writeField<u8>(detail::ptrOf(mActor), 0xfc4, static_cast<u8>(0u));
+    botw::abi::tail_call<void>(0x02d4b63cu, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x02c904f0, &PlayerGrabPut::leave_);
 BOTW_EXPORT(0x02c9050c, &PlayerGrabPut::loadParams_);
 
 BOTW_EXPORT(0x02c90810, &PlayerGrabPut::checkDerivedRuntimeTypeInfo);

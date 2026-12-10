@@ -17,6 +17,9 @@ void SetComebackPosition::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void SetComebackPosition::calc_() { botw::abi::tail_call<void>(0x0327eed4u, this); }
 
+void SetComebackPosition::loadParams_() { getMapUnitParam(&mAngleY_m, "AngleY"); }
+
+BOTW_EXPORT(0x0239f638, &SetComebackPosition::loadParams_);
 BOTW_EXPORT(0x0239f62c, &SetComebackPosition::enter_);
 BOTW_EXPORT(0x0239f630, &SetComebackPosition::calc_);
 BOTW_EXPORT(0x0239f948, &SetComebackPosition::checkDerivedRuntimeTypeInfo);

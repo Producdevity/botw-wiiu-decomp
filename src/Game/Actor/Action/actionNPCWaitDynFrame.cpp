@@ -19,6 +19,13 @@ bool NPCWaitDynFrame::init_(sead::Heap* heap) {
 void NPCWaitDynFrame::calc_() { botw::abi::tail_call<void>(0x0233c1f0u, this); }
 void NPCWaitDynFrame::leave_() { botw::abi::tail_call<void>(0x0233c254u, this); }
 
+void NPCWaitDynFrame::loadParams_() {
+    botw::abi::call<void>(0x0233c258u, this);
+    getDynamicParam(&mDynWaitFrame_d, "DynWaitFrame");
+    getDynamicParam(&mDynASName_d, "DynASName");
+}
+
+BOTW_EXPORT(0x0233b858, &NPCWaitDynFrame::loadParams_);
 BOTW_EXPORT(0x0233b7e0, &NPCWaitDynFrame::init_);
 BOTW_EXPORT(0x0233b850, &NPCWaitDynFrame::calc_);
 BOTW_EXPORT(0x0233b854, &NPCWaitDynFrame::leave_);

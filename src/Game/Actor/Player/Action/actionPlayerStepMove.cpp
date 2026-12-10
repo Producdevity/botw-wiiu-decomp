@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerStepMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,12 @@ bool PlayerStepMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d98acu>>(type);
 }
 
+bool PlayerStepMove::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02cddc48, &PlayerStepMove::isChangeable);
 BOTW_EXPORT(0x02cddab4, &PlayerStepMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cddbf4, &ksys::act::ai::ActionBase::destroyActionDefault);
 

@@ -17,6 +17,12 @@ bool EventAppearFlyDistance::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003bd90u>>(type);
 }
 
+bool EventAppearFlyDistance::oneShot_() {
+    botw::abi::call<void>(0x0307763cu, &mGameDataFloatDistance_d);
+    return true;
+}
+
+BOTW_EXPORT(0x0219871c, &EventAppearFlyDistance::oneShot_);
 BOTW_EXPORT(0x0219874c, &EventAppearFlyDistance::loadParams_);
 
 BOTW_EXPORT(0x021986c8, &ksys::act::ai::ActionBase::destroyActionDefault);

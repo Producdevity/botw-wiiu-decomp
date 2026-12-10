@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventPlayUiBossHpAction.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void EventPlayUiBossHpAction::loadParams_() { getDynamicParam(&mClipIndex_d, "ClipIndex"); }
@@ -13,6 +15,12 @@ bool EventPlayUiBossHpAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003fd28u>>(type);
 }
 
+void EventPlayUiBossHpAction::leave_() {
+    void* ptr_1 = detail::readPtr(this, 0x14);
+    detail::vcallAt<void>(ptr_1, 0xc, 0x264);
+}
+
+BOTW_EXPORT(0x021b0878, &EventPlayUiBossHpAction::leave_);
 BOTW_EXPORT(0x021b00b4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021b088c, &EventPlayUiBossHpAction::loadParams_);
 BOTW_EXPORT(0x021b161c, &EventPlayUiBossHpAction::checkDerivedRuntimeTypeInfo);

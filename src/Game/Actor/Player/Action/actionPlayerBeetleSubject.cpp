@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerBeetleSubject.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -19,6 +21,34 @@ bool PlayerBeetleSubject::checkDerivedRuntimeTypeInfo(
 
 bool PlayerBeetleSubject::isChangeable() const { return false; }
 
+void PlayerBeetleSubject::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02c64378u, this);
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x8e0);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8e0, static_cast<u32>((val_1 | 0x100000u)));
+    u32 val_2 = detail::readField<u32>(detail::ptrOf(mActor), 0x8dc);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8dc, static_cast<u32>((val_2 | 1u)));
+    u32 val_3 = detail::readField<u32>(detail::ptrOf(mActor), 0x8dc);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8dc, static_cast<u32>((val_3 | 0x10000000u)));
+    u32 val_4 = detail::readField<u32>(detail::ptrOf(mActor), 0x8dc);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8dc, static_cast<u32>((val_4 | 0x8000000u)));
+    u32 val_5 = detail::readField<u32>(detail::ptrOf(mActor), 0x8e0);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8e0, static_cast<u32>((val_5 | 4u)));
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae4, 0.0f);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae8, 0.0f);
+    botw::abi::call<void>(0x02d4b14cu, detail::ptrOf(mActor), detail::globalPtr(0x101c8db8u), 0u,
+                          -1.0f);
+    botw::abi::call<void>(0x02da0208u, detail::ptrOf(mActor));
+    detail::writeField<u8>(detail::ptrOf(mActor), 0x12a8, static_cast<u8>(0u));
+}
+
+void PlayerBeetleSubject::leave_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x83c);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x83c, static_cast<u32>((val_1 & 0xfffff7ffu)));
+}
+
+BOTW_EXPORT(0x02c649b4, &PlayerBeetleSubject::enter_);
+BOTW_EXPORT(0x02c64c2c, &PlayerBeetleSubject::leave_);
 BOTW_EXPORT(0x02c64c40, &PlayerBeetleSubject::loadParams_);
 
 BOTW_EXPORT(0x02c64f44, &PlayerBeetleSubject::checkDerivedRuntimeTypeInfo);

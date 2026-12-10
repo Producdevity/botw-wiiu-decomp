@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerCalmHorseDown.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PlayerCalmHorseDown::checkDerivedRuntimeTypeInfo(
@@ -19,6 +21,15 @@ void PlayerCalmHorseDown::loadParams_() {
     getDynamicParam(&mHasToPlayRidingOnAS_d, "HasToPlayRidingOnAS");
 }
 
+void PlayerCalmHorseDown::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    detail::writeField<f32>(this, 0x1c, 0.0f);
+    detail::writeField<u32>(this, 0x20, static_cast<u32>(0u));
+    detail::writeField<u8>(this, 0xb, static_cast<u8>((val_1 & 0xfffffffbu)));
+}
+
+BOTW_EXPORT(0x02c66878, &PlayerCalmHorseDown::enter_);
 BOTW_EXPORT(0x02c67718, &PlayerCalmHorseDown::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c6681c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02c66870, &PlayerCalmHorseDown::init_);

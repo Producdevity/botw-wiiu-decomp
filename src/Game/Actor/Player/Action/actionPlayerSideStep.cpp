@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSideStep.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerSideStep::loadParams_() {
@@ -27,6 +29,19 @@ bool PlayerSideStep::checkDerivedRuntimeTypeInfo(
 
 bool PlayerSideStep::isChangeable() const { return true; }
 
+bool PlayerSideStep::isFinished() const {
+    u32 res_1 = botw::abi::call<u32>(0x02d82148u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return ((0u & 0xffu)) != 0;
+    }
+    u8 val_2 = detail::readField<u8>(detail::ptrOf(mActor), 0x12a9);
+    if (val_2 == 0) {
+        return ((0u & 0xffu)) != 0;
+    }
+    return ((1u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x02cd033c, &PlayerSideStep::isFinished);
 BOTW_EXPORT(0x02cd164c, &PlayerSideStep::loadParams_);
 
 BOTW_EXPORT(0x02cd1a58, &PlayerSideStep::checkDerivedRuntimeTypeInfo);

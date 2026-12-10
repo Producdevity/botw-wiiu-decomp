@@ -7,6 +7,7 @@ namespace uking::action {
 
 class DgnObj_DLC_CogWheel_Rotate : public ksys::act::ai::Action {
   public:
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFlint.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void Flint::loadParams_() {
@@ -20,6 +22,16 @@ bool Flint::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* 
 
 void Flint::leave_() { botw::abi::tail_call<void>(0x021d3e14u, this); }
 
+void Flint::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mSetDelete_s), 0x0);
+    if (val_1 == 0) {
+        return;
+    }
+    botw::abi::tail_call<void>(0x021d3c24u, this);
+}
+
+BOTW_EXPORT(0x021d3cdc, &Flint::enter_);
 BOTW_EXPORT(0x021d3ec8, &Flint::leave_);
 BOTW_EXPORT(0x021d3ecc, &Flint::loadParams_);
 

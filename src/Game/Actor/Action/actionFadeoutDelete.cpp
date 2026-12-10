@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFadeoutDelete.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool FadeoutDelete::checkDerivedRuntimeTypeInfo(
@@ -20,6 +22,23 @@ void FadeoutDelete::loadParams_() {
     getStaticParam(&mDeleteType_s, "DeleteType");
 }
 
+void FadeoutDelete::calc_() {
+    botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x18));
+    f32 fval_1 = detail::readField<f32>(this, 0x18);
+    if (fval_1 > 1.1920929e-07f) {
+        return;
+    }
+    u32 val_2 = detail::readField<u32>(detail::ptrOf(mDeleteType_s), 0x0);
+    if (val_2 != 1u) {
+        botw::abi::call<void>(0x03797a04u, detail::ptrOf(mActor), 1u, 0u);
+        return;
+    } else {
+        botw::abi::call<void>(0x03797a04u, detail::ptrOf(mActor), 4u, 0u);
+        return;
+    }
+}
+
+BOTW_EXPORT(0x021cea60, &FadeoutDelete::calc_);
 BOTW_EXPORT(0x021cec38, &FadeoutDelete::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021cecf4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021ce9e8, &FadeoutDelete::init_);

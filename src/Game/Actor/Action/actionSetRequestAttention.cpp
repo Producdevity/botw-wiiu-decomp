@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSetRequestAttention.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool SetRequestAttention::checkDerivedRuntimeTypeInfo(
@@ -23,6 +25,34 @@ void SetRequestAttention::loadParams_() {
 
 void SetRequestAttention::calc_() {}
 
+void SetRequestAttention::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsOn_s), 0x0);
+    u8 val_2 = detail::readField<u8>(detail::ptrOf(mIsAll_s), 0x0);
+    if (val_1 == 0) {
+        if (val_2 == 0) {
+            botw::abi::call<void>(0x0339bd38u, detail::ptrOf(mActor));
+            detail::setFinished(this);
+            return;
+        } else {
+            botw::abi::call<void>(0x0339bd70u, detail::ptrOf(mActor));
+            detail::setFinished(this);
+            return;
+        }
+    } else {
+        if (val_2 == 0) {
+            botw::abi::call<void>(0x0339bd18u, detail::ptrOf(mActor));
+            detail::setFinished(this);
+            return;
+        } else {
+            botw::abi::call<void>(0x0339bd58u, detail::ptrOf(mActor));
+            detail::setFinished(this);
+            return;
+        }
+    }
+}
+
+BOTW_EXPORT(0x023a8fec, &SetRequestAttention::enter_);
 BOTW_EXPORT(0x023a9200, &SetRequestAttention::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023a8f90, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023a8fe4, &SetRequestAttention::init_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGiantEnemyWalk.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -23,6 +25,13 @@ void GiantEnemyWalk::calc_() { botw::abi::tail_call<void>(0x0225d280u, this); }
 void GiantEnemyWalk::leave_() { botw::abi::tail_call<void>(0x0225d284u, this); }
 void GiantEnemyWalk::loadParams_() { botw::abi::tail_call<void>(0x0225d288u, this); }
 
+void GiantEnemyWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0225d27cu, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x100647d0u), 1u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x0225d5c4, &GiantEnemyWalk::enter_);
 BOTW_EXPORT(0x0225d5c0, &GiantEnemyWalk::init_);
 BOTW_EXPORT(0x0225d614, &GiantEnemyWalk::calc_);
 BOTW_EXPORT(0x0225d618, &GiantEnemyWalk::leave_);

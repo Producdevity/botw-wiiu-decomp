@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSiteBossSwordBlowOff.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -27,6 +29,12 @@ void SiteBossSwordBlowOff::calc_() { botw::abi::tail_call<void>(0x023bdb54u, thi
 void SiteBossSwordBlowOff::leave_() { botw::abi::tail_call<void>(0x023bdc40u, this); }
 void SiteBossSwordBlowOff::loadParams_() { botw::abi::tail_call<void>(0x023bdcf8u, this); }
 
+bool SiteBossSwordBlowOff::isChangeable() const {
+    u32 val_1 = detail::readField<u32>(this, 0x8c);
+    return (((val_1 ^ 1u) == 0 ? 1u : 0u)) != 0;
+}
+
+BOTW_EXPORT(0x023dc240, &SiteBossSwordBlowOff::isChangeable);
 BOTW_EXPORT(0x023dbf70, &SiteBossSwordBlowOff::init_);
 BOTW_EXPORT(0x023dbf74, &SiteBossSwordBlowOff::enter_);
 BOTW_EXPORT(0x023dbf78, &SiteBossSwordBlowOff::calc_);

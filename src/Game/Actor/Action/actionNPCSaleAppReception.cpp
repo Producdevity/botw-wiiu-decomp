@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNPCSaleAppReception.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool NPCSaleAppReception::checkDerivedRuntimeTypeInfo(
@@ -11,6 +13,12 @@ bool NPCSaleAppReception::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10085528u>>(type);
 }
 
+bool NPCSaleAppReception::init_(sead::Heap* heap) {
+    detail::writePtr(this, 0x10, heap);
+    return true;
+}
+
+BOTW_EXPORT(0x0231e898, &NPCSaleAppReception::init_);
 BOTW_EXPORT(0x0231e844, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0231ee40, &NPCSaleAppReception::checkDerivedRuntimeTypeInfo);
 

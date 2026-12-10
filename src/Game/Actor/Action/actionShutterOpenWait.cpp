@@ -12,6 +12,13 @@ bool ShutterOpenWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009e878u>>(type);
 }
 
+void ShutterOpenWait::loadParams_() {
+    getStaticParam(&mASName_s, "ASName");
+    getMapUnitParam(&mMoveAxis_m, "MoveAxis");
+    getMapUnitParam(&mMoveDis_m, "MoveDis");
+}
+
+BOTW_EXPORT(0x023b5ec0, &ShutterOpenWait::loadParams_);
 BOTW_EXPORT(0x023b6034, &ShutterOpenWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023b6130, &ksys::act::ai::ActionBase::destroyActionDefault);
 

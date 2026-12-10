@@ -15,6 +15,12 @@ bool EventAppearGolfCount::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003beecu>>(type);
 }
 
+bool EventAppearGolfCount::oneShot_() {
+    botw::abi::call<void>(0x03077480u, &mGameDataIntTargetCounter_d);
+    return true;
+}
+
+BOTW_EXPORT(0x02198ec8, &EventAppearGolfCount::oneShot_);
 BOTW_EXPORT(0x02198e74, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02198ef8, &EventAppearGolfCount::loadParams_);
 BOTW_EXPORT(0x021994d0, &EventAppearGolfCount::checkDerivedRuntimeTypeInfo);

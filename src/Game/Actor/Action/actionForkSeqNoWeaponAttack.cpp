@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkSeqNoWeaponAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkSeqNoWeaponAttack::checkDerivedRuntimeTypeInfo(
@@ -16,6 +18,16 @@ void ForkSeqNoWeaponAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::tail_call<void>(0x021f5eccu, this, params);
 }
 
+void ForkSeqNoWeaponAttack::calc_() {
+    botw::abi::tail_call<void>(0x02b55550u, detail::fieldPtr(this, 0x40));
+}
+
+void ForkSeqNoWeaponAttack::leave_() {
+    botw::abi::tail_call<void>(0x02b5570cu, detail::fieldPtr(this, 0x40));
+}
+
+BOTW_EXPORT(0x0221c7ac, &ForkSeqNoWeaponAttack::calc_);
+BOTW_EXPORT(0x0221c7b4, &ForkSeqNoWeaponAttack::leave_);
 BOTW_EXPORT(0x0221c7a8, &ForkSeqNoWeaponAttack::enter_);
 BOTW_EXPORT(0x0221cc58, &ForkSeqNoWeaponAttack::checkDerivedRuntimeTypeInfo);
 

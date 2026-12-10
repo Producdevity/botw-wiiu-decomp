@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNeckSpin.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void NeckSpin::loadParams_() {
@@ -21,6 +23,12 @@ bool NeckSpin::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10080bf4u>>(type);
 }
 
+void NeckSpin::leave_() {
+    botw::abi::call<void>(0x029509acu, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x023fe894u, this);
+}
+
+BOTW_EXPORT(0x02309b60, &NeckSpin::leave_);
 BOTW_EXPORT(0x02309b98, &NeckSpin::loadParams_);
 
 BOTW_EXPORT(0x02309a80, &NeckSpin::init_);

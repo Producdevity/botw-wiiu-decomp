@@ -17,6 +17,13 @@ bool GuardianAimBeamWithAS::init_(sead::Heap* heap) {
 }
 void GuardianAimBeamWithAS::leave_() { botw::abi::tail_call<void>(0x0226d074u, this); }
 
+void GuardianAimBeamWithAS::loadParams_() {
+    botw::abi::call<void>(0x0226d07cu, this);
+    getStaticParam(&mIsChangeable_s, "IsChangeable");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0226d8e4, &GuardianAimBeamWithAS::loadParams_);
 BOTW_EXPORT(0x0226d830, &GuardianAimBeamWithAS::init_);
 BOTW_EXPORT(0x0226d8e0, &GuardianAimBeamWithAS::leave_);
 BOTW_EXPORT(0x0226d7dc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0226cf70u>);

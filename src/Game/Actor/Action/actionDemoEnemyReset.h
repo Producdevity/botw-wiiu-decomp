@@ -7,6 +7,7 @@ namespace uking::action {
 
 class DemoEnemyReset : public ksys::act::ai::Action {
   public:
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(DemoEnemyReset, 0x10);

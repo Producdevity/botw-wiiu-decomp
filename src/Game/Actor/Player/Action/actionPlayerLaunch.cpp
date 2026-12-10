@@ -12,6 +12,17 @@ bool PlayerLaunch::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d3a88u>>(type);
 }
 
+void PlayerLaunch::loadParams_() {
+    getStaticParam(&mInitSpeed_s, "InitSpeed");
+    getStaticParam(&mJumpHeight_s, "JumpHeight");
+    getStaticParam(&mAddLinearImpulse_s, "AddLinearImpulse");
+    getStaticParam(&mAddRollImpulse_s, "AddRollImpulse");
+    getStaticParam(&mNoRagdollTime_s, "NoRagdollTime");
+    getStaticParam(&mDamage_s, "Damage");
+    getDynamicParam(&mBasePos_d, "BasePos");
+}
+
+BOTW_EXPORT(0x02cadfd8, &PlayerLaunch::loadParams_);
 BOTW_EXPORT(0x02caee18, &PlayerLaunch::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02caef58, &ksys::act::ai::ActionBase::destroyActionDefault);
 

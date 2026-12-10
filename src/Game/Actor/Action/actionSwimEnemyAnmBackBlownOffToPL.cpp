@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSwimEnemyAnmBackBlownOffToPL.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -25,6 +27,24 @@ void SwimEnemyAnmBackBlownOffToPL::calc_() { botw::abi::tail_call<void>(0x0240dc
 void SwimEnemyAnmBackBlownOffToPL::leave_() { botw::abi::tail_call<void>(0x0240dc9cu, this); }
 void SwimEnemyAnmBackBlownOffToPL::loadParams_() { botw::abi::tail_call<void>(0x0240dca0u, this); }
 
+bool SwimEnemyAnmBackBlownOffToPL::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0x34);
+    if (val_1 != 0) {
+        return ((0u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x0240ee8cu, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    } else {
+        u32 res_3 = botw::abi::call<u32>(0x0240ef00u, this);
+        if (res_3 == 0) {
+            return ((0u & 0xffu)) != 0;
+        }
+        return ((1u & 0xffu)) != 0;
+    }
+}
+
+BOTW_EXPORT(0x0240e74c, &SwimEnemyAnmBackBlownOffToPL::isFinished);
 BOTW_EXPORT(0x0240e55c, &SwimEnemyAnmBackBlownOffToPL::init_);
 BOTW_EXPORT(0x0240e560, &SwimEnemyAnmBackBlownOffToPL::enter_);
 BOTW_EXPORT(0x0240e564, &SwimEnemyAnmBackBlownOffToPL::calc_);

@@ -18,6 +18,12 @@ void PlayASForDemoWithSword::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::tail_call<void>(0x02357db4u, this, params);
 }
 
+void PlayASForDemoWithSword::loadParams_() {
+    botw::abi::call<void>(0x02358bdcu, this);
+    getDynamicParam(&mIsHold_d, "IsHold");
+}
+
+BOTW_EXPORT(0x0235a7f0, &PlayASForDemoWithSword::loadParams_);
 BOTW_EXPORT(0x0235a48c, &PlayASForDemoWithSword::enter_);
 BOTW_EXPORT(0x0235ae00, &PlayASForDemoWithSword::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0235aefc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02357a28u>);

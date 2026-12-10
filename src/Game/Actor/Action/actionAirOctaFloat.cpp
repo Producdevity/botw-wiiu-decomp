@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAirOctaFloat.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool AirOctaFloat::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -17,6 +19,29 @@ bool AirOctaFloat::init_(sead::Heap* heap) {
 void AirOctaFloat::leave_() { botw::abi::tail_call<void>(0x020bb418u, this); }
 void AirOctaFloat::loadParams_() { botw::abi::tail_call<void>(0x020bb458u, this); }
 
+void AirOctaFloat::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x020ba91cu, this);
+    u32 res_1 = botw::abi::call<u32>(0x020ba9ecu, this);
+    if (res_1 == 0) {
+        return;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x0378da88u, (res_1 + 0x10u));
+    if (res_2 != 0) {
+        detail::writeField<f32>(this, 0x140, 0.00499999989f);
+        detail::writeField<f32>(this, 0x13c, 1.70000005f);
+        detail::writeField<f32>(this, 0x138, 0.00499999989f);
+        return;
+    }
+    auto* gval_3 = detail::readGlobalPtr(0x10549dd0u);
+    detail::writePtr(this, 0x138, gval_3);
+    auto* gval_4 = detail::readGlobalPtr(0x10549dd4u);
+    detail::writePtr(this, 0x13c, gval_4);
+    auto* gval_5 = detail::readGlobalPtr(0x10549dd8u);
+    detail::writePtr(this, 0x140, gval_5);
+}
+
+BOTW_EXPORT(0x020b6084, &AirOctaFloat::enter_);
 BOTW_EXPORT(0x020b6080, &AirOctaFloat::init_);
 BOTW_EXPORT(0x020b6354, &AirOctaFloat::leave_);
 BOTW_EXPORT(0x020b6358, &AirOctaFloat::loadParams_);

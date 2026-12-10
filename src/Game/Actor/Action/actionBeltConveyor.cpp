@@ -21,6 +21,9 @@ void BeltConveyor::loadParams_() {
 
 void BeltConveyor::calc_() { botw::abi::tail_call<void>(0x021161c8u, this); }
 
+void BeltConveyor::leave_() { botw::abi::tail_call<void>(0x02116390u, this, 0u); }
+
+BOTW_EXPORT(0x02116a00, &BeltConveyor::leave_);
 BOTW_EXPORT(0x021169fc, &BeltConveyor::calc_);
 BOTW_EXPORT(0x021172a8, &BeltConveyor::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02116154, &ksys::act::ai::ActionBase::destroyActionDefault);

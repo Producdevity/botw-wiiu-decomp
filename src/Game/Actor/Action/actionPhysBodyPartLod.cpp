@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPhysBodyPartLod.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PhysBodyPartLod::checkDerivedRuntimeTypeInfo(
@@ -23,6 +25,13 @@ void PhysBodyPartLod::loadParams_() {
 
 void PhysBodyPartLod::calc_() { botw::abi::tail_call<void>(0x02356590u, this); }
 
+void PhysBodyPartLod::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0x1c, static_cast<u8>(0u));
+    botw::abi::tail_call<void>(0x02356590u, this);
+}
+
+BOTW_EXPORT(0x02356e00, &PhysBodyPartLod::enter_);
 BOTW_EXPORT(0x02356e0c, &PhysBodyPartLod::calc_);
 BOTW_EXPORT(0x02357170, &PhysBodyPartLod::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0235646c, &ksys::act::ai::ActionBase::destroyActionDefault);

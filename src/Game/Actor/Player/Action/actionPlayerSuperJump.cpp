@@ -15,6 +15,12 @@ bool PlayerSuperJump::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d9f20u>>(type);
 }
 
+void PlayerSuperJump::loadParams_() {
+    getStaticParam(&mJumpHeight_s, "JumpHeight");
+    getStaticParam(&mWindScale_s, "WindScale");
+}
+
+BOTW_EXPORT(0x02ce0628, &PlayerSuperJump::loadParams_);
 BOTW_EXPORT(0x02ce0960, &PlayerSuperJump::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ce0aa0, &ksys::act::ai::ActionBase::destroyActionDefault);
 

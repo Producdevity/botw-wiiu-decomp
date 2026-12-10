@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionArrowSkyShootMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ArrowSkyShootMove::loadParams_() {
@@ -22,6 +24,13 @@ bool ArrowSkyShootMove::checkDerivedRuntimeTypeInfo(
 
 void ArrowSkyShootMove::calc_() { botw::abi::tail_call<void>(0x020e45dcu, this); }
 
+void ArrowSkyShootMove::leave_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x364);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x364, static_cast<u32>((val_1 & 0xffffffdfu)));
+    botw::abi::tail_call<void>(0x020e5140u, this);
+}
+
+BOTW_EXPORT(0x020e9318, &ArrowSkyShootMove::leave_);
 BOTW_EXPORT(0x020e9314, &ArrowSkyShootMove::calc_);
 BOTW_EXPORT(0x020e932c, &ArrowSkyShootMove::loadParams_);
 

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkWeaponAttackBase.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ForkWeaponAttackBase::loadParams_() {
@@ -21,6 +23,17 @@ bool ForkWeaponAttackBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005b9e8u>>(type);
 }
 
+void ForkWeaponAttackBase::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x021f5eccu, this);
+    detail::writeField<u8>(this, 0x34, static_cast<u8>(0u));
+    mFlags.set(Flag_Changeable);
+}
+
+void ForkWeaponAttackBase::leave_() { detail::vcallAt<void>(this, 0xc, 0x10c); }
+
+BOTW_EXPORT(0x022289f0, &ForkWeaponAttackBase::enter_);
+BOTW_EXPORT(0x02228b14, &ForkWeaponAttackBase::leave_);
 BOTW_EXPORT(0x02228b24, &ForkWeaponAttackBase::loadParams_);
 
 BOTW_EXPORT(0x02228994, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021f5e78u>);

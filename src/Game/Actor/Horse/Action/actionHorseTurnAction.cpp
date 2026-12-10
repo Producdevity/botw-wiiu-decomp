@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Horse/Action/actionHorseTurnAction.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,15 @@ void HorseTurnAction::loadParams_() {
     getDynamicParam(&mTargetDirection_d, "TargetDirection");
 }
 
+void HorseTurnAction::leave_() {
+    u32 res_1 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x424);
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x032fdfbcu, (res_1 + 8u), 0u);
+}
+
+BOTW_EXPORT(0x032d3000, &HorseTurnAction::leave_);
 BOTW_EXPORT(0x032d349c, &HorseTurnAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x032d2750, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x032d27a4, &HorseTurnAction::init_);

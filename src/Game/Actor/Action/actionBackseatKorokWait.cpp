@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBackseatKorokWait.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool BackseatKorokWait::checkDerivedRuntimeTypeInfo(
@@ -22,6 +24,43 @@ void BackseatKorokWait::loadParams_() {
     getMapUnitParam(&mPlacementType_m, "PlacementType");
 }
 
+bool BackseatKorokWait::init_(sead::Heap* heap) {
+    (void)heap;
+    auto* gval_1 = detail::readGlobalPtr(0x104868f4u);
+    if (gval_1 != nullptr) {
+        if (detail::ptrOf(mActor) == nullptr) {
+            return true;
+        }
+        u32 res_2 =
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc, detail::globalPtr(0x104868f8u));
+        if (res_2 == 0) {
+            return true;
+        }
+        if (detail::ptrOf(mActor) == nullptr) {
+            return true;
+        }
+        detail::writeField<u32>(detail::ptrOf(mActor), 0xb94, static_cast<u32>(0u));
+        return true;
+    } else {
+        detail::writeGlobal<u32>(0x104868f4u, static_cast<u32>(1u));
+        detail::writeGlobal<u32>(0x104868f8u, static_cast<u32>(0x1001fd30u));
+        if (detail::ptrOf(mActor) == nullptr) {
+            return true;
+        }
+        u32 res_3 =
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc, detail::globalPtr(0x104868f8u));
+        if (res_3 == 0) {
+            return true;
+        }
+        if (detail::ptrOf(mActor) == nullptr) {
+            return true;
+        }
+        detail::writeField<u32>(detail::ptrOf(mActor), 0xb94, static_cast<u32>(0u));
+        return true;
+    }
+}
+
+BOTW_EXPORT(0x020f9c28, &BackseatKorokWait::init_);
 BOTW_EXPORT(0x020fa800, &BackseatKorokWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020f9bd4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x020fa614, &BackseatKorokWait::leave_);

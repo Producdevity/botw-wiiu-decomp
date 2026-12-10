@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGanonChemicalPillarAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool GanonChemicalPillarAttack::checkDerivedRuntimeTypeInfo(
@@ -29,6 +31,11 @@ void GanonChemicalPillarAttack::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+void GanonChemicalPillarAttack::leave_() {
+    botw::abi::tail_call<void>(0x0294c588u, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x022421b4, &GanonChemicalPillarAttack::leave_);
 BOTW_EXPORT(0x02242cd0, &GanonChemicalPillarAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022421bc, &GanonChemicalPillarAttack::loadParams_);
 

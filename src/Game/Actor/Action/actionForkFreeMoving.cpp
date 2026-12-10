@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkFreeMoving.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,13 @@ void ForkFreeMoving::calc_() { botw::abi::tail_call<void>(0x02231758u, this); }
 void ForkFreeMoving::leave_() { botw::abi::tail_call<void>(0x0223175cu, this); }
 void ForkFreeMoving::loadParams_() { botw::abi::tail_call<void>(0x02231768u, this); }
 
+void ForkFreeMoving::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0223174cu, this);
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x02206eb8, &ForkFreeMoving::enter_);
 BOTW_EXPORT(0x02206eb4, &ForkFreeMoving::init_);
 BOTW_EXPORT(0x02206ef0, &ForkFreeMoving::calc_);
 BOTW_EXPORT(0x02206ef4, &ForkFreeMoving::leave_);

@@ -7,6 +7,8 @@ namespace uking::action {
 
 class PlayerIceBreak : public ksys::act::ai::Action {
   public:
+    void calc_();
+    bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

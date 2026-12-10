@@ -15,6 +15,12 @@ bool AscendingCurrent::checkDerivedRuntimeTypeInfo(
 
 bool AscendingCurrent::hasUpdateForPreDeleteCb() { return true; }
 
+void AscendingCurrent::calc_() {
+    botw::abi::call<void>(0x020ea974u, this);
+    botw::abi::call<void>(0x020eafccu, this);
+}
+
+BOTW_EXPORT(0x020eb100, &AscendingCurrent::calc_);
 BOTW_EXPORT(0x020eb244, &AscendingCurrent::loadParams_);
 BOTW_EXPORT(0x020eb3e0, &AscendingCurrent::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020eb798, &AscendingCurrent::hasUpdateForPreDeleteCb);

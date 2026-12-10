@@ -10,6 +10,9 @@ bool SceneSoundStartDuckingAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102d31fcu>>(type);
 }
 
+void SceneSoundStartDuckingAction::loadParams_() { getDynamicParam(&mDuckerType_d, "DuckerType"); }
+
+BOTW_EXPORT(0x03509f94, &SceneSoundStartDuckingAction::loadParams_);
 BOTW_EXPORT(0x03509f00, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0350a3d8, &SceneSoundStartDuckingAction::checkDerivedRuntimeTypeInfo);
 

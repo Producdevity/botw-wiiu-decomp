@@ -7,7 +7,17 @@ namespace uking::action {
 
 class PlayerTalk : public ksys::act::ai::Action {
   public:
+    void leave_();
+    bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x74);
+    sead::SafeString mGreetingType_d{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(PlayerTalk, mGreetingType_d, 0x84); }
 };
+BOTW_CHECK_SIZE(PlayerTalk, 0x8c);
 
 } // namespace uking::action

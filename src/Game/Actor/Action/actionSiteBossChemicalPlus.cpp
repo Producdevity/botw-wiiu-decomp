@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSiteBossChemicalPlus.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool SiteBossChemicalPlus::checkDerivedRuntimeTypeInfo(
@@ -23,6 +25,18 @@ void SiteBossChemicalPlus::loadParams_() {
     getStaticParam(&mChmicalPlusASName_s, "ChmicalPlusASName");
 }
 
+void SiteBossChemicalPlus::leave_() {
+    botw::abi::call<void>(0x023fec98u, this);
+    u8 val_1 = detail::readField<u8>(this, 0x30);
+    if (val_1 != 0) {
+        botw::abi::call<void>(0x02950904u, detail::ptrOf(mActor));
+        return;
+    }
+    botw::abi::call<void>(0x023bfae4u, this);
+    botw::abi::call<void>(0x02950904u, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x023bfcd8, &SiteBossChemicalPlus::leave_);
 BOTW_EXPORT(0x023c00a4, &SiteBossChemicalPlus::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023bf9ec, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023bfa40, &SiteBossChemicalPlus::init_);

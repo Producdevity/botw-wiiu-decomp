@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/System/Action/actionEnvSetLensFlare.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,14 @@ void EnvSetLensFlare::loadParams_() { getDynamicParam(&mPresetIndex_d, "PresetIn
 
 void EnvSetLensFlare::calc_() {}
 
+void EnvSetLensFlare::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    auto* gval_1 = detail::readGlobalPtr(0x1046f428u);
+    u32 val_2 = detail::readField<u32>(detail::ptrOf(mPresetIndex_d), 0x0);
+    botw::abi::tail_call<void>(0x0340a000u, gval_1, val_2);
+}
+
+BOTW_EXPORT(0x0338dd20, &EnvSetLensFlare::enter_);
 BOTW_EXPORT(0x0338e118, &EnvSetLensFlare::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0338e1d4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0338dd18, &EnvSetLensFlare::init_);

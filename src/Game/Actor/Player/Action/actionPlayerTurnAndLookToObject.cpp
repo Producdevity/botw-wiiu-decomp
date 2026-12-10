@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerTurnAndLookToObject.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerTurnAndLookToObject::loadParams_() {
@@ -27,6 +29,45 @@ bool PlayerTurnAndLookToObject::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02caf1f4u, this, heap);
 }
 
+void PlayerTurnAndLookToObject::calc_() {
+    botw::abi::call<void>(0x02432950u, this);
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    u32 res_2 = detail::vcallAt<u32>(this, 0xc, 0x2c);
+    if (res_2 != 0) {
+        if (res_1 == 0) {
+            return;
+        }
+        botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+        return;
+    } else {
+        u32 res_3 = detail::vcallAt<u32>(this, 0xc, 0x24);
+        if (res_3 == 0) {
+            if (res_1 == 0) {
+                return;
+            }
+            detail::vcallAt<void>(this, 0xc, 0x14c, res_1);
+            return;
+        } else {
+            if (res_1 == 0) {
+                return;
+            }
+            botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+            return;
+        }
+    }
+}
+
+void PlayerTurnAndLookToObject::leave_() {
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x0344a2b8u, res_1, 1.0f);
+    botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+}
+
+BOTW_EXPORT(0x02ceac5c, &PlayerTurnAndLookToObject::calc_);
+BOTW_EXPORT(0x02cead24, &PlayerTurnAndLookToObject::leave_);
 BOTW_EXPORT(0x02ceaa84, &PlayerTurnAndLookToObject::init_);
 BOTW_EXPORT(0x02cead7c, &PlayerTurnAndLookToObject::loadParams_);
 

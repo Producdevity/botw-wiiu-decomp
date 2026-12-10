@@ -10,6 +10,9 @@ bool ListenerSetModeAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102d225cu>>(type);
 }
 
+void ListenerSetModeAction::loadParams_() { getDynamicParam(&mMode_d, "Mode"); }
+
+BOTW_EXPORT(0x03504320, &ListenerSetModeAction::loadParams_);
 BOTW_EXPORT(0x03504080, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x03504764, &ListenerSetModeAction::checkDerivedRuntimeTypeInfo);
 

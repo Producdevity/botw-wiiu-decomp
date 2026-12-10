@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SiteBossSwordGuardBreak : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
     void calc_();
     void leave_();
     void loadParams_();

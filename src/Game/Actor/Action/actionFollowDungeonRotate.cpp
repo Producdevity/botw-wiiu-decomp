@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFollowDungeonRotate.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -22,6 +24,9 @@ bool FollowDungeonRotate::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10048f30u>>(type);
 }
 
+void FollowDungeonRotate::calc_() { detail::vcallAt<void>(this, 0xc, 0x104); }
+
+BOTW_EXPORT(0x021dbf9c, &FollowDungeonRotate::calc_);
 BOTW_EXPORT(0x021dbfb0, &FollowDungeonRotate::loadParams_);
 
 BOTW_EXPORT(0x021dbe44, &constructAction<FollowDungeonRotate, 0x10048f8cu>);

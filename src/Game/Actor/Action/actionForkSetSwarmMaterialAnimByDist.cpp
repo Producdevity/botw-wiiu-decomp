@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkSetSwarmMaterialAnimByDist.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ForkSetSwarmMaterialAnimByDist::loadParams_() {
@@ -26,6 +28,12 @@ bool ForkSetSwarmMaterialAnimByDist::checkDerivedRuntimeTypeInfo(
 
 void ForkSetSwarmMaterialAnimByDist::calc_() { botw::abi::tail_call<void>(0x0221f02cu, this); }
 
+void ForkSetSwarmMaterialAnimByDist::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x0221f01c, &ForkSetSwarmMaterialAnimByDist::enter_);
 BOTW_EXPORT(0x0221f1fc, &ForkSetSwarmMaterialAnimByDist::calc_);
 BOTW_EXPORT(0x0221f204, &ForkSetSwarmMaterialAnimByDist::loadParams_);
 

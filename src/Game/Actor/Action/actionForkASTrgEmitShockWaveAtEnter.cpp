@@ -20,6 +20,12 @@ bool ForkASTrgEmitShockWaveAtEnter::init_(sead::Heap* heap) {
 void ForkASTrgEmitShockWaveAtEnter::calc_() { botw::abi::tail_call<void>(0x02201dbcu, this); }
 void ForkASTrgEmitShockWaveAtEnter::leave_() { botw::abi::tail_call<void>(0x02201e58u, this); }
 
+void ForkASTrgEmitShockWaveAtEnter::loadParams_() {
+    botw::abi::call<void>(0x02201e5cu, this);
+    getStaticParam(&mOffsetPos_s, "OffsetPos");
+}
+
+BOTW_EXPORT(0x021ed854, &ForkASTrgEmitShockWaveAtEnter::loadParams_);
 BOTW_EXPORT(0x021ed7ac, &ForkASTrgEmitShockWaveAtEnter::init_);
 BOTW_EXPORT(0x021ed84c, &ForkASTrgEmitShockWaveAtEnter::calc_);
 BOTW_EXPORT(0x021ed850, &ForkASTrgEmitShockWaveAtEnter::leave_);

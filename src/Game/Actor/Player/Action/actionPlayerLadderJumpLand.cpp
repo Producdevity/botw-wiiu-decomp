@@ -15,6 +15,9 @@ bool PlayerLadderJumpLand::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d265cu>>(type);
 }
 
+void PlayerLadderJumpLand::loadParams_() { getDynamicParam(&mMoveDir_d, "MoveDir"); }
+
+BOTW_EXPORT(0x02ca5658, &PlayerLadderJumpLand::loadParams_);
 BOTW_EXPORT(0x02ca5c58, &PlayerLadderJumpLand::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ca5d98, &ksys::act::ai::ActionBase::destroyActionDefault);
 

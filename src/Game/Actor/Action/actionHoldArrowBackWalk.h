@@ -7,10 +7,14 @@ namespace uking::action {
 
 class HoldArrowBackWalk : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x7c];
+    BOTW_PAD(0x10, 0x78);
+    gptr<const be<s32>> mHoldWeaponIdx_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(HoldArrowBackWalk, mHoldWeaponIdx_s, 0x88); }
 };
 BOTW_CHECK_SIZE(HoldArrowBackWalk, 0x8c);
 

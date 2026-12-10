@@ -22,6 +22,19 @@ void ForkNoWeaponAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::tail_call<void>(0x02217774u, this, params);
 }
 
+void ForkNoWeaponAttack::loadParams_() {
+    botw::abi::call<void>(0x022177b4u, this);
+    getStaticParam(&mTargetBone_s, "TargetBone");
+    getStaticParam(&mSeqBank_s, "SeqBank");
+}
+
+void ForkNoWeaponAttack::leave_() {
+    botw::abi::call<void>(0x02217c54u, this);
+    botw::abi::call<void>(0x022177b0u, this);
+}
+
+BOTW_EXPORT(0x022169d8, &ForkNoWeaponAttack::leave_);
+BOTW_EXPORT(0x02216a0c, &ForkNoWeaponAttack::loadParams_);
 BOTW_EXPORT(0x022168e0, &ForkNoWeaponAttack::init_);
 BOTW_EXPORT(0x022168e4, &ForkNoWeaponAttack::enter_);
 BOTW_EXPORT(0x0221688c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022176f0u>);

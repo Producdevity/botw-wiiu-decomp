@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAnmBlownOffBackward.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,13 @@ void AnmBlownOffBackward::calc_() { botw::abi::tail_call<void>(0x020cd870u, this
 void AnmBlownOffBackward::leave_() { botw::abi::tail_call<void>(0x020cdb00u, this); }
 void AnmBlownOffBackward::loadParams_() { botw::abi::tail_call<void>(0x020cdb04u, this); }
 
+void AnmBlownOffBackward::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x020cd678u, this);
+    botw::abi::call<void>(0x02b7f998u, detail::fieldPtr(this, 0x5c), detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x020cdf80, &AnmBlownOffBackward::enter_);
 BOTW_EXPORT(0x020cdf7c, &AnmBlownOffBackward::init_);
 BOTW_EXPORT(0x020cdfb8, &AnmBlownOffBackward::calc_);
 BOTW_EXPORT(0x020cdfbc, &AnmBlownOffBackward::leave_);

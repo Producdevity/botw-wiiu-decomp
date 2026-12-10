@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionMotorcycleAppear.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool MotorcycleAppear::checkDerivedRuntimeTypeInfo(
@@ -19,6 +21,94 @@ void MotorcycleAppear::loadParams_() {
     getStaticParam(&mEndFrames_s, "EndFrames");
 }
 
+void MotorcycleAppear::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor));
+    auto* gval_1 = detail::readGlobalPtr(0x10486d90u);
+    if (gval_1 != nullptr) {
+        if (detail::ptrOf(mActor) == nullptr) {
+            detail::writeField<f32>(this, 0x1c, 0.0f);
+            return;
+        }
+        u32 res_2 =
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc, detail::globalPtr(0x10486d94u));
+        if (res_2 == 0) {
+            detail::writeField<f32>(this, 0x1c, 0.0f);
+            return;
+        }
+        if (detail::ptrOf(mActor) == nullptr) {
+            detail::writeField<f32>(this, 0x1c, 0.0f);
+            return;
+        }
+        botw::abi::call<void>(0x0209bd38u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0209dcc0u, detail::ptrOf(mActor));
+        detail::writeField<f32>(this, 0x1c, 0.0f);
+        return;
+    } else {
+        detail::writeGlobal<u32>(0x10486d90u, static_cast<u32>(1u));
+        detail::writeGlobal<u32>(0x10486d94u, static_cast<u32>(0x1000f5bcu));
+        if (detail::ptrOf(mActor) == nullptr) {
+            detail::writeField<f32>(this, 0x1c, 0.0f);
+            return;
+        }
+        u32 res_3 =
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc, detail::globalPtr(0x10486d94u));
+        if (res_3 == 0) {
+            detail::writeField<f32>(this, 0x1c, 0.0f);
+            return;
+        }
+        if (detail::ptrOf(mActor) == nullptr) {
+            detail::writeField<f32>(this, 0x1c, 0.0f);
+            return;
+        }
+        botw::abi::call<void>(0x0209bd38u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0209dcc0u, detail::ptrOf(mActor));
+        detail::writeField<f32>(this, 0x1c, 0.0f);
+        return;
+    }
+}
+
+void MotorcycleAppear::leave_() {
+    auto* gval_1 = detail::readGlobalPtr(0x10486d90u);
+    if (gval_1 != nullptr) {
+        if (detail::ptrOf(mActor) == nullptr) {
+            return;
+        }
+        u32 res_2 =
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc, detail::globalPtr(0x10486d94u));
+        if (res_2 == 0) {
+            return;
+        }
+        if (detail::ptrOf(mActor) == nullptr) {
+            return;
+        }
+        u32 val_3 = detail::readField<u32>(detail::ptrOf(mActor), 0x364);
+        detail::writeField<u32>(detail::ptrOf(mActor), 0x364,
+                                static_cast<u32>((val_3 & 0xffffffdfu)));
+        return;
+    } else {
+        detail::writeGlobal<u32>(0x10486d90u, static_cast<u32>(1u));
+        detail::writeGlobal<u32>(0x10486d94u, static_cast<u32>(0x1000f5bcu));
+        if (detail::ptrOf(mActor) == nullptr) {
+            return;
+        }
+        u32 res_4 =
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc, detail::globalPtr(0x10486d94u));
+        if (res_4 == 0) {
+            return;
+        }
+        if (detail::ptrOf(mActor) == nullptr) {
+            return;
+        }
+        u32 val_5 = detail::readField<u32>(detail::ptrOf(mActor), 0x364);
+        detail::writeField<u32>(detail::ptrOf(mActor), 0x364,
+                                static_cast<u32>((val_5 & 0xffffffdfu)));
+        return;
+    }
+}
+
+BOTW_EXPORT(0x02082c1c, &MotorcycleAppear::enter_);
+BOTW_EXPORT(0x02082f48, &MotorcycleAppear::leave_);
 BOTW_EXPORT(0x0208316c, &MotorcycleAppear::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02082bc0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02082c14, &MotorcycleAppear::init_);

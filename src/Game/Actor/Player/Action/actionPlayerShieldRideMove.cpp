@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerShieldRideMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerShieldRideMove::loadParams_() {
@@ -25,6 +27,12 @@ bool PlayerShieldRideMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d7600u>>(type);
 }
 
+bool PlayerShieldRideMove::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02ccfcfc, &PlayerShieldRideMove::isChangeable);
 BOTW_EXPORT(0x02ccf740, &PlayerShieldRideMove::loadParams_);
 
 BOTW_EXPORT(0x02ccfb68, &PlayerShieldRideMove::checkDerivedRuntimeTypeInfo);

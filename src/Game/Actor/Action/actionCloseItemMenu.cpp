@@ -13,6 +13,12 @@ bool CloseItemMenu::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002c9ccu>>(type);
 }
 
+bool CloseItemMenu::oneShot_() {
+    botw::abi::call<void>(0x0307d9d8u, this);
+    return true;
+}
+
+BOTW_EXPORT(0x02146550, &CloseItemMenu::oneShot_);
 BOTW_EXPORT(0x02146498, &constructAction<CloseItemMenu, 0x1002ca10u>);
 BOTW_EXPORT(0x021464fc, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02146838, &CloseItemMenu::checkDerivedRuntimeTypeInfo);

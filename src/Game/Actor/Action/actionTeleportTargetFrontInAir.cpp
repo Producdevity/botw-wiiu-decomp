@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTeleportTargetFrontInAir.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool TeleportTargetFrontInAir::checkDerivedRuntimeTypeInfo(
@@ -22,6 +24,68 @@ void TeleportTargetFrontInAir::loadParams_() {
     getMapUnitParam(&mTerritoryArea_m, "TerritoryArea");
 }
 
+void TeleportTargetFrontInAir::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02b62e68u, detail::ptrOf(mActor), detail::fieldPtr(this, 0x28), 0u, 0u);
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x3b0);
+    if (val_1 == 0) {
+        detail::writeField<u32>(this, 0x34, static_cast<u32>(0u));
+        void* ptr_2 = detail::fieldPtr(detail::globalPtr(0x10550000u), -0x6230);
+        f32 fval_3 = detail::readField<f32>(ptr_2, 0x0);
+        detail::writeField<f32>(this, 0x38, fval_3);
+        f32 fval_4 = detail::readField<f32>(ptr_2, 0x4);
+        detail::writeField<f32>(this, 0x3c, fval_4);
+        f32 fval_5 = detail::readField<f32>(ptr_2, 0x8);
+        detail::writeField<f32>(this, 0x40, fval_5);
+        u32 res_6 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+        if (res_6 != 0) {
+            return;
+        }
+        u32 val_7 = detail::readField<u32>(detail::ptrOf(mActor), 0xf4);
+        if (val_7 != 0) {
+            return;
+        }
+        detail::writeField<u32>(this, 0x34, static_cast<u32>(4u));
+        detail::setFailed(this);
+        return;
+    } else {
+        u16 val_8 = detail::readField<u16>(detail::globalPtr(val_1), 0x26);
+        detail::writeField<u16>(detail::globalPtr(val_1), 0x26, static_cast<u16>((val_8 | 1u)));
+        detail::writeField<u32>(this, 0x34, static_cast<u32>(0u));
+        void* ptr_9 = detail::fieldPtr(detail::globalPtr(0x10550000u), -0x6230);
+        f32 fval_10 = detail::readField<f32>(ptr_9, 0x0);
+        detail::writeField<f32>(this, 0x38, fval_10);
+        f32 fval_11 = detail::readField<f32>(ptr_9, 0x4);
+        detail::writeField<f32>(this, 0x3c, fval_11);
+        f32 fval_12 = detail::readField<f32>(ptr_9, 0x8);
+        detail::writeField<f32>(this, 0x40, fval_12);
+        u32 res_13 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+        if (res_13 != 0) {
+            return;
+        }
+        u32 val_14 = detail::readField<u32>(detail::ptrOf(mActor), 0xf4);
+        if (val_14 != 0) {
+            return;
+        }
+        detail::writeField<u32>(this, 0x34, static_cast<u32>(4u));
+        detail::setFailed(this);
+        return;
+    }
+}
+
+void TeleportTargetFrontInAir::leave_() {
+    botw::abi::call<void>(0x02b63234u, detail::ptrOf(mActor), detail::fieldPtr(this, 0x28), 0u);
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x3b0);
+    if (val_1 == 0) {
+        return;
+    }
+    u16 val_2 = detail::readField<u16>(detail::globalPtr(val_1), 0x26);
+    detail::writeField<u16>(detail::globalPtr(val_1), 0x26,
+                            static_cast<u16>((val_2 & 0xfffffffeu)));
+}
+
+BOTW_EXPORT(0x02422fd0, &TeleportTargetFrontInAir::enter_);
+BOTW_EXPORT(0x02423b30, &TeleportTargetFrontInAir::leave_);
 BOTW_EXPORT(0x02423d8c, &TeleportTargetFrontInAir::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02422f74, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02422fc8, &TeleportTargetFrontInAir::init_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGiantArmorElectric.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void GiantArmorElectric::loadParams_() {
@@ -24,6 +26,17 @@ bool GiantArmorElectric::init_(sead::Heap* heap) {
 }
 void GiantArmorElectric::leave_() { botw::abi::tail_call<void>(0x02257db4u, this); }
 
+void GiantArmorElectric::calc_() {
+    f32 fval_1 = detail::readField<f32>(this, 0x3c);
+    if (!(fval_1 > 0.0f)) {
+        botw::abi::call<void>(0x02257ae4u, this);
+        return;
+    }
+    botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x3c), -1.0f);
+    botw::abi::call<void>(0x02257ae4u, this);
+}
+
+BOTW_EXPORT(0x02258784, &GiantArmorElectric::calc_);
 BOTW_EXPORT(0x02258724, &GiantArmorElectric::init_);
 BOTW_EXPORT(0x022587d8, &GiantArmorElectric::leave_);
 BOTW_EXPORT(0x022587dc, &GiantArmorElectric::loadParams_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerAtnWait.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,41 @@ bool PlayerAtnWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101c865cu>>(type);
 }
 
+void PlayerAtnWait::loadParams_() { getStaticParam(&mAtnTurnDiffAng_s, "AtnTurnDiffAng"); }
+
+void PlayerAtnWait::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02c64378u, this);
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x8dc);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8dc, static_cast<u32>((val_1 | 1u)));
+    u32 val_2 = detail::readField<u32>(detail::ptrOf(mActor), 0x8dc);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8dc, static_cast<u32>((val_2 | 0x8000000u)));
+    u32 val_3 = detail::readField<u32>(detail::ptrOf(mActor), 0x8dc);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8dc, static_cast<u32>((val_3 | 0x10000000u)));
+    u32 val_4 = detail::readField<u32>(detail::ptrOf(mActor), 0x8e0);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8e0, static_cast<u32>((val_4 | 4u)));
+    u32 val_5 = detail::readField<u32>(detail::ptrOf(mActor), 0x8e0);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8e0, static_cast<u32>((val_5 | 0x80u)));
+    u32 val_6 = detail::readField<u32>(detail::ptrOf(mActor), 0x8e4);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8e4, static_cast<u32>((val_6 | 0x10u)));
+    u32 val_7 = detail::readField<u32>(detail::ptrOf(mActor), 0x8e0);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8e0, static_cast<u32>((val_7 | 0x200u)));
+    u32 val_8 = detail::readField<u32>(detail::ptrOf(mActor), 0x8e4);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8e4, static_cast<u32>((val_8 | 0x20u)));
+    u32 val_9 = detail::readField<u32>(detail::ptrOf(mActor), 0x8e4);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8e4, static_cast<u32>((val_9 | 0x400000u)));
+    u32 val_10 = detail::readField<u32>(detail::ptrOf(mActor), 0x8e4);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8e4, static_cast<u32>((val_10 | 0x2000u)));
+    u32 val_11 = detail::readField<u32>(detail::ptrOf(mActor), 0x8e4);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8e4, static_cast<u32>((val_11 | 0x4000u)));
+    detail::writeField<u8>(detail::ptrOf(mActor), 0x12aa, static_cast<u8>(0u));
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x12d0, 0.0f);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x12cc, 1.0f);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x12c8, 0.0f);
+}
+
+BOTW_EXPORT(0x02c6161c, &PlayerAtnWait::enter_);
+BOTW_EXPORT(0x02c61d1c, &PlayerAtnWait::loadParams_);
 BOTW_EXPORT(0x02c62020, &PlayerAtnWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c62160, &ksys::act::ai::ActionBase::destroyActionDefault);
 

@@ -19,6 +19,12 @@ bool SystemHideChase::init_(sead::Heap* heap) {
 }
 void SystemHideChase::leave_() { botw::abi::tail_call<void>(0x0241a10cu, this); }
 
+void SystemHideChase::loadParams_() {
+    botw::abi::call<void>(0x0241a21cu, this);
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0241a758, &SystemHideChase::loadParams_);
 BOTW_EXPORT(0x0241a6e0, &SystemHideChase::init_);
 BOTW_EXPORT(0x0241a754, &SystemHideChase::leave_);
 BOTW_EXPORT(0x0241a68c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02419b50u>);

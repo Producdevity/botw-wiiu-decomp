@@ -21,6 +21,13 @@ void WaterUpDownDrivenPreAttack::enter_(ksys::act::ai::InlineParamPack* params) 
 void WaterUpDownDrivenPreAttack::calc_() { botw::abi::tail_call<void>(0x0246144cu, this); }
 void WaterUpDownDrivenPreAttack::leave_() { botw::abi::tail_call<void>(0x024618d8u, this); }
 
+void WaterUpDownDrivenPreAttack::loadParams_() {
+    botw::abi::call<void>(0x02461918u, this);
+    getStaticParam(&mTurnSpeed_s, "TurnSpeed");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x02461cb0, &WaterUpDownDrivenPreAttack::loadParams_);
 BOTW_EXPORT(0x02461ca0, &WaterUpDownDrivenPreAttack::init_);
 BOTW_EXPORT(0x02461ca4, &WaterUpDownDrivenPreAttack::enter_);
 BOTW_EXPORT(0x02461ca8, &WaterUpDownDrivenPreAttack::calc_);

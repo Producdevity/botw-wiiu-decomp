@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionMotorcycleRiddenByPlayer.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool MotorcycleRiddenByPlayer::checkDerivedRuntimeTypeInfo(
@@ -34,6 +36,12 @@ void MotorcycleRiddenByPlayer::loadParams_() {
 
 bool MotorcycleRiddenByPlayer::hasUpdateForPreDeleteCb() { return true; }
 
+bool MotorcycleRiddenByPlayer::init_(sead::Heap* heap) {
+    botw::abi::call<void>(0x03177824u, detail::fieldPtr(this, 0x68), heap);
+    return true;
+}
+
+BOTW_EXPORT(0x02083e2c, &MotorcycleRiddenByPlayer::init_);
 BOTW_EXPORT(0x02086248, &MotorcycleRiddenByPlayer::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02085c14, &MotorcycleRiddenByPlayer::loadParams_);
 

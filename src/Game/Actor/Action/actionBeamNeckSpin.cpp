@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBeamNeckSpin.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void BeamNeckSpin::loadParams_() {
@@ -25,6 +27,20 @@ bool BeamNeckSpin::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10024528u>>(type);
 }
 
+void BeamNeckSpin::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02309a88u, this);
+    mFlags.set(Flag_Changeable);
+    botw::abi::call<void>(0x02b140d4u, detail::fieldPtr(this, 0x64), 0u);
+}
+
+void BeamNeckSpin::leave_() {
+    botw::abi::call<void>(0x02b14274u, detail::fieldPtr(this, 0x64), 0u);
+    botw::abi::call<void>(0x02309b60u, this);
+}
+
+BOTW_EXPORT(0x021125c4, &BeamNeckSpin::enter_);
+BOTW_EXPORT(0x0211263c, &BeamNeckSpin::leave_);
 BOTW_EXPORT(0x02112678, &BeamNeckSpin::loadParams_);
 
 BOTW_EXPORT(0x0211291c, &BeamNeckSpin::checkDerivedRuntimeTypeInfo);

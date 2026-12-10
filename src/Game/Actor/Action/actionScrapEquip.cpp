@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionScrapEquip.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -25,6 +27,13 @@ void ScrapEquip::loadParams_() {
     getStaticParam(&mDropSpd_s, "DropSpd");
 }
 
+void ScrapEquip::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02345624u, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x100986a4u), 0u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x02398e94, &ScrapEquip::enter_);
 BOTW_EXPORT(0x023991a0, &ScrapEquip::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02398e38, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02398e8c, &ScrapEquip::init_);

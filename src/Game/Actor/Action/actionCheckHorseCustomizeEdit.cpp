@@ -13,6 +13,12 @@ bool CheckHorseCustomizeEdit::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002b258u>>(type);
 }
 
+bool CheckHorseCustomizeEdit::oneShot_() {
+    botw::abi::call<void>(0x03076cb0u, this);
+    return true;
+}
+
+BOTW_EXPORT(0x0213ea20, &CheckHorseCustomizeEdit::oneShot_);
 BOTW_EXPORT(0x0213e968, &constructAction<CheckHorseCustomizeEdit, 0x1002b29cu>);
 BOTW_EXPORT(0x0213e9cc, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0213ed08, &CheckHorseCustomizeEdit::checkDerivedRuntimeTypeInfo);

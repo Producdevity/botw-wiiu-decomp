@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionOnetimeStopASPlay.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool OnetimeStopASPlay::checkDerivedRuntimeTypeInfo(
@@ -17,6 +19,35 @@ bool OnetimeStopASPlay::checkDerivedRuntimeTypeInfo(
 void OnetimeStopASPlay::calc_() { botw::abi::tail_call<void>(0x0234565cu, this); }
 void OnetimeStopASPlay::leave_() { botw::abi::tail_call<void>(0x023fec98u, this); }
 
+void OnetimeStopASPlay::loadParams_() {
+    botw::abi::call<void>(0x023fea2cu, this);
+    getStaticParam(&mIsIgnoreSame_s, "IsIgnoreSame");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+void OnetimeStopASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    detail::vcallAt<void>(&mASName_s, 0x4, 0x1c, params);
+    u32 val_1 = detail::readField<u32>(this, 0x1c);
+    u8 val_2 = detail::readField<u8>(detail::ptrOf(mIsIgnoreSame_s), 0x0);
+    botw::abi::call<void>(0x037946f0u, this, val_1, val_2, 0u, 0u, -1.0f);
+    botw::abi::call<void>(0x02345624u, this);
+}
+
+bool OnetimeStopASPlay::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x02344914, &OnetimeStopASPlay::enter_);
+BOTW_EXPORT(0x02344aac, &OnetimeStopASPlay::isFinished);
+BOTW_EXPORT(0x02344994, &OnetimeStopASPlay::loadParams_);
 BOTW_EXPORT(0x0234498c, &OnetimeStopASPlay::calc_);
 BOTW_EXPORT(0x02344990, &OnetimeStopASPlay::leave_);
 BOTW_EXPORT(0x02344afc, &OnetimeStopASPlay::checkDerivedRuntimeTypeInfo);

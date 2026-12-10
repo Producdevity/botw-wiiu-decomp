@@ -22,6 +22,12 @@ void TakeoffFromCeilLookTarget::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void TakeoffFromCeilLookTarget::leave_() { botw::abi::tail_call<void>(0x0241d740u, this); }
 
+void TakeoffFromCeilLookTarget::loadParams_() {
+    botw::abi::call<void>(0x0241d744u, this);
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0241dd04, &TakeoffFromCeilLookTarget::loadParams_);
 BOTW_EXPORT(0x0241daa8, &TakeoffFromCeilLookTarget::init_);
 BOTW_EXPORT(0x0241daac, &TakeoffFromCeilLookTarget::enter_);
 BOTW_EXPORT(0x0241dd00, &TakeoffFromCeilLookTarget::leave_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPullOut.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PullOut::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -21,6 +23,13 @@ void PullOut::loadParams_() {
     getDynamicParam(&mTargetActor_d, "TargetActor");
 }
 
+void PullOut::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02345624u, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x10090554u), 0u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x02366bc0, &PullOut::enter_);
 BOTW_EXPORT(0x02367868, &PullOut::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02366bb8, &PullOut::init_);
 BOTW_EXPORT(0x023670b4, &PullOut::loadParams_);
