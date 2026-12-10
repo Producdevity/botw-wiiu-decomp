@@ -2,10 +2,10 @@
   "text_bytes": 36994060,
   "catalog_functions": 201784,
   "catalog_bytes": 36246484,
-  "decompiled_functions": 125665,
-  "decompiled_functions_percent": 62.277,
-  "decompiled_bytes": 7790336,
-  "decompiled_percent": 21.0583,
+  "decompiled_functions": 129442,
+  "decompiled_functions_percent": 64.1488,
+  "decompiled_bytes": 8342740,
+  "decompiled_percent": 22.5516,
   "subsystems": {
     "Game": {
       "functions": 34449,
@@ -16,47 +16,55 @@
       "bytes": 1989272
     },
     "sead": {
-      "functions": 12155,
-      "bytes": 1100624
+      "functions": 12968,
+      "bytes": 1204040
     },
-    "xlink2": {
-      "functions": 68,
-      "bytes": 9568
+    "hkStubs": {
+      "functions": 1857,
+      "bytes": 339984
     },
     "agl": {
-      "functions": 130,
-      "bytes": 6700
+      "functions": 566,
+      "bytes": 50008
+    },
+    "gsys": {
+      "functions": 425,
+      "bytes": 41572
+    },
+    "xlink2": {
+      "functions": 314,
+      "bytes": 33692
     }
   },
   "size_buckets": {
     "<=64 B": {
-      "done_functions": 92692,
+      "done_functions": 93753,
       "total_functions": 117665,
-      "done_bytes": 1039400,
+      "done_bytes": 1076364,
       "total_bytes": 1655840
     },
     "65-255 B": {
-      "done_functions": 26916,
+      "done_functions": 29133,
       "total_functions": 53404,
-      "done_bytes": 3650340,
+      "done_bytes": 3968940,
       "total_bytes": 7456988
     },
     "256-1023 B": {
-      "done_functions": 5736,
+      "done_functions": 6223,
       "total_functions": 24113,
-      "done_bytes": 2461364,
+      "done_bytes": 2638076,
       "total_bytes": 11513016
     },
     "1-4 KB": {
-      "done_functions": 306,
+      "done_functions": 317,
       "total_functions": 5869,
-      "done_bytes": 527228,
+      "done_bytes": 543052,
       "total_bytes": 10779628
     },
     ">=4 KB": {
-      "done_functions": 15,
+      "done_functions": 16,
       "total_functions": 733,
-      "done_bytes": 112004,
+      "done_bytes": 116308,
       "total_bytes": 4841012
     }
   },
