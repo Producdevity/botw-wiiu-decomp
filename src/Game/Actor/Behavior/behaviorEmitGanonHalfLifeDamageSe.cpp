@@ -1,0 +1,14 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Behavior/behaviorEmitGanonHalfLifeDamageSe.h"
+
+namespace uking::behavior {
+
+void EmitGanonHalfLifeDamageSe::enter() {
+#if BOTW_GUEST_LAYOUT
+    mIsBelowHalfLife = botw::abi::call<u8>(0x02475ae0u, static_cast<void*>(mActor), 0.5f);
+#endif
+}
+
+BOTW_EXPORT(0x029b85a4, &EmitGanonHalfLifeDamageSe::enter);
+
+} // namespace uking::behavior

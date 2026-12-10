@@ -10,6 +10,13 @@ void AirWallCollisionSpecify::enter() {
 #endif
 }
 
+void AirWallCollisionSpecify::loadParams() {
+#if BOTW_GUEST_LAYOUT
+    callParamLookup(&mAirWallCollision, 0x030ff84cu, "AirWallCollision");
+#endif
+}
+
 BOTW_EXPORT(0x029ad8fc, &AirWallCollisionSpecify::enter);
+BOTW_EXPORT(0x029ad90c, &AirWallCollisionSpecify::loadParams);
 
 } // namespace uking::behavior

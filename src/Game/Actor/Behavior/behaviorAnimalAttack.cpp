@@ -11,6 +11,14 @@ void AnimalAttack::calc() {
 #endif
 }
 
+void AnimalAttack::leave() {
+#if BOTW_GUEST_LAYOUT
+    botw::abi::call<void>(0x029ae1bcu, this);
+    botw::abi::call<void>(0x02c19c50u, static_cast<void*>(mActor), &mAttackParam);
+#endif
+}
+
 BOTW_EXPORT(0x029ae4e0, &AnimalAttack::calc);
+BOTW_EXPORT(0x029ae4f4, &AnimalAttack::leave);
 
 } // namespace uking::behavior

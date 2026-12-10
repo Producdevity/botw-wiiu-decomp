@@ -3,6 +3,43 @@
 
 namespace uking::behavior {
 
+namespace {
+#if BOTW_GUEST_LAYOUT
+struct ActionNodeView {
+    BOTW_PAD(0x00, 0x0c);
+    gptr<const be<u32>> mVtable;
+};
+BOTW_CHECK_OFFSET(ActionNodeView, mVtable, 0x0c);
+
+bool forwardChildFlag(AwarenessScale* self, u32 slot_index) {
+    const auto* self_view = reinterpret_cast<const ActionNodeView*>(self);
+    const u32 get_child_fn = static_cast<u32>(self_view->mVtable[0xd4u / 4u]);
+    auto* child = botw::abi::call<ActionNodeView*>(get_child_fn, self);
+    const u32 query_fn = static_cast<u32>(child->mVtable[slot_index]);
+    return botw::abi::call<bool>(query_fn, child);
+}
+#endif
+} // namespace
+
+void AwarenessScale::destroy(AwarenessScale* self, u32 flags) {
+#if BOTW_GUEST_LAYOUT
+    if (!self)
+        return;
+    botw::abi::call<void>(0x037b7d90u, self, 0u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(kOperatorDelete, self);
+#else
+    (void)self;
+    (void)flags;
+#endif
+}
+
+void AwarenessScale::loadParams_() {
+#if BOTW_GUEST_LAYOUT
+    callParamLookup(&mScale, 0x030e9be0u, "Scale");
+#endif
+}
+
 void AwarenessScale::handlePendingChildChange_() {
 #if BOTW_GUEST_LAYOUT
     botw::abi::tail_call<void>(0x037b7e9cu, this, static_cast<u32>(static_cast<u16>(mChildIdx)),
@@ -27,8 +64,37 @@ void AwarenessScale::postLeave() {
 #endif
 }
 
+bool AwarenessScale::isChangeable() {
+#if BOTW_GUEST_LAYOUT
+    return forwardChildFlag(this, 0x34u / 4u);
+#else
+    return false;
+#endif
+}
+
+bool AwarenessScale::isFinished() {
+#if BOTW_GUEST_LAYOUT
+    return forwardChildFlag(this, 0x2cu / 4u);
+#else
+    return false;
+#endif
+}
+
+bool AwarenessScale::isFailed() {
+#if BOTW_GUEST_LAYOUT
+    return forwardChildFlag(this, 0x24u / 4u);
+#else
+    return false;
+#endif
+}
+
+BOTW_EXPORT(0x02507664, &AwarenessScale::destroy);
+BOTW_EXPORT(0x02507804, &AwarenessScale::loadParams_);
 BOTW_EXPORT(0x025078b8, &AwarenessScale::handlePendingChildChange_);
 BOTW_EXPORT(0x025078cc, &AwarenessScale::getChild);
 BOTW_EXPORT(0x025078f4, &AwarenessScale::postLeave);
+BOTW_EXPORT(0x025079bc, &AwarenessScale::isChangeable);
+BOTW_EXPORT(0x025079f8, &AwarenessScale::isFinished);
+BOTW_EXPORT(0x02507a34, &AwarenessScale::isFailed);
 
 } // namespace uking::behavior
