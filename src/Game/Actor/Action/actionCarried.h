@@ -8,6 +8,7 @@ namespace uking::action {
 class Carried : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool hasUpdateForPreDeleteCb();
     void loadParams_();
@@ -21,6 +22,8 @@ class Carried : public ksys::act::ai::Action {
     gptr<const be<bool>> mIsOnBaseLink_s{};
     gptr<const be<bool>> mIsChangeable_s{};
     sead::SafeString mHoldOnXLinkKey_s{};
+    BOTW_PAD(0x34, 0x74);
+    u8 mConstraint[0x10]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(Carried, mBindType_s, 0x10);
@@ -31,8 +34,9 @@ class Carried : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(Carried, mIsOnBaseLink_s, 0x24);
         BOTW_CHECK_OFFSET(Carried, mIsChangeable_s, 0x28);
         BOTW_CHECK_OFFSET(Carried, mHoldOnXLinkKey_s, 0x2c);
+        BOTW_CHECK_OFFSET(Carried, mConstraint, 0xa8);
     }
 };
-BOTW_CHECK_SIZE(Carried, 0x34);
+BOTW_CHECK_SIZE(Carried, 0xb8);
 
 } // namespace uking::action

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAssassinBossIronBallAppear.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void AssassinBossIronBallAppear::loadParams_() {
@@ -11,6 +13,15 @@ void AssassinBossIronBallAppear::loadParams_() {
     getStaticParam(&mBaseOffsetY_s, "BaseOffsetY");
     getStaticParam(&mIronBallPartsName_s, "IronBallPartsName");
     getStaticParam(&mUDLimit_s, "UDLimit");
+}
+
+void AssassinBossIronBallAppear::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    const s32 count = mSpawnedFlags.mSize;
+    for (s32 i = 0; i < count; ++i)
+        detail::ptrOf(mSpawnedFlags.mBuffer)[i] = 0;
+    mSpawnCount = 0;
+    mFlags.set(Flag_Changeable);
 }
 
 void AssassinBossIronBallAppear::leave_() {}
@@ -25,6 +36,7 @@ bool AssassinBossIronBallAppear::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x020eea84, &AssassinBossIronBallAppear::loadParams_);
 
+BOTW_EXPORT(0x020ee19c, &AssassinBossIronBallAppear::enter_);
 BOTW_EXPORT(0x020eea80, &AssassinBossIronBallAppear::leave_);
 BOTW_EXPORT(0x020ef0b8, &AssassinBossIronBallAppear::checkDerivedRuntimeTypeInfo);
 

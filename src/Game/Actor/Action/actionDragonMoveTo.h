@@ -7,10 +7,16 @@ namespace uking::action {
 
 class DragonMoveTo : public ksys::act::ai::Action {
   public:
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
   protected:
+    struct TargetItem {
+        u8 data[0x18]{};
+    };
+    BOTW_CHECK_SIZE(TargetItem, 0x18);
+
     gptr<const be<f32>> mRollMax_s{};
     gptr<const be<f32>> mRollSpeed_s{};
     gptr<const be<f32>> mRollMaxSpeed_s{};
@@ -22,6 +28,7 @@ class DragonMoveTo : public ksys::act::ai::Action {
     sead::SafeString mASName_s{};
     gptr<sead::Vector3f> mFrontDir_d{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    TargetItem mTargetItems[3]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DragonMoveTo, mRollMax_s, 0x10);
@@ -35,8 +42,9 @@ class DragonMoveTo : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(DragonMoveTo, mASName_s, 0x30);
         BOTW_CHECK_OFFSET(DragonMoveTo, mFrontDir_d, 0x38);
         BOTW_CHECK_OFFSET(DragonMoveTo, mTargetPos_d, 0x3c);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mTargetItems, 0x40);
     }
 };
-BOTW_CHECK_SIZE(DragonMoveTo, 0x40);
+BOTW_CHECK_SIZE(DragonMoveTo, 0x88);
 
 } // namespace uking::action

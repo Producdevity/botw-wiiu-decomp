@@ -15,6 +15,27 @@ void SetImpulseDamageMin::loadParams_() {
 
 bool SetImpulseDamageMin::init_(sead::Heap* heap) { return true; }
 
+void SetImpulseDamageMin::enter_(ksys::act::ai::InlineParamPack* params) {
+    void* actor = detail::ptrOf(mActor);
+    const f32 dmg_f = detail::vcallAt<f32>(this, 0x0c, 0x104);
+    const s32 dmg = static_cast<s32>(dmg_f);
+
+    s32 level = static_cast<s32>(*detail::ptrOf(mReactionLevel_s));
+    if (level < 0) {
+        level = (dmg - 1) / 4;
+        if (level < 0)
+            level = 0;
+        else if (level > 2)
+            level = 2;
+    }
+
+    const u8 is_guardable = *reinterpret_cast<const u8*>(detail::ptrOf(mIsGuardable_s));
+    const u8 is_guarantee = *reinterpret_cast<const u8*>(detail::ptrOf(mIsGuarantee_s));
+    botw::abi::call<void>(0x02951370u, actor, dmg, static_cast<u32>(level) & 0xffu,
+                          static_cast<u32>(is_guardable), static_cast<u32>(is_guarantee), 0u, 0u);
+    mFlags.set(0x04);
+}
+
 bool SetImpulseDamageMin::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -27,6 +48,7 @@ void SetImpulseDamageMin::leave_() {
     botw::abi::tail_call<void>(0x0295163cu, detail::ptrOf(mActor));
 }
 
+BOTW_EXPORT(0x023a68a8, &SetImpulseDamageMin::enter_);
 BOTW_EXPORT(0x023a6964, &SetImpulseDamageMin::leave_);
 BOTW_EXPORT(0x023a696c, &SetImpulseDamageMin::loadParams_);
 

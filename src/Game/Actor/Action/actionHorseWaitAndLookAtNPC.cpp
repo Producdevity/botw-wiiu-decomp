@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHorseWaitAndLookAtNPC.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -17,9 +18,21 @@ bool HorseWaitAndLookAtNPC::checkDerivedRuntimeTypeInfo(
 bool HorseWaitAndLookAtNPC::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x032d3658u, this, heap);
 }
+void HorseWaitAndLookAtNPC::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x032d3660u, this, params);
+    if (auto* flags = detail::vcallAt<be<u32>*>(detail::ptrOf(mActor), 0xe8, 0x41c))
+        *flags = static_cast<u32>(*flags) | 0x00200000u;
+}
+void HorseWaitAndLookAtNPC::leave_() {
+    botw::abi::call<void>(0x032d44a4u, this);
+    if (auto* flags = detail::vcallAt<be<u32>*>(detail::ptrOf(mActor), 0xe8, 0x41c))
+        *flags = static_cast<u32>(*flags) & ~0x00200000u;
+}
 void HorseWaitAndLookAtNPC::loadParams_() { botw::abi::tail_call<void>(0x032d44e0u, this); }
 
 BOTW_EXPORT(0x0229eb08, &HorseWaitAndLookAtNPC::init_);
+BOTW_EXPORT(0x0229eb0c, &HorseWaitAndLookAtNPC::enter_);
+BOTW_EXPORT(0x0229ed54, &HorseWaitAndLookAtNPC::leave_);
 BOTW_EXPORT(0x0229edb0, &HorseWaitAndLookAtNPC::loadParams_);
 BOTW_EXPORT(0x0229eab4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x032d3604u>);
 BOTW_EXPORT(0x0229ee88, &HorseWaitAndLookAtNPC::checkDerivedRuntimeTypeInfo);

@@ -55,7 +55,14 @@ bool NPCAnchorWait::init_(sead::Heap* heap) {
     }
 }
 
+void NPCAnchorWait::leave_() {
+    mIsWaiting = false;
+    if (auto* ctrl = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x16c))
+        botw::abi::call<void>(0x03467dd8u, ctrl);
+}
+
 BOTW_EXPORT(0x0230c0d8, &NPCAnchorWait::init_);
+BOTW_EXPORT(0x0230c72c, &NPCAnchorWait::leave_);
 BOTW_EXPORT(0x0230c774, &NPCAnchorWait::loadParams_);
 BOTW_EXPORT(0x0230cf8c, &NPCAnchorWait::checkDerivedRuntimeTypeInfo);
 

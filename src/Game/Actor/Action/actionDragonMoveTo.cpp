@@ -10,6 +10,11 @@ bool DragonMoveTo::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100344f0u>>(type);
 }
 
+void DragonMoveTo::leave_() {
+    for (s32 i = 0; i < 3; ++i)
+        botw::abi::call<void>(0x0383f67cu, &mTargetItems[i]);
+}
+
 void DragonMoveTo::loadParams_() {
     getStaticParam(&mRollMax_s, "RollMax");
     getStaticParam(&mRollSpeed_s, "RollSpeed");
@@ -25,6 +30,7 @@ void DragonMoveTo::loadParams_() {
 }
 
 BOTW_EXPORT(0x0216e5a4, &DragonMoveTo::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0216db7c, &DragonMoveTo::leave_);
 BOTW_EXPORT(0x0216dbe4, &DragonMoveTo::loadParams_);
 
 } // namespace uking::action

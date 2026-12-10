@@ -1,7 +1,25 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkSeparateThreeASPart.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+bool ForkSeparateThreeASPart::init_(sead::Heap* heap) {
+    (void)heap;
+    for (s32 i = 0; i < 2; ++i) {
+        mExtraSlots[i].mIdxB = -1;
+        mExtraSlots[i].mIdxA = -1;
+    }
+    mRootSlot.mIdxB = -1;
+    mRootSlot.mIdxA = -1;
+    if (auto* model = detail::readPtr(detail::ptrOf(mActor), 0x330)) {
+        botw::abi::call<void>(0x0398863cu, mRootSlot.mRes, model, &mRootNode_s);
+        botw::abi::call<void>(0x0398863cu, mExtraSlots[0].mRes, model, &mSlot1StartNode_s);
+        botw::abi::call<void>(0x0398863cu, mExtraSlots[1].mRes, model, &mSlot2StartNode_s);
+    }
+    return true;
+}
 
 bool ForkSeparateThreeASPart::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -19,6 +37,7 @@ void ForkSeparateThreeASPart::loadParams_() {
 
 void ForkSeparateThreeASPart::calc_() {}
 
+BOTW_EXPORT(0x0221bfa8, &ForkSeparateThreeASPart::init_);
 BOTW_EXPORT(0x0221c438, &ForkSeparateThreeASPart::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0221c2c4, &ForkSeparateThreeASPart::loadParams_);
 

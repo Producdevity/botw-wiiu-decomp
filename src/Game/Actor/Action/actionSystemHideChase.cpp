@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSystemHideChase.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -17,6 +18,10 @@ bool SystemHideChase::checkDerivedRuntimeTypeInfo(
 bool SystemHideChase::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02419ba4u, this, heap);
 }
+void SystemHideChase::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02419d64u, this, params);
+    botw::abi::call<void>(0x0339ded4u, detail::ptrOf(mActor), detail::ptrOf(mTargetPos_d));
+}
 void SystemHideChase::leave_() { botw::abi::tail_call<void>(0x0241a10cu, this); }
 
 void SystemHideChase::loadParams_() {
@@ -26,6 +31,7 @@ void SystemHideChase::loadParams_() {
 
 BOTW_EXPORT(0x0241a758, &SystemHideChase::loadParams_);
 BOTW_EXPORT(0x0241a6e0, &SystemHideChase::init_);
+BOTW_EXPORT(0x0241a6e4, &SystemHideChase::enter_);
 BOTW_EXPORT(0x0241a754, &SystemHideChase::leave_);
 BOTW_EXPORT(0x0241a68c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02419b50u>);
 BOTW_EXPORT(0x0241ab78, &SystemHideChase::checkDerivedRuntimeTypeInfo);

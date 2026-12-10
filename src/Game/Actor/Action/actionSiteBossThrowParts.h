@@ -8,6 +8,7 @@ namespace uking::action {
 class SiteBossThrowParts : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
@@ -29,6 +30,7 @@ class SiteBossThrowParts : public ksys::act::ai::Action {
     gptr<const sead::Vector3f> mDirMaxAngle_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<gptr<ksys::act::BaseProcHandle>> mIgniteBaseProcHandle_d{};
+    sead::Vector3f mStartTargetPos{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossThrowParts, mIgniteSpeed_s, 0x10);
@@ -47,8 +49,9 @@ class SiteBossThrowParts : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(SiteBossThrowParts, mDirMaxAngle_s, 0x50);
         BOTW_CHECK_OFFSET(SiteBossThrowParts, mTargetPos_d, 0x54);
         BOTW_CHECK_OFFSET(SiteBossThrowParts, mIgniteBaseProcHandle_d, 0x58);
+        BOTW_CHECK_OFFSET(SiteBossThrowParts, mStartTargetPos, 0x5c);
     }
 };
-BOTW_CHECK_SIZE(SiteBossThrowParts, 0x5c);
+BOTW_CHECK_SIZE(SiteBossThrowParts, 0x68);
 
 } // namespace uking::action

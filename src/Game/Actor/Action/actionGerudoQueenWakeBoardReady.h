@@ -7,8 +7,18 @@ namespace uking::action {
 
 class GerudoQueenWakeBoardReady : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+  protected:
+    be<u32> mEffectHandleHi{};
+    be<u32> mEffectHandleLo{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(GerudoQueenWakeBoardReady, mEffectHandleHi, 0x10);
+        BOTW_CHECK_OFFSET(GerudoQueenWakeBoardReady, mEffectHandleLo, 0x14);
+    }
 };
-BOTW_CHECK_SIZE(GerudoQueenWakeBoardReady, 0x10);
+BOTW_CHECK_SIZE(GerudoQueenWakeBoardReady, 0x18);
 
 } // namespace uking::action

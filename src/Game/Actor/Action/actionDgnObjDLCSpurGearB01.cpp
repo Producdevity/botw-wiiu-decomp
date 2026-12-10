@@ -15,10 +15,20 @@ bool DgnObjDLCSpurGearB01::checkDerivedRuntimeTypeInfo(
 bool DgnObjDLCSpurGearB01::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x0224dd90u, this, heap);
 }
+void DgnObjDLCSpurGearB01::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x0224dde0u, this, params);
+    const f64 z = static_cast<f32>(mStartPos.z);
+    const f64 y = static_cast<f32>(mStartPos.y);
+    mSavedPos.z = static_cast<f32>(z);
+    const f64 x = static_cast<f32>(mStartPos.x);
+    mSavedPos.y = static_cast<f32>(y);
+    mSavedPos.x = static_cast<f32>(x);
+}
 void DgnObjDLCSpurGearB01::leave_() { botw::abi::tail_call<void>(0x0224e464u, this); }
 void DgnObjDLCSpurGearB01::loadParams_() { botw::abi::tail_call<void>(0x0224e508u, this); }
 
 BOTW_EXPORT(0x02075e84, &DgnObjDLCSpurGearB01::init_);
+BOTW_EXPORT(0x02075e88, &DgnObjDLCSpurGearB01::enter_);
 BOTW_EXPORT(0x02075f3c, &DgnObjDLCSpurGearB01::leave_);
 BOTW_EXPORT(0x02075f40, &DgnObjDLCSpurGearB01::loadParams_);
 BOTW_EXPORT(0x02075e30, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0224dd18u>);

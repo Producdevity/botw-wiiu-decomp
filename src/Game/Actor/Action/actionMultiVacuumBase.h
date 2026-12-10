@@ -8,6 +8,7 @@ namespace uking::action {
 class MultiVacuumBase : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void leave_();
     void loadParams_();
 
   protected:
@@ -27,6 +28,10 @@ class MultiVacuumBase : public ksys::act::ai::Action {
     sead::SafeString mLoopAS_s{};
     sead::SafeString mEndAS_s{};
     gptr<const sead::Vector3f> mVacuumPosOffset_s{};
+    BOTW_PAD(0x5c, 0x58);
+    gptr<char> mVacuumBoneBuf{};
+    BOTW_PAD(0xb8, 0x04);
+    be<s32> mVacuumBoneBufSize{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(MultiVacuumBase, mTime_s, 0x10);
@@ -45,8 +50,10 @@ class MultiVacuumBase : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(MultiVacuumBase, mLoopAS_s, 0x48);
         BOTW_CHECK_OFFSET(MultiVacuumBase, mEndAS_s, 0x50);
         BOTW_CHECK_OFFSET(MultiVacuumBase, mVacuumPosOffset_s, 0x58);
+        BOTW_CHECK_OFFSET(MultiVacuumBase, mVacuumBoneBuf, 0xb4);
+        BOTW_CHECK_OFFSET(MultiVacuumBase, mVacuumBoneBufSize, 0xbc);
     }
 };
-BOTW_CHECK_SIZE(MultiVacuumBase, 0x5c);
+BOTW_CHECK_SIZE(MultiVacuumBase, 0xc0);
 
 } // namespace uking::action

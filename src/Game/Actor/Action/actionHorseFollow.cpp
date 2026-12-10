@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHorseFollow.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -16,7 +17,17 @@ bool HorseFollow::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 bool HorseFollow::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02281eacu, this, heap);
 }
+void HorseFollow::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02281eb4u, this, params);
+    if (auto* flags = detail::vcallAt<be<u32>*>(detail::ptrOf(mActor), 0xe8, 0x41c))
+        *flags = static_cast<u32>(*flags) & ~0x00200000u;
+}
 void HorseFollow::calc_() { botw::abi::tail_call<void>(0x022820f4u, this); }
+void HorseFollow::leave_() {
+    botw::abi::call<void>(0x022831f8u, this);
+    if (auto* flags = detail::vcallAt<be<u32>*>(detail::ptrOf(mActor), 0xe8, 0x41c))
+        *flags = static_cast<u32>(*flags) & ~0x00200000u;
+}
 
 void HorseFollow::loadParams_() {
     botw::abi::call<void>(0x022832e8u, this);
@@ -26,7 +37,9 @@ void HorseFollow::loadParams_() {
 
 BOTW_EXPORT(0x022814ac, &HorseFollow::loadParams_);
 BOTW_EXPORT(0x022813ec, &HorseFollow::init_);
+BOTW_EXPORT(0x022813f0, &HorseFollow::enter_);
 BOTW_EXPORT(0x0228144c, &HorseFollow::calc_);
+BOTW_EXPORT(0x02281450, &HorseFollow::leave_);
 BOTW_EXPORT(0x02281398, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02281e58u>);
 BOTW_EXPORT(0x02281c34, &HorseFollow::checkDerivedRuntimeTypeInfo);
 

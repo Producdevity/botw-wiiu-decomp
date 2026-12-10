@@ -27,7 +27,13 @@ void NPCWaitAction::calc_() {
     detail::setFailed(this);
 }
 
+void NPCWaitAction::leave_() {
+    if (auto* animal = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x16c))
+        botw::abi::call<void>(0x03467dd8u, animal);
+}
+
 BOTW_EXPORT(0x03328fa4, &NPCWaitAction::calc_);
+BOTW_EXPORT(0x03329004, &NPCWaitAction::leave_);
 BOTW_EXPORT(0x03329040, &NPCWaitAction::loadParams_);
 BOTW_EXPORT(0x033291b0, &NPCWaitAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x03329274, &ksys::act::ai::ActionBase::destroyActionDefault);
