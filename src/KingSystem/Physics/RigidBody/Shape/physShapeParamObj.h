@@ -6,13 +6,7 @@
 #include "container/seadBuffer.h"
 #include "math/seadVector.h"
 #include "utility/aglParameter.h"
-
-namespace agl::utl {
-struct ResParameterObj {
-    gptr<const void> mData;
-};
-BOTW_CHECK_SIZE(ResParameterObj, 4);
-} // namespace agl::utl
+#include "utility/aglResParameter.h"
 
 namespace sead {
 class Heap;
