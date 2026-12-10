@@ -3,6 +3,7 @@
   "catalog_functions": 201784,
   "catalog_bytes": 36246484,
   "decompiled_functions": 110980,
+  "decompiled_functions_percent": 54.9994,
   "decompiled_bytes": 5595404,
   "decompiled_percent": 15.1251,
   "subsystems": {
