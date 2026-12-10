@@ -1,0 +1,31 @@
+// Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Behavior/behaviorFootstepReactionChanger.h"
+
+namespace uking::behavior {
+
+namespace {
+#if BOTW_GUEST_LAYOUT
+struct SoundComponentView {
+    BOTW_PAD(0x00, 0x70);
+    gptr<void> mFootstepCtrl;
+};
+BOTW_CHECK_OFFSET(SoundComponentView, mFootstepCtrl, 0x70);
+
+struct ActorSoundView {
+    BOTW_PAD(0x00, 0x398);
+    gptr<SoundComponentView> mSound;
+};
+BOTW_CHECK_OFFSET(ActorSoundView, mSound, 0x398);
+#endif
+} // namespace
+
+void FootstepReactionChanger::leave() {
+#if BOTW_GUEST_LAYOUT
+    const auto* actor = reinterpret_cast<const ActorSoundView*>(static_cast<const void*>(mActor));
+    botw::abi::tail_call<void>(0x038311e0u, static_cast<void*>(actor->mSound->mFootstepCtrl));
+#endif
+}
+
+BOTW_EXPORT(0x0329d184, &FootstepReactionChanger::leave);
+
+} // namespace uking::behavior
