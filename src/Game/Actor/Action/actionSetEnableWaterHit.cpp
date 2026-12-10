@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSetEnableWaterHit.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,17 @@ void SetEnableWaterHit::loadParams_() { getStaticParam(&mWaterHit_s, "WaterHit")
 
 void SetEnableWaterHit::calc_() {}
 
+void SetEnableWaterHit::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0xf4);
+    if (val_1 == 0) {
+        return;
+    }
+    u8 val_2 = detail::readField<u8>(detail::ptrOf(mWaterHit_s), 0x0);
+    botw::abi::tail_call<void>(0x03487ae4u, val_1, val_2);
+}
+
+BOTW_EXPORT(0x0209213c, &SetEnableWaterHit::enter_);
 BOTW_EXPORT(0x02092284, &SetEnableWaterHit::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020920e0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02092134, &SetEnableWaterHit::init_);

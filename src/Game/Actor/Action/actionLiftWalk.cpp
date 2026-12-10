@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionLiftWalk.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -18,6 +20,13 @@ void LiftWalk::calc_() { botw::abi::tail_call<void>(0x022f90a4u, this); }
 void LiftWalk::leave_() { botw::abi::tail_call<void>(0x022fa2f8u, this); }
 void LiftWalk::loadParams_() { botw::abi::tail_call<void>(0x022f9758u, this); }
 
+void LiftWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x022f89fcu, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x10079bf8u), 0u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x022e5a98, &LiftWalk::enter_);
 BOTW_EXPORT(0x022e5ae8, &LiftWalk::calc_);
 BOTW_EXPORT(0x022e5aec, &LiftWalk::leave_);
 BOTW_EXPORT(0x022e5af0, &LiftWalk::loadParams_);

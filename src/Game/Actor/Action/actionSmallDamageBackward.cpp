@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSmallDamageBackward.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void SmallDamageBackward::loadParams_() {
@@ -26,6 +28,15 @@ bool SmallDamageBackward::init_(sead::Heap* heap) {
 void SmallDamageBackward::calc_() { botw::abi::tail_call<void>(0x022c42b8u, this); }
 void SmallDamageBackward::leave_() { botw::abi::tail_call<void>(0x022c4430u, this); }
 
+void SmallDamageBackward::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x022c4284u, this);
+    detail::vcallAt<void>(&mASName_s, 0x4, 0x1c);
+    u32 val_1 = detail::readField<u32>(this, 0x90);
+    botw::abi::call<void>(0x037946f0u, this, val_1, 0u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x023ec138, &SmallDamageBackward::enter_);
 BOTW_EXPORT(0x023ec134, &SmallDamageBackward::init_);
 BOTW_EXPORT(0x023ec198, &SmallDamageBackward::calc_);
 BOTW_EXPORT(0x023ec19c, &SmallDamageBackward::leave_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFlyingCharacterFreeFallDie.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool FlyingCharacterFreeFallDie::checkDerivedRuntimeTypeInfo(
@@ -26,6 +28,13 @@ void FlyingCharacterFreeFallDie::loadParams_() {
     getStaticParam(&mOnGroundAS_s, "OnGroundAS");
 }
 
+void FlyingCharacterFreeFallDie::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x021d830cu, this);
+    botw::abi::call<void>(0x02b62e04u, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x021d8aec, &FlyingCharacterFreeFallDie::enter_);
 BOTW_EXPORT(0x021d8b28, &FlyingCharacterFreeFallDie::loadParams_);
 BOTW_EXPORT(0x021d8ae8, &FlyingCharacterFreeFallDie::init_);
 BOTW_EXPORT(0x021d8b20, &FlyingCharacterFreeFallDie::calc_);

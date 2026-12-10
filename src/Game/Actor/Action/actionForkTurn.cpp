@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkTurn.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ForkTurn::loadParams_() {
@@ -27,6 +29,15 @@ bool ForkTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005b22cu>>(type);
 }
 
+void ForkTurn::leave_() {
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsFinishForceStopRot_s), 0x0);
+    if (val_1 == 0) {
+        return;
+    }
+    botw::abi::tail_call<void>(0x02b746c0u, detail::ptrOf(mActor), 0.0f);
+}
+
+BOTW_EXPORT(0x022275ac, &ForkTurn::leave_);
 BOTW_EXPORT(0x022275cc, &ForkTurn::loadParams_);
 
 BOTW_EXPORT(0x02226e7c, &ksys::act::ai::ActionBase::destroyActionDefault);

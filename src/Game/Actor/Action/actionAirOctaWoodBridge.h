@@ -7,6 +7,8 @@ namespace uking::action {
 
 class AirOctaWoodBridge : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(AirOctaWoodBridge, 0x10);

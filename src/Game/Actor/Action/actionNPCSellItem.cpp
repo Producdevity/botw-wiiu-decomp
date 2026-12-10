@@ -12,6 +12,12 @@ bool NPCSellItem::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10085e34u>>(type);
 }
 
+bool NPCSellItem::oneShot_() {
+    botw::abi::call<void>(0x03075d40u, this);
+    return true;
+}
+
+BOTW_EXPORT(0x0232192c, &NPCSellItem::oneShot_);
 BOTW_EXPORT(0x02321874, &constructAction<NPCSellItem, 0x10085e78u>);
 BOTW_EXPORT(0x023218d8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02321c14, &NPCSellItem::checkDerivedRuntimeTypeInfo);

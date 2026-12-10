@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGolemThrowPartsToTarget.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool GolemThrowPartsToTarget::checkDerivedRuntimeTypeInfo(
@@ -31,6 +33,19 @@ void GolemThrowPartsToTarget::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool GolemThrowPartsToTarget::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x02265880, &GolemThrowPartsToTarget::isFinished);
 BOTW_EXPORT(0x02265098, &GolemThrowPartsToTarget::loadParams_);
 BOTW_EXPORT(0x02265088, &GolemThrowPartsToTarget::init_);
 BOTW_EXPORT(0x0226508c, &GolemThrowPartsToTarget::enter_);

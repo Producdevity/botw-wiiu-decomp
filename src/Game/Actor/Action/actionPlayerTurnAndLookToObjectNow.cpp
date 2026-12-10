@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPlayerTurnAndLookToObjectNow.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PlayerTurnAndLookToObjectNow::checkDerivedRuntimeTypeInfo(
@@ -21,6 +23,47 @@ bool PlayerTurnAndLookToObjectNow::init_(sead::Heap* heap) {
 }
 void PlayerTurnAndLookToObjectNow::loadParams_() { botw::abi::tail_call<void>(0x0235e218u, this); }
 
+void PlayerTurnAndLookToObjectNow::calc_() {
+    botw::abi::call<void>(0x02432950u, this);
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    u32 res_2 = detail::vcallAt<u32>(this, 0xc, 0x2c);
+    if (res_2 != 0) {
+        if (res_1 == 0) {
+            return;
+        }
+        botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+        return;
+    } else {
+        u32 res_3 = detail::vcallAt<u32>(this, 0xc, 0x24);
+        if (res_3 == 0) {
+            if (res_1 == 0) {
+                return;
+            }
+            detail::vcallAt<void>(this, 0xc, 0x14c, res_1);
+            return;
+        } else {
+            if (res_1 == 0) {
+                return;
+            }
+            botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+            return;
+        }
+    }
+}
+
+void PlayerTurnAndLookToObjectNow::leave_() {
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        detail::writeField<u8>(detail::ptrOf(mActor), 0x2434, static_cast<u8>(1u));
+        return;
+    }
+    botw::abi::call<void>(0x0344a2b8u, res_1, 1.0f);
+    botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+    detail::writeField<u8>(detail::ptrOf(mActor), 0x2434, static_cast<u8>(1u));
+}
+
+BOTW_EXPORT(0x0235f090, &PlayerTurnAndLookToObjectNow::calc_);
+BOTW_EXPORT(0x0235f158, &PlayerTurnAndLookToObjectNow::leave_);
 BOTW_EXPORT(0x0235ef18, &PlayerTurnAndLookToObjectNow::init_);
 BOTW_EXPORT(0x0235f1c8, &PlayerTurnAndLookToObjectNow::loadParams_);
 BOTW_EXPORT(0x0235eec4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0235e164u>);

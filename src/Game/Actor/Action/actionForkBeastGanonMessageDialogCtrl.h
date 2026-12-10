@@ -7,6 +7,8 @@ namespace uking::action {
 
 class ForkBeastGanonMessageDialogCtrl : public ksys::act::ai::Action {
   public:
+    void calc_();
+    void leave_();
     void loadParams_();
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);

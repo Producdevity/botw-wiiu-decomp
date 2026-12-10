@@ -7,6 +7,7 @@ namespace uking::action {
 
 class WillBallAttack : public ksys::act::ai::Action {
   public:
+    void leave_();
     void loadParams_();
     bool init_(sead::Heap* heap);
     void calc_();

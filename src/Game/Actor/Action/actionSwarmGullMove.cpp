@@ -23,6 +23,12 @@ void SwarmGullMove::loadParams_() {
     getMapUnitParam(&mCrySoundIntervalMax_m, "CrySoundIntervalMax");
 }
 
+void SwarmGullMove::leave_() {
+    botw::abi::call<void>(0x0240ab54u, this);
+    botw::abi::call<void>(0x0240c03cu, this);
+}
+
+BOTW_EXPORT(0x0240c164, &SwarmGullMove::leave_);
 BOTW_EXPORT(0x0240c5b4, &SwarmGullMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0240c198, &SwarmGullMove::loadParams_);
 

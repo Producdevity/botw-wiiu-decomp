@@ -7,6 +7,9 @@ namespace uking::action {
 
 class SeqPunchByASEvent : public ksys::act::ai::Action {
   public:
+    void calc_();
+    void leave_();
+    bool isFinished() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

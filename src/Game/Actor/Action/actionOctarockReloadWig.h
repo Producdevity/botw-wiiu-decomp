@@ -7,6 +7,9 @@ namespace uking::action {
 
 class OctarockReloadWig : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    bool isFinished() const;
+    bool isFailed() const;
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };

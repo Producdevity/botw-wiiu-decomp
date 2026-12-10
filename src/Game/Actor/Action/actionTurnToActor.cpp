@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTurnToActor.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void TurnToActor::loadParams_() {
@@ -25,6 +27,16 @@ bool TurnToActor::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x031196d4u, this, heap);
 }
 
+void TurnToActor::leave_() {
+    botw::abi::call<void>(0x03119aa0u, this);
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
+    if (val_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x0370e02cu, val_1);
+}
+
+BOTW_EXPORT(0x03117ff8, &TurnToActor::leave_);
 BOTW_EXPORT(0x03117f84, &TurnToActor::init_);
 BOTW_EXPORT(0x03118038, &TurnToActor::loadParams_);
 

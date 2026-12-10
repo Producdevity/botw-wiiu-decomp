@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWaterUpDownAnmDrivenMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void WaterUpDownAnmDrivenMove::loadParams_() {
@@ -19,6 +21,13 @@ bool WaterUpDownAnmDrivenMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bbea0u>>(type);
 }
 
+void WaterUpDownAnmDrivenMove::leave_() {
+    u32 res_1 =
+        botw::abi::call<u32>(0x02b61950u, detail::fieldPtr(this, 0x2c), detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b616bcu, detail::fieldPtr(this, 0x2c), res_1);
+}
+
+BOTW_EXPORT(0x024618d8, &WaterUpDownAnmDrivenMove::leave_);
 BOTW_EXPORT(0x02461918, &WaterUpDownAnmDrivenMove::loadParams_);
 BOTW_EXPORT(0x02461b10, &WaterUpDownAnmDrivenMove::checkDerivedRuntimeTypeInfo);
 

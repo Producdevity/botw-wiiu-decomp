@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkFlyToTargetDirect.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkFlyToTargetDirect::checkDerivedRuntimeTypeInfo(
@@ -25,6 +27,16 @@ void ForkFlyToTargetDirect::loadParams_() {
     getStaticParam(&mOnGround_s, "OnGround");
 }
 
+void ForkFlyToTargetDirect::leave_() {
+    botw::abi::call<void>(0x0223175cu, this);
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mOnEndForceStop_s), 0x0);
+    if (val_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x0339e0c0u, detail::ptrOf(mActor), detail::globalPtr(0x10549dd0u));
+}
+
+BOTW_EXPORT(0x02204b84, &ForkFlyToTargetDirect::leave_);
 BOTW_EXPORT(0x0220508c, &ForkFlyToTargetDirect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022047f8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022316e4u>);
 BOTW_EXPORT(0x0220484c, &ForkFlyToTargetDirect::init_);

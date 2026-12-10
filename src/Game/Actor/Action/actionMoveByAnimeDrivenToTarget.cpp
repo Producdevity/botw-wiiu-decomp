@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionMoveByAnimeDrivenToTarget.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void MoveByAnimeDrivenToTarget::loadParams_() {
@@ -23,6 +25,13 @@ bool MoveByAnimeDrivenToTarget::init_(sead::Heap* heap) {
 }
 void MoveByAnimeDrivenToTarget::leave_() { botw::abi::tail_call<void>(0x022fac4cu, this); }
 
+void MoveByAnimeDrivenToTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x022fa48cu, this);
+    botw::abi::call<void>(0x02000d8cu, detail::fieldPtr(this, 0x34), 0.0f);
+}
+
+BOTW_EXPORT(0x022fbb84, &MoveByAnimeDrivenToTarget::enter_);
 BOTW_EXPORT(0x022fbb80, &MoveByAnimeDrivenToTarget::init_);
 BOTW_EXPORT(0x022fc168, &MoveByAnimeDrivenToTarget::leave_);
 BOTW_EXPORT(0x022fc16c, &MoveByAnimeDrivenToTarget::loadParams_);

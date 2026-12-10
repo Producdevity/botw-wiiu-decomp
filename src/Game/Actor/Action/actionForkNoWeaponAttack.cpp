@@ -28,6 +28,12 @@ void ForkNoWeaponAttack::loadParams_() {
     getStaticParam(&mSeqBank_s, "SeqBank");
 }
 
+void ForkNoWeaponAttack::leave_() {
+    botw::abi::call<void>(0x02217c54u, this);
+    botw::abi::call<void>(0x022177b0u, this);
+}
+
+BOTW_EXPORT(0x022169d8, &ForkNoWeaponAttack::leave_);
 BOTW_EXPORT(0x02216a0c, &ForkNoWeaponAttack::loadParams_);
 BOTW_EXPORT(0x022168e0, &ForkNoWeaponAttack::init_);
 BOTW_EXPORT(0x022168e4, &ForkNoWeaponAttack::enter_);

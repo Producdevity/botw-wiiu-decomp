@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayASForTimeline : public ksys::act::ai::Action {
   public:
+    void leave_();
     void loadParams_();
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();

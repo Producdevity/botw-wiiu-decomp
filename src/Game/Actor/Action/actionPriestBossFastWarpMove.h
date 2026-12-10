@@ -7,6 +7,8 @@ namespace uking::action {
 
 class PriestBossFastWarpMove : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
+    void leave_();
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGetUp.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool GetUp::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -20,6 +22,17 @@ void GetUp::loadParams_() {
     getStaticParam(&mRotRatio_s, "RotRatio");
 }
 
+void GetUp::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02255064u, this);
+    detail::writeField<f32>(this, 0xf4, 0.0f);
+    detail::writeField<f32>(this, 0xf8, 0.0f);
+}
+
+bool GetUp::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+
+BOTW_EXPORT(0x022544d0, &GetUp::enter_);
+BOTW_EXPORT(0x022549ec, &GetUp::isFinished);
 BOTW_EXPORT(0x02254514, &GetUp::loadParams_);
 BOTW_EXPORT(0x022544cc, &GetUp::init_);
 BOTW_EXPORT(0x0225450c, &GetUp::calc_);

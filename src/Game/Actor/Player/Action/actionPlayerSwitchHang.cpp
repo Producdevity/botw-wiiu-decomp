@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSwitchHang.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,12 @@ bool PlayerSwitchHang::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101daf0cu>>(type);
 }
 
+bool PlayerSwitchHang::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02ce7c7c, &PlayerSwitchHang::isChangeable);
 BOTW_EXPORT(0x02ce7ae8, &PlayerSwitchHang::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ce7c28, &ksys::act::ai::ActionBase::destroyActionDefault);
 

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGuardianAimBeam.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void GuardianAimBeam::loadParams_() {
@@ -24,6 +26,12 @@ bool GuardianAimBeam::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10067d08u>>(type);
 }
 
+void GuardianAimBeam::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::vcallAt<void>(this, 0xc, 0x104, detail::globalPtr(0x10067d38u));
+}
+
+BOTW_EXPORT(0x0226cfd8, &GuardianAimBeam::enter_);
 BOTW_EXPORT(0x0226d07c, &GuardianAimBeam::loadParams_);
 
 BOTW_EXPORT(0x0226cfd0, &GuardianAimBeam::init_);

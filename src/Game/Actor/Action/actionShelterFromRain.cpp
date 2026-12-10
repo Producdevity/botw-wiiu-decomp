@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionShelterFromRain.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ShelterFromRain::loadParams_() {
@@ -22,6 +24,12 @@ void ShelterFromRain::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::tail_call<void>(0x0327eeccu, this, params);
 }
 
+void ShelterFromRain::calc_() {
+    botw::abi::call<void>(0x0327eed4u, this);
+    detail::writeField<u8>(this, 0x29, static_cast<u8>(0u));
+}
+
+BOTW_EXPORT(0x023ac7c8, &ShelterFromRain::calc_);
 BOTW_EXPORT(0x023ac7c4, &ShelterFromRain::enter_);
 BOTW_EXPORT(0x023ac800, &ShelterFromRain::loadParams_);
 

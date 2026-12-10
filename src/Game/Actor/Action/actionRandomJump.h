@@ -7,6 +7,8 @@ namespace uking::action {
 
 class RandomJump : public ksys::act::ai::Action {
   public:
+    void leave_();
+    bool isFinished() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkToggleFreeMoving.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -22,6 +24,20 @@ void ForkToggleFreeMoving::loadParams_() {
 
 void ForkToggleFreeMoving::calc_() {}
 
+void ForkToggleFreeMoving::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mEnterChoice_s), 0x0);
+    botw::abi::call<void>(0x0207d948u, this, val_1);
+    mFlags.set(Flag_Changeable);
+}
+
+void ForkToggleFreeMoving::leave_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mLeaveChoice_s), 0x0);
+    botw::abi::tail_call<void>(0x0207d948u, this, val_1);
+}
+
+BOTW_EXPORT(0x0207d96c, &ForkToggleFreeMoving::enter_);
+BOTW_EXPORT(0x0207d9b0, &ForkToggleFreeMoving::leave_);
 BOTW_EXPORT(0x0207db30, &ForkToggleFreeMoving::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0207d798, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0207d7ec, &ForkToggleFreeMoving::init_);

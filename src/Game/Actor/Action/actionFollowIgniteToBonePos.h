@@ -7,6 +7,9 @@ namespace uking::action {
 
 class FollowIgniteToBonePos : public ksys::act::ai::Action {
   public:
+    void calc_();
+    void leave_();
+    bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

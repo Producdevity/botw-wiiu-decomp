@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGuardianMiniWait.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool GuardianMiniWait::checkDerivedRuntimeTypeInfo(
@@ -26,6 +28,13 @@ void GuardianMiniWait::loadParams_() {
     getDynamicParam(&mDynBackWeaponIdx_d, "DynBackWeaponIdx");
 }
 
+void GuardianMiniWait::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02446560u, this);
+    detail::vcallAt<void>(this, 0xc, 0x104);
+}
+
+BOTW_EXPORT(0x02274808, &GuardianMiniWait::enter_);
 BOTW_EXPORT(0x022749f0, &GuardianMiniWait::loadParams_);
 BOTW_EXPORT(0x022747b4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02275640, &GuardianMiniWait::checkDerivedRuntimeTypeInfo);

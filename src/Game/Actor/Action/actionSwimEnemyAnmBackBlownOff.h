@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SwimEnemyAnmBackBlownOff : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
     bool init_(sead::Heap* heap);
     void calc_();
     void leave_();

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkASTrgShootArrow.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ForkASTrgShootArrow::loadParams_() {
@@ -28,6 +30,12 @@ bool ForkASTrgShootArrow::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004e3d0u>>(type);
 }
 
+void ForkASTrgShootArrow::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0x38, static_cast<u8>(0u));
+}
+
+BOTW_EXPORT(0x021f0a54, &ForkASTrgShootArrow::enter_);
 BOTW_EXPORT(0x021f1258, &ForkASTrgShootArrow::loadParams_);
 
 BOTW_EXPORT(0x021f09f8, &ksys::act::ai::ActionBase::destroyActionDefault);

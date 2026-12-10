@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAnimalFollow.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -24,6 +26,17 @@ void AnimalFollow::loadParams_() {
     getStaticParam(&mDistanceKept_s, "DistanceKept");
 }
 
+void AnimalFollow::enter_(ksys::act::ai::InlineParamPack* params) {
+    u32 res_1 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x424, params);
+    if (res_1 != 0) {
+        botw::abi::call<void>(0x032fdfbcu, (res_1 + 8u), 0u);
+        botw::abi::call<void>(0x02281eb4u, this);
+        return;
+    }
+    detail::setFailed(this);
+}
+
+BOTW_EXPORT(0x020c3d68, &AnimalFollow::enter_);
 BOTW_EXPORT(0x020c3df8, &AnimalFollow::loadParams_);
 BOTW_EXPORT(0x020c3d64, &AnimalFollow::init_);
 BOTW_EXPORT(0x020c3df0, &AnimalFollow::calc_);

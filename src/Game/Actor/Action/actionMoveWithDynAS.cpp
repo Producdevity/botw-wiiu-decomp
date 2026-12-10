@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionMoveWithDynAS.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool MoveWithDynAS::checkDerivedRuntimeTypeInfo(
@@ -21,6 +23,21 @@ void MoveWithDynAS::loadParams_() {
     getDynamicParam(&mASName_d, "ASName");
 }
 
+void MoveWithDynAS::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x022f89fcu, this);
+    void* ptr_1 = detail::readPtr(this, 0x90);
+    const u8 gval_2 = detail::readGlobal<u8>(0x10263a00u);
+    u8 val_3 = detail::readField<u8>(ptr_1, 0x0);
+    if (static_cast<u32>(val_3) == static_cast<u32>(gval_2)) {
+        return;
+    }
+    detail::vcallAt<void>(&mASName_d, 0x4, 0x1c);
+    u32 val_4 = detail::readField<u32>(this, 0x90);
+    botw::abi::call<void>(0x037946f0u, this, val_4, 1u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x02300ba0, &MoveWithDynAS::enter_);
 BOTW_EXPORT(0x02300c20, &MoveWithDynAS::loadParams_);
 BOTW_EXPORT(0x02300c18, &MoveWithDynAS::calc_);
 BOTW_EXPORT(0x02300c1c, &MoveWithDynAS::leave_);

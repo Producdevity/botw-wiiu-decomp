@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionInsectLevelFlyMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool InsectLevelFlyMove::checkDerivedRuntimeTypeInfo(
@@ -24,6 +26,14 @@ void InsectLevelFlyMove::loadParams_() {
     getStaticParam(&mWindVelocityLimit4Reduce_s, "WindVelocityLimit4Reduce");
 }
 
+void InsectLevelFlyMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x022e1334u, this);
+    detail::writeField<f32>(this, 0xe4, 1.0f);
+    detail::writeField<f32>(this, 0xe8, 1.0f);
+}
+
+BOTW_EXPORT(0x022ab63c, &InsectLevelFlyMove::enter_);
 BOTW_EXPORT(0x022ab810, &InsectLevelFlyMove::loadParams_);
 BOTW_EXPORT(0x022ab638, &InsectLevelFlyMove::init_);
 BOTW_EXPORT(0x022ab80c, &InsectLevelFlyMove::leave_);

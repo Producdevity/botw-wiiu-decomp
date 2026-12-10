@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionDoorOpenAndClose.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void DoorOpenAndClose::loadParams_() {
@@ -16,6 +18,13 @@ bool DoorOpenAndClose::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10032d60u>>(type);
 }
 
+void DoorOpenAndClose::enter_(ksys::act::ai::InlineParamPack* params) {
+    detail::vcallAt<void>(&mDynASKey_d, 0x4, 0x1c, params);
+    u32 val_1 = detail::readField<u32>(this, 0x10);
+    botw::abi::call<void>(0x037946f0u, this, val_1, 0u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x02163b80, &DoorOpenAndClose::enter_);
 BOTW_EXPORT(0x02163b24, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02163d2c, &DoorOpenAndClose::loadParams_);
 BOTW_EXPORT(0x02164604, &DoorOpenAndClose::checkDerivedRuntimeTypeInfo);

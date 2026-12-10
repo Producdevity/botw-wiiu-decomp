@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionArrowShootMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ArrowShootMove::loadParams_() {
@@ -30,6 +32,17 @@ bool ArrowShootMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001cb20u>>(type);
 }
 
+void ArrowShootMove::leave_() {
+    u8 val_1 = detail::readField<u8>(this, 0xf1);
+    if (val_1 != 0) {
+        botw::abi::call<void>(0x020e50bcu, this);
+        return;
+    }
+    botw::abi::call<void>(0x020e4fa0u, this);
+    botw::abi::call<void>(0x020e50bcu, this);
+}
+
+BOTW_EXPORT(0x020e5140, &ArrowShootMove::leave_);
 BOTW_EXPORT(0x020e29ac, &ArrowShootMove::loadParams_);
 
 BOTW_EXPORT(0x020e81f8, &ArrowShootMove::checkDerivedRuntimeTypeInfo);

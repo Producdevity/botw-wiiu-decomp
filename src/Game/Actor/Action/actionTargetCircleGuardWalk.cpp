@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTargetCircleGuardWalk.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,13 @@ void TargetCircleGuardWalk::calc_() { botw::abi::tail_call<void>(0x0241e7d0u, th
 void TargetCircleGuardWalk::leave_() { botw::abi::tail_call<void>(0x0241ef84u, this); }
 void TargetCircleGuardWalk::loadParams_() { botw::abi::tail_call<void>(0x0241ef88u, this); }
 
+void TargetCircleGuardWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0241e5c0u, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x100afe28u), 0u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x0241e29c, &TargetCircleGuardWalk::enter_);
 BOTW_EXPORT(0x0241e298, &TargetCircleGuardWalk::init_);
 BOTW_EXPORT(0x0241e2ec, &TargetCircleGuardWalk::calc_);
 BOTW_EXPORT(0x0241e2f0, &TargetCircleGuardWalk::leave_);

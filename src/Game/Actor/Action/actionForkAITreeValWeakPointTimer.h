@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ForkAITreeValWeakPointTimer : public ksys::act::ai::Action {
   public:
+    void calc_();
     void loadParams_();
     bool init_(sead::Heap* heap);
     void leave_();

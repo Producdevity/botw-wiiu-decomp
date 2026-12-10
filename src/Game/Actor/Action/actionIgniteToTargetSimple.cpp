@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionIgniteToTargetSimple.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool IgniteToTargetSimple::checkDerivedRuntimeTypeInfo(
@@ -28,6 +30,19 @@ void IgniteToTargetSimple::loadParams_() {
     getDynamicParam(&mIgniteHandle_d, "IgniteHandle");
 }
 
+bool IgniteToTargetSimple::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x022a75d8, &IgniteToTargetSimple::isFinished);
 BOTW_EXPORT(0x022a6960, &IgniteToTargetSimple::loadParams_);
 BOTW_EXPORT(0x022a7628, &IgniteToTargetSimple::checkDerivedRuntimeTypeInfo);
 

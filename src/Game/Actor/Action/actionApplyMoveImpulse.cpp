@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionApplyMoveImpulse.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ApplyMoveImpulse::loadParams_() {
@@ -16,6 +18,14 @@ bool ApplyMoveImpulse::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001b354u>>(type);
 }
 
+void ApplyMoveImpulse::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0x19, static_cast<u8>(0u));
+    detail::writeField<u8>(this, 0x18, static_cast<u8>(0u));
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x020db4d0, &ApplyMoveImpulse::enter_);
 BOTW_EXPORT(0x020db474, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x020dba80, &ApplyMoveImpulse::loadParams_);
 BOTW_EXPORT(0x020dbdbc, &ApplyMoveImpulse::checkDerivedRuntimeTypeInfo);

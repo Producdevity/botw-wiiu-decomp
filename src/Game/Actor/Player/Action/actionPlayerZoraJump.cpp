@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerZoraJump.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PlayerZoraJump::checkDerivedRuntimeTypeInfo(
@@ -19,6 +21,16 @@ void PlayerZoraJump::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+void PlayerZoraJump::calc_() {
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+    f32 fval_1 = detail::readField<f32>(detail::ptrOf(mActor), 0x260);
+    if (fval_1 > 0.00999999978f) {
+        return;
+    }
+    detail::setFinished(this);
+}
+
+BOTW_EXPORT(0x02cfbd24, &PlayerZoraJump::calc_);
 BOTW_EXPORT(0x02cfbd74, &PlayerZoraJump::loadParams_);
 BOTW_EXPORT(0x02cfc3b0, &PlayerZoraJump::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cfc4f0, &ksys::act::ai::ActionBase::destroyActionDefault);

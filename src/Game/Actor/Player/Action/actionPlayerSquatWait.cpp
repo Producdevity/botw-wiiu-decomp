@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSquatWait.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -20,6 +22,12 @@ void PlayerSquatWait::loadParams_() {
     getStaticParam(&mAtnTurnDiffAng_s, "AtnTurnDiffAng");
 }
 
+bool PlayerSquatWait::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02cdac34, &PlayerSquatWait::isChangeable);
 BOTW_EXPORT(0x02cda768, &PlayerSquatWait::loadParams_);
 BOTW_EXPORT(0x02cdaaa0, &PlayerSquatWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cdabe0, &ksys::act::ai::ActionBase::destroyActionDefault);

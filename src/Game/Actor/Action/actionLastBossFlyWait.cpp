@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionLastBossFlyWait.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void LastBossFlyWait::loadParams_() {
@@ -28,6 +30,16 @@ bool LastBossFlyWait::checkDerivedRuntimeTypeInfo(
 
 bool LastBossFlyWait::isChangeable() const { return true; }
 
+void LastBossFlyWait::leave_() {
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x0344ae90u, res_1, detail::globalPtr(0x10549dd0u));
+    botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+}
+
+BOTW_EXPORT(0x022d11f8, &LastBossFlyWait::leave_);
 BOTW_EXPORT(0x022d1254, &LastBossFlyWait::loadParams_);
 
 BOTW_EXPORT(0x022d0e88, &ksys::act::ai::ActionBase::destroyActionDefault);

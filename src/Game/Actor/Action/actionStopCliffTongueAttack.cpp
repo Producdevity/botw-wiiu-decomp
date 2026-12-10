@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionStopCliffTongueAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool StopCliffTongueAttack::checkDerivedRuntimeTypeInfo(
@@ -22,6 +24,24 @@ void StopCliffTongueAttack::loadParams_() {
     getStaticParam(&mRigidName_s, "RigidName");
 }
 
+void StopCliffTongueAttack::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x023415f4u, this);
+    f32 fres_1 = botw::abi::call<f32>(0x02950a18u, detail::ptrOf(mActor));
+    detail::writeField<f32>(this, 0x38, fres_1);
+    f32 fres_2 = botw::abi::call<f32>(0x02950a5cu, detail::ptrOf(mActor));
+    detail::writeField<f32>(this, 0x3c, fres_2);
+    detail::writeField<u32>(this, 0x34, static_cast<u32>(0u));
+}
+
+void StopCliffTongueAttack::leave_() {
+    botw::abi::call<void>(0x0234174cu, this);
+    botw::abi::call<void>(0x02c19c50u, detail::ptrOf(mActor), &mRigidName_s);
+    botw::abi::call<void>(0x02950880u, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x023fedfc, &StopCliffTongueAttack::enter_);
+BOTW_EXPORT(0x023ff834, &StopCliffTongueAttack::leave_);
 BOTW_EXPORT(0x023ff874, &StopCliffTongueAttack::loadParams_);
 BOTW_EXPORT(0x023fedf8, &StopCliffTongueAttack::init_);
 BOTW_EXPORT(0x023feda4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02341598u>);

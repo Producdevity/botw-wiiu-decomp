@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSlippedCircleWalk.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool SlippedCircleWalk::checkDerivedRuntimeTypeInfo(
@@ -23,6 +25,15 @@ void SlippedCircleWalk::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+void SlippedCircleWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x023e93c0u, this);
+    detail::vcallAt<void>(&mASName_s, 0x4, 0x1c);
+    u32 val_1 = detail::readField<u32>(this, 0x54);
+    botw::abi::call<void>(0x037946f0u, this, val_1, 1u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x023ea504, &SlippedCircleWalk::enter_);
 BOTW_EXPORT(0x023ea56c, &SlippedCircleWalk::loadParams_);
 BOTW_EXPORT(0x023ea500, &SlippedCircleWalk::init_);
 BOTW_EXPORT(0x023ea564, &SlippedCircleWalk::calc_);

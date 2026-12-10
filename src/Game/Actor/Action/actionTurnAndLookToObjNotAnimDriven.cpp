@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTurnAndLookToObjNotAnimDriven.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void TurnAndLookToObjNotAnimDriven::loadParams_() {
@@ -27,6 +29,37 @@ bool TurnAndLookToObjNotAnimDriven::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02432944u, this, heap);
 }
 
+void TurnAndLookToObjNotAnimDriven::calc_() {
+    botw::abi::call<void>(0x02432950u, this);
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        detail::setFailed(this);
+        return;
+    }
+    u8 val_2 = detail::readField<u8>(this, 0x94);
+    if (val_2 != 0) {
+        botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+        return;
+    }
+    u8 val_3 = detail::readField<u8>(this, 0x95);
+    if (val_3 == 0) {
+        detail::vcallAt<void>(this, 0xc, 0x14c, res_1);
+        return;
+    }
+    botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+}
+
+void TurnAndLookToObjNotAnimDriven::leave_() {
+    botw::abi::call<void>(0x02432954u, this);
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+}
+
+BOTW_EXPORT(0x02436d94, &TurnAndLookToObjNotAnimDriven::calc_);
+BOTW_EXPORT(0x02436e3c, &TurnAndLookToObjNotAnimDriven::leave_);
 BOTW_EXPORT(0x02436b28, &TurnAndLookToObjNotAnimDriven::init_);
 BOTW_EXPORT(0x02436e84, &TurnAndLookToObjNotAnimDriven::loadParams_);
 

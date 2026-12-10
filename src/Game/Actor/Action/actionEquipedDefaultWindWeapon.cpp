@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEquipedDefaultWindWeapon.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void EquipedDefaultWindWeapon::loadParams_() {
@@ -32,6 +34,31 @@ bool EquipedDefaultWindWeapon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003ab5cu>>(type);
 }
 
+bool EquipedDefaultWindWeapon::init_(sead::Heap* heap) {
+    detail::writePtr(this, 0x20, heap);
+    return true;
+}
+
+void EquipedDefaultWindWeapon::calc_() {
+    botw::abi::call<void>(0x032679b8u, this);
+    u32 res_1 = botw::abi::call<u32>(0x0218f090u, this);
+    if (res_1 != 0) {
+        detail::vcallAt<void>(this, 0xc, 0x124, 1u);
+        detail::vcallAt<void>(this, 0xc, 0x12c);
+        return;
+    } else {
+        u32 res_2 = botw::abi::call<u32>(0x0218f154u, this);
+        if (res_2 == 0) {
+            return;
+        }
+        detail::vcallAt<void>(this, 0xc, 0x124, 1u);
+        detail::vcallAt<void>(this, 0xc, 0x12c);
+        return;
+    }
+}
+
+BOTW_EXPORT(0x0218f084, &EquipedDefaultWindWeapon::init_);
+BOTW_EXPORT(0x0218f1f0, &EquipedDefaultWindWeapon::calc_);
 BOTW_EXPORT(0x0218f268, &EquipedDefaultWindWeapon::loadParams_);
 
 BOTW_EXPORT(0x02190530, &EquipedDefaultWindWeapon::checkDerivedRuntimeTypeInfo);

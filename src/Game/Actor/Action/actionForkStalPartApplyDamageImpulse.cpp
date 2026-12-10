@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkStalPartApplyDamageImpulse.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkStalPartApplyDamageImpulse::checkDerivedRuntimeTypeInfo(
@@ -37,6 +39,17 @@ void ForkStalPartApplyDamageImpulse::loadParams_() {
     getStaticParam(&mIsViewHitDir_s, "IsViewHitDir");
 }
 
+void ForkStalPartApplyDamageImpulse::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0221d9f4u, this);
+    detail::writeField<u8>(this, 0x54, static_cast<u8>(0u));
+    detail::writeField<f32>(this, 0x5c, 0.0f);
+    detail::writeField<f32>(this, 0x60, 0.0f);
+    detail::writeField<f32>(this, 0x58, 0.0f);
+    botw::abi::call<void>(0x02b7f998u, detail::fieldPtr(this, 0x70), detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x022222a8, &ForkStalPartApplyDamageImpulse::enter_);
 BOTW_EXPORT(0x02222ca8, &ForkStalPartApplyDamageImpulse::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02222250, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221d998u>);
 BOTW_EXPORT(0x022222a4, &ForkStalPartApplyDamageImpulse::init_);

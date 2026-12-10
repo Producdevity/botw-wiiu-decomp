@@ -7,6 +7,7 @@ namespace uking::action {
 
 class WeaponHold : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
     void loadParams_();
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();

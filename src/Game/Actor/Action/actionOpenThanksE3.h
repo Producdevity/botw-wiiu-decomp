@@ -7,6 +7,8 @@ namespace uking::action {
 
 class OpenThanksE3 : public ksys::act::ai::Action {
   public:
+    void calc_();
+    void leave_();
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };

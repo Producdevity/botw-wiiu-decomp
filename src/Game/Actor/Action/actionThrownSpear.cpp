@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionThrownSpear.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -17,6 +19,12 @@ void ThrownSpear::loadParams_() { getStaticParam(&mRotSpeedZ_s, "RotSpeedZ"); }
 void ThrownSpear::calc_() { botw::abi::tail_call<void>(0x02427844u, this); }
 void ThrownSpear::leave_() { botw::abi::tail_call<void>(0x02427d78u, this); }
 
+void ThrownSpear::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x02427834, &ThrownSpear::enter_);
 BOTW_EXPORT(0x02427d74, &ThrownSpear::calc_);
 BOTW_EXPORT(0x02427e24, &ThrownSpear::leave_);
 BOTW_EXPORT(0x02428138, &ThrownSpear::checkDerivedRuntimeTypeInfo);

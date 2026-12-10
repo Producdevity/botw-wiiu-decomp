@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionKeepPosInWater.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool KeepPosInWater::checkDerivedRuntimeTypeInfo(
@@ -26,6 +28,21 @@ void KeepPosInWater::loadParams_() {
     getStaticParam(&mASKeyName_s, "ASKeyName");
 }
 
+void KeepPosInWater::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0244694cu, this);
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 != 0) {
+        botw::abi::call<void>(0x03448b44u, res_1, 0.0f);
+        detail::vcallAt<void>(&mASKeyName_s, 0x4, 0x1c);
+        u32 val_2 = detail::readField<u32>(this, 0x38);
+        botw::abi::call<void>(0x037946f0u, this, val_2, 1u, 0u, 0u, -1.0f);
+        return;
+    }
+    detail::setFailed(this);
+}
+
+BOTW_EXPORT(0x022c24e4, &KeepPosInWater::enter_);
 BOTW_EXPORT(0x022c2b58, &KeepPosInWater::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022c2488, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022c24dc, &KeepPosInWater::init_);

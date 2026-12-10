@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SiteBossSwordBlowOff : public ksys::act::ai::Action {
   public:
+    bool isChangeable() const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();

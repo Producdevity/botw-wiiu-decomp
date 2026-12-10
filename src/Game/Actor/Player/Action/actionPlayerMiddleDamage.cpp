@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerMiddleDamage.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PlayerMiddleDamage::checkDerivedRuntimeTypeInfo(
@@ -32,6 +34,12 @@ void PlayerMiddleDamage::loadParams_() {
     getStaticParam(&mDecSpeedOther_s, "DecSpeedOther");
 }
 
+bool PlayerMiddleDamage::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02cb3090, &PlayerMiddleDamage::isChangeable);
 BOTW_EXPORT(0x02cb2280, &PlayerMiddleDamage::loadParams_);
 BOTW_EXPORT(0x02cb2efc, &PlayerMiddleDamage::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cb303c, &ksys::act::ai::ActionBase::destroyActionDefault);

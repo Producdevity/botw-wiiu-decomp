@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkLodNoCountTimer.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkLodNoCountTimer::checkDerivedRuntimeTypeInfo(
@@ -22,6 +24,56 @@ void ForkLodNoCountTimer::loadParams_() {
     getStaticParam(&mIsTrgStart_s, "IsTrgStart");
 }
 
+bool ForkLodNoCountTimer::init_(sead::Heap* heap) {
+    u32 res_1 = botw::abi::call<u32>(0x0221d9ecu, this, heap);
+    if (res_1 == 0) {
+        return false;
+    }
+    u8 val_2 = detail::readField<u8>(detail::ptrOf(mIsTrgStart_s), 0x0);
+    detail::writeField<u32>(this, 0x28, static_cast<u32>((val_2 ^ 1u)));
+    u32 val_3 = detail::readField<u32>(detail::ptrOf(mWaitFrameRand_s), 0x0);
+    u32 val_4 = detail::readField<u32>(detail::ptrOf(mWaitFrame_s), 0x0);
+    if (static_cast<s32>(val_4) >= static_cast<s32>((val_4 + val_3))) {
+        if (static_cast<s32>(val_4) <= static_cast<s32>((val_4 + val_3))) {
+            detail::writeField<u32>(this, 0x38, static_cast<u32>((val_4 + val_3)));
+            detail::writeField<u32>(this, 0x3c, static_cast<u32>((val_4 + val_3)));
+            f32 fval_5 = detail::readField<f32>(detail::ptrOf(mCamDist_s), 0x0);
+            detail::writeField<f32>(this, 0x34, fval_5);
+            return true;
+        }
+        detail::writeField<u32>(this, 0x38, static_cast<u32>((val_4 + val_3)));
+        detail::writeField<u32>(this, 0x3c, static_cast<u32>(val_4));
+        f32 fval_6 = detail::readField<f32>(detail::ptrOf(mCamDist_s), 0x0);
+        detail::writeField<f32>(this, 0x34, fval_6);
+        return true;
+    } else {
+        if (static_cast<s32>(val_4) <= static_cast<s32>((val_4 + val_3))) {
+            detail::writeField<u32>(this, 0x38, static_cast<u32>(val_4));
+            detail::writeField<u32>(this, 0x3c, static_cast<u32>((val_4 + val_3)));
+            f32 fval_7 = detail::readField<f32>(detail::ptrOf(mCamDist_s), 0x0);
+            detail::writeField<f32>(this, 0x34, fval_7);
+            return true;
+        }
+        detail::writeField<u32>(this, 0x38, static_cast<u32>(val_4));
+        detail::writeField<u32>(this, 0x3c, static_cast<u32>(val_4));
+        f32 fval_8 = detail::readField<f32>(detail::ptrOf(mCamDist_s), 0x0);
+        detail::writeField<f32>(this, 0x34, fval_8);
+        return true;
+    }
+}
+
+void ForkLodNoCountTimer::calc_() {
+    botw::abi::call<void>(0x0221da14u, this);
+    f32 fval_1 = detail::readField<f32>(this, 0x30);
+    if (!(fval_1 < 0.0f)) {
+        botw::abi::call<void>(0x02b33194u, detail::fieldPtr(this, 0x28));
+        return;
+    }
+    botw::abi::call<void>(0x0221da90u, this);
+}
+
+BOTW_EXPORT(0x02210fac, &ForkLodNoCountTimer::init_);
+BOTW_EXPORT(0x02211144, &ForkLodNoCountTimer::calc_);
 BOTW_EXPORT(0x02211348, &ForkLodNoCountTimer::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02210f58, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221d998u>);
 BOTW_EXPORT(0x022111a8, &ForkLodNoCountTimer::leave_);

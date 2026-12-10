@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ThrownAndBreak : public ksys::act::ai::Action {
   public:
+    void leave_();
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void loadParams_();

@@ -13,6 +13,12 @@ bool EventDisappearRaceResult::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003db88u>>(type);
 }
 
+bool EventDisappearRaceResult::oneShot_() {
+    botw::abi::call<void>(0x03077818u, this);
+    return true;
+}
+
+BOTW_EXPORT(0x021a3308, &EventDisappearRaceResult::oneShot_);
 BOTW_EXPORT(0x021a3250, &constructAction<EventDisappearRaceResult, 0x1003dbccu>);
 BOTW_EXPORT(0x021a32b4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021a35f0, &EventDisappearRaceResult::checkDerivedRuntimeTypeInfo);

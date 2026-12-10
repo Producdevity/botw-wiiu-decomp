@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ForkAlwaysHoverTurn : public ksys::act::ai::Action {
   public:
+    void leave_();
     bool init_(sead::Heap* heap);
     void calc_();
     void loadParams_();

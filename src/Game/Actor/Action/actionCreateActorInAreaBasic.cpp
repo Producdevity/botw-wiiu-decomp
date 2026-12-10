@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionCreateActorInAreaBasic.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void CreateActorInAreaBasic::loadParams_() {
@@ -26,6 +28,19 @@ bool CreateActorInAreaBasic::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002d640u>>(type);
 }
 
+void CreateActorInAreaBasic::calc_() {
+    botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x54));
+    botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x60));
+    botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x78));
+    u32 res_2 = detail::vcallAt<u32>(this, 0xc, 0x114);
+    if (res_2 == 0) {
+        detail::vcallAt<void>(this, 0xc, 0x104);
+        return;
+    }
+    detail::setFinished(this);
+}
+
+BOTW_EXPORT(0x0214a200, &CreateActorInAreaBasic::calc_);
 BOTW_EXPORT(0x0214a318, &CreateActorInAreaBasic::loadParams_);
 
 BOTW_EXPORT(0x0214a0c0, &CreateActorInAreaBasic::init_);

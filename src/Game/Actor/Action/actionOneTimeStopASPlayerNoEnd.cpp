@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionOneTimeStopASPlayerNoEnd.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -19,6 +21,24 @@ bool OneTimeStopASPlayerNoEnd::checkDerivedRuntimeTypeInfo(
 void OneTimeStopASPlayerNoEnd::leave_() { botw::abi::tail_call<void>(0x023fe894u, this); }
 void OneTimeStopASPlayerNoEnd::loadParams_() { botw::abi::tail_call<void>(0x023fe630u, this); }
 
+void OneTimeStopASPlayerNoEnd::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x023fe5b0u, this);
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    detail::writeField<u8>(this, 0xb, static_cast<u8>((val_1 & 0xfffffffbu)));
+}
+
+void OneTimeStopASPlayerNoEnd::calc_() {
+    botw::abi::call<void>(0x023fe62cu, this);
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_1 == 0) {
+        return;
+    }
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x02344d98, &OneTimeStopASPlayerNoEnd::enter_);
+BOTW_EXPORT(0x02344dd0, &OneTimeStopASPlayerNoEnd::calc_);
 BOTW_EXPORT(0x02344e20, &OneTimeStopASPlayerNoEnd::leave_);
 BOTW_EXPORT(0x02344e24, &OneTimeStopASPlayerNoEnd::loadParams_);
 BOTW_EXPORT(0x02344f08, &OneTimeStopASPlayerNoEnd::checkDerivedRuntimeTypeInfo);

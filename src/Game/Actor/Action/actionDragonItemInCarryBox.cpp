@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionDragonItemInCarryBox.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -27,6 +29,12 @@ void DragonItemInCarryBox::loadParams_() {
     getAITreeVariable(&mIsInsideObserverArea_a, "IsInsideObserverArea");
 }
 
+void DragonItemInCarryBox::calc_() {
+    botw::abi::call<void>(0x022a80b8u, this);
+    detail::writeField<u8>(detail::ptrOf(mActor), 0x431, static_cast<u8>(1u));
+}
+
+BOTW_EXPORT(0x0216b04c, &DragonItemInCarryBox::calc_);
 BOTW_EXPORT(0x0216b088, &DragonItemInCarryBox::loadParams_);
 BOTW_EXPORT(0x0216b044, &DragonItemInCarryBox::init_);
 BOTW_EXPORT(0x0216b048, &DragonItemInCarryBox::enter_);

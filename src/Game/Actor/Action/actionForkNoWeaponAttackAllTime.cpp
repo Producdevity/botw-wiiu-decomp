@@ -23,6 +23,19 @@ bool ForkNoWeaponAttackAllTime::init_(sead::Heap* heap) {
 }
 void ForkNoWeaponAttackAllTime::calc_() { botw::abi::tail_call<void>(0x022177acu, this); }
 
+void ForkNoWeaponAttackAllTime::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02217774u, this);
+    botw::abi::call<void>(0x0221799cu, this, &mAtDirString_s);
+}
+
+void ForkNoWeaponAttackAllTime::leave_() {
+    botw::abi::call<void>(0x02217c54u, this);
+    botw::abi::call<void>(0x022177b0u, this);
+}
+
+BOTW_EXPORT(0x02216f80, &ForkNoWeaponAttackAllTime::enter_);
+BOTW_EXPORT(0x02216fbc, &ForkNoWeaponAttackAllTime::leave_);
 BOTW_EXPORT(0x02216f7c, &ForkNoWeaponAttackAllTime::init_);
 BOTW_EXPORT(0x02216fb8, &ForkNoWeaponAttackAllTime::calc_);
 BOTW_EXPORT(0x02216ff0, &ForkNoWeaponAttackAllTime::loadParams_);

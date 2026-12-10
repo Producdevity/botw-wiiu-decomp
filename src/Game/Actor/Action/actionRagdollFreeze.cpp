@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionRagdollFreeze.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -27,6 +29,63 @@ void RagdollFreeze::loadParams_() {
     getStaticParam(&mDownBackCtrlOffset_s, "DownBackCtrlOffset");
 }
 
+void RagdollFreeze::calc_() {
+    botw::abi::call<void>(0x02232060u, this);
+    auto* gval_1 = detail::readGlobalPtr(0x10486330u);
+    if (gval_1 != nullptr) {
+        if (detail::ptrOf(mActor) == nullptr) {
+            detail::setFinished(this);
+            return;
+        } else {
+            u32 res_2 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc,
+                                             detail::globalPtr(0x10486334u));
+            if (res_2 == 0) {
+                detail::setFinished(this);
+                return;
+            } else {
+                if (detail::ptrOf(mActor) == nullptr) {
+                    detail::setFinished(this);
+                    return;
+                } else {
+                    u32 res_3 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x4bc, 3u);
+                    if (res_3 != 0) {
+                        return;
+                    }
+                    detail::setFinished(this);
+                    return;
+                }
+            }
+        }
+    } else {
+        detail::writeGlobal<u32>(0x10486330u, static_cast<u32>(1u));
+        detail::writeGlobal<u32>(0x10486334u, static_cast<u32>(0x10090da0u));
+        if (detail::ptrOf(mActor) == nullptr) {
+            detail::setFinished(this);
+            return;
+        } else {
+            u32 res_4 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xc,
+                                             detail::globalPtr(0x10486334u));
+            if (res_4 == 0) {
+                detail::setFinished(this);
+                return;
+            } else {
+                if (detail::ptrOf(mActor) == nullptr) {
+                    detail::setFinished(this);
+                    return;
+                } else {
+                    u32 res_5 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x4bc, 3u);
+                    if (res_5 != 0) {
+                        return;
+                    }
+                    detail::setFinished(this);
+                    return;
+                }
+            }
+        }
+    }
+}
+
+BOTW_EXPORT(0x0236a4b0, &RagdollFreeze::calc_);
 BOTW_EXPORT(0x0236a568, &RagdollFreeze::loadParams_);
 BOTW_EXPORT(0x0236a258, &RagdollFreeze::init_);
 BOTW_EXPORT(0x0236a564, &RagdollFreeze::leave_);

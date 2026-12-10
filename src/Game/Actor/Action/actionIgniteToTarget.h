@@ -7,6 +7,7 @@ namespace uking::action {
 
 class IgniteToTarget : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

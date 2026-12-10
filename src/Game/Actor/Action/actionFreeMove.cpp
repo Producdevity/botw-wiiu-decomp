@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFreeMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void FreeMove::loadParams_() {
@@ -22,6 +24,12 @@ bool FreeMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005c0acu>>(type);
 }
 
+bool FreeMove::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsChangeable_s), 0x0);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x0222b5d8, &FreeMove::isChangeable);
 BOTW_EXPORT(0x0222aadc, &FreeMove::loadParams_);
 
 BOTW_EXPORT(0x0222a804, &ksys::act::ai::ActionBase::destroyActionDefault);

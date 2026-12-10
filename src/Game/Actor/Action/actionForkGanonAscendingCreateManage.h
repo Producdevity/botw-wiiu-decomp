@@ -7,6 +7,8 @@ namespace uking::action {
 
 class ForkGanonAscendingCreateManage : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
+    void calc_();
     bool hasUpdateForPreDeleteCb();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void enter_(ksys::act::ai::InlineParamPack* params);

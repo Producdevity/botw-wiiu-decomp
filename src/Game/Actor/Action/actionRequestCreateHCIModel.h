@@ -7,6 +7,7 @@ namespace uking::action {
 
 class RequestCreateHCIModel : public ksys::act::ai::Action {
   public:
+    bool oneShot_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(RequestCreateHCIModel, 0x10);

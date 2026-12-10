@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionCarried.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void Carried::loadParams_() {
@@ -23,6 +25,19 @@ bool Carried::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface
 
 bool Carried::hasUpdateForPreDeleteCb() { return true; }
 
+bool Carried::init_(sead::Heap* heap) {
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsUseConstraint_s), 0x0);
+    if (val_1 == 0) {
+        return true;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x02b1b0a0u, detail::fieldPtr(this, 0xa8), heap);
+    if (res_2 != 0) {
+        return true;
+    }
+    return false;
+}
+
+BOTW_EXPORT(0x02132984, &Carried::init_);
 BOTW_EXPORT(0x02133554, &Carried::loadParams_);
 
 BOTW_EXPORT(0x02133c50, &Carried::checkDerivedRuntimeTypeInfo);

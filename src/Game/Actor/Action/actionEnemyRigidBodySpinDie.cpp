@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEnemyRigidBodySpinDie.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void EnemyRigidBodySpinDie::loadParams_() {
@@ -26,6 +28,22 @@ bool EnemyRigidBodySpinDie::init_(sead::Heap* heap) {
 }
 void EnemyRigidBodySpinDie::leave_() { botw::abi::tail_call<void>(0x02189480u, this); }
 
+void EnemyRigidBodySpinDie::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0x2c, static_cast<u8>(1u));
+    botw::abi::call<void>(0x0218906cu, this);
+    void* ptr_1 = detail::readPtr(this, 0x24);
+    const u8 gval_2 = detail::readGlobal<u8>(0x10263a00u);
+    u8 val_3 = detail::readField<u8>(ptr_1, 0x0);
+    if (static_cast<u32>(val_3) == static_cast<u32>(gval_2)) {
+        return;
+    }
+    detail::vcallAt<void>(&mASName_s, 0x4, 0x1c);
+    u32 val_4 = detail::readField<u32>(this, 0x24);
+    botw::abi::call<void>(0x037946f0u, this, val_4, 0u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x02189dfc, &EnemyRigidBodySpinDie::enter_);
 BOTW_EXPORT(0x02189df8, &EnemyRigidBodySpinDie::init_);
 BOTW_EXPORT(0x02189f18, &EnemyRigidBodySpinDie::leave_);
 BOTW_EXPORT(0x02189f1c, &EnemyRigidBodySpinDie::loadParams_);

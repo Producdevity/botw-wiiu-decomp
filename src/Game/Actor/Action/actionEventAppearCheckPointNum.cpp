@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventAppearCheckPointNum.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void EventAppearCheckPointNum::loadParams_() {
@@ -18,6 +20,13 @@ bool EventAppearCheckPointNum::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003bc24u>>(type);
 }
 
+bool EventAppearCheckPointNum::oneShot_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mIconType_d), 0x0);
+    botw::abi::call<void>(0x030776c0u, val_1, &mGameDataIntTargetCounter_d);
+    return true;
+}
+
+BOTW_EXPORT(0x02197c74, &EventAppearCheckPointNum::oneShot_);
 BOTW_EXPORT(0x02197cb0, &EventAppearCheckPointNum::loadParams_);
 
 BOTW_EXPORT(0x02197c20, &ksys::act::ai::ActionBase::destroyActionDefault);

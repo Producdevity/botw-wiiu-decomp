@@ -7,6 +7,8 @@ namespace uking::action {
 
 class GetUpBase : public ksys::act::ai::Action {
   public:
+    void leave_();
+    bool isFinished() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     void loadParams_();

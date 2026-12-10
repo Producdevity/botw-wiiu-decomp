@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBasicSignalEnemyForceNotice.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool BasicSignalEnemyForceNotice::checkDerivedRuntimeTypeInfo(
@@ -23,6 +25,13 @@ void BasicSignalEnemyForceNotice::loadParams_() {
     getStaticParam(&mInterval_s, "Interval");
 }
 
+void BasicSignalEnemyForceNotice::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02106fccu, this);
+    detail::writeField<f32>(this, 0x5c, 0.0f);
+}
+
+BOTW_EXPORT(0x02106984, &BasicSignalEnemyForceNotice::enter_);
 BOTW_EXPORT(0x021069c4, &BasicSignalEnemyForceNotice::loadParams_);
 BOTW_EXPORT(0x02106980, &BasicSignalEnemyForceNotice::init_);
 BOTW_EXPORT(0x021069bc, &BasicSignalEnemyForceNotice::calc_);

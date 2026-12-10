@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGuardJust.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -20,6 +22,25 @@ void GuardJust::calc_() { botw::abi::tail_call<void>(0x0234498cu, this); }
 void GuardJust::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
 void GuardJust::loadParams_() { botw::abi::tail_call<void>(0x02344994u, this); }
 
+void GuardJust::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02344914u, this, params);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x1006a260u), 0u, 0u, 0u, -1.0f);
+}
+
+bool GuardJust::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x022791f4, &GuardJust::enter_);
+BOTW_EXPORT(0x022792e4, &GuardJust::isFinished);
 BOTW_EXPORT(0x02279244, &GuardJust::calc_);
 BOTW_EXPORT(0x02279248, &GuardJust::leave_);
 BOTW_EXPORT(0x0227924c, &GuardJust::loadParams_);

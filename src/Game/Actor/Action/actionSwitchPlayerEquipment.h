@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SwitchPlayerEquipment : public ksys::act::ai::Action {
   public:
+    void calc_();
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();

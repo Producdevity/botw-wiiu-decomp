@@ -13,6 +13,16 @@ bool NPCInfoOffHorse::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10083cc8u>>(type);
 }
 
+bool NPCInfoOffHorse::oneShot_() {
+    u32 res_1 = botw::abi::call<u32>(0x03076b58u, this);
+    if (res_1 == 0) {
+        return false;
+    }
+    botw::abi::call<void>(0x03076a7cu, res_1);
+    return true;
+}
+
+BOTW_EXPORT(0x023179c8, &NPCInfoOffHorse::oneShot_);
 BOTW_EXPORT(0x02317910, &constructAction<NPCInfoOffHorse, 0x10083d0cu>);
 BOTW_EXPORT(0x02317974, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02317cd0, &NPCInfoOffHorse::checkDerivedRuntimeTypeInfo);

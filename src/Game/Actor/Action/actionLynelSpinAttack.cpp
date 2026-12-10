@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionLynelSpinAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void LynelSpinAttack::loadParams_() {
@@ -29,6 +31,17 @@ bool LynelSpinAttack::init_(sead::Heap* heap) {
 }
 void LynelSpinAttack::leave_() { botw::abi::tail_call<void>(0x02228b14u, this); }
 
+void LynelSpinAttack::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x022289f0u, this);
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    detail::writeField<u8>(this, 0xb, static_cast<u8>((val_1 & 0xfffffffbu)));
+    botw::abi::call<void>(0x022eeb90u, this, &mStartASName_s);
+    detail::writeField<u32>(this, 0x70, static_cast<u32>(0u));
+    detail::writeField<u32>(this, 0x6c, static_cast<u32>(0u));
+}
+
+BOTW_EXPORT(0x022eec28, &LynelSpinAttack::enter_);
 BOTW_EXPORT(0x022eeb8c, &LynelSpinAttack::init_);
 BOTW_EXPORT(0x022ef18c, &LynelSpinAttack::leave_);
 BOTW_EXPORT(0x022ef190, &LynelSpinAttack::loadParams_);

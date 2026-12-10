@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionIgniteToTargetDir.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -20,6 +22,19 @@ bool IgniteToTargetDir::checkDerivedRuntimeTypeInfo(
 
 void IgniteToTargetDir::loadParams_() { botw::abi::tail_call<void>(0x022a6960u, this); }
 
+bool IgniteToTargetDir::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x022a64ec, &IgniteToTargetDir::isFinished);
 BOTW_EXPORT(0x022a6094, &IgniteToTargetDir::loadParams_);
 BOTW_EXPORT(0x022a6040, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022a686cu>);
 BOTW_EXPORT(0x022a653c, &IgniteToTargetDir::checkDerivedRuntimeTypeInfo);

@@ -7,6 +7,8 @@ namespace uking::action {
 
 class TerrainHideCenter : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(TerrainHideCenter, 0x10);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionRodMagicPhysBall.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void RodMagicPhysBall::loadParams_() {
@@ -21,6 +23,17 @@ bool RodMagicPhysBall::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10096880u>>(type);
 }
 
+void RodMagicPhysBall::leave_() {
+    u8 val_1 = detail::readField<u8>(this, 0xf4);
+    if (val_1 == 0) {
+        botw::abi::call<void>(0x021405e0u, this);
+        return;
+    }
+    botw::abi::call<void>(0x0379884cu, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x021405e0u, this);
+}
+
+BOTW_EXPORT(0x0238f574, &RodMagicPhysBall::leave_);
 BOTW_EXPORT(0x0238f5bc, &RodMagicPhysBall::loadParams_);
 
 BOTW_EXPORT(0x0238fa60, &RodMagicPhysBall::checkDerivedRuntimeTypeInfo);

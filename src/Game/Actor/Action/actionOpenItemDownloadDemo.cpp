@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionOpenItemDownloadDemo.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void OpenItemDownloadDemo::loadParams_() {
@@ -22,6 +24,12 @@ bool OpenItemDownloadDemo::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008c378u>>(type);
 }
 
+void OpenItemDownloadDemo::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0x20, static_cast<u8>(0u));
+}
+
+BOTW_EXPORT(0x0234d85c, &OpenItemDownloadDemo::enter_);
 BOTW_EXPORT(0x0234d9c0, &OpenItemDownloadDemo::loadParams_);
 
 BOTW_EXPORT(0x0234d800, &ksys::act::ai::ActionBase::destroyActionDefault);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTurnWithAS.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool TurnWithAS::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -20,6 +22,15 @@ void TurnWithAS::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+void TurnWithAS::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02438238u, this);
+    detail::vcallAt<void>(&mASName_s, 0x4, 0x1c);
+    u32 val_1 = detail::readField<u32>(this, 0x60);
+    botw::abi::call<void>(0x037946f0u, this, val_1, 1u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x0243bbe4, &TurnWithAS::enter_);
 BOTW_EXPORT(0x0243bc4c, &TurnWithAS::loadParams_);
 BOTW_EXPORT(0x0243bc44, &TurnWithAS::calc_);
 BOTW_EXPORT(0x0243bc48, &TurnWithAS::leave_);

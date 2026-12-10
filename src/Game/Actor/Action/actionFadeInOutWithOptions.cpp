@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFadeInOutWithOptions.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool FadeInOutWithOptions::checkDerivedRuntimeTypeInfo(
@@ -24,6 +26,19 @@ void FadeInOutWithOptions::loadParams_() {
     getStaticParam(&mToggleHorseOptions_s, "ToggleHorseOptions");
 }
 
+void FadeInOutWithOptions::leave_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mFadeType_s), 0x0);
+    if (val_1 != 0) {
+        return;
+    }
+    u8 val_2 = detail::readField<u8>(detail::ptrOf(mToggleHorseOptions_s), 0x0);
+    if (val_2 == 0) {
+        return;
+    }
+    botw::abi::tail_call<void>(0x021ce5f4u, this);
+}
+
+BOTW_EXPORT(0x021ce644, &FadeInOutWithOptions::leave_);
 BOTW_EXPORT(0x021ce890, &FadeInOutWithOptions::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021cddec, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021cde40, &FadeInOutWithOptions::init_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSleep.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -14,6 +16,22 @@ bool PlayerSleep::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d84e4u>>(type);
 }
 
+void PlayerSleep::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02c64378u, this);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae4, 0.0f);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae8, 0.0f);
+}
+
+void PlayerSleep::calc_() {
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae4, 0.0f);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae8, 0.0f);
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+    detail::setFinished(this);
+}
+
+BOTW_EXPORT(0x02cd45cc, &PlayerSleep::enter_);
+BOTW_EXPORT(0x02cd460c, &PlayerSleep::calc_);
 BOTW_EXPORT(0x02cd4920, &PlayerSleep::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cd4a60, &ksys::act::ai::ActionBase::destroyActionDefault);
 

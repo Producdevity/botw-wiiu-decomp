@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionShopFixedItemNum.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -19,6 +21,12 @@ void ShopFixedItemNum::leave_() {}
 
 void ShopFixedItemNum::loadParams_() { getDynamicParam(&mIsSelectAll_d, "IsSelectAll"); }
 
+void ShopFixedItemNum::enter_(ksys::act::ai::InlineParamPack* params) {
+    u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsSelectAll_d), 0x0);
+    botw::abi::tail_call<void>(0x03075c1cu, val_1, params);
+}
+
+BOTW_EXPORT(0x023b2f64, &ShopFixedItemNum::enter_);
 BOTW_EXPORT(0x023b3634, &ShopFixedItemNum::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023b2f08, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023b2f5c, &ShopFixedItemNum::init_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWaterUpDownMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -26,6 +28,14 @@ bool WaterUpDownMove::init_(sead::Heap* heap) {
 void WaterUpDownMove::calc_() { botw::abi::tail_call<void>(0x0245ac58u, this); }
 void WaterUpDownMove::leave_() { botw::abi::tail_call<void>(0x0245adc4u, this); }
 
+void WaterUpDownMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0245ab4cu, this);
+    f32 fval_1 = detail::readField<f32>(detail::ptrOf(mStartDepth_s), 0x0);
+    detail::writeField<f32>(this, 0x3c, fval_1);
+}
+
+BOTW_EXPORT(0x02462598, &WaterUpDownMove::enter_);
 BOTW_EXPORT(0x02462594, &WaterUpDownMove::init_);
 BOTW_EXPORT(0x024625d0, &WaterUpDownMove::calc_);
 BOTW_EXPORT(0x024625d4, &WaterUpDownMove::leave_);

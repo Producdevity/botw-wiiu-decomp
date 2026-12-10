@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkASTrgWeaponDrop.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkASTrgWeaponDrop::checkDerivedRuntimeTypeInfo(
@@ -15,6 +17,12 @@ bool ForkASTrgWeaponDrop::init_(sead::Heap* heap) { return true; }
 
 void ForkASTrgWeaponDrop::leave_() {}
 
+void ForkASTrgWeaponDrop::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x021f5428, &ForkASTrgWeaponDrop::enter_);
 BOTW_EXPORT(0x021f5c70, &ForkASTrgWeaponDrop::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021f53cc, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021f5420, &ForkASTrgWeaponDrop::init_);

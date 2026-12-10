@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionIgnitedThrown.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool IgnitedThrown::checkDerivedRuntimeTypeInfo(
@@ -25,6 +27,32 @@ void IgnitedThrown::loadParams_() {
     getStaticParam(&mAS_s, "AS");
 }
 
+bool IgnitedThrown::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u8 val_2 = detail::readField<u8>(this, 0x38);
+    if (val_2 != 0) {
+        return ((0u & 0xffu)) != 0;
+    } else {
+        u32 res_3 = botw::abi::call<u32>(0x022a2578u, this);
+        if (res_3 != 0) {
+            return ((1u & 0xffu)) != 0;
+        }
+        u32 res_4 = botw::abi::call<u32>(0x022a25dcu, this);
+        if (res_4 != 0) {
+            return ((1u & 0xffu)) != 0;
+        }
+        u32 res_5 = botw::abi::call<u32>(0x022a2630u, this);
+        if (res_5 != 0) {
+            return ((1u & 0xffu)) != 0;
+        }
+        return ((0u & 0xffu)) != 0;
+    }
+}
+
+BOTW_EXPORT(0x022a2680, &IgnitedThrown::isFinished);
 BOTW_EXPORT(0x022a3258, &IgnitedThrown::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022a2524, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022a2704, &IgnitedThrown::init_);

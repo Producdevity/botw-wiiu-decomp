@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTurnAndLookAtToObjectNow.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool TurnAndLookAtToObjectNow::checkDerivedRuntimeTypeInfo(
@@ -24,6 +26,15 @@ void TurnAndLookAtToObjectNow::loadParams_() {
     getDynamicParam(&mIsConfront_d, "IsConfront");
 }
 
+void TurnAndLookAtToObjectNow::leave_() {
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
+}
+
+BOTW_EXPORT(0x02431a90, &TurnAndLookAtToObjectNow::leave_);
 BOTW_EXPORT(0x02431ac8, &TurnAndLookAtToObjectNow::loadParams_);
 BOTW_EXPORT(0x0243171c, &TurnAndLookAtToObjectNow::init_);
 BOTW_EXPORT(0x024316c8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e764cu>);

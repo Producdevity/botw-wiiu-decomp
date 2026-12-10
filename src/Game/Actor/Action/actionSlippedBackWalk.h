@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SlippedBackWalk : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool init_(sead::Heap* heap);
     void calc_();
     void leave_();

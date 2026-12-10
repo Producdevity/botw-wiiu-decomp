@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFreeMoveRandom.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void FreeMoveRandom::loadParams_() {
@@ -30,6 +32,13 @@ bool FreeMoveRandom::init_(sead::Heap* heap) {
 void FreeMoveRandom::calc_() { botw::abi::tail_call<void>(0x0222a9b8u, this); }
 void FreeMoveRandom::leave_() { botw::abi::tail_call<void>(0x0222aa94u, this); }
 
+void FreeMoveRandom::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0222a860u, this);
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x0222d058, &FreeMoveRandom::enter_);
 BOTW_EXPORT(0x0222d054, &FreeMoveRandom::init_);
 BOTW_EXPORT(0x0222d090, &FreeMoveRandom::calc_);
 BOTW_EXPORT(0x0222d094, &FreeMoveRandom::leave_);

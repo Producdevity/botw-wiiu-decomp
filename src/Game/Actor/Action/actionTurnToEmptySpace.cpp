@@ -31,6 +31,13 @@ bool TurnToEmptySpace::init_(sead::Heap* heap) {
 void TurnToEmptySpace::calc_() { botw::abi::tail_call<void>(0x02436d94u, this); }
 void TurnToEmptySpace::leave_() { botw::abi::tail_call<void>(0x02436e3cu, this); }
 
+void TurnToEmptySpace::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0243acd4u, this);
+    botw::abi::call<void>(0x02436b2cu, this);
+}
+
+BOTW_EXPORT(0x0243b508, &TurnToEmptySpace::enter_);
 BOTW_EXPORT(0x0243acd0, &TurnToEmptySpace::init_);
 BOTW_EXPORT(0x0243b54c, &TurnToEmptySpace::calc_);
 BOTW_EXPORT(0x0243b550, &TurnToEmptySpace::leave_);

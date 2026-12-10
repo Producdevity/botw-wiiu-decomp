@@ -18,6 +18,11 @@ void SiteBossSwordThrowElectricBall::loadParams_() {
     getStaticParam(&mMoveOffset_s, "MoveOffset");
 }
 
+bool SiteBossSwordThrowElectricBall::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this);
+}
+
+BOTW_EXPORT(0x023e5458, &SiteBossSwordThrowElectricBall::isFinished);
 BOTW_EXPORT(0x023e4fe4, &SiteBossSwordThrowElectricBall::loadParams_);
 BOTW_EXPORT(0x023e546c, &SiteBossSwordThrowElectricBall::checkDerivedRuntimeTypeInfo);
 

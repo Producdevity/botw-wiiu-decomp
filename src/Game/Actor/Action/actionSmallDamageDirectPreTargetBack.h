@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SmallDamageDirectPreTargetBack : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

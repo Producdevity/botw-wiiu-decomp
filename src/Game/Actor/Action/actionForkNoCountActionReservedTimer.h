@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ForkNoCountActionReservedTimer : public ksys::act::ai::Action {
   public:
+    void calc_();
     void loadParams_();
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);

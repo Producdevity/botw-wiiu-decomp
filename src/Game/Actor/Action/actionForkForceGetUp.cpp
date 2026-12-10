@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkForceGetUp.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -24,6 +26,12 @@ void ForkForceGetUp::calc_() { botw::abi::tail_call<void>(0x021e46b4u, this); }
 void ForkForceGetUp::leave_() { botw::abi::tail_call<void>(0x021e4860u, this); }
 void ForkForceGetUp::loadParams_() { botw::abi::tail_call<void>(0x021e4924u, this); }
 
+bool ForkForceGetUp::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0x58);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02205f94, &ForkForceGetUp::isFinished);
 BOTW_EXPORT(0x02205db0, &ForkForceGetUp::init_);
 BOTW_EXPORT(0x02205db4, &ForkForceGetUp::enter_);
 BOTW_EXPORT(0x02205db8, &ForkForceGetUp::calc_);

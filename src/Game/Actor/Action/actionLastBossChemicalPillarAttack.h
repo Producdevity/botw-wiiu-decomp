@@ -7,6 +7,7 @@ namespace uking::action {
 
 class LastBossChemicalPillarAttack : public ksys::act::ai::Action {
   public:
+    bool isChangeable() const;
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

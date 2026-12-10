@@ -7,6 +7,7 @@ namespace uking::action {
 
 class GoronHeroDescendentJump : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
     bool init_(sead::Heap* heap);
     void calc_();

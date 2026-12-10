@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerRemainsBlow : public ksys::act::ai::Action {
   public:
+    void calc_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

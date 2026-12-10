@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSlippedWalk.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool SlippedWalk::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -22,6 +24,15 @@ void SlippedWalk::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+void SlippedWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x023ea8b8u, this);
+    detail::vcallAt<void>(&mASName_s, 0x4, 0x1c);
+    u32 val_1 = detail::readField<u32>(this, 0x6c);
+    botw::abi::call<void>(0x037946f0u, this, val_1, 1u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x023eba2c, &SlippedWalk::enter_);
 BOTW_EXPORT(0x023eba94, &SlippedWalk::loadParams_);
 BOTW_EXPORT(0x023eba28, &SlippedWalk::init_);
 BOTW_EXPORT(0x023eba8c, &SlippedWalk::calc_);

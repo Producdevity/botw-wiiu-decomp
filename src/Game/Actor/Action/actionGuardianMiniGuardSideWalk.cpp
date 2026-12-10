@@ -19,6 +19,13 @@ void GuardianMiniGuardSideWalk::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+void GuardianMiniGuardSideWalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02420278u, this);
+    botw::abi::call<void>(0x0227171cu, this);
+}
+
+BOTW_EXPORT(0x0227180c, &GuardianMiniGuardSideWalk::enter_);
 BOTW_EXPORT(0x02271840, &GuardianMiniGuardSideWalk::loadParams_);
 BOTW_EXPORT(0x022719a8, &GuardianMiniGuardSideWalk::checkDerivedRuntimeTypeInfo);
 

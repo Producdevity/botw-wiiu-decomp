@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSetImpulseDamageMin.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,11 @@ bool SetImpulseDamageMin::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009b6d0u>>(type);
 }
 
+void SetImpulseDamageMin::leave_() {
+    botw::abi::tail_call<void>(0x0295163cu, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x023a6964, &SetImpulseDamageMin::leave_);
 BOTW_EXPORT(0x023a696c, &SetImpulseDamageMin::loadParams_);
 
 BOTW_EXPORT(0x023a67c0, &constructAction<SetImpulseDamageMin, 0x1009b738u>);

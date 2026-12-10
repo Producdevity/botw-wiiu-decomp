@@ -7,6 +7,7 @@ namespace uking::action {
 
 class TurnIgnite : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

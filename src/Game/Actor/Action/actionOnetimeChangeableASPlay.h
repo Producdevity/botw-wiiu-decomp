@@ -7,6 +7,7 @@ namespace uking::action {
 
 class OnetimeChangeableASPlay : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();

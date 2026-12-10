@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHorseRideOneTimeASPlay.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool HorseRideOneTimeASPlay::checkDerivedRuntimeTypeInfo(
@@ -23,6 +25,25 @@ void HorseRideOneTimeASPlay::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+void HorseRideOneTimeASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02296ad4u, this, params);
+    detail::vcallAt<void>(&mASName_s, 0x4, 0x1c);
+    u32 val_1 = detail::readField<u32>(this, 0x1c);
+    u8 val_2 = detail::readField<u8>(detail::ptrOf(mIgnoreSameAS_s), 0x0);
+    botw::abi::call<void>(0x02296894u, this, val_1, val_2);
+}
+
+void HorseRideOneTimeASPlay::calc_() {
+    botw::abi::call<void>(0x02296ad8u, this);
+    u32 res_1 = botw::abi::call<u32>(0x02296aa0u, this);
+    if (res_1 == 0) {
+        return;
+    }
+    detail::setFinished(this);
+}
+
+BOTW_EXPORT(0x02299f34, &HorseRideOneTimeASPlay::enter_);
+BOTW_EXPORT(0x02299f88, &HorseRideOneTimeASPlay::calc_);
 BOTW_EXPORT(0x02299fd0, &HorseRideOneTimeASPlay::loadParams_);
 BOTW_EXPORT(0x02299f30, &HorseRideOneTimeASPlay::init_);
 BOTW_EXPORT(0x02299fcc, &HorseRideOneTimeASPlay::leave_);

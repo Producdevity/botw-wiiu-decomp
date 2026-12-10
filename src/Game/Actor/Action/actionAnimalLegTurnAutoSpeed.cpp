@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAnimalLegTurnAutoSpeed.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool AnimalLegTurnAutoSpeed::checkDerivedRuntimeTypeInfo(
@@ -22,6 +24,18 @@ void AnimalLegTurnAutoSpeed::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+void AnimalLegTurnAutoSpeed::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0x148, static_cast<u8>(0u));
+    detail::writeField<f32>(this, 0x40, 0.0f);
+    detail::writeField<f32>(this, 0x3c, 0.600000024f);
+    detail::writeField<f32>(this, 0x158, 0.0f);
+    detail::writeField<f32>(this, 0x38, 0.600000024f);
+    botw::abi::call<void>(0x020c498cu, this);
+    botw::abi::call<void>(0x021e7c7cu, this);
+}
+
+BOTW_EXPORT(0x020c4c98, &AnimalLegTurnAutoSpeed::enter_);
 BOTW_EXPORT(0x020c5504, &AnimalLegTurnAutoSpeed::loadParams_);
 BOTW_EXPORT(0x020c4988, &AnimalLegTurnAutoSpeed::init_);
 BOTW_EXPORT(0x020c5500, &AnimalLegTurnAutoSpeed::leave_);

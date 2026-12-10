@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionCapturedActElectricParalyisis.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool CapturedActElectricParalyisis::checkDerivedRuntimeTypeInfo(
@@ -23,6 +25,24 @@ void CapturedActElectricParalyisis::loadParams_() {
     getStaticParam(&mPauseDelayFrames_s, "PauseDelayFrames");
 }
 
+void CapturedActElectricParalyisis::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02181408u, this);
+    f32 fval_1 = detail::readField<f32>(detail::ptrOf(mPauseDelayFrames_s), 0x0);
+    if (!(fval_1 < 0.0f)) {
+        detail::writeField<f32>(this, 0x24, fval_1);
+        detail::writeField<f32>(this, 0x28, fval_1);
+        detail::writeField<f32>(this, 0x2c, -1.0f);
+        return;
+    } else {
+        detail::writeField<f32>(this, 0x2c, 0.0f);
+        detail::writeField<f32>(this, 0x28, 1.0f);
+        detail::writeField<f32>(this, 0x24, 1.0f);
+        return;
+    }
+}
+
+BOTW_EXPORT(0x02131948, &CapturedActElectricParalyisis::enter_);
 BOTW_EXPORT(0x02131b78, &CapturedActElectricParalyisis::loadParams_);
 BOTW_EXPORT(0x02131944, &CapturedActElectricParalyisis::init_);
 BOTW_EXPORT(0x02131cac, &CapturedActElectricParalyisis::checkDerivedRuntimeTypeInfo);

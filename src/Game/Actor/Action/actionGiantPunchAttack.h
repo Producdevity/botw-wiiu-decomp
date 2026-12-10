@@ -7,6 +7,9 @@ namespace uking::action {
 
 class GiantPunchAttack : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
+    bool isFinished() const;
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

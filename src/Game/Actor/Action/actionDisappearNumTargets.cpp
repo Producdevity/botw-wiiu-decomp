@@ -13,6 +13,12 @@ bool DisappearNumTargets::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10032bd8u>>(type);
 }
 
+bool DisappearNumTargets::oneShot_() {
+    botw::abi::call<void>(0x0307757cu, this);
+    return true;
+}
+
+BOTW_EXPORT(0x021634bc, &DisappearNumTargets::oneShot_);
 BOTW_EXPORT(0x02163404, &constructAction<DisappearNumTargets, 0x10032c1cu>);
 BOTW_EXPORT(0x02163468, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021637a4, &DisappearNumTargets::checkDerivedRuntimeTypeInfo);

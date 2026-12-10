@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerClimbRest.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerClimbRest::loadParams_() { getStaticParam(&mEnergyClimb_s, "EnergyClimb"); }
@@ -17,6 +19,13 @@ bool PlayerClimbRest::checkDerivedRuntimeTypeInfo(
 
 bool PlayerClimbRest::isChangeable() const { return false; }
 
+bool PlayerClimbRest::handleMessage_(const ksys::Message& message) {
+    u32 res_1 = detail::vcallAt<u32>(&message, 0x0, 0x24, &message);
+    u32 val_2 = detail::readField<u32>(detail::globalPtr(res_1), 0x0);
+    return (((val_2 ^ 0x7800005u) == 0 ? 1u : 0u)) != 0;
+}
+
+BOTW_EXPORT(0x02c69910, &PlayerClimbRest::handleMessage_);
 BOTW_EXPORT(0x02c698d0, &PlayerClimbRest::loadParams_);
 
 BOTW_EXPORT(0x02c69c14, &PlayerClimbRest::checkDerivedRuntimeTypeInfo);

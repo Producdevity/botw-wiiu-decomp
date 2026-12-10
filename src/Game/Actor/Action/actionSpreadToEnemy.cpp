@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSpreadToEnemy.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool SpreadToEnemy::checkDerivedRuntimeTypeInfo(
@@ -26,6 +28,19 @@ void SpreadToEnemy::loadParams_() {
     getStaticParam(&mSpreadDist_s, "SpreadDist");
 }
 
+bool SpreadToEnemy::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x023edf94, &SpreadToEnemy::isFinished);
 BOTW_EXPORT(0x023ede50, &SpreadToEnemy::loadParams_);
 BOTW_EXPORT(0x023ede44, &SpreadToEnemy::enter_);
 BOTW_EXPORT(0x023ede48, &SpreadToEnemy::calc_);

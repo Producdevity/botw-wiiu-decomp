@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerGuardSlip.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PlayerGuardSlip::checkDerivedRuntimeTypeInfo(
@@ -32,6 +34,12 @@ void PlayerGuardSlip::loadParams_() {
     getStaticParam(&mDecSpeedOther_s, "DecSpeedOther");
 }
 
+bool PlayerGuardSlip::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02c95890, &PlayerGuardSlip::isChangeable);
 BOTW_EXPORT(0x02c95204, &PlayerGuardSlip::loadParams_);
 BOTW_EXPORT(0x02c956fc, &PlayerGuardSlip::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c9583c, &ksys::act::ai::ActionBase::destroyActionDefault);

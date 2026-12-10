@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTeleportForceApperPosition.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void TeleportForceApperPosition::loadParams_() {
@@ -26,6 +28,19 @@ bool TeleportForceApperPosition::init_(sead::Heap* heap) {
 }
 void TeleportForceApperPosition::leave_() { botw::abi::tail_call<void>(0x02421a50u, this); }
 
+bool TeleportForceApperPosition::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) == 0u) {
+        return ((0u & 0xffu)) != 0;
+    }
+    u8 val_2 = detail::readField<u8>(this, 0x6c);
+    if (val_2 != 0) {
+        return ((0u & 0xffu)) != 0;
+    }
+    return ((1u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x02422a04, &TeleportForceApperPosition::isFinished);
 BOTW_EXPORT(0x02422588, &TeleportForceApperPosition::init_);
 BOTW_EXPORT(0x02422814, &TeleportForceApperPosition::leave_);
 BOTW_EXPORT(0x02422818, &TeleportForceApperPosition::loadParams_);

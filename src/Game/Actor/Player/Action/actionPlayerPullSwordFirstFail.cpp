@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerPullSwordFirstFail.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,27 @@ bool PlayerPullSwordFirstFail::checkDerivedRuntimeTypeInfo(
 
 bool PlayerPullSwordFirstFail::isChangeable() const { return false; }
 
+void PlayerPullSwordFirstFail::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02c64378u, this);
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x8e4);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x8e4, static_cast<u32>((val_1 | 0x80u)));
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae4, 0.0f);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae8, 0.0f);
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+    f32 fval_2 = detail::readField<f32>(detail::ptrOf(mFirstFailureWait_s), 0x0);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1300, fval_2);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1304, -1.0f);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x12fc, fval_2);
+}
+
+void PlayerPullSwordFirstFail::leave_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
+    botw::abi::tail_call<void>(0x0370e02cu, val_1);
+}
+
+BOTW_EXPORT(0x02cbfef8, &PlayerPullSwordFirstFail::enter_);
+BOTW_EXPORT(0x02cc00fc, &PlayerPullSwordFirstFail::leave_);
 BOTW_EXPORT(0x02cc0108, &PlayerPullSwordFirstFail::loadParams_);
 
 BOTW_EXPORT(0x02cc040c, &PlayerPullSwordFirstFail::checkDerivedRuntimeTypeInfo);

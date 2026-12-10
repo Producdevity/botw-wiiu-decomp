@@ -13,6 +13,12 @@ bool StartStaminaUpDemo::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a938cu>>(type);
 }
 
+bool StartStaminaUpDemo::oneShot_() {
+    botw::abi::call<void>(0x02b78618u, 1u, 0u);
+    return true;
+}
+
+BOTW_EXPORT(0x023f9898, &StartStaminaUpDemo::oneShot_);
 BOTW_EXPORT(0x023f97e0, &constructAction<StartStaminaUpDemo, 0x100a93c4u>);
 BOTW_EXPORT(0x023f9844, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023f99c8, &StartStaminaUpDemo::checkDerivedRuntimeTypeInfo);

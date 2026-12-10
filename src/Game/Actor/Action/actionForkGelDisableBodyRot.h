@@ -7,6 +7,8 @@ namespace uking::action {
 
 class ForkGelDisableBodyRot : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(ForkGelDisableBodyRot, 0x10);

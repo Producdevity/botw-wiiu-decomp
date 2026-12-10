@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTreasureBoxBurnedOut.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool TreasureBoxBurnedOut::checkDerivedRuntimeTypeInfo(
@@ -17,6 +19,11 @@ void TreasureBoxBurnedOut::loadParams_() {
     getAITreeVariable(&mSharpWeaponAddParam_a, "SharpWeaponAddParam");
 }
 
+void TreasureBoxBurnedOut::leave_() {
+    botw::abi::tail_call<void>(0x0378c734u, detail::fieldPtr(this, 0x10));
+}
+
+BOTW_EXPORT(0x0242edf8, &TreasureBoxBurnedOut::leave_);
 BOTW_EXPORT(0x0242ee00, &TreasureBoxBurnedOut::loadParams_);
 BOTW_EXPORT(0x0242f15c, &TreasureBoxBurnedOut::checkDerivedRuntimeTypeInfo);
 

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBackStepToTargetPos.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void BackStepToTargetPos::loadParams_() {
@@ -27,6 +29,18 @@ bool BackStepToTargetPos::checkDerivedRuntimeTypeInfo(
 void BackStepToTargetPos::calc_() { botw::abi::tail_call<void>(0x020fbff0u, this); }
 void BackStepToTargetPos::leave_() { botw::abi::tail_call<void>(0x020fc170u, this); }
 
+void BackStepToTargetPos::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    f32 fval_1 = detail::readField<f32>(detail::ptrOf(mActor), 0x204);
+    detail::writeField<f32>(this, 0xa8, fval_1);
+    f32 fval_2 = detail::readField<f32>(detail::ptrOf(mActor), 0x214);
+    detail::writeField<f32>(this, 0xac, fval_2);
+    f32 fval_3 = detail::readField<f32>(detail::ptrOf(mActor), 0x224);
+    detail::writeField<f32>(this, 0xb0, fval_3);
+    botw::abi::tail_call<void>(0x020fbb88u, this);
+}
+
+BOTW_EXPORT(0x020fd234, &BackStepToTargetPos::enter_);
 BOTW_EXPORT(0x020fd254, &BackStepToTargetPos::calc_);
 BOTW_EXPORT(0x020fd258, &BackStepToTargetPos::leave_);
 BOTW_EXPORT(0x020fd25c, &BackStepToTargetPos::loadParams_);

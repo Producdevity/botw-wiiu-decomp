@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/System/Action/actionSystemSetWindAction.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -25,6 +27,12 @@ bool SystemSetWindAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102b8324u>>(type);
 }
 
+void SystemSetWindAction::leave_() {
+    auto* gval_1 = detail::readGlobalPtr(0x1047be88u);
+    botw::abi::tail_call<void>(0x03679320u, gval_1);
+}
+
+BOTW_EXPORT(0x0338e9bc, &SystemSetWindAction::leave_);
 BOTW_EXPORT(0x0338e9c8, &SystemSetWindAction::loadParams_);
 
 BOTW_EXPORT(0x0338e898, &constructAction<SystemSetWindAction, 0x102b8390u>);

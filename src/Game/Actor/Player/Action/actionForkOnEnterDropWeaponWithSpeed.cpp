@@ -23,6 +23,13 @@ void ForkOnEnterDropWeaponWithSpeed::loadParams_() {
     botw::abi::tail_call<void>(0x021fd350u, this);
 }
 
+void ForkOnEnterDropWeaponWithSpeed::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x021fd338u, this);
+    botw::abi::call<void>(0x021fd424u, this);
+}
+
+BOTW_EXPORT(0x02c5f96c, &ForkOnEnterDropWeaponWithSpeed::enter_);
 BOTW_EXPORT(0x02c5f968, &ForkOnEnterDropWeaponWithSpeed::init_);
 BOTW_EXPORT(0x02c5f9a0, &ForkOnEnterDropWeaponWithSpeed::calc_);
 BOTW_EXPORT(0x02c5f9a4, &ForkOnEnterDropWeaponWithSpeed::leave_);

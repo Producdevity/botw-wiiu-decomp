@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerRemainsBlow.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -20,6 +22,17 @@ void PlayerRemainsBlow::loadParams_() {
     getStaticParam(&mJumpHeight_s, "JumpHeight");
 }
 
+void PlayerRemainsBlow::calc_() {
+    u32 res_1 = botw::abi::call<u32>(0x02d82148u, detail::ptrOf(mActor));
+    if (res_1 == 0) {
+        botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+        return;
+    }
+    detail::setFinished(this);
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x02cc1b84, &PlayerRemainsBlow::calc_);
 BOTW_EXPORT(0x02cc1bcc, &PlayerRemainsBlow::loadParams_);
 BOTW_EXPORT(0x02cc1f04, &PlayerRemainsBlow::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cc2044, &ksys::act::ai::ActionBase::destroyActionDefault);

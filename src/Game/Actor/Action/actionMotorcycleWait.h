@@ -7,6 +7,7 @@ namespace uking::action {
 
 class MotorcycleWait : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(MotorcycleWait, 0x10);

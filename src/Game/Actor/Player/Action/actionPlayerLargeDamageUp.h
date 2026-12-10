@@ -7,6 +7,9 @@ namespace uking::action {
 
 class PlayerLargeDamageUp : public ksys::act::ai::Action {
   public:
+    void calc_();
+    void leave_();
+    bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

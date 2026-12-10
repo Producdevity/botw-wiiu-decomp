@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ArrowSkyShootMove : public ksys::act::ai::Action {
   public:
+    void leave_();
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

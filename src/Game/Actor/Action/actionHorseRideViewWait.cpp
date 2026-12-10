@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHorseRideViewWait.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool HorseRideViewWait::checkDerivedRuntimeTypeInfo(
@@ -23,6 +25,34 @@ void HorseRideViewWait::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+void HorseRideViewWait::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02296ad4u, this, params);
+    void* ptr_1 = detail::readPtr(this, 0x1c);
+    const u8 gval_2 = detail::readGlobal<u8>(0x10263a00u);
+    u8 val_3 = detail::readField<u8>(ptr_1, 0x0);
+    if (static_cast<u32>(val_3) == static_cast<u32>(gval_2)) {
+        mFlags.set(Flag_Changeable);
+        return;
+    }
+    detail::vcallAt<void>(&mASName_s, 0x4, 0x1c);
+    u32 val_5 = detail::readField<u32>(this, 0x1c);
+    botw::abi::call<void>(0x02296894u, this, val_5, 1u);
+    mFlags.set(Flag_Changeable);
+}
+
+void HorseRideViewWait::calc_() {
+    botw::abi::call<void>(0x02296ad8u, this);
+    botw::abi::call<void>(0x02950718u, detail::ptrOf(mActor));
+}
+
+void HorseRideViewWait::leave_() {
+    botw::abi::call<void>(0x02296adcu, this);
+    botw::abi::call<void>(0x02950880u, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x0229cbcc, &HorseRideViewWait::enter_);
+BOTW_EXPORT(0x0229cc40, &HorseRideViewWait::calc_);
+BOTW_EXPORT(0x0229cc78, &HorseRideViewWait::leave_);
 BOTW_EXPORT(0x0229ccac, &HorseRideViewWait::loadParams_);
 BOTW_EXPORT(0x0229cbc8, &HorseRideViewWait::init_);
 BOTW_EXPORT(0x0229cb74, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02296800u>);

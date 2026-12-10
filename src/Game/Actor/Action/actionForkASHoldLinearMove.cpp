@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkASHoldLinearMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -25,6 +27,12 @@ void ForkASHoldLinearMove::loadParams_() {
     getStaticParam(&mGravityTransReduce_s, "GravityTransReduce");
 }
 
+void ForkASHoldLinearMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x021ea5a0, &ForkASHoldLinearMove::enter_);
 BOTW_EXPORT(0x021ea938, &ForkASHoldLinearMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021ea544, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021ea598, &ForkASHoldLinearMove::init_);

@@ -7,6 +7,7 @@ namespace uking::action {
 
 class MamonoShopStand : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(MamonoShopStand, 0x10);

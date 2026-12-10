@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFallAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void FallAttack::loadParams_() {
@@ -18,6 +20,11 @@ bool FallAttack::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10045dd8u>>(type);
 }
 
+bool FallAttack::isFinished() const {
+    return botw::abi::tail_call<bool>(0x02c1b6c0u, detail::ptrOf(mActor), 0u);
+}
+
+BOTW_EXPORT(0x021cf8bc, &FallAttack::isFinished);
 BOTW_EXPORT(0x021cffb4, &FallAttack::loadParams_);
 BOTW_EXPORT(0x021d0344, &FallAttack::checkDerivedRuntimeTypeInfo);
 

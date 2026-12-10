@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWillBallAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -25,6 +27,12 @@ void WillBallAttack::loadParams_() {
     getStaticParam(&mIsAbleGuard_s, "IsAbleGuard");
 }
 
+void WillBallAttack::leave_() {
+    botw::abi::call<void>(0x02466d4cu, this);
+    botw::abi::call<void>(0x0295163cu, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x024655a4, &WillBallAttack::leave_);
 BOTW_EXPORT(0x024655d8, &WillBallAttack::loadParams_);
 BOTW_EXPORT(0x024654c4, &WillBallAttack::init_);
 BOTW_EXPORT(0x024655a0, &WillBallAttack::calc_);

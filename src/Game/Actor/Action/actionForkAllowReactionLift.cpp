@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkAllowReactionLift.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ForkAllowReactionLift::loadParams_() {
@@ -15,6 +17,30 @@ bool ForkAllowReactionLift::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004afbcu>>(type);
 }
 
+void ForkAllowReactionLift::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+    detail::writeField<u8>(detail::ptrOf(mIsAllowReactionLift_a), 0x0, static_cast<u8>(1u));
+    u32 res_2 = botw::abi::call<u32>(0x03397df8u, detail::ptrOf(mActor));
+    if (res_2 == 0) {
+        detail::writeField<u8>(this, 0x14, static_cast<u8>(0u));
+        botw::abi::call<void>(0x0339bd18u, detail::ptrOf(mActor));
+        return;
+    }
+    detail::writeField<u8>(this, 0x14, static_cast<u8>(1u));
+}
+
+void ForkAllowReactionLift::leave_() {
+    detail::writeField<u8>(detail::ptrOf(mIsAllowReactionLift_a), 0x0, static_cast<u8>(0u));
+    u8 val_1 = detail::readField<u8>(this, 0x14);
+    if (val_1 != 0) {
+        return;
+    }
+    botw::abi::call<void>(0x0339bd38u, detail::ptrOf(mActor));
+}
+
+BOTW_EXPORT(0x021e37bc, &ForkAllowReactionLift::enter_);
+BOTW_EXPORT(0x021e387c, &ForkAllowReactionLift::leave_);
 BOTW_EXPORT(0x021e3760, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021e38d4, &ForkAllowReactionLift::loadParams_);
 BOTW_EXPORT(0x021e39f4, &ForkAllowReactionLift::checkDerivedRuntimeTypeInfo);

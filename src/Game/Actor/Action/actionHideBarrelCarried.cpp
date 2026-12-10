@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHideBarrelCarried.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void HideBarrelCarried::loadParams_() {
@@ -22,6 +24,53 @@ bool HideBarrelCarried::init_(sead::Heap* heap) {
 }
 void HideBarrelCarried::calc_() { botw::abi::tail_call<void>(0x02132f34u, this); }
 
+void HideBarrelCarried::leave_() {
+    auto* gval_1 = detail::readGlobalPtr(0x10486e54u);
+    u32 val_2 = detail::readField<u32>(detail::ptrOf(mActor), 0xf4);
+    if (gval_1 != nullptr) {
+        if (val_2 == 0) {
+            botw::abi::call<void>(0x021333d0u, this);
+            return;
+        }
+        u32 res_3 = detail::vcallAt<u32>(detail::globalPtr(val_2), 0xc, 0x14,
+                                         detail::globalPtr(0x104893bcu));
+        if (res_3 == 0) {
+            botw::abi::call<void>(0x021333d0u, this);
+            return;
+        }
+        if (val_2 == 0) {
+            botw::abi::call<void>(0x021333d0u, this);
+            return;
+        }
+        botw::abi::call<void>(0x03491a88u, val_2, detail::fieldPtr(this, 0xf8),
+                              detail::fieldPtr(this, 0x104));
+        botw::abi::call<void>(0x021333d0u, this);
+        return;
+    } else {
+        detail::writeGlobal<u32>(0x10486e54u, static_cast<u32>(1u));
+        detail::writeGlobal<u32>(0x104893bcu, static_cast<u32>(0x1006aaf4u));
+        if (val_2 == 0) {
+            botw::abi::call<void>(0x021333d0u, this);
+            return;
+        }
+        u32 res_4 = detail::vcallAt<u32>(detail::globalPtr(val_2), 0xc, 0x14,
+                                         detail::globalPtr(0x104893bcu));
+        if (res_4 == 0) {
+            botw::abi::call<void>(0x021333d0u, this);
+            return;
+        }
+        if (val_2 == 0) {
+            botw::abi::call<void>(0x021333d0u, this);
+            return;
+        }
+        botw::abi::call<void>(0x03491a88u, val_2, detail::fieldPtr(this, 0xf8),
+                              detail::fieldPtr(this, 0x104));
+        botw::abi::call<void>(0x021333d0u, this);
+        return;
+    }
+}
+
+BOTW_EXPORT(0x0227a9b4, &HideBarrelCarried::leave_);
 BOTW_EXPORT(0x0227a878, &HideBarrelCarried::init_);
 BOTW_EXPORT(0x0227a9b0, &HideBarrelCarried::calc_);
 BOTW_EXPORT(0x0227aa58, &HideBarrelCarried::loadParams_);

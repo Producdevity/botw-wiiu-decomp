@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionOnetimeHoverASPlay.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool OnetimeHoverASPlay::checkDerivedRuntimeTypeInfo(
@@ -24,6 +26,32 @@ void OnetimeHoverASPlay::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+void OnetimeHoverASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x022a01c4u, this);
+    detail::vcallAt<void>(&mASName_s, 0x4, 0x1c);
+    u32 val_1 = detail::readField<u32>(this, 0x2c);
+    botw::abi::call<void>(0x037946f0u, this, val_1, 1u, 0u, 0u, -1.0f);
+    u8 val_2 = detail::readField<u8>(this, 0xb);
+    detail::writeField<u8>(this, 0xb, static_cast<u8>((val_2 & 0xfffffffbu)));
+}
+
+void OnetimeHoverASPlay::calc_() {
+    botw::abi::call<void>(0x022a01fcu, this);
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_1 == 0) {
+        return;
+    }
+    detail::setFinished(this);
+}
+
+bool OnetimeHoverASPlay::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this);
+}
+
+BOTW_EXPORT(0x02343eb4, &OnetimeHoverASPlay::enter_);
+BOTW_EXPORT(0x02343f20, &OnetimeHoverASPlay::calc_);
+BOTW_EXPORT(0x023441c0, &OnetimeHoverASPlay::isFinished);
 BOTW_EXPORT(0x02343f70, &OnetimeHoverASPlay::loadParams_);
 BOTW_EXPORT(0x02343eb0, &OnetimeHoverASPlay::init_);
 BOTW_EXPORT(0x02343f6c, &OnetimeHoverASPlay::leave_);

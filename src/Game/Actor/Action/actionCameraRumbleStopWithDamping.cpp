@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionCameraRumbleStopWithDamping.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -18,6 +20,21 @@ void CameraRumbleStopWithDamping::loadParams_() {
     getAITreeVariable(&mCamVibId_a, "CamVibId");
 }
 
+bool CameraRumbleStopWithDamping::oneShot_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mCamVibId_a), 0x0);
+    if (static_cast<s32>(val_1) == -1) {
+        return true;
+    }
+    detail::writeField<u32>(detail::ptrOf(mCamVibId_a), 0x0, static_cast<u32>(0xffffffffu));
+    auto* gval_2 = detail::readGlobalPtr(0x1047b444u);
+    if (gval_2 == nullptr) {
+        return true;
+    }
+    botw::abi::call<void>(0x0361fde8u, gval_2, val_1);
+    return true;
+}
+
+BOTW_EXPORT(0x03264670, &CameraRumbleStopWithDamping::oneShot_);
 BOTW_EXPORT(0x03264ab8, &CameraRumbleStopWithDamping::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x03264b74, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x032646c8, &CameraRumbleStopWithDamping::loadParams_);

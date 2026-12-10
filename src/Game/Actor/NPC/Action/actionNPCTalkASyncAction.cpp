@@ -9,6 +9,12 @@ void NPCTalkASyncAction::loadParams_() {
     getDynamicParam(&mMessageId_d, "MessageId");
 }
 
+bool NPCTalkASyncAction::init_(sead::Heap* heap) {
+    (void)heap;
+    return true;
+}
+
+BOTW_EXPORT(0x03326190, &NPCTalkASyncAction::init_);
 BOTW_EXPORT(0x03326198, &NPCTalkASyncAction::loadParams_);
 
 } // namespace uking::action

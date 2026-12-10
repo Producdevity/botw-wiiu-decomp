@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkFollowGround.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ForkFollowGround::loadParams_() {
@@ -23,6 +25,16 @@ bool ForkFollowGround::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10052778u>>(type);
 }
 
+void ForkFollowGround::calc_() {
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    if (res_1 != 0) {
+        detail::vcallAt<void>(this, 0xc, 0x104, res_1);
+        return;
+    }
+    detail::setFailed(this);
+}
+
+BOTW_EXPORT(0x02205560, &ForkFollowGround::calc_);
 BOTW_EXPORT(0x022055c8, &ForkFollowGround::loadParams_);
 
 BOTW_EXPORT(0x02205294, &ksys::act::ai::ActionBase::destroyActionDefault);

@@ -17,6 +17,19 @@ bool SiteBossDie::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a105cu>>(type);
 }
 
+bool SiteBossDie::isFinished() const {
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_1 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x023c3344, &SiteBossDie::isFinished);
 BOTW_EXPORT(0x023c2ef4, &SiteBossDie::loadParams_);
 
 BOTW_EXPORT(0x023c2868, &ksys::act::ai::ActionBase::destroyActionDefault);

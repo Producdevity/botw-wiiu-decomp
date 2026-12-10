@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionExplodeReserved.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -18,6 +20,12 @@ bool ExplodeReserved::checkDerivedRuntimeTypeInfo(
 
 void ExplodeReserved::loadParams_() { botw::abi::tail_call<void>(0x023fe630u, this); }
 
+void ExplodeReserved::calc_() {
+    botw::abi::call<void>(0x023fe62cu, this);
+    detail::vcallAt<void>(detail::ptrOf(mActor), 0xe8, 0x35c);
+}
+
+BOTW_EXPORT(0x021cd734, &ExplodeReserved::calc_);
 BOTW_EXPORT(0x021cd88c, &ExplodeReserved::loadParams_);
 BOTW_EXPORT(0x021cd970, &ExplodeReserved::checkDerivedRuntimeTypeInfo);
 

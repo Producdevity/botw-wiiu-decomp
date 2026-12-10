@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerLadderToClimb.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,12 @@ bool PlayerLadderToClimb::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d2a00u>>(type);
 }
 
+bool PlayerLadderToClimb::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02ca725c, &PlayerLadderToClimb::isChangeable);
 BOTW_EXPORT(0x02ca70c8, &PlayerLadderToClimb::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ca7208, &ksys::act::ai::ActionBase::destroyActionDefault);
 

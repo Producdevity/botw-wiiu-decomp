@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGanonBoneControl.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -17,6 +19,19 @@ bool GanonBoneControl::init_(sead::Heap* heap) { return true; }
 
 void GanonBoneControl::loadParams_() { getDynamicParam(&mIsBattleModeOn_d, "IsBattleModeOn"); }
 
+bool GanonBoneControl::oneShot_() {
+    botw::abi::call<void>(0x02b7580cu, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b62a40u);
+    botw::abi::call<void>(0x029505e4u, detail::ptrOf(mActor));
+    u8 val_2 = detail::readField<u8>(detail::ptrOf(mIsBattleModeOn_d), 0x0);
+    if (val_2 == 0) {
+        return true;
+    }
+    botw::abi::call<void>(0x0294c4d4u, detail::ptrOf(mActor));
+    return true;
+}
+
+BOTW_EXPORT(0x0223ea6c, &GanonBoneControl::oneShot_);
 BOTW_EXPORT(0x0223ef1c, &GanonBoneControl::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0223ea18, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0223eae0, &GanonBoneControl::init_);

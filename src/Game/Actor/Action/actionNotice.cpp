@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNotice.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,26 @@ bool Notice::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface*
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10081580u>>(type);
 }
 
+void Notice::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02345624u, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x100815e4u), 0u, 0u, 0u, -1.0f);
+}
+
+bool Notice::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0xb);
+    if ((val_1 & 1u) != 0u) {
+        return ((1u & 0xffu)) != 0;
+    }
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    if (res_2 != 0) {
+        return ((1u & 0xffu)) != 0;
+    }
+    return ((0u & 0xffu)) != 0;
+}
+
+BOTW_EXPORT(0x0230b6ec, &Notice::enter_);
+BOTW_EXPORT(0x0230b7cc, &Notice::isFinished);
 BOTW_EXPORT(0x0230b81c, &Notice::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0230b9a4, &ksys::act::ai::ActionBase::destroyActionDefault);
 

@@ -7,6 +7,8 @@ namespace uking::action {
 
 class GanonSmallDamage : public ksys::act::ai::Action {
   public:
+    void calc_();
+    bool isFinished() const;
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionChuchuPreAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void ChuchuPreAttack::loadParams_() {
@@ -32,6 +34,22 @@ bool ChuchuPreAttack::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x022502a8u, this, heap);
 }
 
+void ChuchuPreAttack::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x022502b0u, this);
+    detail::writeField<u8>(this, 0xe4, static_cast<u8>(0u));
+    botw::abi::call<void>(0x0294f720u, detail::ptrOf(mActor), 4u, detail::fieldPtr(this, 0xcc));
+    botw::abi::call<void>(0x02144ea4u, this, 1u);
+}
+
+void ChuchuPreAttack::leave_() {
+    botw::abi::call<void>(0x0294f828u, detail::ptrOf(mActor), detail::fieldPtr(this, 0xcc));
+    botw::abi::call<void>(0x02145408u, this);
+    botw::abi::call<void>(0x02250e7cu, this);
+}
+
+BOTW_EXPORT(0x02144f70, &ChuchuPreAttack::enter_);
+BOTW_EXPORT(0x02145480, &ChuchuPreAttack::leave_);
 BOTW_EXPORT(0x02144ea0, &ChuchuPreAttack::init_);
 BOTW_EXPORT(0x021454c4, &ChuchuPreAttack::loadParams_);
 

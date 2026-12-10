@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerTalk.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PlayerTalk::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -14,6 +16,33 @@ bool PlayerTalk::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
 
 void PlayerTalk::loadParams_() { getDynamicParam(&mGreetingType_d, "GreetingType"); }
 
+void PlayerTalk::leave_() {
+    u32 res_1 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x58c);
+    if (res_1 != 0) {
+        u32 res_2 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x58c);
+        if (res_2 == 0) {
+            return;
+        }
+        botw::abi::call<void>(0x02d7a66cu, detail::ptrOf(mActor));
+        return;
+    } else {
+        botw::abi::call<void>(0x02d4b3d4u, detail::ptrOf(mActor), 1u);
+        u32 res_3 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x58c);
+        if (res_3 == 0) {
+            return;
+        }
+        botw::abi::call<void>(0x02d7a66cu, detail::ptrOf(mActor));
+        return;
+    }
+}
+
+bool PlayerTalk::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02ce924c, &PlayerTalk::leave_);
+BOTW_EXPORT(0x02ce99dc, &PlayerTalk::isChangeable);
 BOTW_EXPORT(0x02ce92c0, &PlayerTalk::loadParams_);
 BOTW_EXPORT(0x02ce989c, &PlayerTalk::checkDerivedRuntimeTypeInfo);
 

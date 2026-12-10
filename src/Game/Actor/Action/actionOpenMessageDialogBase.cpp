@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionOpenMessageDialogBase.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void OpenMessageDialogBase::loadParams_() {
@@ -23,6 +25,29 @@ bool OpenMessageDialogBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008c910u>>(type);
 }
 
+void OpenMessageDialogBase::leave_() {
+    u8 val_1 = detail::readField<u8>(this, 0x44);
+    if (val_1 == 0) {
+        u32 val_2 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
+        if (val_2 == 0) {
+            return;
+        }
+        botw::abi::call<void>(0x0370e02cu, val_2);
+        return;
+    } else {
+        u32 res_3 =
+            botw::abi::call<u32>(0x02b61950u, detail::fieldPtr(this, 0x34), detail::ptrOf(mActor));
+        botw::abi::call<void>(0x02b616bcu, detail::fieldPtr(this, 0x34), res_3);
+        u32 val_4 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
+        if (val_4 == 0) {
+            return;
+        }
+        botw::abi::call<void>(0x0370e02cu, val_4);
+        return;
+    }
+}
+
+BOTW_EXPORT(0x02351034, &OpenMessageDialogBase::leave_);
 BOTW_EXPORT(0x02351094, &OpenMessageDialogBase::loadParams_);
 
 BOTW_EXPORT(0x0234ff70, &OpenMessageDialogBase::init_);

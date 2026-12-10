@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkNoWeaponAttackBase.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkNoWeaponAttackBase::init_(sead::Heap* heap) { return true; }
@@ -16,6 +18,13 @@ bool ForkNoWeaponAttackBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10057168u>>(type);
 }
 
+void ForkNoWeaponAttackBase::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x021f5eccu, this);
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x02217774, &ForkNoWeaponAttackBase::enter_);
 BOTW_EXPORT(0x0221776c, &ForkNoWeaponAttackBase::init_);
 BOTW_EXPORT(0x022177b0, &ForkNoWeaponAttackBase::leave_);
 BOTW_EXPORT(0x02217fd8, &ForkNoWeaponAttackBase::checkDerivedRuntimeTypeInfo);

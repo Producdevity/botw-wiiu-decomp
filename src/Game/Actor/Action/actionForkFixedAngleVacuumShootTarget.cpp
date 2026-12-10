@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkFixedAngleVacuumShootTarget.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkFixedAngleVacuumShootTarget::checkDerivedRuntimeTypeInfo(
@@ -30,6 +32,21 @@ void ForkFixedAngleVacuumShootTarget::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+void ForkFixedAngleVacuumShootTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+}
+
+void ForkFixedAngleVacuumShootTarget::calc_() {
+    u32 res_1 = botw::abi::call<u32>(0x02953498u, detail::ptrOf(mActor), 0x47u, 0u, 0u, 0u);
+    if (res_1 == 0) {
+        return;
+    }
+    botw::abi::call<void>(0x02203f40u, this);
+}
+
+BOTW_EXPORT(0x02203ab0, &ForkFixedAngleVacuumShootTarget::enter_);
+BOTW_EXPORT(0x022040c0, &ForkFixedAngleVacuumShootTarget::calc_);
 BOTW_EXPORT(0x022046a0, &ForkFixedAngleVacuumShootTarget::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02203a54, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02203aa8, &ForkFixedAngleVacuumShootTarget::init_);

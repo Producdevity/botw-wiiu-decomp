@@ -13,6 +13,12 @@ bool AppearFullPouchInfo::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1001a5d4u>>(type);
 }
 
+bool AppearFullPouchInfo::oneShot_() {
+    botw::abi::call<void>(0x03073348u, &mPorchItemName_d);
+    return true;
+}
+
+BOTW_EXPORT(0x020d4f64, &AppearFullPouchInfo::oneShot_);
 BOTW_EXPORT(0x020d4f10, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x020d4f94, &AppearFullPouchInfo::loadParams_);
 BOTW_EXPORT(0x020d556c, &AppearFullPouchInfo::checkDerivedRuntimeTypeInfo);

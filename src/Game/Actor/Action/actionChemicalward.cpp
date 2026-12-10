@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionChemicalward.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void Chemicalward::loadParams_() {
@@ -31,6 +33,14 @@ bool Chemicalward::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 
 bool Chemicalward::isChangeable() const { return false; }
 
+void Chemicalward::leave_() {
+    botw::abi::call<void>(0x023fec98u, this);
+    botw::abi::call<void>(0x03c6fe5cu, detail::globalPtr(0x10549864u),
+                          detail::fieldPtr(this, 0x80));
+    botw::abi::call<void>(0x037988acu, detail::ptrOf(mActor), detail::fieldPtr(this, 0x48));
+}
+
+BOTW_EXPORT(0x0214350c, &Chemicalward::leave_);
 BOTW_EXPORT(0x02143554, &Chemicalward::loadParams_);
 
 BOTW_EXPORT(0x02142940, &Chemicalward::init_);

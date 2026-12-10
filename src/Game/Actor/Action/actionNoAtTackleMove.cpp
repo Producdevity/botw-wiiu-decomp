@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNoAtTackleMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool NoAtTackleMove::checkDerivedRuntimeTypeInfo(
@@ -23,6 +25,16 @@ void NoAtTackleMove::loadParams_() {
     getStaticParam(&mAS_s, "AS");
 }
 
+void NoAtTackleMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0241bd3cu, this);
+    detail::vcallAt<void>(&mAS_s, 0x4, 0x1c);
+    u32 val_1 = detail::readField<u32>(this, 0x5c);
+    botw::abi::call<void>(0x037946f0u, this, val_1, 1u, 0u, 0u, -1.0f);
+    mFlags.set(Flag_Changeable);
+}
+
+BOTW_EXPORT(0x0230a034, &NoAtTackleMove::enter_);
 BOTW_EXPORT(0x0230a0a8, &NoAtTackleMove::loadParams_);
 BOTW_EXPORT(0x0230a030, &NoAtTackleMove::init_);
 BOTW_EXPORT(0x0230a0a0, &NoAtTackleMove::calc_);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerUnbindSheikPad.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -15,6 +17,13 @@ bool PlayerUnbindSheikPad::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101dbc90u>>(type);
 }
 
+bool PlayerUnbindSheikPad::oneShot_() {
+    u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x840);
+    detail::writeField<u32>(detail::ptrOf(mActor), 0x840, static_cast<u32>((val_1 & 0xffff7fffu)));
+    return true;
+}
+
+BOTW_EXPORT(0x02cede18, &PlayerUnbindSheikPad::oneShot_);
 BOTW_EXPORT(0x02ceddc4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02cee104, &PlayerUnbindSheikPad::checkDerivedRuntimeTypeInfo);
 

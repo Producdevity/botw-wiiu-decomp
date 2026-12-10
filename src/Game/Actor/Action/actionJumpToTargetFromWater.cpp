@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionJumpToTargetFromWater.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool JumpToTargetFromWater::checkDerivedRuntimeTypeInfo(
@@ -27,6 +29,21 @@ void JumpToTargetFromWater::loadParams_() {
     getStaticParam(&mLandAS_s, "LandAS");
 }
 
+void JumpToTargetFromWater::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b6157cu, detail::fieldPtr(this, 0x94), res_1);
+    botw::abi::call<void>(0x022c0714u, this);
+}
+
+void JumpToTargetFromWater::leave_() {
+    botw::abi::call<void>(0x022c0f24u, this);
+    u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b616bcu, detail::fieldPtr(this, 0x94), res_1);
+}
+
+BOTW_EXPORT(0x022c1b7c, &JumpToTargetFromWater::enter_);
+BOTW_EXPORT(0x022c1bd4, &JumpToTargetFromWater::leave_);
 BOTW_EXPORT(0x022c1c14, &JumpToTargetFromWater::loadParams_);
 BOTW_EXPORT(0x022c1b78, &JumpToTargetFromWater::init_);
 BOTW_EXPORT(0x022c1bd0, &JumpToTargetFromWater::calc_);

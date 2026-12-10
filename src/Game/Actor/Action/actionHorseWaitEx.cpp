@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHorseWaitEx.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool HorseWaitEx::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -20,6 +22,20 @@ void HorseWaitEx::loadParams_() {
     getStaticParam(&mKeepFrame_s, "KeepFrame");
 }
 
+void HorseWaitEx::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x032d3660u, this);
+    detail::writeField<f32>(this, 0x38, 0.0f);
+    detail::writeField<u32>(this, 0x3c, static_cast<u32>(0u));
+    f32 fval_1 = detail::readField<f32>(detail::ptrOf(mActor), 0x204);
+    detail::writeField<f32>(this, 0x40, fval_1);
+    f32 fval_2 = detail::readField<f32>(detail::ptrOf(mActor), 0x214);
+    detail::writeField<f32>(this, 0x44, fval_2);
+    f32 fval_3 = detail::readField<f32>(detail::ptrOf(mActor), 0x224);
+    detail::writeField<f32>(this, 0x48, fval_3);
+}
+
+BOTW_EXPORT(0x0229f074, &HorseWaitEx::enter_);
 BOTW_EXPORT(0x0229fafc, &HorseWaitEx::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0229f01c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x032d3604u>);
 BOTW_EXPORT(0x0229f070, &HorseWaitEx::init_);

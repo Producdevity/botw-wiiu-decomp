@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkEndByPartsActorEnd.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool ForkEndByPartsActorEnd::checkDerivedRuntimeTypeInfo(
@@ -22,6 +24,17 @@ void ForkEndByPartsActorEnd::loadParams_() {
     getStaticParam(&mPartsKey_s, "PartsKey");
 }
 
+void ForkEndByPartsActorEnd::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0221d9f4u, this);
+    u32 res_1 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x32c);
+    if (res_1 != 0) {
+        return;
+    }
+    detail::setFailed(this);
+}
+
+BOTW_EXPORT(0x02203660, &ForkEndByPartsActorEnd::enter_);
 BOTW_EXPORT(0x02203734, &ForkEndByPartsActorEnd::loadParams_);
 BOTW_EXPORT(0x0220365c, &ForkEndByPartsActorEnd::init_);
 BOTW_EXPORT(0x02203730, &ForkEndByPartsActorEnd::leave_);

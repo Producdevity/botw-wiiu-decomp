@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerSquatWait : public ksys::act::ai::Action {
   public:
+    bool isChangeable() const;
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

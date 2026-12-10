@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBindActionUseParentPickInfo.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,17 @@ bool BindActionUseParentPickInfo::init_(sead::Heap* heap) {
 void BindActionUseParentPickInfo::calc_() { botw::abi::tail_call<void>(0x02117718u, this); }
 void BindActionUseParentPickInfo::loadParams_() { botw::abi::tail_call<void>(0x02117804u, this); }
 
+void BindActionUseParentPickInfo::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02117554u, this, params);
+    u32 res_2 = detail::vcallAt<u32>(this, 0xc, 0x10c);
+    if (res_2 == 0) {
+        return;
+    }
+    u32 val_3 = detail::readField<u32>(detail::ptrOf(mActor), 0x330);
+    botw::abi::call<void>(0x037aaa70u, res_2, val_3);
+}
+
+BOTW_EXPORT(0x02118258, &BindActionUseParentPickInfo::enter_);
 BOTW_EXPORT(0x02118254, &BindActionUseParentPickInfo::init_);
 BOTW_EXPORT(0x021182ac, &BindActionUseParentPickInfo::calc_);
 BOTW_EXPORT(0x021182ec, &BindActionUseParentPickInfo::loadParams_);

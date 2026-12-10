@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPlayerInAreaAutoEnemyForbidTag.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 void PlayerInAreaAutoEnemyForbidTag::loadParams_() {
@@ -28,6 +30,22 @@ void PlayerInAreaAutoEnemyForbidTag::enter_(ksys::act::ai::InlineParamPack* para
 }
 void PlayerInAreaAutoEnemyForbidTag::calc_() { botw::abi::tail_call<void>(0x02107338u, this); }
 
+bool PlayerInAreaAutoEnemyForbidTag::init_(sead::Heap* heap) {
+    u32 res_1 = botw::abi::call<u32>(0x0210732cu, this, heap);
+    if (res_1 != 0) {
+        detail::writeField<u8>(this, 0x2c, static_cast<u8>(0u));
+        return true;
+    }
+    return false;
+}
+
+void PlayerInAreaAutoEnemyForbidTag::leave_() {
+    botw::abi::call<void>(0x021073a4u, this);
+    detail::vcallAt<void>(this, 0xc, 0x10c);
+}
+
+BOTW_EXPORT(0x0235daec, &PlayerInAreaAutoEnemyForbidTag::init_);
+BOTW_EXPORT(0x0235db4c, &PlayerInAreaAutoEnemyForbidTag::leave_);
 BOTW_EXPORT(0x0235db44, &PlayerInAreaAutoEnemyForbidTag::enter_);
 BOTW_EXPORT(0x0235db48, &PlayerInAreaAutoEnemyForbidTag::calc_);
 BOTW_EXPORT(0x0235db8c, &PlayerInAreaAutoEnemyForbidTag::loadParams_);

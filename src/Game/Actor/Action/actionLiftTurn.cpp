@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionLiftTurn.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -18,6 +20,13 @@ void LiftTurn::calc_() { botw::abi::tail_call<void>(0x024384e0u, this); }
 void LiftTurn::leave_() { botw::abi::tail_call<void>(0x02438dfcu, this); }
 void LiftTurn::loadParams_() { botw::abi::tail_call<void>(0x0243800cu, this); }
 
+void LiftTurn::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02438238u, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x10079a64u), 0u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x022e5728, &LiftTurn::enter_);
 BOTW_EXPORT(0x022e5778, &LiftTurn::calc_);
 BOTW_EXPORT(0x022e577c, &LiftTurn::leave_);
 BOTW_EXPORT(0x022e5780, &LiftTurn::loadParams_);

@@ -7,6 +7,8 @@ namespace uking::action {
 
 class OnetimeStopASPlay : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    bool isFinished() const;
     void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

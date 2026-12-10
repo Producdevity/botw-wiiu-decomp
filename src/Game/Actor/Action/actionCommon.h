@@ -29,11 +29,19 @@ inline bool readBool(const be<bool>& v) {
 #endif
 }
 
+template <typename T> inline T* ptrOf(const gptr<T>& p) {
+#if BOTW_GUEST_LAYOUT
+    return p.get();
+#else
+    return p;
+#endif
+}
+
 template <typename T> inline T readField(const void* base, s32 offset) {
 #if BOTW_GUEST_LAYOUT
-    const auto* ptr = reinterpret_cast<const u8*>(base) + offset;
+    u32 ea = botw::host_to_guest(base) + static_cast<u32>(offset);
     be<T> val{};
-    std::memcpy(&val, ptr, sizeof(val));
+    std::memcpy(&val, botw::guest_to_host<const void>(ea), sizeof(val));
     return static_cast<T>(val);
 #else
     (void)base;
@@ -44,9 +52,9 @@ template <typename T> inline T readField(const void* base, s32 offset) {
 
 template <typename T> inline void writeField(void* base, s32 offset, T value) {
 #if BOTW_GUEST_LAYOUT
-    auto* ptr = reinterpret_cast<u8*>(base) + offset;
+    u32 ea = botw::host_to_guest(base) + static_cast<u32>(offset);
     be<T> val(value);
-    std::memcpy(ptr, &val, sizeof(val));
+    std::memcpy(botw::guest_to_host<void>(ea), &val, sizeof(val));
 #else
     (void)base;
     (void)offset;
@@ -56,7 +64,8 @@ template <typename T> inline void writeField(void* base, s32 offset, T value) {
 
 template <typename T = void> inline T* fieldPtr(void* base, s32 offset) {
 #if BOTW_GUEST_LAYOUT
-    return reinterpret_cast<T*>(reinterpret_cast<u8*>(base) + offset);
+    u32 ea = botw::host_to_guest(base) + static_cast<u32>(offset);
+    return botw::guest_to_host<T>(ea);
 #else
     (void)base;
     (void)offset;
@@ -64,9 +73,10 @@ template <typename T = void> inline T* fieldPtr(void* base, s32 offset) {
 #endif
 }
 
-template <typename T = void> inline const T* constFieldPtr(const void* base, s32 offset) {
+template <typename T = void> inline const T* fieldPtr(const void* base, s32 offset) {
 #if BOTW_GUEST_LAYOUT
-    return reinterpret_cast<const T*>(reinterpret_cast<const u8*>(base) + offset);
+    u32 ea = botw::host_to_guest(base) + static_cast<u32>(offset);
+    return botw::guest_to_host<const T>(ea);
 #else
     (void)base;
     (void)offset;
@@ -106,7 +116,9 @@ template <typename T = void> inline T* globalPtr(u32 guest_addr) {
 
 template <typename T> inline T readGlobal(u32 guest_addr) {
 #if BOTW_GUEST_LAYOUT
-    return readField<T>(botw::guest_to_host<const void>(guest_addr), 0);
+    be<T> val{};
+    std::memcpy(&val, botw::guest_to_host<const void>(guest_addr), sizeof(val));
+    return static_cast<T>(val);
 #else
     (void)guest_addr;
     return T{};
@@ -115,7 +127,8 @@ template <typename T> inline T readGlobal(u32 guest_addr) {
 
 template <typename T> inline void writeGlobal(u32 guest_addr, T value) {
 #if BOTW_GUEST_LAYOUT
-    writeField<T>(botw::guest_to_host<void>(guest_addr), 0, value);
+    be<T> val(value);
+    std::memcpy(botw::guest_to_host<void>(guest_addr), &val, sizeof(val));
 #else
     (void)guest_addr;
     (void)value;
@@ -137,7 +150,8 @@ inline R vcallAt(const void* obj, s32 vptr_offset, s32 slot_offset, Args&&... ar
 #if BOTW_GUEST_LAYOUT
     u32 vtbl = readField<u32>(obj, vptr_offset);
     be<u32> fn{};
-    std::memcpy(&fn, botw_guest_mem + vtbl + static_cast<u32>(slot_offset), sizeof(fn));
+    u32 fn_ea = vtbl + static_cast<u32>(slot_offset);
+    std::memcpy(&fn, botw::guest_to_host<const void>(fn_ea), sizeof(fn));
     return botw::abi::call<R>(static_cast<u32>(fn), obj, std::forward<Args>(args)...);
 #else
     (void)obj;

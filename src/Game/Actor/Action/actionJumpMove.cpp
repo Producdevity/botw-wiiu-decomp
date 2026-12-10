@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionJumpMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool JumpMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -23,6 +25,12 @@ void JumpMove::loadParams_() {
     getStaticParam(&mASKey_s, "ASKey");
 }
 
+bool JumpMove::isFinished() const {
+    u8 val_1 = detail::readField<u8>(this, 0x5e);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x022befa0, &JumpMove::isFinished);
 BOTW_EXPORT(0x022beee4, &JumpMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022befa8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022be190, &JumpMove::init_);

@@ -7,6 +7,8 @@ namespace uking::action {
 
 class WizzrobeTurn : public ksys::act::ai::Action {
   public:
+    void calc_();
+    bool isFinished() const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();

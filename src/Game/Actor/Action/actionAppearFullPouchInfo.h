@@ -7,6 +7,7 @@ namespace uking::action {
 
 class AppearFullPouchInfo : public ksys::act::ai::Action {
   public:
+    bool oneShot_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

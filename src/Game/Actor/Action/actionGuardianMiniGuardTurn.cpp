@@ -20,6 +20,13 @@ void GuardianMiniGuardTurn::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+void GuardianMiniGuardTurn::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x02430a14u, this);
+    botw::abi::call<void>(0x02271be4u, this);
+}
+
+BOTW_EXPORT(0x02271cd4, &GuardianMiniGuardTurn::enter_);
 BOTW_EXPORT(0x02271d08, &GuardianMiniGuardTurn::loadParams_);
 BOTW_EXPORT(0x02271ed8, &GuardianMiniGuardTurn::checkDerivedRuntimeTypeInfo);
 

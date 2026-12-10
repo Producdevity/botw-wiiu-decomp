@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerDamage.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool PlayerDamage::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -31,6 +33,18 @@ void PlayerDamage::loadParams_() {
     getStaticParam(&mDecSpeedOther_s, "DecSpeedOther");
 }
 
+void PlayerDamage::leave_() {
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae4, 0.0f);
+    detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae8, 0.0f);
+}
+
+bool PlayerDamage::isChangeable() const {
+    u8 val_1 = detail::readField<u8>(this, 0x10);
+    return (val_1) != 0;
+}
+
+BOTW_EXPORT(0x02c77420, &PlayerDamage::leave_);
+BOTW_EXPORT(0x02c78248, &PlayerDamage::isChangeable);
 BOTW_EXPORT(0x02c77438, &PlayerDamage::loadParams_);
 BOTW_EXPORT(0x02c780b4, &PlayerDamage::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c781f4, &ksys::act::ai::ActionBase::destroyActionDefault);

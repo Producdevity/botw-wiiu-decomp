@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionLinearFlyAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
@@ -21,6 +23,13 @@ void LinearFlyAttack::calc_() { botw::abi::tail_call<void>(0x022e66d0u, this); }
 void LinearFlyAttack::leave_() { botw::abi::tail_call<void>(0x022e69e0u, this); }
 void LinearFlyAttack::loadParams_() { botw::abi::tail_call<void>(0x022e6a50u, this); }
 
+void LinearFlyAttack::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x022e6408u, this);
+    botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x10079d6cu), 1u, 0u, 0u, -1.0f);
+}
+
+BOTW_EXPORT(0x022e5da4, &LinearFlyAttack::enter_);
 BOTW_EXPORT(0x022e5da0, &LinearFlyAttack::init_);
 BOTW_EXPORT(0x022e5df4, &LinearFlyAttack::calc_);
 BOTW_EXPORT(0x022e5df8, &LinearFlyAttack::leave_);
