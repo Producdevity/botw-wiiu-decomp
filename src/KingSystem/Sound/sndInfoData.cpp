@@ -32,6 +32,26 @@ f32 getFloatSetting(const al::ByamlIter* iter, f32 default_val, const char* key)
 
 } // namespace
 
+void destroyInfoData(InfoData* self, u32 flags) {
+#if BOTW_GUEST_LAYOUT
+    if (!self)
+        return;
+    self->mVtable = gptr<const void>::from_raw(InfoData::kVtable);
+    botw::abi::call<void>(agl::utl::kOperatorDelete, self->mRootIter.get());
+    botw::abi::call<void>(InfoData::kResHandleDtor, self->mResHandle, 2u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(agl::utl::kOperatorDelete, self);
+#else
+    (void)self;
+    (void)flags;
+#endif
+}
+
+sead::SafeString* InfoData::getSoundSettingUserName(sead::SafeString* out,
+                                                    const al::ByamlIter* iter) const {
+    return getStringSetting(out, iter, "Dummy", "SoundSettingUserName");
+}
+
 sead::SafeString* InfoData::getReactionSettingLandType(sead::SafeString* out,
                                                        const al::ByamlIter* iter) const {
     return getStringSetting(out, iter, "Auto", "ReactionSettingLandType");
@@ -92,6 +112,8 @@ sead::SafeString* InfoData::getMiscPlantShakeType(sead::SafeString* out,
     return getStringSetting(out, iter, "None", "MiscPlantShakeType");
 }
 
+BOTW_EXPORT(0x035766f0, &destroyInfoData);
+BOTW_EXPORT(0x03576900, &InfoData::getSoundSettingUserName);
 BOTW_EXPORT(0x035769cc, &InfoData::getReactionSettingLandType);
 BOTW_EXPORT(0x03576a4c, &InfoData::getReactionSettingLandPitch);
 BOTW_EXPORT(0x03576a8c, &InfoData::getReactionSettingLandVolume);
