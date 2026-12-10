@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerSwimDash : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool isChangeable() const;
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

@@ -1,9 +1,16 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSwimWait.h"
 
+#include "Game/Actor/Player/Action/playerActorView.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+bool PlayerSwimWait::isFinished() const {
+    auto* player = reinterpret_cast<const PlayerActorView*>(detail::ptrOf(mActor));
+    return static_cast<f32>(player->mSwimDepth) > 0.05000000074505806f;
+}
 
 void PlayerSwimWait::loadParams_() {
     getStaticParam(&mEnergyWait_s, "EnergyWait");
@@ -24,6 +31,7 @@ bool PlayerSwimWait::isChangeable() const { return true; }
 
 void PlayerSwimWait::leave_() {}
 
+BOTW_EXPORT(0x02ce59b0, &PlayerSwimWait::isFinished);
 BOTW_EXPORT(0x02ce6798, &PlayerSwimWait::loadParams_);
 
 BOTW_EXPORT(0x02ce6ac4, &PlayerSwimWait::checkDerivedRuntimeTypeInfo);

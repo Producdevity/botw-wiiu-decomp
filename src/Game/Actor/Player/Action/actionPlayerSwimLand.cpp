@@ -1,9 +1,24 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSwimLand.h"
 
+#include "Game/Actor/Player/Action/playerActorView.h"
+
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+void PlayerSwimLand::enter_(ksys::act::ai::InlineParamPack* /*params*/) {
+    botw::abi::call<void>(0x02c64378u, this); // uking::action::PlayerAction::enter_
+    auto* player = playerView(this);
+    player->mFlagsA = static_cast<u32>(player->mFlagsA) | 0x400u;
+    botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), -1.0f, 0x101da7e0u, 1);
+    player = playerView(this);
+    player->mSpeedA = 0.30000001192092896f;
+    player->mSpeedB = 0.30000001192092896f;
+    player->mSwimParamA = 15.0f;
+    player->mSwimParamB = 15.0f;
+    player->mSwimParamC = -1.0f;
+}
 
 bool PlayerSwimLand::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -15,6 +30,7 @@ bool PlayerSwimLand::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101da784u>>(type);
 }
 
+BOTW_EXPORT(0x02ce2de0, &PlayerSwimLand::enter_);
 BOTW_EXPORT(0x02ce32cc, &PlayerSwimLand::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ce340c, &ksys::act::ai::ActionBase::destroyActionDefault);
 
