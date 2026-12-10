@@ -1,7 +1,8 @@
 # Breath of the Wild — Wii U (USA v208) Decompilation
 
 [![CI](https://github.com/Producdevity/botw-wiiu-decomp/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Producdevity/botw-wiiu-decomp/actions/workflows/ci.yml)
-[![Decompiled](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/progress.svg)](https://github.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
+[![Decompilation Progress](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/progress.svg)](https://github.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
+[![Decompilation Progress (functions)](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/fn-progress.svg)](https://github.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
 
 [![Decompilation coverage map](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/progress-map.svg)](https://github.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
 
@@ -15,7 +16,7 @@ This is **not** a Green Hills byte-matching decomp. The earlier GHS 5.3.22 match
 
 Instead, every function is verified by **differential execution** against the original PowerPC code in your local `U-King.rpx` (`tools/oracle/` + `tools/verify.py`). The runner feeds thousands of edge-case and random inputs to both the PPC32 VM and the compiled C++ code side-by-side and checks return values, external call traces, fault parity, dirty guest memory byte-for-byte, instruction coverage, and mutation kill rate (`tools/mutate.py`).
 
-The codebase follows the [zeldaret/botw](https://github.com/zeldaret/botw) layout (`lib/sead/`, `lib/agl/`, `lib/gsys/`, `src/KingSystem/`, `src/Game/`) with permission and attribution ([CREDITS.md](CREDITS.md)). Every struct and function builds in two modes (`include/botw/mem.h`):
+The codebase follows the [zeldaret/botw](https://github.com/zeldaret/botw) layout (`lib/sead/`, `lib/agl/`, `lib/gsys/`, `src/KingSystem/`, `src/Game/`); see [CREDITS.md](CREDITS.md). Every struct and function builds in two modes (`include/botw/mem.h`):
 
 - `BOTW_GUEST_LAYOUT` (`BOTW_NATIVE_LAYOUT=OFF`): 32-bit big-endian Wii U layout using `be<T>` and `gptr<T>`, used for differential verification and drop-in use inside static-recompilation hosts.
 - `BOTW_NATIVE_LAYOUT=ON`: plain 64-bit little-endian C++20 where `be<T>` is `T` and `gptr<T>` is `T*`.

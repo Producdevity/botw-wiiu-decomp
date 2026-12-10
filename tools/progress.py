@@ -287,16 +287,33 @@ def write_progress_map(
     path.write_text("".join(parts), encoding="utf-8")
 
 
-def write_badge(path: Path, pct: float) -> None:
-    label = "decompiled"
+def _badge_color(pct: float) -> str:
+    if pct >= 95.0:
+        return "#4c1"
+    if pct >= 80.0:
+        return "#97ca00"
+    if pct >= 60.0:
+        return "#a4a61d"
+    if pct >= 40.0:
+        return "#dfb317"
+    if pct >= 20.0:
+        return "#fe7d37"
+    return "#e05d44"
+
+
+def write_badge(path: Path, label: str, pct: float) -> None:
     value = f"{pct:.2f}%"
+    label_w = max(68, int(len(label) * 6.8) + 16)
+    value_w = max(56, int(len(value) * 6.8) + 14)
+    total_w = label_w + value_w
+    color = _badge_color(pct)
     svg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="20">'
-        '<rect width="84" height="20" rx="3" fill="#555"/>'
-        '<rect x="84" width="66" height="20" rx="3" fill="#2ea44f"/>'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{total_w}" height="20">'
+        f'<rect width="{label_w}" height="20" rx="3" fill="#555"/>'
+        f'<rect x="{label_w}" width="{value_w}" height="20" rx="3" fill="{color}"/>'
         '<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,sans-serif" font-size="11">'
-        f'<text x="42" y="14">{label}</text>'
-        f'<text x="117" y="14">{value}</text>'
+        f'<text x="{label_w / 2:.1f}" y="14">{label}</text>'
+        f'<text x="{label_w + value_w / 2:.1f}" y="14">{value}</text>'
         "</g></svg>\n"
     )
     path.write_text(svg)
@@ -359,11 +376,13 @@ def main(argv: list[str] | None = None) -> int:
         by_sub_fns[sub] += 1
 
     pct = (done_bytes / text_bytes * 100.0) if text_bytes else 0.0
+    fn_pct = (done_fns / len(catalog) * 100.0) if catalog else 0.0
     report = {
         "text_bytes": text_bytes,
         "catalog_functions": len(catalog),
         "catalog_bytes": sum(r["size"] for r in catalog.values()),
         "decompiled_functions": done_fns,
+        "decompiled_functions_percent": round(fn_pct, 4),
         "decompiled_bytes": done_bytes,
         "decompiled_percent": round(pct, 4),
         "subsystems": {
@@ -377,7 +396,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.write_progress:
         args.write_progress.mkdir(parents=True, exist_ok=True)
         (args.write_progress / "progress.json").write_text(json.dumps(report, indent=2) + "\n")
-        write_badge(args.write_progress / "progress.svg", pct)
+        write_badge(args.write_progress / "progress.svg", "progress", pct)
+        write_badge(args.write_progress / "fn-progress.svg", "functions", fn_pct)
         write_progress_map(
             args.write_progress / "progress-map.svg", target, catalog, exports, load_units(ROOT)
         )

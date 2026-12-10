@@ -59,7 +59,7 @@ jobs:
             git -C "$progress_dir" reset -q --soft FETCH_HEAD
           fi
           cd "$progress_dir"
-          git add progress.json progress.svg progress-map.svg
+          git add progress.json progress.svg fn-progress.svg progress-map.svg
           if git diff --cached --quiet; then
             exit 0
           fi
