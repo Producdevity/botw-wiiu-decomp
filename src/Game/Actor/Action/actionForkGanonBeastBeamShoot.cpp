@@ -1,7 +1,20 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkGanonBeastBeamShoot.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+void ForkGanonBeastBeamShoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mBeamActive = false;
+    mFlags.set(Flag_Changeable);
+    botw::abi::call<void>(0x02b144e4u, mBeamCtrl, detail::ptrOf(mBeamDir_s));
+    const auto* offset = detail::ptrOf(mMuzzleOffset_s);
+    mSavedMuzzleOffset.x = static_cast<f32>(static_cast<f64>(static_cast<f32>(offset->x)));
+    mSavedMuzzleOffset.y = static_cast<f32>(static_cast<f64>(static_cast<f32>(offset->y)));
+    mSavedMuzzleOffset.z = static_cast<f32>(static_cast<f64>(static_cast<f32>(offset->z)));
+}
 
 bool ForkGanonBeastBeamShoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -20,6 +33,7 @@ void ForkGanonBeastBeamShoot::loadParams_() {
     getStaticParam(&mBeamDir_s, "BeamDir");
 }
 
+BOTW_EXPORT(0x022082c4, &ForkGanonBeastBeamShoot::enter_);
 BOTW_EXPORT(0x022085c0, &ForkGanonBeastBeamShoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022083d8, &ForkGanonBeastBeamShoot::loadParams_);
 

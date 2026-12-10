@@ -5,6 +5,30 @@
 
 namespace uking::action {
 
+namespace {
+
+struct ChaseBulletRigidBodyView {
+    BOTW_PAD(0x00, 0x50);
+    be<u32> mFlags;
+};
+BOTW_CHECK_OFFSET(ChaseBulletRigidBodyView, mFlags, 0x50);
+
+struct ChaseBulletActorView {
+    BOTW_PAD(0x00, 0xf4);
+    gptr<ChaseBulletRigidBodyView> mRigidBody;
+    BOTW_PAD(0xf8, 0x29c);
+    gptr<void> mModel;
+};
+BOTW_CHECK_OFFSET(ChaseBulletActorView, mRigidBody, 0xf4);
+BOTW_CHECK_OFFSET(ChaseBulletActorView, mModel, 0x394);
+
+struct MemberFuncRef {
+    be<u32> mDelta;
+    be<u32> mAddr;
+};
+
+} // namespace
+
 bool RemainsWaterChaseBulletFall::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -14,6 +38,34 @@ bool RemainsWaterChaseBulletFall::checkDerivedRuntimeTypeInfo(
 }
 
 bool RemainsWaterChaseBulletFall::init_(sead::Heap* heap) { return true; }
+
+void RemainsWaterChaseBulletFall::enter_(ksys::act::ai::InlineParamPack* params) {
+    const f32 end_timer =
+        static_cast<f32>(static_cast<f64>(static_cast<f32>(*detail::ptrOf(mEndTimer_s))));
+    mRemainTime = end_timer;
+    mElapsedTime = -1.0f;
+    mTotalTime = end_timer;
+
+    auto* actor = reinterpret_cast<ChaseBulletActorView*>(detail::ptrOf(mActor));
+    auto* rb = detail::ptrOf(actor->mRigidBody);
+    if (rb != nullptr) {
+        mPrevWaterFlag = (static_cast<u32>(rb->mFlags) & 0x00100000u) != 0 ? 1 : 0;
+        rb->mFlags = static_cast<u32>(rb->mFlags) | 0x00100000u;
+
+        botw::GuestLocal<sead::Vector3f> vel;
+        botw::abi::call<void>(0x0237edf8u, vel.ptr(), this);
+        botw::abi::call<void>(0x03489708u, rb, vel.ptr(), 1.1920928955078125e-07f);
+    }
+
+    actor = reinterpret_cast<ChaseBulletActorView*>(detail::ptrOf(mActor));
+    void* model = detail::ptrOf(actor->mModel);
+    if (model != nullptr) {
+        botw::GuestLocal<MemberFuncRef> set_fn;
+        set_fn->mDelta = 0x0000ffffu;
+        set_fn->mAddr = 0x03715de4u;
+        botw::abi::call<void>(0x0370e720u, model, 0u, 0u, set_fn.ptr(), 0.0f);
+    }
+}
 
 void RemainsWaterChaseBulletFall::loadParams_() {
     getStaticParam(&mEndTimer_s, "EndTimer");
@@ -30,6 +82,7 @@ void RemainsWaterChaseBulletFall::calc_() {
     botw::abi::tail_call<void>(0x037924b4u, detail::fieldPtr(this, 0x20));
 }
 
+BOTW_EXPORT(0x0237ef94, &RemainsWaterChaseBulletFall::enter_);
 BOTW_EXPORT(0x0237f078, &RemainsWaterChaseBulletFall::calc_);
 BOTW_EXPORT(0x0237f358, &RemainsWaterChaseBulletFall::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0237ed9c, &ksys::act::ai::ActionBase::destroyActionDefault);

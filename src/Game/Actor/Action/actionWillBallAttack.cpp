@@ -7,6 +7,36 @@
 
 namespace uking::action {
 
+namespace {
+
+struct AttackParamEntry {
+    BOTW_PAD(0x00, 0x2c);
+    be<s32> mPower{};
+};
+BOTW_CHECK_OFFSET(AttackParamEntry, mPower, 0x2c);
+
+struct ActorSub78 {
+    BOTW_PAD(0x00, 0x240);
+    be<u32> mEntryCount{};
+    gptr<gptr<AttackParamEntry>> mEntries{};
+};
+BOTW_CHECK_OFFSET(ActorSub78, mEntryCount, 0x240);
+BOTW_CHECK_OFFSET(ActorSub78, mEntries, 0x244);
+
+struct ActorSub39C {
+    BOTW_PAD(0x00, 0x78);
+    gptr<ActorSub78> mSub78{};
+};
+BOTW_CHECK_OFFSET(ActorSub39C, mSub78, 0x78);
+
+struct ActorView {
+    BOTW_PAD(0x00, 0x39c);
+    gptr<ActorSub39C> mSub39C{};
+};
+BOTW_CHECK_OFFSET(ActorView, mSub39C, 0x39c);
+
+} // namespace
+
 bool WillBallAttack::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -27,11 +57,36 @@ void WillBallAttack::loadParams_() {
     getStaticParam(&mIsAbleGuard_s, "IsAbleGuard");
 }
 
+void WillBallAttack::enter_(ksys::act::ai::InlineParamPack* /*params*/) {
+    botw::abi::call<void>(0x0246648cu, this); // uking::action::WillBallBase::enter_
+    auto* actor = reinterpret_cast<ActorView*>(detail::ptrOf(mActor));
+    auto* sub78 = detail::ptrOf(detail::ptrOf(actor->mSub39C)->mSub78);
+    auto* entries = detail::ptrOf(sub78->mEntries);
+    u32 idx = (static_cast<u32>(sub78->mEntryCount) > 8u) ? 8u : 0u;
+    auto* entry = detail::ptrOf(entries[idx]);
+
+    s32 power = static_cast<s32>(static_cast<f32>(static_cast<s32>(entry->mPower)));
+    s32 reaction = static_cast<s32>(*mReactionLevel_s);
+    if (reaction < 0) {
+        reaction = static_cast<s32>(static_cast<u32>(power) - 1u) / 4;
+        if (reaction < 0) {
+            reaction = 0;
+        } else if (reaction > 2) {
+            reaction = 2;
+        }
+    }
+
+    u32 able_guard = *reinterpret_cast<const u8*>(detail::ptrOf(mIsAbleGuard_s));
+    botw::abi::call<void>(0x02951370u, actor, power, static_cast<u32>(reaction) & 0xffu, able_guard,
+                          0, 1, 0);
+}
+
 void WillBallAttack::leave_() {
     botw::abi::call<void>(0x02466d4cu, this);
     botw::abi::call<void>(0x0295163cu, detail::ptrOf(mActor));
 }
 
+BOTW_EXPORT(0x024654c8, &WillBallAttack::enter_);
 BOTW_EXPORT(0x024655a4, &WillBallAttack::leave_);
 BOTW_EXPORT(0x024655d8, &WillBallAttack::loadParams_);
 BOTW_EXPORT(0x024654c4, &WillBallAttack::init_);

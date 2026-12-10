@@ -1,8 +1,19 @@
 #include "Game/Actor/Action/actionMusicianSpotBgmTriggerAction.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+namespace {
+
+struct BgmTriggerView {
+    BOTW_PAD(0x00, 0x2c0);
+    be<u32> mFlags;
+};
+BOTW_CHECK_OFFSET(BgmTriggerView, mFlags, 0x2c0);
+
+} // namespace
 
 bool MusicianSpotBgmTriggerAction::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -16,11 +27,20 @@ bool MusicianSpotBgmTriggerAction::checkDerivedRuntimeTypeInfo(
 bool MusicianSpotBgmTriggerAction::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x0350e070u, this, heap);
 }
+
+void MusicianSpotBgmTriggerAction::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x0350e33cu, this, params);
+    auto* trigger = reinterpret_cast<BgmTriggerView*>(detail::ptrOf(mBgmTrigger));
+    if (trigger != nullptr)
+        trigger->mFlags = static_cast<u32>(trigger->mFlags) | 0x400u;
+}
+
 void MusicianSpotBgmTriggerAction::calc_() { botw::abi::tail_call<void>(0x0350e384u, this); }
 void MusicianSpotBgmTriggerAction::leave_() { botw::abi::tail_call<void>(0x0350e388u, this); }
 void MusicianSpotBgmTriggerAction::loadParams_() { botw::abi::tail_call<void>(0x0350e3d0u, this); }
 
 BOTW_EXPORT(0x035048d8, &MusicianSpotBgmTriggerAction::init_);
+BOTW_EXPORT(0x035048dc, &MusicianSpotBgmTriggerAction::enter_);
 BOTW_EXPORT(0x03504920, &MusicianSpotBgmTriggerAction::calc_);
 BOTW_EXPORT(0x03504924, &MusicianSpotBgmTriggerAction::leave_);
 BOTW_EXPORT(0x03504928, &MusicianSpotBgmTriggerAction::loadParams_);

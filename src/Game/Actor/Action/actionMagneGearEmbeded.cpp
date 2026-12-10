@@ -1,7 +1,129 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionMagneGearEmbeded.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+namespace {
+
+struct Matrix34Words {
+    be<u32> m[12]{};
+};
+BOTW_CHECK_SIZE(Matrix34Words, 0x30);
+
+struct Vec3Words {
+    be<u32> v[3]{};
+};
+BOTW_CHECK_SIZE(Vec3Words, 0x0c);
+
+struct HingeInitArg {
+    gptr<void> mBodyA{};
+    gptr<void> mBodyB{};
+    gptr<void> mUserData{};
+    be<u8> mFlag0C{};
+    be<u8> mFlag0D{};
+    u8 mPad0E[2]{};
+    be<f32> mLimit{};
+    be<u8> mFlag14{};
+    u8 mPad15[3]{};
+    Vec3Words mPivotA{};
+    Vec3Words mPivotB{};
+    Vec3Words mAxisA{};
+    Vec3Words mAxisB{};
+};
+BOTW_CHECK_SIZE(HingeInitArg, 0x48);
+
+struct SliderInitArg {
+    gptr<void> mBodyA{};
+    gptr<void> mBodyB{};
+    gptr<void> mUserData{};
+    be<u8> mFlag0C{};
+    be<u8> mFlag0D{};
+    u8 mPad0E[2]{};
+    be<f32> mLimit{};
+    be<u8> mFlag14{};
+    u8 mPad15[3]{};
+    Matrix34Words mMtxA{};
+    Matrix34Words mMtxB{};
+    Vec3Words mPivotA{};
+    Vec3Words mPivotB{};
+    Vec3Words mAxisA{};
+    Vec3Words mAxisB{};
+    be<f32> mMinLimit{};
+    be<f32> mMaxLimit{};
+};
+BOTW_CHECK_SIZE(SliderInitArg, 0xb0);
+
+struct PairData {
+    be<u32> mFirst{};
+    be<u32> mSecond{};
+};
+BOTW_CHECK_SIZE(PairData, 0x08);
+
+struct ActorView {
+    BOTW_PAD(0x00, 0xf4);
+    gptr<void> mBody{};
+    BOTW_PAD(0xf8, 0x2c0);
+    gptr<void> mUserData{};
+};
+BOTW_CHECK_OFFSET(ActorView, mBody, 0xf4);
+BOTW_CHECK_OFFSET(ActorView, mUserData, 0x3b8);
+
+} // namespace
+
+bool MagneGearEmbeded::init_(sead::Heap* heap) {
+    auto* actor = reinterpret_cast<ActorView*>(detail::ptrOf(mActor));
+    if (actor == nullptr || actor->mBody == nullptr) {
+        return false;
+    }
+
+    const auto& vec_zero = *reinterpret_cast<const Vec3Words*>(detail::globalPtr(0x10549dd0u));
+    const auto& vec_ez = *reinterpret_cast<const Vec3Words*>(detail::globalPtr(0x10549df4u));
+    const auto& mtx_ident = *reinterpret_cast<const Matrix34Words*>(detail::globalPtr(0x10549864u));
+
+    botw::GuestLocal<HingeInitArg> hinge_arg;
+    hinge_arg.ptr()->mBodyA = actor->mBody;
+    hinge_arg.ptr()->mBodyB = nullptr;
+    hinge_arg.ptr()->mUserData = actor->mUserData;
+    hinge_arg.ptr()->mFlag0C = 1;
+    hinge_arg.ptr()->mFlag0D = 0;
+    hinge_arg.ptr()->mLimit = 10.0f;
+    hinge_arg.ptr()->mFlag14 = 1;
+    hinge_arg.ptr()->mPivotA = vec_zero;
+    hinge_arg.ptr()->mPivotB = vec_zero;
+    hinge_arg.ptr()->mAxisA = vec_ez;
+    hinge_arg.ptr()->mAxisB = vec_ez;
+    mHingeConstraint = botw::abi::call<void*>(0x0345cde4u, hinge_arg.ptr(), heap);
+
+    botw::GuestLocal<SliderInitArg> slider_arg;
+    slider_arg.ptr()->mBodyA = actor->mBody;
+    slider_arg.ptr()->mBodyB = nullptr;
+    slider_arg.ptr()->mUserData = actor->mUserData;
+    slider_arg.ptr()->mFlag0C = 1;
+    slider_arg.ptr()->mFlag0D = 0;
+    slider_arg.ptr()->mLimit = 10.0f;
+    slider_arg.ptr()->mFlag14 = 1;
+    slider_arg.ptr()->mMtxA = mtx_ident;
+    slider_arg.ptr()->mMtxB = mtx_ident;
+    slider_arg.ptr()->mPivotA = vec_zero;
+    slider_arg.ptr()->mPivotB = vec_zero;
+    slider_arg.ptr()->mAxisA = vec_ez;
+    slider_arg.ptr()->mAxisB = vec_ez;
+    slider_arg.ptr()->mMinLimit = 1.0f;
+    slider_arg.ptr()->mMaxLimit = 1.0f;
+    for (s32 i = 0; i < 4; ++i) {
+        mSliderConstraints[i] = botw::abi::call<void*>(0x0345bec8u, slider_arg.ptr(), heap);
+    }
+
+    auto* extra = botw::abi::call<PairData*>(0x0308e5a0u, 8, heap, 4);
+    if (extra != nullptr) {
+        extra->mSecond = 0;
+        extra->mFirst = 0;
+    }
+    mExtraData = extra;
+    return true;
+}
 
 bool MagneGearEmbeded::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -11,6 +133,7 @@ bool MagneGearEmbeded::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007b96cu>>(type);
 }
 
+BOTW_EXPORT(0x022f201c, &MagneGearEmbeded::init_);
 BOTW_EXPORT(0x022f2d74, &MagneGearEmbeded::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

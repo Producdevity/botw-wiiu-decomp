@@ -22,6 +22,14 @@ bool LastBossFlyWaitTurnToTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10077770u>>(type);
 }
 
+void LastBossFlyWaitTurnToTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x022d0ee4u, this, params);
+    const f32 angle =
+        botw::abi::call<f32>(0x03c6fcf0u, detail::fieldPtr(detail::ptrOf(mActor), 0x268));
+    mInitialAngle = angle;
+    mCurrentAngle = angle;
+}
+
 void LastBossFlyWaitTurnToTarget::leave_() {
     botw::abi::call<void>(0x022d11f8u, this);
     u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
@@ -34,6 +42,7 @@ void LastBossFlyWaitTurnToTarget::leave_() {
 }
 
 BOTW_EXPORT(0x022d1c14, &LastBossFlyWaitTurnToTarget::leave_);
+BOTW_EXPORT(0x022d1c64, &LastBossFlyWaitTurnToTarget::enter_);
 BOTW_EXPORT(0x022d1ca4, &LastBossFlyWaitTurnToTarget::loadParams_);
 
 BOTW_EXPORT(0x022d1bc0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022d0e88u>);

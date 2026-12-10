@@ -1,7 +1,15 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSiteBossThrowParts.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+namespace {
+
+inline f32 quietF32(be<f32> v) { return static_cast<f32>(static_cast<f64>(static_cast<f32>(v))); }
+
+} // namespace
 
 void SiteBossThrowParts::loadParams_() {
     getStaticParam(&mIgniteSpeed_s, "IgniteSpeed");
@@ -24,6 +32,16 @@ void SiteBossThrowParts::loadParams_() {
 
 bool SiteBossThrowParts::init_(sead::Heap* heap) { return true; }
 
+void SiteBossThrowParts::enter_(ksys::act::ai::InlineParamPack* params) {
+    detail::vcallAt<void>(&mASName_s, 4, 0x1c);
+    botw::abi::call<void>(0x037946f0u, this, detail::ptrOf(mASName_s.mStringTop), 0u, 0u, 0u,
+                          -1.0f);
+    const auto* target = detail::ptrOf(mTargetPos_d);
+    mStartTargetPos.x = quietF32(target->x);
+    mStartTargetPos.y = quietF32(target->y);
+    mStartTargetPos.z = quietF32(target->z);
+}
+
 void SiteBossThrowParts::leave_() {}
 
 bool SiteBossThrowParts::checkDerivedRuntimeTypeInfo(
@@ -38,6 +56,7 @@ BOTW_EXPORT(0x023e6234, &SiteBossThrowParts::loadParams_);
 
 BOTW_EXPORT(0x023e60a4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023e60f8, &SiteBossThrowParts::init_);
+BOTW_EXPORT(0x023e6100, &SiteBossThrowParts::enter_);
 BOTW_EXPORT(0x023e6230, &SiteBossThrowParts::leave_);
 BOTW_EXPORT(0x023e7a04, &SiteBossThrowParts::checkDerivedRuntimeTypeInfo);
 

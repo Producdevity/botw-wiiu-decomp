@@ -9,6 +9,7 @@ class BrightBowSlowFall : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:
@@ -25,6 +26,13 @@ class BrightBowSlowFall : public ksys::act::ai::Action {
     sead::SafeString mTailEffectKeyName_s{};
     gptr<const sead::Vector3f> mInitRotate_s{};
     gptr<const sead::Vector3f> mRotateSpeed_s{};
+    BOTW_PAD(0x48, 0x1c);
+    sead::Vector3f mStartPos{};
+    be<u8> mFlag70{};
+    be<u8> mFlag71{};
+    BOTW_PAD(0x72, 0x02);
+    be<f32> mTimer74{};
+    be<f32> mTimer78{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(BrightBowSlowFall, mGravity_s, 0x10);
@@ -40,8 +48,12 @@ class BrightBowSlowFall : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(BrightBowSlowFall, mTailEffectKeyName_s, 0x38);
         BOTW_CHECK_OFFSET(BrightBowSlowFall, mInitRotate_s, 0x40);
         BOTW_CHECK_OFFSET(BrightBowSlowFall, mRotateSpeed_s, 0x44);
+        BOTW_CHECK_OFFSET(BrightBowSlowFall, mStartPos, 0x64);
+        BOTW_CHECK_OFFSET(BrightBowSlowFall, mFlag70, 0x70);
+        BOTW_CHECK_OFFSET(BrightBowSlowFall, mTimer74, 0x74);
+        BOTW_CHECK_OFFSET(BrightBowSlowFall, mTimer78, 0x78);
     }
 };
-BOTW_CHECK_SIZE(BrightBowSlowFall, 0x48);
+BOTW_CHECK_SIZE(BrightBowSlowFall, 0x7c);
 
 } // namespace uking::action

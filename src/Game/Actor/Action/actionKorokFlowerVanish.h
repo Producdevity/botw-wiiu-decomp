@@ -7,6 +7,7 @@ namespace uking::action {
 
 class KorokFlowerVanish : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(KorokFlowerVanish, 0x10);
