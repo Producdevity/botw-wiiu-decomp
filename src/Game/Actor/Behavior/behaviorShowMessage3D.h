@@ -7,6 +7,7 @@ namespace uking::behavior {
 
 class ShowMessage3D : public ksys::act::ai::Behavior {
   public:
+    static void destroy(ShowMessage3D* self, u32 flags);
     void calc();
 
   protected:

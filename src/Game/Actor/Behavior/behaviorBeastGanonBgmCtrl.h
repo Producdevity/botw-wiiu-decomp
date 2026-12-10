@@ -10,6 +10,7 @@ class BeastGanonBgmCtrl : public ksys::act::ai::Behavior {
     bool init_(sead::Heap* heap);
     void enter();
     void calc();
+    bool updateForPreDelete();
 
   protected:
     BOTW_PAD(0x14, 4);

@@ -39,8 +39,17 @@ void BeastGanonBgmCtrl::calc() {
 #endif
 }
 
+bool BeastGanonBgmCtrl::updateForPreDelete() {
+#if BOTW_GUEST_LAYOUT
+    if (auto* ctrl = botw::abi::call<void*>(0x0351a08cu))
+        botw::abi::call<void>(0x0353427cu, ctrl, 0.0f);
+#endif
+    return true;
+}
+
 BOTW_EXPORT(0x029b05a8, &BeastGanonBgmCtrl::init_);
 BOTW_EXPORT(0x029b06a4, &BeastGanonBgmCtrl::enter);
 BOTW_EXPORT(0x029b06bc, &BeastGanonBgmCtrl::calc);
+BOTW_EXPORT(0x029b0710, &BeastGanonBgmCtrl::updateForPreDelete);
 
 } // namespace uking::behavior
