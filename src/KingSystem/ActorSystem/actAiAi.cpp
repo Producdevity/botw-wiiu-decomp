@@ -31,8 +31,82 @@ namespace {
 #endif
 }
 
+[[maybe_unused]] bool aiIsChangeableImpl(const Ai* self) {
+    ActionBase* child = self->vcallGetCurrentChild();
+    if (child) {
+#if BOTW_GUEST_LAYOUT
+        u32 fn = *botw::guest_to_host<be<u32>>(child->mVtable.raw() + 0x34u);
+        return botw::abi::call<bool>(fn, child);
+#else
+        return child->isChangeable();
+#endif
+    }
+    return self->isChangeable();
+}
+
+[[maybe_unused]] ActionBase* aiChangeChildLaterImpl(Ai* self, const sead::SafeString* name) {
+#if BOTW_GUEST_LAYOUT
+    const u32 idx = botw::abi::call<u32>(0x037b81a4u, self, name);
+    if (idx == Ai::kInvalidIdx)
+        return nullptr;
+    if (idx == static_cast<u32>(static_cast<u16>(self->mChildIdx)))
+        return self->vcallGetCurrentChild();
+    self->mPendingChildIdx = static_cast<u16>(idx);
+    return self->getChild(static_cast<s32>(idx));
+#else
+    (void)self;
+    (void)name;
+    return nullptr;
+#endif
+}
+
+[[maybe_unused]] void aiCalcImpl(Ai* self) {
+#if BOTW_GUEST_LAYOUT
+    u32 calc_fn = *botw::guest_to_host<be<u32>>(self->mVtable.raw() + 0x104u);
+    botw::abi::call<void>(calc_fn, self);
+    botw::abi::call<void>(0x037b88e0u, self);
+    if (botw::abi::call<bool>(0x037b84ecu, self))
+        botw::abi::call<void>(0x037b88e0u, self);
+#else
+    (void)self;
+#endif
+}
+
+[[maybe_unused]] void aiGetParamsImpl(Ai* self, ParamNameTypePairs* out) {
+#if BOTW_GUEST_LAYOUT
+    using AiTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x1031b5a0u>;
+    ActionBase* cur = self;
+    do {
+        botw::abi::call<void>(0x030eaf1cu, cur, out);
+        if (cur->mFlags.isOff(ActionBase::Flag_DynamicParamChild))
+            break;
+        u32 rtti_fn = *botw::guest_to_host<be<u32>>(cur->mVtable.raw() + 0x0Cu);
+        if (!botw::abi::call<bool>(rtti_fn, cur, AiTypeNode::get()))
+            break;
+        if (cur->vcallGetNumChildren() <= 0)
+            break;
+        cur = cur->vcallGetChild(0);
+    } while (cur);
+#else
+    (void)self;
+    (void)out;
+#endif
+}
+
+[[maybe_unused]] ActionBase* aiGetCurrentChildImpl(const Ai* self) {
+    const u16 idx = self->mChildIdx;
+    if (idx == Ai::kInvalidIdx)
+        return nullptr;
+    return self->getChild(static_cast<s32>(idx));
+}
+
 } // namespace
 
+BOTW_EXPORT(0x037b7e30, &aiIsChangeableImpl);
 BOTW_EXPORT(0x037b8544, &aiGetNamesImpl);
+BOTW_EXPORT(0x037b8924, &aiChangeChildLaterImpl);
+BOTW_EXPORT(0x037b89c4, &aiCalcImpl);
+BOTW_EXPORT(0x037b8a1c, &aiGetParamsImpl);
+BOTW_EXPORT(0x037b8db4, &aiGetCurrentChildImpl);
 
 } // namespace ksys::act::ai

@@ -5,16 +5,28 @@ namespace ksys::snd {
 
 class SoundReverbAreaTagAction : public act::ai::ActionBase {
   public:
-    void loadParams_();
+    static constexpr u32 kAreaActionBaseEnter = 0x0327eeccu;
+    static constexpr u32 kResetReverbInfo = 0x0359562cu;
+    static constexpr u32 kGetReverbMgr = 0x0350d0c0u;
+    static constexpr u32 kRegisterReverbInfo = 0x03595ac4u;
+    static constexpr u32 kUnregisterReverbInfo = 0x03595b4cu;
 
-    BOTW_PAD(0x10, 0x38);
+    void enter_();
+    void leave_();
+    void loadParams_();
+    bool checkDerivedRuntimeTypeInfo(const void* type_info) const;
+
+    BOTW_PAD(0x10, 0x0c);
+    u8 mReverbInfo[0x2c];
     gptr<const be<f32>> mParam0;
     gptr<const be<f32>> mParam1;
     gptr<const be<f32>> mParam2;
     gptr<const be<f32>> mParam3;
     gptr<const be<f32>> mParam4;
     gptr<const be<f32>> mParam5;
-    BOTW_PAD(0x60, 0x8c);
+    BOTW_PAD(0x60, 0x08);
+    be<f32> mWeights[32];
+    BOTW_PAD(0xe8, 0x04);
     be<f32> mVal0;
     be<f32> mVal1;
     be<f32> mVal2;
@@ -22,8 +34,28 @@ class SoundReverbAreaTagAction : public act::ai::ActionBase {
     be<f32> mVal4;
     be<f32> mVal5;
 };
+BOTW_CHECK_OFFSET(SoundReverbAreaTagAction, mReverbInfo, 0x1c);
 BOTW_CHECK_OFFSET(SoundReverbAreaTagAction, mParam0, 0x48);
+BOTW_CHECK_OFFSET(SoundReverbAreaTagAction, mWeights, 0x68);
 BOTW_CHECK_OFFSET(SoundReverbAreaTagAction, mVal0, 0xec);
+
+void SoundReverbAreaTagAction::enter_() {
+#if BOTW_GUEST_LAYOUT
+    botw::abi::call<void>(kAreaActionBaseEnter, this);
+    for (s32 i = 0; i < 32; ++i)
+        mWeights[i] = 0.0f;
+    botw::abi::call<void>(kResetReverbInfo, mReverbInfo, 0);
+    if (void* mgr = botw::abi::call<void*>(kGetReverbMgr, this))
+        botw::abi::call<void>(kRegisterReverbInfo, mgr, mReverbInfo);
+#endif
+}
+
+void SoundReverbAreaTagAction::leave_() {
+#if BOTW_GUEST_LAYOUT
+    if (void* mgr = botw::abi::call<void*>(kGetReverbMgr, this))
+        botw::abi::call<void>(kUnregisterReverbInfo, mgr, mReverbInfo);
+#endif
+}
 
 void SoundReverbAreaTagAction::loadParams_() {
 #if BOTW_GUEST_LAYOUT
@@ -53,6 +85,32 @@ void SoundReverbAreaTagAction::loadParams_() {
 #endif
 }
 
+bool SoundReverbAreaTagAction::checkDerivedRuntimeTypeInfo(const void* type_info) const {
+#if BOTW_GUEST_LAYOUT
+    auto check_rtti = [type_info](u32 guard_addr, u32 info_addr, u32 vtable_addr) {
+        auto* guard = botw::guest_to_host<be<u32>>(guard_addr);
+        if (*guard == 0) {
+            *guard = 1;
+            *botw::guest_to_host<be<u32>>(info_addr) = vtable_addr;
+        }
+        return botw::host_to_guest(type_info) == info_addr;
+    };
+    if (check_rtti(0x10490120u, 0x104940a4u, 0x102d38dcu))
+        return true;
+    if (check_rtti(0x10486d78u, 0x10486e2cu, 0x102d38ccu))
+        return true;
+    if (check_rtti(0x10485ed4u, 0x10486d3cu, 0x102d38bcu))
+        return true;
+    return check_rtti(0x10485ed0u, 0x10486d38u, 0x102d38acu);
+#else
+    (void)type_info;
+    return false;
+#endif
+}
+
+BOTW_EXPORT(0x0350d0ec, &SoundReverbAreaTagAction::enter_);
+BOTW_EXPORT(0x0350d15c, &SoundReverbAreaTagAction::leave_);
 BOTW_EXPORT(0x0350d190, &SoundReverbAreaTagAction::loadParams_);
+BOTW_EXPORT(0x0350d424, &SoundReverbAreaTagAction::checkDerivedRuntimeTypeInfo);
 
 } // namespace ksys::snd

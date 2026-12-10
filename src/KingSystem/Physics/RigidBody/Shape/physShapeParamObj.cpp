@@ -96,6 +96,55 @@ bool ShapeParamObj::parse(const agl::utl::ResParameterObj& res_obj, sead::Heap* 
 #endif
 }
 
+s32 ShapeParamObj::getShapeType() const {
+#if BOTW_GUEST_LAYOUT
+    const u8 nul = *botw::guest_to_host<const u8>(0x10263a00u);
+    const auto call_assure = [](const void* s) {
+        const u32 vtbl =
+            static_cast<u32>(*reinterpret_cast<const be<u32>*>(reinterpret_cast<const u8*>(s) + 4));
+        const u32 fn = static_cast<u32>(*botw::guest_to_host<const be<u32>>(vtbl + 0x1cu));
+        botw::abi::call<void>(fn, s);
+    };
+    const auto matches = [&](u32 literal_addr) -> bool {
+        botw::GuestLocal<sead::SafeString> rhs(sead::SafeString::fromGuestAddr(literal_addr));
+        call_assure(&shape_type.mValue);
+        call_assure(&shape_type.mValue);
+        const u32 lhs_before = shape_type.mValue.mStringTop.raw();
+        call_assure(rhs.ptr());
+        const u32 rhs_after = rhs->mStringTop.raw();
+        if (lhs_before == rhs_after)
+            return true;
+        const u32 lhs_addr = shape_type.mValue.mStringTop.raw();
+        const u32 rhs_addr = rhs->mStringTop.raw();
+        for (u32 i = 0; i < 0x80001u; ++i) {
+            const u8 a = *botw::guest_to_host<const u8>(lhs_addr + i);
+            const u8 b = *botw::guest_to_host<const u8>(rhs_addr + i);
+            if (a != b)
+                return false;
+            if (a == nul)
+                return true;
+        }
+        return false;
+    };
+
+    if (matches(0x1032f454u))
+        return 0;
+    if (matches(0x1032f448u))
+        return 1;
+    if (matches(0x1032f46cu))
+        return 3;
+    if (matches(0x1032f450u))
+        return 2;
+    if (matches(0x1032f478u))
+        return 4;
+    if (matches(0x1032f45cu))
+        return 6;
+    return -1;
+#else
+    return -1;
+#endif
+}
+
 void ShapeParamObj::getSphere(SphereShapeParam* param) const {
     copyRawF32(param->radius, radius.mValue);
     copyRawVec3(param->translate, translate_0.mValue);
@@ -140,6 +189,7 @@ void ShapeParamObj::getCharacterPrism(CharacterPrismShapeParam* param) const {
 }
 
 BOTW_EXPORT(0x0389ba44, &ShapeParamObj::parse);
+BOTW_EXPORT(0x0389bce0, &ShapeParamObj::getShapeType);
 BOTW_EXPORT(0x0389c180, &ShapeParamObj::getSphere);
 BOTW_EXPORT(0x0389c1a8, &ShapeParamObj::getCapsule);
 BOTW_EXPORT(0x0389c1e8, &ShapeParamObj::getCylinder);
