@@ -7,6 +7,7 @@ namespace uking::query {
 
 class CheckVacancyItem : public ksys::act::ai::Query {
   public:
+    s32 doQuery();
     void loadParams();
     void loadParams(const evfl::QueryArg& arg);
 
