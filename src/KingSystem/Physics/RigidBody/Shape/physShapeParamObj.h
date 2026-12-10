@@ -3,8 +3,20 @@
 
 #include "botw/abi.h"
 #include "botw/types.h"
+#include "container/seadBuffer.h"
 #include "math/seadVector.h"
 #include "utility/aglParameter.h"
+
+namespace agl::utl {
+struct ResParameterObj {
+    gptr<const void> mData;
+};
+BOTW_CHECK_SIZE(ResParameterObj, 4);
+} // namespace agl::utl
+
+namespace sead {
+class Heap;
+}
 
 namespace ksys::phys {
 
@@ -70,6 +82,14 @@ BOTW_CHECK_OFFSET(CharacterPrismShapeParam, common, 0x1c);
 
 struct ShapeParamObj : public agl::utl::IParameterObj {
     static constexpr u32 kGetCommonFn = 0x0389c104u;
+    static constexpr u32 kApplyResParamObjFn = 0x03ad51fcu;
+    static constexpr u32 kHeapMgrPtr = 0x1046c8b0u;
+    static constexpr u32 kFindContainHeapFn = 0x030a9eb8u;
+    static constexpr u32 kGetCurrentHeapFn = 0x030aa1acu;
+    static constexpr u32 kFormatVertexNameFn = 0x0389c2d8u;
+    static constexpr u32 kParamVec3Vtable = 0x1032f264u;
+
+    bool parse(const agl::utl::ResParameterObj& res_obj, sead::Heap* heap);
 
     void getSphere(SphereShapeParam* param) const;
     void getCapsule(CapsuleShapeParam* param) const;
@@ -85,12 +105,21 @@ struct ShapeParamObj : public agl::utl::IParameterObj {
     agl::utl::Parameter<sead::Vector3f> translate_1;
     agl::utl::Parameter<sead::Vector3f> rotate;
     agl::utl::Parameter<s32> vertex_num;
-    BOTW_PAD(0xcc, 0xf8);
+    sead::Buffer<agl::utl::Parameter<sead::Vector3f>> vertices;
+    agl::utl::Parameter<sead::FixedSafeString<32>> material;
+    agl::utl::Parameter<sead::FixedSafeString<32>> sub_material;
+    agl::utl::Parameter<sead::FixedSafeString<32>> wall_code;
+    agl::utl::Parameter<sead::FixedSafeString<32>> floor_code;
+    agl::utl::Parameter<bool> item_code_disable_stick;
 };
+BOTW_CHECK_SIZE(ShapeParamObj, 0x1c4);
 BOTW_CHECK_OFFSET(ShapeParamObj, radius, 0x54);
 BOTW_CHECK_OFFSET(ShapeParamObj, translate_0, 0x74);
 BOTW_CHECK_OFFSET(ShapeParamObj, translate_1, 0x8c);
 BOTW_CHECK_OFFSET(ShapeParamObj, rotate, 0xa4);
 BOTW_CHECK_OFFSET(ShapeParamObj, vertex_num, 0xbc);
+BOTW_CHECK_OFFSET(ShapeParamObj, vertices, 0xcc);
+BOTW_CHECK_OFFSET(ShapeParamObj, material, 0xd4);
+BOTW_CHECK_OFFSET(ShapeParamObj, item_code_disable_stick, 0x1b4);
 
 } // namespace ksys::phys

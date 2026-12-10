@@ -52,6 +52,11 @@ namespace ksys::snd {
 
 class InfoData {
   public:
+    static constexpr u32 kVtable = 0x102e4360u;
+    static constexpr u32 kResHandleDtor = 0x037e6024u;
+
+    sead::SafeString* getSoundSettingUserName(sead::SafeString* out,
+                                              const al::ByamlIter* iter) const;
     sead::SafeString* getReactionSettingLandType(sead::SafeString* out,
                                                  const al::ByamlIter* iter) const;
     f32 getReactionSettingLandPitch(const al::ByamlIter* iter) const;
@@ -70,6 +75,16 @@ class InfoData {
                                                         const al::ByamlIter* iter) const;
     bool getMiscInDoorOcclusion(const al::ByamlIter* iter) const;
     sead::SafeString* getMiscPlantShakeType(sead::SafeString* out, const al::ByamlIter* iter) const;
+
+    BOTW_PAD(0x00, 0x10);
+    gptr<al::ByamlIter> mRootIter;
+    u8 mResHandle[0x30];
+    gptr<const void> mVtable;
 };
+BOTW_CHECK_OFFSET(InfoData, mRootIter, 0x10);
+BOTW_CHECK_OFFSET(InfoData, mResHandle, 0x14);
+BOTW_CHECK_OFFSET(InfoData, mVtable, 0x44);
+
+void destroyInfoData(InfoData* self, u32 flags);
 
 } // namespace ksys::snd
