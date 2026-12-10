@@ -34,6 +34,59 @@ template <u32 GlobalAddr> void* getDefaultGlobal() {
 #endif
 }
 
+[[maybe_unused]] bool reenterVirtualImpl(ActionBase* self, InlineParamPack* params,
+                                         bool is_same_params) {
+#if BOTW_GUEST_LAYOUT
+    (void)params;
+    if (!is_same_params) {
+        u32 enter_fn = *botw::guest_to_host<be<u32>>(self->mVtable.raw() + 0x64u);
+        botw::abi::call<void>(enter_fn, self, nullptr);
+        self->mFlags.set(ActionBase::Flag_40);
+    }
+    return true;
+#else
+    (void)self;
+    (void)params;
+    (void)is_same_params;
+    return true;
+#endif
+}
+
+[[maybe_unused]] void getParamsImpl(ActionBase* self, ParamNameTypePairs* out) {
+#if BOTW_GUEST_LAYOUT
+    botw::abi::tail_call<void>(0x030ece38u, &self->mParams, out);
+#else
+    (void)self;
+    (void)out;
+#endif
+}
+
+[[maybe_unused]] void getCurrentNameImpl(const ActionBase* self, sead::BufferedSafeString* out,
+                                         const ActionBase* stop_at) {
+#if BOTW_GUEST_LAYOUT
+    using RootTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485ee4u, 0x10492520u, 0x1027d7b0u>;
+    const void* type_info = RootTypeNode::get();
+    bool is_root = false;
+    if (self) {
+        u32 rtti_fn = *botw::guest_to_host<be<u32>>(self->mVtable.raw() + 0x0Cu);
+        is_root = botw::abi::call<bool>(rtti_fn, self, type_info);
+    }
+    if (!is_root) {
+        const char* name = botw::abi::call<const char*>(0x030ea5e4u, self);
+        botw::abi::call<s32>(0x030b0f34u, out, botw::guest_to_host<const char>(0x1027d7c4u), name);
+    }
+    if (self != stop_at && self->vcallGetCurrentChild()) {
+        ActionBase* child = self->vcallGetCurrentChild();
+        u32 get_name_fn = *botw::guest_to_host<be<u32>>(child->mVtable.raw() + 0xACu);
+        botw::abi::call<void>(get_name_fn, child, out, stop_at);
+    }
+#else
+    (void)self;
+    (void)out;
+    (void)stop_at;
+#endif
+}
+
 } // namespace
 
 void* ParamPack::getAITreeVariablePointerImpl(const sead::SafeString& key, AIDefParamType type,
@@ -80,6 +133,9 @@ BOTW_EXPORT(0x030eb6c0, &ActionBase::changeChildLater);
 BOTW_EXPORT(0x030eb6c8, &ActionBase::getNumChildren);
 BOTW_EXPORT(0x030eb6d0, &ActionBase::initChildren);
 BOTW_EXPORT(0x030eb6d8, &ActionBase::getCurrentChild);
+BOTW_EXPORT(0x030ea334, &reenterVirtualImpl);
+BOTW_EXPORT(0x030eaddc, &getCurrentNameImpl);
+BOTW_EXPORT(0x030eaf1c, &getParamsImpl);
 BOTW_EXPORT(0x030eb6e0, &reenterImpl);
 BOTW_EXPORT(0x030eb6f4, &ActionBase::postLeave);
 BOTW_EXPORT(0x030eb6f8, &ActionBase::getChild);

@@ -20,6 +20,17 @@ bool AttCheckEachOtherArea::parse(const CreateArg&) {
     return true;
 }
 
+void AttCheckEachOtherArea::calcMtx(const void* actor, void* out_mtx) const {
+#if BOTW_GUEST_LAYOUT
+    const auto* mtx = reinterpret_cast<const u8*>(actor) + 0x1f8;
+    botw::abi::tail_call<void>(kCopyMatrix34, mtx, out_mtx);
+#else
+    (void)actor;
+    (void)out_mtx;
+#endif
+}
+
 BOTW_EXPORT(0x035da73c, &AttCheckEachOtherArea::parse);
+BOTW_EXPORT(0x035dab54, &AttCheckEachOtherArea::calcMtx);
 
 } // namespace ksys::res

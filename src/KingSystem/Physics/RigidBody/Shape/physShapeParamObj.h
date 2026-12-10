@@ -84,6 +84,7 @@ struct ShapeParamObj : public agl::utl::IParameterObj {
     static constexpr u32 kParamVec3Vtable = 0x1032f264u;
 
     bool parse(const agl::utl::ResParameterObj& res_obj, sead::Heap* heap);
+    s32 getShapeType() const;
 
     void getSphere(SphereShapeParam* param) const;
     void getCapsule(CapsuleShapeParam* param) const;

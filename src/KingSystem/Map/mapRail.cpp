@@ -79,6 +79,34 @@ bool Rail::parse(MubinIter* iter) {
 #endif
 }
 
+Rail* Rail::construct(Rail* self) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<Rail*>(kOperatorNew, static_cast<u32>(sizeof(Rail)));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kRailInitBase, self);
+    self->mVtable = botw::guest_to_host<const void>(kVtableAddr);
+    return self;
+#else
+    return self;
+#endif
+}
+
+RailBasePoint* Rail::allocBasePoint(sead::Heap* heap) {
+#if BOTW_GUEST_LAYOUT
+    auto* pt = botw::abi::call<RailBasePoint*>(kOperatorNewHeap,
+                                               static_cast<u32>(sizeof(RailBasePoint)), heap, 4u);
+    if (pt)
+        pt = botw::abi::call<RailBasePoint*>(kRailBasePointCtor, pt, this);
+    return pt;
+#else
+    (void)heap;
+    return nullptr;
+#endif
+}
+
 RailPoint* Rail::allocPoint(sead::Heap* heap) {
 #if BOTW_GUEST_LAYOUT
     auto* pt = botw::abi::call<RailPoint*>(kOperatorNewHeap, static_cast<u32>(sizeof(RailPoint)),
@@ -89,6 +117,23 @@ RailPoint* Rail::allocPoint(sead::Heap* heap) {
 #else
     (void)heap;
     return nullptr;
+#endif
+}
+
+RailRoute* RailRoute::construct(RailRoute* self) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<RailRoute*>(kOperatorNew, static_cast<u32>(sizeof(RailRoute)));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kRailCtor, self);
+    self->mRouteId = nullptr;
+    self->mVtable = botw::guest_to_host<const void>(kVtableAddr);
+    self->mFlags = (static_cast<u32>(self->mFlags) & ~4u) | 0x38u;
+    return self;
+#else
+    return self;
 #endif
 }
 
@@ -150,6 +195,9 @@ bool RailRoute::parse(MubinIter* iter) {
 }
 
 BOTW_EXPORT(0x0314e38c, &Rail::parse);
+BOTW_EXPORT(0x0314eb84, &Rail::construct);
+BOTW_EXPORT(0x0314ec2c, &Rail::allocBasePoint);
+BOTW_EXPORT(0x0314edd4, &RailRoute::construct);
 BOTW_EXPORT(0x0314eee0, &Rail::allocPoint);
 BOTW_EXPORT(0x0314ef24, &RailRoute::parse);
 

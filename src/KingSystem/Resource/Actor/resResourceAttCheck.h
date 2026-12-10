@@ -35,7 +35,10 @@ BOTW_CHECK_SIZE(AttCheck, 0x4c);
 
 class AttCheckEachOtherArea : public AttCheck {
   public:
+    static constexpr u32 kCopyMatrix34 = 0x03c6fe5cu;
+
     bool parse(const CreateArg& arg);
+    void calcMtx(const void* actor, void* out_mtx) const;
 
     agl::utl::Parameter<bool> mForceEditModelArea;
     agl::utl::Parameter<f32> mRadius;
