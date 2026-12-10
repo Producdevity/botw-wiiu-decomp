@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class FriendCallAction : public ksys::act::ai::Ai {
   public:
+    bool handleAck_(const ksys::MessageAck& ack);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();

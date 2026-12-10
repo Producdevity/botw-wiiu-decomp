@@ -1,7 +1,10 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiAddCarriedBase.h"
+#include "Game/Actor/AI/aiSubobjectThunk.h"
 
 namespace uking::ai {
+
+bool AddCarriedBase::updateForPreDelete() { return callSubobject<0x38u, 0x02b1b9f0u, bool>(this); }
 
 void AddCarriedBase::loadParams_() {
     getStaticParam(&mFailDistance_s, "FailDistance");
@@ -25,5 +28,9 @@ BOTW_EXPORT(0x024beb4c, &AddCarriedBase::loadParams_);
 BOTW_EXPORT(0x024bef88, &AddCarriedBase::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x024c057c, &AddCarriedBase::hasUpdateForPreDeleteCb);
+
+BOTW_EXPORT(0x024bf044, &AddCarriedBase::updateForPreDelete);
+
+BOTW_EXPORT(0x024c0574, &AddCarriedBase::updateForPreDelete);
 
 } // namespace uking::ai

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WindBoxPlace : public ksys::act::ai::Ai {
   public:
+    bool updateForPreDelete();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class BeamosCarried : public ksys::act::ai::Ai {
   public:
+    bool updateForPreDelete();
     void leave_();
 
   protected:

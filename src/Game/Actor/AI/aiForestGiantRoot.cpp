@@ -1,6 +1,11 @@
 #include "Game/Actor/AI/aiForestGiantRoot.h"
+#include "Game/Actor/AI/aiSubobjectThunk.h"
 
 namespace uking::ai {
+
+bool ForestGiantRoot::handleAck_(const ksys::MessageAck& ack) {
+    return callSubobject<0x15cu, 0x02b30730u, bool>(this, &ack);
+}
 
 bool ForestGiantRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -13,5 +18,7 @@ bool ForestGiantRoot::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x0262766c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0262781c, &ForestGiantRoot::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x02626afc, &ForestGiantRoot::handleAck_);
 
 } // namespace uking::ai
