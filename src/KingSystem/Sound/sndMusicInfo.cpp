@@ -251,6 +251,57 @@ DungeonNormalBgmInfo::DungeonNormalBgmInfo()
     mPartChangeOdds.mBuffer = nullptr;
 }
 
+void DungeonNormalBgmInfo::init(sead::Heap* heap) {
+#if BOTW_GUEST_LAYOUT
+    constexpr s32 kNumOdds = 3;
+    constexpr u32 kAddList = 0x03ad41f4u;
+    constexpr u32 kAddObj = 0x03ad425cu;
+    constexpr u32 kGetCurrentHeap = 0x030aa1acu;
+    constexpr u32 kHeapMgrInstance = 0x1046c8b0u;
+    constexpr u32 kPartChangeOddsCtor = 0x035432f4u;
+    constexpr u32 kFormatFixedStr32Ctor = 0x035466f4u;
+
+    botw::GuestLocal<sead::SafeString> list_name(sead::SafeString::fromGuestAddr(0x102de858u));
+    botw::abi::call<void>(kAddList, this, &mHeader, list_name.ptr());
+
+    sead::Heap* alloc_heap = heap;
+    if (!alloc_heap) {
+        auto* heap_mgr = botw::guest_to_host<gptr<void>>(kHeapMgrInstance)->get();
+        alloc_heap = botw::abi::call<sead::Heap*>(kGetCurrentHeap, heap_mgr);
+    }
+
+    const u32 vtbl_addr = static_cast<u32>(
+        *reinterpret_cast<const be<u32>*>(reinterpret_cast<const u8*>(alloc_heap) + 0x0c));
+    const u32 try_alloc_fn =
+        static_cast<u32>(*botw::guest_to_host<const be<u32>>(vtbl_addr + 0x34u));
+    auto* buf = botw::abi::call<PartChangeOdds*>(
+        try_alloc_fn, alloc_heap, static_cast<u32>(kNumOdds * sizeof(PartChangeOdds)), 4u);
+    if (buf) {
+        for (s32 i = 0; i < kNumOdds; ++i) {
+            PartChangeOdds* elem = buf + i;
+            if (elem)
+                botw::abi::call<PartChangeOdds*>(kPartChangeOddsCtor, elem);
+        }
+        mPartChangeOdds.mBuffer = buf;
+        mPartChangeOdds.mSize = kNumOdds;
+    }
+
+    for (s32 i = 0; i < kNumOdds; ++i) {
+        PartChangeOdds* base = mPartChangeOdds.mBuffer.get();
+        PartChangeOdds* elem =
+            static_cast<u32>(i) < static_cast<u32>(mPartChangeOdds.mSize) ? base + i : base;
+        botw::GuestLocal<sead::FixedSafeString<32>> name(sead::SafeString::NoInitTag{});
+        auto* formatted = botw::abi::call<sead::SafeString*>(
+            kFormatFixedStr32Ctor, name.ptr(), botw::guest_to_host<const char>(0x102de864u), i);
+        botw::abi::call<void>(kAddObj, &mHeader, elem, formatted);
+    }
+
+    applySoundResource();
+#else
+    (void)heap;
+#endif
+}
+
 DungeonRewardBgmInfo::DungeonRewardBgmInfo()
     : mOddsPlayableString(50.0f, "OddsPlayableString", "", "", &mData, kMusicParamF32Vtable),
       mTitleDelaySec(0.0f, "TitleDelaySec", "", "", &mData, kMusicParamF32Vtable) {}
@@ -414,6 +465,7 @@ BOTW_EXPORT(0x03542cf0, &constructMusicInfo<EventBgmRemainsFireBattleInfo, 0x102
 BOTW_EXPORT(0x03542f24, &EventBgmRemainsFireBattleInfo::init);
 BOTW_EXPORT(0x03542fac, &constructMusicInfo<DungeonNormalBgmInfo, 0x102df850u>);
 BOTW_EXPORT(0x035432f4, &constructMusicParamObj<DungeonNormalBgmInfo::PartChangeOdds, 0x102dbf2cu>);
+BOTW_EXPORT(0x035435d8, &DungeonNormalBgmInfo::init);
 BOTW_EXPORT(0x03543744, &constructMusicInfo<DungeonRewardBgmInfo, 0x102df8c0u>);
 BOTW_EXPORT(0x03543920, &DungeonRewardBgmInfo::init);
 BOTW_EXPORT(0x035439a8, &constructMusicInfo<DungeonBattleBgmInfo, 0x102df930u>);

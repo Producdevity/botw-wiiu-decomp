@@ -540,6 +540,7 @@ class DungeonNormalBgmInfo : public MusicInfo {
     };
 
     DungeonNormalBgmInfo();
+    void init(sead::Heap* heap);
 
     agl::utl::IParameterList mHeader;
     sead::Buffer<PartChangeOdds> mPartChangeOdds;
