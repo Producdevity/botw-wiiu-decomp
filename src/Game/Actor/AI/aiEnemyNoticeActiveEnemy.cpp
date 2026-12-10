@@ -1,6 +1,9 @@
 #include "Game/Actor/AI/aiEnemyNoticeActiveEnemy.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
+
+void EnemyNoticeActiveEnemy::leave_() { botw::abi::call<void>(0x02950880u, rawPtr(mActor)); }
 
 bool EnemyNoticeActiveEnemy::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -11,6 +14,7 @@ bool EnemyNoticeActiveEnemy::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x025cc8d0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x025cd02c, &EnemyNoticeActiveEnemy::leave_);
 BOTW_EXPORT(0x025cdb38, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x025cdb74, &aiPostLeave);
 BOTW_EXPORT(0x025cdb80, &EnemyNoticeActiveEnemy::checkDerivedRuntimeTypeInfo);

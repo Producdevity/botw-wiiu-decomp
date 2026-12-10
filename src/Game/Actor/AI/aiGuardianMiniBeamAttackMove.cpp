@@ -1,8 +1,14 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianMiniBeamAttackMove.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+void GuardianMiniBeamAttackMove::leave_() {
+    botw::abi::call<void>(0x0378c734u, &mBeamHandle);
+    botw::abi::call<void>(0x029509acu, rawPtr(mActor));
+}
 
 void GuardianMiniBeamAttackMove::loadParams_() {
     getStaticParam(&mMoveTime_s, "MoveTime");
@@ -23,6 +29,7 @@ bool GuardianMiniBeamAttackMove::checkDerivedRuntimeTypeInfo(
 
 bool GuardianMiniBeamAttackMove::isChangeable() const { return forwardChildBool<0x34u>(this); }
 
+BOTW_EXPORT(0x02685fe8, &GuardianMiniBeamAttackMove::leave_);
 BOTW_EXPORT(0x02686020, &GuardianMiniBeamAttackMove::loadParams_);
 
 BOTW_EXPORT(0x02686790, &GuardianMiniBeamAttackMove::checkDerivedRuntimeTypeInfo);

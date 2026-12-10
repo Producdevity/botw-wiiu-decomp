@@ -1,7 +1,18 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiPlayASSwitch.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
+
+void enter_SimpleLiftable(ksys::act::ai::Ai* self, ksys::act::ai::InlineParamPack* params);
+
+void PlayASSwitch::enter_(ksys::act::ai::InlineParamPack* params) {
+    enter_SimpleLiftable(this, params);
+    mSwitchState = 0u;
+    virtualCall<void>(&mOffAS_s, 0x4u, 2u);
+    const u32 ignore = static_cast<u32>(*reinterpret_cast<const u8*>(rawPtr(mIsIgnoreSameOffAS_s)));
+    botw::abi::call<void>(0x037b8798u, this, mOffAS_s.cstr(), ignore, 0u, 0u);
+}
 
 void PlayASSwitch::loadParams_() {
     getStaticParam(&mIsIgnoreSameOnAS_s, "IsIgnoreSameOnAS");
@@ -22,6 +33,7 @@ bool PlayASSwitch::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10136f18u>>(type);
 }
 
+BOTW_EXPORT(0x027e8f10, &PlayASSwitch::enter_);
 BOTW_EXPORT(0x027e9034, &PlayASSwitch::loadParams_);
 
 BOTW_EXPORT(0x027e8f08, &PlayASSwitch::init_);

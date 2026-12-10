@@ -4,6 +4,23 @@
 
 namespace uking::ai {
 
+u32 helper_ai_026a70fc(void* self);
+void helperStack_HeightSelectTwoAction_026a71a4(void* self);
+void helperStack_HeightSelectTwoAction_026a724c(void* self);
+
+void HeightSelectTwoAction::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    const f32 interval = static_cast<f32>(static_cast<s32>(*mSelectCheckInterval_s));
+    mIntervalTimer = interval;
+    mIntervalMax = interval;
+    mIntervalState = -1.0f;
+    if (helper_ai_026a70fc(this) != 0u) {
+        helperStack_HeightSelectTwoAction_026a71a4(this);
+    } else {
+        helperStack_HeightSelectTwoAction_026a724c(this);
+    }
+}
+
 bool HeightSelectTwoAction::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -27,6 +44,7 @@ bool HeightSelectTwoAction::isFailed() const { return forwardChildBool<0x24u>(th
 
 BOTW_EXPORT(0x026a7d3c, &HeightSelectTwoAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026a70a8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x026a72f4, &HeightSelectTwoAction::enter_);
 BOTW_EXPORT(0x026a761c, &HeightSelectTwoAction::leave_);
 BOTW_EXPORT(0x026a7620, &HeightSelectTwoAction::loadParams_);
 

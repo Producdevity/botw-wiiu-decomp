@@ -4,6 +4,8 @@
 
 namespace uking::ai {
 
+void enter_CircleMoveTarget(ksys::act::ai::Ai* self, ksys::act::ai::InlineParamPack* params);
+
 void WizzrobeCircleMove::loadParams_() {
     botw::abi::call<void>(0x02549d1cu, this); // base::loadParams_
     getStaticParam(&mFinRadius_s, "FinRadius");
@@ -16,12 +18,39 @@ bool WizzrobeCircleMove::init_(sead::Heap* heap) {
     return botw::abi::call<bool>(0x02549d0cu, this, heap);
 }
 
+void WizzrobeCircleMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    const f32 radius_timer = static_cast<f32>(static_cast<f64>(*mRadiusTimer_s));
+    if (radius_timer > 0.0f) {
+        mTimer = radius_timer;
+        mTimerMax = radius_timer;
+        mTimerState = -1.0f;
+        mIsEndTimerMode = 0u;
+        enter_CircleMoveTarget(this, params);
+        return;
+    }
+    mIsEndTimerMode = 1u;
+    const f32 end_timer = static_cast<f32>(static_cast<f64>(*mEndTimer_s));
+    if (end_timer > 0.0f) {
+        mTimerState = -1.0f;
+        mTimer = end_timer;
+        mTimerMax = end_timer;
+        enter_CircleMoveTarget(this, params);
+        return;
+    }
+    mTimerMax = 0.0f;
+    mTimerState = 0.0f;
+    mTimer = 0.0f;
+    botw::abi::call<void>(0x030ea2ccu, this);
+    enter_CircleMoveTarget(this, params);
+}
+
 void WizzrobeCircleMove::leave_() { botw::abi::call<void>(0x02549d18u, this); }
 
 BOTW_EXPORT(0x0297fabc, &WizzrobeCircleMove::loadParams_);
 
 BOTW_EXPORT(0x0297f844, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02549cb8u>);
 BOTW_EXPORT(0x0297f898, &WizzrobeCircleMove::init_);
+BOTW_EXPORT(0x0297f89c, &WizzrobeCircleMove::enter_);
 BOTW_EXPORT(0x0297fab8, &WizzrobeCircleMove::leave_);
 BOTW_EXPORT(0x02980350, &aiHandlePendingChildChange);
 

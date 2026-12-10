@@ -15,6 +15,15 @@ void OnCliffEnemyBattle::loadParams_() {
 
 bool OnCliffEnemyBattle::init_(sead::Heap* heap) { return true; }
 
+void OnCliffEnemyBattle::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    const s32 count = *mLostCounter_s;
+    const s32 scaled = static_cast<s32>(static_cast<f32>(count) * 1.100000023841858f);
+    mLostCounterMin = count < scaled ? count : scaled;
+    mLostCounterMax = count > scaled ? count : scaled;
+    botw::abi::call<void>(0x027e12bcu, this);
+}
+
 void OnCliffEnemyBattle::leave_() {}
 
 bool OnCliffEnemyBattle::checkDerivedRuntimeTypeInfo(
@@ -29,6 +38,7 @@ BOTW_EXPORT(0x027e19b4, &OnCliffEnemyBattle::loadParams_);
 
 BOTW_EXPORT(0x027e1260, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x027e12b4, &OnCliffEnemyBattle::init_);
+BOTW_EXPORT(0x027e136c, &OnCliffEnemyBattle::enter_);
 BOTW_EXPORT(0x027e19b0, &OnCliffEnemyBattle::leave_);
 BOTW_EXPORT(0x027e2228, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x027e2270, &OnCliffEnemyBattle::checkDerivedRuntimeTypeInfo);

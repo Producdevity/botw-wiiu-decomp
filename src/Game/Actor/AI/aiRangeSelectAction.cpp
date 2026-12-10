@@ -13,6 +13,10 @@ void RangeSelectAction::loadParams_() {
 
 bool RangeSelectAction::init_(sead::Heap* heap) { return true; }
 
+void RangeSelectAction::enter_(ksys::act::ai::InlineParamPack* params) {
+    vcallSelf<void, 0x114u>(this, params);
+}
+
 void RangeSelectAction::leave_() {}
 
 bool RangeSelectAction::checkDerivedRuntimeTypeInfo(
@@ -31,6 +35,7 @@ BOTW_EXPORT(0x028508e0, &RangeSelectAction::loadParams_);
 
 BOTW_EXPORT(0x028506b8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0285070c, &RangeSelectAction::init_);
+BOTW_EXPORT(0x02850714, &RangeSelectAction::enter_);
 BOTW_EXPORT(0x028508dc, &RangeSelectAction::leave_);
 BOTW_EXPORT(0x02851014, &RangeSelectAction::checkDerivedRuntimeTypeInfo);
 

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class ViewWaitWithFaceView : public ksys::act::ai::Ai {
   public:
+    void leave_();
     bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

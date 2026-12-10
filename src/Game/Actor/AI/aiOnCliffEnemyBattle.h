@@ -10,6 +10,7 @@ class OnCliffEnemyBattle : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
@@ -20,6 +21,9 @@ class OnCliffEnemyBattle : public ksys::act::ai::Ai {
     gptr<const be<f32>> mAttackAngleVMax_s{};
     gptr<const be<f32>> mAttackAngleVMin_s{};
     gptr<const be<f32>> mAttackIntervalIntensity_s{};
+    u8 mStatePad[0x4]{};
+    be<s32> mLostCounterMin{};
+    be<s32> mLostCounterMax{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(OnCliffEnemyBattle, mLostCounter_s, 0x20);
@@ -28,8 +32,10 @@ class OnCliffEnemyBattle : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(OnCliffEnemyBattle, mAttackAngleVMax_s, 0x2c);
         BOTW_CHECK_OFFSET(OnCliffEnemyBattle, mAttackAngleVMin_s, 0x30);
         BOTW_CHECK_OFFSET(OnCliffEnemyBattle, mAttackIntervalIntensity_s, 0x34);
+        BOTW_CHECK_OFFSET(OnCliffEnemyBattle, mLostCounterMin, 0x3c);
+        BOTW_CHECK_OFFSET(OnCliffEnemyBattle, mLostCounterMax, 0x40);
     }
 };
-BOTW_CHECK_SIZE(OnCliffEnemyBattle, 0x38);
+BOTW_CHECK_SIZE(OnCliffEnemyBattle, 0x44);
 
 } // namespace uking::ai

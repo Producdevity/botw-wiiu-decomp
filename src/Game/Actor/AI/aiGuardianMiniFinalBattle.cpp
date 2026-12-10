@@ -5,6 +5,17 @@
 
 namespace uking::ai {
 
+void helperStack_GuardianMiniChangeWeapon_0268a3b8(void* self);
+
+void GuardianMiniFinalBattle::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    if (botw::abi::call<u32>(0x0268a1a0u, this) != 0u) {
+        botw::abi::call<void>(0x0268a1acu, this);
+    } else {
+        helperStack_GuardianMiniChangeWeapon_0268a3b8(this);
+    }
+}
+
 void GuardianMiniFinalBattle::leave_() {
     botw::abi::call<void>(0x0268ab78u, this);
     botw::abi::call<void>(0x0268ab88u, this);
@@ -39,6 +50,7 @@ bool GuardianMiniFinalBattle::checkDerivedRuntimeTypeInfo(
 
 bool GuardianMiniFinalBattle::isChangeable() const { return false; }
 
+BOTW_EXPORT(0x0268a47c, &GuardianMiniFinalBattle::enter_);
 BOTW_EXPORT(0x0268ab98, &GuardianMiniFinalBattle::leave_);
 BOTW_EXPORT(0x0268abd4, &GuardianMiniFinalBattle::loadParams_);
 BOTW_EXPORT(0x0268ad74, &GuardianMiniFinalBattle::handleMessage_);

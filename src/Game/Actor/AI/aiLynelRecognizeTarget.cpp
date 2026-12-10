@@ -1,5 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiLynelRecognizeTarget.h"
+#include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -12,6 +14,12 @@ bool LynelRecognizeTarget::checkDerivedRuntimeTypeInfo(
 }
 
 bool LynelRecognizeTarget::init_(sead::Heap* heap) { return true; }
+
+void LynelRecognizeTarget::leave_() {
+    auto* state = actorState(rawPtr(mActor));
+    state->mActorFlags2 = static_cast<u32>(state->mActorFlags2) & ~0x01000000u;
+    virtualCall<void>(rawPtr(mActor), 0x0e8u, 92u, 0u, 0.0f);
+}
 
 void LynelRecognizeTarget::loadParams_() {
     getStaticParam(&mAttensionStartPoint_s, "AttensionStartPoint");
@@ -42,6 +50,7 @@ void LynelRecognizeTarget::loadParams_() {
 BOTW_EXPORT(0x0274cf74, &LynelRecognizeTarget::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0274a498, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0274a4ec, &LynelRecognizeTarget::init_);
+BOTW_EXPORT(0x0274c46c, &LynelRecognizeTarget::leave_);
 BOTW_EXPORT(0x0274c49c, &LynelRecognizeTarget::loadParams_);
 
 } // namespace uking::ai

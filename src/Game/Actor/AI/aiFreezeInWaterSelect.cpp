@@ -12,14 +12,20 @@ bool FreezeInWaterSelect::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100fa8c8u>>(type);
 }
 
+void FreezeInWaterSelect::enter_(ksys::act::ai::InlineParamPack* params) {
+    InWaterSelect::enter_(params);
+    *mIsKeepFreeze_a = false;
+}
+
 void FreezeInWaterSelect::loadParams_() {
-    botw::abi::call<void>(0x026d8584u, this); // uking::ai::InWaterSelect::loadParams_
+    InWaterSelect::loadParams_();
     getStaticParam(&mIceBreakTime_s, "IceBreakTime");
     getAITreeVariable(&mIsKeepFreeze_a, "IsKeepFreeze");
 }
 
 BOTW_EXPORT(0x026296a8, &FreezeInWaterSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02629028, &ksys::act::ai::ActionBase::destroyBaseDefault<0x026d8360u>);
+BOTW_EXPORT(0x026292dc, &FreezeInWaterSelect::enter_);
 BOTW_EXPORT(0x0262934c, &FreezeInWaterSelect::loadParams_);
 
 } // namespace uking::ai

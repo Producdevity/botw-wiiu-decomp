@@ -10,6 +10,7 @@ class ItemOnTree : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
@@ -23,6 +24,12 @@ class ItemOnTree : public ksys::act::ai::Ai {
     gptr<const be<f32>> mFallCheckSpeedTh_s{};
     sead::SafeString mAttOnTree_s{};
     sead::SafeString mAttOnGround_s{};
+    BOTW_PAD(0x54, 0x8);
+    be<f32> mFallTimer{};
+    be<f32> mFallInterval{};
+    u8 mPad64{};
+    u8 mIsFallen{};
+    u8 mPad66[0x2]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(ItemOnTree, mFallPowerMin_s, 0x2c);
@@ -33,8 +40,11 @@ class ItemOnTree : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(ItemOnTree, mFallCheckSpeedTh_s, 0x40);
         BOTW_CHECK_OFFSET(ItemOnTree, mAttOnTree_s, 0x44);
         BOTW_CHECK_OFFSET(ItemOnTree, mAttOnGround_s, 0x4c);
+        BOTW_CHECK_OFFSET(ItemOnTree, mFallTimer, 0x5c);
+        BOTW_CHECK_OFFSET(ItemOnTree, mFallInterval, 0x60);
+        BOTW_CHECK_OFFSET(ItemOnTree, mIsFallen, 0x65);
     }
 };
-BOTW_CHECK_SIZE(ItemOnTree, 0x54);
+BOTW_CHECK_SIZE(ItemOnTree, 0x68);
 
 } // namespace uking::ai

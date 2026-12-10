@@ -1,6 +1,20 @@
 #include "Game/Actor/AI/aiBasicStatusRoot.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
+
+void BasicStatusRoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    if (botw::abi::call<u32>(0x0339a280u, rawPtr(mActor)) != 0u) {
+        botw::abi::call<void>(0x03271444u, this);
+        return;
+    }
+    if (static_cast<s32>(rawPtr(actorState(rawPtr(mActor))->mRootAi)->mStatus) == 3) {
+        botw::abi::call<void>(0x03271454u, this);
+    } else {
+        botw::abi::call<void>(0x03271464u, this);
+    }
+}
 
 bool BasicStatusRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -11,6 +25,7 @@ bool BasicStatusRoot::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x032713d8, (&constructAiZero<BasicStatusRoot, kAiCtor, 0x1029c72cu>));
+BOTW_EXPORT(0x03271474, &BasicStatusRoot::enter_);
 BOTW_EXPORT(0x032716cc, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x03271708, &aiPostLeave);
 BOTW_EXPORT(0x03271714, &BasicStatusRoot::checkDerivedRuntimeTypeInfo);

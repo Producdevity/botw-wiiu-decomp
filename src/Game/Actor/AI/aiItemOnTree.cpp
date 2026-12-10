@@ -4,6 +4,9 @@
 
 namespace uking::ai {
 
+void helper_ItemOnTree_026dbba8(void* self);
+void enter_ItemRoot_026dc578(ksys::act::ai::Ai* self, ksys::act::ai::InlineParamPack* params);
+
 void ItemOnTree::loadParams_() {
     botw::abi::call<void>(0x026dc8d8u, this); // uking::ai::ItemRoot::loadParams_
     getStaticParam(&mFallPowerMin_s, "FallPowerMin");
@@ -18,6 +21,14 @@ void ItemOnTree::loadParams_() {
 
 bool ItemOnTree::init_(sead::Heap* heap) { return botw::abi::call<bool>(0x026dc570u, this, heap); }
 
+void ItemOnTree::enter_(ksys::act::ai::InlineParamPack* params) {
+    mIsFallen = 0u;
+    mFallInterval = 0.0f;
+    mFallTimer = 0.0f;
+    helper_ItemOnTree_026dbba8(this);
+    enter_ItemRoot_026dc578(this, params);
+}
+
 void ItemOnTree::leave_() { botw::abi::call<void>(0x026dc8d4u, this); }
 
 bool ItemOnTree::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -31,6 +42,7 @@ bool ItemOnTree::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
 BOTW_EXPORT(0x026dbf40, &ItemOnTree::loadParams_);
 
 BOTW_EXPORT(0x026dbba4, &ItemOnTree::init_);
+BOTW_EXPORT(0x026dbbb8, &ItemOnTree::enter_);
 BOTW_EXPORT(0x026dbf3c, &ItemOnTree::leave_);
 BOTW_EXPORT(0x026dc310, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026dc358, &ItemOnTree::checkDerivedRuntimeTypeInfo);

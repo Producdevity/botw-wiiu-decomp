@@ -1,17 +1,17 @@
 // Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "Game/Actor/AI/aiInWaterSelect.h"
 
 namespace uking::ai {
 
-class FreezeInWaterSelect : public ksys::act::ai::Ai {
+class FreezeInWaterSelect : public InWaterSelect {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:
-    u8 mStatePad[0x10]{};
     gptr<const be<s32>> mIceBreakTime_s{};
     gptr<be<bool>> mIsKeepFreeze_a{};
 

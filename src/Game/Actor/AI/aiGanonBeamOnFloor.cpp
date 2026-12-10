@@ -18,6 +18,13 @@ bool GanonBeamOnFloor::init_(sead::Heap* heap) {
     return botw::abi::call<bool>(0x027231fcu, this, heap);
 }
 
+void GanonBeamOnFloor::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x027233b4u, this, params);
+    mIsWalking = false;
+    mIsTurning = false;
+    mFlags.set(Flag_Changeable);
+}
+
 bool GanonBeamOnFloor::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -31,6 +38,7 @@ BOTW_EXPORT(0x02635fb0, &GanonBeamOnFloor::loadParams_);
 
 BOTW_EXPORT(0x02635828, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02722ee0u>);
 BOTW_EXPORT(0x0263587c, &GanonBeamOnFloor::init_);
+BOTW_EXPORT(0x02635880, &GanonBeamOnFloor::enter_);
 BOTW_EXPORT(0x0263637c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026363c4, &GanonBeamOnFloor::checkDerivedRuntimeTypeInfo);
 

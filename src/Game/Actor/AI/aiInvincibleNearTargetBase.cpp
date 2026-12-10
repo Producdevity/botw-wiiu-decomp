@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiInvincibleNearTargetBase.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -13,6 +14,8 @@ void InvincibleNearTargetBase::loadParams_() {
 
 bool InvincibleNearTargetBase::init_(sead::Heap* heap) { return true; }
 
+void InvincibleNearTargetBase::leave_() { vcallSelf<void, 0x12cu>(this, false); }
+
 bool InvincibleNearTargetBase::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -21,6 +24,7 @@ bool InvincibleNearTargetBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10114574u>>(type);
 }
 
+BOTW_EXPORT(0x026d6fa8, &InvincibleNearTargetBase::leave_);
 BOTW_EXPORT(0x026d6fbc, &InvincibleNearTargetBase::loadParams_);
 
 BOTW_EXPORT(0x026d6688, &InvincibleNearTargetBase::init_);
