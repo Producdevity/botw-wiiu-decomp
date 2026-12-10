@@ -52,6 +52,25 @@ R virtualCall(const void* obj, u32 vptr_offset, u32 slot, Args&&... args) {
 #endif
 }
 
+// GHS virtual call where the receiver `this_ptr` differs from `vptr_obj` (e.g. subobject vptr).
+template <typename R, typename ThisT, typename... Args>
+R virtualCallThis(const void* vptr_obj, u32 vptr_offset, u32 slot, ThisT&& this_ptr,
+                  Args&&... args) {
+#if BOTW_GUEST_LAYOUT
+    const u32 vtbl = fieldAt<be<u32>>(vptr_obj, vptr_offset);
+    const u32 fn = *botw::guest_to_host<be<u32>>(vtbl + 0x0Cu + slot * 8u);
+    return botw::abi::call<R>(fn, std::forward<ThisT>(this_ptr), std::forward<Args>(args)...);
+#else
+    (void)vptr_obj;
+    (void)vptr_offset;
+    (void)slot;
+    (void)this_ptr;
+    ((void)args, ...);
+    if constexpr (!std::is_void_v<R>)
+        return R{};
+#endif
+}
+
 // sead::DynamicCast: the target's RuntimeTypeInfo static is initialized first, then
 // checkDerivedRuntimeTypeInfo (vtable slot 0) is queried.
 template <typename Node, typename T> T* dynamicCast(T* obj, u32 vptr_offset) {
