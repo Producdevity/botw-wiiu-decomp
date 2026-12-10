@@ -21,6 +21,13 @@ bool RagdollFreeze::init_(sead::Heap* heap) {
 }
 void RagdollFreeze::leave_() { botw::abi::tail_call<void>(0x022321ecu, this); }
 
+void RagdollFreeze::loadParams_() {
+    botw::abi::call<void>(0x02232514u, this);
+    getStaticParam(&mDownFrontCtrlOffset_s, "DownFrontCtrlOffset");
+    getStaticParam(&mDownBackCtrlOffset_s, "DownBackCtrlOffset");
+}
+
+BOTW_EXPORT(0x0236a568, &RagdollFreeze::loadParams_);
 BOTW_EXPORT(0x0236a258, &RagdollFreeze::init_);
 BOTW_EXPORT(0x0236a564, &RagdollFreeze::leave_);
 BOTW_EXPORT(0x0236a204, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);

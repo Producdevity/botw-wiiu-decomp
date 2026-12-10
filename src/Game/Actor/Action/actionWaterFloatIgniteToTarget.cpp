@@ -22,6 +22,22 @@ void WaterFloatIgniteToTarget::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void WaterFloatIgniteToTarget::leave_() { botw::abi::tail_call<void>(0x02345a88u, this); }
 
+void WaterFloatIgniteToTarget::loadParams_() {
+    botw::abi::call<void>(0x02345a8cu, this);
+    getStaticParam(&mIgniteSpeed_s, "IgniteSpeed");
+    getStaticParam(&mMaxNoiseDist_s, "MaxNoiseDist");
+    getStaticParam(&mOffsetHeight_s, "OffsetHeight");
+    getStaticParam(&mBaseNode_s, "BaseNode");
+    getStaticParam(&mIgniteOffset_s, "IgniteOffset");
+    getStaticParam(&mIgniteRotate_s, "IgniteRotate");
+    getStaticParam(&mIgniteRotSpeed_s, "IgniteRotSpeed");
+    getStaticParam(&mDirMinAngle_s, "DirMinAngle");
+    getStaticParam(&mDirMaxAngle_s, "DirMaxAngle");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mIgniteHandle_d, "IgniteHandle");
+}
+
+BOTW_EXPORT(0x0245e594, &WaterFloatIgniteToTarget::loadParams_);
 BOTW_EXPORT(0x0245e044, &WaterFloatIgniteToTarget::init_);
 BOTW_EXPORT(0x0245e048, &WaterFloatIgniteToTarget::enter_);
 BOTW_EXPORT(0x0245e590, &WaterFloatIgniteToTarget::leave_);

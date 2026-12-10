@@ -21,6 +21,12 @@ void WeaponHold::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void WeaponHold::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
 
+void WeaponHold::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+}
+
+BOTW_EXPORT(0x02463128, &WeaponHold::loadParams_);
 BOTW_EXPORT(0x024630a4, &WeaponHold::enter_);
 BOTW_EXPORT(0x02463124, &WeaponHold::leave_);
 BOTW_EXPORT(0x024632b4, &WeaponHold::checkDerivedRuntimeTypeInfo);

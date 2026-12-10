@@ -19,6 +19,13 @@ bool WillBallAttack::init_(sead::Heap* heap) {
 }
 void WillBallAttack::calc_() { botw::abi::tail_call<void>(0x02466798u, this); }
 
+void WillBallAttack::loadParams_() {
+    botw::abi::call<void>(0x02466d68u, this);
+    getStaticParam(&mReactionLevel_s, "ReactionLevel");
+    getStaticParam(&mIsAbleGuard_s, "IsAbleGuard");
+}
+
+BOTW_EXPORT(0x024655d8, &WillBallAttack::loadParams_);
 BOTW_EXPORT(0x024654c4, &WillBallAttack::init_);
 BOTW_EXPORT(0x024655a0, &WillBallAttack::calc_);
 BOTW_EXPORT(0x02465470, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02466430u>);

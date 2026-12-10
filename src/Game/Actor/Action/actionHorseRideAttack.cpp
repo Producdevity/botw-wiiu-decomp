@@ -17,6 +17,15 @@ bool HorseRideAttack::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x022989d0u, this, heap);
 }
 
+void HorseRideAttack::loadParams_() {
+    botw::abi::call<void>(0x02298ab4u, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mJustAvoidSideDist_s, "JustAvoidSideDist");
+    getStaticParam(&mJustAvoidBackDist_s, "JustAvoidBackDist");
+    getStaticParam(&mJustAvoidAngle_s, "JustAvoidAngle");
+}
+
+BOTW_EXPORT(0x022964a0, &HorseRideAttack::loadParams_);
 BOTW_EXPORT(0x022961dc, &HorseRideAttack::init_);
 BOTW_EXPORT(0x02296188, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0229897cu>);
 BOTW_EXPORT(0x02296650, &HorseRideAttack::checkDerivedRuntimeTypeInfo);

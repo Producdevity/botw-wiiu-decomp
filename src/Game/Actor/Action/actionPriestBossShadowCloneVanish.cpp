@@ -17,6 +17,12 @@ bool PriestBossShadowCloneVanish::init_(sead::Heap* heap) {
 }
 void PriestBossShadowCloneVanish::leave_() { botw::abi::tail_call<void>(0x023630e4u, this); }
 
+void PriestBossShadowCloneVanish::loadParams_() {
+    botw::abi::call<void>(0x023630e8u, this);
+    getStaticParam(&mDelayFrames_s, "DelayFrames");
+}
+
+BOTW_EXPORT(0x0208feb4, &PriestBossShadowCloneVanish::loadParams_);
 BOTW_EXPORT(0x0208fde0, &PriestBossShadowCloneVanish::init_);
 BOTW_EXPORT(0x0208feb0, &PriestBossShadowCloneVanish::leave_);
 BOTW_EXPORT(0x0208fd8c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02363080u>);

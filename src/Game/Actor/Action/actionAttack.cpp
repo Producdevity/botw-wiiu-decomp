@@ -15,6 +15,12 @@ bool Attack::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface*
 
 void Attack::leave_() { botw::abi::tail_call<void>(0x02402228u, this); }
 
+void Attack::loadParams_() {
+    botw::abi::call<void>(0x02402278u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x020f2b3c, &Attack::loadParams_);
 BOTW_EXPORT(0x020f2adc, &Attack::leave_);
 BOTW_EXPORT(0x020f2c30, &Attack::checkDerivedRuntimeTypeInfo);
 

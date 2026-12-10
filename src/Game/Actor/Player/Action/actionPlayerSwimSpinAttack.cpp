@@ -15,6 +15,9 @@ bool PlayerSwimSpinAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101dab5cu>>(type);
 }
 
+void PlayerSwimSpinAttack::loadParams_() { getStaticParam(&mEnergyDash_s, "EnergyDash"); }
+
+BOTW_EXPORT(0x02ce54a0, &PlayerSwimSpinAttack::loadParams_);
 BOTW_EXPORT(0x02ce57a4, &PlayerSwimSpinAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ce58e4, &ksys::act::ai::ActionBase::destroyActionDefault);
 

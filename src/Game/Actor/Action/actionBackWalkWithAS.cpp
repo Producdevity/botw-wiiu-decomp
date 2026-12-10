@@ -14,6 +14,12 @@ bool BackWalkWithAS::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002107cu>>(type);
 }
 
+void BackWalkWithAS::loadParams_() {
+    botw::abi::call<void>(0x0230b268u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02100b60, &BackWalkWithAS::loadParams_);
 BOTW_EXPORT(0x02100a04, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0230b068u>);
 BOTW_EXPORT(0x02100c90, &BackWalkWithAS::checkDerivedRuntimeTypeInfo);
 

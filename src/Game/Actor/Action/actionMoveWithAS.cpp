@@ -12,6 +12,12 @@ bool MoveWithAS::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007e170u>>(type);
 }
 
+void MoveWithAS::loadParams_() {
+    botw::abi::call<void>(0x022f9758u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02300868, &MoveWithAS::loadParams_);
 BOTW_EXPORT(0x02300968, &MoveWithAS::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

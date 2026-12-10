@@ -24,6 +24,12 @@ void ForkMoveDistanceCheckByMapUnit::enter_(ksys::act::ai::InlineParamPack* para
 void ForkMoveDistanceCheckByMapUnit::calc_() { botw::abi::tail_call<void>(0x022133d8u, this); }
 void ForkMoveDistanceCheckByMapUnit::leave_() { botw::abi::tail_call<void>(0x022134ecu, this); }
 
+void ForkMoveDistanceCheckByMapUnit::loadParams_() {
+    botw::abi::call<void>(0x022134f0u, this);
+    getMapUnitParam(&mRange_m, "Range");
+}
+
+BOTW_EXPORT(0x022137fc, &ForkMoveDistanceCheckByMapUnit::loadParams_);
 BOTW_EXPORT(0x022137ec, &ForkMoveDistanceCheckByMapUnit::init_);
 BOTW_EXPORT(0x022137f0, &ForkMoveDistanceCheckByMapUnit::enter_);
 BOTW_EXPORT(0x022137f4, &ForkMoveDistanceCheckByMapUnit::calc_);

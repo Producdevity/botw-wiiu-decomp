@@ -11,6 +11,13 @@ bool EventAddGameDataIntAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1029acf0u>>(type);
 }
 
+void EventAddGameDataIntAction::loadParams_() {
+    getDynamicParam(&mIsSignInversion_d, "IsSignInversion");
+    getDynamicParam(&mGameDataIntDstName_d, "GameDataIntDstName");
+    getDynamicParam(&mGameDataIntSrcName_d, "GameDataIntSrcName");
+}
+
+BOTW_EXPORT(0x032693d8, &EventAddGameDataIntAction::loadParams_);
 BOTW_EXPORT(0x032691c8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x03269bc0, &EventAddGameDataIntAction::checkDerivedRuntimeTypeInfo);
 

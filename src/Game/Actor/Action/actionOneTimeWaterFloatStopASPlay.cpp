@@ -13,6 +13,13 @@ bool OneTimeWaterFloatStopASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008aef0u>>(type);
 }
 
+void OneTimeWaterFloatStopASPlay::loadParams_() {
+    botw::abi::call<void>(0x0245f138u, this);
+    getStaticParam(&mIgnoreSameAS_s, "IgnoreSameAS");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02345a8c, &OneTimeWaterFloatStopASPlay::loadParams_);
 BOTW_EXPORT(0x02345ba8, &OneTimeWaterFloatStopASPlay::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

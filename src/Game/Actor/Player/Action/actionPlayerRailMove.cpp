@@ -14,6 +14,12 @@ bool PlayerRailMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d5fecu>>(type);
 }
 
+void PlayerRailMove::loadParams_() {
+    botw::abi::call<void>(0x02c81090u, this);
+    getDynamicParam(&mRailName_d, "RailName");
+}
+
+BOTW_EXPORT(0x02cc09a8, &PlayerRailMove::loadParams_);
 BOTW_EXPORT(0x02cc0ffc, &PlayerRailMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cc117c, &ksys::act::ai::ActionBase::destroyActionDefault);
 

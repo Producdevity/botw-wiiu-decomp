@@ -12,6 +12,12 @@ bool DieAnm::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface*
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10031b18u>>(type);
 }
 
+void DieAnm::loadParams_() {
+    botw::abi::call<void>(0x023fea2cu, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0215fe78, &DieAnm::loadParams_);
 BOTW_EXPORT(0x0215ffc0, &DieAnm::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02160100, &ksys::act::ai::ActionBase::destroyActionDefault);
 

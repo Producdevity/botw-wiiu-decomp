@@ -14,6 +14,14 @@ bool SwimNoticeTurn::checkDerivedRuntimeTypeInfo(
 
 void SwimNoticeTurn::leave_() { botw::abi::tail_call<void>(0x0245cc48u, this); }
 
+void SwimNoticeTurn::loadParams_() {
+    botw::abi::call<void>(0x0245cc9cu, this);
+    getStaticParam(&mAngSpd_s, "AngSpd");
+    getStaticParam(&mASName_s, "ASName");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x024120c4, &SwimNoticeTurn::loadParams_);
 BOTW_EXPORT(0x024120c0, &SwimNoticeTurn::leave_);
 BOTW_EXPORT(0x02412538, &SwimNoticeTurn::checkDerivedRuntimeTypeInfo);
 

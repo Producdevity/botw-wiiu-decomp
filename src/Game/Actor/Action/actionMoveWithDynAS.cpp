@@ -16,6 +16,12 @@ bool MoveWithDynAS::checkDerivedRuntimeTypeInfo(
 void MoveWithDynAS::calc_() { botw::abi::tail_call<void>(0x022f90a4u, this); }
 void MoveWithDynAS::leave_() { botw::abi::tail_call<void>(0x022fa2f8u, this); }
 
+void MoveWithDynAS::loadParams_() {
+    botw::abi::call<void>(0x022f9758u, this);
+    getDynamicParam(&mASName_d, "ASName");
+}
+
+BOTW_EXPORT(0x02300c20, &MoveWithDynAS::loadParams_);
 BOTW_EXPORT(0x02300c18, &MoveWithDynAS::calc_);
 BOTW_EXPORT(0x02300c1c, &MoveWithDynAS::leave_);
 BOTW_EXPORT(0x02301030, &MoveWithDynAS::checkDerivedRuntimeTypeInfo);

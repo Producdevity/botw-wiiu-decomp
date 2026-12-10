@@ -15,6 +15,18 @@ bool GuardianMiniWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10069858u>>(type);
 }
 
+void GuardianMiniWait::loadParams_() {
+    botw::abi::call<void>(0x024468d0u, this);
+    getStaticParam(&mASName_s, "ASName");
+    getStaticParam(&mASSlotRight_s, "ASSlotRight");
+    getStaticParam(&mASSlotLeft_s, "ASSlotLeft");
+    getStaticParam(&mASSlotBack_s, "ASSlotBack");
+    getDynamicParam(&mDynRightWeaponIdx_d, "DynRightWeaponIdx");
+    getDynamicParam(&mDynLeftWeaponIdx_d, "DynLeftWeaponIdx");
+    getDynamicParam(&mDynBackWeaponIdx_d, "DynBackWeaponIdx");
+}
+
+BOTW_EXPORT(0x022749f0, &GuardianMiniWait::loadParams_);
 BOTW_EXPORT(0x022747b4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02275640, &GuardianMiniWait::checkDerivedRuntimeTypeInfo);
 

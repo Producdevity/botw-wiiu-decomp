@@ -18,6 +18,15 @@ bool FlyingCharacterFreeFallDie::init_(sead::Heap* heap) {
 void FlyingCharacterFreeFallDie::calc_() { botw::abi::tail_call<void>(0x021d83a0u, this); }
 void FlyingCharacterFreeFallDie::leave_() { botw::abi::tail_call<void>(0x021d8494u, this); }
 
+void FlyingCharacterFreeFallDie::loadParams_() {
+    botw::abi::call<void>(0x021d84e4u, this);
+    getStaticParam(&mPosReduceRatioOnGround_s, "PosReduceRatioOnGround");
+    getStaticParam(&mRotReduceRatioOnGround_s, "RotReduceRatioOnGround");
+    getStaticParam(&mFallAS_s, "FallAS");
+    getStaticParam(&mOnGroundAS_s, "OnGroundAS");
+}
+
+BOTW_EXPORT(0x021d8b28, &FlyingCharacterFreeFallDie::loadParams_);
 BOTW_EXPORT(0x021d8ae8, &FlyingCharacterFreeFallDie::init_);
 BOTW_EXPORT(0x021d8b20, &FlyingCharacterFreeFallDie::calc_);
 BOTW_EXPORT(0x021d8b24, &FlyingCharacterFreeFallDie::leave_);

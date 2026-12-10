@@ -13,6 +13,9 @@ bool PlayerWakeBoardGoal::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101dcab8u>>(type);
 }
 
+void PlayerWakeBoardGoal::loadParams_() { getDynamicParam(&mASName_d, "ASName"); }
+
+BOTW_EXPORT(0x02cf4428, &PlayerWakeBoardGoal::loadParams_);
 BOTW_EXPORT(0x02cf4a0c, &PlayerWakeBoardGoal::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cf4b4c, &ksys::act::ai::ActionBase::destroyActionDefault);
 

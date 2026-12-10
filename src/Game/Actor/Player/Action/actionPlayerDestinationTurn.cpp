@@ -15,6 +15,13 @@ bool PlayerDestinationTurn::checkDerivedRuntimeTypeInfo(
 
 bool PlayerDestinationTurn::isChangeable() const { return false; }
 
+void PlayerDestinationTurn::loadParams_() {
+    getDynamicParam(&mDestPosX_d, "DestPosX");
+    getDynamicParam(&mDestPosY_d, "DestPosY");
+    getDynamicParam(&mDestPosZ_d, "DestPosZ");
+}
+
+BOTW_EXPORT(0x02c81c48, &PlayerDestinationTurn::loadParams_);
 BOTW_EXPORT(0x02c826c0, &PlayerDestinationTurn::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c82800, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02c851f4, &PlayerDestinationTurn::isChangeable);

@@ -17,6 +17,12 @@ bool BeeAttack::init_(sead::Heap* heap) {
 void BeeAttack::calc_() { botw::abi::tail_call<void>(0x021db02cu, this); }
 void BeeAttack::leave_() { botw::abi::tail_call<void>(0x021db090u, this); }
 
+void BeeAttack::loadParams_() {
+    botw::abi::call<void>(0x021db0e8u, this);
+    getStaticParam(&mThroughDist_s, "ThroughDist");
+}
+
+BOTW_EXPORT(0x02113df0, &BeeAttack::loadParams_);
 BOTW_EXPORT(0x02113ce0, &BeeAttack::init_);
 BOTW_EXPORT(0x02113de8, &BeeAttack::calc_);
 BOTW_EXPORT(0x02113dec, &BeeAttack::leave_);

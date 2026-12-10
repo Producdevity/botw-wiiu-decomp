@@ -17,6 +17,14 @@ bool SubAnmBlownOff::init_(sead::Heap* heap) {
 }
 void SubAnmBlownOff::calc_() { botw::abi::tail_call<void>(0x020cd870u, this); }
 
+void SubAnmBlownOff::loadParams_() {
+    botw::abi::call<void>(0x020cdb04u, this);
+    getStaticParam(&mSubASSlot_s, "SubASSlot");
+    getStaticParam(&mSubAS_s, "SubAS");
+    getStaticParam(&mLeaveSubAS_s, "LeaveSubAS");
+}
+
+BOTW_EXPORT(0x024040b0, &SubAnmBlownOff::loadParams_);
 BOTW_EXPORT(0x02403fc4, &SubAnmBlownOff::init_);
 BOTW_EXPORT(0x0240402c, &SubAnmBlownOff::calc_);
 BOTW_EXPORT(0x02403f70, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020cd3d0u>);

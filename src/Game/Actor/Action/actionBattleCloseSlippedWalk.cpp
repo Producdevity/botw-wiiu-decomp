@@ -20,6 +20,12 @@ bool BattleCloseSlippedWalk::init_(sead::Heap* heap) {
 void BattleCloseSlippedWalk::calc_() { botw::abi::tail_call<void>(0x0210deccu, this); }
 void BattleCloseSlippedWalk::leave_() { botw::abi::tail_call<void>(0x0210ded0u, this); }
 
+void BattleCloseSlippedWalk::loadParams_() {
+    botw::abi::call<void>(0x0210ded4u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0210e2fc, &BattleCloseSlippedWalk::loadParams_);
 BOTW_EXPORT(0x0210e290, &BattleCloseSlippedWalk::init_);
 BOTW_EXPORT(0x0210e2f4, &BattleCloseSlippedWalk::calc_);
 BOTW_EXPORT(0x0210e2f8, &BattleCloseSlippedWalk::leave_);

@@ -21,6 +21,12 @@ void SpreadToEnemy::enter_(ksys::act::ai::InlineParamPack* params) {
 void SpreadToEnemy::calc_() { botw::abi::tail_call<void>(0x0234498cu, this); }
 void SpreadToEnemy::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
 
+void SpreadToEnemy::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getStaticParam(&mSpreadDist_s, "SpreadDist");
+}
+
+BOTW_EXPORT(0x023ede50, &SpreadToEnemy::loadParams_);
 BOTW_EXPORT(0x023ede44, &SpreadToEnemy::enter_);
 BOTW_EXPORT(0x023ede48, &SpreadToEnemy::calc_);
 BOTW_EXPORT(0x023ede4c, &SpreadToEnemy::leave_);

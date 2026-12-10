@@ -19,6 +19,12 @@ void PlayASForTimeline::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void PlayASForTimeline::calc_() { botw::abi::tail_call<void>(0x023587f4u, this); }
 
+void PlayASForTimeline::loadParams_() {
+    botw::abi::call<void>(0x02358bdcu, this);
+    getDynamicParam(&mClipIndex_d, "ClipIndex");
+}
+
+BOTW_EXPORT(0x0235b05c, &PlayASForTimeline::loadParams_);
 BOTW_EXPORT(0x0235b014, &PlayASForTimeline::enter_);
 BOTW_EXPORT(0x0235b018, &PlayASForTimeline::calc_);
 BOTW_EXPORT(0x0235afbc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02357a28u>);

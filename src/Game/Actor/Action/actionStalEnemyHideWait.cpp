@@ -15,6 +15,12 @@ bool StalEnemyHideWait::checkDerivedRuntimeTypeInfo(
 
 void StalEnemyHideWait::calc_() { botw::abi::tail_call<void>(0x023fe96cu, this); }
 
+void StalEnemyHideWait::loadParams_() {
+    botw::abi::call<void>(0x023fea2cu, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x023f4c38, &StalEnemyHideWait::loadParams_);
 BOTW_EXPORT(0x023f4b94, &StalEnemyHideWait::calc_);
 BOTW_EXPORT(0x023f4960, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023f4d6c, &StalEnemyHideWait::checkDerivedRuntimeTypeInfo);

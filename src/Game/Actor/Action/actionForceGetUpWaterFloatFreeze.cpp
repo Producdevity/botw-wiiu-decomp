@@ -19,6 +19,12 @@ bool ForceGetUpWaterFloatFreeze::init_(sead::Heap* heap) {
 }
 void ForceGetUpWaterFloatFreeze::leave_() { botw::abi::tail_call<void>(0x0245d8b4u, this); }
 
+void ForceGetUpWaterFloatFreeze::loadParams_() {
+    botw::abi::call<void>(0x0245da40u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x021de1f4, &ForceGetUpWaterFloatFreeze::loadParams_);
 BOTW_EXPORT(0x021ddf90, &ForceGetUpWaterFloatFreeze::init_);
 BOTW_EXPORT(0x021de1f0, &ForceGetUpWaterFloatFreeze::leave_);
 BOTW_EXPORT(0x021ddf3c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0245d6d0u>);

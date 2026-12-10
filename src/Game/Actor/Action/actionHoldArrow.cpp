@@ -14,6 +14,12 @@ bool HoldArrow::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006b008u>>(type);
 }
 
+void HoldArrow::loadParams_() {
+    botw::abi::call<void>(0x023fea2cu, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+}
+
+BOTW_EXPORT(0x0227bc74, &HoldArrow::loadParams_);
 BOTW_EXPORT(0x0227c018, &HoldArrow::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0227c158, &ksys::act::ai::ActionBase::destroyActionDefault);
 

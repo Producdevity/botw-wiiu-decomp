@@ -24,6 +24,12 @@ void GiantDownSwingAttack::enter_(ksys::act::ai::InlineParamPack* params) {
 void GiantDownSwingAttack::calc_() { botw::abi::tail_call<void>(0x020f41d4u, this); }
 void GiantDownSwingAttack::leave_() { botw::abi::tail_call<void>(0x020f4228u, this); }
 
+void GiantDownSwingAttack::loadParams_() {
+    botw::abi::call<void>(0x020f422cu, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+}
+
+BOTW_EXPORT(0x0225ce60, &GiantDownSwingAttack::loadParams_);
 BOTW_EXPORT(0x0225ce50, &GiantDownSwingAttack::init_);
 BOTW_EXPORT(0x0225ce54, &GiantDownSwingAttack::enter_);
 BOTW_EXPORT(0x0225ce58, &GiantDownSwingAttack::calc_);

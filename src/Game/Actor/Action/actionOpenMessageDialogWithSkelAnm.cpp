@@ -21,6 +21,12 @@ void OpenMessageDialogWithSkelAnm::enter_(ksys::act::ai::InlineParamPack* params
 void OpenMessageDialogWithSkelAnm::calc_() { botw::abi::tail_call<void>(0x02350390u, this); }
 void OpenMessageDialogWithSkelAnm::leave_() { botw::abi::tail_call<void>(0x02351034u, this); }
 
+void OpenMessageDialogWithSkelAnm::loadParams_() {
+    botw::abi::call<void>(0x02351094u, this);
+    getDynamicParam(&mAnimName_d, "AnimName");
+}
+
+BOTW_EXPORT(0x0235398c, &OpenMessageDialogWithSkelAnm::loadParams_);
 BOTW_EXPORT(0x0235397c, &OpenMessageDialogWithSkelAnm::init_);
 BOTW_EXPORT(0x02353980, &OpenMessageDialogWithSkelAnm::enter_);
 BOTW_EXPORT(0x02353984, &OpenMessageDialogWithSkelAnm::calc_);

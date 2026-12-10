@@ -17,6 +17,12 @@ bool PriestBossAimBeamWithAS::init_(sead::Heap* heap) {
 }
 void PriestBossAimBeamWithAS::leave_() { botw::abi::tail_call<void>(0x02088e68u, this); }
 
+void PriestBossAimBeamWithAS::loadParams_() {
+    botw::abi::call<void>(0x02088e78u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02089ca8, &PriestBossAimBeamWithAS::loadParams_);
 BOTW_EXPORT(0x02089c10, &PriestBossAimBeamWithAS::init_);
 BOTW_EXPORT(0x02089ca4, &PriestBossAimBeamWithAS::leave_);
 BOTW_EXPORT(0x02089bbc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02088d2cu>);

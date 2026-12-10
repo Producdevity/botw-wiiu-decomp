@@ -19,6 +19,12 @@ void ArrowChargeAndShoot::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void ArrowChargeAndShoot::calc_() { botw::abi::tail_call<void>(0x02898520u, this); }
 
+void ArrowChargeAndShoot::loadParams_() {
+    botw::abi::call<void>(0x028986c0u, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+}
+
+BOTW_EXPORT(0x024e540c, &ArrowChargeAndShoot::loadParams_);
 BOTW_EXPORT(0x024e532c, &ArrowChargeAndShoot::enter_);
 BOTW_EXPORT(0x024e5330, &ArrowChargeAndShoot::calc_);
 BOTW_EXPORT(0x024e52d0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);

@@ -16,7 +16,16 @@ bool MoveToTargetDir::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x022ffa60u, this, heap);
 }
 
+void MoveToTargetDir::loadParams_() {
+    botw::abi::call<void>(0x022ffbacu, this);
+    getDynamicParam(&mFrontDir_d, "FrontDir");
+    getDynamicParam(&mDynTargetPos_d, "DynTargetPos");
+    getDynamicParam(&mDynStartPos_d, "DynStartPos");
+    getMapUnitParam(&mRailMoveSpeed_m, "RailMoveSpeed");
+}
+
 BOTW_EXPORT(0x02086f8c, &MoveToTargetDir::init_);
+BOTW_EXPORT(0x02087218, &MoveToTargetDir::loadParams_);
 BOTW_EXPORT(0x02086f38, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022ffa0cu>);
 BOTW_EXPORT(0x020878a0, &MoveToTargetDir::checkDerivedRuntimeTypeInfo);
 

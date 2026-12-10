@@ -10,6 +10,18 @@ class BattleHover : public ksys::act::ai::Action {
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x34);
+    gptr<const be<f32>> mRotSpeed_s{};
+    gptr<sead::Vector3f> mTargetPos_d{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(BattleHover, mRotSpeed_s, 0x44);
+        BOTW_CHECK_OFFSET(BattleHover, mTargetPos_d, 0x48);
+    }
 };
+BOTW_CHECK_SIZE(BattleHover, 0x4c);
 
 } // namespace uking::action

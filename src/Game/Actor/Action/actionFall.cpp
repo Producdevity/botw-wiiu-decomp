@@ -11,6 +11,12 @@ bool Fall::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* t
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10045c18u>>(type);
 }
 
+void Fall::loadParams_() {
+    getStaticParam(&mInWaterDepth_s, "InWaterDepth");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x021cf274, &Fall::loadParams_);
 BOTW_EXPORT(0x021cf5a0, &Fall::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021cf6a4, &ksys::act::ai::ActionBase::destroyActionDefault);
 

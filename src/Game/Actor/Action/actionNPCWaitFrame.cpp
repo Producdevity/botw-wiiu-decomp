@@ -16,6 +16,12 @@ bool NPCWaitFrame::init_(sead::Heap* heap) {
 }
 void NPCWaitFrame::leave_() { botw::abi::tail_call<void>(0x0233ae90u, this); }
 
+void NPCWaitFrame::loadParams_() {
+    botw::abi::call<void>(0x0233aeccu, this);
+    getStaticParam(&mWaitFrame_s, "WaitFrame");
+}
+
+BOTW_EXPORT(0x0233c258, &NPCWaitFrame::loadParams_);
 BOTW_EXPORT(0x0233c180, &NPCWaitFrame::init_);
 BOTW_EXPORT(0x0233c254, &NPCWaitFrame::leave_);
 BOTW_EXPORT(0x0233c12c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0233ab60u>);

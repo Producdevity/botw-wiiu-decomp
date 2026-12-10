@@ -22,6 +22,12 @@ void ForkAlwaysForceGetUpWithOffset::enter_(ksys::act::ai::InlineParamPack* para
 }
 void ForkAlwaysForceGetUpWithOffset::leave_() { botw::abi::tail_call<void>(0x021e4860u, this); }
 
+void ForkAlwaysForceGetUpWithOffset::loadParams_() {
+    botw::abi::call<void>(0x021e4924u, this);
+    getStaticParam(&mRotCenterPos_s, "RotCenterPos");
+}
+
+BOTW_EXPORT(0x021e5038, &ForkAlwaysForceGetUpWithOffset::loadParams_);
 BOTW_EXPORT(0x021e4ee8, &ForkAlwaysForceGetUpWithOffset::init_);
 BOTW_EXPORT(0x021e4eec, &ForkAlwaysForceGetUpWithOffset::enter_);
 BOTW_EXPORT(0x021e5034, &ForkAlwaysForceGetUpWithOffset::leave_);

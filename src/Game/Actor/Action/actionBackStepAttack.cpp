@@ -14,6 +14,16 @@ bool BackStepAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100200a8u>>(type);
 }
 
+void BackStepAttack::loadParams_() {
+    botw::abi::call<void>(0x020fcac8u, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mMoveDist_s, "MoveDist");
+    getStaticParam(&mJustAvoidSideDist_s, "JustAvoidSideDist");
+    getStaticParam(&mJustAvoidBackDist_s, "JustAvoidBackDist");
+    getStaticParam(&mJustAvoidAngle_s, "JustAvoidAngle");
+}
+
+BOTW_EXPORT(0x020fb240, &BackStepAttack::loadParams_);
 BOTW_EXPORT(0x020fb4f0, &BackStepAttack::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

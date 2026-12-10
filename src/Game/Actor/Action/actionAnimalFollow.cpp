@@ -19,6 +19,12 @@ bool AnimalFollow::init_(sead::Heap* heap) {
 void AnimalFollow::calc_() { botw::abi::tail_call<void>(0x022820f4u, this); }
 void AnimalFollow::leave_() { botw::abi::tail_call<void>(0x022831f8u, this); }
 
+void AnimalFollow::loadParams_() {
+    botw::abi::call<void>(0x022832e8u, this);
+    getStaticParam(&mDistanceKept_s, "DistanceKept");
+}
+
+BOTW_EXPORT(0x020c3df8, &AnimalFollow::loadParams_);
 BOTW_EXPORT(0x020c3d64, &AnimalFollow::init_);
 BOTW_EXPORT(0x020c3df0, &AnimalFollow::calc_);
 BOTW_EXPORT(0x020c3df4, &AnimalFollow::leave_);

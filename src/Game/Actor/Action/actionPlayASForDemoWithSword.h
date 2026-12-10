@@ -7,11 +7,15 @@ namespace uking::action {
 
 class PlayASForDemoWithSword : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x6c];
+    BOTW_PAD(0x10, 0x68);
+    gptr<be<bool>> mIsHold_d{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(PlayASForDemoWithSword, mIsHold_d, 0x78); }
 };
 BOTW_CHECK_SIZE(PlayASForDemoWithSword, 0x7c);
 

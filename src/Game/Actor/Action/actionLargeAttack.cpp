@@ -11,6 +11,17 @@ bool LargeAttack::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10076b00u>>(type);
 }
 
+void LargeAttack::loadParams_() {
+    getStaticParam(&mRotSpd_s, "RotSpd");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getStaticParam(&mAttackRatio_s, "AttackRatio");
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mJustAvoidSideDist_s, "JustAvoidSideDist");
+    getStaticParam(&mJustAvoidBackDist_s, "JustAvoidBackDist");
+    getStaticParam(&mJustAvoidAngle_s, "JustAvoidAngle");
+}
+
+BOTW_EXPORT(0x022cd664, &LargeAttack::loadParams_);
 BOTW_EXPORT(0x022cdb34, &LargeAttack::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

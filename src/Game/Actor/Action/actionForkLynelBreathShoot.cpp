@@ -21,6 +21,17 @@ void ForkLynelBreathShoot::enter_(ksys::act::ai::InlineParamPack* params) {
 void ForkLynelBreathShoot::calc_() { botw::abi::tail_call<void>(0x02227c68u, this); }
 void ForkLynelBreathShoot::leave_() { botw::abi::tail_call<void>(0x02227ce8u, this); }
 
+void ForkLynelBreathShoot::loadParams_() {
+    botw::abi::call<void>(0x02227cecu, this);
+    getStaticParam(&mEnlargeTime_s, "EnlargeTime");
+    getStaticParam(&mAttackRatio_s, "AttackRatio");
+    getStaticParam(&mBreathSize_s, "BreathSize");
+    getStaticParam(&mRange_s, "Range");
+    getStaticParam(&mSpeed_s, "Speed");
+    getStaticParam(&mShootDir_s, "ShootDir");
+}
+
+BOTW_EXPORT(0x02211984, &ForkLynelBreathShoot::loadParams_);
 BOTW_EXPORT(0x02211974, &ForkLynelBreathShoot::init_);
 BOTW_EXPORT(0x02211978, &ForkLynelBreathShoot::enter_);
 BOTW_EXPORT(0x0221197c, &ForkLynelBreathShoot::calc_);

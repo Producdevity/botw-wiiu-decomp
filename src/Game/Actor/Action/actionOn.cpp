@@ -11,6 +11,16 @@ bool On::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* typ
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100897a4u>>(type);
 }
 
+void On::loadParams_() {
+    getStaticParam(&mLinkTagType_s, "LinkTagType");
+    getStaticParam(&mTargetIdx_s, "TargetIdx");
+    getStaticParam(&mSeqBankIdx_s, "SeqBankIdx");
+    getStaticParam(&mOnWaitRevival_s, "OnWaitRevival");
+    getStaticParam(&mIsIgnoreSame_s, "IsIgnoreSame");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02340c8c, &On::loadParams_);
 BOTW_EXPORT(0x02340abc, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02340e60, &On::checkDerivedRuntimeTypeInfo);
 

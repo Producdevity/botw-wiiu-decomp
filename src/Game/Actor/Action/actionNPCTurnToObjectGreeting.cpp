@@ -14,6 +14,12 @@ bool NPCTurnToObjectGreeting::checkDerivedRuntimeTypeInfo(
 
 void NPCTurnToObjectGreeting::calc_() { botw::abi::tail_call<void>(0x02336038u, this); }
 
+void NPCTurnToObjectGreeting::loadParams_() {
+    botw::abi::call<void>(0x02336478u, this);
+    getDynamicParam(&mGreetingType_d, "GreetingType");
+}
+
+BOTW_EXPORT(0x02338888, &NPCTurnToObjectGreeting::loadParams_);
 BOTW_EXPORT(0x023387e4, &NPCTurnToObjectGreeting::calc_);
 BOTW_EXPORT(0x02337b38, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02334c20u>);
 BOTW_EXPORT(0x02339580, &NPCTurnToObjectGreeting::checkDerivedRuntimeTypeInfo);

@@ -15,6 +15,9 @@ bool PlayerGuardJust::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101cfd2cu>>(type);
 }
 
+void PlayerGuardJust::loadParams_() { getStaticParam(&mForceSlowTime_s, "ForceSlowTime"); }
+
+BOTW_EXPORT(0x02c94138, &PlayerGuardJust::loadParams_);
 BOTW_EXPORT(0x02c9443c, &PlayerGuardJust::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c9457c, &ksys::act::ai::ActionBase::destroyActionDefault);
 

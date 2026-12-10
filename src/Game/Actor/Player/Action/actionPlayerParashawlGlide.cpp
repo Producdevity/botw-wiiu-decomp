@@ -14,6 +14,13 @@ bool PlayerParashawlGlide::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d4decu>>(type);
 }
 
+void PlayerParashawlGlide::loadParams_() {
+    botw::abi::call<void>(0x02cb8a48u, this);
+    getStaticParam(&mEnergyGlide_s, "EnergyGlide");
+    getStaticParam(&mNoEnergyTime_s, "NoEnergyTime");
+}
+
+BOTW_EXPORT(0x02cb74dc, &PlayerParashawlGlide::loadParams_);
 BOTW_EXPORT(0x02cb7810, &PlayerParashawlGlide::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cb7990, &ksys::act::ai::ActionBase::destroyActionDefault);
 

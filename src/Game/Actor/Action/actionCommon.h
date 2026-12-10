@@ -42,6 +42,96 @@ template <typename T> inline T readField(const void* base, s32 offset) {
 #endif
 }
 
+template <typename T> inline void writeField(void* base, s32 offset, T value) {
+#if BOTW_GUEST_LAYOUT
+    auto* ptr = reinterpret_cast<u8*>(base) + offset;
+    be<T> val(value);
+    std::memcpy(ptr, &val, sizeof(val));
+#else
+    (void)base;
+    (void)offset;
+    (void)value;
+#endif
+}
+
+template <typename T = void> inline T* fieldPtr(void* base, s32 offset) {
+#if BOTW_GUEST_LAYOUT
+    return reinterpret_cast<T*>(reinterpret_cast<u8*>(base) + offset);
+#else
+    (void)base;
+    (void)offset;
+    return nullptr;
+#endif
+}
+
+template <typename T = void> inline const T* constFieldPtr(const void* base, s32 offset) {
+#if BOTW_GUEST_LAYOUT
+    return reinterpret_cast<const T*>(reinterpret_cast<const u8*>(base) + offset);
+#else
+    (void)base;
+    (void)offset;
+    return nullptr;
+#endif
+}
+
+template <typename T = void> inline T* readPtr(const void* base, s32 offset) {
+#if BOTW_GUEST_LAYOUT
+    u32 raw = readField<u32>(base, offset);
+    return raw ? botw::guest_to_host<T>(raw) : nullptr;
+#else
+    (void)base;
+    (void)offset;
+    return nullptr;
+#endif
+}
+
+inline void writePtr(void* base, s32 offset, const void* ptr) {
+#if BOTW_GUEST_LAYOUT
+    writeField<u32>(base, offset, ptr ? botw::host_to_guest(ptr) : 0u);
+#else
+    (void)base;
+    (void)offset;
+    (void)ptr;
+#endif
+}
+
+template <typename T = void> inline T* globalPtr(u32 guest_addr) {
+#if BOTW_GUEST_LAYOUT
+    return guest_addr ? botw::guest_to_host<T>(guest_addr) : nullptr;
+#else
+    (void)guest_addr;
+    return nullptr;
+#endif
+}
+
+template <typename T> inline T readGlobal(u32 guest_addr) {
+#if BOTW_GUEST_LAYOUT
+    return readField<T>(botw::guest_to_host<const void>(guest_addr), 0);
+#else
+    (void)guest_addr;
+    return T{};
+#endif
+}
+
+template <typename T> inline void writeGlobal(u32 guest_addr, T value) {
+#if BOTW_GUEST_LAYOUT
+    writeField<T>(botw::guest_to_host<void>(guest_addr), 0, value);
+#else
+    (void)guest_addr;
+    (void)value;
+#endif
+}
+
+template <typename T = void> inline T* readGlobalPtr(u32 guest_addr) {
+#if BOTW_GUEST_LAYOUT
+    u32 raw = readGlobal<u32>(guest_addr);
+    return raw ? botw::guest_to_host<T>(raw) : nullptr;
+#else
+    (void)guest_addr;
+    return nullptr;
+#endif
+}
+
 template <typename R, typename... Args>
 inline R vcallAt(const void* obj, s32 vptr_offset, s32 slot_offset, Args&&... args) {
 #if BOTW_GUEST_LAYOUT

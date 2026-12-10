@@ -14,6 +14,12 @@ bool NpcRideWaitAction::checkDerivedRuntimeTypeInfo(
 
 void NpcRideWaitAction::leave_() { botw::abi::tail_call<void>(0x03329004u, this); }
 
+void NpcRideWaitAction::loadParams_() {
+    botw::abi::call<void>(0x03329040u, this);
+    getDynamicParam(&mGearSpeed_d, "GearSpeed");
+}
+
+BOTW_EXPORT(0x0231dd50, &NpcRideWaitAction::loadParams_);
 BOTW_EXPORT(0x0231dd4c, &NpcRideWaitAction::leave_);
 BOTW_EXPORT(0x0231e178, &NpcRideWaitAction::checkDerivedRuntimeTypeInfo);
 

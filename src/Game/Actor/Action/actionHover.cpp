@@ -15,6 +15,14 @@ bool Hover::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* 
 bool Hover::init_(sead::Heap* heap) { return botw::abi::tail_call<bool>(0x022a01c0u, this, heap); }
 void Hover::leave_() { botw::abi::tail_call<void>(0x022a02a8u, this); }
 
+void Hover::loadParams_() {
+    botw::abi::call<void>(0x022a02acu, this);
+    getStaticParam(&mTime_s, "Time");
+    getStaticParam(&mTimeRand_s, "TimeRand");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0229fe80, &Hover::loadParams_);
 BOTW_EXPORT(0x0229fcdc, &Hover::init_);
 BOTW_EXPORT(0x0229fe7c, &Hover::leave_);
 BOTW_EXPORT(0x0229ffbc, &Hover::checkDerivedRuntimeTypeInfo);

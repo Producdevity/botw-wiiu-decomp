@@ -12,6 +12,9 @@ bool OwnedHorseObserveAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1029f5b8u>>(type);
 }
 
+void OwnedHorseObserveAction::loadParams_() { getMapUnitParam(&mSaveFlag_m, "SaveFlag"); }
+
+BOTW_EXPORT(0x032816fc, &OwnedHorseObserveAction::loadParams_);
 BOTW_EXPORT(0x03281828, &OwnedHorseObserveAction::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -23,6 +23,12 @@ void ForkSimpleGrab::enter_(ksys::act::ai::InlineParamPack* params) {
 void ForkSimpleGrab::calc_() { botw::abi::tail_call<void>(0x0220d124u, this); }
 void ForkSimpleGrab::leave_() { botw::abi::tail_call<void>(0x0220d308u, this); }
 
+void ForkSimpleGrab::loadParams_() {
+    botw::abi::call<void>(0x0220d320u, this);
+    getStaticParam(&mCheckRadius_s, "CheckRadius");
+}
+
+BOTW_EXPORT(0x0221fa30, &ForkSimpleGrab::loadParams_);
 BOTW_EXPORT(0x0221fa20, &ForkSimpleGrab::init_);
 BOTW_EXPORT(0x0221fa24, &ForkSimpleGrab::enter_);
 BOTW_EXPORT(0x0221fa28, &ForkSimpleGrab::calc_);

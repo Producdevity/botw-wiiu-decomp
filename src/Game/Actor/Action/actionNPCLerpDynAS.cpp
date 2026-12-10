@@ -17,6 +17,12 @@ void NPCLerpDynAS::enter_(ksys::act::ai::InlineParamPack* params) {
 void NPCLerpDynAS::calc_() { botw::abi::tail_call<void>(0x03325260u, this); }
 void NPCLerpDynAS::leave_() { botw::abi::tail_call<void>(0x033255b8u, this); }
 
+void NPCLerpDynAS::loadParams_() {
+    botw::abi::call<void>(0x033255f0u, this);
+    getDynamicParam(&mDynASName_d, "DynASName");
+}
+
+BOTW_EXPORT(0x023191c0, &NPCLerpDynAS::loadParams_);
 BOTW_EXPORT(0x023191b4, &NPCLerpDynAS::enter_);
 BOTW_EXPORT(0x023191b8, &NPCLerpDynAS::calc_);
 BOTW_EXPORT(0x023191bc, &NPCLerpDynAS::leave_);

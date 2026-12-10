@@ -11,6 +11,14 @@ class SpreadToEnemy : public ksys::act::ai::Action {
     void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x14);
+    gptr<const be<f32>> mSpreadDist_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(SpreadToEnemy, mSpreadDist_s, 0x24); }
 };
+BOTW_CHECK_SIZE(SpreadToEnemy, 0x28);
 
 } // namespace uking::action

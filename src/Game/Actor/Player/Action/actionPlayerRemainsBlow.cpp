@@ -15,6 +15,12 @@ bool PlayerRemainsBlow::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d6318u>>(type);
 }
 
+void PlayerRemainsBlow::loadParams_() {
+    getStaticParam(&mInitSpeed_s, "InitSpeed");
+    getStaticParam(&mJumpHeight_s, "JumpHeight");
+}
+
+BOTW_EXPORT(0x02cc1bcc, &PlayerRemainsBlow::loadParams_);
 BOTW_EXPORT(0x02cc1f04, &PlayerRemainsBlow::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cc2044, &ksys::act::ai::ActionBase::destroyActionDefault);
 

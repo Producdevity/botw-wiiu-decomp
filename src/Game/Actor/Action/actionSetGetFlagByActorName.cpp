@@ -16,6 +16,12 @@ bool SetGetFlagByActorName::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x023a3f54u, this, heap);
 }
 
+void SetGetFlagByActorName::loadParams_() {
+    botw::abi::call<void>(0x023a3f5cu, this);
+    getDynamicParam(&mActorName_d, "ActorName");
+}
+
+BOTW_EXPORT(0x023a57b4, &SetGetFlagByActorName::loadParams_);
 BOTW_EXPORT(0x023a57b0, &SetGetFlagByActorName::init_);
 BOTW_EXPORT(0x023a5158, &ksys::act::ai::ActionBase::destroyBaseDefault<0x023a3c14u>);
 BOTW_EXPORT(0x023a5f84, &SetGetFlagByActorName::checkDerivedRuntimeTypeInfo);

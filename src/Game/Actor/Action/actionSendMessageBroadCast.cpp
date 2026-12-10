@@ -17,6 +17,12 @@ bool SendMessageBroadCast::init_(sead::Heap* heap) {
 }
 void SendMessageBroadCast::leave_() { botw::abi::tail_call<void>(0x0239a218u, this); }
 
+void SendMessageBroadCast::loadParams_() {
+    botw::abi::call<void>(0x0239a238u, this);
+    getStaticParam(&mMsgType_s, "MsgType");
+}
+
+BOTW_EXPORT(0x0239ad6c, &SendMessageBroadCast::loadParams_);
 BOTW_EXPORT(0x0239ac3c, &SendMessageBroadCast::init_);
 BOTW_EXPORT(0x0239ad68, &SendMessageBroadCast::leave_);
 BOTW_EXPORT(0x0239b12c, &SendMessageBroadCast::checkDerivedRuntimeTypeInfo);

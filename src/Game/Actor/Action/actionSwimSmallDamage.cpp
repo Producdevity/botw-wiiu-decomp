@@ -15,6 +15,15 @@ bool SwimSmallDamage::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100adaa4u>>(type);
 }
 
+void SwimSmallDamage::loadParams_() {
+    botw::abi::call<void>(0x022c4d7cu, this);
+    getStaticParam(&mInWaterDepth_s, "InWaterDepth");
+    getStaticParam(&mFloatDepth_s, "FloatDepth");
+    getStaticParam(&mFloatRadius_s, "FloatRadius");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x024131c0, &SwimSmallDamage::loadParams_);
 BOTW_EXPORT(0x024136d0, &SwimSmallDamage::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

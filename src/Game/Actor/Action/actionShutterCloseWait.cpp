@@ -12,6 +12,9 @@ bool ShutterCloseWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1009e594u>>(type);
 }
 
+void ShutterCloseWait::loadParams_() { getStaticParam(&mASName_s, "ASName"); }
+
+BOTW_EXPORT(0x023b4ff0, &ShutterCloseWait::loadParams_);
 BOTW_EXPORT(0x023b5110, &ShutterCloseWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023b520c, &ksys::act::ai::ActionBase::destroyActionDefault);
 

@@ -10,6 +10,9 @@ bool GroupDisallowEmitAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102d1e7cu>>(type);
 }
 
+void GroupDisallowEmitAction::loadParams_() { getDynamicParam(&mGroupName_d, "GroupName"); }
+
+BOTW_EXPORT(0x035030f8, &GroupDisallowEmitAction::loadParams_);
 BOTW_EXPORT(0x0350301c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x035034fc, &GroupDisallowEmitAction::checkDerivedRuntimeTypeInfo);
 

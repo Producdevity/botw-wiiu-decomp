@@ -21,6 +21,15 @@ void WarpPlayerToDestination::enter_(ksys::act::ai::InlineParamPack* params) {
 void WarpPlayerToDestination::calc_() { botw::abi::tail_call<void>(0x0215c714u, this); }
 void WarpPlayerToDestination::leave_() { botw::abi::tail_call<void>(0x0215c9f0u, this); }
 
+void WarpPlayerToDestination::loadParams_() {
+    botw::abi::call<void>(0x0215c9f4u, this);
+    getDynamicParam(&mDestinationX_d, "DestinationX");
+    getDynamicParam(&mDestinationY_d, "DestinationY");
+    getDynamicParam(&mDestinationZ_d, "DestinationZ");
+    getDynamicParam(&mDirectionY_d, "DirectionY");
+}
+
+BOTW_EXPORT(0x024521ac, &WarpPlayerToDestination::loadParams_);
 BOTW_EXPORT(0x0245219c, &WarpPlayerToDestination::init_);
 BOTW_EXPORT(0x024521a0, &WarpPlayerToDestination::enter_);
 BOTW_EXPORT(0x024521a4, &WarpPlayerToDestination::calc_);

@@ -17,6 +17,12 @@ void EnemyFortressChatTurn::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void EnemyFortressChatTurn::leave_() { botw::abi::tail_call<void>(0x02185478u, this); }
 
+void EnemyFortressChatTurn::loadParams_() {
+    botw::abi::call<void>(0x0218547cu, this);
+    getDynamicParam(&mTargetActor_d, "TargetActor");
+}
+
+BOTW_EXPORT(0x02187a5c, &EnemyFortressChatTurn::loadParams_);
 BOTW_EXPORT(0x021879c4, &EnemyFortressChatTurn::enter_);
 BOTW_EXPORT(0x02187a58, &EnemyFortressChatTurn::leave_);
 BOTW_EXPORT(0x02187ec0, &EnemyFortressChatTurn::checkDerivedRuntimeTypeInfo);

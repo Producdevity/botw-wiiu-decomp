@@ -15,6 +15,9 @@ bool PlayerHellNoFade::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d0704u>>(type);
 }
 
+void PlayerHellNoFade::loadParams_() { getStaticParam(&mCleaningTime_s, "CleaningTime"); }
+
+BOTW_EXPORT(0x02c980dc, &PlayerHellNoFade::loadParams_);
 BOTW_EXPORT(0x02c983e0, &PlayerHellNoFade::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c98520, &ksys::act::ai::ActionBase::destroyActionDefault);
 

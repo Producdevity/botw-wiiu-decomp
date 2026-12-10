@@ -21,6 +21,12 @@ void ThrowWeaponByBodyCenter::enter_(ksys::act::ai::InlineParamPack* params) {
 void ThrowWeaponByBodyCenter::calc_() { botw::abi::tail_call<void>(0x0242889cu, this); }
 void ThrowWeaponByBodyCenter::leave_() { botw::abi::tail_call<void>(0x02428ffcu, this); }
 
+void ThrowWeaponByBodyCenter::loadParams_() {
+    botw::abi::call<void>(0x02429000u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02429b18, &ThrowWeaponByBodyCenter::loadParams_);
 BOTW_EXPORT(0x02429b0c, &ThrowWeaponByBodyCenter::enter_);
 BOTW_EXPORT(0x02429b10, &ThrowWeaponByBodyCenter::calc_);
 BOTW_EXPORT(0x02429b14, &ThrowWeaponByBodyCenter::leave_);

@@ -18,6 +18,12 @@ bool NoAtTackleMove::init_(sead::Heap* heap) {
 void NoAtTackleMove::calc_() { botw::abi::tail_call<void>(0x0241be5cu, this); }
 void NoAtTackleMove::leave_() { botw::abi::tail_call<void>(0x0241c470u, this); }
 
+void NoAtTackleMove::loadParams_() {
+    botw::abi::call<void>(0x0241c474u, this);
+    getStaticParam(&mAS_s, "AS");
+}
+
+BOTW_EXPORT(0x0230a0a8, &NoAtTackleMove::loadParams_);
 BOTW_EXPORT(0x0230a030, &NoAtTackleMove::init_);
 BOTW_EXPORT(0x0230a0a0, &NoAtTackleMove::calc_);
 BOTW_EXPORT(0x0230a0a4, &NoAtTackleMove::leave_);

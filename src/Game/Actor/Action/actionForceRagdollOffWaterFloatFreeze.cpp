@@ -14,6 +14,12 @@ bool ForceRagdollOffWaterFloatFreeze::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004a1b0u>>(type);
 }
 
+void ForceRagdollOffWaterFloatFreeze::loadParams_() {
+    botw::abi::call<void>(0x0245da40u, this);
+    getAITreeVariable(&mCRBOffsetUnit_a, "CRBOffsetUnit");
+}
+
+BOTW_EXPORT(0x021e00a0, &ForceRagdollOffWaterFloatFreeze::loadParams_);
 BOTW_EXPORT(0x021e035c, &ForceRagdollOffWaterFloatFreeze::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

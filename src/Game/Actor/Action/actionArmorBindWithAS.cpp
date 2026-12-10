@@ -12,6 +12,12 @@ bool ArmorBindWithAS::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1029998cu>>(type);
 }
 
+void ArmorBindWithAS::loadParams_() {
+    botw::abi::call<void>(0x0325ff5cu, this);
+    getDynamicParam(&mASName_d, "ASName");
+}
+
+BOTW_EXPORT(0x03260e50, &ArmorBindWithAS::loadParams_);
 BOTW_EXPORT(0x03260d14, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0325f420u>);
 BOTW_EXPORT(0x03261004, &ArmorBindWithAS::checkDerivedRuntimeTypeInfo);
 

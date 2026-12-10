@@ -20,6 +20,12 @@ void AwarenessShareOnePartsASPlay::enter_(ksys::act::ai::InlineParamPack* params
 }
 void AwarenessShareOnePartsASPlay::calc_() { botw::abi::tail_call<void>(0x0234498cu, this); }
 
+void AwarenessShareOnePartsASPlay::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getStaticParam(&mPartsKey_s, "PartsKey");
+}
+
+BOTW_EXPORT(0x020f7110, &AwarenessShareOnePartsASPlay::loadParams_);
 BOTW_EXPORT(0x020f6f54, &AwarenessShareOnePartsASPlay::enter_);
 BOTW_EXPORT(0x020f6f58, &AwarenessShareOnePartsASPlay::calc_);
 BOTW_EXPORT(0x020f7478, &AwarenessShareOnePartsASPlay::checkDerivedRuntimeTypeInfo);

@@ -16,6 +16,14 @@ bool GuardianStopWait::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x0226c884u, this, heap);
 }
 
+void GuardianStopWait::loadParams_() {
+    botw::abi::call<void>(0x0226ca64u, this);
+    getStaticParam(&mSpeed_s, "Speed");
+    getDynamicParam(&mDynStopTime_d, "DynStopTime");
+    getDynamicParam(&mDynStopPos_d, "DynStopPos");
+}
+
+BOTW_EXPORT(0x02278728, &GuardianStopWait::loadParams_);
 BOTW_EXPORT(0x02278628, &GuardianStopWait::init_);
 BOTW_EXPORT(0x02279030, &GuardianStopWait::checkDerivedRuntimeTypeInfo);
 

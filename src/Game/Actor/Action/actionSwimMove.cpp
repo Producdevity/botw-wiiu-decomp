@@ -18,6 +18,12 @@ bool SwimMove::init_(sead::Heap* heap) {
 void SwimMove::calc_() { botw::abi::tail_call<void>(0x024106e4u, this); }
 void SwimMove::leave_() { botw::abi::tail_call<void>(0x02410decu, this); }
 
+void SwimMove::loadParams_() {
+    botw::abi::call<void>(0x02410df0u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0240fac8, &SwimMove::loadParams_);
 BOTW_EXPORT(0x0240fa44, &SwimMove::init_);
 BOTW_EXPORT(0x0240fac0, &SwimMove::calc_);
 BOTW_EXPORT(0x0240fac4, &SwimMove::leave_);

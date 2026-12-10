@@ -24,6 +24,12 @@ void HorseRideDynSetGearCommand::enter_(ksys::act::ai::InlineParamPack* params) 
 void HorseRideDynSetGearCommand::calc_() { botw::abi::tail_call<void>(0x02297dacu, this); }
 void HorseRideDynSetGearCommand::leave_() { botw::abi::tail_call<void>(0x02297e00u, this); }
 
+void HorseRideDynSetGearCommand::loadParams_() {
+    botw::abi::call<void>(0x02297e04u, this);
+    getDynamicParam(&mGear_d, "Gear");
+}
+
+BOTW_EXPORT(0x02298284, &HorseRideDynSetGearCommand::loadParams_);
 BOTW_EXPORT(0x02298274, &HorseRideDynSetGearCommand::init_);
 BOTW_EXPORT(0x02298278, &HorseRideDynSetGearCommand::enter_);
 BOTW_EXPORT(0x0229827c, &HorseRideDynSetGearCommand::calc_);

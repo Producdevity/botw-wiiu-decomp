@@ -15,6 +15,12 @@ bool WaterFloatFreeze::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bb1ecu>>(type);
 }
 
+void WaterFloatFreeze::loadParams_() {
+    botw::abi::call<void>(0x0245f138u, this);
+    getAITreeVariable(&mIsKeepFreeze_a, "IsKeepFreeze");
+}
+
+BOTW_EXPORT(0x0245da40, &WaterFloatFreeze::loadParams_);
 BOTW_EXPORT(0x0245dd60, &WaterFloatFreeze::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x0245d664, &constructActionWithPad<WaterFloatFreeze, 0x100bb290u, 0x0245ef94u, 0x2cu>);

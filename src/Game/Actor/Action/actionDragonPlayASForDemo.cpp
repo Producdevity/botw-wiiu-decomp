@@ -18,6 +18,13 @@ bool DragonPlayASForDemo::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02357a88u, this, heap);
 }
 
+void DragonPlayASForDemo::loadParams_() {
+    botw::abi::call<void>(0x02358bdcu, this);
+    getStaticParam(&mPosition_s, "Position");
+    getStaticParam(&mRotate_s, "Rotate");
+}
+
+BOTW_EXPORT(0x0216ec64, &DragonPlayASForDemo::loadParams_);
 BOTW_EXPORT(0x0216e7a8, &DragonPlayASForDemo::init_);
 BOTW_EXPORT(0x0216e754, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02357a28u>);
 BOTW_EXPORT(0x0216efb0, &DragonPlayASForDemo::checkDerivedRuntimeTypeInfo);

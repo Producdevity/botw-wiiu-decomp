@@ -18,6 +18,12 @@ bool SwimEnemyAnmBackBlownOff::init_(sead::Heap* heap) {
 void SwimEnemyAnmBackBlownOff::calc_() { botw::abi::tail_call<void>(0x0240ecfcu, this); }
 void SwimEnemyAnmBackBlownOff::leave_() { botw::abi::tail_call<void>(0x0240ed24u, this); }
 
+void SwimEnemyAnmBackBlownOff::loadParams_() {
+    botw::abi::call<void>(0x0240ed58u, this);
+    getStaticParam(&mRotSpeed_s, "RotSpeed");
+}
+
+BOTW_EXPORT(0x0240dca0, &SwimEnemyAnmBackBlownOff::loadParams_);
 BOTW_EXPORT(0x0240dbbc, &SwimEnemyAnmBackBlownOff::init_);
 BOTW_EXPORT(0x0240dc98, &SwimEnemyAnmBackBlownOff::calc_);
 BOTW_EXPORT(0x0240dc9c, &SwimEnemyAnmBackBlownOff::leave_);

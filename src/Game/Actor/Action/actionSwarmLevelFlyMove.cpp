@@ -17,6 +17,16 @@ bool SwarmLevelFlyMove::init_(sead::Heap* heap) {
 }
 void SwarmLevelFlyMove::leave_() { botw::abi::tail_call<void>(0x022e2a1cu, this); }
 
+void SwarmLevelFlyMove::loadParams_() {
+    botw::abi::call<void>(0x022e2a7cu, this);
+    getStaticParam(&mIgnoreSensorTime_s, "IgnoreSensorTime");
+    getStaticParam(&mSubAccRateMin_s, "SubAccRateMin");
+    getStaticParam(&mSubAccRateMax_s, "SubAccRateMax");
+    getStaticParam(&mMaterialAnimFrame_s, "MaterialAnimFrame");
+    getStaticParam(&mMaterialAnimName_s, "MaterialAnimName");
+}
+
+BOTW_EXPORT(0x0240d254, &SwarmLevelFlyMove::loadParams_);
 BOTW_EXPORT(0x0240cb28, &SwarmLevelFlyMove::init_);
 BOTW_EXPORT(0x0240d250, &SwarmLevelFlyMove::leave_);
 BOTW_EXPORT(0x0240cad4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e176cu>);

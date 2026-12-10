@@ -10,6 +10,14 @@ class EnemyFortressChatTurn : public ksys::act::ai::Action {
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x98);
+    gptr<ksys::act::BaseProcLink> mTargetActor_d{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(EnemyFortressChatTurn, mTargetActor_d, 0xa8); }
 };
+BOTW_CHECK_SIZE(EnemyFortressChatTurn, 0xac);
 
 } // namespace uking::action

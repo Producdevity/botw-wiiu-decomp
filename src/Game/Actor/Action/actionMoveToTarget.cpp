@@ -22,6 +22,12 @@ void MoveToTarget::enter_(ksys::act::ai::InlineParamPack* params) {
 void MoveToTarget::calc_() { botw::abi::tail_call<void>(0x022ffa94u, this); }
 void MoveToTarget::leave_() { botw::abi::tail_call<void>(0x022ffba8u, this); }
 
+void MoveToTarget::loadParams_() {
+    botw::abi::call<void>(0x022ffbacu, this);
+    getMapUnitParam(&mRailMoveSpeed_m, "RailMoveSpeed");
+}
+
+BOTW_EXPORT(0x022ff744, &MoveToTarget::loadParams_);
 BOTW_EXPORT(0x022ff734, &MoveToTarget::init_);
 BOTW_EXPORT(0x022ff738, &MoveToTarget::enter_);
 BOTW_EXPORT(0x022ff73c, &MoveToTarget::calc_);

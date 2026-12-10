@@ -11,6 +11,13 @@ bool AddAutoPlacementCreator::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10014e60u>>(type);
 }
 
+void AddAutoPlacementCreator::loadParams_() {
+    getMapUnitParam(&mCount_m, "Count");
+    getMapUnitParam(&mActorName_m, "ActorName");
+    getMapUnitParam(&mShape_m, "Shape");
+}
+
+BOTW_EXPORT(0x020b43ec, &AddAutoPlacementCreator::loadParams_);
 BOTW_EXPORT(0x020b3f9c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x020b4574, &AddAutoPlacementCreator::checkDerivedRuntimeTypeInfo);
 

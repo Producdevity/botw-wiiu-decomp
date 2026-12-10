@@ -12,6 +12,12 @@ bool BattleLevelFlyMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10023e6cu>>(type);
 }
 
+void BattleLevelFlyMove::loadParams_() {
+    botw::abi::call<void>(0x0210ff3cu, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0210f214, &BattleLevelFlyMove::loadParams_);
 BOTW_EXPORT(0x0210f154, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0210f534u>);
 BOTW_EXPORT(0x0210f308, &BattleLevelFlyMove::checkDerivedRuntimeTypeInfo);
 

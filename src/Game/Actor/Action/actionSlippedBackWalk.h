@@ -11,6 +11,14 @@ class SlippedBackWalk : public ksys::act::ai::Action {
     void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x70);
+    sead::SafeString mASName_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(SlippedBackWalk, mASName_s, 0x80); }
 };
+BOTW_CHECK_SIZE(SlippedBackWalk, 0x88);
 
 } // namespace uking::action

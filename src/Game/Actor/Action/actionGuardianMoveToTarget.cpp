@@ -16,6 +16,12 @@ bool GuardianMoveToTarget::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x0226c884u, this, heap);
 }
 
+void GuardianMoveToTarget::loadParams_() {
+    botw::abi::call<void>(0x0226ca64u, this);
+    getStaticParam(&mSpeed_s, "Speed");
+}
+
+BOTW_EXPORT(0x02277938, &GuardianMoveToTarget::loadParams_);
 BOTW_EXPORT(0x022774d0, &GuardianMoveToTarget::init_);
 BOTW_EXPORT(0x02277c5c, &GuardianMoveToTarget::checkDerivedRuntimeTypeInfo);
 

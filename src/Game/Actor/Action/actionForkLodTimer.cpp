@@ -16,6 +16,12 @@ bool ForkLodTimer::init_(sead::Heap* heap) {
 }
 void ForkLodTimer::leave_() { botw::abi::tail_call<void>(0x0221da18u, this); }
 
+void ForkLodTimer::loadParams_() {
+    botw::abi::call<void>(0x0221da1cu, this);
+    getStaticParam(&mWaitFrame_s, "WaitFrame");
+}
+
+BOTW_EXPORT(0x02211658, &ForkLodTimer::loadParams_);
 BOTW_EXPORT(0x02211538, &ForkLodTimer::init_);
 BOTW_EXPORT(0x02211654, &ForkLodTimer::leave_);
 BOTW_EXPORT(0x022114e4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221d998u>);

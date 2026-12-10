@@ -11,6 +11,9 @@ bool CameraEventOverwriteFar::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101b7804u>>(type);
 }
 
+void CameraEventOverwriteFar::loadParams_() { getDynamicParam(&mFar_d, "Far"); }
+
+BOTW_EXPORT(0x02bc0344, &CameraEventOverwriteFar::loadParams_);
 BOTW_EXPORT(0x02bc07cc, &CameraEventOverwriteFar::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

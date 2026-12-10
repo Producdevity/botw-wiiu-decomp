@@ -14,6 +14,12 @@ bool OnCliffTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 
 void OnCliffTurn::calc_() { botw::abi::tail_call<void>(0x024384e0u, this); }
 
+void OnCliffTurn::loadParams_() {
+    botw::abi::call<void>(0x0243800cu, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02341154, &OnCliffTurn::loadParams_);
 BOTW_EXPORT(0x02341104, &OnCliffTurn::calc_);
 BOTW_EXPORT(0x02341334, &OnCliffTurn::checkDerivedRuntimeTypeInfo);
 

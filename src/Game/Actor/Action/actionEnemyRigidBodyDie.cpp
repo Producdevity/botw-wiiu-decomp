@@ -17,6 +17,14 @@ bool EnemyRigidBodyDie::init_(sead::Heap* heap) {
 }
 void EnemyRigidBodyDie::leave_() { botw::abi::tail_call<void>(0x02189480u, this); }
 
+void EnemyRigidBodyDie::loadParams_() {
+    botw::abi::call<void>(0x02189484u, this);
+    getStaticParam(&mSpeed_s, "Speed");
+    getStaticParam(&mRiseSpeed_s, "RiseSpeed");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02188a00, &EnemyRigidBodyDie::loadParams_);
 BOTW_EXPORT(0x02188934, &EnemyRigidBodyDie::init_);
 BOTW_EXPORT(0x021889fc, &EnemyRigidBodyDie::leave_);
 BOTW_EXPORT(0x021888e0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02189010u>);

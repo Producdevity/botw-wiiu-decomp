@@ -14,6 +14,13 @@ bool PlayerKokkoGlide::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d1fe8u>>(type);
 }
 
+void PlayerKokkoGlide::loadParams_() {
+    botw::abi::call<void>(0x02cb8a48u, this);
+    getStaticParam(&mEnergyGlide_s, "EnergyGlide");
+    getStaticParam(&mNoEnergyTime_s, "NoEnergyTime");
+}
+
+BOTW_EXPORT(0x02ca2cc8, &PlayerKokkoGlide::loadParams_);
 BOTW_EXPORT(0x02ca2ffc, &PlayerKokkoGlide::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ca317c, &ksys::act::ai::ActionBase::destroyActionDefault);
 

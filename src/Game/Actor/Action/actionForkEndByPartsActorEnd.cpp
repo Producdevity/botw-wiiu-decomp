@@ -17,6 +17,12 @@ bool ForkEndByPartsActorEnd::init_(sead::Heap* heap) {
 }
 void ForkEndByPartsActorEnd::leave_() { botw::abi::tail_call<void>(0x0221da18u, this); }
 
+void ForkEndByPartsActorEnd::loadParams_() {
+    botw::abi::call<void>(0x0221da1cu, this);
+    getStaticParam(&mPartsKey_s, "PartsKey");
+}
+
+BOTW_EXPORT(0x02203734, &ForkEndByPartsActorEnd::loadParams_);
 BOTW_EXPORT(0x0220365c, &ForkEndByPartsActorEnd::init_);
 BOTW_EXPORT(0x02203730, &ForkEndByPartsActorEnd::leave_);
 BOTW_EXPORT(0x02203608, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221d998u>);

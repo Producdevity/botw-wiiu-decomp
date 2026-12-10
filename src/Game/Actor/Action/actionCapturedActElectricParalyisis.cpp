@@ -18,6 +18,12 @@ bool CapturedActElectricParalyisis::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02181400u, this, heap);
 }
 
+void CapturedActElectricParalyisis::loadParams_() {
+    botw::abi::call<void>(0x02181538u, this);
+    getStaticParam(&mPauseDelayFrames_s, "PauseDelayFrames");
+}
+
+BOTW_EXPORT(0x02131b78, &CapturedActElectricParalyisis::loadParams_);
 BOTW_EXPORT(0x02131944, &CapturedActElectricParalyisis::init_);
 BOTW_EXPORT(0x02131cac, &CapturedActElectricParalyisis::checkDerivedRuntimeTypeInfo);
 

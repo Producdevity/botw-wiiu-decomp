@@ -17,6 +17,12 @@ bool AnimalLegTurnAutoSpeed::init_(sead::Heap* heap) {
 }
 void AnimalLegTurnAutoSpeed::leave_() { botw::abi::tail_call<void>(0x021e8108u, this); }
 
+void AnimalLegTurnAutoSpeed::loadParams_() {
+    botw::abi::call<void>(0x021e810cu, this);
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x020c5504, &AnimalLegTurnAutoSpeed::loadParams_);
 BOTW_EXPORT(0x020c4988, &AnimalLegTurnAutoSpeed::init_);
 BOTW_EXPORT(0x020c5500, &AnimalLegTurnAutoSpeed::leave_);
 BOTW_EXPORT(0x020c5938, &AnimalLegTurnAutoSpeed::checkDerivedRuntimeTypeInfo);

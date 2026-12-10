@@ -18,6 +18,14 @@ bool SubAnmKnockBackShock::init_(sead::Heap* heap) {
 }
 void SubAnmKnockBackShock::calc_() { botw::abi::tail_call<void>(0x022c582cu, this); }
 
+void SubAnmKnockBackShock::loadParams_() {
+    botw::abi::call<void>(0x022c587cu, this);
+    getStaticParam(&mSubASSlot_s, "SubASSlot");
+    getStaticParam(&mSubAS_s, "SubAS");
+    getStaticParam(&mLeaveSubAS_s, "LeaveSubAS");
+}
+
+BOTW_EXPORT(0x0240450c, &SubAnmKnockBackShock::loadParams_);
 BOTW_EXPORT(0x02404420, &SubAnmKnockBackShock::init_);
 BOTW_EXPORT(0x02404488, &SubAnmKnockBackShock::calc_);
 BOTW_EXPORT(0x024043cc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022c5750u>);

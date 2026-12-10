@@ -8,6 +8,20 @@ namespace uking::action {
 class DieAnmKnockBack : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x4c);
+    gptr<const be<f32>> mWeaponDropSpeedY_s{};
+    gptr<const be<bool>> mIsDropWeapon_s{};
+    sead::SafeString mASName_s{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(DieAnmKnockBack, mWeaponDropSpeedY_s, 0x5c);
+        BOTW_CHECK_OFFSET(DieAnmKnockBack, mIsDropWeapon_s, 0x60);
+        BOTW_CHECK_OFFSET(DieAnmKnockBack, mASName_s, 0x64);
+    }
 };
+BOTW_CHECK_SIZE(DieAnmKnockBack, 0x6c);
 
 } // namespace uking::action

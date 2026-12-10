@@ -22,6 +22,13 @@ void AnimalMove::enter_(ksys::act::ai::InlineParamPack* params) {
 void AnimalMove::calc_() { botw::abi::tail_call<void>(0x020c614cu, this); }
 void AnimalMove::leave_() { botw::abi::tail_call<void>(0x020c68f0u, this); }
 
+void AnimalMove::loadParams_() {
+    botw::abi::call<void>(0x020c68f4u, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mFinRadius_s, "FinRadius");
+}
+
+BOTW_EXPORT(0x020c5b08, &AnimalMove::loadParams_);
 BOTW_EXPORT(0x020c5af8, &AnimalMove::init_);
 BOTW_EXPORT(0x020c5afc, &AnimalMove::enter_);
 BOTW_EXPORT(0x020c5b00, &AnimalMove::calc_);

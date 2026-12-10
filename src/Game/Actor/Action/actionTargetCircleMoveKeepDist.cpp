@@ -18,6 +18,12 @@ bool TargetCircleMoveKeepDist::init_(sead::Heap* heap) {
 void TargetCircleMoveKeepDist::calc_() { botw::abi::tail_call<void>(0x0241e7d0u, this); }
 void TargetCircleMoveKeepDist::leave_() { botw::abi::tail_call<void>(0x0241ef84u, this); }
 
+void TargetCircleMoveKeepDist::loadParams_() {
+    botw::abi::call<void>(0x0241ef88u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0241f9f4, &TargetCircleMoveKeepDist::loadParams_);
 BOTW_EXPORT(0x0241f910, &TargetCircleMoveKeepDist::init_);
 BOTW_EXPORT(0x0241f9ec, &TargetCircleMoveKeepDist::calc_);
 BOTW_EXPORT(0x0241f9f0, &TargetCircleMoveKeepDist::leave_);

@@ -17,6 +17,12 @@ bool FlyMove::init_(sead::Heap* heap) {
 void FlyMove::calc_() { botw::abi::tail_call<void>(0x021db02cu, this); }
 void FlyMove::leave_() { botw::abi::tail_call<void>(0x021db090u, this); }
 
+void FlyMove::loadParams_() {
+    botw::abi::call<void>(0x021db0e8u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x021da304, &FlyMove::loadParams_);
 BOTW_EXPORT(0x021da298, &FlyMove::init_);
 BOTW_EXPORT(0x021da2fc, &FlyMove::calc_);
 BOTW_EXPORT(0x021da300, &FlyMove::leave_);

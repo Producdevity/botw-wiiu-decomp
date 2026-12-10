@@ -11,6 +11,14 @@ bool Catch::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* 
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10029748u>>(type);
 }
 
+void Catch::loadParams_() {
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getDynamicParam(&mTargetWeapon_d, "TargetWeapon");
+    getStaticParam(&mRotSpd_s, "RotSpd");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02134bec, &Catch::loadParams_);
 BOTW_EXPORT(0x02135298, &Catch::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02135398, &ksys::act::ai::ActionBase::destroyActionDefault);
 

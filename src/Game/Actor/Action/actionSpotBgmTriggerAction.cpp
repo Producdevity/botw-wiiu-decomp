@@ -10,6 +10,13 @@ bool SpotBgmTriggerAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102d3d60u>>(type);
 }
 
+void SpotBgmTriggerAction::loadParams_() {
+    getDynamicParam(&mSound_d, "Sound");
+    getMapUnitParam(&mIsStopWithoutReductionY_m, "IsStopWithoutReductionY");
+    getMapUnitParam(&mSound_m, "Sound");
+}
+
+BOTW_EXPORT(0x0350e3d0, &SpotBgmTriggerAction::loadParams_);
 BOTW_EXPORT(0x0350e808, &SpotBgmTriggerAction::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

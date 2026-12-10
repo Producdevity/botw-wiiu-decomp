@@ -13,6 +13,13 @@ bool GrabAttack::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100668acu>>(type);
 }
 
+void GrabAttack::loadParams_() {
+    botw::abi::call<void>(0x02266eb0u, this);
+    getStaticParam(&mASName_s, "ASName");
+    getStaticParam(&mAtRigidBodyName_s, "AtRigidBodyName");
+}
+
+BOTW_EXPORT(0x02268c28, &GrabAttack::loadParams_);
 BOTW_EXPORT(0x022685e4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022690fc, &GrabAttack::checkDerivedRuntimeTypeInfo);
 

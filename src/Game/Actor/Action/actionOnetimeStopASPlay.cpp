@@ -17,6 +17,13 @@ bool OnetimeStopASPlay::checkDerivedRuntimeTypeInfo(
 void OnetimeStopASPlay::calc_() { botw::abi::tail_call<void>(0x0234565cu, this); }
 void OnetimeStopASPlay::leave_() { botw::abi::tail_call<void>(0x023fec98u, this); }
 
+void OnetimeStopASPlay::loadParams_() {
+    botw::abi::call<void>(0x023fea2cu, this);
+    getStaticParam(&mIsIgnoreSame_s, "IsIgnoreSame");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02344994, &OnetimeStopASPlay::loadParams_);
 BOTW_EXPORT(0x0234498c, &OnetimeStopASPlay::calc_);
 BOTW_EXPORT(0x02344990, &OnetimeStopASPlay::leave_);
 BOTW_EXPORT(0x02344afc, &OnetimeStopASPlay::checkDerivedRuntimeTypeInfo);

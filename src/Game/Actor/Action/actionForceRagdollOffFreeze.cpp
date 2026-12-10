@@ -17,6 +17,12 @@ bool ForceRagdollOffFreeze::checkDerivedRuntimeTypeInfo(
 void ForceRagdollOffFreeze::calc_() { botw::abi::tail_call<void>(0x02232060u, this); }
 void ForceRagdollOffFreeze::leave_() { botw::abi::tail_call<void>(0x022321ecu, this); }
 
+void ForceRagdollOffFreeze::loadParams_() {
+    botw::abi::call<void>(0x02232514u, this);
+    getAITreeVariable(&mCRBOffsetUnit_a, "CRBOffsetUnit");
+}
+
+BOTW_EXPORT(0x021df720, &ForceRagdollOffFreeze::loadParams_);
 BOTW_EXPORT(0x021df718, &ForceRagdollOffFreeze::calc_);
 BOTW_EXPORT(0x021df71c, &ForceRagdollOffFreeze::leave_);
 BOTW_EXPORT(0x021df9f0, &ForceRagdollOffFreeze::checkDerivedRuntimeTypeInfo);

@@ -7,13 +7,19 @@ namespace uking::action {
 
 class ForkAlwaysForceGetUpWithOffset : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x50];
+    BOTW_PAD(0x10, 0x4c);
+    gptr<const sead::Vector3f> mRotCenterPos_s{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(ForkAlwaysForceGetUpWithOffset, mRotCenterPos_s, 0x5c);
+    }
 };
 BOTW_CHECK_SIZE(ForkAlwaysForceGetUpWithOffset, 0x60);
 

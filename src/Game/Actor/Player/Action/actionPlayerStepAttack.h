@@ -7,10 +7,14 @@ namespace uking::action {
 
 class PlayerStepAttack : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x8];
+    BOTW_PAD(0x10, 0x4);
+    gptr<const be<f32>> mJumpHeight_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(PlayerStepAttack, mJumpHeight_s, 0x14); }
 };
 BOTW_CHECK_SIZE(PlayerStepAttack, 0x18);
 

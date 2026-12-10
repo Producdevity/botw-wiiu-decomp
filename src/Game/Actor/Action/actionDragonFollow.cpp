@@ -15,6 +15,12 @@ void DragonFollow::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::tail_call<void>(0x02067bd8u, this, params);
 }
 
+void DragonFollow::loadParams_() {
+    botw::abi::call<void>(0x020680acu, this);
+    getStaticParam(&mDungeonName_s, "DungeonName");
+}
+
+BOTW_EXPORT(0x0216a95c, &DragonFollow::loadParams_);
 BOTW_EXPORT(0x0216a658, &DragonFollow::enter_);
 BOTW_EXPORT(0x0216ae88, &DragonFollow::checkDerivedRuntimeTypeInfo);
 

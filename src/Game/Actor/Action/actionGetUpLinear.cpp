@@ -16,6 +16,12 @@ bool GetUpLinear::init_(sead::Heap* heap) {
 }
 void GetUpLinear::calc_() { botw::abi::tail_call<void>(0x02255324u, this); }
 
+void GetUpLinear::loadParams_() {
+    botw::abi::call<void>(0x02255ebcu, this);
+    getStaticParam(&mRotCenterPos_s, "RotCenterPos");
+}
+
+BOTW_EXPORT(0x022566f0, &GetUpLinear::loadParams_);
 BOTW_EXPORT(0x022565ac, &GetUpLinear::init_);
 BOTW_EXPORT(0x022565e8, &GetUpLinear::calc_);
 BOTW_EXPORT(0x02256558, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02254c50u>);

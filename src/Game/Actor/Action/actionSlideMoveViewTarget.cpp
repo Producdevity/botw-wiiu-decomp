@@ -15,6 +15,12 @@ bool SlideMoveViewTarget::checkDerivedRuntimeTypeInfo(
 
 void SlideMoveViewTarget::leave_() { botw::abi::tail_call<void>(0x022fa2f8u, this); }
 
+void SlideMoveViewTarget::loadParams_() {
+    botw::abi::call<void>(0x022f9758u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x023e8540, &SlideMoveViewTarget::loadParams_);
 BOTW_EXPORT(0x023e853c, &SlideMoveViewTarget::leave_);
 BOTW_EXPORT(0x023e8834, &SlideMoveViewTarget::checkDerivedRuntimeTypeInfo);
 

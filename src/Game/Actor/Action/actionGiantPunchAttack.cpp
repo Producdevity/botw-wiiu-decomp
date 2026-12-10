@@ -20,6 +20,12 @@ bool GiantPunchAttack::init_(sead::Heap* heap) {
 }
 void GiantPunchAttack::leave_() { botw::abi::tail_call<void>(0x02367fdcu, this); }
 
+void GiantPunchAttack::loadParams_() {
+    botw::abi::call<void>(0x0236801cu, this);
+    getStaticParam(&mCoBodyName_s, "CoBodyName");
+}
+
+BOTW_EXPORT(0x0225f038, &GiantPunchAttack::loadParams_);
 BOTW_EXPORT(0x0225efbc, &GiantPunchAttack::init_);
 BOTW_EXPORT(0x0225f034, &GiantPunchAttack::leave_);
 BOTW_EXPORT(0x0225ef68, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02367b30u>);

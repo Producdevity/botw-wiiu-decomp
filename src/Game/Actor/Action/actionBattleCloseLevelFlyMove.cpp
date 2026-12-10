@@ -18,6 +18,12 @@ bool BattleCloseLevelFlyMove::init_(sead::Heap* heap) {
 void BattleCloseLevelFlyMove::calc_() { botw::abi::tail_call<void>(0x0210aea0u, this); }
 void BattleCloseLevelFlyMove::leave_() { botw::abi::tail_call<void>(0x0210b7f8u, this); }
 
+void BattleCloseLevelFlyMove::loadParams_() {
+    botw::abi::call<void>(0x0210b858u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02109ebc, &BattleCloseLevelFlyMove::loadParams_);
 BOTW_EXPORT(0x02109e50, &BattleCloseLevelFlyMove::init_);
 BOTW_EXPORT(0x02109eb4, &BattleCloseLevelFlyMove::calc_);
 BOTW_EXPORT(0x02109eb8, &BattleCloseLevelFlyMove::leave_);

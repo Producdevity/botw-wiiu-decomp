@@ -16,6 +16,17 @@ bool SandwormNavMove::checkDerivedRuntimeTypeInfo(
 
 void SandwormNavMove::leave_() { botw::abi::tail_call<void>(0x02306cb8u, this); }
 
+void SandwormNavMove::loadParams_() {
+    botw::abi::call<void>(0x02307ebcu, this);
+    getStaticParam(&mTargetSandOffset_s, "TargetSandOffset");
+    getStaticParam(&mSandOffsetSpeed_s, "SandOffsetSpeed");
+    getStaticParam(&mVibrateStopCheck_s, "VibrateStopCheck");
+    getStaticParam(&mVibrateCheckFrame_s, "VibrateCheckFrame");
+    getStaticParam(&mVibrateMemoryStep_s, "VibrateMemoryStep");
+    getAITreeVariable(&mRefPosVibrateChecker_a, "RefPosVibrateChecker");
+}
+
+BOTW_EXPORT(0x023972d8, &SandwormNavMove::loadParams_);
 BOTW_EXPORT(0x023972d4, &SandwormNavMove::leave_);
 BOTW_EXPORT(0x02397810, &SandwormNavMove::checkDerivedRuntimeTypeInfo);
 

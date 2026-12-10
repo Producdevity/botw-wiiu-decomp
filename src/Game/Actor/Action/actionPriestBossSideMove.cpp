@@ -16,6 +16,14 @@ bool PriestBossSideMove::checkDerivedRuntimeTypeInfo(
 void PriestBossSideMove::calc_() { botw::abi::tail_call<void>(0x022f90a4u, this); }
 void PriestBossSideMove::leave_() { botw::abi::tail_call<void>(0x022fa2f8u, this); }
 
+void PriestBossSideMove::loadParams_() {
+    botw::abi::call<void>(0x022f9758u, this);
+    getStaticParam(&mRotDir_s, "RotDir");
+    getStaticParam(&mIsIgnoreSame_s, "IsIgnoreSame");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x020904f8, &PriestBossSideMove::loadParams_);
 BOTW_EXPORT(0x020904f0, &PriestBossSideMove::calc_);
 BOTW_EXPORT(0x020904f4, &PriestBossSideMove::leave_);
 BOTW_EXPORT(0x02090744, &PriestBossSideMove::checkDerivedRuntimeTypeInfo);

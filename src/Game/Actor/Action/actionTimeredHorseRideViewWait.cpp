@@ -18,6 +18,13 @@ bool TimeredHorseRideViewWait::init_(sead::Heap* heap) {
 }
 void TimeredHorseRideViewWait::leave_() { botw::abi::tail_call<void>(0x0229cc78u, this); }
 
+void TimeredHorseRideViewWait::loadParams_() {
+    botw::abi::call<void>(0x0229ccacu, this);
+    getStaticParam(&mTime_s, "Time");
+    getStaticParam(&mTimeRand_s, "TimeRand");
+}
+
+BOTW_EXPORT(0x0242ab18, &TimeredHorseRideViewWait::loadParams_);
 BOTW_EXPORT(0x0242aa30, &TimeredHorseRideViewWait::init_);
 BOTW_EXPORT(0x0242ab14, &TimeredHorseRideViewWait::leave_);
 BOTW_EXPORT(0x0242a9dc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0229cb74u>);

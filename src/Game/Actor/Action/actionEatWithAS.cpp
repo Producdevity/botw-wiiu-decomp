@@ -13,6 +13,12 @@ bool EatWithAS::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10037724u>>(type);
 }
 
+void EatWithAS::loadParams_() {
+    botw::abi::call<void>(0x0217c274u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0217dc1c, &EatWithAS::loadParams_);
 BOTW_EXPORT(0x0217dbc8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0217bfd0u>);
 BOTW_EXPORT(0x0217ddb4, &EatWithAS::checkDerivedRuntimeTypeInfo);
 

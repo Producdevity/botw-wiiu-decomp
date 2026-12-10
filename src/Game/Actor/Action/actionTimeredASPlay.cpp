@@ -14,6 +14,12 @@ bool TimeredASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b25c8u>>(type);
 }
 
+void TimeredASPlay::loadParams_() {
+    botw::abi::call<void>(0x024468d0u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0242a698, &TimeredASPlay::loadParams_);
 BOTW_EXPORT(0x0242a78c, &TimeredASPlay::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0242a90c, &ksys::act::ai::ActionBase::destroyActionDefault);
 

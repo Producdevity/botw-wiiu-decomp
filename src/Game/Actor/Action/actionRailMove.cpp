@@ -17,6 +17,12 @@ bool RailMove::init_(sead::Heap* heap) {
 void RailMove::calc_() { botw::abi::tail_call<void>(0x0215d1f4u, this); }
 void RailMove::leave_() { botw::abi::tail_call<void>(0x0215d3c8u, this); }
 
+void RailMove::loadParams_() {
+    botw::abi::call<void>(0x0215d3ccu, this);
+    getDynamicParam(&mRailName_d, "RailName");
+}
+
+BOTW_EXPORT(0x0236d9ec, &RailMove::loadParams_);
 BOTW_EXPORT(0x0236d8b8, &RailMove::init_);
 BOTW_EXPORT(0x0236d9e4, &RailMove::calc_);
 BOTW_EXPORT(0x0236d9e8, &RailMove::leave_);

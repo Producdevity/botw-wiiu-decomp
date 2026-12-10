@@ -24,6 +24,14 @@ void GolemThrowPartsToTarget::enter_(ksys::act::ai::InlineParamPack* params) {
 void GolemThrowPartsToTarget::calc_() { botw::abi::tail_call<void>(0x02264700u, this); }
 void GolemThrowPartsToTarget::leave_() { botw::abi::tail_call<void>(0x022647a4u, this); }
 
+void GolemThrowPartsToTarget::loadParams_() {
+    botw::abi::call<void>(0x022647e4u, this);
+    getStaticParam(&mShootPitchMin_s, "ShootPitchMin");
+    getStaticParam(&mShootPitchMax_s, "ShootPitchMax");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x02265098, &GolemThrowPartsToTarget::loadParams_);
 BOTW_EXPORT(0x02265088, &GolemThrowPartsToTarget::init_);
 BOTW_EXPORT(0x0226508c, &GolemThrowPartsToTarget::enter_);
 BOTW_EXPORT(0x02265090, &GolemThrowPartsToTarget::calc_);

@@ -17,6 +17,14 @@ bool SubAnmSmallDamage::checkDerivedRuntimeTypeInfo(
 
 void SubAnmSmallDamage::calc_() { botw::abi::tail_call<void>(0x022c53a0u, this); }
 
+void SubAnmSmallDamage::loadParams_() {
+    botw::abi::call<void>(0x022c4d7cu, this);
+    getStaticParam(&mSubASSlot_s, "SubASSlot");
+    getStaticParam(&mSubAS_s, "SubAS");
+    getStaticParam(&mLeaveSubAS_s, "LeaveSubAS");
+}
+
+BOTW_EXPORT(0x024049b0, &SubAnmSmallDamage::loadParams_);
 BOTW_EXPORT(0x02404934, &SubAnmSmallDamage::calc_);
 BOTW_EXPORT(0x02404b5c, &SubAnmSmallDamage::checkDerivedRuntimeTypeInfo);
 

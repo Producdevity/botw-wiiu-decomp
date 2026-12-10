@@ -15,6 +15,9 @@ bool PlayerSuperJumpCharge::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101da0e8u>>(type);
 }
 
+void PlayerSuperJumpCharge::loadParams_() { getStaticParam(&mChargeTime_s, "ChargeTime"); }
+
+BOTW_EXPORT(0x02ce1180, &PlayerSuperJumpCharge::loadParams_);
 BOTW_EXPORT(0x02ce1484, &PlayerSuperJumpCharge::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ce15c4, &ksys::act::ai::ActionBase::destroyActionDefault);
 

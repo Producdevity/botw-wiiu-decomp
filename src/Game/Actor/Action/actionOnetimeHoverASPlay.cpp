@@ -18,6 +18,13 @@ bool OnetimeHoverASPlay::init_(sead::Heap* heap) {
 }
 void OnetimeHoverASPlay::leave_() { botw::abi::tail_call<void>(0x022a02a8u, this); }
 
+void OnetimeHoverASPlay::loadParams_() {
+    botw::abi::call<void>(0x022a02acu, this);
+    getStaticParam(&mIsIgnoreSameAS_s, "IsIgnoreSameAS");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02343f70, &OnetimeHoverASPlay::loadParams_);
 BOTW_EXPORT(0x02343eb0, &OnetimeHoverASPlay::init_);
 BOTW_EXPORT(0x02343f6c, &OnetimeHoverASPlay::leave_);
 BOTW_EXPORT(0x02343e5c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022316e4u>);

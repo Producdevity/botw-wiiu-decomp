@@ -21,6 +21,12 @@ void WeaponDrawn::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void WeaponDrawn::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
 
+void WeaponDrawn::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+}
+
+BOTW_EXPORT(0x02462c84, &WeaponDrawn::loadParams_);
 BOTW_EXPORT(0x02462c00, &WeaponDrawn::enter_);
 BOTW_EXPORT(0x02462c80, &WeaponDrawn::leave_);
 BOTW_EXPORT(0x02462e10, &WeaponDrawn::checkDerivedRuntimeTypeInfo);

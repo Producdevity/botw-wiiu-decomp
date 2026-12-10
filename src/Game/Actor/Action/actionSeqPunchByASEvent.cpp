@@ -14,6 +14,15 @@ bool SeqPunchByASEvent::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100996fcu>>(type);
 }
 
+void SeqPunchByASEvent::loadParams_() {
+    botw::abi::call<void>(0x023fea2cu, this);
+    getStaticParam(&mASName_s, "ASName");
+    getStaticParam(&mAttackIntensity_s, "AttackIntensity");
+    getStaticParam(&mIsHammer_s, "IsHammer");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0239d5ac, &SeqPunchByASEvent::loadParams_);
 BOTW_EXPORT(0x0239d808, &SeqPunchByASEvent::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -16,6 +16,13 @@ bool StopCliffTongueAttack::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x023415ecu, this, heap);
 }
 
+void StopCliffTongueAttack::loadParams_() {
+    botw::abi::call<void>(0x02341794u, this);
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getStaticParam(&mRigidName_s, "RigidName");
+}
+
+BOTW_EXPORT(0x023ff874, &StopCliffTongueAttack::loadParams_);
 BOTW_EXPORT(0x023fedf8, &StopCliffTongueAttack::init_);
 BOTW_EXPORT(0x023feda4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02341598u>);
 BOTW_EXPORT(0x023ffcb0, &StopCliffTongueAttack::checkDerivedRuntimeTypeInfo);

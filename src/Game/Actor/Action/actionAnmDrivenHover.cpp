@@ -22,6 +22,12 @@ void AnmDrivenHover::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void AnmDrivenHover::leave_() { botw::abi::tail_call<void>(0x020cf9d4u, this); }
 
+void AnmDrivenHover::loadParams_() {
+    botw::abi::call<void>(0x020cfa10u, this);
+    getStaticParam(&mRotReduceRatio_s, "RotReduceRatio");
+}
+
+BOTW_EXPORT(0x020cf27c, &AnmDrivenHover::loadParams_);
 BOTW_EXPORT(0x020cf234, &AnmDrivenHover::init_);
 BOTW_EXPORT(0x020cf238, &AnmDrivenHover::enter_);
 BOTW_EXPORT(0x020cf278, &AnmDrivenHover::leave_);

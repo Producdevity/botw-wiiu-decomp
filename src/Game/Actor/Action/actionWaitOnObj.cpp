@@ -16,6 +16,14 @@ bool WaitOnObj::init_(sead::Heap* heap) {
 }
 void WaitOnObj::leave_() { botw::abi::tail_call<void>(0x02401d90u, this); }
 
+void WaitOnObj::loadParams_() {
+    botw::abi::call<void>(0x02401e04u, this);
+    getStaticParam(&mTime_s, "Time");
+    getStaticParam(&mTimeRand_s, "TimeRand");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0244a9ec, &WaitOnObj::loadParams_);
 BOTW_EXPORT(0x0244a854, &WaitOnObj::init_);
 BOTW_EXPORT(0x0244a9e8, &WaitOnObj::leave_);
 BOTW_EXPORT(0x0244a800, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02401490u>);

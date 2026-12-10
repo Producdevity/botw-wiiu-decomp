@@ -14,6 +14,12 @@ bool NavMeshFly::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
 
 void NavMeshFly::calc_() { botw::abi::tail_call<void>(0x02306c54u, this); }
 
+void NavMeshFly::loadParams_() {
+    botw::abi::call<void>(0x02306df8u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02305300, &NavMeshFly::loadParams_);
 BOTW_EXPORT(0x023052b8, &NavMeshFly::calc_);
 BOTW_EXPORT(0x02305490, &NavMeshFly::checkDerivedRuntimeTypeInfo);
 

@@ -14,6 +14,9 @@ bool PlayerHell::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d047cu>>(type);
 }
 
+void PlayerHell::loadParams_() { getDynamicParam(&mIsNoDamage_d, "IsNoDamage"); }
+
+BOTW_EXPORT(0x02c97478, &PlayerHell::loadParams_);
 BOTW_EXPORT(0x02c97a78, &PlayerHell::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c97bb8, &ksys::act::ai::ActionBase::destroyActionDefault);
 

@@ -11,6 +11,12 @@ bool ForkASPlay::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004cdc0u>>(type);
 }
 
+void ForkASPlay::loadParams_() {
+    botw::abi::call<void>(0x021eb0e8u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x021eaadc, &ForkASPlay::loadParams_);
 BOTW_EXPORT(0x021eaa88, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021eadecu>);
 BOTW_EXPORT(0x021eac18, &ForkASPlay::checkDerivedRuntimeTypeInfo);
 

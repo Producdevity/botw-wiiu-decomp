@@ -17,6 +17,12 @@ bool SlippedWalk::init_(sead::Heap* heap) {
 void SlippedWalk::calc_() { botw::abi::tail_call<void>(0x023eac04u, this); }
 void SlippedWalk::leave_() { botw::abi::tail_call<void>(0x023eb334u, this); }
 
+void SlippedWalk::loadParams_() {
+    botw::abi::call<void>(0x023eb338u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x023eba94, &SlippedWalk::loadParams_);
 BOTW_EXPORT(0x023eba28, &SlippedWalk::init_);
 BOTW_EXPORT(0x023eba8c, &SlippedWalk::calc_);
 BOTW_EXPORT(0x023eba90, &SlippedWalk::leave_);

@@ -12,6 +12,12 @@ bool BindParentAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10025e38u>>(type);
 }
 
+void BindParentAction::loadParams_() {
+    botw::abi::call<void>(0x032613e4u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x021189bc, &BindParentAction::loadParams_);
 BOTW_EXPORT(0x02118c40, &BindParentAction::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -16,6 +16,12 @@ bool DemoGetItemAnimStop::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x031124f8u, this, heap);
 }
 
+void DemoGetItemAnimStop::loadParams_() {
+    botw::abi::call<void>(0x03112500u, this);
+    getStaticParam(&mWaitASKeyName_s, "WaitASKeyName");
+}
+
+BOTW_EXPORT(0x0215856c, &DemoGetItemAnimStop::loadParams_);
 BOTW_EXPORT(0x02158568, &DemoGetItemAnimStop::init_);
 BOTW_EXPORT(0x02158448, &ksys::act::ai::ActionBase::destroyBaseDefault<0x03112434u>);
 BOTW_EXPORT(0x021586a4, &DemoGetItemAnimStop::checkDerivedRuntimeTypeInfo);

@@ -19,6 +19,12 @@ bool TurnAndLookToObject::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x022e78a0u, this, heap);
 }
 
+void TurnAndLookToObject::loadParams_() {
+    botw::abi::call<void>(0x022e78a4u, this);
+    getDynamicParam(&mIsConfront_d, "IsConfront");
+}
+
+BOTW_EXPORT(0x02435b84, &TurnAndLookToObject::loadParams_);
 BOTW_EXPORT(0x02435798, &TurnAndLookToObject::init_);
 BOTW_EXPORT(0x02435744, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e764cu>);
 BOTW_EXPORT(0x0243685c, &TurnAndLookToObject::checkDerivedRuntimeTypeInfo);

@@ -13,6 +13,13 @@ bool SwimMoveASHoldEvent::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ad234u>>(type);
 }
 
+void SwimMoveASHoldEvent::loadParams_() {
+    botw::abi::call<void>(0x02410df0u, this);
+    getStaticParam(&mPosReduceRatio_s, "PosReduceRatio");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0240fef4, &SwimMoveASHoldEvent::loadParams_);
 BOTW_EXPORT(0x02410268, &SwimMoveASHoldEvent::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

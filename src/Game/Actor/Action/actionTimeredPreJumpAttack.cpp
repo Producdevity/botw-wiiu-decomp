@@ -18,6 +18,13 @@ bool TimeredPreJumpAttack::init_(sead::Heap* heap) {
 }
 void TimeredPreJumpAttack::leave_() { botw::abi::tail_call<void>(0x02362a58u, this); }
 
+void TimeredPreJumpAttack::loadParams_() {
+    botw::abi::call<void>(0x02362a5cu, this);
+    getStaticParam(&mTime_s, "Time");
+    getStaticParam(&mTimeRand_s, "TimeRand");
+}
+
+BOTW_EXPORT(0x0242b454, &TimeredPreJumpAttack::loadParams_);
 BOTW_EXPORT(0x0242b368, &TimeredPreJumpAttack::init_);
 BOTW_EXPORT(0x0242b450, &TimeredPreJumpAttack::leave_);
 BOTW_EXPORT(0x0242b570, &TimeredPreJumpAttack::checkDerivedRuntimeTypeInfo);

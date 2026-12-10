@@ -18,6 +18,14 @@ bool GanonBeamMove::init_(sead::Heap* heap) {
 void GanonBeamMove::calc_() { botw::abi::tail_call<void>(0x02110eb8u, this); }
 void GanonBeamMove::leave_() { botw::abi::tail_call<void>(0x021115a4u, this); }
 
+void GanonBeamMove::loadParams_() {
+    botw::abi::call<void>(0x021115a8u, this);
+    getMapUnitParam(&mAttackPower_m, "AttackPower");
+    getMapUnitParam(&mAttackPowerForPlayer_m, "AttackPowerForPlayer");
+    getMapUnitParam(&mPosOffset_m, "PosOffset");
+}
+
+BOTW_EXPORT(0x0223cb58, &GanonBeamMove::loadParams_);
 BOTW_EXPORT(0x0223ca5c, &GanonBeamMove::init_);
 BOTW_EXPORT(0x0223cb50, &GanonBeamMove::calc_);
 BOTW_EXPORT(0x0223cb54, &GanonBeamMove::leave_);

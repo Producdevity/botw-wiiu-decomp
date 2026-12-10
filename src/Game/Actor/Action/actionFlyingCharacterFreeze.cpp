@@ -17,6 +17,12 @@ bool FlyingCharacterFreeze::init_(sead::Heap* heap) {
 }
 void FlyingCharacterFreeze::calc_() { botw::abi::tail_call<void>(0x021d83a0u, this); }
 
+void FlyingCharacterFreeze::loadParams_() {
+    botw::abi::call<void>(0x021d84e4u, this);
+    getStaticParam(&mStopTime_s, "StopTime");
+}
+
+BOTW_EXPORT(0x021d964c, &FlyingCharacterFreeze::loadParams_);
 BOTW_EXPORT(0x021d94f0, &FlyingCharacterFreeze::init_);
 BOTW_EXPORT(0x021d95bc, &FlyingCharacterFreeze::calc_);
 BOTW_EXPORT(0x021d9af4, &FlyingCharacterFreeze::checkDerivedRuntimeTypeInfo);

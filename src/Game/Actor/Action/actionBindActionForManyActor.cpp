@@ -14,6 +14,13 @@ bool BindActionForManyActor::checkDerivedRuntimeTypeInfo(
 
 void BindActionForManyActor::leave_() { botw::abi::tail_call<void>(0x0326182cu, this); }
 
+void BindActionForManyActor::loadParams_() {
+    botw::abi::call<void>(0x032613e4u, this);
+    getDynamicParam(&mIsKeepParentActor_d, "IsKeepParentActor");
+    getDynamicParam(&mParentActor_d, "ParentActor");
+}
+
+BOTW_EXPORT(0x02117804, &BindActionForManyActor::loadParams_);
 BOTW_EXPORT(0x02117800, &BindActionForManyActor::leave_);
 BOTW_EXPORT(0x0211809c, &BindActionForManyActor::checkDerivedRuntimeTypeInfo);
 

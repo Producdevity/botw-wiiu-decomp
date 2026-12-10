@@ -15,6 +15,12 @@ bool PlayerSquatWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d8fc8u>>(type);
 }
 
+void PlayerSquatWait::loadParams_() {
+    getStaticParam(&mWaitTime_s, "WaitTime");
+    getStaticParam(&mAtnTurnDiffAng_s, "AtnTurnDiffAng");
+}
+
+BOTW_EXPORT(0x02cda768, &PlayerSquatWait::loadParams_);
 BOTW_EXPORT(0x02cdaaa0, &PlayerSquatWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cdabe0, &ksys::act::ai::ActionBase::destroyActionDefault);
 

@@ -20,6 +20,22 @@ void GanonBeamIgnite::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void GanonBeamIgnite::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
 
+void GanonBeamIgnite::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getStaticParam(&mIgniteSpeed_s, "IgniteSpeed");
+    getStaticParam(&mOffsetHeight_s, "OffsetHeight");
+    getStaticParam(&mIsConnectChild_s, "IsConnectChild");
+    getStaticParam(&mBaseNode_s, "BaseNode");
+    getStaticParam(&mIgniteOffset_s, "IgniteOffset");
+    getStaticParam(&mIgniteRotate_s, "IgniteRotate");
+    getStaticParam(&mIgniteRotSpeed_s, "IgniteRotSpeed");
+    getStaticParam(&mDirMinAngle_s, "DirMinAngle");
+    getStaticParam(&mDirMaxAngle_s, "DirMaxAngle");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mIgniteActor_d, "IgniteActor");
+}
+
+BOTW_EXPORT(0x0223bd64, &GanonBeamIgnite::loadParams_);
 BOTW_EXPORT(0x0223b6e8, &GanonBeamIgnite::enter_);
 BOTW_EXPORT(0x0223bd60, &GanonBeamIgnite::leave_);
 BOTW_EXPORT(0x0223c7a8, &GanonBeamIgnite::checkDerivedRuntimeTypeInfo);

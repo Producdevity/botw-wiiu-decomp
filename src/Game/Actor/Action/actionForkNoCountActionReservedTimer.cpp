@@ -24,6 +24,12 @@ void ForkNoCountActionReservedTimer::enter_(ksys::act::ai::InlineParamPack* para
 }
 void ForkNoCountActionReservedTimer::leave_() { botw::abi::tail_call<void>(0x02225aacu, this); }
 
+void ForkNoCountActionReservedTimer::loadParams_() {
+    botw::abi::call<void>(0x02225540u, this);
+    getAITreeVariable(&mIsNextActionReserved_a, "IsNextActionReserved");
+}
+
+BOTW_EXPORT(0x02215570, &ForkNoCountActionReservedTimer::loadParams_);
 BOTW_EXPORT(0x02215550, &ForkNoCountActionReservedTimer::init_);
 BOTW_EXPORT(0x02215554, &ForkNoCountActionReservedTimer::enter_);
 BOTW_EXPORT(0x0221556c, &ForkNoCountActionReservedTimer::leave_);

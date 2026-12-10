@@ -12,6 +12,13 @@ bool KokkoThrown::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10075cb4u>>(type);
 }
 
+void KokkoThrown::loadParams_() {
+    botw::abi::call<void>(0x02425604u, this);
+    getStaticParam(&mGravityScale_s, "GravityScale");
+    getAITreeVariable(&mIsChangeableStateFreeFall_a, "IsChangeableStateFreeFall");
+}
+
+BOTW_EXPORT(0x022c80fc, &KokkoThrown::loadParams_);
 BOTW_EXPORT(0x022c824c, &KokkoThrown::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

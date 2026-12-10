@@ -13,6 +13,16 @@ bool HorseElectricParalysis::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006be78u>>(type);
 }
 
+void HorseElectricParalysis::loadParams_() {
+    botw::abi::call<void>(0x023fea2cu, this);
+    getStaticParam(&mPauseDelayFrames_s, "PauseDelayFrames");
+    getStaticParam(&mCanRiddenWhenLeave_s, "CanRiddenWhenLeave");
+    getStaticParam(&mASName_s, "ASName");
+    getStaticParam(&mThrowOffAttackRigidBodyName_s, "ThrowOffAttackRigidBodyName");
+    getDynamicParam(&mIsEnableThrowOffAttack_d, "IsEnableThrowOffAttack");
+}
+
+BOTW_EXPORT(0x02280d48, &HorseElectricParalysis::loadParams_);
 BOTW_EXPORT(0x02280790, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022811e8, &HorseElectricParalysis::checkDerivedRuntimeTypeInfo);
 

@@ -15,6 +15,9 @@ bool PlayerStepAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d955cu>>(type);
 }
 
+void PlayerStepAttack::loadParams_() { getStaticParam(&mJumpHeight_s, "JumpHeight"); }
+
+BOTW_EXPORT(0x02cdc580, &PlayerStepAttack::loadParams_);
 BOTW_EXPORT(0x02cdc884, &PlayerStepAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cdc9c4, &ksys::act::ai::ActionBase::destroyActionDefault);
 

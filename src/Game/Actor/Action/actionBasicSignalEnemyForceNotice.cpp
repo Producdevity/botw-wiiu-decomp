@@ -18,6 +18,12 @@ bool BasicSignalEnemyForceNotice::init_(sead::Heap* heap) {
 void BasicSignalEnemyForceNotice::calc_() { botw::abi::tail_call<void>(0x02107000u, this); }
 void BasicSignalEnemyForceNotice::leave_() { botw::abi::tail_call<void>(0x021070c0u, this); }
 
+void BasicSignalEnemyForceNotice::loadParams_() {
+    botw::abi::call<void>(0x021070c4u, this);
+    getStaticParam(&mInterval_s, "Interval");
+}
+
+BOTW_EXPORT(0x021069c4, &BasicSignalEnemyForceNotice::loadParams_);
 BOTW_EXPORT(0x02106980, &BasicSignalEnemyForceNotice::init_);
 BOTW_EXPORT(0x021069bc, &BasicSignalEnemyForceNotice::calc_);
 BOTW_EXPORT(0x021069c0, &BasicSignalEnemyForceNotice::leave_);

@@ -18,6 +18,13 @@ bool SwimMoveOneTimeAS::init_(sead::Heap* heap) {
 }
 void SwimMoveOneTimeAS::leave_() { botw::abi::tail_call<void>(0x02410decu, this); }
 
+void SwimMoveOneTimeAS::loadParams_() {
+    botw::abi::call<void>(0x02410df0u, this);
+    getStaticParam(&mIsIgnoreSameKey_s, "IsIgnoreSameKey");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02411730, &SwimMoveOneTimeAS::loadParams_);
 BOTW_EXPORT(0x02411678, &SwimMoveOneTimeAS::init_);
 BOTW_EXPORT(0x0241172c, &SwimMoveOneTimeAS::leave_);
 BOTW_EXPORT(0x0241184c, &SwimMoveOneTimeAS::checkDerivedRuntimeTypeInfo);

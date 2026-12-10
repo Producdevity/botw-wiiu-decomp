@@ -18,6 +18,12 @@ bool AtOnWaitNoHitRope::init_(sead::Heap* heap) {
 void AtOnWaitNoHitRope::calc_() { botw::abi::tail_call<void>(0x020f21f4u, this); }
 void AtOnWaitNoHitRope::leave_() { botw::abi::tail_call<void>(0x020f22bcu, this); }
 
+void AtOnWaitNoHitRope::loadParams_() {
+    botw::abi::call<void>(0x020f2374u, this);
+    getStaticParam(&mAtkAttrType_s, "AtkAttrType");
+}
+
+BOTW_EXPORT(0x020f2720, &AtOnWaitNoHitRope::loadParams_);
 BOTW_EXPORT(0x020f2684, &AtOnWaitNoHitRope::init_);
 BOTW_EXPORT(0x020f2718, &AtOnWaitNoHitRope::calc_);
 BOTW_EXPORT(0x020f271c, &AtOnWaitNoHitRope::leave_);

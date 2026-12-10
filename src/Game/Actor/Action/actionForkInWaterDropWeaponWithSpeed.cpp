@@ -17,6 +17,13 @@ bool ForkInWaterDropWeaponWithSpeed::init_(sead::Heap* heap) {
 }
 void ForkInWaterDropWeaponWithSpeed::leave_() { botw::abi::tail_call<void>(0x021fd34cu, this); }
 
+void ForkInWaterDropWeaponWithSpeed::loadParams_() {
+    botw::abi::call<void>(0x021fd350u, this);
+    getStaticParam(&mInWaterDepth_s, "InWaterDepth");
+    getStaticParam(&mOutWaterDepth_s, "OutWaterDepth");
+}
+
+BOTW_EXPORT(0x0220f0c0, &ForkInWaterDropWeaponWithSpeed::loadParams_);
 BOTW_EXPORT(0x0220efd8, &ForkInWaterDropWeaponWithSpeed::init_);
 BOTW_EXPORT(0x0220f0bc, &ForkInWaterDropWeaponWithSpeed::leave_);
 BOTW_EXPORT(0x0220ef84, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021fd2dcu>);

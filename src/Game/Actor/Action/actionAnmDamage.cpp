@@ -15,6 +15,12 @@ bool AnmDamage::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
 
 void AnmDamage::calc_() { botw::abi::tail_call<void>(0x022c53a0u, this); }
 
+void AnmDamage::loadParams_() {
+    botw::abi::call<void>(0x022c4d7cu, this);
+    getStaticParam(&mAS_s, "AS");
+}
+
+BOTW_EXPORT(0x020ce4cc, &AnmDamage::loadParams_);
 BOTW_EXPORT(0x020ce4c4, &AnmDamage::calc_);
 BOTW_EXPORT(0x020ce620, &AnmDamage::checkDerivedRuntimeTypeInfo);
 

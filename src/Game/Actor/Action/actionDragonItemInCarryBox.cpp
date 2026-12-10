@@ -22,6 +22,12 @@ void DragonItemInCarryBox::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void DragonItemInCarryBox::leave_() { botw::abi::tail_call<void>(0x022a8148u, this); }
 
+void DragonItemInCarryBox::loadParams_() {
+    botw::abi::call<void>(0x022a82e0u, this);
+    getAITreeVariable(&mIsInsideObserverArea_a, "IsInsideObserverArea");
+}
+
+BOTW_EXPORT(0x0216b088, &DragonItemInCarryBox::loadParams_);
 BOTW_EXPORT(0x0216b044, &DragonItemInCarryBox::init_);
 BOTW_EXPORT(0x0216b048, &DragonItemInCarryBox::enter_);
 BOTW_EXPORT(0x0216b084, &DragonItemInCarryBox::leave_);

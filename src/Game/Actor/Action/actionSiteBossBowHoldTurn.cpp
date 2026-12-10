@@ -15,6 +15,14 @@ bool SiteBossBowHoldTurn::checkDerivedRuntimeTypeInfo(
 
 void SiteBossBowHoldTurn::leave_() { botw::abi::tail_call<void>(0x02438dfcu, this); }
 
+void SiteBossBowHoldTurn::loadParams_() {
+    botw::abi::call<void>(0x0243800cu, this);
+    getStaticParam(&mSpineControlOffsetAngleLR_s, "SpineControlOffsetAngleLR");
+    getStaticParam(&mSpineControlOffsetAngleUD_s, "SpineControlOffsetAngleUD");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x023bec50, &SiteBossBowHoldTurn::loadParams_);
 BOTW_EXPORT(0x023bec4c, &SiteBossBowHoldTurn::leave_);
 BOTW_EXPORT(0x023bee4c, &SiteBossBowHoldTurn::checkDerivedRuntimeTypeInfo);
 

@@ -24,6 +24,12 @@ void OnEnterSwapDropTableActor::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void OnEnterSwapDropTableActor::leave_() { botw::abi::tail_call<void>(0x023432e0u, this); }
 
+void OnEnterSwapDropTableActor::loadParams_() {
+    botw::abi::call<void>(0x023432e4u, this);
+    getStaticParam(&mDieType_s, "DieType");
+}
+
+BOTW_EXPORT(0x02343778, &OnEnterSwapDropTableActor::loadParams_);
 BOTW_EXPORT(0x023436ec, &OnEnterSwapDropTableActor::init_);
 BOTW_EXPORT(0x023436f0, &OnEnterSwapDropTableActor::enter_);
 BOTW_EXPORT(0x02343774, &OnEnterSwapDropTableActor::leave_);

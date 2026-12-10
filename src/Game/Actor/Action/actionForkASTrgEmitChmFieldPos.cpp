@@ -24,6 +24,12 @@ void ForkASTrgEmitChmFieldPos::enter_(ksys::act::ai::InlineParamPack* params) {
 void ForkASTrgEmitChmFieldPos::calc_() { botw::abi::tail_call<void>(0x022265a0u, this); }
 void ForkASTrgEmitChmFieldPos::leave_() { botw::abi::tail_call<void>(0x02226640u, this); }
 
+void ForkASTrgEmitChmFieldPos::loadParams_() {
+    botw::abi::call<void>(0x02226644u, this);
+    getStaticParam(&mOffsetPos_s, "OffsetPos");
+}
+
+BOTW_EXPORT(0x021ed3b4, &ForkASTrgEmitChmFieldPos::loadParams_);
 BOTW_EXPORT(0x021ed3a4, &ForkASTrgEmitChmFieldPos::init_);
 BOTW_EXPORT(0x021ed3a8, &ForkASTrgEmitChmFieldPos::enter_);
 BOTW_EXPORT(0x021ed3ac, &ForkASTrgEmitChmFieldPos::calc_);

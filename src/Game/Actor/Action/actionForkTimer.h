@@ -7,10 +7,18 @@ namespace uking::action {
 
 class ForkTimer : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x14];
+    BOTW_PAD(0x10, 0xc);
+    gptr<const be<s32>> mWaitFrame_s{};
+    gptr<const be<s32>> mWaitFrameRand_s{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(ForkTimer, mWaitFrame_s, 0x1c);
+        BOTW_CHECK_OFFSET(ForkTimer, mWaitFrameRand_s, 0x20);
+    }
 };
 BOTW_CHECK_SIZE(ForkTimer, 0x24);
 

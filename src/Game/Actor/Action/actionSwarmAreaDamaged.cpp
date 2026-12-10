@@ -18,6 +18,12 @@ bool SwarmAreaDamaged::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02407aa8u, this, heap);
 }
 
+void SwarmAreaDamaged::loadParams_() {
+    botw::abi::call<void>(0x0240840cu, this);
+    getStaticParam(&mDeadSubActorMax_s, "DeadSubActorMax");
+}
+
+BOTW_EXPORT(0x02405e20, &SwarmAreaDamaged::loadParams_);
 BOTW_EXPORT(0x024055c8, &SwarmAreaDamaged::init_);
 BOTW_EXPORT(0x02405574, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02407a34u>);
 BOTW_EXPORT(0x02406194, &SwarmAreaDamaged::checkDerivedRuntimeTypeInfo);

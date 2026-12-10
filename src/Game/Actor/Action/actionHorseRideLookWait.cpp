@@ -16,6 +16,14 @@ bool HorseRideLookWait::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02296accu, this, heap);
 }
 
+void HorseRideLookWait::loadParams_() {
+    botw::abi::call<void>(0x02296ae0u, this);
+    getStaticParam(&mRotRatio_s, "RotRatio");
+    getStaticParam(&mASName_s, "ASName");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x02298ab4, &HorseRideLookWait::loadParams_);
 BOTW_EXPORT(0x022989d0, &HorseRideLookWait::init_);
 BOTW_EXPORT(0x0229897c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02296800u>);
 BOTW_EXPORT(0x02298f14, &HorseRideLookWait::checkDerivedRuntimeTypeInfo);

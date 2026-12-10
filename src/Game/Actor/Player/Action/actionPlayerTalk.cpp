@@ -12,6 +12,9 @@ bool PlayerTalk::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101db0b0u>>(type);
 }
 
+void PlayerTalk::loadParams_() { getDynamicParam(&mGreetingType_d, "GreetingType"); }
+
+BOTW_EXPORT(0x02ce92c0, &PlayerTalk::loadParams_);
 BOTW_EXPORT(0x02ce989c, &PlayerTalk::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -23,6 +23,14 @@ void ForkNoWeaponAttackDirectParam::enter_(ksys::act::ai::InlineParamPack* param
 void ForkNoWeaponAttackDirectParam::calc_() { botw::abi::tail_call<void>(0x022168e8u, this); }
 void ForkNoWeaponAttackDirectParam::leave_() { botw::abi::tail_call<void>(0x022169d8u, this); }
 
+void ForkNoWeaponAttackDirectParam::loadParams_() {
+    botw::abi::call<void>(0x02216a0cu, this);
+    getStaticParam(&mAttackPower_s, "AttackPower");
+    getStaticParam(&mGuardBreakPower_s, "GuardBreakPower");
+    getStaticParam(&mImpulse_s, "Impulse");
+}
+
+BOTW_EXPORT(0x022181cc, &ForkNoWeaponAttackDirectParam::loadParams_);
 BOTW_EXPORT(0x022181bc, &ForkNoWeaponAttackDirectParam::init_);
 BOTW_EXPORT(0x022181c0, &ForkNoWeaponAttackDirectParam::enter_);
 BOTW_EXPORT(0x022181c4, &ForkNoWeaponAttackDirectParam::calc_);

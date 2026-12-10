@@ -18,6 +18,12 @@ bool SlippedCircleWalk::init_(sead::Heap* heap) {
 void SlippedCircleWalk::calc_() { botw::abi::tail_call<void>(0x023e9488u, this); }
 void SlippedCircleWalk::leave_() { botw::abi::tail_call<void>(0x023e9bd4u, this); }
 
+void SlippedCircleWalk::loadParams_() {
+    botw::abi::call<void>(0x023e9bd8u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x023ea56c, &SlippedCircleWalk::loadParams_);
 BOTW_EXPORT(0x023ea500, &SlippedCircleWalk::init_);
 BOTW_EXPORT(0x023ea564, &SlippedCircleWalk::calc_);
 BOTW_EXPORT(0x023ea568, &SlippedCircleWalk::leave_);

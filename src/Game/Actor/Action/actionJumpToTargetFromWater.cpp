@@ -17,6 +17,17 @@ bool JumpToTargetFromWater::init_(sead::Heap* heap) {
 }
 void JumpToTargetFromWater::calc_() { botw::abi::tail_call<void>(0x022c0b94u, this); }
 
+void JumpToTargetFromWater::loadParams_() {
+    botw::abi::call<void>(0x022c0f2cu, this);
+    getStaticParam(&mFloatCycleTime_s, "FloatCycleTime");
+    getStaticParam(&mFloatDepth_s, "FloatDepth");
+    getStaticParam(&mFloatRadius_s, "FloatRadius");
+    getStaticParam(&mPreJumpAS_s, "PreJumpAS");
+    getStaticParam(&mJumpAS_s, "JumpAS");
+    getStaticParam(&mLandAS_s, "LandAS");
+}
+
+BOTW_EXPORT(0x022c1c14, &JumpToTargetFromWater::loadParams_);
 BOTW_EXPORT(0x022c1b78, &JumpToTargetFromWater::init_);
 BOTW_EXPORT(0x022c1bd0, &JumpToTargetFromWater::calc_);
 BOTW_EXPORT(0x022c22d0, &JumpToTargetFromWater::checkDerivedRuntimeTypeInfo);

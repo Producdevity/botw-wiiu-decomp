@@ -17,6 +17,13 @@ bool RemainsWaterBulletRevive::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x0237de2cu, this, heap);
 }
 
+void RemainsWaterBulletRevive::loadParams_() {
+    botw::abi::call<void>(0x0237de70u, this);
+    getStaticParam(&mXLinkKey_s, "XLinkKey");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0237c300, &RemainsWaterBulletRevive::loadParams_);
 BOTW_EXPORT(0x0237bfa8, &RemainsWaterBulletRevive::init_);
 BOTW_EXPORT(0x0237bf54, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0237ddd8u>);
 BOTW_EXPORT(0x0237c748, &RemainsWaterBulletRevive::checkDerivedRuntimeTypeInfo);

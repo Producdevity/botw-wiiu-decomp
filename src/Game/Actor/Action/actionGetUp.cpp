@@ -15,6 +15,12 @@ bool GetUp::init_(sead::Heap* heap) { return botw::abi::tail_call<bool>(0x02254d
 void GetUp::calc_() { botw::abi::tail_call<void>(0x02255324u, this); }
 void GetUp::leave_() { botw::abi::tail_call<void>(0x02255df4u, this); }
 
+void GetUp::loadParams_() {
+    botw::abi::call<void>(0x02255ebcu, this);
+    getStaticParam(&mRotRatio_s, "RotRatio");
+}
+
+BOTW_EXPORT(0x02254514, &GetUp::loadParams_);
 BOTW_EXPORT(0x022544cc, &GetUp::init_);
 BOTW_EXPORT(0x0225450c, &GetUp::calc_);
 BOTW_EXPORT(0x02254510, &GetUp::leave_);

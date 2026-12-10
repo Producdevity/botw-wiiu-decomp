@@ -16,6 +16,20 @@ bool BackSwim::init_(sead::Heap* heap) {
 }
 void BackSwim::leave_() { botw::abi::tail_call<void>(0x0245cc48u, this); }
 
+void BackSwim::loadParams_() {
+    botw::abi::call<void>(0x0245cc9cu, this);
+    getStaticParam(&mTime_s, "Time");
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mSpeed_s, "Speed");
+    getStaticParam(&mRotSpd_s, "RotSpd");
+    getStaticParam(&mRotAddRatio_s, "RotAddRatio");
+    getStaticParam(&mFinishDist_s, "FinishDist");
+    getStaticParam(&mDecelRatio_s, "DecelRatio");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getStaticParam(&mIsCheckCliff_s, "IsCheckCliff");
+}
+
+BOTW_EXPORT(0x020fe9a4, &BackSwim::loadParams_);
 BOTW_EXPORT(0x020fdaac, &BackSwim::init_);
 BOTW_EXPORT(0x020fe9a0, &BackSwim::leave_);
 BOTW_EXPORT(0x020feec0, &BackSwim::checkDerivedRuntimeTypeInfo);

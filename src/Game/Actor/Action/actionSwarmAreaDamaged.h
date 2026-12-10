@@ -7,11 +7,15 @@ namespace uking::action {
 
 class SwarmAreaDamaged : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0xd4];
+    BOTW_PAD(0x10, 0xd0);
+    gptr<const be<s32>> mDeadSubActorMax_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(SwarmAreaDamaged, mDeadSubActorMax_s, 0xe0); }
 };
 BOTW_CHECK_SIZE(SwarmAreaDamaged, 0xe4);
 

@@ -17,6 +17,13 @@ bool HorseRideOneTimeASPlay::init_(sead::Heap* heap) {
 }
 void HorseRideOneTimeASPlay::leave_() { botw::abi::tail_call<void>(0x02296adcu, this); }
 
+void HorseRideOneTimeASPlay::loadParams_() {
+    botw::abi::call<void>(0x02296ae0u, this);
+    getStaticParam(&mIgnoreSameAS_s, "IgnoreSameAS");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02299fd0, &HorseRideOneTimeASPlay::loadParams_);
 BOTW_EXPORT(0x02299f30, &HorseRideOneTimeASPlay::init_);
 BOTW_EXPORT(0x02299fcc, &HorseRideOneTimeASPlay::leave_);
 BOTW_EXPORT(0x02299edc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02296800u>);

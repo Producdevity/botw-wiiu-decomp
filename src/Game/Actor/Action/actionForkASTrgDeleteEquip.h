@@ -7,10 +7,13 @@ namespace uking::action {
 
 class ForkASTrgDeleteEquip : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x4];
+    gptr<const be<s32>> mWeaponIdx_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(ForkASTrgDeleteEquip, mWeaponIdx_s, 0x10); }
 };
 BOTW_CHECK_SIZE(ForkASTrgDeleteEquip, 0x14);
 

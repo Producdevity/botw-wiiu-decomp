@@ -13,6 +13,13 @@ bool PlayerZoraJump::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101ddbecu>>(type);
 }
 
+void PlayerZoraJump::loadParams_() {
+    getStaticParam(&mJumpSpeedF_s, "JumpSpeedF");
+    getStaticParam(&mJumpHeight_s, "JumpHeight");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x02cfbd74, &PlayerZoraJump::loadParams_);
 BOTW_EXPORT(0x02cfc3b0, &PlayerZoraJump::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cfc4f0, &ksys::act::ai::ActionBase::destroyActionDefault);
 

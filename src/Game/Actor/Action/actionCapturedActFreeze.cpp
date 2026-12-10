@@ -18,6 +18,13 @@ bool CapturedActFreeze::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02231b00u, this, heap);
 }
 
+void CapturedActFreeze::loadParams_() {
+    botw::abi::call<void>(0x02232514u, this);
+    getStaticParam(&mPauseDelayFrames_s, "PauseDelayFrames");
+    getStaticParam(&mASKeyName_s, "ASKeyName");
+}
+
+BOTW_EXPORT(0x02132278, &CapturedActFreeze::loadParams_);
 BOTW_EXPORT(0x02131f4c, &CapturedActFreeze::init_);
 BOTW_EXPORT(0x02131ef8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);
 BOTW_EXPORT(0x021323d4, &CapturedActFreeze::checkDerivedRuntimeTypeInfo);

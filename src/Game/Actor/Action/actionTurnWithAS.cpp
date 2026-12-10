@@ -15,6 +15,12 @@ bool TurnWithAS::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
 void TurnWithAS::calc_() { botw::abi::tail_call<void>(0x024384e0u, this); }
 void TurnWithAS::leave_() { botw::abi::tail_call<void>(0x02438dfcu, this); }
 
+void TurnWithAS::loadParams_() {
+    botw::abi::call<void>(0x0243800cu, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x0243bc4c, &TurnWithAS::loadParams_);
 BOTW_EXPORT(0x0243bc44, &TurnWithAS::calc_);
 BOTW_EXPORT(0x0243bc48, &TurnWithAS::leave_);
 BOTW_EXPORT(0x0243bdec, &TurnWithAS::checkDerivedRuntimeTypeInfo);

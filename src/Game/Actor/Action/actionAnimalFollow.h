@@ -7,13 +7,17 @@ namespace uking::action {
 
 class AnimalFollow : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool init_(sead::Heap* heap);
     void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x5c];
+    BOTW_PAD(0x10, 0x58);
+    gptr<const be<f32>> mDistanceKept_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(AnimalFollow, mDistanceKept_s, 0x68); }
 };
 BOTW_CHECK_SIZE(AnimalFollow, 0x6c);
 

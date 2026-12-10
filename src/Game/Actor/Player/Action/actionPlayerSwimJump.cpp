@@ -13,6 +13,13 @@ bool PlayerSwimJump::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101da5b8u>>(type);
 }
 
+void PlayerSwimJump::loadParams_() {
+    getStaticParam(&mJumpHeight_s, "JumpHeight");
+    getStaticParam(&mJumpSpeedF_s, "JumpSpeedF");
+    getStaticParam(&mEnergyJump_s, "EnergyJump");
+}
+
+BOTW_EXPORT(0x02ce2884, &PlayerSwimJump::loadParams_);
 BOTW_EXPORT(0x02ce2bdc, &PlayerSwimJump::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ce2d1c, &ksys::act::ai::ActionBase::destroyActionDefault);
 

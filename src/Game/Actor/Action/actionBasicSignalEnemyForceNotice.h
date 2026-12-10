@@ -11,6 +11,16 @@ class BasicSignalEnemyForceNotice : public ksys::act::ai::Action {
     void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x4);
+    gptr<const be<s32>> mInterval_s{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(BasicSignalEnemyForceNotice, mInterval_s, 0x14);
+    }
 };
+BOTW_CHECK_SIZE(BasicSignalEnemyForceNotice, 0x18);
 
 } // namespace uking::action

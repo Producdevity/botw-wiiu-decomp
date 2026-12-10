@@ -22,6 +22,14 @@ void ForkEmitChmFieldFromWeapon::enter_(ksys::act::ai::InlineParamPack* params) 
 void ForkEmitChmFieldFromWeapon::calc_() { botw::abi::tail_call<void>(0x022265a0u, this); }
 void ForkEmitChmFieldFromWeapon::leave_() { botw::abi::tail_call<void>(0x02226640u, this); }
 
+void ForkEmitChmFieldFromWeapon::loadParams_() {
+    botw::abi::call<void>(0x02226644u, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mSeqBank_s, "SeqBank");
+    getStaticParam(&mTargetBone_s, "TargetBone");
+}
+
+BOTW_EXPORT(0x021ff50c, &ForkEmitChmFieldFromWeapon::loadParams_);
 BOTW_EXPORT(0x021ff4fc, &ForkEmitChmFieldFromWeapon::init_);
 BOTW_EXPORT(0x021ff500, &ForkEmitChmFieldFromWeapon::enter_);
 BOTW_EXPORT(0x021ff504, &ForkEmitChmFieldFromWeapon::calc_);

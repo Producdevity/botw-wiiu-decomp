@@ -20,6 +20,13 @@ bool GoronHeroDescendentJump::init_(sead::Heap* heap) {
 void GoronHeroDescendentJump::calc_() { botw::abi::tail_call<void>(0x0214e790u, this); }
 void GoronHeroDescendentJump::leave_() { botw::abi::tail_call<void>(0x0214e980u, this); }
 
+void GoronHeroDescendentJump::loadParams_() {
+    botw::abi::call<void>(0x0214e984u, this);
+    getDynamicParam(&mIsIntoCannon_d, "IsIntoCannon");
+    getDynamicParam(&mJumpTargetPos_d, "JumpTargetPos");
+}
+
+BOTW_EXPORT(0x022660ac, &GoronHeroDescendentJump::loadParams_);
 BOTW_EXPORT(0x02266050, &GoronHeroDescendentJump::init_);
 BOTW_EXPORT(0x022660a4, &GoronHeroDescendentJump::calc_);
 BOTW_EXPORT(0x022660a8, &GoronHeroDescendentJump::leave_);

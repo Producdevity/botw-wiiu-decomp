@@ -19,6 +19,12 @@ bool SwarmDamaged::init_(sead::Heap* heap) {
 void SwarmDamaged::calc_() { botw::abi::tail_call<void>(0x0240827cu, this); }
 void SwarmDamaged::leave_() { botw::abi::tail_call<void>(0x02408408u, this); }
 
+void SwarmDamaged::loadParams_() {
+    botw::abi::call<void>(0x0240840cu, this);
+    getStaticParam(&mDeadSubActorMax_s, "DeadSubActorMax");
+}
+
+BOTW_EXPORT(0x024073dc, &SwarmDamaged::loadParams_);
 BOTW_EXPORT(0x024071ac, &SwarmDamaged::init_);
 BOTW_EXPORT(0x024073d4, &SwarmDamaged::calc_);
 BOTW_EXPORT(0x024073d8, &SwarmDamaged::leave_);

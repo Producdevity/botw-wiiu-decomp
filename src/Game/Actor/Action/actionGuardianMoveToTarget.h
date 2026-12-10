@@ -9,6 +9,14 @@ class GuardianMoveToTarget : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    BOTW_PAD(0x10, 0x4);
+    gptr<const be<f32>> mSpeed_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(GuardianMoveToTarget, mSpeed_s, 0x14); }
 };
+BOTW_CHECK_SIZE(GuardianMoveToTarget, 0x18);
 
 } // namespace uking::action

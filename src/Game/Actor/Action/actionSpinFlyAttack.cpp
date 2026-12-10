@@ -18,6 +18,12 @@ bool SpinFlyAttack::init_(sead::Heap* heap) {
 }
 void SpinFlyAttack::leave_() { botw::abi::tail_call<void>(0x022e5df8u, this); }
 
+void SpinFlyAttack::loadParams_() {
+    botw::abi::call<void>(0x022e5dfcu, this);
+    getStaticParam(&mRotSpeed_s, "RotSpeed");
+}
+
+BOTW_EXPORT(0x023ed7a8, &SpinFlyAttack::loadParams_);
 BOTW_EXPORT(0x023ed718, &SpinFlyAttack::init_);
 BOTW_EXPORT(0x023ed7a4, &SpinFlyAttack::leave_);
 BOTW_EXPORT(0x023ed6c4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022e6184u>);

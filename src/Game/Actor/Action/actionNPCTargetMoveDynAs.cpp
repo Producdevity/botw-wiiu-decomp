@@ -13,6 +13,12 @@ bool NPCTargetMoveDynAs::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10086e60u>>(type);
 }
 
+void NPCTargetMoveDynAs::loadParams_() {
+    botw::abi::call<void>(0x0232f5c8u, this);
+    getDynamicParam(&mDynASKeyName_d, "DynASKeyName");
+}
+
+BOTW_EXPORT(0x0233003c, &NPCTargetMoveDynAs::loadParams_);
 BOTW_EXPORT(0x0232ffe8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0232c30cu>);
 BOTW_EXPORT(0x0233053c, &NPCTargetMoveDynAs::checkDerivedRuntimeTypeInfo);
 

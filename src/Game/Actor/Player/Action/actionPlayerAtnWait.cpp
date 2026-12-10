@@ -15,6 +15,9 @@ bool PlayerAtnWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101c865cu>>(type);
 }
 
+void PlayerAtnWait::loadParams_() { getStaticParam(&mAtnTurnDiffAng_s, "AtnTurnDiffAng"); }
+
+BOTW_EXPORT(0x02c61d1c, &PlayerAtnWait::loadParams_);
 BOTW_EXPORT(0x02c62020, &PlayerAtnWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c62160, &ksys::act::ai::ActionBase::destroyActionDefault);
 

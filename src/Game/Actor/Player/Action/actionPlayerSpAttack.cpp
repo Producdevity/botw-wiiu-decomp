@@ -15,6 +15,12 @@ bool PlayerSpAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d8a64u>>(type);
 }
 
+void PlayerSpAttack::loadParams_() {
+    getStaticParam(&mSwordSearchFrame_s, "SwordSearchFrame");
+    getStaticParam(&mSwordSearchAngle_s, "SwordSearchAngle");
+}
+
+BOTW_EXPORT(0x02cd7180, &PlayerSpAttack::loadParams_);
 BOTW_EXPORT(0x02cd74b8, &PlayerSpAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cd75f8, &ksys::act::ai::ActionBase::destroyActionDefault);
 

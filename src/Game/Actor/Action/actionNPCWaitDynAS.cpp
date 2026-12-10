@@ -15,6 +15,12 @@ void NPCWaitDynAS::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::tail_call<void>(0x0233ac44u, this, params);
 }
 
+void NPCWaitDynAS::loadParams_() {
+    botw::abi::call<void>(0x0233aeccu, this);
+    getDynamicParam(&mDynASName_d, "DynASName");
+}
+
+BOTW_EXPORT(0x0233b1e4, &NPCWaitDynAS::loadParams_);
 BOTW_EXPORT(0x0233b1e0, &NPCWaitDynAS::enter_);
 BOTW_EXPORT(0x0233b18c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0233ab60u>);
 BOTW_EXPORT(0x0233b5e8, &NPCWaitDynAS::checkDerivedRuntimeTypeInfo);

@@ -20,6 +20,12 @@ bool ForkAnimDriveTurn::init_(sead::Heap* heap) {
 void ForkAnimDriveTurn::calc_() { botw::abi::tail_call<void>(0x021e8c00u, this); }
 void ForkAnimDriveTurn::leave_() { botw::abi::tail_call<void>(0x021e8c80u, this); }
 
+void ForkAnimDriveTurn::loadParams_() {
+    botw::abi::call<void>(0x021e8ca0u, this);
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x021e90b8, &ForkAnimDriveTurn::loadParams_);
 BOTW_EXPORT(0x021e8f4c, &ForkAnimDriveTurn::init_);
 BOTW_EXPORT(0x021e90b0, &ForkAnimDriveTurn::calc_);
 BOTW_EXPORT(0x021e90b4, &ForkAnimDriveTurn::leave_);

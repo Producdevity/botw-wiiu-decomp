@@ -17,6 +17,12 @@ bool LevelFlyMove::init_(sead::Heap* heap) {
 void LevelFlyMove::calc_() { botw::abi::tail_call<void>(0x022e297cu, this); }
 void LevelFlyMove::leave_() { botw::abi::tail_call<void>(0x022e2a1cu, this); }
 
+void LevelFlyMove::loadParams_() {
+    botw::abi::call<void>(0x022e2a7cu, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x022e139c, &LevelFlyMove::loadParams_);
 BOTW_EXPORT(0x022e1330, &LevelFlyMove::init_);
 BOTW_EXPORT(0x022e1394, &LevelFlyMove::calc_);
 BOTW_EXPORT(0x022e1398, &LevelFlyMove::leave_);

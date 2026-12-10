@@ -20,6 +20,13 @@ bool TurnIgnite::init_(sead::Heap* heap) {
 }
 void TurnIgnite::leave_() { botw::abi::tail_call<void>(0x023fd984u, this); }
 
+void TurnIgnite::loadParams_() {
+    botw::abi::call<void>(0x023fd988u, this);
+    getStaticParam(&mRotSpd_s, "RotSpd");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0243a438, &TurnIgnite::loadParams_);
 BOTW_EXPORT(0x02439d60, &TurnIgnite::init_);
 BOTW_EXPORT(0x0243a434, &TurnIgnite::leave_);
 BOTW_EXPORT(0x0243a8d0, &TurnIgnite::checkDerivedRuntimeTypeInfo);

@@ -16,6 +16,12 @@ bool PlayerTwiceJump::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101dbb00u>>(type);
 }
 
+void PlayerTwiceJump::loadParams_() {
+    botw::abi::call<void>(0x02c8d6c4u, this);
+    getStaticParam(&mJumpHeight_s, "JumpHeight");
+}
+
+BOTW_EXPORT(0x02ced874, &PlayerTwiceJump::loadParams_);
 BOTW_EXPORT(0x02cedb80, &PlayerTwiceJump::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cedd00, &ksys::act::ai::ActionBase::destroyActionDefault);
 

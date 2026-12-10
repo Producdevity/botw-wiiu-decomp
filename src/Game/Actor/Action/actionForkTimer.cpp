@@ -14,6 +14,13 @@ bool ForkTimer::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005a990u>>(type);
 }
 
+void ForkTimer::loadParams_() {
+    botw::abi::call<void>(0x02225ab0u, this);
+    getStaticParam(&mWaitFrame_s, "WaitFrame");
+    getStaticParam(&mWaitFrameRand_s, "WaitFrameRand");
+}
+
+BOTW_EXPORT(0x02225540, &ForkTimer::loadParams_);
 BOTW_EXPORT(0x022254ec, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02225930u>);
 BOTW_EXPORT(0x022256a8, &ForkTimer::checkDerivedRuntimeTypeInfo);
 

@@ -20,6 +20,12 @@ bool TurnAndChargeAndShoot::init_(sead::Heap* heap) {
 void TurnAndChargeAndShoot::calc_() { botw::abi::tail_call<void>(0x020e0d3cu, this); }
 void TurnAndChargeAndShoot::leave_() { botw::abi::tail_call<void>(0x020e0e20u, this); }
 
+void TurnAndChargeAndShoot::loadParams_() {
+    botw::abi::call<void>(0x020e0ef8u, this);
+    getStaticParam(&mRotSpeed_s, "RotSpeed");
+}
+
+BOTW_EXPORT(0x02430e50, &TurnAndChargeAndShoot::loadParams_);
 BOTW_EXPORT(0x02430df0, &TurnAndChargeAndShoot::init_);
 BOTW_EXPORT(0x02430e48, &TurnAndChargeAndShoot::calc_);
 BOTW_EXPORT(0x02430e4c, &TurnAndChargeAndShoot::leave_);

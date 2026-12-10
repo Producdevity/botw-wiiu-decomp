@@ -17,6 +17,12 @@ bool RisingAirOneTime::init_(sead::Heap* heap) {
 }
 void RisingAirOneTime::leave_() { botw::abi::tail_call<void>(0x020eb134u, this); }
 
+void RisingAirOneTime::loadParams_() {
+    botw::abi::call<void>(0x020eb244u, this);
+    getStaticParam(&mLostCounter_s, "LostCounter");
+}
+
+BOTW_EXPORT(0x0238d7ac, &RisingAirOneTime::loadParams_);
 BOTW_EXPORT(0x0238d600, &RisingAirOneTime::init_);
 BOTW_EXPORT(0x0238d7a8, &RisingAirOneTime::leave_);
 BOTW_EXPORT(0x0238d5ac, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020ea5bcu>);

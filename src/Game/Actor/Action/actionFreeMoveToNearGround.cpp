@@ -18,6 +18,13 @@ bool FreeMoveToNearGround::init_(sead::Heap* heap) {
 }
 void FreeMoveToNearGround::leave_() { botw::abi::tail_call<void>(0x0222f338u, this); }
 
+void FreeMoveToNearGround::loadParams_() {
+    botw::abi::call<void>(0x0222f33cu, this);
+    getStaticParam(&mReduceSpeedRateWithWind_s, "ReduceSpeedRateWithWind");
+    getStaticParam(&mWindVelocityLimit4Reduce_s, "WindVelocityLimit4Reduce");
+}
+
+BOTW_EXPORT(0x0222eaf8, &FreeMoveToNearGround::loadParams_);
 BOTW_EXPORT(0x0222e6ec, &FreeMoveToNearGround::init_);
 BOTW_EXPORT(0x0222eaf4, &FreeMoveToNearGround::leave_);
 BOTW_EXPORT(0x0222e698, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0222f1a4u>);

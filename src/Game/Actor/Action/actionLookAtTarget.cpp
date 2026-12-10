@@ -15,6 +15,12 @@ bool LookAtTarget::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 void LookAtTarget::calc_() { botw::abi::tail_call<void>(0x024384e0u, this); }
 void LookAtTarget::leave_() { botw::abi::tail_call<void>(0x02438dfcu, this); }
 
+void LookAtTarget::loadParams_() {
+    botw::abi::call<void>(0x0243800cu, this);
+    getStaticParam(&mASKeyName_s, "ASKeyName");
+}
+
+BOTW_EXPORT(0x022e8ff0, &LookAtTarget::loadParams_);
 BOTW_EXPORT(0x022e8fe8, &LookAtTarget::calc_);
 BOTW_EXPORT(0x022e8fec, &LookAtTarget::leave_);
 BOTW_EXPORT(0x022e9184, &LookAtTarget::checkDerivedRuntimeTypeInfo);

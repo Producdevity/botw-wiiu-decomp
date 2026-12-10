@@ -10,6 +10,9 @@ bool SceneSoundNotifyTalkAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102d2db4u>>(type);
 }
 
+void SceneSoundNotifyTalkAction::loadParams_() { getDynamicParam(&mCtrlType_d, "CtrlType"); }
+
+BOTW_EXPORT(0x0350868c, &SceneSoundNotifyTalkAction::loadParams_);
 BOTW_EXPORT(0x03508408, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x03508a90, &SceneSoundNotifyTalkAction::checkDerivedRuntimeTypeInfo);
 

@@ -19,6 +19,12 @@ bool ForceGetUpFreeze::init_(sead::Heap* heap) {
 }
 void ForceGetUpFreeze::leave_() { botw::abi::tail_call<void>(0x022321ecu, this); }
 
+void ForceGetUpFreeze::loadParams_() {
+    botw::abi::call<void>(0x02232514u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x021ddbd8, &ForceGetUpFreeze::loadParams_);
 BOTW_EXPORT(0x021dd974, &ForceGetUpFreeze::init_);
 BOTW_EXPORT(0x021ddbd4, &ForceGetUpFreeze::leave_);
 BOTW_EXPORT(0x021dd920, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);

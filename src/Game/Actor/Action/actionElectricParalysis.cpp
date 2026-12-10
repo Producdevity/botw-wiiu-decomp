@@ -15,6 +15,12 @@ bool ElectricParalysis::checkDerivedRuntimeTypeInfo(
 
 void ElectricParalysis::leave_() { botw::abi::tail_call<void>(0x023fec98u, this); }
 
+void ElectricParalysis::loadParams_() {
+    botw::abi::call<void>(0x023fea2cu, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02181538, &ElectricParalysis::loadParams_);
 BOTW_EXPORT(0x02181534, &ElectricParalysis::leave_);
 BOTW_EXPORT(0x02181854, &ElectricParalysis::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02181994, &ksys::act::ai::ActionBase::destroyActionDefault);

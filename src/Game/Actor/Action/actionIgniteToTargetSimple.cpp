@@ -15,6 +15,20 @@ bool IgniteToTargetSimple::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100717a8u>>(type);
 }
 
+void IgniteToTargetSimple::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getStaticParam(&mIgniteSpeed_s, "IgniteSpeed");
+    getStaticParam(&mOffsetHeight_s, "OffsetHeight");
+    getStaticParam(&mIsConnectChild_s, "IsConnectChild");
+    getStaticParam(&mBaseNode_s, "BaseNode");
+    getStaticParam(&mIgniteOffset_s, "IgniteOffset");
+    getStaticParam(&mIgniteRotate_s, "IgniteRotate");
+    getStaticParam(&mIgniteRotSpeed_s, "IgniteRotSpeed");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mIgniteHandle_d, "IgniteHandle");
+}
+
+BOTW_EXPORT(0x022a6960, &IgniteToTargetSimple::loadParams_);
 BOTW_EXPORT(0x022a7628, &IgniteToTargetSimple::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

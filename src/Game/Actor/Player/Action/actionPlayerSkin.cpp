@@ -14,6 +14,9 @@ bool PlayerSkin::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d8354u>>(type);
 }
 
+void PlayerSkin::loadParams_() { getStaticParam(&mWaitTime_s, "WaitTime"); }
+
+BOTW_EXPORT(0x02cd40c8, &PlayerSkin::loadParams_);
 BOTW_EXPORT(0x02cd43cc, &PlayerSkin::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cd450c, &ksys::act::ai::ActionBase::destroyActionDefault);
 

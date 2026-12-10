@@ -23,6 +23,12 @@ void ForkWeaponAttackWithAtkBody::enter_(ksys::act::ai::InlineParamPack* params)
 void ForkWeaponAttackWithAtkBody::calc_() { botw::abi::tail_call<void>(0x02228a30u, this); }
 void ForkWeaponAttackWithAtkBody::leave_() { botw::abi::tail_call<void>(0x02228b14u, this); }
 
+void ForkWeaponAttackWithAtkBody::loadParams_() {
+    botw::abi::call<void>(0x02228684u, this);
+    getStaticParam(&mAtkBodyName_s, "AtkBodyName");
+}
+
+BOTW_EXPORT(0x022290a0, &ForkWeaponAttackWithAtkBody::loadParams_);
 BOTW_EXPORT(0x02229090, &ForkWeaponAttackWithAtkBody::init_);
 BOTW_EXPORT(0x02229094, &ForkWeaponAttackWithAtkBody::enter_);
 BOTW_EXPORT(0x02229098, &ForkWeaponAttackWithAtkBody::calc_);

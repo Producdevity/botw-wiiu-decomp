@@ -11,6 +11,9 @@ bool LargeDamage::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10076d10u>>(type);
 }
 
+void LargeDamage::loadParams_() { getStaticParam(&mActionTime_s, "ActionTime"); }
+
+BOTW_EXPORT(0x022ce058, &LargeDamage::loadParams_);
 BOTW_EXPORT(0x022ce188, &LargeDamage::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022ce288, &ksys::act::ai::ActionBase::destroyActionDefault);
 

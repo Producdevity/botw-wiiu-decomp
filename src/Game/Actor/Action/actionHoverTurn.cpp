@@ -14,6 +14,13 @@ bool HoverTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
 
 void HoverTurn::calc_() { botw::abi::tail_call<void>(0x024384e0u, this); }
 
+void HoverTurn::loadParams_() {
+    botw::abi::call<void>(0x0243800cu, this);
+    getStaticParam(&mIsIgnoreSameAS_s, "IsIgnoreSameAS");
+    getStaticParam(&mASKeyName_s, "ASKeyName");
+}
+
+BOTW_EXPORT(0x022a0ee4, &HoverTurn::loadParams_);
 BOTW_EXPORT(0x022a0ea0, &HoverTurn::calc_);
 BOTW_EXPORT(0x022a1110, &HoverTurn::checkDerivedRuntimeTypeInfo);
 

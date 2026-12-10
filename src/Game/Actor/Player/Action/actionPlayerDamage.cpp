@@ -12,6 +12,26 @@ bool PlayerDamage::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101cb778u>>(type);
 }
 
+void PlayerDamage::loadParams_() {
+    getStaticParam(&mBaseInitSpeedNSword_s, "BaseInitSpeedNSword");
+    getStaticParam(&mBaseInitSpeedLSword_s, "BaseInitSpeedLSword");
+    getStaticParam(&mBaseInitSpeedSpear_s, "BaseInitSpeedSpear");
+    getStaticParam(&mBaseInitSpeedOther_s, "BaseInitSpeedOther");
+    getStaticParam(&mAddSpeedNSword_s, "AddSpeedNSword");
+    getStaticParam(&mAddSpeedLSword_s, "AddSpeedLSword");
+    getStaticParam(&mAddSpeedSpear_s, "AddSpeedSpear");
+    getStaticParam(&mAddSpeedOther_s, "AddSpeedOther");
+    getStaticParam(&mMaxSpeedNSword_s, "MaxSpeedNSword");
+    getStaticParam(&mMaxSpeedLSword_s, "MaxSpeedLSword");
+    getStaticParam(&mMaxSpeedSpear_s, "MaxSpeedSpear");
+    getStaticParam(&mMaxSpeedOther_s, "MaxSpeedOther");
+    getStaticParam(&mDecSpeedNSword_s, "DecSpeedNSword");
+    getStaticParam(&mDecSpeedLSword_s, "DecSpeedLSword");
+    getStaticParam(&mDecSpeedSpear_s, "DecSpeedSpear");
+    getStaticParam(&mDecSpeedOther_s, "DecSpeedOther");
+}
+
+BOTW_EXPORT(0x02c77438, &PlayerDamage::loadParams_);
 BOTW_EXPORT(0x02c780b4, &PlayerDamage::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c781f4, &ksys::act::ai::ActionBase::destroyActionDefault);
 

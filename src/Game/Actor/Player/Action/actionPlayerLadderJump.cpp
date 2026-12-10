@@ -15,6 +15,9 @@ bool PlayerLadderJump::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d24acu>>(type);
 }
 
+void PlayerLadderJump::loadParams_() { getStaticParam(&mEnergyJump_s, "EnergyJump"); }
+
+BOTW_EXPORT(0x02ca489c, &PlayerLadderJump::loadParams_);
 BOTW_EXPORT(0x02ca4ba0, &PlayerLadderJump::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ca4ce0, &ksys::act::ai::ActionBase::destroyActionDefault);
 

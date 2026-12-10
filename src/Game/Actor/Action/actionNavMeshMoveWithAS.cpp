@@ -13,6 +13,13 @@ bool NavMeshMoveWithAS::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100800f8u>>(type);
 }
 
+void NavMeshMoveWithAS::loadParams_() {
+    botw::abi::call<void>(0x02306df8u, this);
+    getStaticParam(&mIsIgnoreSameAS_s, "IsIgnoreSameAS");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02307ebc, &NavMeshMoveWithAS::loadParams_);
 BOTW_EXPORT(0x02308050, &NavMeshMoveWithAS::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -25,6 +25,12 @@ void ViewLevelFlyMove::enter_(ksys::act::ai::InlineParamPack* params) {
 void ViewLevelFlyMove::calc_() { botw::abi::tail_call<void>(0x0246c778u, this); }
 void ViewLevelFlyMove::leave_() { botw::abi::tail_call<void>(0x0246c848u, this); }
 
+void ViewLevelFlyMove::loadParams_() {
+    botw::abi::call<void>(0x0246c84cu, this);
+    getDynamicParam(&mAttPos_d, "AttPos");
+}
+
+BOTW_EXPORT(0x02445b58, &ViewLevelFlyMove::loadParams_);
 BOTW_EXPORT(0x02445b48, &ViewLevelFlyMove::init_);
 BOTW_EXPORT(0x02445b4c, &ViewLevelFlyMove::enter_);
 BOTW_EXPORT(0x02445b50, &ViewLevelFlyMove::calc_);

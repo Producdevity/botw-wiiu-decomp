@@ -11,6 +11,12 @@ bool KorokTargetWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10076420u>>(type);
 }
 
+void KorokTargetWait::loadParams_() {
+    getStaticParam(&mSpeedDecreRate_s, "SpeedDecreRate");
+    getDynamicParam(&mDynStopTime_d, "DynStopTime");
+}
+
+BOTW_EXPORT(0x022ca354, &KorokTargetWait::loadParams_);
 BOTW_EXPORT(0x022ca254, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022ca974, &KorokTargetWait::checkDerivedRuntimeTypeInfo);
 

@@ -20,6 +20,12 @@ bool HorseSwimToTargetActor::init_(sead::Heap* heap) {
 void HorseSwimToTargetActor::calc_() { botw::abi::tail_call<void>(0x032d1abcu, this); }
 void HorseSwimToTargetActor::leave_() { botw::abi::tail_call<void>(0x032d2480u, this); }
 
+void HorseSwimToTargetActor::loadParams_() {
+    botw::abi::call<void>(0x032d2510u, this);
+    getDynamicParam(&mTargetActor_d, "TargetActor");
+}
+
+BOTW_EXPORT(0x0229e0d0, &HorseSwimToTargetActor::loadParams_);
 BOTW_EXPORT(0x0229df08, &HorseSwimToTargetActor::init_);
 BOTW_EXPORT(0x0229e0c8, &HorseSwimToTargetActor::calc_);
 BOTW_EXPORT(0x0229e0cc, &HorseSwimToTargetActor::leave_);

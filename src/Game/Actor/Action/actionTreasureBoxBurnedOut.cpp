@@ -11,6 +11,13 @@ bool TreasureBoxBurnedOut::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b3664u>>(type);
 }
 
+void TreasureBoxBurnedOut::loadParams_() {
+    getAITreeVariable(&mIsOpenTreasureBox_a, "IsOpenTreasureBox");
+    getAITreeVariable(&mDropActorName_a, "DropActorName");
+    getAITreeVariable(&mSharpWeaponAddParam_a, "SharpWeaponAddParam");
+}
+
+BOTW_EXPORT(0x0242ee00, &TreasureBoxBurnedOut::loadParams_);
 BOTW_EXPORT(0x0242f15c, &TreasureBoxBurnedOut::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -17,6 +17,16 @@ bool AnmDrivenHoverTurn::init_(sead::Heap* heap) {
 }
 void AnmDrivenHoverTurn::leave_() { botw::abi::tail_call<void>(0x020cf9d4u, this); }
 
+void AnmDrivenHoverTurn::loadParams_() {
+    botw::abi::call<void>(0x020cfa10u, this);
+    getStaticParam(&mRotSpeed_s, "RotSpeed");
+    getStaticParam(&mBaseRotRatio_s, "BaseRotRatio");
+    getStaticParam(&mRotAccRatio_s, "RotAccRatio");
+    getStaticParam(&mFinRotate_s, "FinRotate");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x020d0498, &AnmDrivenHoverTurn::loadParams_);
 BOTW_EXPORT(0x020d007c, &AnmDrivenHoverTurn::init_);
 BOTW_EXPORT(0x020d0494, &AnmDrivenHoverTurn::leave_);
 BOTW_EXPORT(0x020d0028, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020cf58cu>);

@@ -19,6 +19,16 @@ void DropWeapon::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void DropWeapon::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
 
+void DropWeapon::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mWeaponDropSpeedXZ_s, "WeaponDropSpeedXZ");
+    getStaticParam(&mWeaponDropSpeedY_s, "WeaponDropSpeedY");
+    getStaticParam(&mAngleOffsetY_s, "AngleOffsetY");
+    getStaticParam(&mChemReset_s, "ChemReset");
+}
+
+BOTW_EXPORT(0x02170d70, &DropWeapon::loadParams_);
 BOTW_EXPORT(0x02170b70, &DropWeapon::enter_);
 BOTW_EXPORT(0x02170d6c, &DropWeapon::leave_);
 BOTW_EXPORT(0x021711d0, &DropWeapon::checkDerivedRuntimeTypeInfo);

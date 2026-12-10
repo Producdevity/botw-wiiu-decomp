@@ -16,6 +16,15 @@ bool HorseRideArrowReload::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02296accu, this, heap);
 }
 
+void HorseRideArrowReload::loadParams_() {
+    botw::abi::call<void>(0x02296ae0u, this);
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mRotRatio_s, "RotRatio");
+    getStaticParam(&mASName_s, "ASName");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x02295b64, &HorseRideArrowReload::loadParams_);
 BOTW_EXPORT(0x022958dc, &HorseRideArrowReload::init_);
 BOTW_EXPORT(0x02295888, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02296800u>);
 BOTW_EXPORT(0x02295ff8, &HorseRideArrowReload::checkDerivedRuntimeTypeInfo);

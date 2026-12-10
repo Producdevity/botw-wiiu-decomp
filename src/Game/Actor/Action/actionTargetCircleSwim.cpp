@@ -12,6 +12,16 @@ bool TargetCircleSwim::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b026cu>>(type);
 }
 
+void TargetCircleSwim::loadParams_() {
+    botw::abi::call<void>(0x0241ef88u, this);
+    getStaticParam(&mFloatDepth_s, "FloatDepth");
+    getStaticParam(&mFloatRadius_s, "FloatRadius");
+    getStaticParam(&mFloatCycleTime_s, "FloatCycleTime");
+    getStaticParam(&mInWaterDepth_s, "InWaterDepth");
+    getStaticParam(&mChangeDepthSpeed_s, "ChangeDepthSpeed");
+}
+
+BOTW_EXPORT(0x0241fde8, &TargetCircleSwim::loadParams_);
 BOTW_EXPORT(0x02420114, &TargetCircleSwim::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

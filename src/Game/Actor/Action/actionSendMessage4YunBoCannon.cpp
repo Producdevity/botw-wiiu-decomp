@@ -23,6 +23,12 @@ void SendMessage4YunBoCannon::enter_(ksys::act::ai::InlineParamPack* params) {
 void SendMessage4YunBoCannon::calc_() { botw::abi::tail_call<void>(0x0239a214u, this); }
 void SendMessage4YunBoCannon::leave_() { botw::abi::tail_call<void>(0x0239a218u, this); }
 
+void SendMessage4YunBoCannon::loadParams_() {
+    botw::abi::call<void>(0x0239a238u, this);
+    getStaticParam(&mMsgType_s, "MsgType");
+}
+
+BOTW_EXPORT(0x0239a4e8, &SendMessage4YunBoCannon::loadParams_);
 BOTW_EXPORT(0x0239a4d8, &SendMessage4YunBoCannon::init_);
 BOTW_EXPORT(0x0239a4dc, &SendMessage4YunBoCannon::enter_);
 BOTW_EXPORT(0x0239a4e0, &SendMessage4YunBoCannon::calc_);

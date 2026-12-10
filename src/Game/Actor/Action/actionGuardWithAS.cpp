@@ -13,6 +13,13 @@ bool GuardWithAS::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006a6bcu>>(type);
 }
 
+void GuardWithAS::loadParams_() {
+    botw::abi::call<void>(0x0226b3ccu, this);
+    getStaticParam(&mASSlot_s, "ASSlot");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02279c48, &GuardWithAS::loadParams_);
 BOTW_EXPORT(0x02279e78, &GuardWithAS::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

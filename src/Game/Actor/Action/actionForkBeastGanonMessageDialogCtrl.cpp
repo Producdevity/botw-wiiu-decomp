@@ -21,6 +21,13 @@ void ForkBeastGanonMessageDialogCtrl::enter_(ksys::act::ai::InlineParamPack* par
     botw::abi::tail_call<void>(0x021f64ecu, this, params);
 }
 
+void ForkBeastGanonMessageDialogCtrl::loadParams_() {
+    botw::abi::call<void>(0x021f6598u, this);
+    getAITreeVariable(&mGanonBeastVoiceSequenceCount_a, "GanonBeastVoiceSequenceCount");
+    getAITreeVariable(&mInBeastGanonVoiceSequence_a, "InBeastGanonVoiceSequence");
+}
+
+BOTW_EXPORT(0x021f7270, &ForkBeastGanonMessageDialogCtrl::loadParams_);
 BOTW_EXPORT(0x021f7160, &ForkBeastGanonMessageDialogCtrl::init_);
 BOTW_EXPORT(0x021f7164, &ForkBeastGanonMessageDialogCtrl::enter_);
 BOTW_EXPORT(0x021f710c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021f6280u>);

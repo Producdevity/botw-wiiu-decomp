@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ThrownDown : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
@@ -14,7 +15,10 @@ class ThrownDown : public ksys::act::ai::Action {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0xa0];
+    BOTW_PAD(0x10, 0x9c);
+    gptr<sead::Vector3f> mSetupSpeed_d{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(ThrownDown, mSetupSpeed_d, 0xac); }
 };
 BOTW_CHECK_SIZE(ThrownDown, 0xb0);
 

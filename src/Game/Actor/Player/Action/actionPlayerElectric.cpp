@@ -15,6 +15,12 @@ bool PlayerElectric::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101cdf24u>>(type);
 }
 
+void PlayerElectric::loadParams_() {
+    getStaticParam(&mJumpSpeedF_s, "JumpSpeedF");
+    getStaticParam(&mJumpHeight_s, "JumpHeight");
+}
+
+BOTW_EXPORT(0x02c89e48, &PlayerElectric::loadParams_);
 BOTW_EXPORT(0x02c8a914, &PlayerElectric::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c8aa54, &ksys::act::ai::ActionBase::destroyActionDefault);
 

@@ -12,6 +12,16 @@ bool HorseFreeze::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006c568u>>(type);
 }
 
+void HorseFreeze::loadParams_() {
+    botw::abi::call<void>(0x023fea2cu, this);
+    getStaticParam(&mPauseDelayFrames_s, "PauseDelayFrames");
+    getStaticParam(&mCanRiddenWhenLeave_s, "CanRiddenWhenLeave");
+    getStaticParam(&mASName_s, "ASName");
+    getStaticParam(&mThrowOffAttackRigidBodyName_s, "ThrowOffAttackRigidBodyName");
+    getDynamicParam(&mIsEnableThrowOffAttack_d, "IsEnableThrowOffAttack");
+}
+
+BOTW_EXPORT(0x022840fc, &HorseFreeze::loadParams_);
 BOTW_EXPORT(0x02283af0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0228459c, &HorseFreeze::checkDerivedRuntimeTypeInfo);
 

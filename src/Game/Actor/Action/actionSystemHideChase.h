@@ -7,12 +7,16 @@ namespace uking::action {
 
 class SystemHideChase : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x18];
+    BOTW_PAD(0x10, 0x14);
+    gptr<sead::Vector3f> mTargetPos_d{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(SystemHideChase, mTargetPos_d, 0x24); }
 };
 BOTW_CHECK_SIZE(SystemHideChase, 0x28);
 

@@ -17,6 +17,19 @@ bool IgniteThreeActorAttack::checkDerivedRuntimeTypeInfo(
 
 void IgniteThreeActorAttack::leave_() { botw::abi::tail_call<void>(0x02344990u, this); }
 
+void IgniteThreeActorAttack::loadParams_() {
+    botw::abi::call<void>(0x02344994u, this);
+    getDynamicParam(&mIgniteHandle_d, "IgniteHandle");
+    getDynamicParam(&mIgniteHandle2_d, "IgniteHandle2");
+    getDynamicParam(&mIgniteHandle3_d, "IgniteHandle3");
+    getStaticParam(&mIgniteSpeed_s, "IgniteSpeed");
+    getStaticParam(&mIgniteOffset_s, "IgniteOffset");
+    getStaticParam(&mIgniteRotate_s, "IgniteRotate");
+    getStaticParam(&mIgniteRotSpeed_s, "IgniteRotSpeed");
+    getStaticParam(&mBaseNode_s, "BaseNode");
+}
+
+BOTW_EXPORT(0x022a4394, &IgniteThreeActorAttack::loadParams_);
 BOTW_EXPORT(0x022a4390, &IgniteThreeActorAttack::leave_);
 BOTW_EXPORT(0x022a4ac4, &IgniteThreeActorAttack::checkDerivedRuntimeTypeInfo);
 

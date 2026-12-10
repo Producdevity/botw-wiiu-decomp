@@ -15,6 +15,9 @@ bool PlayerWallSlip::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101dd180u>>(type);
 }
 
+void PlayerWallSlip::loadParams_() { getStaticParam(&mJumpHeight_s, "JumpHeight"); }
+
+BOTW_EXPORT(0x02cf7998, &PlayerWallSlip::loadParams_);
 BOTW_EXPORT(0x02cf7c90, &PlayerWallSlip::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cf7dd0, &ksys::act::ai::ActionBase::destroyActionDefault);
 

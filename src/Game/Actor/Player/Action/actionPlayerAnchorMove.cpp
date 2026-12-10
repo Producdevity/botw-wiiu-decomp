@@ -20,6 +20,13 @@ void PlayerAnchorMove::enter_(ksys::act::ai::InlineParamPack* params) {
 void PlayerAnchorMove::calc_() { botw::abi::tail_call<void>(0x02c7fdd0u, this); }
 void PlayerAnchorMove::leave_() { botw::abi::tail_call<void>(0x02c81850u, this); }
 
+void PlayerAnchorMove::loadParams_() {
+    botw::abi::call<void>(0x02c81090u, this);
+    getDynamicParam(&mUniqueName_d, "UniqueName");
+    getDynamicParam(&mAnchorName_d, "AnchorName");
+}
+
+BOTW_EXPORT(0x02c5fcb4, &PlayerAnchorMove::loadParams_);
 BOTW_EXPORT(0x02c5fca8, &PlayerAnchorMove::enter_);
 BOTW_EXPORT(0x02c5fcac, &PlayerAnchorMove::calc_);
 BOTW_EXPORT(0x02c5fcb0, &PlayerAnchorMove::leave_);

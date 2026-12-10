@@ -14,6 +14,14 @@ bool NavMeshSwim::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 
 void NavMeshSwim::calc_() { botw::abi::tail_call<void>(0x02306c54u, this); }
 
+void NavMeshSwim::loadParams_() {
+    botw::abi::call<void>(0x02306df8u, this);
+    getStaticParam(&mInWaterDepth_s, "InWaterDepth");
+    getStaticParam(&mFloatDepth_s, "FloatDepth");
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x02308d70, &NavMeshSwim::loadParams_);
 BOTW_EXPORT(0x02308d28, &NavMeshSwim::calc_);
 BOTW_EXPORT(0x0230910c, &NavMeshSwim::checkDerivedRuntimeTypeInfo);
 

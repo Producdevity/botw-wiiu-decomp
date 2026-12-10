@@ -7,10 +7,14 @@ namespace uking::action {
 
 class PlayerHell : public ksys::act::ai::Action {
   public:
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x8];
+    BOTW_PAD(0x10, 0x4);
+    gptr<be<bool>> mIsNoDamage_d{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(PlayerHell, mIsNoDamage_d, 0x14); }
 };
 BOTW_CHECK_SIZE(PlayerHell, 0x18);
 

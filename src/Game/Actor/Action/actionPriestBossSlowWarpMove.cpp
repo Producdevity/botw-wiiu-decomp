@@ -16,6 +16,12 @@ bool PriestBossSlowWarpMove::checkDerivedRuntimeTypeInfo(
 void PriestBossSlowWarpMove::calc_() { botw::abi::tail_call<void>(0x022f90a4u, this); }
 void PriestBossSlowWarpMove::leave_() { botw::abi::tail_call<void>(0x022fa2f8u, this); }
 
+void PriestBossSlowWarpMove::loadParams_() {
+    botw::abi::call<void>(0x022f9758u, this);
+    getStaticParam(&mASName_s, "ASName");
+}
+
+BOTW_EXPORT(0x020909e4, &PriestBossSlowWarpMove::loadParams_);
 BOTW_EXPORT(0x020909dc, &PriestBossSlowWarpMove::calc_);
 BOTW_EXPORT(0x020909e0, &PriestBossSlowWarpMove::leave_);
 BOTW_EXPORT(0x02090b24, &PriestBossSlowWarpMove::checkDerivedRuntimeTypeInfo);

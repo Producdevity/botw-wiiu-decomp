@@ -7,6 +7,13 @@ namespace uking::action {
 class GroupAllowEmitAction : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void loadParams_();
+
+  protected:
+    sead::SafeString mGroupName_d{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(GroupAllowEmitAction, mGroupName_d, 0x10); }
 };
+BOTW_CHECK_SIZE(GroupAllowEmitAction, 0x18);
 
 } // namespace uking::action

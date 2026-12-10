@@ -19,6 +19,13 @@ bool SideWalk::init_(sead::Heap* heap) {
 void SideWalk::calc_() { botw::abi::tail_call<void>(0x023b6554u, this); }
 void SideWalk::leave_() { botw::abi::tail_call<void>(0x023b6558u, this); }
 
+void SideWalk::loadParams_() {
+    botw::abi::call<void>(0x023b655cu, this);
+    getStaticParam(&mIsIgnoreSameAS_s, "IsIgnoreSameAS");
+    getStaticParam(&mASKeyName_s, "ASKeyName");
+}
+
+BOTW_EXPORT(0x023b8a20, &SideWalk::loadParams_);
 BOTW_EXPORT(0x023b8998, &SideWalk::init_);
 BOTW_EXPORT(0x023b8a18, &SideWalk::calc_);
 BOTW_EXPORT(0x023b8a1c, &SideWalk::leave_);
