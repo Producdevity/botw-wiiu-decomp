@@ -2,6 +2,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiBehavior.h"
+#include "prim/seadSafeString.h"
 
 namespace uking::behavior {
 
@@ -9,16 +10,22 @@ class BeastGanonLastBlowOffMes : public ksys::act::ai::Behavior {
   public:
     static void destroy(BeastGanonLastBlowOffMes* self, u32 flags);
     bool init_(sead::Heap* heap);
+    void loadParams();
 
   protected:
-    BOTW_PAD(0x14, 0x58);
-    be<u32> mCallbackParam;
-    BOTW_PAD(0x70, 0x04);
+    BOTW_PAD(0x14, 0x4c);
+    gptr<const be<s32>> mDistXZ;
+    gptr<const be<f32>> mSubsY;
+    gptr<const be<f32>> mFrontAngle;
+    sead::SafeString mXZBaseNode;
     be<u32> mMessageObj;
     be<u32> mMessageLink;
 
     static void checkOffsets_() {
-        BOTW_CHECK_OFFSET(BeastGanonLastBlowOffMes, mCallbackParam, 0x6c);
+        BOTW_CHECK_OFFSET(BeastGanonLastBlowOffMes, mDistXZ, 0x60);
+        BOTW_CHECK_OFFSET(BeastGanonLastBlowOffMes, mSubsY, 0x64);
+        BOTW_CHECK_OFFSET(BeastGanonLastBlowOffMes, mFrontAngle, 0x68);
+        BOTW_CHECK_OFFSET(BeastGanonLastBlowOffMes, mXZBaseNode, 0x6c);
         BOTW_CHECK_OFFSET(BeastGanonLastBlowOffMes, mMessageObj, 0x74);
         BOTW_CHECK_OFFSET(BeastGanonLastBlowOffMes, mMessageLink, 0x78);
     }

@@ -7,6 +7,7 @@ namespace uking::behavior {
 
 class NavMeshNonAvoidPlayer : public ksys::act::ai::Behavior {
   public:
+    void enter();
     void leave();
 
   protected:

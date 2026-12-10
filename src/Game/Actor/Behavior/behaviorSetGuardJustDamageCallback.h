@@ -7,16 +7,30 @@ namespace uking::behavior {
 
 class SetGuardJustDamageCallback : public ksys::act::ai::Behavior {
   public:
+    struct DamageCallback {
+        BOTW_PAD(0x00, 0x08);
+        gptr<void> mOwner;
+        BOTW_PAD(0x0c, 0x04);
+#if BOTW_GUEST_LAYOUT
+        gptr<const void> mVtable;
+#endif
+    };
+    BOTW_CHECK_SIZE(DamageCallback, 0x14);
+    BOTW_CHECK_OFFSET(DamageCallback, mOwner, 0x08);
+    BOTW_CHECK_OFFSET(DamageCallback, mVtable, 0x10);
+
+    static void destroy(SetGuardJustDamageCallback* self, u32 flags);
     void loadParams();
 
   protected:
     BOTW_PAD(0x14, 0x04);
     gptr<const be<s32>> mDamageParam;
-    BOTW_PAD(0x1c, 0x14);
+    DamageCallback mCallback;
     be<s32> mDamage;
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SetGuardJustDamageCallback, mDamageParam, 0x18);
+        BOTW_CHECK_OFFSET(SetGuardJustDamageCallback, mCallback, 0x1c);
         BOTW_CHECK_OFFSET(SetGuardJustDamageCallback, mDamage, 0x30);
     }
 };

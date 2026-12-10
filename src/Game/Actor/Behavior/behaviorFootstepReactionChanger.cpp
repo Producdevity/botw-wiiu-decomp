@@ -28,4 +28,16 @@ void FootstepReactionChanger::leave() {
 
 BOTW_EXPORT(0x0329d184, &FootstepReactionChanger::leave);
 
+void FootstepReactionChanger::loadParams() {
+#if BOTW_GUEST_LAYOUT
+    getStaticParam(&mChangeDuration, "ChangeDuration");
+    getStaticParam(&mReactionType, "ReactionType");
+    getStaticParam(&mScaleType, "ScaleType");
+    mReactionEnum = botw::abi::call<s32>(0x0329d648u, this, &mReactionType);
+    mScaleEnum = botw::abi::call<s32>(0x0329d970u, this, &mScaleType);
+#endif
+}
+
+BOTW_EXPORT(0x0329d194, &FootstepReactionChanger::loadParams);
+
 } // namespace uking::behavior

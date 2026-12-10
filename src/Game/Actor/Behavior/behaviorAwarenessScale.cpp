@@ -5,6 +5,12 @@ namespace uking::behavior {
 
 namespace {
 #if BOTW_GUEST_LAYOUT
+struct AwarenessActorView {
+    BOTW_PAD(0x00, 0x38c);
+    gptr<void> mAwareness;
+};
+BOTW_CHECK_OFFSET(AwarenessActorView, mAwareness, 0x38c);
+
 struct ActionNodeView {
     BOTW_PAD(0x00, 0x0c);
     gptr<const be<u32>> mVtable;
@@ -31,6 +37,32 @@ void AwarenessScale::destroy(AwarenessScale* self, u32 flags) {
 #else
     (void)self;
     (void)flags;
+#endif
+}
+
+void AwarenessScale::enter_(void* arg) {
+#if BOTW_GUEST_LAYOUT
+    const auto* actor = reinterpret_cast<const AwarenessActorView*>(static_cast<void*>(mActor));
+    const u32 awareness = actor->mAwareness.raw();
+    if (awareness != 0u) {
+        for (s32 i = 0; i < 4; ++i)
+            mSavedScales[i] = botw::abi::call<f32>(0x0317f9fcu, awareness, i);
+        botw::abi::call<void>(0x0317f94cu, awareness, static_cast<f32>(*mScale));
+    }
+    botw::abi::call<void>(0x037b8284u, this, 0x100d2414u, arg);
+#else
+    (void)arg;
+#endif
+}
+
+void AwarenessScale::leave_() {
+#if BOTW_GUEST_LAYOUT
+    const auto* actor = reinterpret_cast<const AwarenessActorView*>(static_cast<void*>(mActor));
+    const u32 awareness = actor->mAwareness.raw();
+    if (awareness == 0u)
+        return;
+    for (s32 i = 0; i < 4; ++i)
+        botw::abi::call<void>(0x0317f9b4u, awareness, i, static_cast<f32>(mSavedScales[i]));
 #endif
 }
 
@@ -89,6 +121,8 @@ bool AwarenessScale::isFailed() {
 }
 
 BOTW_EXPORT(0x02507664, &AwarenessScale::destroy);
+BOTW_EXPORT(0x025076c0, &AwarenessScale::enter_);
+BOTW_EXPORT(0x02507774, &AwarenessScale::leave_);
 BOTW_EXPORT(0x02507804, &AwarenessScale::loadParams_);
 BOTW_EXPORT(0x025078b8, &AwarenessScale::handlePendingChildChange_);
 BOTW_EXPORT(0x025078cc, &AwarenessScale::getChild);

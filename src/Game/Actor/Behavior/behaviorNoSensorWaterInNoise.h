@@ -8,6 +8,7 @@ namespace uking::behavior {
 class NoSensorWaterInNoise : public ksys::act::ai::Behavior {
   public:
     void enter();
+    void calc();
 
   protected:
     BOTW_PAD(0x14, 0x0c);

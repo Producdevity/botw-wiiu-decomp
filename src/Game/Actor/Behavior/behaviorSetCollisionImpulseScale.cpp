@@ -12,4 +12,25 @@ void SetCollisionImpulseScale::leave() {
 
 BOTW_EXPORT(0x029d4b38, &SetCollisionImpulseScale::leave);
 
+SetCollisionImpulseScale* SetCollisionImpulseScale::construct(SetCollisionImpulseScale* self,
+                                                              const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self)
+        self = botw::abi::call<SetCollisionImpulseScale*>(
+            kOperatorNew, static_cast<u32>(sizeof(SetCollisionImpulseScale)));
+    if (self) {
+        botw::abi::call<void>(kBehaviorCtor, self, arg);
+        self->mVtable = gptr<const void>::from_raw(0x10180aacu);
+        self->mScaleParam = gptr<const be<f32>>::from_raw(0u);
+        self->mSavedScale = 1.0f;
+    }
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
+BOTW_EXPORT(0x029d4a40, &SetCollisionImpulseScale::construct);
+
 } // namespace uking::behavior
