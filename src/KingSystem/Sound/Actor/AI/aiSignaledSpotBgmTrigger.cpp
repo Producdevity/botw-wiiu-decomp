@@ -12,6 +12,8 @@ BOTW_CHECK_OFFSET(SignalParamPackBuffer, mCount, 0x680);
 
 class SignaledSpotBgmTrigger : public act::ai::ActionBase {
   public:
+    static constexpr u32 kOperatorNew = 0x0308e578u;
+    static constexpr u32 kAiCtor = 0x037b7cf0u;
     static constexpr u32 kAiDtor = 0x037b7d90u;
     static constexpr u32 kOperatorDelete = 0x0308e6d0u;
     static constexpr u32 kChangeChild = 0x037b8284u;
@@ -25,6 +27,7 @@ class SignaledSpotBgmTrigger : public act::ai::ActionBase {
     static constexpr u32 kGetMapUnitParamInt = 0x030ea0ccu;
     static constexpr u32 kGetMapUnitParamStr = 0x030e9facu;
 
+    static SignaledSpotBgmTrigger* construct(SignaledSpotBgmTrigger* self, const void* param);
     static void destroy(SignaledSpotBgmTrigger* self, s32 flags);
     void enter_();
     void calc_();
@@ -51,6 +54,26 @@ BOTW_CHECK_OFFSET(SignaledSpotBgmTrigger, mChildren, 0x1c);
 BOTW_CHECK_OFFSET(SignaledSpotBgmTrigger, mParamInt, 0x20);
 BOTW_CHECK_OFFSET(SignaledSpotBgmTrigger, mBgmName, 0x24);
 BOTW_CHECK_OFFSET(SignaledSpotBgmTrigger, mPrevSignaled, 0x2c);
+
+SignaledSpotBgmTrigger* SignaledSpotBgmTrigger::construct(SignaledSpotBgmTrigger* self,
+                                                          const void* param) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<SignaledSpotBgmTrigger*>(kOperatorNew, 0x30u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, param);
+    *reinterpret_cast<be<u32>*>(reinterpret_cast<u8*>(self) + 0x0c) = 0x102d4280u;
+    self->mParamInt = nullptr;
+    self->mBgmName = sead::SafeString::fromGuestAddr(0x10263a00u);
+    self->mPrevSignaled = 0;
+    return self;
+#else
+    (void)param;
+    return self;
+#endif
+}
 
 void SignaledSpotBgmTrigger::destroy(SignaledSpotBgmTrigger* self, s32 flags) {
 #if BOTW_GUEST_LAYOUT
@@ -170,6 +193,7 @@ bool SignaledSpotBgmTrigger::checkDerivedRuntimeTypeInfo(const void* type_info) 
 #endif
 }
 
+BOTW_EXPORT(0x0350f440, &SignaledSpotBgmTrigger::construct);
 BOTW_EXPORT(0x0350f4e4, &SignaledSpotBgmTrigger::destroy);
 BOTW_EXPORT(0x0350f540, &SignaledSpotBgmTrigger::enter_);
 BOTW_EXPORT(0x0350f550, &SignaledSpotBgmTrigger::calc_);

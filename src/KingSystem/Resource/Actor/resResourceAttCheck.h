@@ -39,6 +39,7 @@ class AttCheckEachOtherArea : public AttCheck {
 
     bool parse(const CreateArg& arg);
     void calcMtx(const void* actor, void* out_mtx) const;
+    f32 calcMaxRange(const void* actor, const be<f32>* scale) const;
 
     agl::utl::Parameter<bool> mForceEditModelArea;
     agl::utl::Parameter<f32> mRadius;

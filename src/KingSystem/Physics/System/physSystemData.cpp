@@ -17,7 +17,7 @@ void* dynamicCastResource(void* resource, u32 guard_addr, u32 typeinfo_addr, u32
         return nullptr;
     const u32 vtbl = *botw::guest_to_host<be<u32>>(botw::host_to_guest(resource));
     const u32 check_fn = *botw::guest_to_host<be<u32>>(vtbl + 0x0cu);
-    if (!botw::abi::call<bool>(check_fn, resource, typeinfo))
+    if (botw::abi::call<u32>(check_fn, resource, typeinfo) == 0u)
         return nullptr;
     return resource;
 }
@@ -171,5 +171,9 @@ void SystemData::loadRagdollCtrlKeyList(sead::Heap* heap) {
 
 BOTW_EXPORT(0x038dc5ac, &SystemData::loadLayerTableRes);
 BOTW_EXPORT(0x038dc6e0, &SystemData::loadLayerTable);
+BOTW_EXPORT(0x038dc908, &SystemData::loadMaterialTableRes);
+BOTW_EXPORT(0x038dca04, &SystemData::loadSubMaterialTableRes);
+BOTW_EXPORT(0x038dcbd8, &SystemData::loadContactInfoTableRes);
+BOTW_EXPORT(0x038dce58, &SystemData::loadCharacterCtrlTableRes);
 
 } // namespace ksys::phys

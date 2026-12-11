@@ -5,6 +5,11 @@ namespace ksys::snd {
 
 class CustomDuckingStartAction : public act::ai::ActionBase {
   public:
+    static constexpr u32 kSafeStringCopy = 0x030b0cb8u;
+    static constexpr u32 kStartCustomDucking = 0x03575244u;
+    static constexpr u32 kSoundMgrInstance = 0x1047c390u;
+
+    bool oneShot_();
     void loadParams_();
 
     gptr<const be<f32>> mVolume;
@@ -20,6 +25,36 @@ BOTW_CHECK_OFFSET(CustomDuckingStartAction, mFadeInSec, 0x18);
 BOTW_CHECK_OFFSET(CustomDuckingStartAction, mStartDelaySec, 0x1c);
 BOTW_CHECK_OFFSET(CustomDuckingStartAction, mTargetGroups, 0x20);
 BOTW_CHECK_OFFSET(CustomDuckingStartAction, mExceptGroups, 0x28);
+
+bool CustomDuckingStartAction::oneShot_() {
+#if BOTW_GUEST_LAYOUT
+    struct DuckingArg {
+        sead::SafeString target_groups;
+        sead::SafeString except_groups;
+        be<f32> volume;
+        be<f32> fade_out_sec;
+        be<f32> fade_in_sec;
+        be<f32> start_delay_sec;
+    };
+    BOTW_CHECK_SIZE(DuckingArg, 0x20);
+    botw::GuestLocal<DuckingArg> arg;
+    arg->target_groups = sead::SafeString::fromGuestAddr(0x10263a00u);
+    arg->except_groups = sead::SafeString::fromGuestAddr(0x10263a00u);
+    botw::abi::call<void>(kSafeStringCopy, &arg->target_groups, &mTargetGroups);
+    botw::abi::call<void>(kSafeStringCopy, &arg->except_groups, &mExceptGroups);
+    arg->volume = *mVolume;
+    arg->fade_out_sec = *mFadeOutSec;
+    arg->fade_in_sec = *mFadeInSec;
+    arg->start_delay_sec = *mStartDelaySec;
+
+    auto* snd_mgr = botw::guest_to_host<gptr<u8>>(kSoundMgrInstance)->get();
+    void* ducking_mgr = reinterpret_cast<gptr<void>*>(snd_mgr + 0x4c)->get();
+    botw::abi::call<void>(kStartCustomDucking, ducking_mgr, arg.ptr());
+    return true;
+#else
+    return true;
+#endif
+}
 
 void CustomDuckingStartAction::loadParams_() {
 #if BOTW_GUEST_LAYOUT
@@ -52,6 +87,7 @@ void CustomDuckingStartAction::loadParams_() {
 #endif
 }
 
+BOTW_EXPORT(0x034fdab4, &CustomDuckingStartAction::oneShot_);
 BOTW_EXPORT(0x034fdb64, &CustomDuckingStartAction::loadParams_);
 
 } // namespace ksys::snd
