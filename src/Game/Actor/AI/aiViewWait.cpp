@@ -11,6 +11,13 @@ bool ViewWait::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
 
 bool ViewWait::isChangeable() const { return forwardChildBool<0x34u>(this); }
 
+void ViewWait::loadParams_() {
+    getStaticParam(&mTurnStartAngle_s, "TurnStartAngle");
+    getStaticParam(&mCheckOnce_s, "CheckOnce");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0295f99c, &ViewWait::loadParams_);
 BOTW_EXPORT(0x029606d0, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0296070c, &aiPostLeave);
 BOTW_EXPORT(0x02960718, &ViewWait::checkDerivedRuntimeTypeInfo);

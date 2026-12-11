@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class DragonFireRoot : public ksys::act::ai::Ai {
   public:
+    bool reenter_(ksys::act::ai::ActionBase* other);
     void loadParams_();
     void leave_();
 };

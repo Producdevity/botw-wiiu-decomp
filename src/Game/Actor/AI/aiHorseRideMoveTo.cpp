@@ -10,6 +10,15 @@ bool HorseRideMoveTo::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10111bf4u>>(type);
 }
 
+void HorseRideMoveTo::loadParams_() {
+    getStaticParam(&mUpperBodyASSlot_s, "UpperBodyASSlot");
+    getStaticParam(&mLowerBodyASSlot_s, "LowerBodyASSlot");
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mFinRadius_s, "FinRadius");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x026c6938, &HorseRideMoveTo::loadParams_);
 BOTW_EXPORT(0x026c717c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026c71b8, &aiPostLeave);
 BOTW_EXPORT(0x026c71c8, &HorseRideMoveTo::checkDerivedRuntimeTypeInfo);

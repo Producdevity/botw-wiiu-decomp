@@ -12,6 +12,19 @@ bool MoriblinUnarmedBattle::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10129778u>>(type);
 }
 
+void MoriblinUnarmedBattle::loadParams_() {
+    getStaticParam(&mFarDist_s, "FarDist");
+    getStaticParam(&mOutDist_s, "OutDist");
+    getStaticParam(&mBaseDist_s, "BaseDist");
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getStaticParam(&mAttackIntervalIntensity_s, "AttackIntervalIntensity");
+    getStaticParam(&mAttackStartRotate_s, "AttackStartRotate");
+    getStaticParam(&mPursuingAttackInterval_s, "PursuingAttackInterval");
+    getStaticParam(&mPursuingAttackStartAng_s, "PursuingAttackStartAng");
+}
+
+BOTW_EXPORT(0x0276ec50, &MoriblinUnarmedBattle::loadParams_);
 BOTW_EXPORT(0x0276da30, &MoriblinUnarmedBattle::isChangeable);
 BOTW_EXPORT(0x0276f5ac, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0276f5e8, &aiPostLeave);

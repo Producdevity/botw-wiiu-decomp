@@ -2,6 +2,14 @@
 
 namespace uking::ai {
 
+void ArrowStickAndPick::loadParams_() {
+    botw::abi::call<void>(0x0255124cu, this);
+    getDynamicParam(&mStickPos_d, "StickPos");
+    getDynamicParam(&mStickPosDiv_d, "StickPosDiv");
+    getDynamicParam(&mStickActor_d, "StickActor");
+    getDynamicParam(&mStickBodyName_d, "StickBodyName");
+}
+
 bool ArrowStickAndPick::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -12,6 +20,7 @@ bool ArrowStickAndPick::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x024e5b4c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02550514u>);
+BOTW_EXPORT(0x024e5bac, &ArrowStickAndPick::loadParams_);
 BOTW_EXPORT(0x024e68a4, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x024e68e0, &aiPostLeave);
 BOTW_EXPORT(0x024e68f4, &ArrowStickAndPick::checkDerivedRuntimeTypeInfo);

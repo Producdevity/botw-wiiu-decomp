@@ -9,6 +9,13 @@ bool NPCSearch::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10131afcu>>(type);
 }
 
+void NPCSearch::loadParams_() {
+    getDynamicParam(&mIsHearing_d, "IsHearing");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mTarget_d, "Target");
+}
+
+BOTW_EXPORT(0x027c6518, &NPCSearch::loadParams_);
 BOTW_EXPORT(0x027c6114, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x027c76a0, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x027c76dc, &aiPostLeave);

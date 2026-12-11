@@ -11,6 +11,13 @@ bool ViewMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
 
 bool ViewMove::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
 
+void ViewMove::loadParams_() {
+    getStaticParam(&mTurnStartAngle_s, "TurnStartAngle");
+    getStaticParam(&mCheckOnce_s, "CheckOnce");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0295e7cc, &ViewMove::loadParams_);
 BOTW_EXPORT(0x0295e350, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0295f354, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0295f390, &aiPostLeave);

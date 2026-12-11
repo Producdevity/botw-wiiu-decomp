@@ -10,6 +10,12 @@ bool WeaponOnetimeUse::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101711b0u>>(type);
 }
 
+void WeaponOnetimeUse::loadParams_() {
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+}
+
+BOTW_EXPORT(0x029711a0, &WeaponOnetimeUse::loadParams_);
 BOTW_EXPORT(0x02970d44, (&constructAiZero<WeaponOnetimeUse, kAiCtor, 0x10171238u>));
 BOTW_EXPORT(0x02970db4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02971844, &aiHandlePendingChildChange);

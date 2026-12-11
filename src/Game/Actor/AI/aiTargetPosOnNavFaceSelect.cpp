@@ -40,11 +40,17 @@ bool TargetPosOnNavFaceSelect::checkDerivedRuntimeTypeInfo(
 
 bool TargetPosOnNavFaceSelect::isFinished() const { return forwardChildBool<0x2cu>(this); }
 
+void TargetPosOnNavFaceSelect::loadParams_() {
+    getStaticParam(&mCheckDist_s, "SearchRadius");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
 bool TargetPosOnNavFaceSelect::isFailed() const { return forwardChildBool<0x24u>(this); }
 
 BOTW_EXPORT(0x0292dc14, (&constructAiZero<TargetPosOnNavFaceSelect, kAiCtor, 0x10168c44u>));
 BOTW_EXPORT(0x0292dc84, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0292dce0, &TargetPosOnNavFaceSelect::enter_);
+BOTW_EXPORT(0x0292df0c, &TargetPosOnNavFaceSelect::loadParams_);
 BOTW_EXPORT(0x0292e5ac, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0292e5e8, &aiPostLeave);
 BOTW_EXPORT(0x0292e5f4, &TargetPosOnNavFaceSelect::checkDerivedRuntimeTypeInfo);

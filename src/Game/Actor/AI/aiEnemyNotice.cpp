@@ -12,6 +12,12 @@ bool EnemyNotice::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100edff8u>>(type);
 }
 
+void EnemyNotice::loadParams_() {
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getStaticParam(&mTurnStartAngle_s, "TurnStartAngle");
+}
+
+BOTW_EXPORT(0x025cbf0c, &EnemyNotice::loadParams_);
 BOTW_EXPORT(0x025cba50, (&constructAiZero<EnemyNotice, kAiCtor, 0x100ee090u>));
 BOTW_EXPORT(0x025cbf04, &EnemyNotice::leave_);
 BOTW_EXPORT(0x025cc5a0, &aiHandlePendingChildChange);

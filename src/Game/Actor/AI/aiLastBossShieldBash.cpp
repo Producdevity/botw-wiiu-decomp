@@ -10,6 +10,12 @@ bool LastBossShieldBash::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1011d7f8u>>(type);
 }
 
+void LastBossShieldBash::loadParams_() {
+    getDynamicParam(&mIsAttackPatternFixed_d, "IsAttackPatternFixed");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0272129c, &LastBossShieldBash::loadParams_);
 BOTW_EXPORT(0x02720d1c, (&constructAiZero<LastBossShieldBash, kAiCtor, 0x1011d8b8u>));
 BOTW_EXPORT(0x02720d8c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02721de4, &aiHandlePendingChildChange);

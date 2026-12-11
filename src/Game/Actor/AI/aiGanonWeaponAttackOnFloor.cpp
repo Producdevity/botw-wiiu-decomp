@@ -10,6 +10,13 @@ bool GanonWeaponAttackOnFloor::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ff680u>>(type);
 }
 
+void GanonWeaponAttackOnFloor::loadParams_() {
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mCloseDist_s, "CloseDist");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0264bd58, &GanonWeaponAttackOnFloor::loadParams_);
 BOTW_EXPORT(0x0264b5f8, (&constructAiZero<GanonWeaponAttackOnFloor, kAiCtor, 0x100ff7bcu>));
 BOTW_EXPORT(0x0264b690, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0264c5f8, &aiHandlePendingChildChange);

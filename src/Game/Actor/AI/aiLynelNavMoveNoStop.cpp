@@ -10,6 +10,15 @@ bool LynelNavMoveNoStop::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10122768u>>(type);
 }
 
+void LynelNavMoveNoStop::loadParams_() {
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mReachTargetArea_s, "ReachTargetArea");
+    getStaticParam(&mRepathTime_s, "RepathTime");
+    getStaticParam(&mTooFarDist_s, "TooFarDist");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x02745a48, &LynelNavMoveNoStop::loadParams_);
 BOTW_EXPORT(0x027449a4, (&constructAiZero<LynelNavMoveNoStop, kAiCtor, 0x1012287cu>));
 BOTW_EXPORT(0x02744a64, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02746334, &aiHandlePendingChildChange);

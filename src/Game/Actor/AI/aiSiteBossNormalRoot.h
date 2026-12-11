@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class SiteBossNormalRoot : public ksys::act::ai::Ai {
   public:
+    bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(SiteBossNormalRoot, 0x20);

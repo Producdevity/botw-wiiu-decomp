@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiPriestBossLineFormationAppear.h"
 
+#include "Game/Actor/AI/aiGuest.h"
+
 namespace uking::ai {
 
 bool PriestBossLineFormationAppear::checkDerivedRuntimeTypeInfo(
@@ -13,7 +15,19 @@ bool PriestBossLineFormationAppear::checkDerivedRuntimeTypeInfo(
 
 void PriestBossLineFormationAppear::loadParams_() { botw::abi::call<void>(0x028986c0u, this); }
 
+bool PriestBossLineFormationAppear::isChangeable() const {
+    if (*rawPtr(mIsNotChangeable_s) != 0u)
+        return false;
+    const auto* child = vcallSelf<const ksys::act::ai::ActionBase*, 0xd4u>(this);
+    if (virtualCall<u32>(child, 0x0Cu, 5) != 0u)
+        return true;
+    if (*rawPtr(mIsEndChangeable_s) == 0u)
+        return false;
+    return virtualCall<u32>(child, 0x0Cu, 4) != 0u || virtualCall<u32>(child, 0x0Cu, 3) != 0u;
+}
+
 BOTW_EXPORT(0x0282b9bc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x0282bbbc, &PriestBossLineFormationAppear::isChangeable);
 BOTW_EXPORT(0x0282bbb0, &aiPostLeave);
 BOTW_EXPORT(0x0282bcc0, &PriestBossLineFormationAppear::checkDerivedRuntimeTypeInfo);
 

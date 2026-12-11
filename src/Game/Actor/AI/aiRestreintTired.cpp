@@ -10,6 +10,13 @@ bool RestreintTired::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1014ad88u>>(type);
 }
 
+void RestreintTired::loadParams_() {
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mCentralPos_d, "CentralPos");
+    getAITreeVariable(&mIsTryingReturnRestreint_a, "IsTryingReturnRestreint");
+}
+
+BOTW_EXPORT(0x02873bac, &RestreintTired::loadParams_);
 BOTW_EXPORT(0x02873740, (&constructAiZero<RestreintTired, kAiCtor, 0x1014ae2cu>));
 BOTW_EXPORT(0x028737b4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02874310, &aiHandlePendingChildChange);

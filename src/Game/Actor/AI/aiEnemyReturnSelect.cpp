@@ -14,6 +14,12 @@ bool EnemyReturnSelect::isFinished() const { return forwardChildBool<0x2cu>(this
 
 bool EnemyReturnSelect::isFailed() const { return forwardChildBool<0x24u>(this); }
 
+void EnemyReturnSelect::loadParams_() {
+    getStaticParam(&mNotReturnDist_s, "NotReturnDist");
+    getDynamicParam(&mCentralPos_d, "CentralPos");
+}
+
+BOTW_EXPORT(0x025e2a00, &EnemyReturnSelect::loadParams_);
 BOTW_EXPORT(0x025e27a8, (&constructAiZero<EnemyReturnSelect, kAiCtor, 0x100f0bf0u>));
 BOTW_EXPORT(0x025e2818, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x025e2eec, &aiHandlePendingChildChange);

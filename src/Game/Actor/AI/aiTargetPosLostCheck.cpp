@@ -16,6 +16,15 @@ bool TargetPosLostCheck::isFinished() const { return forwardChildBool<0x2cu>(thi
 
 bool TargetPosLostCheck::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
 
+void TargetPosLostCheck::loadParams_() {
+    getStaticParam(&mLostTimer_s, "LostTimer");
+    getStaticParam(&mLostVMin_s, "LostVMin");
+    getStaticParam(&mLostVMax_s, "LostVMax");
+    getStaticParam(&mLostRange_s, "LostRange");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0292cc90, &TargetPosLostCheck::loadParams_);
 BOTW_EXPORT(0x0292c744, (&constructAiZero<TargetPosLostCheck, kAiCtor, 0x1016890cu>));
 BOTW_EXPORT(0x0292c804, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0292d390, &aiHandlePendingChildChange);

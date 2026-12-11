@@ -7,10 +7,19 @@ namespace uking::ai {
 
 class AirOctaBoardBurn : public ksys::act::ai::Ai {
   public:
+    bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x10]{};
+    be<u32> mPad20{};
+    gptr<const be<u8>> mIsEndChangeable_s{};
+    gptr<const be<u8>> mIsNotChangeable_s{};
+    be<u32> mPad2c{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(AirOctaBoardBurn, mIsEndChangeable_s, 0x24);
+        BOTW_CHECK_OFFSET(AirOctaBoardBurn, mIsNotChangeable_s, 0x28);
+    }
 };
 BOTW_CHECK_SIZE(AirOctaBoardBurn, 0x30);
 

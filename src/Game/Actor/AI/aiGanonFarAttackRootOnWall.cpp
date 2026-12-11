@@ -12,6 +12,13 @@ bool GanonFarAttackRootOnWall::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100fd6d4u>>(type);
 }
 
+void GanonFarAttackRootOnWall::loadParams_() {
+    getStaticParam(&mPillarMax_s, "PillarMax");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mViewPos_d, "ViewPos");
+}
+
+BOTW_EXPORT(0x0263d2f4, &GanonFarAttackRootOnWall::loadParams_);
 BOTW_EXPORT(0x0263bf74, (&constructAiZero<GanonFarAttackRootOnWall, kAiCtor, 0x100fd95cu>));
 BOTW_EXPORT(0x0263c008, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0263d2f0, &GanonFarAttackRootOnWall::leave_);

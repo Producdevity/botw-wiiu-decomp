@@ -27,9 +27,15 @@ bool BocoblinBackStepAttack::checkDerivedRuntimeTypeInfo(
 
 bool BocoblinBackStepAttack::isFinished() const { return forwardOrFlagBool<0x01u, 0x2cu>(this); }
 
+void BocoblinBackStepAttack::loadParams_() {
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mAttackRate_s, "AttackPer");
+}
+
 BOTW_EXPORT(0x025160b4, (&constructAiZero<BocoblinBackStepAttack, kAiCtor, 0x100d50d4u>));
 BOTW_EXPORT(0x02516124, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02516178, &BocoblinBackStepAttack::isChangeable);
+BOTW_EXPORT(0x025161b4, &BocoblinBackStepAttack::loadParams_);
 BOTW_EXPORT(0x02516500, &BocoblinBackStepAttack::enter_);
 BOTW_EXPORT(0x02516e0c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02516e48, &aiPostLeave);

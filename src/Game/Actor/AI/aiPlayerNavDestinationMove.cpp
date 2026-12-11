@@ -68,8 +68,16 @@ bool PlayerNavDestinationMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101dfb1cu>>(type);
 }
 
+void PlayerNavDestinationMove::loadParams_() {
+    getDynamicParam(&mTargetX_d, "DestPosX");
+    getDynamicParam(&mTargetY_d, "DestPosY");
+    getDynamicParam(&mTargetZ_d, "DestPosZ");
+    getDynamicParam(&mStickValue_d, "StickValue");
+}
+
 BOTW_EXPORT(0x02d08fa0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02d092d4, &PlayerNavDestinationMove::enter_);
+BOTW_EXPORT(0x02d09810, &PlayerNavDestinationMove::loadParams_);
 BOTW_EXPORT(0x02d0a01c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02d0a058, &aiPostLeave);
 BOTW_EXPORT(0x02d0a064, &PlayerNavDestinationMove::checkDerivedRuntimeTypeInfo);

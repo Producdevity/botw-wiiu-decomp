@@ -14,6 +14,17 @@ bool SetTargetPosForAngryKokko::isFailed() const { return forwardChildBool<0x24u
 
 bool SetTargetPosForAngryKokko::isFinished() const { return forwardChildBool<0x2cu>(this); }
 
+void SetTargetPosForAngryKokko::loadParams_() {
+    getStaticParam(&mUpdateTargetInterval_s, "UpdateTargetInterval");
+    getStaticParam(&mMaxUpdateNum_s, "MaxUpdateNum");
+    getStaticParam(&mAddLength_s, "AddLength");
+    getStaticParam(&mHeightOffset_s, "HeightOffset");
+    getStaticParam(&mRandRange_s, "RandRange");
+    getStaticParam(&mRandRate_s, "RandRate");
+    getDynamicParam(&mTargetActor_d, "TargetActor");
+}
+
+BOTW_EXPORT(0x0289abf0, &SetTargetPosForAngryKokko::loadParams_);
 BOTW_EXPORT(0x0289a214, (&constructAiZero<SetTargetPosForAngryKokko, kAiCtor, 0x10151f1cu>));
 BOTW_EXPORT(0x0289a2e0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0289b330, &aiHandlePendingChildChange);
