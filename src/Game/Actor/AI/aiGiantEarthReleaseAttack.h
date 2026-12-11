@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GiantEarthReleaseAttack : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool init_(sead::Heap* heap);

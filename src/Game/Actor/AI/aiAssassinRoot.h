@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class AssassinRoot : public ksys::act::ai::Ai {
   public:
+    void calc_();
     void loadParams_();
 
     void leave_();

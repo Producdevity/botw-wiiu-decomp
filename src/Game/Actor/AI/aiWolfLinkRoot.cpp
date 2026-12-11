@@ -1,5 +1,6 @@
-#include "Game/Actor/AI/aiWolfLinkRoot.h"
+#include "Game/Actor/AI/aiActorView.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiWolfLinkRoot.h"
 
 namespace uking::ai {
 
@@ -9,6 +10,19 @@ using WolfActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10488100u, 0x1048810
 using WolfAsCtrlTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10486254u, 0x10486510u, 0x10176774u>;
 
 } // namespace
+
+bool WolfLinkRoot::init_(sead::Heap* heap) {
+    (void)heap;
+    mField98 = 0u;
+    auto* wolf = dynamicCast<WolfActorTypeNode>(rawPtr(mActor), 0xe8u);
+    mWolfActor = wolf;
+    if (!wolf)
+        return false;
+    auto* gparam = rawPtr(rawPtr(actorView(wolf)->mParamHandler)->mGParamList);
+    auto* obj = getGParamListObj(gparam, 73u);
+    mWolfParamObj = obj;
+    return obj != nullptr;
+}
 
 void WolfLinkRoot::leave_() {
     auto* as_ctrl = virtualCall<void*>(static_cast<void*>(mActor), 0xE8u, 126);
@@ -28,6 +42,7 @@ bool WolfLinkRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101766ecu>>(type);
 }
 
+BOTW_EXPORT(0x0299b9ec, &WolfLinkRoot::init_);
 BOTW_EXPORT(0x0299c034, &WolfLinkRoot::leave_);
 BOTW_EXPORT(0x0299d084, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0299d0c0, &aiPostLeave);

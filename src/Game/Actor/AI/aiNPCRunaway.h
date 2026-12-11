@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NPCRunaway : public ksys::act::ai::Ai {
   public:
+    bool init_(sead::Heap* heap);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -21,6 +22,8 @@ class NPCRunaway : public ksys::act::ai::Ai {
     gptr<be<bool>> mIsReturnFromDemo_d{};
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<sead::Vector3f> mTargetVel_d{};
+    gptr<void> mNpcActor{};
+    be<u32> mGParamValue{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCRunaway, mReleaseDistance_s, 0x20);
@@ -32,8 +35,10 @@ class NPCRunaway : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NPCRunaway, mIsReturnFromDemo_d, 0x38);
         BOTW_CHECK_OFFSET(NPCRunaway, mTargetPos_d, 0x3c);
         BOTW_CHECK_OFFSET(NPCRunaway, mTargetVel_d, 0x40);
+        BOTW_CHECK_OFFSET(NPCRunaway, mNpcActor, 0x44);
+        BOTW_CHECK_OFFSET(NPCRunaway, mGParamValue, 0x48);
     }
 };
-BOTW_CHECK_SIZE(NPCRunaway, 0x44);
+BOTW_CHECK_SIZE(NPCRunaway, 0x4c);
 
 } // namespace uking::ai

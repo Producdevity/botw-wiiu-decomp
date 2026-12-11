@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NPCConfront : public ksys::act::ai::Ai {
   public:
+    bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
 
@@ -24,6 +25,7 @@ class NPCConfront : public ksys::act::ai::Ai {
     gptr<be<bool>> mIsNeedUnEquipWeapon_d{};
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<ksys::act::BaseProcLink> mTerrorEmitter_d{};
+    u8 mField4c{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCConfront, mCounterGuardCount_s, 0x20);
@@ -37,8 +39,9 @@ class NPCConfront : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NPCConfront, mIsNeedUnEquipWeapon_d, 0x40);
         BOTW_CHECK_OFFSET(NPCConfront, mTargetPos_d, 0x44);
         BOTW_CHECK_OFFSET(NPCConfront, mTerrorEmitter_d, 0x48);
+        BOTW_CHECK_OFFSET(NPCConfront, mField4c, 0x4c);
     }
 };
-BOTW_CHECK_SIZE(NPCConfront, 0x4c);
+BOTW_CHECK_SIZE(NPCConfront, 0x50);
 
 } // namespace uking::ai

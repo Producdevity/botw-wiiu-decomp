@@ -1,8 +1,37 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGanonThrowActorRoot.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace {
+
+struct GanonThrowActorView {
+    BOTW_PAD(0x00, 0xbf0);
+    u8 mPartsMgr[0x04]{};
+};
+BOTW_CHECK_OFFSET(GanonThrowActorView, mPartsMgr, 0xbf0);
+
+} // namespace
+
+bool GanonThrowActorRoot::init_(sead::Heap* heap) {
+    using GanonActorType = sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x100ff060u>;
+    auto* ganon =
+        reinterpret_cast<GanonThrowActorView*>(dynamicCast<GanonActorType>(rawPtr(mActor), 0xe8u));
+    if (!ganon)
+        return false;
+    if (botw::abi::call<bool>(0x0294ba8cu))
+        return true;
+
+    botw::abi::call<void>(0x03126af4u, ganon->mPartsMgr, &mRegisterPartsName_s, heap);
+    void* obj = botw::abi::call<void*>(0x0264772cu, this, 0u);
+    if (!obj)
+        return false;
+
+    botw::abi::call<void>(0x03126e5cu, ganon->mPartsMgr, &mRegisterPartsName_s, obj);
+    return true;
+}
 
 void GanonThrowActorRoot::loadParams_() {
     getStaticParam(&mAttackDamage_s, "AttackDamage");
@@ -26,6 +55,7 @@ bool GanonThrowActorRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100feff0u>>(type);
 }
 
+BOTW_EXPORT(0x02647c58, &GanonThrowActorRoot::init_);
 BOTW_EXPORT(0x026485a4, &GanonThrowActorRoot::loadParams_);
 
 BOTW_EXPORT(0x026496ec, &aiHandlePendingChildChange);

@@ -9,6 +9,7 @@ class ChangeWeatherTagRoot : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     void leave_();
@@ -26,6 +27,7 @@ class ChangeWeatherTagRoot : public ksys::act::ai::Ai {
     gptr<const be<bool>> mCloudShadowOff_m{};
     gptr<const be<bool>> mBluffThunderOff_m{};
     gptr<const be<bool>> mFogMinusCorrection_m{};
+    u8 mField50{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(ChangeWeatherTagRoot, mWeather_m, 0x20);
@@ -40,8 +42,9 @@ class ChangeWeatherTagRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(ChangeWeatherTagRoot, mCloudShadowOff_m, 0x44);
         BOTW_CHECK_OFFSET(ChangeWeatherTagRoot, mBluffThunderOff_m, 0x48);
         BOTW_CHECK_OFFSET(ChangeWeatherTagRoot, mFogMinusCorrection_m, 0x4c);
+        BOTW_CHECK_OFFSET(ChangeWeatherTagRoot, mField50, 0x50);
     }
 };
-BOTW_CHECK_SIZE(ChangeWeatherTagRoot, 0x50);
+BOTW_CHECK_SIZE(ChangeWeatherTagRoot, 0x54);
 
 } // namespace uking::ai

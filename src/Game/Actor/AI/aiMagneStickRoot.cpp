@@ -47,6 +47,11 @@ void MagneStickRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x02c1b560u, actor, ignore);
 }
 
+void MagneStickRoot::leave_() {
+    if (auto* mgr = rawPtr(botw::global_at<gptr<void>, 0x10463748u>()))
+        botw::abi::call<void>(0x02a19a0cu, mgr, rawPtr(mActor));
+}
+
 void MagneStickRoot::loadParams_() {
     getStaticParam(&mDefaultConnectionDistance_s, "DefaultConnectionDistance");
     getStaticParam(&mCollideRadiusFactor_s, "CollideRadiusFactor");
@@ -66,6 +71,7 @@ bool MagneStickRoot::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x0275a438, &MagneStickRoot::enter_);
+BOTW_EXPORT(0x0275a820, &MagneStickRoot::leave_);
 BOTW_EXPORT(0x0275a83c, &MagneStickRoot::loadParams_);
 
 BOTW_EXPORT(0x0275a378, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);

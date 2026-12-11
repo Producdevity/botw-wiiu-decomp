@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GanonThrowActorRoot : public ksys::act::ai::Ai {
   public:
+    bool init_(sead::Heap* heap);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

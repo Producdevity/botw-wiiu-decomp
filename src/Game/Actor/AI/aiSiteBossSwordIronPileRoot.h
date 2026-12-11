@@ -9,6 +9,7 @@ class SiteBossSwordIronPileRoot : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 
@@ -21,6 +22,15 @@ class SiteBossSwordIronPileRoot : public ksys::act::ai::Ai {
     gptr<const be<s32>> mAttackPowerForPlayer_m{};
     gptr<const be<s32>> mAtMinDamage_m{};
     sead::SafeString mActorName_m{};
+    be<u8> mFlag44{};
+    be<u8> mFlag45{};
+    be<u8> mFlag46{};
+    BOTW_PAD(0x47, 0x01);
+    be<f32> mField48{};
+    be<f32> mAngle{};
+    be<f32> mWaitTimer0{};
+    be<f32> mWaitTimer1{};
+    be<f32> mField58{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mFallWaitCount_s, 0x20);
@@ -31,8 +41,16 @@ class SiteBossSwordIronPileRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mAttackPowerForPlayer_m, 0x34);
         BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mAtMinDamage_m, 0x38);
         BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mActorName_m, 0x3c);
+        BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mFlag44, 0x44);
+        BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mFlag45, 0x45);
+        BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mFlag46, 0x46);
+        BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mField48, 0x48);
+        BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mAngle, 0x4c);
+        BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mWaitTimer0, 0x50);
+        BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mWaitTimer1, 0x54);
+        BOTW_CHECK_OFFSET(SiteBossSwordIronPileRoot, mField58, 0x58);
     }
 };
-BOTW_CHECK_SIZE(SiteBossSwordIronPileRoot, 0x44);
+BOTW_CHECK_SIZE(SiteBossSwordIronPileRoot, 0x5c);
 
 } // namespace uking::ai

@@ -10,6 +10,7 @@ class SiteBossFlameBall : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
@@ -23,6 +24,11 @@ class SiteBossFlameBall : public ksys::act::ai::Ai {
     gptr<const be<bool>> mIsInfluence_s{};
     gptr<const be<s32>> mCount_m{};
     gptr<const sead::Vector3f> mPosOffset_m{};
+    be<f32> mDelayTimer{};
+    be<f32> mMaxTimer{};
+    be<u8> mFlag134{};
+    be<u8> mFlag135{};
+    BOTW_PAD(0x136, 0x02);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossFlameBall, mChemicalIndex_s, 0x10c);
@@ -33,8 +39,12 @@ class SiteBossFlameBall : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(SiteBossFlameBall, mIsInfluence_s, 0x120);
         BOTW_CHECK_OFFSET(SiteBossFlameBall, mCount_m, 0x124);
         BOTW_CHECK_OFFSET(SiteBossFlameBall, mPosOffset_m, 0x128);
+        BOTW_CHECK_OFFSET(SiteBossFlameBall, mDelayTimer, 0x12c);
+        BOTW_CHECK_OFFSET(SiteBossFlameBall, mMaxTimer, 0x130);
+        BOTW_CHECK_OFFSET(SiteBossFlameBall, mFlag134, 0x134);
+        BOTW_CHECK_OFFSET(SiteBossFlameBall, mFlag135, 0x135);
     }
 };
-BOTW_CHECK_SIZE(SiteBossFlameBall, 0x12c);
+BOTW_CHECK_SIZE(SiteBossFlameBall, 0x138);
 
 } // namespace uking::ai

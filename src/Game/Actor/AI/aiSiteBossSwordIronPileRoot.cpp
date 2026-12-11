@@ -92,6 +92,34 @@ bool SiteBossSwordIronPileRoot::init_(sead::Heap* heap) {
     return true;
 }
 
+struct IronPileActorView {
+    BOTW_PAD(0x00, 0xf4);
+    gptr<void> mPhysics{};
+};
+BOTW_CHECK_OFFSET(IronPileActorView, mPhysics, 0xf4);
+
+void SiteBossSwordIronPileRoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    const f32 wait_count = static_cast<f32>(static_cast<f64>(static_cast<f32>(*mFallWaitCount_s)));
+    mField58 = -1.0f;
+    mWaitTimer1 = wait_count;
+    mField48 = 0.0f;
+    mWaitTimer0 = wait_count;
+    mAngle = randomF32(globalRandom()) * 6.2831854820251465f;
+    auto* actor = reinterpret_cast<const IronPileActorView*>(rawPtr(mActor));
+    if (void* phys = rawPtr(actor->mPhysics)) {
+        botw::abi::call<void>(0x03489294u, phys, 2u);
+        const void* vec = &botw::global_at<u8, 0x10549dd0u>();
+        constexpr f32 kEps = 1.1920928955078125e-07f;
+        botw::abi::call<void>(0x03489708u, phys, vec, kEps);
+        botw::abi::call<void>(0x03489868u, phys, vec, kEps);
+    }
+    aiChangeChildRaw(this, rodataStr<0x1015ad00u>("\345\276\205\346\251\237"));
+    mFlag44 = 0u;
+    mFlag46 = 0u;
+    mFlag45 = 0u;
+}
+
 void SiteBossSwordIronPileRoot::leave_() {
     if (!botw::abi::call<bool>(0x0378af4cu, rawPtr(mActor)))
         return;
@@ -117,6 +145,7 @@ void SiteBossSwordIronPileRoot::loadParams_() {
 }
 
 BOTW_EXPORT(0x028e1560, &SiteBossSwordIronPileRoot::init_);
+BOTW_EXPORT(0x028e16bc, &SiteBossSwordIronPileRoot::enter_);
 BOTW_EXPORT(0x028e24a4, &SiteBossSwordIronPileRoot::leave_);
 BOTW_EXPORT(0x028e25f0, &SiteBossSwordIronPileRoot::loadParams_);
 BOTW_EXPORT(0x028e291c, &SiteBossSwordIronPileRoot::checkDerivedRuntimeTypeInfo);

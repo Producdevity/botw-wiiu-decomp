@@ -1,6 +1,25 @@
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiMagneGrabSelect.h"
 
 namespace uking::ai {
+
+void MagneGrabSelect::enter_(ksys::act::ai::InlineParamPack* params) {
+    auto* grab = virtualCall<void*>(rawPtr(mActor), 0xe8u, 127u);
+    if (grab && virtualCall<bool>(grab, 0x0u, 2u))
+        aiChangeChildRaw(this, rodataStr<0x1012532cu>("掴まれ"), params);
+    else
+        aiChangeChildRaw(this, rodataStr<0x10125324u>("離れ"), params);
+}
+
+void MagneGrabSelect::calc_() {
+    if (!aiIsChildChangeable(vcallGetCurrentChild()))
+        return;
+    auto* grab = virtualCall<void*>(rawPtr(mActor), 0xe8u, 127u);
+    if (grab && virtualCall<bool>(grab, 0x0u, 2u))
+        aiChangeChildRaw(this, rodataStr<0x10125340u>("掴まれ"));
+    else
+        aiChangeChildRaw(this, rodataStr<0x10125338u>("離れ"));
+}
 
 bool MagneGrabSelect::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -16,6 +35,8 @@ bool MagneGrabSelect::isFailed() const { return forwardChildBool<0x24u>(this); }
 
 BOTW_EXPORT(0x02758940, (&constructAiZero<MagneGrabSelect, kAiCtor, 0x10125354u>));
 BOTW_EXPORT(0x027589a4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x02758a00, &MagneGrabSelect::enter_);
+BOTW_EXPORT(0x02758a94, &MagneGrabSelect::calc_);
 BOTW_EXPORT(0x02758bc0, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02758bfc, &aiPostLeave);
 BOTW_EXPORT(0x02758c08, &MagneGrabSelect::checkDerivedRuntimeTypeInfo);

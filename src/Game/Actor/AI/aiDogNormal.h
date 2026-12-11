@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class DogNormal : public ksys::act::ai::Ai {
   public:
+    bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
@@ -33,6 +34,14 @@ class DogNormal : public ksys::act::ai::Ai {
     gptr<const be<f32>> mAngleTurnToPlayer_s{};
     be<f32> mFriendTickTimer{};
     be<f32> mFriendTickDuration{};
+    BOTW_PAD(0x2e8, 0x1c);
+    be<u32> mHomePosX{};
+    be<u32> mHomePosY{};
+    be<u32> mHomePosZ{};
+    be<f32> mHomeGroundY{};
+    BOTW_PAD(0x314, 0x08);
+    be<u16> mDogFlags{};
+    BOTW_PAD(0x31e, 0x02);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DogNormal, mNumFriendlyFoodForLeadTreasure_s, 0x29c);
@@ -54,8 +63,13 @@ class DogNormal : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(DogNormal, mAngleTurnToPlayer_s, 0x2dc);
         BOTW_CHECK_OFFSET(DogNormal, mFriendTickTimer, 0x2e0);
         BOTW_CHECK_OFFSET(DogNormal, mFriendTickDuration, 0x2e4);
+        BOTW_CHECK_OFFSET(DogNormal, mHomePosX, 0x304);
+        BOTW_CHECK_OFFSET(DogNormal, mHomePosY, 0x308);
+        BOTW_CHECK_OFFSET(DogNormal, mHomePosZ, 0x30c);
+        BOTW_CHECK_OFFSET(DogNormal, mHomeGroundY, 0x310);
+        BOTW_CHECK_OFFSET(DogNormal, mDogFlags, 0x31c);
     }
 };
-BOTW_CHECK_SIZE(DogNormal, 0x2e8);
+BOTW_CHECK_SIZE(DogNormal, 0x320);
 
 } // namespace uking::ai

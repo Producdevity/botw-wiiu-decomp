@@ -1,6 +1,14 @@
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiNPCTalkBalloon.h"
 
 namespace uking::ai {
+
+void NPCTalkBalloon::leave_() {
+    if (auto* mgr = rawPtr(botw::global_at<gptr<void>, 0x1047b054u>())) {
+        if (botw::abi::call<bool>(0x035fd888u, mgr, rawPtr(mActor)))
+            botw::abi::call<void>(0x035fed0cu, mgr, rawPtr(mActor), 0u);
+    }
+}
 
 bool NPCTalkBalloon::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -11,6 +19,7 @@ bool NPCTalkBalloon::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x027c96a4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x027ca158, &NPCTalkBalloon::leave_);
 BOTW_EXPORT(0x027cad40, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x027cad7c, &aiPostLeave);
 BOTW_EXPORT(0x027cad88, &NPCTalkBalloon::checkDerivedRuntimeTypeInfo);

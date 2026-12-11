@@ -1,8 +1,17 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiPriestBossNormalReaction.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+void PriestBossNormalReaction::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x025a1ce8u, this, params);
+    if (auto* dmg = virtualCall<void*>(rawPtr(mActor), 0xe8u, 126u))
+        virtualCall<void>(dmg, 0x1cu, 10u, 0u, mField48);
+    mField6d = 0u;
+    *rawPtr(mPriestBossUrbosasFuryEShock_a) = false;
+}
 
 void PriestBossNormalReaction::loadParams_() {
     botw::abi::call<void>(0x025a1c34u, this); // uking::ai::EnemyDefaultReaction::loadParams_
@@ -22,6 +31,7 @@ bool PriestBossNormalReaction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10141270u>>(type);
 }
 
+BOTW_EXPORT(0x02833578, &PriestBossNormalReaction::enter_);
 BOTW_EXPORT(0x02833aec, &PriestBossNormalReaction::loadParams_);
 
 BOTW_EXPORT(0x02833570, &PriestBossNormalReaction::init_);

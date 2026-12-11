@@ -10,6 +10,7 @@ class TargetActorDistanceSelect : public ksys::act::ai::Ai {
     bool isFailed() const;
     bool isFinished() const;
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

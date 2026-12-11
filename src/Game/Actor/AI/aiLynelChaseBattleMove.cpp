@@ -13,6 +13,18 @@ void LynelChaseBattleMove::loadParams_() {
 
 bool LynelChaseBattleMove::init_(sead::Heap* heap) { return true; }
 
+void LynelChaseBattleMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mField3c = 20.0f;
+    mField40 = -1.0f;
+    mField38 = 20.0f;
+    botw::abi::call<void>(0x0273f1d0u, this);
+    if (botw::abi::call<bool>(0x0273f280u, this))
+        botw::abi::call<void>(0x0273f2a4u, this);
+    else
+        botw::abi::call<void>(0x0273f354u, this);
+}
+
 void LynelChaseBattleMove::leave_() {}
 
 bool LynelChaseBattleMove::checkDerivedRuntimeTypeInfo(
@@ -27,6 +39,7 @@ BOTW_EXPORT(0x0273fe98, &LynelChaseBattleMove::loadParams_);
 
 BOTW_EXPORT(0x0273f174, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0273f1c8, &LynelChaseBattleMove::init_);
+BOTW_EXPORT(0x0273f404, &LynelChaseBattleMove::enter_);
 BOTW_EXPORT(0x0273fe94, &LynelChaseBattleMove::leave_);
 BOTW_EXPORT(0x02740314, &LynelChaseBattleMove::checkDerivedRuntimeTypeInfo);
 

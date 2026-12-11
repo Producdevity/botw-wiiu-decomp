@@ -82,6 +82,19 @@ template <typename Node, typename T> T* dynamicCast(T* obj, u32 vptr_offset) {
 
 inline sead::Random* globalRandom() { return botw::global_at<gptr<sead::Random>, 0x1046c948u>(); }
 
+inline u32 randomU32(sead::Random* rng, u32 max) {
+    const u32 r = botw::abi::call<u32>(0x030c499cu, rng);
+    return static_cast<u32>((static_cast<u64>(r) * static_cast<u64>(max)) >> 32);
+}
+
+inline f32 randomF32(sead::Random* rng) {
+    const u32 r = botw::abi::call<u32>(0x030c499cu, rng);
+    const u32 bits = (r >> 9) | 0x3f800000u;
+    f32 f{};
+    std::memcpy(&f, &bits, sizeof(f));
+    return f - 1.0f;
+}
+
 // Returns the guest .rodata string pointer under BOTW_GUEST_LAYOUT (needed when a string contains
 // non-ASCII UTF-8 bytes such as Japanese child names) and the literal under BOTW_NATIVE_LAYOUT.
 template <u32 GuestAddr> inline const char* rodataStr(const char* literal) {
