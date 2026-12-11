@@ -30,6 +30,7 @@ class Rail {
     static constexpr u32 kVtableAddr = 0x10286ac8u;
 
     static Rail* construct(Rail* self);
+    void init(const void* mubin_iter, sead::Heap* heap);
     bool parse(MubinIter* iter);
     RailBasePoint* allocBasePoint(sead::Heap* heap);
     RailPoint* allocPoint(sead::Heap* heap);
@@ -37,13 +38,17 @@ class Rail {
     be<u32> mFlags;
     be<u32> mHashId;
     gptr<const char> mUniqueName;
-    BOTW_PAD(0x0c, 0x10);
+    be<s32> mPointCount;
+    gptr<gptr<void>> mPoints;
+    BOTW_PAD(0x14, 0x08);
     gptr<const void> mVtable;
 };
 BOTW_CHECK_SIZE(Rail, 0x20);
 BOTW_CHECK_OFFSET(Rail, mFlags, 0x00);
 BOTW_CHECK_OFFSET(Rail, mHashId, 0x04);
 BOTW_CHECK_OFFSET(Rail, mUniqueName, 0x08);
+BOTW_CHECK_OFFSET(Rail, mPointCount, 0x0c);
+BOTW_CHECK_OFFSET(Rail, mPoints, 0x10);
 BOTW_CHECK_OFFSET(Rail, mVtable, 0x1c);
 
 class RailRoute : public Rail {
