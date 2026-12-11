@@ -81,7 +81,7 @@ bool GuestArena::init(const RpxImage* rpx, std::string& error) {
             bool writable = (s.flags & SHF_WRITE) != 0;
             const uint8_t* src = (s.type == SHT_NOBITS || s.data.empty()) ? nullptr : s.data.data();
             map_extra_region(s.addr, src, s.size, writable);
-            if (writable) {
+            if (writable && (s.type == SHT_NOBITS || s.name == ".data" || s.name == ".sdata")) {
                 bss_ranges_.emplace_back(s.addr, s.addr + s.size);
             }
         }
