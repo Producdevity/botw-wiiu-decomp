@@ -49,7 +49,8 @@ inline bool read_bounded_cstr(const GuestArena& arena, uint32_t addr, std::strin
 }
 
 inline void compute_mock_return(uint64_t iter_seed, uint32_t iter, uint32_t seq, uint32_t target,
-                                const std::vector<uint32_t>* const_hints, uint32_t& out_r3,
+                                const std::vector<uint32_t>* const_hints,
+                                const std::vector<uint32_t>* str_hints, uint32_t& out_r3,
                                 uint32_t& out_r4, double& out_f1) {
     SplitMix64 rng(iter_seed ^ (uint64_t(seq) * 0x9e3779b97f4a7c15ull) ^ (uint64_t(target) << 17));
     uint32_t pick = rng.u32();
@@ -75,9 +76,12 @@ inline void compute_mock_return(uint64_t iter_seed, uint32_t iter, uint32_t seq,
         out_f1 = static_cast<double>(rng.f32_nice());
         return;
     }
-    // On iter % 13 == 0 or iter % 5 == 0, bias pointer/count mocks toward valid heap pointers
-    // so chains of virtual/dynamic-param/getComponent lookups stay non-faulting across all calls.
-    if (((iter % 13u) == 0 || (iter % 5u) == 0) && iter > 0) {
+    const bool str_hint_iter = str_hints && !str_hints->empty() &&
+                               ((iter % 23u) == 0 || (str_hints->size() > 32u && (iter % 7u) == 0));
+    // On iter % 13 == 0, iter % 5 == 0, or str_hint_iter, bias pointer/count mocks toward valid
+    // heap pointers so chains of virtual/dynamic-param/getComponent/SafeString* lookups stay
+    // non-faulting across all calls.
+    if (((iter % 13u) == 0 || (iter % 5u) == 0 || str_hint_iter) && iter > 0) {
         switch (pick & 7u) {
         case 0:
             out_r3 = 0u;
@@ -149,8 +153,13 @@ inline void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t 
         uint32_t v;
         if (str_hint_iter) {
             uint32_t r = rng.u32();
-            if (i % 16 == 4 || i % 16 == 12) {
-                // Keep small/negative counts at +4/+12 so .rodata ptrs (positive s32) don't hang
+            if (i % 16 == 4) {
+                // Place a valid heap pointer at +4 so sead::SafeString::mVtable (+4) stays
+                // non-faulting on assureTerminationImpl_() while remaining negative as s32
+                // (HEAP_BASE = 0x88000000) so signed-count loops exit immediately.
+                v = GuestArena::HEAP_BASE + ((r >> 2) % ptr_slots) * 16u;
+            } else if (i % 16 == 12) {
+                // Keep small/negative counts at +12 so .rodata ptrs (positive s32) don't hang
                 // signed-count loops.
                 static constexpr uint32_t SAFE_COUNTS[] = {0u, 1u, 2u, 0xFFFFFFFFu};
                 v = SAFE_COUNTS[r & 3u];
@@ -266,7 +275,7 @@ inline FunctionHints collect_func_hints(const GuestArena& arena, uint32_t entry,
     bool hi_valid[32] = {};
 
     auto add_const = [&](uint32_t v) {
-        if (out.consts.size() >= 64u)
+        if (out.consts.size() >= 96u)
             return;
         // Skip .rodata/.data/.bss pointers and general .text addresses, while preserving
         // MessageType-shaped constants (0x020000xx..0x040000xx) whose bits 16..23 are zero.
@@ -299,10 +308,16 @@ inline FunctionHints collect_func_hints(const GuestArena& arena, uint32_t entry,
         uint32_t uimm = w & 0xFFFFu;
 
         if (op == 10u) { // cmplwi
-            add_const(uimm);
-            if (uimm > 0u)
-                add_const(uimm - 1u);
-            add_const(uimm + 1u);
+            if (uimm > 0u && uimm <= 32u) {
+                for (uint32_t k = 0u; k <= uimm; ++k)
+                    add_const(k);
+                add_const(uimm + 1u);
+            } else {
+                add_const(uimm);
+                if (uimm > 0u)
+                    add_const(uimm - 1u);
+                add_const(uimm + 1u);
+            }
             continue;
         }
         if (op == 11u) { // cmpwi

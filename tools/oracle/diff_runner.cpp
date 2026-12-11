@@ -88,6 +88,7 @@ struct MockContext {
     const GuestArena* arena = nullptr;
     const std::unordered_map<uint32_t, BotwThunkFn>* follow_thunks = nullptr;
     const std::vector<uint32_t>* const_hints = nullptr;
+    const std::vector<uint32_t>* str_hints = nullptr;
     std::vector<CandCallEvent> cand_calls;
 };
 
@@ -143,7 +144,7 @@ void cand_external_handler(uint32_t target, BotwCallArgs* args, bool is_tail) {
     }
     g_mock->cand_calls.push_back(std::move(ev));
     compute_mock_return(g_mock->iter_seed, g_mock->iter, g_mock->seq++, target, g_mock->const_hints,
-                        args->ret_r3, args->ret_r4, args->ret_f1);
+                        g_mock->str_hints, args->ret_r3, args->ret_r4, args->ret_f1);
 }
 
 std::string json_escape(const std::string& s) {
@@ -579,8 +580,8 @@ int main(int argc, char** argv) {
                 [&](uint32_t target, bool /*is_tail*/, PPCState& st) {
                     uint32_t r3 = 0, r4 = 0;
                     double f1 = 0.0;
-                    compute_mock_return(iter_seed, it, ppc_call_seq++, target, &hints.consts, r3,
-                                        r4, f1);
+                    compute_mock_return(iter_seed, it, ppc_call_seq++, target, &hints.consts,
+                                        &hints.rodata_strs, r3, r4, f1);
                     st.r[3] = r3;
                     st.r[4] = r4;
                     st.f[1] = f1;
@@ -606,6 +607,7 @@ int main(int argc, char** argv) {
             mctx.arena = &arena_cand;
             mctx.follow_thunks = &follow_thunks;
             mctx.const_hints = &hints.consts;
+            mctx.str_hints = &hints.rodata_strs;
             g_mock = &mctx;
             bind_fn(arena_cand.base(), GuestArena::STACK_INIT_SP, &cand_external_handler);
 

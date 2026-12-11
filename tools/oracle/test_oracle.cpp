@@ -320,6 +320,8 @@ void test_func_hints_and_msg_const_seeding() {
     // lis r8, 0x1040  ; addi r8, r8, 0x10 -> 0x10400010 (.bss addr, filtered)
     append_be32(code, (15u << 26) | (8u << 21) | 0x1040u);
     append_be32(code, (14u << 26) | (8u << 21) | (8u << 16) | 0x0010u);
+    // cmplwi r3, 7 -> jump-table range 0..8
+    append_be32(code, (10u << 26) | (3u << 16) | 7u);
     // blr
     append_be32(code, 0x4e800020u);
 
@@ -337,6 +339,9 @@ void test_func_hints_and_msg_const_seeding() {
     CHECK(has_const(0x08000003u), "expected 0x08000003 MessageType constant to be harvested");
     CHECK(!has_const(0x02112794u), "general .text address must not be harvested as const");
     CHECK(!has_const(0x10400010u), ".bss address must not be harvested as const");
+    for (uint32_t k = 0u; k <= 8u; ++k) {
+        CHECK(has_const(k), "expected cmplwi jump-table range 0..8 to be harvested");
+    }
 
     // Verify msg_const_iter (iter % 31 == 0) seeds BOTH forward heap pointers and scalar
     // constants at +0, while keeping safe small counts at +4/+12.
@@ -382,7 +387,8 @@ void test_func_hints_and_msg_const_seeding() {
     for (uint32_t seq = 0; seq < 64u; ++seq) {
         uint32_t r3 = 0, r4 = 0;
         double f1 = 0.0;
-        compute_mock_return(0xCAFEBABEull, 31u, seq, 0x02004000u, &hints.consts, r3, r4, f1);
+        compute_mock_return(0xCAFEBABEull, 31u, seq, 0x02004000u, &hints.consts, nullptr, r3, r4,
+                            f1);
         if (r3 >= GuestArena::HEAP_BASE && r3 < GuestArena::HEAP_BASE + 0x4000u)
             mock_saw_ptr = true;
         if (r3 == 0x03000003u || r3 == 0x08000003u)
@@ -420,10 +426,12 @@ void test_large_rodata_str_hints() {
     CHECK(hints.rodata_strs.size() == NUM_STRS,
           "expected all 64 .rodata string hints (>16 old cap) to be harvested");
 
-    // Verify str_hint_iter sweeps across all 64 harvested string pointers at slot +0 over 2000
-    // iterations.
+    // Verify str_hint_iter places valid heap pointers at +4 (for sead::SafeString::mVtable) and
+    // safe small counts at +12, while sweeping across all 64 harvested string pointers at slot +0.
     std::unordered_set<uint32_t> seen_at_slot0;
-    std::vector<uint8_t> buf(256);
+    std::vector<uint8_t> buf(1024);
+    bool vtable_at_4_ok = true;
+    bool safe_counts_at_12_ok = true;
     for (uint32_t it = 2u; it < 2000u; ++it) {
         if ((it % 23u) != 0u && (it % 7u) != 0u)
             continue;
@@ -434,9 +442,32 @@ void test_large_rodata_str_hints() {
         uint32_t v = __builtin_bswap32(raw);
         if (v >= RODATA_BASE && v < RODATA_BASE + rodata.size())
             seen_at_slot0.insert(v);
+        std::memcpy(&raw, buf.data() + 4, 4);
+        uint32_t v4 = __builtin_bswap32(raw);
+        if (v4 < GuestArena::HEAP_BASE || v4 >= GuestArena::HEAP_BASE + buf.size())
+            vtable_at_4_ok = false;
+        std::memcpy(&raw, buf.data() + 12, 4);
+        uint32_t v12 = __builtin_bswap32(raw);
+        if (v12 != 0u && v12 != 1u && v12 != 2u && v12 != 0xFFFFFFFFu)
+            safe_counts_at_12_ok = false;
     }
     CHECK(seen_at_slot0.size() == NUM_STRS,
           "str_hint_iter sweep must cover all 64 harvested string pointers within 2000 iters");
+    CHECK(vtable_at_4_ok, "str_hint_iter must place valid heap pointers at +4 for SafeString vtbl");
+    CHECK(safe_counts_at_12_ok, "str_hint_iter must keep safe small counts at +12");
+
+    // Verify compute_mock_return biases r3 toward valid heap pointers on str_hint_iter.
+    uint32_t heap_ptr_count = 0;
+    for (uint32_t seq = 0; seq < 64u; ++seq) {
+        uint32_t r3 = 0, r4 = 0;
+        double f1 = 0.0;
+        compute_mock_return(0xDEADBEEFull, 23u, seq, 0x02005000u, nullptr, &hints.rodata_strs, r3,
+                            r4, f1);
+        if (r3 >= GuestArena::HEAP_BASE && r3 < GuestArena::HEAP_BASE + 0x4000u)
+            ++heap_ptr_count;
+    }
+    CHECK(heap_ptr_count >= 32u,
+          "compute_mock_return on str_hint_iter must bias r3 toward valid heap pointers");
 }
 
 } // namespace
