@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "KingSystem/Resource/Actor/resResourceAttCheck.h"
 
+#include <cmath>
+
 namespace ksys::res {
 
 bool AttCheckEachOtherArea::parse(const CreateArg&) {
@@ -30,7 +32,38 @@ void AttCheckEachOtherArea::calcMtx(const void* actor, void* out_mtx) const {
 #endif
 }
 
+f32 AttCheckEachOtherArea::calcMaxRange(const void* actor, const be<f32>* scale) const {
+#if BOTW_GUEST_LAYOUT
+    const f32 s = static_cast<f32>(*scale);
+    const f32 top = botw::abi::call<f32>(0x035db180u, this, actor, 1, s);
+    const f32 bottom = botw::abi::call<f32>(0x035db210u, this, actor, 1, s);
+    const f32 abs_top = std::fabs(top);
+    const f32 abs_bot = std::fabs(bottom);
+    const f32 max_v = ((abs_bot - abs_top) >= 0.0f) ? abs_bot : abs_top;
+    const f32 v = max_v + static_cast<f32>(*botw::guest_to_host<const be<f32>>(0x102ee3f4u));
+    const f32 radius_bias = static_cast<f32>(*botw::guest_to_host<const be<f32>>(0x102edb30u));
+    const f32 rad = botw::abi::call<f32>(0x035db2a0u, this, actor, 1, s, radius_bias);
+    const f32 r = rad + static_cast<f32>(*botw::guest_to_host<const be<f32>>(0x102ed458u));
+    const f32 sq = std::fma(v, v, r * r);
+    const f32 zero = static_cast<f32>(*botw::guest_to_host<const be<f32>>(0x102ed45cu));
+    if (sq > zero) {
+        const f64 est = 1.0 / std::sqrt(static_cast<f64>(sq));
+        const f32 s2 = static_cast<f32>(est * est);
+        const f32 half_est = static_cast<f32>(est * 0.5);
+        const f32 nr =
+            static_cast<f32>(-std::fma(static_cast<f64>(s2), static_cast<f64>(sq), -3.0));
+        return (nr * half_est) * sq;
+    }
+    return rad;
+#else
+    (void)actor;
+    (void)scale;
+    return 0.0f;
+#endif
+}
+
 BOTW_EXPORT(0x035da73c, &AttCheckEachOtherArea::parse);
 BOTW_EXPORT(0x035dab54, &AttCheckEachOtherArea::calcMtx);
+BOTW_EXPORT(0x035db350, &AttCheckEachOtherArea::calcMaxRange);
 
 } // namespace ksys::res

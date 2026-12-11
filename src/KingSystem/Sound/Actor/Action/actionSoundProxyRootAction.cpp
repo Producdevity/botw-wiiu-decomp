@@ -24,6 +24,8 @@ BOTW_CHECK_OFFSET(SoundProxySubObject, mVtable, 0x0c);
 class SoundProxyRootAction : public act::ai::ActionBase {
   public:
     static constexpr u32 kOperatorNew = 0x0308e578u;
+    static constexpr u32 kOperatorNewHeap = 0x0308e5a0u;
+    static constexpr u32 kExpHeapTryCreate = 0x030a5fa0u;
     static constexpr u32 kActionCtor = 0x0379468cu;
     static constexpr u32 kVtableAddr = 0x102d37acu;
     static constexpr u32 kCleanup = 0x0350b448u;
@@ -35,6 +37,7 @@ class SoundProxyRootAction : public act::ai::ActionBase {
 
     static SoundProxyRootAction* construct(SoundProxyRootAction* self, const InitArg& arg);
     static void destroy(SoundProxyRootAction* self, s32 flags);
+    bool init_(void* heap);
     void enter_();
     void calc_();
     void leave_();
@@ -102,6 +105,47 @@ void SoundProxyRootAction::destroy(SoundProxyRootAction* self, s32 flags) {
 #endif
 }
 
+bool SoundProxyRootAction::init_(void* heap) {
+#if BOTW_GUEST_LAYOUT
+    mActive = 0;
+    auto* actor = reinterpret_cast<u8*>(mActor.get());
+    if (!actor)
+        return false;
+    botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(0x102d3700u));
+    auto* sub = botw::abi::call<SoundProxySubObject*>(kExpHeapTryCreate, 552u, name.ptr(), heap, 4u,
+                                                      1u, 0u);
+    mSubObj = sub;
+    if (!sub)
+        return false;
+
+    auto* guard = botw::guest_to_host<be<u32>>(0x10486df4u);
+    auto* info = botw::guest_to_host<be<u32>>(0x1049409cu);
+    if (static_cast<u32>(*guard) == 0u) {
+        *guard = 1u;
+        *info = 0x102d36f0u;
+    }
+    const u32 vtbl = static_cast<u32>(*reinterpret_cast<const be<u32>*>(actor + 0xe8));
+    const u32 check_fn = static_cast<u32>(*botw::guest_to_host<const be<u32>>(vtbl + 0x0cu));
+    SoundProxyObject* proxy = (botw::abi::call<u32>(check_fn, actor, info) != 0u)
+                                  ? reinterpret_cast<SoundProxyObject*>(actor)
+                                  : nullptr;
+    mProxy = proxy;
+    if (!proxy)
+        return false;
+
+    auto* param = botw::abi::call<be<u32>*>(kOperatorNewHeap, 8u, heap, 4u);
+    if (param) {
+        param[1] = 0u;
+        param[0] = 0u;
+    }
+    mParam = param;
+    return true;
+#else
+    (void)heap;
+    return false;
+#endif
+}
+
 void SoundProxyRootAction::enter_() {
 #if BOTW_GUEST_LAYOUT
     if (mActor) {
@@ -156,6 +200,7 @@ bool SoundProxyRootAction::checkDerivedRuntimeTypeInfo(const void* type_info) co
 
 BOTW_EXPORT(0x0350b3cc, &SoundProxyRootAction::construct);
 BOTW_EXPORT(0x0350b4a8, &SoundProxyRootAction::destroy);
+BOTW_EXPORT(0x0350b550, &SoundProxyRootAction::init_);
 BOTW_EXPORT(0x0350be28, &SoundProxyRootAction::enter_);
 BOTW_EXPORT(0x0350be78, &SoundProxyRootAction::calc_);
 BOTW_EXPORT(0x0350be88, &SoundProxyRootAction::leave_);

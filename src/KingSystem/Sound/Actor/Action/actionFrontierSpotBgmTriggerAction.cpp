@@ -5,8 +5,12 @@ namespace ksys::snd {
 
 class FrontierSpotBgmTriggerAction : public act::ai::ActionBase {
   public:
+    static FrontierSpotBgmTriggerAction* construct(FrontierSpotBgmTriggerAction* self,
+                                                   const void* param);
     static void destroy(FrontierSpotBgmTriggerAction* self, s32 flags);
+    bool init_(void* heap);
     void enter_();
+    void calc_();
     void leave_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const void* type_info) const;
@@ -24,6 +28,29 @@ BOTW_CHECK_OFFSET(FrontierSpotBgmTriggerAction, mIsUseArea, 0x1c);
 BOTW_CHECK_OFFSET(FrontierSpotBgmTriggerAction, mAreaName, 0x20);
 BOTW_CHECK_OFFSET(FrontierSpotBgmTriggerAction, mOptionName, 0x28);
 BOTW_CHECK_OFFSET(FrontierSpotBgmTriggerAction, mBgmTrigger, 0x30);
+
+FrontierSpotBgmTriggerAction*
+FrontierSpotBgmTriggerAction::construct(FrontierSpotBgmTriggerAction* self, const void* param) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<FrontierSpotBgmTriggerAction*>(0x0308e578u, 0x34u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, param);
+    *reinterpret_cast<be<u32>*>(reinterpret_cast<u8*>(self) + 0x0c) = 0x102d1c38u;
+    self->mBgmName = sead::SafeString::fromGuestAddr(0x10263a00u);
+    self->mFadeInSec = nullptr;
+    self->mIsUseArea = nullptr;
+    self->mAreaName = sead::SafeString::fromGuestAddr(0x10263a00u);
+    self->mOptionName = sead::SafeString::fromGuestAddr(0x10263a00u);
+    self->mBgmTrigger = nullptr;
+    return self;
+#else
+    (void)param;
+    return self;
+#endif
+}
 
 void FrontierSpotBgmTriggerAction::destroy(FrontierSpotBgmTriggerAction* self, s32 flags) {
 #if BOTW_GUEST_LAYOUT
@@ -48,6 +75,32 @@ void FrontierSpotBgmTriggerAction::destroy(FrontierSpotBgmTriggerAction* self, s
 #endif
 }
 
+bool FrontierSpotBgmTriggerAction::init_(void* heap) {
+#if BOTW_GUEST_LAYOUT
+    auto* g = botw::guest_to_host<gptr<u8>>(0x1047f028u)->get();
+    if (g[0x50] == 0)
+        return true;
+    auto* trigger = botw::abi::call<u8*>(0x0308e5a0u, 776u, heap, 4u);
+    if (trigger) {
+        botw::GuestLocal<be<s32>> mode(1);
+        trigger = botw::abi::call<u8*>(0x03552e54u, trigger, mode.ptr());
+    }
+    mBgmTrigger = trigger;
+    if (!trigger)
+        return false;
+    *reinterpret_cast<be<u32>*>(trigger + 0x2c0) =
+        static_cast<u32>(*reinterpret_cast<const be<u32>*>(trigger + 0x2c0)) | 0x1000u;
+    botw::GuestLocal<be<s32>> zero(0);
+    botw::abi::call<void>(0x03553260u, mBgmTrigger.get(), heap, &mAreaName, zero.ptr(),
+                          mActor.get());
+    botw::abi::call<void>(0x0354879cu, reinterpret_cast<u8*>(mBgmTrigger.get()) + 4);
+    return true;
+#else
+    (void)heap;
+    return false;
+#endif
+}
+
 void FrontierSpotBgmTriggerAction::enter_() {
 #if BOTW_GUEST_LAYOUT
     if (!mBgmTrigger)
@@ -57,6 +110,8 @@ void FrontierSpotBgmTriggerAction::enter_() {
         botw::abi::call<void>(0x03517110u, mgr, mBgmTrigger.get());
 #endif
 }
+
+void FrontierSpotBgmTriggerAction::calc_() {}
 
 void FrontierSpotBgmTriggerAction::leave_() {
 #if BOTW_GUEST_LAYOUT
@@ -121,7 +176,9 @@ void FrontierSpotBgmTriggerAction::loadParams_() {
 }
 
 BOTW_EXPORT(0x035021fc, &FrontierSpotBgmTriggerAction::destroy);
+BOTW_EXPORT(0x03502298, &FrontierSpotBgmTriggerAction::init_);
 BOTW_EXPORT(0x03502390, &FrontierSpotBgmTriggerAction::enter_);
+BOTW_EXPORT(0x035023d8, &FrontierSpotBgmTriggerAction::calc_);
 BOTW_EXPORT(0x035023dc, &FrontierSpotBgmTriggerAction::leave_);
 BOTW_EXPORT(0x03502424, &FrontierSpotBgmTriggerAction::loadParams_);
 BOTW_EXPORT(0x0350289c, &FrontierSpotBgmTriggerAction::checkDerivedRuntimeTypeInfo);

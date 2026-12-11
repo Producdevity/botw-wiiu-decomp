@@ -5,6 +5,8 @@ namespace ksys::snd {
 
 class EventBgmStartAndKeepAction : public act::ai::ActionBase {
   public:
+    static EventBgmStartAndKeepAction* construct(EventBgmStartAndKeepAction* self,
+                                                 const void* param);
     static void destroy(EventBgmStartAndKeepAction* self, s32 flags);
     void enter_();
     void loadParams_();
@@ -17,6 +19,25 @@ class EventBgmStartAndKeepAction : public act::ai::ActionBase {
 BOTW_CHECK_SIZE(EventBgmStartAndKeepAction, 0x1c);
 BOTW_CHECK_OFFSET(EventBgmStartAndKeepAction, mBgmName, 0x10);
 BOTW_CHECK_OFFSET(EventBgmStartAndKeepAction, mStarted, 0x18);
+
+EventBgmStartAndKeepAction* EventBgmStartAndKeepAction::construct(EventBgmStartAndKeepAction* self,
+                                                                  const void* param) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<EventBgmStartAndKeepAction*>(0x0308e578u, 0x1cu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, param);
+    *reinterpret_cast<be<u32>*>(reinterpret_cast<u8*>(self) + 0x0c) = 0x102d1978u;
+    self->mBgmName = sead::SafeString::fromGuestAddr(0x10263a00u);
+    self->mStarted = 0;
+    return self;
+#else
+    (void)param;
+    return self;
+#endif
+}
 
 void EventBgmStartAndKeepAction::destroy(EventBgmStartAndKeepAction* self, s32 flags) {
 #if BOTW_GUEST_LAYOUT
@@ -73,6 +94,7 @@ bool EventBgmStartAndKeepAction::checkDerivedRuntimeTypeInfo(const void* type_in
 #endif
 }
 
+BOTW_EXPORT(0x03501084, &EventBgmStartAndKeepAction::construct);
 BOTW_EXPORT(0x03501120, &EventBgmStartAndKeepAction::destroy);
 BOTW_EXPORT(0x0350117c, &EventBgmStartAndKeepAction::enter_);
 BOTW_EXPORT(0x0350135c, &EventBgmStartAndKeepAction::loadParams_);
