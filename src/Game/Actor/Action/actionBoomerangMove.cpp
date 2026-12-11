@@ -1,7 +1,30 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBoomerangMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+namespace {
+
+struct BoomerangCompView {
+    BOTW_PAD(0x00, 0x114);
+    be<f32> mParam{};
+};
+BOTW_CHECK_OFFSET(BoomerangCompView, mParam, 0x114);
+
+} // namespace
+
+void BoomerangMove::leave_() {
+    if (void* rb = botw::abi::call<void*>(0x0211e0b8u, this); rb != nullptr) {
+        botw::abi::call<void>(0x0348799cu, rb);
+        botw::abi::call<void>(0x0348cfa4u, rb, detail::readGlobal<f32>(0x10026f3cu));
+    }
+    void* actor = detail::ptrOf(mActor);
+    if (auto* comp = detail::vcallAt<BoomerangCompView*>(actor, 0xe8, 0x30c); comp != nullptr)
+        comp->mParam = mSavedParam;
+    botw::abi::call<void>(0x0339bd38u, actor, &mCatchAttentionName_s);
+}
 
 void BoomerangMove::loadParams_() {
     getStaticParam(&mPreCurveTimer_s, "PreCurveTimer");
@@ -28,6 +51,7 @@ bool BoomerangMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10026eccu>>(type);
 }
 
+BOTW_EXPORT(0x021208c4, &BoomerangMove::leave_);
 BOTW_EXPORT(0x0212094c, &BoomerangMove::loadParams_);
 
 BOTW_EXPORT(0x0211e05c, &ksys::act::ai::ActionBase::destroyActionDefault);

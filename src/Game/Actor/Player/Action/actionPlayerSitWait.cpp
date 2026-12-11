@@ -7,6 +7,38 @@
 
 namespace uking::action {
 
+namespace {
+
+struct SitWaitPlayerView {
+    BOTW_PAD(0x00, 0x8e0);
+    be<u32> mFlags8e0{};
+    BOTW_PAD(0x8e4, 0x1ac0 - 0x8e4);
+    be<f32> mAutoRecoverRate{};
+    BOTW_PAD(0x1ac4, 0x1ae4 - 0x1ac4);
+    be<f32> mSpeedA{};
+    be<f32> mSpeedB{};
+};
+BOTW_CHECK_OFFSET(SitWaitPlayerView, mFlags8e0, 0x8e0);
+BOTW_CHECK_OFFSET(SitWaitPlayerView, mAutoRecoverRate, 0x1ac0);
+BOTW_CHECK_OFFSET(SitWaitPlayerView, mSpeedA, 0x1ae4);
+BOTW_CHECK_OFFSET(SitWaitPlayerView, mSpeedB, 0x1ae8);
+
+} // namespace
+
+void PlayerSitWait::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02c64378u, this, params);
+    auto* player = reinterpret_cast<SitWaitPlayerView*>(detail::ptrOf(mActor));
+    player->mFlags8e0 = static_cast<u32>(player->mFlags8e0) | 0x20000000u;
+    const f32 val = detail::readGlobal<f32>(0x101d8214u);
+    player->mSpeedA = val;
+    player->mSpeedB = val;
+    if (void* obj = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor)); obj != nullptr)
+        botw::abi::call<void>(0x0344a37cu, obj, val);
+    player = reinterpret_cast<SitWaitPlayerView*>(detail::ptrOf(mActor));
+    player->mAutoRecoverRate =
+        static_cast<f32>(static_cast<f64>(static_cast<f32>(*detail::ptrOf(mAutoRecoverRate_s))));
+}
+
 void PlayerSitWait::loadParams_() {
     getStaticParam(&mAutoRecoverRate_s, "AutoRecoverRate");
     getStaticParam(&mEnergyAutoRecover_s, "EnergyAutoRecover");
@@ -41,6 +73,7 @@ void PlayerSitWait::calc_() {
     detail::setFinished(this);
 }
 
+BOTW_EXPORT(0x02cd37a8, &PlayerSitWait::enter_);
 BOTW_EXPORT(0x02cd3838, &PlayerSitWait::calc_);
 BOTW_EXPORT(0x02cd392c, &PlayerSitWait::loadParams_);
 

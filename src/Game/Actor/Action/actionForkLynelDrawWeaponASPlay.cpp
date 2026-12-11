@@ -1,9 +1,27 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkLynelDrawWeaponASPlay.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+namespace {
+
+struct LynelWeaponCtrlView {
+    BOTW_PAD(0x00, 0x08);
+    u8 mSubObj[4]{};
+};
+BOTW_CHECK_OFFSET(LynelWeaponCtrlView, mSubObj, 0x08);
+
+} // namespace
+
+void ForkLynelDrawWeaponASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x0221214cu, this, params);
+    auto* ctrl = detail::vcallAt<LynelWeaponCtrlView*>(detail::ptrOf(mActor), 0xe8, 0x424);
+    if (ctrl != nullptr)
+        botw::abi::call<void>(0x032ff5a8u, ctrl->mSubObj, mWeaponParam);
+}
 
 bool ForkLynelDrawWeaponASPlay::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -22,6 +40,7 @@ void ForkLynelDrawWeaponASPlay::leave_() { botw::abi::tail_call<void>(0x02212320
 void ForkLynelDrawWeaponASPlay::loadParams_() { botw::abi::tail_call<void>(0x02212324u, this); }
 
 BOTW_EXPORT(0x02212854, &ForkLynelDrawWeaponASPlay::init_);
+BOTW_EXPORT(0x02212858, &ForkLynelDrawWeaponASPlay::enter_);
 BOTW_EXPORT(0x022128ac, &ForkLynelDrawWeaponASPlay::calc_);
 BOTW_EXPORT(0x022128b0, &ForkLynelDrawWeaponASPlay::leave_);
 BOTW_EXPORT(0x022128b4, &ForkLynelDrawWeaponASPlay::loadParams_);

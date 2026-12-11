@@ -2,8 +2,17 @@
 #include "Game/Actor/Action/actionForkSetCustomPallete.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/worldMgrView.h"
 
 namespace uking::action {
+
+void ForkSetCustomPallete::calc_() {
+    auto* mgr = getWorldMgr();
+    if (mgr == nullptr)
+        return;
+    if (void* palette = mgr->getSubMgr(6); palette != nullptr)
+        botw::abi::call<void>(0x0364bde8u, palette, static_cast<s32>(*mPalleteType_s));
+}
 
 bool ForkSetCustomPallete::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -25,6 +34,7 @@ BOTW_EXPORT(0x0221d554, &ForkSetCustomPallete::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0221d390, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0221d3e4, &ForkSetCustomPallete::init_);
 BOTW_EXPORT(0x0221d3ec, &ForkSetCustomPallete::enter_);
+BOTW_EXPORT(0x0221d3f0, &ForkSetCustomPallete::calc_);
 BOTW_EXPORT(0x0221d430, &ForkSetCustomPallete::leave_);
 BOTW_EXPORT(0x0221d434, &ForkSetCustomPallete::loadParams_);
 

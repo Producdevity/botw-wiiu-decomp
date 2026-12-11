@@ -2,8 +2,17 @@
 #include "Game/Actor/Action/actionEventSetAddFogOff.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/worldMgrView.h"
 
 namespace uking::action {
+
+void EventSetAddFogOff::calc_() {
+    if (detail::vcallAt<u32>(this, 0x0c, 0x24) == 0) {
+        void* fog = getWorldMgr()->getSubMgr(4);
+        botw::abi::call<void>(0x0365df54u, fog);
+        detail::setFinished(this);
+    }
+}
 
 bool EventSetAddFogOff::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -15,6 +24,7 @@ bool EventSetAddFogOff::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x021b97d4, &constructAction<EventSetAddFogOff, 0x10041a54u>);
 BOTW_EXPORT(0x021b9838, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x021b9898, &EventSetAddFogOff::calc_);
 BOTW_EXPORT(0x021b99ec, &EventSetAddFogOff::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

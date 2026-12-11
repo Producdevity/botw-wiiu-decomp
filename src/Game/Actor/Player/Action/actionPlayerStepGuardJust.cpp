@@ -7,6 +7,30 @@
 
 namespace uking::action {
 
+namespace {
+
+struct StepGuardPlayerView {
+    BOTW_PAD(0x00, 0x8dc);
+    be<u32> mFlags8dc{};
+};
+BOTW_CHECK_OFFSET(StepGuardPlayerView, mFlags8dc, 0x8dc);
+
+} // namespace
+
+void PlayerStepGuardJust::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02c64378u, this, params);
+    auto* player = reinterpret_cast<StepGuardPlayerView*>(detail::ptrOf(mActor));
+    player->mFlags8dc = static_cast<u32>(player->mFlags8dc) | 2u;
+    botw::abi::call<void>(0x02d4b14cu, detail::ptrOf(mActor), detail::globalPtr(0x101d9778u), 0u,
+                          detail::readGlobal<f32>(0x101d9774u));
+    if (void* obj = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor)); obj != nullptr) {
+        botw::abi::call<void>(0x0344a3e8u, obj, 1u);
+        const f32 rate = botw::abi::call<f32>(0x02d5fe98u, detail::ptrOf(mActor));
+        const f32 jump_h = static_cast<f32>(*detail::ptrOf(mJumpHeight_s));
+        botw::abi::call<void>(0x0344e840u, obj, jump_h * rate);
+    }
+}
+
 bool PlayerStepGuardJust::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -39,6 +63,7 @@ bool PlayerStepGuardJust::isChangeable() const {
 }
 
 BOTW_EXPORT(0x02cdca8c, &PlayerStepGuardJust::isFinished);
+BOTW_EXPORT(0x02cdca94, &PlayerStepGuardJust::enter_);
 BOTW_EXPORT(0x02cdcb38, &PlayerStepGuardJust::calc_);
 BOTW_EXPORT(0x02cdd008, &PlayerStepGuardJust::isChangeable);
 BOTW_EXPORT(0x02cdcb7c, &PlayerStepGuardJust::loadParams_);

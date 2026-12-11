@@ -2,8 +2,17 @@
 #include "Game/Actor/Action/actionEventPlayUiStaffRoll.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/actorCastView.h"
 
 namespace uking::action {
+
+void EventPlayUiStaffRoll::leave_() {
+    if (static_cast<s32>(*mClipIndex_d) < 0)
+        return;
+    if (auto* screen = dynamicCastUiScreen<void, 0x10486700u, 0x10486f80u, 0x10040a7cu>(70u)) {
+        detail::vcallAt<void>(screen, 0x0c, 0x264);
+    }
+}
 
 void EventPlayUiStaffRoll::loadParams_() {
     getDynamicParam(&mClipIndex_d, "ClipIndex");
@@ -20,6 +29,7 @@ bool EventPlayUiStaffRoll::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x021b4928, &constructAction<EventPlayUiStaffRoll, 0x10040ca4u>);
 BOTW_EXPORT(0x021b4998, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x021b4d64, &EventPlayUiStaffRoll::leave_);
 BOTW_EXPORT(0x021b4e24, &EventPlayUiStaffRoll::loadParams_);
 BOTW_EXPORT(0x021b5c88, &EventPlayUiStaffRoll::checkDerivedRuntimeTypeInfo);
 

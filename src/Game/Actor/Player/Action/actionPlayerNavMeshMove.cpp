@@ -16,9 +16,15 @@ bool PlayerNavMeshMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d4c5cu>>(type);
 }
 
+void PlayerNavMeshMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02c7fab0u, this);
+    botw::abi::call<void>(0x02c7f47cu, this, params);
+}
+
 void PlayerNavMeshMove::calc_() { botw::abi::tail_call<void>(0x02c7fdd0u, this); }
 void PlayerNavMeshMove::loadParams_() { botw::abi::tail_call<void>(0x02c81090u, this); }
 
+BOTW_EXPORT(0x02cb6514, &PlayerNavMeshMove::enter_);
 BOTW_EXPORT(0x02cb6558, &PlayerNavMeshMove::calc_);
 BOTW_EXPORT(0x02cb673c, &PlayerNavMeshMove::loadParams_);
 BOTW_EXPORT(0x02cb6a24, &PlayerNavMeshMove::checkDerivedRuntimeTypeInfo);

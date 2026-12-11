@@ -1,7 +1,16 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventCheckAndCreateEquip.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+void EventCheckAndCreateEquip::calc_() {
+    if (void* mgr = detail::readGlobalPtr(0x10463708u); mgr != nullptr) {
+        if (botw::abi::call<u32>(0x02a155e0u, mgr) != 0)
+            detail::setFinished(this);
+    }
+}
 
 void EventCheckAndCreateEquip::loadParams_() {
     getDynamicParam(&mSharpWeaponAddValue_d, "SharpWeaponAddValue");
@@ -18,6 +27,7 @@ bool EventCheckAndCreateEquip::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x0219e23c, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x0219e9a8, &EventCheckAndCreateEquip::calc_);
 BOTW_EXPORT(0x0219e9f8, &EventCheckAndCreateEquip::loadParams_);
 BOTW_EXPORT(0x0219f5b4, &EventCheckAndCreateEquip::checkDerivedRuntimeTypeInfo);
 

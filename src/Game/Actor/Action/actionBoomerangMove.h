@@ -8,6 +8,7 @@ namespace uking::action {
 class BoomerangMove : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
@@ -24,6 +25,8 @@ class BoomerangMove : public ksys::act::ai::Action {
     sead::SafeString mCatchAttentionName_s{};
     gptr<const sead::Vector3f> mTargetOffset_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    BOTW_PAD(0x44, 0x64);
+    be<f32> mSavedParam{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(BoomerangMove, mPreCurveTimer_s, 0x10);
@@ -38,8 +41,9 @@ class BoomerangMove : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(BoomerangMove, mCatchAttentionName_s, 0x34);
         BOTW_CHECK_OFFSET(BoomerangMove, mTargetOffset_s, 0x3c);
         BOTW_CHECK_OFFSET(BoomerangMove, mTargetPos_d, 0x40);
+        BOTW_CHECK_OFFSET(BoomerangMove, mSavedParam, 0xa8);
     }
 };
-BOTW_CHECK_SIZE(BoomerangMove, 0x44);
+BOTW_CHECK_SIZE(BoomerangMove, 0xac);
 
 } // namespace uking::action

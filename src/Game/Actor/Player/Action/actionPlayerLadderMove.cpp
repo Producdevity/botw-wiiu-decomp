@@ -1,7 +1,56 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerLadderMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+namespace {
+
+struct LadderMovePlayerView {
+    BOTW_PAD(0x00, 0x8dc);
+    be<u32> mFlags8dc{};
+    be<u32> mFlags8e0{};
+    BOTW_PAD(0x8e4, 0x90c - 0x8e4);
+    be<u8> mLadderDir{};
+    BOTW_PAD(0x90d, 0x12c8 - 0x90d);
+    be<f32> mSrcX{};
+    be<f32> mSrcY{};
+    be<f32> mSrcZ{};
+    be<f32> mDstX{};
+    be<f32> mDstY{};
+    be<f32> mDstZ{};
+};
+BOTW_CHECK_OFFSET(LadderMovePlayerView, mFlags8dc, 0x8dc);
+BOTW_CHECK_OFFSET(LadderMovePlayerView, mFlags8e0, 0x8e0);
+BOTW_CHECK_OFFSET(LadderMovePlayerView, mLadderDir, 0x90c);
+BOTW_CHECK_OFFSET(LadderMovePlayerView, mSrcX, 0x12c8);
+BOTW_CHECK_OFFSET(LadderMovePlayerView, mDstX, 0x12d4);
+
+} // namespace
+
+void PlayerLadderMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02c64378u, this, params);
+    auto* player = reinterpret_cast<LadderMovePlayerView*>(detail::ptrOf(mActor));
+    player->mFlags8e0 = static_cast<u32>(player->mFlags8e0) | 0x00200200u;
+    player->mFlags8dc = static_cast<u32>(player->mFlags8dc) | 0x10u;
+    player->mDstX = static_cast<f32>(static_cast<f64>(static_cast<f32>(player->mSrcX)));
+    player->mDstY = static_cast<f32>(static_cast<f64>(static_cast<f32>(player->mSrcY)));
+    player->mDstZ = static_cast<f32>(static_cast<f64>(static_cast<f32>(player->mSrcZ)));
+    const f32 step = detail::readGlobal<f32>(0x101e5fa0u);
+    const f32 blend = detail::readGlobal<f32>(0x101d2898u);
+    if (static_cast<u8>(player->mLadderDir) == 0) {
+        player->mSrcY = static_cast<f32>(player->mSrcY) + step;
+        mIsMovingDown = 0;
+        botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), detail::globalPtr(0x101d289cu),
+                              1u, blend);
+    } else {
+        player->mSrcY = static_cast<f32>(player->mSrcY) - step;
+        mIsMovingDown = 1;
+        botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), detail::globalPtr(0x101d28a8u),
+                              1u, blend);
+    }
+}
 
 void PlayerLadderMove::loadParams_() { getStaticParam(&mDownMoveSpeed_s, "DownMoveSpeed"); }
 
@@ -19,6 +68,7 @@ bool PlayerLadderMove::isChangeable() const { return true; }
 
 void PlayerLadderMove::leave_() {}
 
+BOTW_EXPORT(0x02ca601c, &PlayerLadderMove::enter_);
 BOTW_EXPORT(0x02ca65e0, &PlayerLadderMove::loadParams_);
 
 BOTW_EXPORT(0x02ca68d8, &PlayerLadderMove::checkDerivedRuntimeTypeInfo);

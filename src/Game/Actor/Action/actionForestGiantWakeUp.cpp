@@ -2,8 +2,19 @@
 #include "Game/Actor/Action/actionForestGiantWakeUp.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/actorCastView.h"
 
 namespace uking::action {
+
+namespace {
+
+struct ForestGiantActorView {
+    BOTW_PAD(0x00, 0x708);
+    be<u8> mSleepFlags{};
+};
+BOTW_CHECK_OFFSET(ForestGiantActorView, mSleepFlags, 0x708);
+
+} // namespace
 
 bool ForestGiantWakeUp::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -18,10 +29,20 @@ bool ForestGiantWakeUp::checkDerivedRuntimeTypeInfo(
 bool ForestGiantWakeUp::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x023572e4u, this, heap);
 }
+
+void ForestGiantWakeUp::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x023572e8u, this, params);
+    if (auto* giant = dynamicCastActor<ForestGiantActorView, 0x10485ce0u, 0x10485ce4u, 0x1004a898u>(
+            detail::ptrOf(mActor))) {
+        giant->mSleepFlags = static_cast<u8>(static_cast<u8>(giant->mSleepFlags) & ~1u);
+    }
+}
+
 void ForestGiantWakeUp::calc_() { botw::abi::tail_call<void>(0x023572ecu, this); }
 void ForestGiantWakeUp::loadParams_() { botw::abi::tail_call<void>(0x02357398u, this); }
 
 BOTW_EXPORT(0x021e1c4c, &ForestGiantWakeUp::init_);
+BOTW_EXPORT(0x021e1c50, &ForestGiantWakeUp::enter_);
 BOTW_EXPORT(0x021e1ce4, &ForestGiantWakeUp::calc_);
 BOTW_EXPORT(0x021e1d88, &ForestGiantWakeUp::loadParams_);
 BOTW_EXPORT(0x021e1bf8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02357290u>);

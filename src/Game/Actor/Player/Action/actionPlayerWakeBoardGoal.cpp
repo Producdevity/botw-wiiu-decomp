@@ -5,6 +5,40 @@
 
 namespace uking::action {
 
+namespace {
+
+struct WakeBoardGoalPlayerView {
+    BOTW_PAD(0x00, 0x394);
+    gptr<void> mModel{};
+    BOTW_PAD(0x398, 0x8dc - 0x398);
+    be<u32> mFlags8dc{};
+    be<u32> mFlags8e0{};
+};
+BOTW_CHECK_OFFSET(WakeBoardGoalPlayerView, mModel, 0x394);
+BOTW_CHECK_OFFSET(WakeBoardGoalPlayerView, mFlags8dc, 0x8dc);
+BOTW_CHECK_OFFSET(WakeBoardGoalPlayerView, mFlags8e0, 0x8e0);
+
+struct RawSafeString {
+    gptr<const char> mStringTop{};
+    be<u32> mVptr{};
+};
+BOTW_CHECK_SIZE(RawSafeString, 0x08);
+
+} // namespace
+
+void PlayerWakeBoardGoal::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02c64378u, this, params);
+    auto* player = reinterpret_cast<WakeBoardGoalPlayerView*>(detail::ptrOf(mActor));
+    player->mFlags8e0 = static_cast<u32>(player->mFlags8e0) | 0x00800000u;
+    player->mFlags8dc = static_cast<u32>(player->mFlags8dc) | 0x00020000u;
+    detail::vcallAt<void>(&mASName_d, 0x04, 0x1c);
+    botw::GuestLocal<RawSafeString> str;
+    str->mStringTop = mASName_d.cstr();
+    str->mVptr = 0x10263910u;
+    botw::abi::call<void>(0x0370e148u, detail::ptrOf(player->mModel), str.ptr(),
+                          detail::readGlobal<f32>(0x101dcb08u));
+}
+
 bool PlayerWakeBoardGoal::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -29,6 +63,7 @@ void PlayerWakeBoardGoal::leave_() {
     botw::abi::tail_call<void>(0x0370e02cu, val_1);
 }
 
+BOTW_EXPORT(0x02cf4088, &PlayerWakeBoardGoal::enter_);
 BOTW_EXPORT(0x02cf4408, &PlayerWakeBoardGoal::leave_);
 BOTW_EXPORT(0x02cf4428, &PlayerWakeBoardGoal::loadParams_);
 BOTW_EXPORT(0x02cf4a0c, &PlayerWakeBoardGoal::checkDerivedRuntimeTypeInfo);

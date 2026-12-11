@@ -1,9 +1,16 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventDoorOpenAndClose.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+void EventDoorOpenAndClose::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02163b80u, this, params);
+    std::memcpy(detail::ptrOf(mIsOpenDoor_a), detail::ptrOf(mDynIsOpen_d), 1);
+    std::memcpy(detail::ptrOf(mIsOpenToInside_a), detail::ptrOf(mDynIsOpenToInside_d), 1);
+}
 
 bool EventDoorOpenAndClose::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -26,6 +33,7 @@ void EventDoorOpenAndClose::loadParams_() {
 
 void EventDoorOpenAndClose::calc_() { botw::abi::tail_call<void>(0x02163bdcu, this); }
 
+BOTW_EXPORT(0x021a37dc, &EventDoorOpenAndClose::enter_);
 BOTW_EXPORT(0x021a3828, &EventDoorOpenAndClose::calc_);
 BOTW_EXPORT(0x021a3d8c, &EventDoorOpenAndClose::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021a3724, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02163b24u>);

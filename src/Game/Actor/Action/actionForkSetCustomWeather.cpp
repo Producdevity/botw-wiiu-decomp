@@ -2,8 +2,14 @@
 #include "Game/Actor/Action/actionForkSetCustomWeather.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/worldMgrView.h"
 
 namespace uking::action {
+
+void ForkSetCustomWeather::calc_() {
+    if (auto* mgr = getWorldMgr(); mgr != nullptr)
+        botw::abi::call<void>(0x03679688u, mgr, static_cast<s32>(*mWeatherType_s), 1u, 1u, 0u);
+}
 
 void ForkSetCustomWeather::loadParams_() { getStaticParam(&mWeatherType_s, "WeatherType"); }
 
@@ -17,6 +23,7 @@ bool ForkSetCustomWeather::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x0221d610, &constructAction<ForkSetCustomWeather, 0x10058dccu>);
 BOTW_EXPORT(0x0221d67c, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x0221d6dc, &ForkSetCustomWeather::calc_);
 BOTW_EXPORT(0x0221d70c, &ForkSetCustomWeather::loadParams_);
 BOTW_EXPORT(0x0221d82c, &ForkSetCustomWeather::checkDerivedRuntimeTypeInfo);
 

@@ -8,6 +8,7 @@ namespace uking::action {
 class PlayerStepGuardJust : public ksys::act::ai::Action {
   public:
     bool isFinished() const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     bool isChangeable() const;
     void loadParams_();

@@ -1,9 +1,34 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAnimalFreeze.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+namespace {
+
+struct AnimalFreezeCompView {
+    BOTW_PAD(0x00, 0x08);
+    u8 mSub08[4]{};
+};
+BOTW_CHECK_OFFSET(AnimalFreezeCompView, mSub08, 0x08);
+
+} // namespace
+
+void AnimalFreeze::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02283b4cu, this, params);
+    if (static_cast<u8>(*mASName_s.cstr()) == detail::readGlobal<u8>(0x10263a00u))
+        return;
+    if (detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x424) != nullptr) {
+        auto* comp = detail::vcallAt<AnimalFreezeCompView*>(detail::ptrOf(mActor), 0xe8, 0x424);
+        botw::abi::call<void>(0x032ff5a8u, comp->mSub08, &mASName_s);
+        return;
+    }
+    detail::vcallAt<void>(&mASName_s, 0x04, 0x1c);
+    botw::abi::call<void>(0x037946f0u, this, mASName_s.cstr(), 1u, 0u, 0u,
+                          detail::readGlobal<f32>(0x100176d8u));
+}
 
 bool AnimalFreeze::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -21,6 +46,7 @@ bool AnimalFreeze::init_(sead::Heap* heap) {
 void AnimalFreeze::loadParams_() { botw::abi::tail_call<void>(0x022840fcu, this); }
 
 BOTW_EXPORT(0x020c4138, &AnimalFreeze::init_);
+BOTW_EXPORT(0x020c413c, &AnimalFreeze::enter_);
 BOTW_EXPORT(0x020c4308, &AnimalFreeze::loadParams_);
 BOTW_EXPORT(0x020c40e4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02283af0u>);
 BOTW_EXPORT(0x020c45d4, &AnimalFreeze::checkDerivedRuntimeTypeInfo);

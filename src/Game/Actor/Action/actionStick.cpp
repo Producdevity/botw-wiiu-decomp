@@ -1,7 +1,15 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionStick.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+void Stick::leave_() {
+    void* handle =
+        (mStickMode == 3) ? static_cast<void*>(mAltHandle) : static_cast<void*>(mDefaultHandle);
+    botw::abi::call<void>(0x0379884cu, detail::ptrOf(mActor), handle);
+}
 
 bool Stick::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -11,6 +19,7 @@ bool Stick::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* 
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100a9990u>>(type);
 }
 
+BOTW_EXPORT(0x023fce7c, &Stick::leave_);
 BOTW_EXPORT(0x023fd6c8, &Stick::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

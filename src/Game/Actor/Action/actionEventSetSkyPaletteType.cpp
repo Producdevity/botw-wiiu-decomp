@@ -2,8 +2,16 @@
 #include "Game/Actor/Action/actionEventSetSkyPaletteType.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/worldMgrView.h"
 
 namespace uking::action {
+
+void EventSetSkyPaletteType::calc_() {
+    auto* cloud = getWorldMgr()->getSubMgr<WorldCloudSubMgrView>(1);
+    cloud->mSkyPaletteMode = 2;
+    cloud->mSkyPaletteType = *mSkyPalette_d;
+    detail::setFinished(this);
+}
 
 bool EventSetSkyPaletteType::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -25,6 +33,7 @@ BOTW_EXPORT(0x021c2b88, &EventSetSkyPaletteType::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021c26d0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021c2724, &EventSetSkyPaletteType::init_);
 BOTW_EXPORT(0x021c272c, &EventSetSkyPaletteType::enter_);
+BOTW_EXPORT(0x021c2730, &EventSetSkyPaletteType::calc_);
 BOTW_EXPORT(0x021c2768, &EventSetSkyPaletteType::leave_);
 BOTW_EXPORT(0x021c276c, &EventSetSkyPaletteType::loadParams_);
 

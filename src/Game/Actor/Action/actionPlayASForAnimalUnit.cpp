@@ -1,9 +1,33 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPlayASForAnimalUnit.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+namespace {
+
+struct AnimalUnitActorView {
+    BOTW_PAD(0x00, 0x394);
+    gptr<void> mModel{};
+};
+BOTW_CHECK_OFFSET(AnimalUnitActorView, mModel, 0x394);
+
+} // namespace
+
+void PlayASForAnimalUnit::calc_() {
+    botw::abi::call<void>(0x021e7facu, this);
+    auto* actor = reinterpret_cast<AnimalUnitActorView*>(detail::ptrOf(mActor));
+    void* model = detail::ptrOf(actor->mModel);
+    void* sub = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    void* comp = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x424);
+    if (model == nullptr || sub == nullptr || comp == nullptr) {
+        detail::setFailed(this);
+        return;
+    }
+    botw::abi::call<void>(0x03309c1cu, comp, model, sub);
+}
 
 bool PlayASForAnimalUnit::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -25,6 +49,7 @@ void PlayASForAnimalUnit::loadParams_() { botw::abi::tail_call<void>(0x021e810cu
 
 BOTW_EXPORT(0x023572e4, &PlayASForAnimalUnit::init_);
 BOTW_EXPORT(0x023572e8, &PlayASForAnimalUnit::enter_);
+BOTW_EXPORT(0x023572ec, &PlayASForAnimalUnit::calc_);
 BOTW_EXPORT(0x02357394, &PlayASForAnimalUnit::leave_);
 BOTW_EXPORT(0x02357398, &PlayASForAnimalUnit::loadParams_);
 BOTW_EXPORT(0x02357290, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021e7c20u>);
