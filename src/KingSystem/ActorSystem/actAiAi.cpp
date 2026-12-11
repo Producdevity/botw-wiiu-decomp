@@ -100,6 +100,61 @@ namespace {
     return self->getChild(static_cast<s32>(idx));
 }
 
+[[maybe_unused]] bool aiReenterImpl(Ai* self, ActionBase* other) {
+#if BOTW_GUEST_LAYOUT
+    using AiTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x1031b5a0u>;
+    const auto* rtti = AiTypeNode::get();
+    if (!other)
+        return false;
+
+    const u32 other_vtbl = other->mVtable.raw();
+    const u32 rtti_fn = *botw::guest_to_host<const be<u32>>(other_vtbl + 0x0Cu);
+    if (!botw::abi::call<bool>(rtti_fn, other, rtti))
+        return false;
+
+    const u32 other_def_fn = *botw::guest_to_host<const be<u32>>(other_vtbl + 0xC4u);
+    const u32 self_vtbl = self->mVtable.raw();
+    const u32 other_def = botw::abi::call<u32>(other_def_fn, other);
+    const u32 self_def_fn = *botw::guest_to_host<const be<u32>>(self_vtbl + 0xC4u);
+    const u32 self_def = botw::abi::call<u32>(self_def_fn, self);
+    if (other_def != self_def)
+        return false;
+
+    auto* other_ai = static_cast<Ai*>(other);
+    self->mPendingChildIdx = Ai::kInvalidIdx;
+    const u32 reenter_fn = *botw::guest_to_host<const be<u32>>(self->mVtable.raw() + 0x6Cu);
+    u32 ok = botw::abi::call<u32>(reenter_fn, self, other, 0u);
+
+    if (self->mFlags.isOn(ActionBase::Flag_40)) {
+        const u32 cur_fn = *botw::guest_to_host<const be<u32>>(self->mVtable.raw() + 0xD4u);
+        ActionBase* cur = botw::abi::call<ActionBase*>(cur_fn, self);
+        if (cur)
+            botw::abi::call<void>(0x030eaaacu, cur);
+        self->mFlags.reset(ActionBase::Flag_40);
+    }
+
+    self->mPrevChildIdx = other_ai->mPrevChildIdx;
+    self->mChildIdx = other_ai->mChildIdx;
+
+    if (ok != 0u) {
+        const u32 other_cur_fn = *botw::guest_to_host<const be<u32>>(other->mVtable.raw() + 0xD4u);
+        ActionBase* other_child = botw::abi::call<ActionBase*>(other_cur_fn, other);
+        const u32 self_cur_fn = *botw::guest_to_host<const be<u32>>(self->mVtable.raw() + 0xD4u);
+        ActionBase* self_child = botw::abi::call<ActionBase*>(self_cur_fn, self);
+        if (other_child && self_child) {
+            const u32 name_addr = botw::abi::call<u32>(0x030ea5e4u, self);
+            botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(name_addr));
+            ok &= botw::abi::call<u32>(0x030eab20u, self_child, other_child, name.ptr());
+        }
+    }
+    return ok != 0u;
+#else
+    (void)self;
+    (void)other;
+    return false;
+#endif
+}
+
 } // namespace
 
 BOTW_EXPORT(0x037b7e30, &aiIsChangeableImpl);
@@ -108,5 +163,6 @@ BOTW_EXPORT(0x037b8924, &aiChangeChildLaterImpl);
 BOTW_EXPORT(0x037b89c4, &aiCalcImpl);
 BOTW_EXPORT(0x037b8a1c, &aiGetParamsImpl);
 BOTW_EXPORT(0x037b8db4, &aiGetCurrentChildImpl);
+BOTW_EXPORT(0x037b8de8, &aiReenterImpl);
 
 } // namespace ksys::act::ai
