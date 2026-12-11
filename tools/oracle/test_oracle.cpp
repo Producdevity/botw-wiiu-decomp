@@ -7,6 +7,7 @@
 
 #include "botw/abi.h"
 #include "botw/mem.h"
+#include "fuzz_hints.h"
 #include "guest_arena.h"
 #include "ppc_vm.h"
 #include "rpx_loader.h"
@@ -303,6 +304,141 @@ void test_ppc_lwarx_stwcx_and_frsqrte() {
     CHECK(std::fabs(st.f[1] - 0.5) < 1e-6, "frsqrte(4.0) mismatch");
 }
 
+void test_func_hints_and_msg_const_seeding() {
+    // Synthetic PPC32 function exercising lis+addi / lis+ori for MessageType IDs,
+    // general .text/.bss pointers (which must be filtered out), and cmpwi/cmplwi.
+    std::vector<uint8_t> code;
+    // lis r11, 0x0300 ; addi r11, r11, 3  -> 0x03000003 (MessageType)
+    append_be32(code, (15u << 26) | (11u << 21) | 0x0300u);
+    append_be32(code, (14u << 26) | (11u << 21) | (11u << 16) | 3u);
+    // lis r10, 0x0800 ; ori r10, r10, 3   -> 0x08000003 (MessageType)
+    append_be32(code, (15u << 26) | (10u << 21) | 0x0800u);
+    append_be32(code, (24u << 26) | (10u << 21) | (10u << 16) | 3u);
+    // lis r9, 0x0211  ; addi r9, r9, 0x2794 -> 0x02112794 (.text addr, filtered)
+    append_be32(code, (15u << 26) | (9u << 21) | 0x0211u);
+    append_be32(code, (14u << 26) | (9u << 21) | (9u << 16) | 0x2794u);
+    // lis r8, 0x1040  ; addi r8, r8, 0x10 -> 0x10400010 (.bss addr, filtered)
+    append_be32(code, (15u << 26) | (8u << 21) | 0x1040u);
+    append_be32(code, (14u << 26) | (8u << 21) | (8u << 16) | 0x0010u);
+    // blr
+    append_be32(code, 0x4e800020u);
+
+    GuestArena a;
+    std::string err;
+    CHECK(a.init(nullptr, err), "arena init: " + err);
+    a.map_extra_region(0x02004000u, code.data(), static_cast<uint32_t>(code.size()), false);
+
+    FunctionHints hints =
+        collect_func_hints(a, 0x02004000u, 0x02004000u + static_cast<uint32_t>(code.size()));
+    auto has_const = [&](uint32_t v) {
+        return std::find(hints.consts.begin(), hints.consts.end(), v) != hints.consts.end();
+    };
+    CHECK(has_const(0x03000003u), "expected 0x03000003 MessageType constant to be harvested");
+    CHECK(has_const(0x08000003u), "expected 0x08000003 MessageType constant to be harvested");
+    CHECK(!has_const(0x02112794u), "general .text address must not be harvested as const");
+    CHECK(!has_const(0x10400010u), ".bss address must not be harvested as const");
+
+    // Verify msg_const_iter (iter % 31 == 0) seeds BOTH forward heap pointers and scalar
+    // constants at +0, while keeping safe small counts at +4/+12.
+    std::vector<uint8_t> buf(4096);
+    SplitMix64 rng(0x12345678ull);
+    fill_heap_seed(buf, rng, 31u, hints.consts, hints.rodata_strs);
+    bool saw_ptr_at_0 = false;
+    bool saw_msg_const_at_0 = false;
+    bool safe_counts_ok = true;
+    for (size_t i = 0; i < buf.size(); i += 4) {
+        uint32_t raw;
+        std::memcpy(&raw, buf.data() + i, 4);
+        uint32_t v = __builtin_bswap32(raw);
+        if (i % 16 == 0) {
+            if (v >= GuestArena::HEAP_BASE && v < GuestArena::HEAP_BASE + buf.size())
+                saw_ptr_at_0 = true;
+            if (v == 0x03000003u || v == 0x08000003u)
+                saw_msg_const_at_0 = true;
+        } else if (i % 16 == 4 || i % 16 == 12) {
+            if (v != 0u && v != 1u && v != 2u && v != 0xFFFFFFFFu)
+                safe_counts_ok = false;
+        }
+    }
+    CHECK(saw_ptr_at_0, "msg_const_iter must retain valid forward heap pointers at +0");
+    CHECK(saw_msg_const_at_0, "msg_const_iter must seed harvested scalar constants at +0");
+    CHECK(safe_counts_ok, "msg_const_iter must keep safe small counts at +4/+12");
+
+    // Verify const_hint_iter (iter % 29 == 0) keeps +0 strictly acyclic pointers or null.
+    fill_heap_seed(buf, rng, 29u, hints.consts, hints.rodata_strs);
+    bool const_iter_acyclic = true;
+    for (size_t i = 0; i < buf.size(); i += 16) {
+        uint32_t raw;
+        std::memcpy(&raw, buf.data() + i, 4);
+        uint32_t v = __builtin_bswap32(raw);
+        if (v != 0u && v <= GuestArena::HEAP_BASE + i)
+            const_iter_acyclic = false;
+    }
+    CHECK(const_iter_acyclic, "const_hint_iter must keep +0 strictly forward-only or null");
+
+    // Verify compute_mock_return on iter % 31 == 0 produces both heap pointers and const hints.
+    bool mock_saw_ptr = false;
+    bool mock_saw_const = false;
+    for (uint32_t seq = 0; seq < 64u; ++seq) {
+        uint32_t r3 = 0, r4 = 0;
+        double f1 = 0.0;
+        compute_mock_return(0xCAFEBABEull, 31u, seq, 0x02004000u, &hints.consts, r3, r4, f1);
+        if (r3 >= GuestArena::HEAP_BASE && r3 < GuestArena::HEAP_BASE + 0x4000u)
+            mock_saw_ptr = true;
+        if (r3 == 0x03000003u || r3 == 0x08000003u)
+            mock_saw_const = true;
+    }
+    CHECK(mock_saw_ptr, "compute_mock_return on msg_const_iter must return valid heap pointers");
+    CHECK(mock_saw_const, "compute_mock_return on msg_const_iter must return harvested constants");
+}
+
+void test_large_rodata_str_hints() {
+    // Map 64 distinct C-strings in synthetic .rodata (0x10010000) and reference all of them.
+    constexpr uint32_t RODATA_BASE = 0x10010000u;
+    constexpr size_t NUM_STRS = 64u;
+    std::vector<uint8_t> rodata(NUM_STRS * 16u, 0);
+    std::vector<uint8_t> code;
+    for (size_t i = 0; i < NUM_STRS; ++i) {
+        char tmp[16];
+        std::snprintf(tmp, sizeof(tmp), "quest_%02zu", i);
+        std::memcpy(rodata.data() + i * 16u, tmp, std::strlen(tmp) + 1);
+        uint32_t off = static_cast<uint32_t>(i * 16u);
+        // lis r4, 0x1001 ; addi r4, r4, off
+        append_be32(code, (15u << 26) | (4u << 21) | 0x1001u);
+        append_be32(code, (14u << 26) | (4u << 21) | (4u << 16) | (off & 0xFFFFu));
+    }
+    append_be32(code, 0x4e800020u);
+
+    GuestArena a;
+    std::string err;
+    CHECK(a.init(nullptr, err), "arena init: " + err);
+    a.map_extra_region(RODATA_BASE, rodata.data(), static_cast<uint32_t>(rodata.size()), false);
+    a.map_extra_region(0x02005000u, code.data(), static_cast<uint32_t>(code.size()), false);
+
+    FunctionHints hints =
+        collect_func_hints(a, 0x02005000u, 0x02005000u + static_cast<uint32_t>(code.size()));
+    CHECK(hints.rodata_strs.size() == NUM_STRS,
+          "expected all 64 .rodata string hints (>16 old cap) to be harvested");
+
+    // Verify str_hint_iter sweeps across all 64 harvested string pointers at slot +0 over 2000
+    // iterations.
+    std::unordered_set<uint32_t> seen_at_slot0;
+    std::vector<uint8_t> buf(256);
+    for (uint32_t it = 2u; it < 2000u; ++it) {
+        if ((it % 23u) != 0u && (it % 7u) != 0u)
+            continue;
+        SplitMix64 rng(0xB070208ull ^ (uint64_t(it) * 0x517cc1b727220a95ull));
+        fill_heap_seed(buf, rng, it, hints.consts, hints.rodata_strs);
+        uint32_t raw;
+        std::memcpy(&raw, buf.data(), 4);
+        uint32_t v = __builtin_bswap32(raw);
+        if (v >= RODATA_BASE && v < RODATA_BASE + rodata.size())
+            seen_at_slot0.insert(v);
+    }
+    CHECK(seen_at_slot0.size() == NUM_STRS,
+          "str_hint_iter sweep must cover all 64 harvested string pointers within 2000 iters");
+}
+
 } // namespace
 
 int main() {
@@ -312,6 +448,8 @@ int main() {
     test_gptr_and_guest_local();
     test_bss_seeding_and_large_heap();
     test_ppc_lwarx_stwcx_and_frsqrte();
+    test_func_hints_and_msg_const_seeding();
+    test_large_rodata_str_hints();
     if (g_failures == 0) {
         std::cout << "test_oracle: ALL PASSED\n";
         return 0;
