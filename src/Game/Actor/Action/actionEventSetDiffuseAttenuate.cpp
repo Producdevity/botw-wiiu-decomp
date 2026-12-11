@@ -1,9 +1,18 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventSetDiffuseAttenuate.h"
+#include "Game/Actor/Action/eventEnvViews.h"
+#include "Game/Actor/Action/actionCommon.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+void EventSetDiffuseAttenuate::calc_() {
+    auto* env = getWorldMgr()->getSubMgr<WorldEnvSubMgrView>(6);
+    env->mDiffuseAttenuate = quietF32(static_cast<f32>(*detail::ptrOf(mdiameter_d)));
+    env->mDiffuseAttenuateMode = 2;
+    detail::setFinished(this);
+}
 
 bool EventSetDiffuseAttenuate::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -21,6 +30,7 @@ void EventSetDiffuseAttenuate::leave_() {}
 
 void EventSetDiffuseAttenuate::loadParams_() { getDynamicParam(&mdiameter_d, "diameter"); }
 
+BOTW_EXPORT(0x021bc6e4, &EventSetDiffuseAttenuate::calc_);
 BOTW_EXPORT(0x021bcb40, &EventSetDiffuseAttenuate::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021bc684, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021bc6d8, &EventSetDiffuseAttenuate::init_);

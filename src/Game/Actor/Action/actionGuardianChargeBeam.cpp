@@ -7,6 +7,28 @@ namespace uking::action {
 
 namespace {
 
+struct GuardianTimeScaleMgrView {
+    BOTW_PAD(0x00, 0xc0);
+    gptr<const be<f32>> mTimeScale[3]{};
+};
+BOTW_CHECK_OFFSET(GuardianTimeScaleMgrView, mTimeScale, 0xc0);
+
+} // namespace
+
+void GuardianChargeBeam::calc_() {
+    auto* mgr = detail::ptrOf(
+        *reinterpret_cast<const gptr<GuardianTimeScaleMgrView>*>(detail::globalPtr(0x1047c258u)));
+    const u32 core = botw::abi::call<u32>(0x020077c4u);
+    u32 slot = *reinterpret_cast<const be<u32>*>(detail::globalPtr(0x1054aba0u + core * 4u));
+    if (slot >= 3u)
+        slot = 0u;
+    const f32 timeScale = static_cast<f32>(*detail::ptrOf(mgr->mTimeScale[slot]));
+    if (botw::abi::call<u32>(0x02034490u, &mElapsed, static_cast<f32>(mTargetTime), timeScale) != 0)
+        detail::setFinished(this);
+}
+
+namespace {
+
 struct HardModeMgrView {
     BOTW_PAD(0x00, 0x14);
     be<u32> mMask14{};
@@ -55,6 +77,7 @@ bool GuardianChargeBeam::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100682e8u>>(type);
 }
 
+BOTW_EXPORT(0x0226e4e8, &GuardianChargeBeam::calc_);
 BOTW_EXPORT(0x0226e574, &GuardianChargeBeam::loadParams_);
 
 BOTW_EXPORT(0x0226e3c8, &ksys::act::ai::ActionBase::destroyActionDefault);

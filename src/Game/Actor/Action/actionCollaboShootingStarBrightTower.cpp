@@ -5,6 +5,97 @@
 
 namespace uking::action {
 
+namespace {
+
+struct TowerFlagsAt90View {
+    BOTW_PAD(0x00, 0x90);
+    be<u32> mFlags{};
+};
+BOTW_CHECK_OFFSET(TowerFlagsAt90View, mFlags, 0x90);
+
+struct TowerFlagsAt10View {
+    BOTW_PAD(0x00, 0x10);
+    be<u32> mFlags{};
+};
+BOTW_CHECK_OFFSET(TowerFlagsAt10View, mFlags, 0x10);
+
+struct TowerActorView {
+    BOTW_PAD(0x00, 0xf4);
+    gptr<void> mEffectCtrl{};
+    BOTW_PAD(0xf8, 0x26c);
+    be<u32> mFlags364{};
+    BOTW_PAD(0x368, 0x30);
+    gptr<TowerFlagsAt90View> mSub398{};
+    BOTW_PAD(0x39c, 0x14);
+    gptr<TowerFlagsAt10View> mSub3b0{};
+};
+BOTW_CHECK_OFFSET(TowerActorView, mEffectCtrl, 0xf4);
+BOTW_CHECK_OFFSET(TowerActorView, mFlags364, 0x364);
+BOTW_CHECK_OFFSET(TowerActorView, mSub398, 0x398);
+BOTW_CHECK_OFFSET(TowerActorView, mSub3b0, 0x3b0);
+
+struct TowerObjView {
+    BOTW_PAD(0x00, 0x34);
+    be<u32> mPosX{};
+    be<u32> mPosY{};
+    be<u32> mPosZ{};
+};
+BOTW_CHECK_OFFSET(TowerObjView, mPosX, 0x34);
+
+struct TowerRawVec3 {
+    be<u32> x{};
+    be<u32> y{};
+    be<u32> z{};
+};
+BOTW_CHECK_SIZE(TowerRawVec3, 0x0c);
+
+} // namespace
+
+void CollaboShootingStarBrightTower::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    auto* tower = botw::abi::call<TowerObjView*>(0x03638aacu, mTowerQuery);
+    if (!tower)
+        return;
+    botw::abi::call<void>(0x036397a0u, tower);
+    botw::abi::call<void>(0x0363981cu, tower);
+    auto* actor = reinterpret_cast<TowerActorView*>(detail::ptrOf(mActor));
+    actor->mFlags364 = static_cast<u32>(actor->mFlags364) | 0x20u;
+    auto* actor2 = reinterpret_cast<TowerActorView*>(detail::ptrOf(mActor));
+    auto* sub = detail::ptrOf(actor2->mSub398);
+    sub->mFlags = static_cast<u32>(sub->mFlags) & ~0x80000u;
+    botw::GuestLocal<TowerRawVec3> pos;
+    pos->x = tower->mPosX;
+    pos->y = tower->mPosY;
+    pos->z = tower->mPosZ;
+    botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor), detail::globalPtr(0x1002ce00u), 2u,
+                          mEffectHandle);
+    botw::abi::call<void>(0x0383f3d8u, mEffectHandle, pos.ptr());
+    botw::GuestLocal<be<s32>> effectType;
+    *effectType = 19;
+    auto* ctrl =
+        detail::ptrOf(reinterpret_cast<TowerActorView*>(detail::ptrOf(mActor))->mEffectCtrl);
+    botw::abi::call<void>(0x03487360u, ctrl, effectType.ptr());
+    constexpr f32 kEpsilon = 0x1.0p-23f;
+    botw::abi::call<void>(
+        0x03489868u,
+        detail::ptrOf(reinterpret_cast<TowerActorView*>(detail::ptrOf(mActor))->mEffectCtrl),
+        detail::globalPtr(0x10549dd0u), kEpsilon);
+    botw::abi::call<void>(
+        0x03489708u,
+        detail::ptrOf(reinterpret_cast<TowerActorView*>(detail::ptrOf(mActor))->mEffectCtrl),
+        detail::globalPtr(0x10549dd0u), kEpsilon);
+    botw::abi::call<void>(
+        0x0348cfa4u,
+        detail::ptrOf(reinterpret_cast<TowerActorView*>(detail::ptrOf(mActor))->mEffectCtrl), 0.0f);
+    botw::abi::call<void>(
+        0x03486d80u,
+        detail::ptrOf(reinterpret_cast<TowerActorView*>(detail::ptrOf(mActor))->mEffectCtrl),
+        pos.ptr(), 1u);
+    auto* actor3 = reinterpret_cast<TowerActorView*>(detail::ptrOf(mActor));
+    auto* sub3 = detail::ptrOf(actor3->mSub3b0);
+    sub3->mFlags = static_cast<u32>(sub3->mFlags) | 0x40u;
+}
+
 bool CollaboShootingStarBrightTower::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -51,6 +142,7 @@ void CollaboShootingStarBrightTower::calc_() {
     }
 }
 
+BOTW_EXPORT(0x021472a4, &CollaboShootingStarBrightTower::enter_);
 BOTW_EXPORT(0x021474ac, &CollaboShootingStarBrightTower::calc_);
 BOTW_EXPORT(0x02147248, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021476ec, &CollaboShootingStarBrightTower::checkDerivedRuntimeTypeInfo);

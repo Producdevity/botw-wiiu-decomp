@@ -1,9 +1,26 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventSetYfogRatio.h"
+#include "Game/Actor/Action/eventEnvViews.h"
+#include "Game/Actor/Action/actionCommon.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+void EventSetYfogRatio::calc_() {
+    if (detail::vcallAt<u32>(this, 0x0c, 0x24) != 0)
+        return;
+    auto* wm = getWorldMgr();
+    if (!wm) {
+        detail::setFailed(this);
+        mFlags.set(Flag_Changeable);
+        return;
+    }
+    auto* env = wm->getSubMgr<WorldEnvSubMgrView>(6);
+    env->mYfogRatio = quietF32(static_cast<f32>(*detail::ptrOf(mYfogRatio_d)));
+    env->mYfogMode = 2;
+    detail::setFinished(this);
+}
 
 bool EventSetYfogRatio::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -21,6 +38,7 @@ void EventSetYfogRatio::leave_() {}
 
 void EventSetYfogRatio::loadParams_() { getDynamicParam(&mYfogRatio_d, "YfogRatio"); }
 
+BOTW_EXPORT(0x021c3348, &EventSetYfogRatio::calc_);
 BOTW_EXPORT(0x021c3818, &EventSetYfogRatio::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021c32e8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021c333c, &EventSetYfogRatio::init_);

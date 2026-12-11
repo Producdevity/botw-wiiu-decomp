@@ -5,6 +5,27 @@
 
 namespace uking::action {
 
+void ForkLodNoCountTimer::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x0221d9f4u, this, params);
+    const s32 minFrame = mWaitFrameMin;
+    const s32 maxFrame = mWaitFrameMax;
+    s32 frame = minFrame;
+    if (static_cast<u32>(minFrame) != static_cast<u32>(maxFrame)) {
+        auto* rng =
+            detail::ptrOf(*reinterpret_cast<const gptr<void>*>(detail::globalPtr(0x1046c948u)));
+        const u32 bits = botw::abi::call<u32>(0x030c499cu, rng);
+        const u32 range = static_cast<u32>(maxFrame) - static_cast<u32>(minFrame);
+        const u32 high = static_cast<u32>((static_cast<u64>(bits) * static_cast<u64>(range)) >> 32);
+        frame = static_cast<s32>(high + static_cast<u32>(minFrame));
+    }
+    const f32 frames = static_cast<f32>(static_cast<f64>(frame));
+    mWaitFrames = frames;
+    if (static_cast<s32>(mState) == 2)
+        mState = 0;
+    if (frames < 0.0f)
+        botw::abi::call<void>(0x0221da90u, this);
+}
+
 bool ForkLodNoCountTimer::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -72,6 +93,7 @@ void ForkLodNoCountTimer::calc_() {
     botw::abi::call<void>(0x0221da90u, this);
 }
 
+BOTW_EXPORT(0x02211050, &ForkLodNoCountTimer::enter_);
 BOTW_EXPORT(0x02210fac, &ForkLodNoCountTimer::init_);
 BOTW_EXPORT(0x02211144, &ForkLodNoCountTimer::calc_);
 BOTW_EXPORT(0x02211348, &ForkLodNoCountTimer::checkDerivedRuntimeTypeInfo);

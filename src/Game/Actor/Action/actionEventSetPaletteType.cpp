@@ -1,9 +1,33 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventSetPaletteType.h"
+#include "Game/Actor/Action/eventEnvViews.h"
+#include "Game/Actor/Action/actionCommon.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+void EventSetPaletteType::calc_() {
+    if (detail::vcallAt<u32>(this, 0x0c, 0x24) != 0)
+        return;
+    auto* wm = getWorldMgr();
+    if (!wm) {
+        detail::setFailed(this);
+        mFlags.set(Flag_Changeable);
+        return;
+    }
+    auto* env = wm->getSubMgr<WorldEnvSubMgrView>(6);
+    const f32 speed = static_cast<f32>(*detail::ptrOf(mSpeed_d));
+    const s32 endFrame = *detail::ptrOf(mEndFrame_d);
+    const s32 changeFrame = *detail::ptrOf(mChangeFrame_d);
+    const s32 paletteType = *detail::ptrOf(mPaletteType_d);
+    env->mPaletteChangeFrame = changeFrame;
+    env->mPaletteEndFrame = endFrame;
+    env->mPaletteType = paletteType;
+    env->mPaletteMode = 4;
+    env->mPaletteSpeed = quietF32(speed);
+    env->mPaletteDirty = 1;
+}
 
 void EventSetPaletteType::loadParams_() {
     getDynamicParam(&mPaletteType_d, "PaletteType");
@@ -26,6 +50,7 @@ bool EventSetPaletteType::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10043260u>>(type);
 }
 
+BOTW_EXPORT(0x021c1510, &EventSetPaletteType::calc_);
 BOTW_EXPORT(0x021c15e8, &EventSetPaletteType::loadParams_);
 
 BOTW_EXPORT(0x021c1420, &constructAction<EventSetPaletteType, 0x100432c4u>);
