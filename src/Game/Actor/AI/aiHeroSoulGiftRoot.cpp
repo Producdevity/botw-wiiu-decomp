@@ -1,8 +1,27 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiHeroSoulGiftRoot.h"
+
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace {
+
+struct SafeStringView {
+    gptr<const char> cstr{};
+    be<u32> vtable{};
+};
+BOTW_CHECK_SIZE(SafeStringView, 0x08);
+
+template <u32 Addr> bool isCurrentChild(void* self, const char* fallback) {
+    botw::GuestLocal<SafeStringView> name;
+    name->vtable = 0x10263910u;
+    name->cstr = rodataStr<Addr>(fallback);
+    return botw::abi::call<u32>(0x037b82e8u, self, name.ptr()) != 0;
+}
+
+} // namespace
 
 void HeroSoulGiftRoot::loadParams_() {
     getStaticParam(&mUseInitMtxForBasePos_s, "UseInitMtxForBasePos");
@@ -12,6 +31,30 @@ void HeroSoulGiftRoot::loadParams_() {
 }
 
 bool HeroSoulGiftRoot::init_(sead::Heap* heap) { return true; }
+
+void HeroSoulGiftRoot::calc_() {
+    botw::abi::call<void>(0x026a7f98u, this);
+    if (mFlag60 != 0) {
+        vcallSelf<void, 0x124u>(this);
+        return;
+    }
+
+    void* child = vcallSelf<void*, 0xd4u>(this);
+    if (isCurrentChild<0x1010dd08u>(this, "Wait") && vcallSelf<u32, 0x12cu>(this) != 0) {
+        botw::abi::call<void>(0x026a7ffcu, this);
+        return;
+    }
+
+    if (virtualCall<u32>(child, 0x0cu, 4) == 0 && virtualCall<u32>(child, 0x0cu, 3) == 0)
+        return;
+
+    if (isCurrentChild<0x1010dd10u>(this, "Appear")) {
+        botw::abi::call<void>(0x026a80bcu, this);
+        return;
+    }
+    if (isCurrentChild<0x1010dd18u>(this, "End"))
+        botw::abi::call<void>(0x030ea2ccu, this);
+}
 
 bool HeroSoulGiftRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -25,6 +68,7 @@ BOTW_EXPORT(0x026a82cc, &HeroSoulGiftRoot::loadParams_);
 
 BOTW_EXPORT(0x026a7f3c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x026a7f90, &HeroSoulGiftRoot::init_);
+BOTW_EXPORT(0x026a80e8, &HeroSoulGiftRoot::calc_);
 BOTW_EXPORT(0x026a8be0, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026a8c28, &HeroSoulGiftRoot::checkDerivedRuntimeTypeInfo);
 

@@ -8,9 +8,12 @@ namespace uking::ai {
 class PrevASEndSeq : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
 
   protected:
-    u8 mStatePad[0x8]{};
+    sead::SafeString mASName_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(PrevASEndSeq, mASName_s, 0x20); }
 };
 BOTW_CHECK_SIZE(PrevASEndSeq, 0x28);
 

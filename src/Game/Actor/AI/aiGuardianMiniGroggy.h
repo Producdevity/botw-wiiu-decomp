@@ -8,6 +8,7 @@ namespace uking::ai {
 class GuardianMiniGroggy : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void leave_();
     void loadParams_();
 
   protected:

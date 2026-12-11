@@ -3,10 +3,49 @@
 
 namespace uking::ai {
 
+bool BeamosCarried::init_(void* heap) {
+    if (!botw::abi::call<bool>(0x024bdc64u, this, heap))
+        return false;
+
+    gptr<SharedCarryData>* slot = mCarryDataSlot;
+    mActiveCarryDataSlot = nullptr;
+    if (slot == nullptr)
+        return false;
+
+    SharedCarryData* data = *slot;
+    if (data == nullptr) {
+        data = botw::abi::call<SharedCarryData*>(0x0308e5a0u, 20u, heap, 4u);
+        if (data == nullptr)
+            return false;
+        data->vptr = 0x100d3588u;
+        botw::abi::call<void>(0x0378dca0u, data->mSubData);
+        data->mRefCount = 1;
+        data->vptr = 0x100d35b8u;
+        *slot = data;
+        mActiveCarryDataSlot = slot;
+        return true;
+    }
+
+    const auto* typeInfo =
+        sead::RuntimeTypeInfo::TypeNode<0x1048b5b0u, 0x1048b5b4u, 0x100d35d8u>::get();
+#if BOTW_GUEST_LAYOUT
+    const u32 checkFn = *botw::guest_to_host<be<u32>>(static_cast<u32>(data->vptr) + 0xcu);
+    if (!botw::abi::call<bool>(checkFn, data, typeInfo))
+        return false;
+#else
+    (void)typeInfo;
+#endif
+
+    data->mRefCount = data->mRefCount + 1;
+    mActiveCarryDataSlot = slot;
+    return true;
+}
+
 bool BeamosCarried::updateForPreDelete() { return callSubobject<0x38u, 0x02b1b9f0u, bool>(this); }
 
 void BeamosCarried::leave_() { botw::abi::call<void>(0x024bdc6cu, this); }
 
+BOTW_EXPORT(0x0250d218, &BeamosCarried::init_);
 BOTW_EXPORT(0x0250d36c, &BeamosCarried::leave_);
 BOTW_EXPORT(0x0250d440, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0250d47c, &aiPostLeave);

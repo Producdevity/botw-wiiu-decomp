@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GolemRoot : public ksys::act::ai::Ai {
   public:
+    void calc_();
     void leave_();
     void loadParams_();
 
@@ -19,6 +20,7 @@ class GolemRoot : public ksys::act::ai::Ai {
     sead::SafeString mGolemSleepType_m{};
     sead::SafeString mGolemWeakPointActor_m{};
     gptr<be<f32>> mGolemClimbedTime_a{};
+    u8 mSub1F4[0x4]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GolemRoot, mClimbFinishTime_s, 0x1cc);
@@ -28,8 +30,9 @@ class GolemRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GolemRoot, mGolemSleepType_m, 0x1e0);
         BOTW_CHECK_OFFSET(GolemRoot, mGolemWeakPointActor_m, 0x1e8);
         BOTW_CHECK_OFFSET(GolemRoot, mGolemClimbedTime_a, 0x1f0);
+        BOTW_CHECK_OFFSET(GolemRoot, mSub1F4, 0x1f4);
     }
 };
-BOTW_CHECK_SIZE(GolemRoot, 0x1f4);
+BOTW_CHECK_SIZE(GolemRoot, 0x1f8);
 
 } // namespace uking::ai

@@ -1,6 +1,99 @@
 #include "Game/Actor/AI/aiPriestBossIronBallRoot.h"
 
+#include "Game/Actor/AI/aiGuest.h"
+
 namespace uking::ai {
+
+namespace {
+
+struct ActorSub3b0View {
+    BOTW_PAD(0x00, 0x26);
+    be<u16> flags{};
+};
+BOTW_CHECK_OFFSET(ActorSub3b0View, flags, 0x26);
+
+struct IronBallActorView {
+    BOTW_PAD(0x00, 0xf4);
+    gptr<void> physBody{};
+    BOTW_PAD(0xf8, 0x10c);
+    be<f32> posX{};
+    BOTW_PAD(0x208, 0x0c);
+    be<f32> posY{};
+    BOTW_PAD(0x218, 0x0c);
+    be<f32> posZ{};
+    BOTW_PAD(0x228, 0x13c);
+    be<u32> flags364{};
+    BOTW_PAD(0x368, 0x48);
+    gptr<ActorSub3b0View> sub3b0{};
+};
+BOTW_CHECK_OFFSET(IronBallActorView, physBody, 0xf4);
+BOTW_CHECK_OFFSET(IronBallActorView, posX, 0x204);
+BOTW_CHECK_OFFSET(IronBallActorView, posY, 0x214);
+BOTW_CHECK_OFFSET(IronBallActorView, posZ, 0x224);
+BOTW_CHECK_OFFSET(IronBallActorView, flags364, 0x364);
+BOTW_CHECK_OFFSET(IronBallActorView, sub3b0, 0x3b0);
+
+struct OwnerView {
+    BOTW_PAD(0x00, 0x2ec);
+    u8 flag2ec{};
+};
+BOTW_CHECK_OFFSET(OwnerView, flag2ec, 0x2ec);
+
+} // namespace
+
+void PriestBossIronBallRoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x027fea30u, this, params);
+    botw::abi::call<void>(0x02c1a75cu, rawPtr(mActor));
+
+    auto* actor = reinterpret_cast<IronBallActorView*>(rawPtr(mActor));
+    mFlag1b4 = 0;
+    mField48 = 0;
+    if (auto* sub = rawPtr(actor->sub3b0))
+        sub->flags = static_cast<u16>(static_cast<u16>(sub->flags) & ~1u);
+    botw::abi::call<void>(0x02b63234u, actor, 0, 0);
+
+    void* physBody = rawPtr(reinterpret_cast<IronBallActorView*>(rawPtr(mActor))->physBody);
+    if (physBody != nullptr)
+        botw::abi::call<void>(0x03489294u, physBody, 0);
+
+    vcallSelf<void, 0x124u>(this);
+
+    if (physBody != nullptr && !(static_cast<f32>(mField1b0) > 0.0f))
+        mField1b0 = botw::abi::call<f32>(0x0348cd20u, physBody);
+
+    mLinkC8.mFlag = 0;
+    botw::abi::call<void>(0x0378da14u, &mLinkC8);
+    virtualCall<void>(&mLinkC8, 0x20u, 2);
+
+    mLink58.mFlag = 0;
+    botw::abi::call<void>(0x0378da14u, &mLink58);
+    virtualCall<void>(&mLink58, 0x20u, 2);
+
+    vcallSelf<void, 0x154u>(this);
+
+    if (void* body = botw::abi::call<void*>(0x03798e3cu, rawPtr(mActor))) {
+        constexpr f32 kEps = 1.1920928955078125e-07f;
+        void* axis = botw::global_ptr_at<u8, 0x10549dd0u>();
+        botw::abi::call<void>(0x03489708u, body, axis, kEps);
+        botw::abi::call<void>(0x03489868u, body, axis, kEps);
+    }
+
+    botw::abi::call<void>(0x02828118u, this);
+    botw::abi::call<void>(0x02b665f8u, rawPtr(mActor), 1.0f);
+    botw::abi::call<void>(0x0282818cu, this);
+    botw::abi::call<void>(0x037ad824u, actor, 4);
+    actor->flags364 = static_cast<u32>(actor->flags364) & ~0x00010000u;
+
+    auto* owner = botw::abi::call<OwnerView*>(0x027fe888u, this);
+    if (owner != nullptr && owner->flag2ec != 0) {
+        auto* curActor = reinterpret_cast<IronBallActorView*>(rawPtr(mActor));
+        botw::GuestLocal<sead::Vector3f> pos;
+        pos->x = curActor->posX;
+        pos->y = curActor->posY;
+        pos->z = curActor->posZ;
+        vcallSelf<void, 0x15cu>(this, 0, pos.ptr(), 0);
+    }
+}
 
 bool PriestBossIronBallRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -11,6 +104,7 @@ bool PriestBossIronBallRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1013fa28u>>(type);
 }
 
+BOTW_EXPORT(0x028282c8, &PriestBossIronBallRoot::enter_);
 BOTW_EXPORT(0x0282ad20, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0282ad5c, &aiPostLeave);
 BOTW_EXPORT(0x0282ad7c, &PriestBossIronBallRoot::checkDerivedRuntimeTypeInfo);

@@ -8,6 +8,7 @@ namespace uking::ai {
 class PreyRoot : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -25,6 +26,10 @@ class PreyRoot : public ksys::act::ai::Ai {
     gptr<be<bool>> mIsStuckOnTerrain_a{};
     gptr<be<bool>> mIsChangeableStateFreeFall_a{};
     gptr<be<bool>> mIsUseTerritory_a{};
+    BOTW_PAD(0x50, 0xac);
+    be<f32> mTimerFC{};
+    be<f32> mTimer100{};
+    be<f32> mTimer104{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PreyRoot, mAfterEscapeForceEndState_s, 0x20);
@@ -39,8 +44,11 @@ class PreyRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PreyRoot, mIsStuckOnTerrain_a, 0x44);
         BOTW_CHECK_OFFSET(PreyRoot, mIsChangeableStateFreeFall_a, 0x48);
         BOTW_CHECK_OFFSET(PreyRoot, mIsUseTerritory_a, 0x4c);
+        BOTW_CHECK_OFFSET(PreyRoot, mTimerFC, 0xfc);
+        BOTW_CHECK_OFFSET(PreyRoot, mTimer100, 0x100);
+        BOTW_CHECK_OFFSET(PreyRoot, mTimer104, 0x104);
     }
 };
-BOTW_CHECK_SIZE(PreyRoot, 0x50);
+BOTW_CHECK_SIZE(PreyRoot, 0x108);
 
 } // namespace uking::ai

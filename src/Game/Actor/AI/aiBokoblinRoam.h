@@ -8,6 +8,7 @@ namespace uking::ai {
 class BokoblinRoam : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:
@@ -27,6 +28,18 @@ class BokoblinRoam : public ksys::act::ai::Ai {
     gptr<sead::Vector3f> mCentralPos_d{};
     gptr<const be<f32>> mTurnCheckDist_s{};
     gptr<const be<f32>> mTurnCheckHeight_s{};
+    be<f32> mSpAttackTimer{};
+    be<s32> mSpAttackMin{};
+    be<s32> mSpAttackMax{};
+    be<f32> mMoveTimer0{};
+    be<f32> mMoveTimer1{};
+    be<f32> mMoveTimer2{};
+    be<f32> mFreeTimer0{};
+    be<f32> mFreeTimer1{};
+    be<f32> mFreeTimer2{};
+    be<u8> mFlag84{};
+    be<u8> mFlag85{};
+    BOTW_PAD(0x86, 0x02);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(BokoblinRoam, mFreeIntervalMin_s, 0x20);
@@ -45,8 +58,19 @@ class BokoblinRoam : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(BokoblinRoam, mCentralPos_d, 0x54);
         BOTW_CHECK_OFFSET(BokoblinRoam, mTurnCheckDist_s, 0x58);
         BOTW_CHECK_OFFSET(BokoblinRoam, mTurnCheckHeight_s, 0x5c);
+        BOTW_CHECK_OFFSET(BokoblinRoam, mSpAttackTimer, 0x60);
+        BOTW_CHECK_OFFSET(BokoblinRoam, mSpAttackMin, 0x64);
+        BOTW_CHECK_OFFSET(BokoblinRoam, mSpAttackMax, 0x68);
+        BOTW_CHECK_OFFSET(BokoblinRoam, mMoveTimer0, 0x6c);
+        BOTW_CHECK_OFFSET(BokoblinRoam, mMoveTimer1, 0x70);
+        BOTW_CHECK_OFFSET(BokoblinRoam, mMoveTimer2, 0x74);
+        BOTW_CHECK_OFFSET(BokoblinRoam, mFreeTimer0, 0x78);
+        BOTW_CHECK_OFFSET(BokoblinRoam, mFreeTimer1, 0x7c);
+        BOTW_CHECK_OFFSET(BokoblinRoam, mFreeTimer2, 0x80);
+        BOTW_CHECK_OFFSET(BokoblinRoam, mFlag84, 0x84);
+        BOTW_CHECK_OFFSET(BokoblinRoam, mFlag85, 0x85);
     }
 };
-BOTW_CHECK_SIZE(BokoblinRoam, 0x60);
+BOTW_CHECK_SIZE(BokoblinRoam, 0x88);
 
 } // namespace uking::ai

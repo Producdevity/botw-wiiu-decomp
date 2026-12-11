@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class SiteBossRoot : public ksys::act::ai::Ai {
   public:
+    bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
     bool handleMessage_(const ksys::Message& message);
@@ -31,6 +32,9 @@ class SiteBossRoot : public ksys::act::ai::Ai {
     sead::SafeString mAtDownEntryName_s{};
     sead::SafeString mIsPlayed_DemoFlagName_s{};
     sead::SafeString mUniqueNameMessageLabel_m{};
+    u8 mPad70{};
+    u8 mFlag71{};
+    u8 mPad72[2]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossRoot, mOffFlagIndexAtClipping_s, 0x20);
@@ -48,8 +52,9 @@ class SiteBossRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(SiteBossRoot, mAtDownEntryName_s, 0x58);
         BOTW_CHECK_OFFSET(SiteBossRoot, mIsPlayed_DemoFlagName_s, 0x60);
         BOTW_CHECK_OFFSET(SiteBossRoot, mUniqueNameMessageLabel_m, 0x68);
+        BOTW_CHECK_OFFSET(SiteBossRoot, mFlag71, 0x71);
     }
 };
-BOTW_CHECK_SIZE(SiteBossRoot, 0x70);
+BOTW_CHECK_SIZE(SiteBossRoot, 0x74);
 
 } // namespace uking::ai

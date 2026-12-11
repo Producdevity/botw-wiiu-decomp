@@ -5,10 +5,86 @@
 
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "botw/globals.h"
 
 namespace uking::ai {
 
-namespace {} // namespace
+namespace {
+
+struct GolemActorPosView {
+    BOTW_PAD(0x0, 0x204);
+    be<f32> mPosX;
+    BOTW_PAD(0x208, 0xc);
+    be<f32> mPosY;
+    BOTW_PAD(0x218, 0xc);
+    be<f32> mPosZ;
+};
+BOTW_CHECK_OFFSET(GolemActorPosView, mPosX, 0x204);
+BOTW_CHECK_OFFSET(GolemActorPosView, mPosY, 0x214);
+BOTW_CHECK_OFFSET(GolemActorPosView, mPosZ, 0x224);
+
+struct GolemWorldMgrView {
+    BOTW_PAD(0x0, 0x530);
+    be<s32> mState530;
+    BOTW_PAD(0x534, 0x104);
+    be<s32> mState638;
+    be<s32> mState63C;
+};
+BOTW_CHECK_OFFSET(GolemWorldMgrView, mState530, 0x530);
+BOTW_CHECK_OFFSET(GolemWorldMgrView, mState638, 0x638);
+BOTW_CHECK_OFFSET(GolemWorldMgrView, mState63C, 0x63c);
+
+f32 quietCopyF32(f32 v) { return static_cast<f32>(static_cast<f64>(v)); }
+
+} // namespace
+
+void GolemRoot::calc_() {
+    botw::abi::call<void>(0x0266396cu, this);
+
+    if (botw::abi::call<s32>(0x029534d8u, rawPtr(mActor), 19, 0, 0, 0) == 0) {
+        if (void* mgr = rawPtr(botw::global_at<gptr<void>, 0x1047bf14u>()); mgr != nullptr) {
+            botw::GuestLocal<be<f32>> scale;
+            *scale = 1.0f;
+            if (void* p = botw::abi::call<void*>(0x037966a8u, rawPtr(mActor)); p != nullptr)
+                botw::abi::call<void>(0x0344ec58u, p, scale.ptr(), 0);
+            auto* posView = reinterpret_cast<GolemActorPosView*>(rawPtr(mActor));
+            botw::GuestLocal<sead::Vector3f> pos;
+            pos->x = quietCopyF32(static_cast<f32>(posView->mPosX));
+            pos->y = quietCopyF32(static_cast<f32>(posView->mPosY));
+            pos->z = quietCopyF32(static_cast<f32>(posView->mPosZ));
+            void* sub = botw::abi::call<void*>(0x036f3c04u, mgr);
+            botw::abi::call<void>(0x037009d8u, sub, pos.ptr(), static_cast<f32>(*scale));
+        }
+    }
+
+    botw::abi::call<void>(0x026603bcu, mSub1F4);
+
+    auto* worldMgr =
+        reinterpret_cast<GolemWorldMgrView*>(rawPtr(botw::global_at<gptr<void>, 0x1047be88u>()));
+    if (!(static_cast<s32>(worldMgr->mState530) == 1 &&
+          static_cast<s32>(worldMgr->mState638) == 1 &&
+          static_cast<s32>(worldMgr->mState63C) == 1)) {
+        if (void* dmg = virtualCall<void*>(rawPtr(mActor), 0xe8u, 126u); dmg != nullptr) {
+            const s32 amt = virtualCall<s32>(dmg, 0x1cu, 3u);
+            if (amt > 0) {
+                const s32 maxHp = virtualCall<s32>(rawPtr(mActor), 0xe8u, 29u);
+                const s32 q = maxHp / 4;
+                auto* hpPtr1 = virtualCall<const be<s32>*>(rawPtr(mActor), 0xe8u, 86u);
+                const s32 hp1 = (hpPtr1 != nullptr) ? static_cast<s32>(*hpPtr1) : 1;
+                const s32 b1 = (q != 0) ? (hp1 / q) : 0;
+                auto* hpPtr2 = virtualCall<const be<s32>*>(rawPtr(mActor), 0xe8u, 86u);
+                const s32 hp2 = (hpPtr2 != nullptr) ? static_cast<s32>(*hpPtr2) : 1;
+                const s32 b2 = (q != 0) ? ((hp2 + amt) / q) : 0;
+                if (static_cast<u32>(b1) != static_cast<u32>(b2) && static_cast<u32>(b1) < 3u) {
+                    if (botw::abi::call<s32>(0x02b6b498u, rawPtr(mActor), b1) == 0) {
+                        botw::abi::call<void>(0x02b6b2e0u, rawPtr(mActor), b1);
+                        botw::abi::call<void>(0x026612b8u, this);
+                    }
+                }
+            }
+        }
+    }
+}
 
 void GolemRoot::leave_() {
     botw::abi::call<void>(0x02663abcu, this);
@@ -27,6 +103,7 @@ void GolemRoot::loadParams_() {
     getAITreeVariable(&mGolemClimbedTime_a, "GolemClimbedTime");
 }
 
+BOTW_EXPORT(0x02661424, &GolemRoot::calc_);
 BOTW_EXPORT(0x02661618, &GolemRoot::leave_);
 BOTW_EXPORT(0x02661650, &GolemRoot::loadParams_);
 BOTW_EXPORT(0x02661d58, &aiHandlePendingChildChange);

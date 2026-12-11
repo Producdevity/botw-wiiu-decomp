@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class PriestBossGiantStageRotRoot : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -26,6 +27,11 @@ class PriestBossGiantStageRotRoot : public ksys::act::ai::Ai {
     gptr<sead::Vector3f> mFacePos_a{};
     gptr<sead::Vector3f> mDestinationPos_a{};
     gptr<void> mPriestBossMetaAIUnit_a{};
+    BOTW_PAD(0x58, 0x30c);
+    be<s32> mStageRotPhase{};
+    be<bool> mReverseDir{};
+    BOTW_PAD(0x369, 0x3);
+    be<s32> mStageRotTimer{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PriestBossGiantStageRotRoot, mCentralAngle_s, 0x24);
@@ -41,8 +47,11 @@ class PriestBossGiantStageRotRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PriestBossGiantStageRotRoot, mFacePos_a, 0x4c);
         BOTW_CHECK_OFFSET(PriestBossGiantStageRotRoot, mDestinationPos_a, 0x50);
         BOTW_CHECK_OFFSET(PriestBossGiantStageRotRoot, mPriestBossMetaAIUnit_a, 0x54);
+        BOTW_CHECK_OFFSET(PriestBossGiantStageRotRoot, mStageRotPhase, 0x364);
+        BOTW_CHECK_OFFSET(PriestBossGiantStageRotRoot, mReverseDir, 0x368);
+        BOTW_CHECK_OFFSET(PriestBossGiantStageRotRoot, mStageRotTimer, 0x36c);
     }
 };
-BOTW_CHECK_SIZE(PriestBossGiantStageRotRoot, 0x58);
+BOTW_CHECK_SIZE(PriestBossGiantStageRotRoot, 0x370);
 
 } // namespace uking::ai

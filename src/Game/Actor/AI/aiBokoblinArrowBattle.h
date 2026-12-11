@@ -8,6 +8,7 @@ namespace uking::ai {
 class BokoblinArrowBattle : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool isChangeable() const;
@@ -31,6 +32,12 @@ class BokoblinArrowBattle : public ksys::act::ai::Ai {
     gptr<const be<f32>> mShootDistRatio_s{};
     gptr<const be<bool>> mIsEndAfterAttack_s{};
     gptr<const be<bool>> mIsUpdateNoticeState_s{};
+    u8 mStatePad68[0x3c]{};
+    be<s32> mBlindlyAttackCountA4{};
+    be<s32> mBlindlyAttackMaxA8{};
+    be<f32> mTargetPosX{};
+    be<f32> mTargetPosY{};
+    be<f32> mTargetPosZ{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(BokoblinArrowBattle, mHoldInterval_s, 0x20);
@@ -51,8 +58,13 @@ class BokoblinArrowBattle : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(BokoblinArrowBattle, mShootDistRatio_s, 0x5c);
         BOTW_CHECK_OFFSET(BokoblinArrowBattle, mIsEndAfterAttack_s, 0x60);
         BOTW_CHECK_OFFSET(BokoblinArrowBattle, mIsUpdateNoticeState_s, 0x64);
+        BOTW_CHECK_OFFSET(BokoblinArrowBattle, mBlindlyAttackCountA4, 0xa4);
+        BOTW_CHECK_OFFSET(BokoblinArrowBattle, mBlindlyAttackMaxA8, 0xa8);
+        BOTW_CHECK_OFFSET(BokoblinArrowBattle, mTargetPosX, 0xac);
+        BOTW_CHECK_OFFSET(BokoblinArrowBattle, mTargetPosY, 0xb0);
+        BOTW_CHECK_OFFSET(BokoblinArrowBattle, mTargetPosZ, 0xb4);
     }
 };
-BOTW_CHECK_SIZE(BokoblinArrowBattle, 0x68);
+BOTW_CHECK_SIZE(BokoblinArrowBattle, 0xb8);
 
 } // namespace uking::ai

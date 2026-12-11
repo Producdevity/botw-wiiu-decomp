@@ -1,8 +1,63 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianMiniBattle.h"
+
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace {
+
+struct BattleActorFlagsView {
+    BOTW_PAD(0x00, 0x364);
+    be<u32> flags{};
+};
+BOTW_CHECK_OFFSET(BattleActorFlagsView, flags, 0x364);
+
+} // namespace
+
+void GuardianMiniBattle::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    auto* actor = reinterpret_cast<BattleActorFlagsView*>(rawPtr(mActor));
+    actor->flags = static_cast<u32>(actor->flags) | 0x02000000u;
+    actor->flags = static_cast<u32>(actor->flags) & ~0x01000000u;
+
+    mFlagA4 = 0;
+    mFlagA5 = 0;
+
+    const f32 rollingTime = static_cast<f32>(static_cast<s32>(*rawPtr(mRollingInterval_s)));
+    mRollingTimerA = rollingTime;
+    mRollingTimerB = rollingTime;
+    mRollingTimerC = -1.0f;
+    mSubTimerA = 5.0f;
+    mSubTimerB = 5.0f;
+    mSubTimerC = -1.0f;
+
+    mFlag48 = botw::abi::call<u8>(0x030e9a80u, this, 1);
+    if (botw::abi::call<u32>(0x030e9a80u, this, 0) != 0 && vcallSelf<u32, 0x16cu>(this) != 0) {
+        botw::abi::call<void>(0x0267e450u, this);
+        return;
+    }
+
+    const bool hasAny = botw::abi::call<u32>(0x030e9a80u, this, 0) != 0 ||
+                        botw::abi::call<u32>(0x030e9a80u, this, 1) != 0;
+    if (!hasAny)
+        botw::abi::call<void>(0x02596b9cu, this);
+
+    const bool hasAny2 = hasAny || botw::abi::call<u32>(0x030e9a80u, this, 4) != 0;
+    if (!hasAny2 && botw::abi::call<u32>(0x0267e568u, this) != 0) {
+        botw::abi::call<void>(0x0267e668u, this);
+    } else {
+        vcallSelf<void, 0x12cu>(this);
+        if (hasAny2)
+            return;
+    }
+
+    const f32 counterTime = static_cast<f32>(static_cast<s32>(*rawPtr(mCounterStartTime_s)));
+    mCounterTimerA = counterTime;
+    mCounterTimerB = counterTime;
+    mCounterTimerC = -1.0f;
+}
 
 void GuardianMiniBattle::loadParams_() {
     botw::abi::call<void>(0x025964c4u, this); // uking::ai::EnemyBattle::loadParams_
@@ -35,6 +90,7 @@ bool GuardianMiniBattle::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10108238u>>(type);
 }
 
+BOTW_EXPORT(0x0267e758, &GuardianMiniBattle::enter_);
 BOTW_EXPORT(0x026812d0, &GuardianMiniBattle::loadParams_);
 
 BOTW_EXPORT(0x02682078, &aiHandlePendingChildChange);

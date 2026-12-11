@@ -7,12 +7,15 @@ namespace uking::ai {
 
 class GuardianMiniBattle : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x2c]{};
+    u8 mStatePad[0x28]{};
+    u8 mFlag48{};
+    u8 mPad49[3]{};
     sead::SafeString mRootNodeName_s{};
     sead::SafeString mArm1NodeName_s{};
     sead::SafeString mArm2NodeName_s{};
@@ -31,8 +34,22 @@ class GuardianMiniBattle : public ksys::act::ai::Ai {
     gptr<const be<s32>> mCounterStartTime_s{};
     gptr<const be<bool>> mCheckOnNoNavMesh_s{};
     gptr<be<s32>> mDamagedCount_a{};
+    u8 mFlagA4{};
+    u8 mFlagA5{};
+    u8 mPadA6[0x32]{};
+    be<f32> mRollingTimerA{};
+    be<f32> mRollingTimerB{};
+    be<f32> mRollingTimerC{};
+    u8 mPadE4[0x0c]{};
+    be<f32> mCounterTimerA{};
+    be<f32> mCounterTimerB{};
+    be<f32> mCounterTimerC{};
+    be<f32> mSubTimerA{};
+    be<f32> mSubTimerB{};
+    be<f32> mSubTimerC{};
 
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(GuardianMiniBattle, mFlag48, 0x48);
         BOTW_CHECK_OFFSET(GuardianMiniBattle, mRootNodeName_s, 0x4c);
         BOTW_CHECK_OFFSET(GuardianMiniBattle, mArm1NodeName_s, 0x54);
         BOTW_CHECK_OFFSET(GuardianMiniBattle, mArm2NodeName_s, 0x5c);
@@ -51,8 +68,13 @@ class GuardianMiniBattle : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GuardianMiniBattle, mCounterStartTime_s, 0x98);
         BOTW_CHECK_OFFSET(GuardianMiniBattle, mCheckOnNoNavMesh_s, 0x9c);
         BOTW_CHECK_OFFSET(GuardianMiniBattle, mDamagedCount_a, 0xa0);
+        BOTW_CHECK_OFFSET(GuardianMiniBattle, mFlagA4, 0xa4);
+        BOTW_CHECK_OFFSET(GuardianMiniBattle, mFlagA5, 0xa5);
+        BOTW_CHECK_OFFSET(GuardianMiniBattle, mRollingTimerA, 0xd8);
+        BOTW_CHECK_OFFSET(GuardianMiniBattle, mCounterTimerA, 0xf0);
+        BOTW_CHECK_OFFSET(GuardianMiniBattle, mSubTimerA, 0xfc);
     }
 };
-BOTW_CHECK_SIZE(GuardianMiniBattle, 0xa4);
+BOTW_CHECK_SIZE(GuardianMiniBattle, 0x108);
 
 } // namespace uking::ai

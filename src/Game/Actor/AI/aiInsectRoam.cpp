@@ -1,6 +1,57 @@
 #include "Game/Actor/AI/aiInsectRoam.h"
 
+#include "Game/Actor/AI/aiGuest.h"
+
 namespace uking::ai {
+
+namespace {
+
+struct SafeStringView {
+    gptr<const char> cstr{};
+    be<u32> vtable{};
+};
+BOTW_CHECK_SIZE(SafeStringView, 0x08);
+
+template <u32 Addr> bool isCurrentChild(void* self, const char* fallback) {
+    botw::GuestLocal<SafeStringView> name;
+    name->vtable = 0x10263910u;
+    name->cstr = rodataStr<Addr>(fallback);
+    return botw::abi::call<u32>(0x037b82e8u, self, name.ptr()) != 0;
+}
+
+} // namespace
+
+void InsectRoam::calc_() {
+    void* child = vcallSelf<void*, 0xd4u>(this);
+    if (virtualCall<u32>(child, 0x0cu, 4) != 0 || virtualCall<u32>(child, 0x0cu, 3) != 0) {
+        if (isCurrentChild<0x10113c98u>(this, "Move")) {
+            mFlag34 = virtualCall<u8>(child, 0x0cu, 3);
+            botw::abi::call<void>(0x026d32b8u, this);
+        } else {
+            (void)isCurrentChild<0x10113ca8u>(this, "Wait");
+            botw::abi::call<void>(0x026d39a8u, this);
+        }
+    }
+
+    if (!isCurrentChild<0x10113c98u>(this, "Move"))
+        return;
+    if (!(static_cast<f32>(*rawPtr(mWaitTime_s)) > 0.0f))
+        return;
+
+    botw::abi::call<void>(0x037924b4u, &mWaitTimer);
+    constexpr f32 kEps = 1.1920928955078125e-07f;
+    if (static_cast<f32>(mWaitTimer) > kEps)
+        return;
+
+    if (virtualCall<u32>(child, 0x0cu, 5) == 0)
+        return;
+
+    mField70 = 0.0f;
+    mField6c = 0.0f;
+    mField74 = -1.0f;
+    mFlag34 = 1;
+    botw::abi::call<void>(0x026d32b8u, this);
+}
 
 bool InsectRoam::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -10,6 +61,7 @@ bool InsectRoam::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
 }
 
 BOTW_EXPORT(0x026d325c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x026d3aa0, &InsectRoam::calc_);
 BOTW_EXPORT(0x026d41a8, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026d41e4, &aiPostLeave);
 BOTW_EXPORT(0x026d41f0, &InsectRoam::checkDerivedRuntimeTypeInfo);

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WeaponRootAI : public ksys::act::ai::Ai {
   public:
+    void calc_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -20,6 +21,9 @@ class WeaponRootAI : public ksys::act::ai::Ai {
     gptr<const be<f32>> mLandNoiseLevel_s{};
     gptr<const be<bool>> mIsFixedPlace_m{};
     gptr<const be<bool>> mIsEmitLandNoise_m{};
+    u8 mStatePad78[0x1c]{};
+    u8 mFlag94{};
+    u8 mPad95[3]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WeaponRootAI, mBlinkFrame_s, 0x64);
@@ -27,8 +31,9 @@ class WeaponRootAI : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(WeaponRootAI, mLandNoiseLevel_s, 0x6c);
         BOTW_CHECK_OFFSET(WeaponRootAI, mIsFixedPlace_m, 0x70);
         BOTW_CHECK_OFFSET(WeaponRootAI, mIsEmitLandNoise_m, 0x74);
+        BOTW_CHECK_OFFSET(WeaponRootAI, mFlag94, 0x94);
     }
 };
-BOTW_CHECK_SIZE(WeaponRootAI, 0x78);
+BOTW_CHECK_SIZE(WeaponRootAI, 0x98);
 
 } // namespace uking::ai

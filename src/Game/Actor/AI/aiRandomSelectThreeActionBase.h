@@ -9,6 +9,7 @@ class RandomSelectThreeActionBase : public ksys::act::ai::Ai {
   public:
     void loadParams_();
 
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

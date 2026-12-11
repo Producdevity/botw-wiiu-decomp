@@ -1,7 +1,25 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiAttackGraveChaseWithSensor.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
+
+void AttackGraveChaseWithSensor::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02505e0cu, this, params);
+    void* actor = rawPtr(mActor);
+    virtualCall<void>(&mRigidBodyGroupName_s, 0x04u, 2);
+    const char* groupName = mRigidBodyGroupName_s.cstr();
+    virtualCall<void>(&mRigidBodyName_s, 0x04u, 2);
+    const char* bodyName = mRigidBodyName_s.cstr();
+
+    void* body = botw::abi::call<void*>(0x037a7f44u, actor, groupName, bodyName);
+    if (!body) {
+        botw::abi::call<void>(0x030ea2e0u, this);
+        return;
+    }
+    if (botw::abi::call<s32>(0x03485c18u, body) == 0)
+        botw::abi::call<void>(0x03485e4cu, body);
+}
 
 bool AttackGraveChaseWithSensor::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -22,6 +40,7 @@ void AttackGraveChaseWithSensor::loadParams_() {
 
 BOTW_EXPORT(0x025070b8, &AttackGraveChaseWithSensor::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02506cb0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02505c64u>);
+BOTW_EXPORT(0x02506db4, &AttackGraveChaseWithSensor::enter_);
 BOTW_EXPORT(0x02506f64, &AttackGraveChaseWithSensor::leave_);
 BOTW_EXPORT(0x02506f68, &AttackGraveChaseWithSensor::loadParams_);
 

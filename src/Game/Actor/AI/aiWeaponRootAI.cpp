@@ -1,8 +1,73 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiWeaponRootAI.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace {
+
+using WeaponType = sead::RuntimeTypeInfo::TypeNode<0x10486348u, 0x104864bcu, 0x1029ded8u>;
+
+struct WeaponRootActorView {
+    BOTW_PAD(0x00, 0x388);
+    gptr<void> mField388{};
+};
+BOTW_CHECK_OFFSET(WeaponRootActorView, mField388, 0x388);
+
+struct WeaponChemView {
+    BOTW_PAD(0x00, 0x08);
+    be<u32> mFlags08{};
+    BOTW_PAD(0x0c, 0x7c);
+    u8 mState88{};
+};
+BOTW_CHECK_OFFSET(WeaponChemView, mFlags08, 0x08);
+BOTW_CHECK_OFFSET(WeaponChemView, mState88, 0x88);
+
+} // namespace
+
+void WeaponRootAI::calc_() {
+    if (mFlag94 != 0u) {
+        if (void* wpn = dynamicCast<WeaponType>(rawPtr(mActor), 0xe8u)) {
+            virtualCall<void>(wpn, 0xe8u, 219);
+            return;
+        }
+    }
+
+    auto* actorView = reinterpret_cast<WeaponRootActorView*>(rawPtr(mActor));
+    if (void* obj = rawPtr(actorView->mField388)) {
+        void* sub = virtualCall<void*>(obj, 0x04u, 7);
+        virtualCall<void>(sub, 0x00u, 8, 1, 0.0f);
+    }
+
+    botw::abi::call<void>(0x0327c454u, this);
+
+    if (vcallSelf<s32, 0x14cu>(this) != 0) {
+        vcallSelf<void, 0x15cu>(this);
+        if (auto* chem = virtualCall<WeaponChemView*>(rawPtr(mActor), 0xe8u, 96))
+            chem->mFlags08 = static_cast<u32>(chem->mFlags08) | 0x20u;
+    } else if (vcallSelf<s32, 0x154u>(this) != 0) {
+        vcallSelf<void, 0x164u>(this);
+        if (auto* chem = virtualCall<WeaponChemView*>(rawPtr(mActor), 0xe8u, 96))
+            chem->mFlags08 = static_cast<u32>(chem->mFlags08) & ~0x20u;
+    }
+
+    botw::GuestLocal<sead::SafeString> kEquip(sead::SafeString::fromGuestAddr(0x1029de90u));
+    if (botw::abi::call<s32>(0x037b82e8u, this, kEquip.ptr()) == 0)
+        return;
+
+    void* wpn = dynamicCast<WeaponType>(rawPtr(mActor), 0xe8u);
+    if (!wpn)
+        return;
+    if (virtualCall<s32>(wpn, 0xe8u, 152) == 0)
+        return;
+    if (virtualCall<s32>(wpn, 0xe8u, 225) == 0)
+        return;
+    if (auto* chem = virtualCall<WeaponChemView*>(wpn, 0xe8u, 96)) {
+        if (chem->mState88 == 2u)
+            botw::abi::call<void>(0x03195b04u, chem);
+    }
+}
 
 void WeaponRootAI::loadParams_() {
     getStaticParam(&mBlinkFrame_s, "BlinkFrame");
@@ -21,6 +86,7 @@ bool WeaponRootAI::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 
 bool WeaponRootAI::isChangeable() const { return true; }
 
+BOTW_EXPORT(0x0327d5ac, &WeaponRootAI::calc_);
 BOTW_EXPORT(0x0327d848, &WeaponRootAI::loadParams_);
 
 BOTW_EXPORT(0x0327a840, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);

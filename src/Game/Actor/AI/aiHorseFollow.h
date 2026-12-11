@@ -10,6 +10,7 @@ class HorseFollow : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
@@ -31,6 +32,13 @@ class HorseFollow : public ksys::act::ai::Ai {
     gptr<const sead::Vector3f> mSelfPositionOffsetLocal_s{};
     gptr<be<f32>> mDistanceKept_d{};
     gptr<ksys::act::BaseProcLink> mTargetActor_d{};
+    be<f32> mFloat68{};
+    be<f32> mFloat6C{};
+    be<f32> mFloat70{};
+    be<s32> mAvoidHandle74{};
+    u8 mPad78[2]{};
+    u8 mFlags7A{};
+    u8 mPad7B{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(HorseFollow, mDistanceSuccessEnd_s, 0x20);
@@ -51,8 +59,13 @@ class HorseFollow : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(HorseFollow, mSelfPositionOffsetLocal_s, 0x5c);
         BOTW_CHECK_OFFSET(HorseFollow, mDistanceKept_d, 0x60);
         BOTW_CHECK_OFFSET(HorseFollow, mTargetActor_d, 0x64);
+        BOTW_CHECK_OFFSET(HorseFollow, mFloat68, 0x68);
+        BOTW_CHECK_OFFSET(HorseFollow, mFloat6C, 0x6c);
+        BOTW_CHECK_OFFSET(HorseFollow, mFloat70, 0x70);
+        BOTW_CHECK_OFFSET(HorseFollow, mAvoidHandle74, 0x74);
+        BOTW_CHECK_OFFSET(HorseFollow, mFlags7A, 0x7a);
     }
 };
-BOTW_CHECK_SIZE(HorseFollow, 0x68);
+BOTW_CHECK_SIZE(HorseFollow, 0x7c);
 
 } // namespace uking::ai

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class DgnObj_DLC_DungeonRotateTag : public ksys::act::ai::Ai {
   public:
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

@@ -9,6 +9,7 @@ class AssassinMiddleAzitoDlcRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
 };
 

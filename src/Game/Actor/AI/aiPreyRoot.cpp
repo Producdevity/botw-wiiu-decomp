@@ -13,6 +13,33 @@ namespace {
 
 using EnemyTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x10139814u>;
 
+struct PreySub3B0View {
+    BOTW_PAD(0x00, 0x0c);
+    be<u32> mFlags0C{};
+};
+BOTW_CHECK_OFFSET(PreySub3B0View, mFlags0C, 0x0c);
+
+struct PreyActorView {
+    BOTW_PAD(0x00, 0x54);
+    be<u8> mField54{};
+    BOTW_PAD(0x55, 0x0f);
+    be<u32> mFlags64{};
+    BOTW_PAD(0x68, 0x348);
+    gptr<const PreySub3B0View> mSub3B0{};
+    BOTW_PAD(0x3b4, 0x88);
+    be<u32> mField43C{};
+};
+BOTW_CHECK_OFFSET(PreyActorView, mField54, 0x54);
+BOTW_CHECK_OFFSET(PreyActorView, mFlags64, 0x64);
+BOTW_CHECK_OFFSET(PreyActorView, mSub3B0, 0x3b0);
+BOTW_CHECK_OFFSET(PreyActorView, mField43C, 0x43c);
+
+struct PreyRootSubView {
+    BOTW_PAD(0x00, 0x100);
+    be<u32> mField100{};
+};
+BOTW_CHECK_OFFSET(PreyRootSubView, mField100, 0x100);
+
 } // namespace
 
 bool PreyRoot::init_(sead::Heap* heap) {
@@ -20,6 +47,34 @@ bool PreyRoot::init_(sead::Heap* heap) {
     void* enemy = dynamicCast<EnemyTypeNode>(rawPtr(mActor), 0xE8u);
     fieldAt<gptr<void>>(this, 0xD4u) = enemy;
     return enemy != nullptr;
+}
+
+void PreyRoot::calc_() {
+    auto* actor = reinterpret_cast<PreyActorView*>(rawPtr(mActor));
+    if ((static_cast<u32>(actor->mSub3B0->mFlags0C) & 0x800u) == 0u) {
+        virtualCall<void>(this, 0x0cu, 39u);
+    }
+    if (auto* sub = virtualCall<PreyRootSubView*>(rawPtr(mActor), 0xe8u, 130u)) {
+        if (static_cast<u8>(actor->mField54) != 3u &&
+            (static_cast<u32>(actor->mFlags64) & 1u) == 0u &&
+            static_cast<u32>(actor->mField43C) != 0u) {
+            sub->mField100 = 512u;
+        }
+    }
+    botw::abi::call<void>(0x027fb8f4u, this);
+    botw::abi::call<void>(0x027fbcd4u, this);
+    virtualCall<void>(this, 0x0cu, 40u);
+    virtualCall<void>(this, 0x0cu, 42u);
+    botw::abi::call<void>(0x027fc1b4u, this);
+    botw::abi::call<void>(0x037924b4u, &mTimerFC);
+    if (!(static_cast<f32>(mTimerFC) > 1.1920928955078125e-07f)) {
+        if (!botw::abi::call<bool>(0x0339bd88u, actor)) {
+            botw::abi::call<void>(0x02b72550u, actor);
+            mTimerFC = 30.0f;
+            mTimer104 = -1.0f;
+            mTimer100 = 30.0f;
+        }
+    }
 }
 
 void PreyRoot::leave_() {
@@ -59,6 +114,7 @@ bool PreyRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
 }
 
 BOTW_EXPORT(0x027fb15c, &PreyRoot::init_);
+BOTW_EXPORT(0x027fc3c8, &PreyRoot::calc_);
 BOTW_EXPORT(0x027fc514, &PreyRoot::leave_);
 BOTW_EXPORT(0x027fc594, &PreyRoot::loadParams_);
 BOTW_EXPORT(0x027fdf60, &aiHandlePendingChildChange);

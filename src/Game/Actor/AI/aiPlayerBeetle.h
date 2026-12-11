@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class PlayerBeetle : public ksys::act::ai::Ai {
   public:
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(PlayerBeetle, 0x20);
