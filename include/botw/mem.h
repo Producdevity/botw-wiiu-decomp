@@ -50,11 +50,15 @@ template <typename T> inline typename storage_uint<T>::type to_be_bits(T val) no
 }
 
 template <typename T> inline T from_be_bits(typename storage_uint<T>::type raw) noexcept {
-    using U = typename storage_uint<T>::type;
-    U host = bswap_raw(raw);
-    T val{};
-    std::memcpy(&val, &host, sizeof(T));
-    return val;
+    if constexpr (std::is_same_v<T, bool>) {
+        return raw != 0;
+    } else {
+        using U = typename storage_uint<T>::type;
+        U host = bswap_raw(raw);
+        T val{};
+        std::memcpy(&val, &host, sizeof(T));
+        return val;
+    }
 }
 
 } // namespace detail

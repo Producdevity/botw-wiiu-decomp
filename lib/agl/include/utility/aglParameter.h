@@ -3,6 +3,7 @@
 
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
+#include "gfx/seadColor.h"
 #include "math/seadQuat.h"
 #include "math/seadVector.h"
 #include "prim/seadSafeString.h"
@@ -157,6 +158,11 @@ template <> struct ParameterTraits<f32> {
     using Storage = be<f32>;
 };
 
+template <> struct ParameterTraits<sead::Vector2f> {
+    static constexpr u32 kVtable = 0x1030ef68u;
+    using Storage = sead::Vector2f;
+};
+
 template <> struct ParameterTraits<sead::Vector3f> {
     static constexpr u32 kVtable = 0x1030ef98u;
     using Storage = sead::Vector3f;
@@ -165,6 +171,11 @@ template <> struct ParameterTraits<sead::Vector3f> {
 template <> struct ParameterTraits<sead::Quatf> {
     static constexpr u32 kVtable = 0x10340278u;
     using Storage = sead::Quatf;
+};
+
+template <> struct ParameterTraits<sead::Color4f> {
+    static constexpr u32 kVtable = 0x1030f028u;
+    using Storage = sead::Color4f;
 };
 
 template <> struct ParameterTraits<sead::SafeString> {

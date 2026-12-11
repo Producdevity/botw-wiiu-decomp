@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #pragma once
 
+#include "math/seadVector.h"
 #include "utility/aglParameter.h"
 
 namespace ksys::world {
@@ -134,6 +135,84 @@ class SkyMgr {
         agl::utl::Parameter<f32> mCloudPatWindPow;
         agl::utl::IParameterObj mObj;
     };
+
+    struct StructA {
+        sead::Vector3f mVec0;
+        sead::Vector3f mVecC;
+        sead::Vector3f mVec18;
+        sead::Vector3f mVec24;
+        sead::Vector3f mVec30;
+        sead::Vector3f mVec3C;
+    };
+
+    static SkyMgr* construct(SkyMgr* self);
+    void reset();
+
+    BOTW_PAD(0x00, 0x08);
+    gptr<const void> mVtable;
+    gptr<const void> mJobTag;
+    StructA mStructA;
+    be<u8> mBool58;
+    be<u8> mBool59;
+    BOTW_PAD(0x5a, 0x02);
+    PrCloud mPrCloud[3];
+    PrCloudV mPrCloudV[3][2];
+    SkyPalette mSkyPalette0[NumSkyPalettes];
+    SkyPalette mSkyPalette2[NumSkyPalettes];
+    CloudPat mCloudPat0[NumCloudPats];
+    CloudPat mCloudPat2[NumCloudPats];
+    CloudSpd mCloudSpd[NumCloudPats];
+    be<s32> mInt2048;
+    be<f32> mFloat204c;
+    agl::utl::Parameter<f32> mSunSlope;
+    agl::utl::Parameter<f32> mSunMoonDispDist;
+    agl::utl::Parameter<f32> mSunScale;
+    agl::utl::Parameter<f32> mMoonScale;
+    agl::utl::Parameter<f32> mSunDirYStop;
+    agl::utl::IParameterObj mSunParamObj;
+    sead::Vector3f mVec20bc[4];
+    sead::Vector3f mSunDirInit;
+    sead::Vector3f mSunAxis;
+    sead::Vector2f mRandVec;
+    sead::Vector2f mVec210c;
+    be<f32> mFloat2114;
+    be<f32> mFloat2118;
+    be<f32> mFloat211c;
+    be<f32> mFloat2120;
+    be<f32> mFloat2124;
+    be<f32> mFloat2128;
+    be<f32> mFloat212c;
+    be<f32> mFloat2130;
+    be<f32> mFloat2134;
+    be<f32> mFloat2138;
+    be<f32> mFloat213c;
+    be<f32> mFloat2140;
+    be<f32> mFloat2144;
+    be<f32> mFloat2148;
+    be<f32> mFloat214c;
+    be<f32> mFloat2150;
+    be<f32> mFloat2154;
+    be<f32> mFloat2158;
+    be<f32> mFloat215c;
+    be<f32> mFloat2160;
+    be<f32> mFloat2164;
+    be<f32> mFloat2168;
+    be<f32> mFloat216c;
+    be<f32> mFloat2170;
+    be<f32> mFloat2174;
+    be<f32> mFloat2178;
+    be<s32> mInt217c;
+    be<s32> mInt2180;
+    be<s32> mInt2184;
+    be<s32> mInt2188;
+    be<s32> mInt218c;
+    be<u8> mBool2190;
+    be<u8> mBool2191;
+    be<u8> mBool2192;
+    be<u8> mBool2193;
+    be<u8> mBool2194;
+    be<u8> mBool2195;
+    BOTW_PAD(0x2196, 0x02);
 };
 
 BOTW_CHECK_SIZE(SkyMgr::PrCloud, 0x118);
@@ -141,5 +220,21 @@ BOTW_CHECK_SIZE(SkyMgr::PrCloudV, 0x28c);
 BOTW_CHECK_SIZE(SkyMgr::SkyPalette, 0x9c);
 BOTW_CHECK_SIZE(SkyMgr::CloudPat, 0x7c);
 BOTW_CHECK_SIZE(SkyMgr::CloudSpd, 0x3c);
+BOTW_CHECK_SIZE(SkyMgr, 0x2198);
+BOTW_CHECK_OFFSET(SkyMgr, mStructA, 0x10);
+BOTW_CHECK_OFFSET(SkyMgr, mPrCloud, 0x5c);
+BOTW_CHECK_OFFSET(SkyMgr, mPrCloudV, 0x3a4);
+BOTW_CHECK_OFFSET(SkyMgr, mSkyPalette0, 0x12ec);
+BOTW_CHECK_OFFSET(SkyMgr, mSkyPalette2, 0x17cc);
+BOTW_CHECK_OFFSET(SkyMgr, mCloudPat0, 0x1cac);
+BOTW_CHECK_OFFSET(SkyMgr, mCloudPat2, 0x1e20);
+BOTW_CHECK_OFFSET(SkyMgr, mCloudSpd, 0x1f94);
+BOTW_CHECK_OFFSET(SkyMgr, mSunSlope, 0x2050);
+BOTW_CHECK_OFFSET(SkyMgr, mSunParamObj, 0x20a0);
+BOTW_CHECK_OFFSET(SkyMgr, mSunDirInit, 0x20ec);
+BOTW_CHECK_OFFSET(SkyMgr, mSunAxis, 0x20f8);
+BOTW_CHECK_OFFSET(SkyMgr, mRandVec, 0x2104);
+BOTW_CHECK_OFFSET(SkyMgr, mFloat2120, 0x2120);
+BOTW_CHECK_OFFSET(SkyMgr, mFloat2130, 0x2130);
 
 } // namespace ksys::world
