@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class EnemyWarnNoticeSelect : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool init_(sead::Heap* heap);
@@ -30,6 +31,17 @@ class EnemyWarnNoticeSelect : public ksys::act::ai::Ai {
     gptr<be<bool>> mForceNotice_d{};
     gptr<ksys::act::BaseProcLink> mTargetActor_d{};
     gptr<be<bool>> mIsTrgChangeUnderWaterState_a{};
+    BOTW_PAD(0x54, 0x4);
+    be<s32> mLostCounterCur{};
+    be<s32> mLostCounterMax{};
+    BOTW_PAD(0x60, 0x4);
+    be<s32> mVal64{};
+    be<s32> mVal68{};
+    BOTW_PAD(0x6c, 0x5c);
+    be<u32> mValC8{};
+    u8 mFlagCC{};
+    u8 mFlagCD{};
+    u8 mPadCE[2]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mWarnNoticeTime_s, 0x20);
@@ -45,8 +57,15 @@ class EnemyWarnNoticeSelect : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mForceNotice_d, 0x48);
         BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mTargetActor_d, 0x4c);
         BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mIsTrgChangeUnderWaterState_a, 0x50);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mLostCounterCur, 0x58);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mLostCounterMax, 0x5c);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mVal64, 0x64);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mVal68, 0x68);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mValC8, 0xc8);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mFlagCC, 0xcc);
+        BOTW_CHECK_OFFSET(EnemyWarnNoticeSelect, mFlagCD, 0xcd);
     }
 };
-BOTW_CHECK_SIZE(EnemyWarnNoticeSelect, 0x54);
+BOTW_CHECK_SIZE(EnemyWarnNoticeSelect, 0xd0);
 
 } // namespace uking::ai

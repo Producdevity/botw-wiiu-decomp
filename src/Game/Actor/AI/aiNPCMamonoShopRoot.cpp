@@ -45,6 +45,18 @@ BOTW_CHECK_OFFSET(MamonoActorView, sub3a0, 0x3a0);
 BOTW_CHECK_OFFSET(MamonoActorView, sub404, 0x404);
 BOTW_CHECK_OFFSET(MamonoActorView, flagsB34, 0xb34);
 
+struct SoundMgrSubView {
+    BOTW_PAD(0x0, 0xe0c);
+    be<u32> flagsE0c;
+};
+BOTW_CHECK_OFFSET(SoundMgrSubView, flagsE0c, 0xe0c);
+
+struct SoundMgrView {
+    BOTW_PAD(0x0, 0x858);
+    gptr<SoundMgrSubView> sub858;
+};
+BOTW_CHECK_OFFSET(SoundMgrView, sub858, 0x858);
+
 bool safeStringEquals(sead::SafeString* lhs, const char* rhs_str) {
     botw::GuestLocal<sead::SafeString> rhs(rhs_str);
     virtualCall<void>(lhs, 0x4u, 2);
@@ -134,6 +146,26 @@ bool NPCMamonoShopRoot::init_(sead::Heap* heap) {
 
 void NPCMamonoShopRoot::leave_() { botw::abi::call<void>(0x027bd778u, this); }
 
+void NPCMamonoShopRoot::onPreDelete() {
+    if (auto* mgr = rawPtr(botw::global_at<gptr<SoundMgrView>, 0x1046f428u>())) {
+        if (auto* sub = rawPtr(mgr->sub858))
+            sub->flagsE0c = static_cast<u32>(sub->flagsE0c) | 0x80000000u;
+    }
+    botw::abi::call<void>(0x0339a0c4u, rawPtr(mActor));
+    {
+        botw::GuestLocal<sead::SafeString> flag(rodataStr<0x1012f578u>("MamonoShop_Start"));
+        botw::abi::call<void>(0x02e1cb18u, 0u, flag.ptr(), 0u);
+    }
+    {
+        botw::GuestLocal<sead::SafeString> flag(rodataStr<0x1012f564u>("MamonoShop_OpenStop"));
+        botw::abi::call<void>(0x02e1cb18u, 0u, flag.ptr(), 0u);
+    }
+    {
+        botw::GuestLocal<sead::SafeString> flag(rodataStr<0x1012f58cu>("MamonoShop_Forward"));
+        botw::abi::call<void>(0x02e1cb18u, 0u, flag.ptr(), 0u);
+    }
+}
+
 bool NPCMamonoShopRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -151,6 +183,7 @@ BOTW_EXPORT(0x027a6010, &ksys::act::ai::ActionBase::destroyBaseDefault<0x027b836
 BOTW_EXPORT(0x027a6064, &NPCMamonoShopRoot::init_);
 BOTW_EXPORT(0x027a6230, &NPCMamonoShopRoot::enter_);
 BOTW_EXPORT(0x027a6764, &NPCMamonoShopRoot::leave_);
+BOTW_EXPORT(0x027a67bc, &NPCMamonoShopRoot::onPreDelete);
 BOTW_EXPORT(0x027a68f0, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x027a6938, &NPCMamonoShopRoot::checkDerivedRuntimeTypeInfo);
 

@@ -60,8 +60,17 @@ bool InsectRoam::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10113bf8u>>(type);
 }
 
+void InsectRoam::loadParams_() {
+    getStaticParam(&mTerritoryRadius_s, "TerritoryRadius");
+    getStaticParam(&mTerritoryRadiusRnd_s, "TerritoryRadiusRnd");
+    getStaticParam(&mMoveDist_s, "MoveDist");
+    getStaticParam(&mWaitTime_s, "MoveSpeed");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
 BOTW_EXPORT(0x026d325c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x026d3aa0, &InsectRoam::calc_);
+BOTW_EXPORT(0x026d3c44, &InsectRoam::loadParams_);
 BOTW_EXPORT(0x026d41a8, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026d41e4, &aiPostLeave);
 BOTW_EXPORT(0x026d41f0, &InsectRoam::checkDerivedRuntimeTypeInfo);

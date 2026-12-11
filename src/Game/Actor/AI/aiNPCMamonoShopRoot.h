@@ -12,6 +12,7 @@ class NPCMamonoShopRoot : public ksys::act::ai::Ai {
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
+    void onPreDelete();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
     bool hasPreDeleteCb();

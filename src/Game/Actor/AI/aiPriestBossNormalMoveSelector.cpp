@@ -28,6 +28,12 @@ bool PriestBossNormalMoveSelector::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10140f14u>>(type);
 }
 
+void PriestBossNormalMoveSelector::loadParams_() {
+    botw::abi::call<void>(0x027fea3cu, this);
+    getDynamicParam(&mMoveTargetPos_d, "MoveTargetPos");
+}
+
+BOTW_EXPORT(0x0283258c, &PriestBossNormalMoveSelector::loadParams_);
 BOTW_EXPORT(0x02831f1c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x027fe828u>);
 BOTW_EXPORT(0x02831f70, &PriestBossNormalMoveSelector::init_);
 BOTW_EXPORT(0x028324c8, &PriestBossNormalMoveSelector::calc_);

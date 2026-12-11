@@ -11,6 +11,12 @@ bool TargetAttackAttitudeTgtSelect::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10164eccu>>(type);
 }
 
+void TargetAttackAttitudeTgtSelect::loadParams_() {
+    botw::abi::call<void>(0x0291b054u, this);
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0291b694, &TargetAttackAttitudeTgtSelect::loadParams_);
 BOTW_EXPORT(0x0291b4e4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0291a998u>);
 BOTW_EXPORT(0x0291be48, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0291be84, &aiPostLeave);

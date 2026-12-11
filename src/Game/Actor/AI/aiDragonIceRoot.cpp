@@ -1,8 +1,36 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiDragonIceRoot.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace {
+
+using DragonIceRootTypeNode =
+    sead::RuntimeTypeInfo::TypeNode<0x1048badcu, 0x1048bae0u, 0x100e2c90u>;
+using DragonActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104867c4u, 0x104867c0u, 0x100e2c70u>;
+
+} // namespace
+
+bool DragonIceRoot::reenter_(ksys::act::ai::ActionBase* other) {
+    if (botw::abi::call<u32>(0x02579840u, this, other, 1u) == 0u)
+        return false;
+    auto* prev = reinterpret_cast<DragonIceRoot*>(dynamicCast<DragonIceRootTypeNode>(other, 0xcu));
+    if (prev == nullptr)
+        return false;
+    void* prev_actor = dynamicCast<DragonActorTypeNode>(rawPtr(prev->mActor), 0xe8u);
+    if (prev_actor == nullptr)
+        return false;
+    void* cur_actor = dynamicCast<DragonActorTypeNode>(rawPtr(mActor), 0xe8u);
+    if (cur_actor == nullptr)
+        return false;
+    mField218 = static_cast<f32>(static_cast<f64>(static_cast<f32>(prev->mField218)));
+    mField21c = static_cast<f32>(static_cast<f64>(static_cast<f32>(prev->mField21c)));
+    mField220 = static_cast<f32>(static_cast<f64>(static_cast<f32>(prev->mField220)));
+    mField224 = static_cast<f32>(static_cast<f64>(static_cast<f32>(prev->mField224)));
+    return true;
+}
 
 void DragonIceRoot::loadParams_() {
     botw::abi::call<void>(0x0257a494u, this); // uking::ai::DragonRoot::loadParams_
@@ -32,6 +60,7 @@ void DragonIceRoot::loadParams_() {
     getStaticParam(&mGrudgeBulletActorName_s, "GrudgeBulletActorName");
 }
 
+BOTW_EXPORT(0x0256fea0, &DragonIceRoot::reenter_);
 BOTW_EXPORT(0x02570f68, &DragonIceRoot::loadParams_);
 
 BOTW_EXPORT(0x02574d2c, &aiHandlePendingChildChange);

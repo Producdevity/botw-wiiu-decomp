@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NPCAttack : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
@@ -22,6 +23,20 @@ class NPCAttack : public ksys::act::ai::Ai {
     gptr<be<bool>> mIsBattleStart_d{};
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<ksys::act::BaseProcLink> mEnemyLink_d{};
+    be<u8> mFlag4c{};
+    be<u8> mFlag4d{};
+    u8 mPad4e[2]{};
+    be<u32> mActionParam50{};
+    gptr<void> mNpcActor54{};
+    be<f32> mActionTimer0{};
+    be<f32> mActionTimer1{};
+    be<f32> mActionTimer2{};
+    be<f32> mGuardTimer0{};
+    be<f32> mGuardTimer1{};
+    be<f32> mGuardTimer2{};
+    be<f32> mChanceTimer0{};
+    be<f32> mChanceTimer1{};
+    be<f32> mChanceTimer2{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCAttack, mActionBaseTime_s, 0x20);
@@ -35,8 +50,15 @@ class NPCAttack : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NPCAttack, mIsBattleStart_d, 0x40);
         BOTW_CHECK_OFFSET(NPCAttack, mTargetPos_d, 0x44);
         BOTW_CHECK_OFFSET(NPCAttack, mEnemyLink_d, 0x48);
+        BOTW_CHECK_OFFSET(NPCAttack, mFlag4c, 0x4c);
+        BOTW_CHECK_OFFSET(NPCAttack, mFlag4d, 0x4d);
+        BOTW_CHECK_OFFSET(NPCAttack, mActionParam50, 0x50);
+        BOTW_CHECK_OFFSET(NPCAttack, mNpcActor54, 0x54);
+        BOTW_CHECK_OFFSET(NPCAttack, mActionTimer0, 0x58);
+        BOTW_CHECK_OFFSET(NPCAttack, mGuardTimer0, 0x64);
+        BOTW_CHECK_OFFSET(NPCAttack, mChanceTimer0, 0x70);
     }
 };
-BOTW_CHECK_SIZE(NPCAttack, 0x4c);
+BOTW_CHECK_SIZE(NPCAttack, 0x7c);
 
 } // namespace uking::ai

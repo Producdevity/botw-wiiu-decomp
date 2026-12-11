@@ -10,6 +10,7 @@ class PriestBossGiantDownSeq : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool init_(sead::Heap* heap);
+    bool handleAck_(const ksys::MessageAck& ack);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
@@ -21,6 +22,9 @@ class PriestBossGiantDownSeq : public ksys::act::ai::Ai {
     gptr<be<bool>> mIsActive_a{};
     gptr<be<bool>> mIsArrivedAtDestination_a{};
     gptr<sead::Vector3f> mDestinationPos_a{};
+    u8 mSub44[0x69]{};
+    be<u8> mAckFlagAd{};
+    u8 mPadAe[2]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PriestBossGiantDownSeq, mRecoverIfAlreadyDown_s, 0x24);
@@ -30,8 +34,10 @@ class PriestBossGiantDownSeq : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PriestBossGiantDownSeq, mIsActive_a, 0x38);
         BOTW_CHECK_OFFSET(PriestBossGiantDownSeq, mIsArrivedAtDestination_a, 0x3c);
         BOTW_CHECK_OFFSET(PriestBossGiantDownSeq, mDestinationPos_a, 0x40);
+        BOTW_CHECK_OFFSET(PriestBossGiantDownSeq, mSub44, 0x44);
+        BOTW_CHECK_OFFSET(PriestBossGiantDownSeq, mAckFlagAd, 0xad);
     }
 };
-BOTW_CHECK_SIZE(PriestBossGiantDownSeq, 0x44);
+BOTW_CHECK_SIZE(PriestBossGiantDownSeq, 0xb0);
 
 } // namespace uking::ai

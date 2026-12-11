@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class EnemyBaseFindPlayer : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -33,6 +34,16 @@ class EnemyBaseFindPlayer : public ksys::act::ai::Ai {
     gptr<const be<f32>> mPathTooLongDist_s{};
     gptr<const be<f32>> mNoSearchFromTiredDist_s{};
     gptr<be<bool>> mIsTryingReturnRestreint_a{};
+    BOTW_PAD(0x74, 0x8);
+    be<u32> mStateFlags{};
+    BOTW_PAD(0x80, 0x8);
+    be<s32> mTiredTimer{};
+    be<s32> mTiredTimerMax{};
+    BOTW_PAD(0x90, 0x14);
+    be<s32> mRetTiredTimer{};
+    be<s32> mRetTiredTimerMax{};
+    be<f32> mLastDist{};
+    sead::Vector3f mLastPos{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(EnemyBaseFindPlayer, mSurpriseAttackPer_s, 0x20);
@@ -56,8 +67,15 @@ class EnemyBaseFindPlayer : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(EnemyBaseFindPlayer, mPathTooLongDist_s, 0x68);
         BOTW_CHECK_OFFSET(EnemyBaseFindPlayer, mNoSearchFromTiredDist_s, 0x6c);
         BOTW_CHECK_OFFSET(EnemyBaseFindPlayer, mIsTryingReturnRestreint_a, 0x70);
+        BOTW_CHECK_OFFSET(EnemyBaseFindPlayer, mStateFlags, 0x7c);
+        BOTW_CHECK_OFFSET(EnemyBaseFindPlayer, mTiredTimer, 0x88);
+        BOTW_CHECK_OFFSET(EnemyBaseFindPlayer, mTiredTimerMax, 0x8c);
+        BOTW_CHECK_OFFSET(EnemyBaseFindPlayer, mRetTiredTimer, 0xa4);
+        BOTW_CHECK_OFFSET(EnemyBaseFindPlayer, mRetTiredTimerMax, 0xa8);
+        BOTW_CHECK_OFFSET(EnemyBaseFindPlayer, mLastDist, 0xac);
+        BOTW_CHECK_OFFSET(EnemyBaseFindPlayer, mLastPos, 0xb0);
     }
 };
-BOTW_CHECK_SIZE(EnemyBaseFindPlayer, 0x74);
+BOTW_CHECK_SIZE(EnemyBaseFindPlayer, 0xbc);
 
 } // namespace uking::ai

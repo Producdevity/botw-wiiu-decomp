@@ -9,6 +9,7 @@ class WillBallRoot : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 
@@ -21,7 +22,25 @@ class WillBallRoot : public ksys::act::ai::Ai {
     gptr<const be<f32>> mImmidiateLightningYTarget_s{};
     gptr<const be<f32>> mLightningTimeMinimizeDist_s{};
     gptr<const be<bool>> mIsExplode_s{};
+    struct LinkSlot {
+        u8 mData[0x1c]{};
+        be<u8> mFlag{};
+        u8 mPad[3]{};
+        be<u32> mVtable{};
+    };
+    BOTW_CHECK_SIZE(LinkSlot, 0x24);
+
     gptr<const be<s32>> mCount_m{};
+    u8 mLink44[0x0c]{};
+    LinkSlot mLink50{};
+    BOTW_PAD(0x74, 0x4c);
+    LinkSlot mLinkC0{};
+    BOTW_PAD(0xe4, 0x10);
+    be<f32> mTimerF4{};
+    be<u8> mFlagF8{};
+    u8 mPadF9{};
+    be<u8> mFlagFa{};
+    u8 mPadFb{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WillBallRoot, mMagneLightningTime_s, 0x20);
@@ -33,8 +52,14 @@ class WillBallRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(WillBallRoot, mLightningTimeMinimizeDist_s, 0x38);
         BOTW_CHECK_OFFSET(WillBallRoot, mIsExplode_s, 0x3c);
         BOTW_CHECK_OFFSET(WillBallRoot, mCount_m, 0x40);
+        BOTW_CHECK_OFFSET(WillBallRoot, mLink44, 0x44);
+        BOTW_CHECK_OFFSET(WillBallRoot, mLink50, 0x50);
+        BOTW_CHECK_OFFSET(WillBallRoot, mLinkC0, 0xc0);
+        BOTW_CHECK_OFFSET(WillBallRoot, mTimerF4, 0xf4);
+        BOTW_CHECK_OFFSET(WillBallRoot, mFlagF8, 0xf8);
+        BOTW_CHECK_OFFSET(WillBallRoot, mFlagFa, 0xfa);
     }
 };
-BOTW_CHECK_SIZE(WillBallRoot, 0x44);
+BOTW_CHECK_SIZE(WillBallRoot, 0xfc);
 
 } // namespace uking::ai

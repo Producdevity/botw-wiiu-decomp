@@ -21,6 +21,12 @@ bool TargetDynamicActorPos::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10165bfcu>>(type);
 }
 
+void TargetDynamicActorPos::loadParams_() {
+    botw::abi::call<void>(0x02919b40u, this);
+    getDynamicParam(&mTargetActor_d, "TargetActor");
+}
+
+BOTW_EXPORT(0x0292011c, &TargetDynamicActorPos::loadParams_);
 BOTW_EXPORT(0x029200b8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x029198b0u>);
 BOTW_EXPORT(0x0292010c, &TargetDynamicActorPos::init_);
 BOTW_EXPORT(0x02920118, &TargetDynamicActorPos::leave_);

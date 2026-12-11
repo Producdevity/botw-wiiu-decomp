@@ -17,6 +17,12 @@ bool CircleMoveTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100dbee4u>>(type);
 }
 
+void CircleMoveTarget::loadParams_() {
+    botw::abi::call<void>(0x02547210u, this);
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x02549d1c, &CircleMoveTarget::loadParams_);
 BOTW_EXPORT(0x02549cb8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02546094u>);
 BOTW_EXPORT(0x02549d0c, &CircleMoveTarget::init_);
 BOTW_EXPORT(0x02549d18, &CircleMoveTarget::leave_);

@@ -77,8 +77,14 @@ bool RemainsWindBatteryAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10149ee4u>>(type);
 }
 
+void RemainsWindBatteryAttack::loadParams_() {
+    botw::abi::call<void>(0x0267ac74u, this);
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
 BOTW_EXPORT(0x0286cccc, &RemainsWindBatteryAttack::init_);
 BOTW_EXPORT(0x0286d96c, &RemainsWindBatteryAttack::leave_);
+BOTW_EXPORT(0x0286d970, &RemainsWindBatteryAttack::loadParams_);
 BOTW_EXPORT(0x0286e0a8, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0286e0e4, &aiPostLeave);
 BOTW_EXPORT(0x0286e0f0, &RemainsWindBatteryAttack::checkDerivedRuntimeTypeInfo);

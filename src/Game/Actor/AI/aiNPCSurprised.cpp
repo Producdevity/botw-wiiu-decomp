@@ -52,7 +52,7 @@ void NPCSurprised::enter_(ksys::act::ai::InlineParamPack* params) {
     iter->idx = 0u;
     iter->flag = 0u;
 
-    auto* link = reinterpret_cast<ActorLinkView*>(rawPtr(mTargetLink28));
+    auto* link = reinterpret_cast<ActorLinkView*>(rawPtr(mTerrorEmitter_d));
     void* resolved = nullptr;
     if (static_cast<s32>(link->handle) != -1) {
         void* lock = botw::abi::call<void*>(0x0378d87cu, rawPtr(link->mgr));
@@ -78,7 +78,8 @@ void NPCSurprised::enter_(ksys::act::ai::InlineParamPack* params) {
             if (safeStringEquals(name, rodataStr<0x10131f20u>("Explode"))) {
                 botw::GuestLocal<sead::SafeString> key(rodataStr<0x10131f40u>("TerrorLightning"));
                 botw::abi::call<void>(0x02b3ff34u, rawPtr(mActor), iter.ptr(), key.ptr());
-            } else if ((static_cast<u32>(*rawPtr(mFlags20)) & 0x10u) != 0u) {
+            } else if ((static_cast<u32>(static_cast<s32>(*rawPtr(mTerrorLayer_d))) & 0x10u) !=
+                       0u) {
                 botw::GuestLocal<sead::SafeString> key(rodataStr<0x10131f50u>("TerrorImpulse"));
                 botw::abi::call<void>(0x02b3ff34u, rawPtr(mActor), iter.ptr(), key.ptr());
             }
@@ -91,6 +92,12 @@ void NPCSurprised::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x031f9d70u, iter.ptr(), 2u);
 }
 
+void NPCSurprised::loadParams_() {
+    getDynamicParam(&mTerrorLayer_d, "TerrorLayer");
+    getDynamicParam(&mIsNeedUnEquipWeapon_d, "IsNeedUnEquipWeapon");
+    getDynamicParam(&mTerrorEmitter_d, "TerrorEmitter");
+}
+
 bool NPCSurprised::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048cec0u, 0x1048cec4u, 0x10131efcu>,
@@ -101,6 +108,7 @@ bool NPCSurprised::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 BOTW_EXPORT(0x027c77e4, (&constructAiZero<NPCSurprised, kAiCtor, 0x10131fa8u>));
 BOTW_EXPORT(0x027c787c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x027c78d8, &NPCSurprised::enter_);
+BOTW_EXPORT(0x027c7d7c, &NPCSurprised::loadParams_);
 BOTW_EXPORT(0x027c8720, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x027c875c, &aiPostLeave);
 BOTW_EXPORT(0x027c8768, &NPCSurprised::checkDerivedRuntimeTypeInfo);

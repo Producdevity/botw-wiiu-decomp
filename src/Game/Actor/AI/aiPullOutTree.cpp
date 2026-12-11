@@ -28,7 +28,7 @@ BOTW_CHECK_SIZE(ActorLinkView, 0x0c);
 
 void PullOutTree::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
-    botw::abi::call<void>(0x02b38a6cu, mField28, rawPtr(mTargetLink), 1);
+    botw::abi::call<void>(0x02b38a6cu, mField28, rawPtr(mTargetActor_d), 1);
     if (botw::abi::call<bool>(0x02844c90u, this))
         botw::abi::call<void>(0x02844ce0u, this);
     else
@@ -40,7 +40,7 @@ void PullOutTree::leave_() {
     botw::abi::call<void>(0x0378da14u, &mTreeLink);
     virtualCall<void>(&mTreeLink, 0x20u, 2);
 
-    if (botw::abi::call<u32>(0x0378db34u, rawPtr(mTargetLink)) == 0)
+    if (botw::abi::call<u32>(0x0378db34u, rawPtr(mTargetActor_d)) == 0)
         return;
 
     botw::GuestLocal<ActorAcquireHandle> ref;
@@ -48,7 +48,7 @@ void PullOutTree::leave_() {
     ref->flag0 = 0;
     ref->flag8 = 0;
 
-    auto* link = static_cast<ActorLinkView*>(rawPtr(mTargetLink));
+    auto* link = reinterpret_cast<ActorLinkView*>(rawPtr(mTargetActor_d));
     if (static_cast<s32>(link->id) == -1) {
         botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
     } else {
@@ -71,6 +71,11 @@ void PullOutTree::leave_() {
     botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2);
 }
 
+void PullOutTree::loadParams_() {
+    getStaticParam(&mTurnAng_s, "TurnAng");
+    getDynamicParam(&mTargetActor_d, "TargetActor");
+}
+
 bool PullOutTree::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048d5e0u, 0x1048d5e4u, 0x10143f60u>,
@@ -80,6 +85,7 @@ bool PullOutTree::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 
 BOTW_EXPORT(0x02844e48, &PullOutTree::enter_);
 BOTW_EXPORT(0x0284553c, &PullOutTree::leave_);
+BOTW_EXPORT(0x028456d8, &PullOutTree::loadParams_);
 BOTW_EXPORT(0x02845ca4, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02845ce0, &aiPostLeave);
 BOTW_EXPORT(0x02845cf0, &PullOutTree::checkDerivedRuntimeTypeInfo);

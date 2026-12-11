@@ -72,9 +72,21 @@ bool GiantNavMoveTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10100f6cu>>(type);
 }
 
+void GiantNavMoveTarget::loadParams_() {
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mReachTargetArea_s, "ReachTargetArea");
+    getStaticParam(&mRepathTime_s, "RepathTime");
+    getStaticParam(&mTooFarDist_s, "TooFarDist");
+    getStaticParam(&mTargetVMax_s, "TargetVMax");
+    getStaticParam(&mTargetVMin_s, "TargetVMin");
+    getStaticParam(&mFrontAngle_s, "FrontAngle");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
 BOTW_EXPORT(0x026546dc, (&constructAiZero<GiantNavMoveTarget, kAiCtor, 0x101010b4u>));
 BOTW_EXPORT(0x026547ac, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02654838, &GiantNavMoveTarget::enter_);
+BOTW_EXPORT(0x02655eb0, &GiantNavMoveTarget::loadParams_);
 BOTW_EXPORT(0x0265671c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02656758, &aiPostLeave);
 BOTW_EXPORT(0x02656764, &GiantNavMoveTarget::checkDerivedRuntimeTypeInfo);

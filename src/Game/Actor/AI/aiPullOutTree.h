@@ -9,6 +9,7 @@ class PullOutTree : public ksys::act::ai::Ai {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
@@ -20,13 +21,14 @@ class PullOutTree : public ksys::act::ai::Ai {
     };
     BOTW_CHECK_SIZE(ActorLinkSlot, 0x24);
 
-    be<u32> mField20{};
-    gptr<void> mTargetLink{};
+    gptr<const be<f32>> mTurnAng_s{};
+    gptr<ksys::act::BaseProcLink> mTargetActor_d{};
     u8 mField28[0x20]{};
     ActorLinkSlot mTreeLink{};
 
     static void checkOffsets_() {
-        BOTW_CHECK_OFFSET(PullOutTree, mTargetLink, 0x24);
+        BOTW_CHECK_OFFSET(PullOutTree, mTurnAng_s, 0x20);
+        BOTW_CHECK_OFFSET(PullOutTree, mTargetActor_d, 0x24);
         BOTW_CHECK_OFFSET(PullOutTree, mTreeLink, 0x48);
     }
 };

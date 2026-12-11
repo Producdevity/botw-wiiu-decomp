@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class DragonRoot : public ksys::act::ai::Ai {
   public:
+    bool reenter_(ksys::act::ai::ActionBase* other);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -41,6 +42,12 @@ class DragonRoot : public ksys::act::ai::Ai {
     sead::SafeString mDefaultMaterialAnmName_s{};
     sead::SafeString mHornAnmName_s{};
     gptr<sead::SafeString> mCreateRailName_a{};
+    BOTW_PAD(0x108, 0x8);
+    be<f32> mField110{};
+    BOTW_PAD(0x114, 0x40);
+    be<f32> mField154{};
+    be<u16> mFlags158{};
+    u8 mPad15a[2]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DragonRoot, mChemicalBulletRate_s, 0x7c);
@@ -71,8 +78,11 @@ class DragonRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(DragonRoot, mDefaultMaterialAnmName_s, 0xf4);
         BOTW_CHECK_OFFSET(DragonRoot, mHornAnmName_s, 0xfc);
         BOTW_CHECK_OFFSET(DragonRoot, mCreateRailName_a, 0x104);
+        BOTW_CHECK_OFFSET(DragonRoot, mField110, 0x110);
+        BOTW_CHECK_OFFSET(DragonRoot, mField154, 0x154);
+        BOTW_CHECK_OFFSET(DragonRoot, mFlags158, 0x158);
     }
 };
-BOTW_CHECK_SIZE(DragonRoot, 0x108);
+BOTW_CHECK_SIZE(DragonRoot, 0x15c);
 
 } // namespace uking::ai

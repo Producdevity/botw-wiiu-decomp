@@ -22,8 +22,14 @@ bool SeqPredictOctarockAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101503c8u>>(type);
 }
 
+void SeqPredictOctarockAttack::loadParams_() {
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mTargetVel_d, "TargetVel");
+}
+
 BOTW_EXPORT(0x028937a0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0289390c, &SeqPredictOctarockAttack::enter_);
+BOTW_EXPORT(0x028941b4, &SeqPredictOctarockAttack::loadParams_);
 BOTW_EXPORT(0x0289494c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02894988, &aiPostLeave);
 BOTW_EXPORT(0x02894994, &SeqPredictOctarockAttack::checkDerivedRuntimeTypeInfo);

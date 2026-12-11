@@ -20,8 +20,16 @@ bool WizzrobeWeatherMagic::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10174a40u>>(type);
 }
 
+void WizzrobeWeatherMagic::loadParams_() {
+    getStaticParam(&mRiseLength_s, "RiseLength");
+    getStaticParam(&mTimer_s, "Timer");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getAITreeVariable(&mWizzrobeMagicWeatherUnit_a, "WizzrobeMagicWeatherUnit");
+}
+
 BOTW_EXPORT(0x02988e74, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0298a108, &WizzrobeWeatherMagic::leave_);
+BOTW_EXPORT(0x0298a164, &WizzrobeWeatherMagic::loadParams_);
 BOTW_EXPORT(0x0298a844, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0298a880, &aiPostLeave);
 BOTW_EXPORT(0x0298a88c, &WizzrobeWeatherMagic::checkDerivedRuntimeTypeInfo);
