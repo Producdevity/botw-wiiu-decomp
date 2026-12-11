@@ -1,6 +1,9 @@
 #include "Game/Actor/AI/aiWindBoxPlace.h"
+#include "Game/Actor/AI/aiSubobjectThunk.h"
 
 namespace uking::ai {
+
+bool WindBoxPlace::updateForPreDelete() { return callSubobject<0x30u, 0x036703fcu, bool>(this); }
 
 bool WindBoxPlace::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -12,5 +15,7 @@ bool WindBoxPlace::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 BOTW_EXPORT(0x0297b980, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0297b9bc, &aiPostLeave);
 BOTW_EXPORT(0x0297b9c8, &WindBoxPlace::checkDerivedRuntimeTypeInfo);
+
+BOTW_EXPORT(0x0297ba84, &WindBoxPlace::updateForPreDelete);
 
 } // namespace uking::ai

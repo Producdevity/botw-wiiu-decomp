@@ -1,7 +1,12 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiFriendCallAction.h"
+#include "Game/Actor/AI/aiSubobjectThunk.h"
 
 namespace uking::ai {
+
+bool FriendCallAction::handleAck_(const ksys::MessageAck& ack) {
+    return callSubobject<0x34u, 0x02b38decu, bool>(this, &ack);
+}
 
 bool FriendCallAction::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -27,5 +32,7 @@ BOTW_EXPORT(0x0262ab04, &FriendCallAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02629a8c, &FriendCallAction::init_);
 BOTW_EXPORT(0x0262a30c, &FriendCallAction::leave_);
 BOTW_EXPORT(0x0262a310, &FriendCallAction::loadParams_);
+
+BOTW_EXPORT(0x0262a584, &FriendCallAction::handleAck_);
 
 } // namespace uking::ai

@@ -1,6 +1,9 @@
 #include "Game/Actor/AI/aiAddCarried.h"
+#include "Game/Actor/AI/aiSubobjectThunk.h"
 
 namespace uking::ai {
+
+bool AddCarried::updateForPreDelete() { return callSubobject<0x38u, 0x02b1b9f0u, bool>(this); }
 
 bool AddCarried::init_(sead::Heap* heap) { return botw::abi::call<bool>(0x024be03cu, this, heap); }
 
@@ -23,5 +26,7 @@ BOTW_EXPORT(0x024bddc4, &aiPostLeave);
 BOTW_EXPORT(0x024bdde8, &AddCarried::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x024bdc70, &AddCarried::loadParams_);
+
+BOTW_EXPORT(0x024bddd0, &AddCarried::updateForPreDelete);
 
 } // namespace uking::ai

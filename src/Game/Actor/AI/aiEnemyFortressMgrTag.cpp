@@ -1,7 +1,12 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiEnemyFortressMgrTag.h"
+#include "Game/Actor/AI/aiSubobjectThunk.h"
 
 namespace uking::ai {
+
+bool EnemyFortressMgrTag::handleAck_(const ksys::MessageAck& ack) {
+    return callSubobject<0x30u, 0x02b0faf8u, bool>(this, &ack);
+}
 
 bool EnemyFortressMgrTag::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -22,5 +27,7 @@ void EnemyFortressMgrTag::loadParams_() {
 BOTW_EXPORT(0x025ae08c, &EnemyFortressMgrTag::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025ade34, &EnemyFortressMgrTag::leave_);
 BOTW_EXPORT(0x025ade38, &EnemyFortressMgrTag::loadParams_);
+
+BOTW_EXPORT(0x025adfa0, &EnemyFortressMgrTag::handleAck_);
 
 } // namespace uking::ai

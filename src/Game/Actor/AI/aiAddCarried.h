@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class AddCarried : public ksys::act::ai::Ai {
   public:
+    bool updateForPreDelete();
     void loadParams_();
     bool init_(sead::Heap* heap);
     void leave_();
