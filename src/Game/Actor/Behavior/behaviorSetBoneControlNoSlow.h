@@ -7,6 +7,7 @@ namespace uking::behavior {
 
 class SetBoneControlNoSlow : public ksys::act::ai::Behavior {
   public:
+    void enter();
     void leave();
 };
 BOTW_CHECK_SIZE(SetBoneControlNoSlow, 0x14);

@@ -8,6 +8,7 @@ namespace uking::behavior {
 class PlayerSlipXLinkEventBehavior : public ksys::act::ai::Behavior {
   public:
     void enter();
+    void leave();
 
   protected:
     BOTW_PAD(0x14, 0x10);

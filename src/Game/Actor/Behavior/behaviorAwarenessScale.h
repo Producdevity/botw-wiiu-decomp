@@ -8,6 +8,8 @@ namespace uking::behavior {
 class AwarenessScale : public ksys::act::ai::Behavior {
   public:
     static void destroy(AwarenessScale* self, u32 flags);
+    void enter_(void* arg);
+    void leave_();
     void loadParams_();
     void handlePendingChildChange_();
     void* getChild(u32 idx);
@@ -22,14 +24,16 @@ class AwarenessScale : public ksys::act::ai::Behavior {
     be<u32> mChildCount;
     gptr<gptr<void>> mChildren;
     gptr<const be<f32>> mScale;
+    be<f32> mSavedScales[4];
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(AwarenessScale, mChildIdx, 0x14);
         BOTW_CHECK_OFFSET(AwarenessScale, mChildCount, 0x18);
         BOTW_CHECK_OFFSET(AwarenessScale, mChildren, 0x1c);
         BOTW_CHECK_OFFSET(AwarenessScale, mScale, 0x20);
+        BOTW_CHECK_OFFSET(AwarenessScale, mSavedScales, 0x24);
     }
 };
-BOTW_CHECK_SIZE(AwarenessScale, 0x24);
+BOTW_CHECK_SIZE(AwarenessScale, 0x34);
 
 } // namespace uking::behavior

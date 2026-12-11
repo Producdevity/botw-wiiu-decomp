@@ -34,14 +34,26 @@ bool BeastGanonLastBlowOffMes::init_(sead::Heap* heap) {
     const auto* actor =
         reinterpret_cast<const ActorEventLinkView*>(static_cast<const void*>(mActor));
     botw::abi::call<void>(0x0398863cu, &mMessageLink, static_cast<void*>(actor->mEventLink),
-                          &mCallbackParam);
+                          &mXZBaseNode);
 #else
     (void)heap;
 #endif
     return true;
 }
 
+void BeastGanonLastBlowOffMes::loadParams() {
+#if BOTW_GUEST_LAYOUT
+    botw::abi::call<void>(0x029dc94cu, this);
+    getStaticParam(&mDistXZ, "DistXZ");
+    getStaticParam(&mSubsY, "SubsY");
+    getStaticParam(&mFrontAngle, "FrontAngle");
+    getStaticParam(&mXZBaseNode, "XZBaseNode");
+#endif
+}
+
 BOTW_EXPORT(0x029b09bc, &BeastGanonLastBlowOffMes::destroy);
 BOTW_EXPORT(0x029b0a1c, &BeastGanonLastBlowOffMes::init_);
+
+BOTW_EXPORT(0x029b0bd0, &BeastGanonLastBlowOffMes::loadParams);
 
 } // namespace uking::behavior

@@ -25,4 +25,16 @@ void NeckRotateToPlayerAndNPC::leave() {
 BOTW_EXPORT(0x029c7b68, &NeckRotateToPlayerAndNPC::destroy);
 BOTW_EXPORT(0x029c8364, &NeckRotateToPlayerAndNPC::leave);
 
+void NeckRotateToPlayerAndNPC::enter() {
+#if BOTW_GUEST_LAYOUT
+    botw::abi::call<void>(0x029c7bc0u, this);
+    const f32 interval = static_cast<f32>(static_cast<s32>(*mIntervalParam));
+    mTimerA = interval;
+    mTimerB = interval;
+    mTimerC = -1.0f;
+#endif
+}
+
+BOTW_EXPORT(0x029c8118, &NeckRotateToPlayerAndNPC::enter);
+
 } // namespace uking::behavior

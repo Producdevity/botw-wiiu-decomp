@@ -55,4 +55,32 @@ BOTW_EXPORT(0x029b2f4c, &CanRideAnimalTerror::calc);
 BOTW_EXPORT(0x029b2f84, &CanRideAnimalTerror::loadParams);
 BOTW_EXPORT(0x029b3028, &CanRideAnimalTerror::updateForPreDelete);
 
+CanRideAnimalTerror* CanRideAnimalTerror::construct(CanRideAnimalTerror* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self)
+        self = botw::abi::call<CanRideAnimalTerror*>(kOperatorNew,
+                                                     static_cast<u32>(sizeof(CanRideAnimalTerror)));
+    if (self) {
+        botw::abi::call<void>(0x0332cb98u, self, arg);
+        self->mVtable = gptr<const void>::from_raw(0x10179b28u);
+        self->mLevelForRiddenPlayer = gptr<const be<s32>>::from_raw(0u);
+        auto* timers = &self->mTimer0;
+        if (!timers)
+            timers = botw::abi::call<be<f32>*>(kOperatorNew, 12u);
+        if (timers) {
+            timers[0] = 0.0f;
+            timers[1] = 0.0f;
+            timers[2] = 0.0f;
+        }
+        self->mFlagE8 = 0;
+    }
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
+BOTW_EXPORT(0x029b2c0c, &CanRideAnimalTerror::construct);
+
 } // namespace uking::behavior

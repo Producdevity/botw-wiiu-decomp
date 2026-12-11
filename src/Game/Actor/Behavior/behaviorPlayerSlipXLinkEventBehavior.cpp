@@ -11,4 +11,13 @@ void PlayerSlipXLinkEventBehavior::enter() {
 
 BOTW_EXPORT(0x0334a4a0, &PlayerSlipXLinkEventBehavior::enter);
 
+void PlayerSlipXLinkEventBehavior::leave() {
+#if BOTW_GUEST_LAYOUT
+    botw::abi::call<void>(0x0383eb84u, mActor.raw(), 27u, 0u, 0.0f);
+    botw::abi::call<void>(0x0383eb84u, mActor.raw(), 28u, 0u, 0.0f);
+#endif
+}
+
+BOTW_EXPORT(0x0334a780, &PlayerSlipXLinkEventBehavior::leave);
+
 } // namespace uking::behavior

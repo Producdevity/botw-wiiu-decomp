@@ -28,4 +28,23 @@ void XLinkCreateModelTracks::enter() {
 BOTW_EXPORT(0x029e4600, &XLinkCreateModelTracks::destroy);
 BOTW_EXPORT(0x029e4658, &XLinkCreateModelTracks::enter);
 
+XLinkCreateModelTracks* XLinkCreateModelTracks::construct(XLinkCreateModelTracks* self,
+                                                          const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self)
+        self = botw::abi::call<XLinkCreateModelTracks*>(
+            kOperatorNew, static_cast<u32>(sizeof(XLinkCreateModelTracks)));
+    if (self) {
+        botw::abi::call<void>(0x029e40bcu, self, arg);
+        self->mVtable = gptr<const void>::from_raw(0x10184428u);
+    }
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
+BOTW_EXPORT(0x029e458c, &XLinkCreateModelTracks::construct);
+
 } // namespace uking::behavior

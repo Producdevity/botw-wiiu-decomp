@@ -7,6 +7,7 @@ namespace uking::behavior {
 
 class SetCollisionImpulseScale : public ksys::act::ai::Behavior {
   public:
+    static SetCollisionImpulseScale* construct(SetCollisionImpulseScale* self, const InitArg* arg);
     void leave();
 
   protected:

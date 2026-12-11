@@ -5,6 +5,29 @@ namespace uking::behavior {
 
 namespace {
 #if BOTW_GUEST_LAYOUT
+struct SpineActorView {
+    BOTW_PAD(0x00, 0x3b4);
+    gptr<void> mBoneCtrl;
+};
+BOTW_CHECK_OFFSET(SpineActorView, mBoneCtrl, 0x3b4);
+#endif
+} // namespace
+
+void SetInfRotSpeedToSpineController::enter() {
+#if BOTW_GUEST_LAYOUT
+    const auto* actor = reinterpret_cast<const SpineActorView*>(static_cast<void*>(mActor));
+    const u32 spine = botw::abi::call<u32>(0x03185930u, actor->mBoneCtrl.raw());
+    if (spine == 0u)
+        return;
+    botw::abi::call<void>(0x0318f624u, spine, mSavedSpeed.raw());
+    botw::abi::call<void>(0x0318f5b4u, spine, mSavedSpeed.raw());
+    botw::GuestLocal<be<f32>> one(1.0f);
+    botw::abi::call<void>(0x0318f55cu, spine, one.ptr());
+#endif
+}
+
+namespace {
+#if BOTW_GUEST_LAYOUT
 struct SpineCtrlView {
     BOTW_PAD(0x00, 0x6c);
     be<f32> mDefaultRotSpeed;
@@ -35,5 +58,7 @@ void SetInfRotSpeedToSpineController::leave() {
 }
 
 BOTW_EXPORT(0x029d6db4, &SetInfRotSpeedToSpineController::leave);
+
+BOTW_EXPORT(0x029d6d38, &SetInfRotSpeedToSpineController::enter);
 
 } // namespace uking::behavior

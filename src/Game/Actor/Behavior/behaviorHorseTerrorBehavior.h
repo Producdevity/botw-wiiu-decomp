@@ -10,6 +10,6 @@ class HorseTerrorBehavior : public TerrorBehavior {
     static void destroy(HorseTerrorBehavior* self, u32 flags);
     bool updateForPreDelete();
 };
-BOTW_CHECK_SIZE(HorseTerrorBehavior, 0x54);
+BOTW_CHECK_SIZE(HorseTerrorBehavior, 0xd8);
 
 } // namespace uking::behavior
