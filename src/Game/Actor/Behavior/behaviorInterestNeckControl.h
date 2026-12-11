@@ -9,6 +9,8 @@ namespace uking::behavior {
 class InterestNeckControl : public ksys::act::ai::Behavior {
   public:
     static InterestNeckControl* construct(InterestNeckControl* self, const InitArg* arg);
+    bool init_();
+    void enter();
     void leave();
 
   protected:

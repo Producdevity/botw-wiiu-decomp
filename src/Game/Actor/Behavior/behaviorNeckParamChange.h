@@ -8,6 +8,8 @@ namespace uking::behavior {
 class NeckParamChange : public ksys::act::ai::Behavior {
   public:
     static NeckParamChange* construct(NeckParamChange* self, const InitArg* arg);
+    void enter();
+    void calc();
     void leave();
 
   protected:

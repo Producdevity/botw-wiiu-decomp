@@ -9,6 +9,7 @@ class FadeLeaf : public ksys::act::ai::Behavior {
   public:
     static FadeLeaf* construct(FadeLeaf* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
+    void enter();
 
   protected:
     gptr<void> mParam0;

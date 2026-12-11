@@ -8,6 +8,7 @@ namespace uking::behavior {
 class CreateBgm : public ksys::act::ai::Behavior {
   public:
     static void destroy(CreateBgm* self, u32 flags);
+    bool init_(void* heap);
 
   protected:
     BOTW_PAD(0x14, 0x08);

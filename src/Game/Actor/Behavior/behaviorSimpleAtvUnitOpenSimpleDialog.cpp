@@ -7,13 +7,64 @@ namespace {
 #if BOTW_GUEST_LAYOUT
 struct RefObjView {
     gptr<const be<u32>> mVtable;
-    BOTW_PAD(0x04, 0x10);
+    be<f32> mFloat4;
+    be<s32> mInt8;
+    be<s32> mIntC;
+    u8 mByte10;
+    BOTW_PAD(0x11, 3);
     be<s32> mRefCount;
 };
 BOTW_CHECK_OFFSET(RefObjView, mVtable, 0x00);
 BOTW_CHECK_OFFSET(RefObjView, mRefCount, 0x14);
+BOTW_CHECK_SIZE(RefObjView, 0x18);
 #endif
 } // namespace
+
+bool SimpleAtvUnitOpenSimpleDialog::init_(void* heap) {
+#if BOTW_GUEST_LAYOUT
+    const u32 holder_raw = static_cast<u32>(mState38);
+    mAtvUnitHolder = gptr<gptr<void>>::from_raw(0u);
+    if (holder_raw == 0u)
+        return false;
+
+    auto* holder = botw::guest_to_host<gptr<void>>(holder_raw);
+    auto* obj = static_cast<RefObjView*>(holder->get());
+    if (!obj) {
+        obj = botw::abi::call<RefObjView*>(0x0308e5a0u, 24u, heap, 4u);
+        if (!obj)
+            return false;
+        obj->mVtable = gptr<const be<u32>>::from_raw(0x10182d70u);
+        obj->mInt8 = 0;
+        obj->mIntC = -1;
+        obj->mFloat4 = 0.0f;
+        obj->mByte10 = 0;
+        obj->mRefCount = 1;
+        obj->mVtable = gptr<const be<u32>>::from_raw(0x10182da0u);
+        *holder = gptr<void>::from_raw(botw::host_to_guest(obj));
+        mAtvUnitHolder = gptr<gptr<void>>::from_raw(holder_raw);
+        mIsOpened = 0;
+        return true;
+    }
+
+    auto* guard = botw::guest_to_host<be<u32>>(0x10488980u);
+    auto* rtti = botw::guest_to_host<be<u32>>(0x10488984u);
+    if (static_cast<u32>(*guard) == 0u) {
+        *guard = 1u;
+        *rtti = 0x10182dc0u;
+    }
+    const u32 check_fn = static_cast<u32>(obj->mVtable[3]);
+    if (botw::abi::call<s32>(check_fn, obj, rtti) == 0)
+        return false;
+
+    obj->mRefCount = static_cast<s32>(obj->mRefCount) + 1;
+    mIsOpened = 0;
+    mAtvUnitHolder = gptr<gptr<void>>::from_raw(holder_raw);
+    return true;
+#else
+    (void)heap;
+    return false;
+#endif
+}
 
 void SimpleAtvUnitOpenSimpleDialog::enter() {
 #if BOTW_GUEST_LAYOUT
@@ -146,6 +197,7 @@ void SimpleAtvUnitOpenSimpleDialog::destroy(SimpleAtvUnitOpenSimpleDialog* self,
 
 BOTW_EXPORT(0x029dce50, &SimpleAtvUnitOpenSimpleDialog::construct);
 BOTW_EXPORT(0x029dcf60, &SimpleAtvUnitOpenSimpleDialog::destroy);
+BOTW_EXPORT(0x029dd06c, &SimpleAtvUnitOpenSimpleDialog::init_);
 BOTW_EXPORT(0x029dd74c, &SimpleAtvUnitOpenSimpleDialog::updateForPreDelete);
 
 } // namespace uking::behavior

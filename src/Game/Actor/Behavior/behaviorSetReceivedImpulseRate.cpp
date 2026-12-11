@@ -3,6 +3,19 @@
 
 namespace uking::behavior {
 
+namespace {
+#if BOTW_GUEST_LAYOUT
+struct ImpulseActorView {
+    BOTW_PAD(0x00, 0xe8);
+    gptr<const be<u32>> mVtable;
+    BOTW_PAD(0xec, 0x620);
+    gptr<void> mImpulseCallback;
+};
+BOTW_CHECK_OFFSET(ImpulseActorView, mVtable, 0xe8);
+BOTW_CHECK_OFFSET(ImpulseActorView, mImpulseCallback, 0x70c);
+#endif
+} // namespace
+
 SetReceivedImpulseRate* SetReceivedImpulseRate::construct(SetReceivedImpulseRate* self,
                                                           const InitArg* arg) {
 #if BOTW_GUEST_LAYOUT
@@ -26,6 +39,28 @@ SetReceivedImpulseRate* SetReceivedImpulseRate::construct(SetReceivedImpulseRate
 #endif
 }
 
+bool SetReceivedImpulseRate::init_() {
+#if BOTW_GUEST_LAYOUT
+    auto* actor = reinterpret_cast<ImpulseActorView*>(static_cast<void*>(mActor));
+    auto* guard = botw::guest_to_host<be<u32>>(0x10485ce0u);
+    auto* rtti = botw::guest_to_host<be<u32>>(0x10485ce4u);
+    if (static_cast<u32>(*guard) == 0u) {
+        *guard = 1u;
+        *rtti = 0x10181f70u;
+    }
+    if (!actor)
+        return false;
+    const u32 check_fn = static_cast<u32>(actor->mVtable[3]);
+    if (botw::abi::call<s32>(check_fn, actor, rtti) == 0)
+        return false;
+    actor->mImpulseCallback = &mDelegate;
+    return true;
+#else
+    return false;
+#endif
+}
+
 BOTW_EXPORT(0x029d929c, &SetReceivedImpulseRate::construct);
+BOTW_EXPORT(0x029d938c, &SetReceivedImpulseRate::init_);
 
 } // namespace uking::behavior

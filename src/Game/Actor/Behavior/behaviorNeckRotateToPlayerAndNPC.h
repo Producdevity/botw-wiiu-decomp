@@ -10,6 +10,7 @@ class NeckRotateToPlayerAndNPC : public ksys::act::ai::Behavior {
     static NeckRotateToPlayerAndNPC* construct(NeckRotateToPlayerAndNPC* self, const InitArg* arg);
     static void destroy(NeckRotateToPlayerAndNPC* self, u32 flags);
     void enter();
+    void calc();
     void leave();
 
   protected:

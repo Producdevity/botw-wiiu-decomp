@@ -8,6 +8,7 @@ namespace uking::behavior {
 class GuardTgtControl : public ksys::act::ai::Behavior {
   public:
     void enter();
+    void calc();
     void leave();
 
   protected:

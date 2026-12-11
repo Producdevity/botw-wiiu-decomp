@@ -32,6 +32,17 @@ void UnderSelectedReactionNoAction::destroy(UnderSelectedReactionNoAction* self,
 #endif
 }
 
+bool UnderSelectedReactionNoAction::init_() {
+#if BOTW_GUEST_LAYOUT
+    if (botw::abi::call<s32>(0x029d4c98u, this) == 0)
+        return false;
+    mResolvedReaction = static_cast<s32>(*mReactionID) == 0 ? 29 : 0;
+    return true;
+#else
+    return true;
+#endif
+}
+
 void UnderSelectedReactionNoAction::loadParams() {
 #if BOTW_GUEST_LAYOUT
     botw::abi::call<void>(0x029d4d34u, this);
@@ -39,6 +50,7 @@ void UnderSelectedReactionNoAction::loadParams() {
 #endif
 }
 
+BOTW_EXPORT(0x029e32f0, &UnderSelectedReactionNoAction::init_);
 BOTW_EXPORT(0x029e3368, &UnderSelectedReactionNoAction::loadParams);
 
 BOTW_EXPORT(0x029e3268, &UnderSelectedReactionNoAction::destroy);

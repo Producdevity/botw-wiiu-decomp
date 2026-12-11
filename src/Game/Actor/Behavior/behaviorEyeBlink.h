@@ -9,6 +9,10 @@ namespace uking::behavior {
 class EyeBlink : public ksys::act::ai::Behavior {
   public:
     static EyeBlink* construct(EyeBlink* self, const InitArg* arg);
+    bool init_(void* heap);
+    void enter();
+    void calc();
+    void leave();
 
   protected:
     gptr<void> mParam0;

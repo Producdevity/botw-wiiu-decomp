@@ -7,13 +7,63 @@ namespace {
 #if BOTW_GUEST_LAYOUT
 struct RefObjView {
     gptr<const be<u32>> mVtable;
-    BOTW_PAD(0x04, 0x10);
+    be<f32> mFloat4;
+    be<s32> mInt8;
+    be<s32> mIntC;
+    u8 mByte10;
+    BOTW_PAD(0x11, 3);
     be<s32> mRefCount;
 };
 BOTW_CHECK_OFFSET(RefObjView, mVtable, 0x00);
 BOTW_CHECK_OFFSET(RefObjView, mRefCount, 0x14);
+BOTW_CHECK_SIZE(RefObjView, 0x18);
 #endif
 } // namespace
+
+bool GanonBeastFirstMessage::init_(void* heap) {
+#if BOTW_GUEST_LAYOUT
+    auto* holder = static_cast<gptr<void>*>(static_cast<void*>(mParam4c));
+    mAtvUnitHolder = gptr<gptr<void>>::from_raw(0u);
+    if (!holder)
+        return false;
+
+    auto* obj = static_cast<RefObjView*>(holder->get());
+    if (!obj) {
+        obj = botw::abi::call<RefObjView*>(0x0308e5a0u, 24u, heap, 4u);
+        if (!obj)
+            return false;
+        obj->mVtable = gptr<const be<u32>>::from_raw(0x1017c2b0u);
+        obj->mInt8 = 0;
+        obj->mIntC = -1;
+        obj->mFloat4 = 0.0f;
+        obj->mByte10 = 0;
+        obj->mRefCount = 1;
+        obj->mVtable = gptr<const be<u32>>::from_raw(0x1017c2d0u);
+        *holder = gptr<void>::from_raw(botw::host_to_guest(obj));
+        mAtvUnitHolder = gptr<gptr<void>>::from_raw(botw::host_to_guest(holder));
+        mState = 0;
+        return true;
+    }
+
+    auto* guard = botw::guest_to_host<be<u32>>(0x10488980u);
+    auto* rtti = botw::guest_to_host<be<u32>>(0x10488984u);
+    if (static_cast<u32>(*guard) == 0u) {
+        *guard = 1u;
+        *rtti = 0x1017c290u;
+    }
+    const u32 check_fn = static_cast<u32>(obj->mVtable[3]);
+    if (botw::abi::call<s32>(check_fn, obj, rtti) == 0)
+        return false;
+
+    obj->mRefCount = static_cast<s32>(obj->mRefCount) + 1;
+    mState = 0;
+    mAtvUnitHolder = gptr<gptr<void>>::from_raw(botw::host_to_guest(holder));
+    return true;
+#else
+    (void)heap;
+    return false;
+#endif
+}
 
 void GanonBeastFirstMessage::destroy(GanonBeastFirstMessage* self, u32 flags) {
 #if BOTW_GUEST_LAYOUT
@@ -69,6 +119,7 @@ void GanonBeastFirstMessage::leave() {
 }
 
 BOTW_EXPORT(0x029bc368, &GanonBeastFirstMessage::destroy);
+BOTW_EXPORT(0x029bc474, &GanonBeastFirstMessage::init_);
 BOTW_EXPORT(0x029bcac0, &GanonBeastFirstMessage::leave);
 
 } // namespace uking::behavior

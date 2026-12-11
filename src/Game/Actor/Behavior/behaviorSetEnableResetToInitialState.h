@@ -10,6 +10,7 @@ class SetEnableResetToInitialState : public ksys::act::ai::Behavior {
     static SetEnableResetToInitialState* construct(SetEnableResetToInitialState* self,
                                                    const InitArg* arg);
     void enter();
+    void calc();
 
   protected:
     gptr<ksys::act::Actor> mOwnerActor;

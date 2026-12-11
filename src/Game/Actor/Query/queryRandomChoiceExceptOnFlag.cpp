@@ -3,6 +3,40 @@
 
 namespace uking::query {
 
+s32 RandomChoiceExceptOnFlag::doQuery() {
+#if BOTW_GUEST_LAYOUT
+    auto* mgr = static_cast<void*>(*botw::guest_to_host<const gptr<void>>(0x1046d5b0u));
+    botw::GuestLocal<be<u16>> mask;
+    *mask = 0u;
+    if (!mgr)
+        return 10;
+    sead::SafeString* flags[10] = {
+        &mCheckFlag0, &mCheckFlag1, &mCheckFlag2, &mCheckFlag3, &mCheckFlag4,
+        &mCheckFlag5, &mCheckFlag6, &mCheckFlag7, &mCheckFlag8, &mCheckFlag9,
+    };
+    for (s32 i = 0; i < 10; ++i)
+        botw::abi::call<void>(0x02aa61b4u, this, mask.ptr(), i, flags[i]);
+    const s32 avail =
+        10 - botw::abi::call<s32>(0x030ac2ecu, static_cast<u32>(static_cast<u16>(*mask)));
+    if (avail == 0)
+        return 10;
+    auto* rng = static_cast<void*>(*botw::guest_to_host<const gptr<void>>(0x1046c948u));
+    const u32 rnd = botw::abi::call<u32>(0x030c499cu, rng);
+    s32 pick = static_cast<s32>((static_cast<u64>(rnd) * static_cast<u32>(avail)) >> 32) + 1;
+    const u16 m = static_cast<u16>(*mask);
+    for (s32 i = 0; i < 10; ++i) {
+        if ((m & static_cast<u16>(1u << i)) == 0u) {
+            --pick;
+            if (pick <= 0)
+                return i;
+        }
+    }
+    return 10;
+#else
+    return 0;
+#endif
+}
+
 void RandomChoiceExceptOnFlag::loadParams() {
     getDynamicParam(&mCheckFlag0, "CheckFlag0");
     getDynamicParam(&mCheckFlag1, "CheckFlag1");
@@ -29,6 +63,7 @@ void RandomChoiceExceptOnFlag::loadParams(const evfl::QueryArg& arg) {
     loadString(arg.param_accessor, "CheckFlag9");
 }
 
+BOTW_EXPORT(0x02aa6230, &RandomChoiceExceptOnFlag::doQuery);
 BOTW_EXPORT_OVERLOAD(0x02aa63ac, void (RandomChoiceExceptOnFlag::*)(const evfl::QueryArg&),
                      &RandomChoiceExceptOnFlag::loadParams);
 BOTW_EXPORT_OVERLOAD(0x02aa6534, void (RandomChoiceExceptOnFlag::*)(),
