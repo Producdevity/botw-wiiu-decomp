@@ -1,9 +1,28 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventSetRainSplashRatio.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
+#include "Game/Actor/Action/eventEnvViews.h"
+#include "Game/Actor/Action/actionCommon.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+void EventSetRainSplashRatio::calc_() {
+    if (detail::vcallAt<u32>(this, 0x0c, 0x24) != 0)
+        return;
+    auto* wm = getWorldMgr();
+    if (!wm) {
+        detail::setFailed(this);
+        mFlags.set(Flag_Changeable);
+        return;
+    }
+    auto* rain = wm->getSubMgr<WorldRainSubMgrView>(3);
+    const f32 ratio = static_cast<f32>(*detail::ptrOf(mRainSplashRatio_d));
+    rain->mSplashMode = 1;
+    rain->mSplashRatio = detail::floatToS32(static_cast<f64>(ratio));
+    detail::setFinished(this);
+}
 
 bool EventSetRainSplashRatio::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -23,6 +42,7 @@ void EventSetRainSplashRatio::loadParams_() {
     getDynamicParam(&mRainSplashRatio_d, "RainSplashRatio");
 }
 
+BOTW_EXPORT(0x021c208c, &EventSetRainSplashRatio::calc_);
 BOTW_EXPORT(0x021c2568, &EventSetRainSplashRatio::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021c202c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021c2080, &EventSetRainSplashRatio::init_);

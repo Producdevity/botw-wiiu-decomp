@@ -7,6 +7,7 @@ namespace uking::action {
 
 class EventSetPaletteType : public ksys::act::ai::Action {
   public:
+    void calc_();
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
