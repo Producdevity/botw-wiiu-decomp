@@ -1,8 +1,16 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGiantEarthReleaseAttack.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+void GiantEarthReleaseAttack::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    *rawPtr(mIsArrivedAtDestination_a) = false;
+    *rawPtr(mKeepDistFromGround_a) = static_cast<f32>(*rawPtr(mStartHeight_s));
+    aiChangeChildRaw(this, rodataStr<0x101009f0u>("準備"));
+}
 
 void GiantEarthReleaseAttack::loadParams_() {
     botw::abi::call<void>(0x0258d154u, this); // uking::ai::EarthReleaseAttack::loadParams_
@@ -26,6 +34,7 @@ bool GiantEarthReleaseAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101009b0u>>(type);
 }
 
+BOTW_EXPORT(0x02652bd8, &GiantEarthReleaseAttack::enter_);
 BOTW_EXPORT(0x02652cc0, &GiantEarthReleaseAttack::loadParams_);
 
 BOTW_EXPORT(0x02652b80, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0258ca78u>);

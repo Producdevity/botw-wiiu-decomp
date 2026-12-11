@@ -8,6 +8,7 @@ namespace uking::ai {
 class SiteBossSwordAttackRoot : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void leave_();
     void loadParams_();
 
   protected:
@@ -32,6 +33,10 @@ class SiteBossSwordAttackRoot : public ksys::act::ai::Ai {
     sead::SafeString mEntryPointName_s{};
     sead::SafeString mThrowActorName_s{};
     gptr<be<bool>> mIsCancelAttack_d{};
+    BOTW_PAD(0x80, 0x10);
+    be<u16> mField90{};
+    BOTW_PAD(0x92, 0x2);
+    be<s32> mElectricCounter{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossSwordAttackRoot, mCloseAttackRate_s, 0x20);
@@ -55,8 +60,10 @@ class SiteBossSwordAttackRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(SiteBossSwordAttackRoot, mEntryPointName_s, 0x6c);
         BOTW_CHECK_OFFSET(SiteBossSwordAttackRoot, mThrowActorName_s, 0x74);
         BOTW_CHECK_OFFSET(SiteBossSwordAttackRoot, mIsCancelAttack_d, 0x7c);
+        BOTW_CHECK_OFFSET(SiteBossSwordAttackRoot, mField90, 0x90);
+        BOTW_CHECK_OFFSET(SiteBossSwordAttackRoot, mElectricCounter, 0x94);
     }
 };
-BOTW_CHECK_SIZE(SiteBossSwordAttackRoot, 0x80);
+BOTW_CHECK_SIZE(SiteBossSwordAttackRoot, 0x98);
 
 } // namespace uking::ai

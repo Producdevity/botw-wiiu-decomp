@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class PriestBossGiantEnemyRoot : public ksys::act::ai::Ai {
   public:
+    void leave_();
     void loadParams_();
 
   protected:
@@ -14,13 +15,18 @@ class PriestBossGiantEnemyRoot : public ksys::act::ai::Ai {
     gptr<const be<s32>> mInvalidateIronBallDamageFrame_s{};
     gptr<be<bool>> mPriestBossDownSideASPlaying_a{};
     gptr<void> mPriestBossMetaAIUnit_a{};
+    BOTW_PAD(0x178, 0x74);
+    u8 mField1ec[0x4c]{};
+    u8 mField238[0x4]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PriestBossGiantEnemyRoot, mInvalidateIronBallDamageFrame_s, 0x16c);
         BOTW_CHECK_OFFSET(PriestBossGiantEnemyRoot, mPriestBossDownSideASPlaying_a, 0x170);
         BOTW_CHECK_OFFSET(PriestBossGiantEnemyRoot, mPriestBossMetaAIUnit_a, 0x174);
+        BOTW_CHECK_OFFSET(PriestBossGiantEnemyRoot, mField1ec, 0x1ec);
+        BOTW_CHECK_OFFSET(PriestBossGiantEnemyRoot, mField238, 0x238);
     }
 };
-BOTW_CHECK_SIZE(PriestBossGiantEnemyRoot, 0x178);
+BOTW_CHECK_SIZE(PriestBossGiantEnemyRoot, 0x23c);
 
 } // namespace uking::ai

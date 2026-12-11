@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class HorseDamageTypeSelect : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(HorseDamageTypeSelect, 0x20);

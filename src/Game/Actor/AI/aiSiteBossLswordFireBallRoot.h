@@ -8,6 +8,7 @@ namespace uking::ai {
 class SiteBossLswordFireBallRoot : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool isChangeable() const;
@@ -24,6 +25,13 @@ class SiteBossLswordFireBallRoot : public ksys::act::ai::Ai {
     sead::SafeString mThrowActorName_d{};
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<ksys::act::BaseProcLink> mTargetActor_d{};
+    be<u8> mFlag50{};
+    BOTW_PAD(0x51, 0x03);
+    be<s32> mMovePattern{};
+    be<f32> mTimer58{};
+    be<f32> mTimer5C{};
+    BOTW_PAD(0x60, 0x30);
+    sead::Vector3f mSavedTargetPos{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossLswordFireBallRoot, mPredictPosRate_s, 0x20);
@@ -37,8 +45,13 @@ class SiteBossLswordFireBallRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(SiteBossLswordFireBallRoot, mThrowActorName_d, 0x40);
         BOTW_CHECK_OFFSET(SiteBossLswordFireBallRoot, mTargetPos_d, 0x48);
         BOTW_CHECK_OFFSET(SiteBossLswordFireBallRoot, mTargetActor_d, 0x4c);
+        BOTW_CHECK_OFFSET(SiteBossLswordFireBallRoot, mFlag50, 0x50);
+        BOTW_CHECK_OFFSET(SiteBossLswordFireBallRoot, mMovePattern, 0x54);
+        BOTW_CHECK_OFFSET(SiteBossLswordFireBallRoot, mTimer58, 0x58);
+        BOTW_CHECK_OFFSET(SiteBossLswordFireBallRoot, mTimer5C, 0x5c);
+        BOTW_CHECK_OFFSET(SiteBossLswordFireBallRoot, mSavedTargetPos, 0x90);
     }
 };
-BOTW_CHECK_SIZE(SiteBossLswordFireBallRoot, 0x50);
+BOTW_CHECK_SIZE(SiteBossLswordFireBallRoot, 0x9c);
 
 } // namespace uking::ai

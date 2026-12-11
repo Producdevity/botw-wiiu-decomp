@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NPCArtistRoot : public ksys::act::ai::Ai {
   public:
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

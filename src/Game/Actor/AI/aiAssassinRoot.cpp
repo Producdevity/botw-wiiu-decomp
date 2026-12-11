@@ -1,8 +1,42 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiAssassinRoot.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace {
+
+struct AssassinActorPosView {
+    BOTW_PAD(0x00, 0x204);
+    be<f32> mPosX{};
+    BOTW_PAD(0x208, 0x0c);
+    be<f32> mPosY{};
+    BOTW_PAD(0x218, 0x0c);
+    be<f32> mPosZ{};
+};
+BOTW_CHECK_OFFSET(AssassinActorPosView, mPosX, 0x204);
+BOTW_CHECK_OFFSET(AssassinActorPosView, mPosY, 0x214);
+BOTW_CHECK_OFFSET(AssassinActorPosView, mPosZ, 0x224);
+
+f32 quietCopyF32(be<f32> src) { return static_cast<f32>(static_cast<f64>(static_cast<f32>(src))); }
+
+} // namespace
+
+void AssassinRoot::calc_() {
+    botw::abi::call<void>(0x027ba8d0u, this);
+    auto* actor = reinterpret_cast<const AssassinActorPosView*>(rawPtr(mActor));
+    botw::GuestLocal<sead::Vector3f> pos;
+    pos->x = quietCopyF32(actor->mPosX);
+    pos->y = quietCopyF32(actor->mPosY);
+    pos->z = quietCopyF32(actor->mPosZ);
+    if (void* mgr = rawPtr(botw::global_at<gptr<void>, 0x10463578u>())) {
+        if (botw::abi::call<bool>(0x029fc3b4u, mgr, pos.ptr(), 1u) &&
+            botw::abi::call<bool>(0x029fc380u, mgr, pos.ptr(), 0u)) {
+            botw::abi::call<void>(0x03797a04u, rawPtr(mActor), 1u, 0u, 0u);
+        }
+    }
+}
 
 void AssassinRoot::loadParams_() {
     botw::abi::call<void>(0x027bdaacu, this); // uking::ai::NPCRoot::loadParams_
@@ -26,6 +60,7 @@ bool AssassinRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 
 bool AssassinRoot::hasPreDeleteCb() { return true; }
 
+BOTW_EXPORT(0x025018d4, &AssassinRoot::calc_);
 BOTW_EXPORT(0x02501994, &AssassinRoot::loadParams_);
 
 BOTW_EXPORT(0x02501990, &AssassinRoot::leave_);

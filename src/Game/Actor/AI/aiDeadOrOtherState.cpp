@@ -1,6 +1,16 @@
 #include "Game/Actor/AI/aiDeadOrOtherState.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
+
+void DeadOrOtherState::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    auto* life = virtualCall<const be<s32>*>(rawPtr(mActor), 0xe8u, 86u);
+    if (!life || static_cast<s32>(*life) > 0)
+        aiChangeChildRaw(this, rodataStr<0x100df50cu>("その他"));
+    else
+        aiChangeChildRaw(this, rodataStr<0x100df504u>("死亡"));
+}
 
 bool DeadOrOtherState::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -11,6 +21,7 @@ bool DeadOrOtherState::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x0255e948, (&constructAiZero<DeadOrOtherState, kAiCtor, 0x100df538u>));
+BOTW_EXPORT(0x0255e9b4, &DeadOrOtherState::enter_);
 BOTW_EXPORT(0x0255ece8, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0255ed24, &aiPostLeave);
 BOTW_EXPORT(0x0255ed30, &DeadOrOtherState::checkDerivedRuntimeTypeInfo);

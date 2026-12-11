@@ -8,6 +8,8 @@ namespace uking::ai {
 class LifeChangeDemoCaller : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool init_(sead::Heap* heap);
+    void calc_();
     void loadParams_();
 
     bool isFinished() const;
@@ -20,6 +22,9 @@ class LifeChangeDemoCaller : public ksys::act::ai::Ai {
     gptr<const be<bool>> mIsIgnorePlayerLand_s{};
     sead::SafeString mDemoName_s{};
     sead::SafeString mDemoEntryPoint_s{};
+    u8 mDemoCaller[0x174]{};
+    be<s32> mPrevLife{};
+    u8 mCalled{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(LifeChangeDemoCaller, mLifeRatio_s, 0x20);
@@ -27,8 +32,11 @@ class LifeChangeDemoCaller : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(LifeChangeDemoCaller, mIsIgnorePlayerLand_s, 0x28);
         BOTW_CHECK_OFFSET(LifeChangeDemoCaller, mDemoName_s, 0x2c);
         BOTW_CHECK_OFFSET(LifeChangeDemoCaller, mDemoEntryPoint_s, 0x34);
+        BOTW_CHECK_OFFSET(LifeChangeDemoCaller, mDemoCaller, 0x3c);
+        BOTW_CHECK_OFFSET(LifeChangeDemoCaller, mPrevLife, 0x1b0);
+        BOTW_CHECK_OFFSET(LifeChangeDemoCaller, mCalled, 0x1b4);
     }
 };
-BOTW_CHECK_SIZE(LifeChangeDemoCaller, 0x3c);
+BOTW_CHECK_SIZE(LifeChangeDemoCaller, 0x1b8);
 
 } // namespace uking::ai

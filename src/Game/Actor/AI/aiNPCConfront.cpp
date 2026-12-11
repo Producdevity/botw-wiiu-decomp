@@ -1,7 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
-#include "Game/Actor/AI/aiNPCConfront.h"
-
+#include "Game/Actor/AI/aiActorView.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiNPCConfront.h"
 
 namespace uking::ai {
 
@@ -24,6 +24,31 @@ struct InlineParamPackBuf {
 };
 
 } // namespace
+
+bool NPCConfront::init_(sead::Heap* heap) {
+    (void)heap;
+    struct NpcGParamObjView {
+        BOTW_PAD(0x00, 0x9c);
+        u8 mField9c{};
+    };
+    BOTW_CHECK_OFFSET(NpcGParamObjView, mField9c, 0x9c);
+    struct NpcActorFlagsView {
+        BOTW_PAD(0x00, 0xb34);
+        be<u32> mFlagsB34{};
+    };
+    BOTW_CHECK_OFFSET(NpcActorFlagsView, mFlagsB34, 0xb34);
+
+    auto* gparam = rawPtr(rawPtr(actorView(rawPtr(mActor))->mParamHandler)->mGParamList);
+    auto* obj = static_cast<const NpcGParamObjView*>(getGParamListObj(gparam, 38u));
+    mField4c = obj->mField9c;
+
+    using NpcInitType = sead::RuntimeTypeInfo::TypeNode<0x104868f4u, 0x104868f8u, 0x1012e318u>;
+    if (auto* npc = dynamicCast<NpcInitType>(rawPtr(mActor), 0xe8u)) {
+        auto* view = reinterpret_cast<NpcActorFlagsView*>(npc);
+        view->mFlagsB34 = static_cast<u32>(view->mFlagsB34) | 4u;
+    }
+    return true;
+}
 
 void NPCConfront::leave_() { botw::abi::call<void>(0x0294c5ccu, rawPtr(mActor), 1); }
 
@@ -48,6 +73,7 @@ bool NPCConfront::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1012e2b8u>>(type);
 }
 
+BOTW_EXPORT(0x027971b0, &NPCConfront::init_);
 BOTW_EXPORT(0x02798ee0, &NPCConfront::leave_);
 BOTW_EXPORT(0x02798eec, &NPCConfront::loadParams_);
 

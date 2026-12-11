@@ -1,4 +1,5 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiMotorcycleRoot.h"
 
 namespace uking::ai {
@@ -16,6 +17,23 @@ bool MotorcycleRoot::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x026c0b10u, this, heap);
 }
 
+void MotorcycleRoot::leave_() {
+    struct MotoMgrView {
+        BOTW_PAD(0x00, 0xfe);
+        u8 mFieldFE{};
+        BOTW_PAD(0xff, 0x1);
+        u8 mField100{};
+    };
+    BOTW_CHECK_OFFSET(MotoMgrView, mFieldFE, 0xfe);
+    BOTW_CHECK_OFFSET(MotoMgrView, mField100, 0x100);
+
+    botw::abi::call<void>(0x026c0db4u, this);
+    auto* mgr = rawPtr(botw::global_at<gptr<MotoMgrView>, 0x104637c0u>());
+    if (mgr && botw::abi::call<bool>(0x02a33ebcu, mgr, rawPtr(mActor)))
+        mgr->mField100 = 0u;
+    mgr->mFieldFE = 1u;
+}
+
 void MotorcycleRoot::loadParams_() {
     botw::abi::call<void>(0x026c0db8u, this); // base::loadParams_
     getStaticParam(&mInWaterRateForDisappear_s, "InWaterRateForDisappear");
@@ -30,6 +48,7 @@ void MotorcycleRoot::loadParams_() {
 BOTW_EXPORT(0x02772bb0, &MotorcycleRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0276f818, &ksys::act::ai::ActionBase::destroyBaseDefault<0x026c0abcu>);
 BOTW_EXPORT(0x0276f86c, &MotorcycleRoot::init_);
+BOTW_EXPORT(0x02771b1c, &MotorcycleRoot::leave_);
 BOTW_EXPORT(0x02771b84, &MotorcycleRoot::loadParams_);
 
 } // namespace uking::ai

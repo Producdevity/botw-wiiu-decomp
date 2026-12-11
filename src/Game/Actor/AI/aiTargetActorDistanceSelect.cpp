@@ -1,9 +1,17 @@
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiTargetActorDistanceSelect.h"
 
 namespace uking::ai {
 
 bool TargetActorDistanceSelect::init_(sead::Heap* heap) {
     return botw::abi::call<bool>(0x0291f1d8u, this, heap);
+}
+
+void TargetActorDistanceSelect::calc_() {
+    auto* target = botw::abi::call<void*>(0x0294bf4cu, rawPtr(mActor));
+    if (!botw::abi::call<bool>(0x0378da88u, target))
+        aiSetFailed(this);
+    botw::abi::call<void>(0x0291f3f4u, this);
 }
 
 void TargetActorDistanceSelect::leave_() { botw::abi::call<void>(0x0291f754u, this); }
@@ -25,6 +33,7 @@ void TargetActorDistanceSelect::loadParams_() { botw::abi::call<void>(0x0291f758
 
 BOTW_EXPORT(0x02918158, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0291f184u>);
 BOTW_EXPORT(0x029181ac, &TargetActorDistanceSelect::init_);
+BOTW_EXPORT(0x029181b4, &TargetActorDistanceSelect::calc_);
 BOTW_EXPORT(0x02918200, &TargetActorDistanceSelect::leave_);
 BOTW_EXPORT(0x02918670, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x029186ac, &aiPostLeave);
