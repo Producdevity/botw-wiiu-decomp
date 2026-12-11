@@ -1,11 +1,30 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSwimDash.h"
 
+#include "Game/Actor/Player/Action/playerActorView.h"
+
 #include "Game/Actor/Action/actionCommon.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+void PlayerSwimDash::enter_(ksys::act::ai::InlineParamPack* /*params*/) {
+    botw::abi::call<void>(0x02c64378u, this); // uking::action::PlayerAction::enter_
+    auto* player = playerView(this);
+    player->mFlagsA = static_cast<u32>(player->mFlagsA) | 0x400u;
+    player->mFlagsA = static_cast<u32>(player->mFlagsA) | 0x800u;
+    player->mFlagsA = static_cast<u32>(player->mFlagsA) | 0x10u;
+    player->mFlagsC = static_cast<u32>(player->mFlagsC) | 0x80u;
+    player->mFlagsC = static_cast<u32>(player->mFlagsC) | 0x80000000u;
+    botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), -1.0f, 0x101da484u, 1);
+    void* actor = detail::ptrOf(mActor);
+    f32 scale = botw::abi::call<f32>(0x02d72cb4u, actor);
+    botw::abi::call<void>(0x02d908b4u, actor, static_cast<f32>(*mEnergyDash_s) * scale);
+    player = playerView(this);
+    player->mStateFlagA = 0;
+    player->mStateFlagB = 0;
+}
 
 bool PlayerSwimDash::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -24,6 +43,7 @@ bool PlayerSwimDash::isChangeable() const {
     return (val_1) != 0;
 }
 
+BOTW_EXPORT(0x02ce1c1c, &PlayerSwimDash::enter_);
 BOTW_EXPORT(0x02ce2420, &PlayerSwimDash::isChangeable);
 BOTW_EXPORT(0x02ce1f88, &PlayerSwimDash::loadParams_);
 BOTW_EXPORT(0x02ce228c, &PlayerSwimDash::checkDerivedRuntimeTypeInfo);
