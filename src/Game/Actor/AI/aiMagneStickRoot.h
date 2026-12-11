@@ -8,6 +8,7 @@ namespace uking::ai {
 class MagneStickRoot : public ksys::act::ai::Ai {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
 
@@ -22,7 +23,9 @@ class MagneStickRoot : public ksys::act::ai::Ai {
     gptr<const be<bool>> mRegistFromBeginning_m{};
     gptr<const be<bool>> mIgnoreObstacle_m{};
     gptr<be<bool>> mIsTargetFixedAcceptor_a{};
-    BOTW_PAD(0x40, 0x4);
+    u8 mPad40{};
+    be<u8> mIsFixed{};
+    u8 mPad42[2]{};
     be<u32> mField44{};
     be<f32> mField48{};
     be<f32> mField4c{};

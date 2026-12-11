@@ -8,6 +8,7 @@ namespace uking::ai {
 class LastBossBeamAttackRoot : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:
@@ -28,6 +29,29 @@ class LastBossBeamAttackRoot : public ksys::act::ai::Ai {
     gptr<const be<bool>> mIsChangeable_s{};
     gptr<const be<bool>> mIsCreateGuardEffect_s{};
     gptr<const sead::Vector3f> mReflectOffset_s{};
+    be<f32> mWaitTimerA{};
+    be<f32> mWaitTimerB{};
+    be<f32> mWaitTimerC{};
+    be<f32> mSpeedA{};
+    be<f32> mSpeedB{};
+    u8 mPad78[4]{};
+    be<u8> mFlag7c{};
+    u8 mPad7d[3]{};
+    be<f32> mStartPosX{};
+    be<f32> mStartPosY{};
+    be<f32> mStartPosZ{};
+    be<f32> mVelA{};
+    be<f32> mVelB{};
+    be<f32> mRandTimerA{};
+    be<f32> mRandTimerB{};
+    be<f32> mRandTimerC{};
+    be<f32> mBrakeTimerA{};
+    be<f32> mBrakeTimerB{};
+    be<f32> mBrakeTimerC{};
+    u8 mPadAc[0x24]{};
+    be<s16> mBoneIdxA{};
+    be<s16> mBoneIdxB{};
+    be<u32> mBoneSubD4{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(LastBossBeamAttackRoot, mAttackPowerForPlayer_s, 0x20);
@@ -47,8 +71,14 @@ class LastBossBeamAttackRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(LastBossBeamAttackRoot, mIsChangeable_s, 0x58);
         BOTW_CHECK_OFFSET(LastBossBeamAttackRoot, mIsCreateGuardEffect_s, 0x5c);
         BOTW_CHECK_OFFSET(LastBossBeamAttackRoot, mReflectOffset_s, 0x60);
+        BOTW_CHECK_OFFSET(LastBossBeamAttackRoot, mWaitTimerA, 0x64);
+        BOTW_CHECK_OFFSET(LastBossBeamAttackRoot, mFlag7c, 0x7c);
+        BOTW_CHECK_OFFSET(LastBossBeamAttackRoot, mStartPosX, 0x80);
+        BOTW_CHECK_OFFSET(LastBossBeamAttackRoot, mBrakeTimerC, 0xa8);
+        BOTW_CHECK_OFFSET(LastBossBeamAttackRoot, mBoneIdxA, 0xd0);
+        BOTW_CHECK_OFFSET(LastBossBeamAttackRoot, mBoneSubD4, 0xd4);
     }
 };
-BOTW_CHECK_SIZE(LastBossBeamAttackRoot, 0x64);
+BOTW_CHECK_SIZE(LastBossBeamAttackRoot, 0xd8);
 
 } // namespace uking::ai

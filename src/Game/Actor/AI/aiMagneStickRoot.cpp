@@ -47,6 +47,63 @@ void MagneStickRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x02c1b560u, actor, ignore);
 }
 
+void MagneStickRoot::calc_() {
+    auto* actor = rawPtr(mActor);
+    if (!actor)
+        return;
+
+    void* sub = virtualCall<void*>(actor, 0xe8u, 127);
+    const u32 is_stuck = virtualCall<u32>(sub, 0x0u, 2);
+
+    if (auto* mgr = rawPtr(botw::global_at<gptr<void>, 0x10463748u>())) {
+        void* entry = botw::abi::call<void*>(0x02a19644u, mgr, actor);
+        if (botw::abi::call<u32>(0x0339a0e0u, actor) != 0u) {
+            const u32 active = botw::abi::call<u32>(0x0339a0d0u, actor);
+            if (entry != nullptr) {
+                if (active == 0u)
+                    virtualCall<void>(this, 0x0cu, 34);
+            } else if (active != 0u) {
+                virtualCall<void>(this, 0x0cu, 33);
+            }
+        }
+    }
+
+    if (static_cast<u8>(mIsFixed) != 0u)
+        return;
+
+    void* child = virtualCall<void*>(this, 0x0cu, 25);
+    if (virtualCall<u32>(child, 0x0cu, 5) == 0u)
+        return;
+
+    botw::GuestLocal<sead::SafeString> wait_key(rodataStr<0x10125cacu>("Wait"));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, wait_key.ptr()) != 0u) {
+        if (is_stuck == 0u)
+            return;
+        aiChangeChildRaw(this, rodataStr<0x10125ca4u>("Stick"), nullptr);
+        mTimer = 30.0f;
+        mTimerState = -1.0f;
+        mTimerMax = 30.0f;
+        if (auto* body = rawPtr(actorView(actor)->mFieldF4)) {
+            botw::abi::call<void>(0x0348e2a4u, body, 1u);
+            botw::abi::call<void>(0x0348f038u, body, 1.0f);
+        }
+        virtualCall<void>(this, 0x0cu, 50);
+        return;
+    }
+
+    if (static_cast<f32>(mTimer) > 1.1920928955078125e-07f) {
+        botw::abi::call<void>(0x037924b4u, &mTimer);
+        return;
+    }
+
+    if (virtualCall<u32>(this, 0x0cu, 39) != 0u) {
+        virtualCall<void>(this, 0x0cu, 49);
+        aiChangeChildRaw(this, rodataStr<0x10125cacu>("Wait"), nullptr);
+        botw::abi::call<void>(0x0359baa8u, rawPtr(mActor), rodataStr<0x10125ca0u>("Release"), 0u);
+        mIsFixed = *reinterpret_cast<const be<u8>*>(rawPtr(mIsTargetFixedAcceptor_a));
+    }
+}
+
 void MagneStickRoot::leave_() {
     if (auto* mgr = rawPtr(botw::global_at<gptr<void>, 0x10463748u>()))
         botw::abi::call<void>(0x02a19a0cu, mgr, rawPtr(mActor));
@@ -71,6 +128,7 @@ bool MagneStickRoot::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x0275a438, &MagneStickRoot::enter_);
+BOTW_EXPORT(0x0275a590, &MagneStickRoot::calc_);
 BOTW_EXPORT(0x0275a820, &MagneStickRoot::leave_);
 BOTW_EXPORT(0x0275a83c, &MagneStickRoot::loadParams_);
 

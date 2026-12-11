@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class SiteBossSpearThrow : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -19,6 +20,10 @@ class SiteBossSpearThrow : public ksys::act::ai::Ai {
     gptr<const be<s32>> mAddAttackPower_s{};
     sead::SafeString mThrowActorName_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    u8 mPad38[0x8]{};
+    be<f32> mTimerA{};
+    be<f32> mTimerB{};
+    be<f32> mTimerC{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossSpearThrow, mAttackPower_s, 0x20);
@@ -26,8 +31,11 @@ class SiteBossSpearThrow : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(SiteBossSpearThrow, mAddAttackPower_s, 0x28);
         BOTW_CHECK_OFFSET(SiteBossSpearThrow, mThrowActorName_s, 0x2c);
         BOTW_CHECK_OFFSET(SiteBossSpearThrow, mTargetPos_d, 0x34);
+        BOTW_CHECK_OFFSET(SiteBossSpearThrow, mTimerA, 0x40);
+        BOTW_CHECK_OFFSET(SiteBossSpearThrow, mTimerB, 0x44);
+        BOTW_CHECK_OFFSET(SiteBossSpearThrow, mTimerC, 0x48);
     }
 };
-BOTW_CHECK_SIZE(SiteBossSpearThrow, 0x38);
+BOTW_CHECK_SIZE(SiteBossSpearThrow, 0x4c);
 
 } // namespace uking::ai

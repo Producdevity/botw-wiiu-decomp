@@ -8,7 +8,93 @@ namespace {
 
 using BombHolderTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x1014a87cu>;
 
+struct ActorSub390 {
+    BOTW_PAD(0x0, 0xac);
+    be<s32> stateAc;
+};
+BOTW_CHECK_OFFSET(ActorSub390, stateAc, 0xac);
+
+struct BombActorView {
+    BOTW_PAD(0x0, 0xf4);
+    gptr<void> bodyF4;
+    BOTW_PAD(0xf8, 0x26c);
+    be<u32> flags364;
+    BOTW_PAD(0x368, 0x28);
+    gptr<ActorSub390> sub390;
+};
+BOTW_CHECK_OFFSET(BombActorView, bodyF4, 0xf4);
+BOTW_CHECK_OFFSET(BombActorView, flags364, 0x364);
+BOTW_CHECK_OFFSET(BombActorView, sub390, 0x390);
+
+struct WindParamView {
+    BOTW_PAD(0x0, 0x114);
+    be<f32> ratio;
+};
+BOTW_CHECK_OFFSET(WindParamView, ratio, 0x114);
+
 } // namespace
+
+void RemoteBomb::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    if (mXLinkKey_s.cstr()[0] != '\0') {
+        auto* actor = reinterpret_cast<BombActorView*>(rawPtr(mActor));
+        if (static_cast<s32>(rawPtr(actor->sub390)->stateAc) != 7) {
+            virtualCall<void>(&mXLinkKey_s, 0x4u, 2);
+            botw::abi::call<void>(0x0383e968u, rawPtr(mActor), mXLinkKey_s.cstr(), 2u, 0u);
+        }
+    }
+
+    mLinkA4.mFlag = 0u;
+    botw::abi::call<void>(0x0378da14u, &mLinkA4);
+    virtualCall<void>(&mLinkA4, 0x20u, 2);
+
+    mLinkCc.mFlag = 0u;
+    botw::abi::call<void>(0x0378da14u, &mLinkCc);
+    virtualCall<void>(&mLinkCc, 0x20u, 2);
+
+    auto* actor = reinterpret_cast<BombActorView*>(rawPtr(mActor));
+    if (static_cast<s32>(rawPtr(actor->sub390)->stateAc) == 7) {
+        if (botw::abi::call<u32>(0x02871cfcu, this) != 0u) {
+            botw::abi::call<void>(0x03197c64u);
+        }
+        botw::abi::call<void>(0x0339bd70u, rawPtr(mActor));
+        auto* cur = reinterpret_cast<BombActorView*>(rawPtr(mActor));
+        cur->flags364 = static_cast<u32>(cur->flags364) | 0x20u;
+        botw::abi::call<void>(0x0379a7a8u, rawPtr(mActor));
+        botw::abi::call<void>(0x02871d5cu, this);
+    } else {
+        void* raw_holder = botw::abi::call<void*>(0x0378af6cu, actor);
+        void* holder = dynamicCast<BombHolderTypeNode>(raw_holder, 0xe8u);
+        bool carried = false;
+        if (holder != nullptr) {
+            if (((static_cast<u32>(actor->flags364) >> 30) & 1u) != 0u ||
+                botw::abi::call<u32>(0x02951ac0u, actor) != 0u) {
+                carried = true;
+            }
+        }
+        if (carried) {
+            if (void* mgr = rawPtr(mBombMgr))
+                botw::abi::call<void>(0x02a3a324u, mgr, actor);
+            actor->flags364 = static_cast<u32>(actor->flags364) | 0x40000000u;
+            botw::abi::call<void>(0x02871e14u, this);
+        } else if (static_cast<s32>(rawPtr(actor->sub390)->stateAc) == 2) {
+            if (void* mgr = rawPtr(mBombMgr))
+                botw::abi::call<void>(0x02a3a324u, mgr, actor);
+            botw::abi::call<void>(0x02871eb4u, this);
+        } else {
+            if (void* mgr = rawPtr(mBombMgr))
+                botw::abi::call<void>(0x02a3a324u, mgr, actor);
+            auto* cur = reinterpret_cast<BombActorView*>(rawPtr(mActor));
+            if (void* body = rawPtr(cur->bodyF4))
+                botw::abi::call<void>(0x03489294u, body, 0u);
+            botw::abi::call<void>(0x02871ef8u, this);
+        }
+    }
+
+    if (auto* wind = virtualCall<WindParamView*>(actor, 0xe8u, 96)) {
+        wind->ratio = static_cast<f32>(*rawPtr(mWindRatio_s));
+    }
+}
 
 bool RemoteBomb::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -43,6 +129,7 @@ void RemoteBomb::loadParams_() {
 
 BOTW_EXPORT(0x02872b70, &RemoteBomb::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02871cec, &RemoteBomb::init_);
+BOTW_EXPORT(0x02871f08, &RemoteBomb::enter_);
 BOTW_EXPORT(0x02872564, &RemoteBomb::leave_);
 BOTW_EXPORT(0x028725f0, &RemoteBomb::loadParams_);
 } // namespace uking::ai

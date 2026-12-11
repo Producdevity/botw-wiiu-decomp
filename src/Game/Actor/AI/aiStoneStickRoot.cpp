@@ -10,20 +10,52 @@ namespace uking::ai {
 
 namespace {
 
+struct StoneStickSub3a0View {
+    BOTW_PAD(0x00, 0x3c);
+    be<u32> count3c;
+    BOTW_PAD(0x40, 0x4);
+    gptr<gptr<void>> entries44;
+};
+BOTW_CHECK_OFFSET(StoneStickSub3a0View, count3c, 0x3c);
+BOTW_CHECK_OFFSET(StoneStickSub3a0View, entries44, 0x44);
+
 struct StoneStickActorView {
     BOTW_PAD(0x00, 0xf4);
     gptr<void> mBodyF4{};
+    BOTW_PAD(0xf8, 0x2a8);
+    gptr<StoneStickSub3a0View> mSub3a0{};
 };
 BOTW_CHECK_OFFSET(StoneStickActorView, mBodyF4, 0xf4);
+BOTW_CHECK_OFFSET(StoneStickActorView, mSub3a0, 0x3a0);
 
 struct StoneStickHolderView {
     BOTW_PAD(0x00, 0x08);
     be<s32> mCount08{};
-    BOTW_PAD(0x0c, 0x28);
+    BOTW_PAD(0x0c, 0x08);
+    be<s32> mSlots14[2]{};
+    BOTW_PAD(0x1c, 0x18);
     u8 mList34[0x08]{};
 };
 BOTW_CHECK_OFFSET(StoneStickHolderView, mCount08, 0x08);
+BOTW_CHECK_OFFSET(StoneStickHolderView, mSlots14, 0x14);
 BOTW_CHECK_OFFSET(StoneStickHolderView, mList34, 0x34);
+
+struct StoneStickConstraintParam {
+    gptr<void> bodyA{};
+    be<u32> bodyB{};
+    be<u32> val08{};
+    be<u8> flag0c{};
+    be<u8> flag0d{};
+    u8 pad0e[2]{};
+    be<f32> strength10{};
+    be<u8> flag14{};
+    u8 pad15[3]{};
+    be<u32> mtxA[12]{};
+    be<u32> mtxB[12]{};
+};
+BOTW_CHECK_OFFSET(StoneStickConstraintParam, strength10, 0x10);
+BOTW_CHECK_OFFSET(StoneStickConstraintParam, mtxA, 0x18);
+BOTW_CHECK_OFFSET(StoneStickConstraintParam, mtxB, 0x48);
 
 struct StoneStickIterView {
     be<u32> mCur{};
@@ -194,11 +226,57 @@ void StoneStickRoot::leave_() {
     botw::abi::call<void>(0x0290315cu, this);
 }
 
+bool StoneStickRoot::init_(sead::Heap* heap) {
+    (void)heap;
+    auto* actor = reinterpret_cast<StoneStickActorView*>(rawPtr(mActor));
+    if (actor == nullptr)
+        return false;
+
+    botw::GuestLocal<StoneStickConstraintParam> param;
+    param->bodyA = rawPtr(actor->mBodyF4);
+    param->bodyB = 0u;
+    param->val08 = 0u;
+    param->flag0c = 1u;
+    param->flag0d = 0u;
+    param->strength10 = 10.0f;
+    param->flag14 = 1u;
+    const auto& ident = botw::global_at<std::array<be<u32>, 12>, 0x10549864u>();
+    for (u32 i = 0; i < 12u; ++i)
+        param->mtxA[i] = ident[i];
+    for (u32 i = 0; i < 12u; ++i)
+        param->mtxB[i] = ident[i];
+
+    mConstraint30 = botw::abi::call<void*>(0x0345c924u, param.ptr());
+    mLeftStopper34 =
+        botw::abi::call<void*>(0x037a7f44u, actor, rodataStr<0x1015feb4u>("BodyParts_00"),
+                               rodataStr<0x1015fec4u>("left_Stopper"));
+    mRightStopper38 =
+        botw::abi::call<void*>(0x037a7f44u, actor, rodataStr<0x1015feb4u>("BodyParts_00"),
+                               rodataStr<0x1015fea4u>("right_Stopper"));
+
+    if (auto* sub3a0 = rawPtr(actor->mSub3a0)) {
+        botw::GuestLocal<sead::SafeString> key_body(rodataStr<0x1015fe9cu>("Body"));
+        const s32 idx = botw::abi::call<s32>(0x034bc874u, sub3a0, key_body.ptr());
+        StoneStickHolderView* holder = nullptr;
+        if (idx >= 0 && static_cast<u32>(idx) < static_cast<u32>(sub3a0->count3c)) {
+            holder =
+                reinterpret_cast<StoneStickHolderView*>(rawPtr(rawPtr(sub3a0->entries44)[idx]));
+        }
+        mHolder3C = holder;
+        if (holder != nullptr) {
+            holder->mSlots14[0] = -1;
+            holder->mSlots14[1] = -1;
+        }
+    }
+    return true;
+}
+
 void StoneStickRoot::loadParams_() { getStaticParam(&mFixPoint_s, "FixPoint"); }
 
 bool StoneStickRoot::hasUpdateForPreDeleteCb() { return true; }
 
 BOTW_EXPORT(0x029036dc, &StoneStickRoot::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x029029a8, &StoneStickRoot::init_);
 BOTW_EXPORT(0x02903068, &StoneStickRoot::enter_);
 BOTW_EXPORT(0x029031bc, &StoneStickRoot::calc_);
 BOTW_EXPORT(0x02903444, &StoneStickRoot::leave_);

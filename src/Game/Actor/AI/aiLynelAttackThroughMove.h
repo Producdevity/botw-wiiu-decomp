@@ -9,6 +9,7 @@ class LynelAttackThroughMove : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:
@@ -20,6 +21,12 @@ class LynelAttackThroughMove : public ksys::act::ai::Ai {
     gptr<const be<f32>> mAcceptableRadius_s{};
     gptr<const be<f32>> mFrontAngle_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    be<f32> mStartPosX{};
+    be<f32> mStartPosY{};
+    be<f32> mStartPosZ{};
+    u8 mPad4c[0x10]{};
+    be<s32> mCliffTimer{};
+    be<s32> mCliffTimerMax{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(LynelAttackThroughMove, mSideOffsetDirType_s, 0x20);
@@ -30,8 +37,11 @@ class LynelAttackThroughMove : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(LynelAttackThroughMove, mAcceptableRadius_s, 0x34);
         BOTW_CHECK_OFFSET(LynelAttackThroughMove, mFrontAngle_s, 0x38);
         BOTW_CHECK_OFFSET(LynelAttackThroughMove, mTargetPos_d, 0x3c);
+        BOTW_CHECK_OFFSET(LynelAttackThroughMove, mStartPosX, 0x40);
+        BOTW_CHECK_OFFSET(LynelAttackThroughMove, mCliffTimer, 0x5c);
+        BOTW_CHECK_OFFSET(LynelAttackThroughMove, mCliffTimerMax, 0x60);
     }
 };
-BOTW_CHECK_SIZE(LynelAttackThroughMove, 0x40);
+BOTW_CHECK_SIZE(LynelAttackThroughMove, 0x64);
 
 } // namespace uking::ai
