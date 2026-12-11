@@ -41,7 +41,7 @@ class DemoRootAI : public Ai {
     static constexpr u32 kAiCtor = 0x037b7cf0u;
     static constexpr u32 kAiDtor = 0x037b7d90u;
     static constexpr u32 kActorHasTag = 0x03394870u;
-    static constexpr u32 kActionHandleMessage = 0x030eabd8u;
+    static constexpr u32 kActionHandleMessage = 0x030eacacu;
     static constexpr u32 kActionGetName = 0x030ea5e4u;
     static constexpr u32 kAppendFormat = 0x030b0f34u;
     static constexpr u32 kResetOnEnter = 0x030ea2ccu;
@@ -208,22 +208,15 @@ bool DemoRootAI::handleMessage_(const void* msg) {
         const u32 t = static_cast<u32>(*msg_type);
         if (t == 0x00800012u) {
             mState = static_cast<u16>(static_cast<u16>(mState) | 1u);
-            return true;
-        }
-        if (t == 0x00800013u) {
+        } else if (t == 0x00800013u) {
             mState = static_cast<u16>(static_cast<u16>(mState) | 2u);
-            return true;
-        }
-        if (t == 0x00800010u) {
+        } else if (t == 0x00800010u) {
             mState = static_cast<u16>(static_cast<u16>(mState) | 4u);
-            return true;
-        }
-        if (t == 0x00800011u) {
+        } else if (t == 0x00800011u) {
             mState = static_cast<u16>(static_cast<u16>(mState) | 8u);
+        } else if (t - 0x00800006u <= 2u) {
             return true;
         }
-        if (t - 0x00800006u <= 2u)
-            return true;
     }
 
     u32 cur = mSubActions.mBuffer.raw();
@@ -352,6 +345,7 @@ BOTW_EXPORT(0x03157610, &DemoRootAI::init_);
 BOTW_EXPORT(0x0315782c, &DemoRootAI::enter_);
 BOTW_EXPORT(0x03157874, &DemoRootAI::calc_);
 BOTW_EXPORT(0x03157900, &DemoRootAI::leave_);
+BOTW_EXPORT(0x0315793c, &DemoRootAI::handleMessage_);
 BOTW_EXPORT(0x03157a9c, &DemoRootAI::handleAck_);
 BOTW_EXPORT(0x03157b68, &DemoRootAI::initChildren);
 BOTW_EXPORT(0x03157b9c, &DemoRootAI::getCurrentName);

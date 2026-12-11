@@ -247,6 +247,22 @@ void Manager::loadShopGameDataInfo(const sead::SafeString& path) {
 BOTW_EXPORT(0x032012c4, &Manager::loadShopGameDataInfo);
 BOTW_EXPORT(0x03204b94, &Manager::getRevivalFlagHandle);
 BOTW_EXPORT(0x03204d00, &Manager::allocRetryBuffer);
+void Manager::allocParam1() {
+#if BOTW_GUEST_LAYOUT
+    u8* sys = botw::global_at<gptr<u8>, 0x1046ff74u>();
+    sead::Heap* parent = *reinterpret_cast<gptr<sead::Heap>*>(sys + 0x20);
+    botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(0x10296e64u));
+    auto* heap = botw::abi::call<HeapView*>(kCreateDualHeap, 0u, name.ptr(), parent, 0u, 1, false);
+    auto* param = botw::abi::call<TriggerParam*>(kOperatorNewHeap, kTriggerParamSize, heap, 4);
+    if (param)
+        param = botw::abi::call<TriggerParam*>(kTriggerParamCtor, param);
+    mFlagBuffer1 = param;
+    botw::abi::call<void>(0x0320d280u, param, static_cast<TriggerParam*>(mFlagBuffer), heap, 1u);
+    adjustHeapVirtual(heap);
+#endif
+}
+
+BOTW_EXPORT(0x03200c5c, &Manager::allocParam1);
 BOTW_EXPORT(0x03204e14, &Manager::startSyncOnLoadEnd);
 
 } // namespace ksys::gdt

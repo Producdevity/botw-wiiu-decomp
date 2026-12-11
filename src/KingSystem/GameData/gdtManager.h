@@ -36,6 +36,7 @@ class Manager {
     void loadShopGameDataInfo(const sead::SafeString& path);
     u32 getRevivalFlagHandle(const sead::SafeString& actor_name,
                              const map::MubinIter* mubin_iter) const;
+    void allocParam1();
     void allocRetryBuffer(sead::Heap* heap);
     void startSyncOnLoadEnd();
 
