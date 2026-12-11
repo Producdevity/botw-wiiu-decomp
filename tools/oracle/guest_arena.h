@@ -30,7 +30,7 @@ class GuestArena {
     static constexpr uint32_t STACK_INIT_SP = 0x7FFFC000u;
 
     static constexpr uint32_t HEAP_BASE = 0x88000000u;
-    static constexpr uint32_t HEAP_SIZE = 0x00008000u; // 32 KiB fuzzed object arena
+    static constexpr uint32_t HEAP_SIZE = 0x00020000u; // 128 KiB fuzzed object arena
 
     static constexpr size_t MAX_DIRTY_PAGES = 16384;
 
@@ -42,9 +42,12 @@ class GuestArena {
 
     bool init(const RpxImage* rpx, std::string& error);
     void map_extra_region(uint32_t guest_addr, const uint8_t* data, uint32_t size, bool writable);
+    void register_bss_range(uint32_t guest_addr, uint32_t size);
+    bool is_bss_addr(uint32_t addr) const;
 
     void begin_iteration(const uint8_t* heap_seed, uint32_t heap_bytes, const uint8_t* stack_seed,
                          uint32_t stack_bytes);
+    void seed_bss_words(const std::vector<std::pair<uint32_t, uint32_t>>& writes);
     void end_iteration();
 
     // Execute `fn` with hardware SIGSEGV/SIGBUS trapping + async-signal-safe COW tracking.
@@ -83,6 +86,8 @@ class GuestArena {
     std::vector<uint32_t> dirty_buf_;
     volatile size_t dirty_count_ = 0;
     std::unordered_map<uint32_t, std::vector<uint8_t>> clean_pages_;
+    std::vector<std::pair<uint32_t, uint32_t>> bss_ranges_;
+    std::vector<uint32_t> patched_bss_addrs_;
 };
 
 } // namespace botw::oracle

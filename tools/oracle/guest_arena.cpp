@@ -61,6 +61,8 @@ bool GuestArena::init(const RpxImage* rpx, std::string& error) {
         base_ = nullptr;
     }
     clean_pages_.clear();
+    bss_ranges_.clear();
+    patched_bss_addrs_.clear();
     dirty_count_ = 0;
     dirty_buf_.assign(MAX_DIRTY_PAGES, 0);
     page_flags_.assign(static_cast<size_t>((uint64_t(1) << 32) >> page_shift_), 0);
@@ -79,6 +81,9 @@ bool GuestArena::init(const RpxImage* rpx, std::string& error) {
             bool writable = (s.flags & SHF_WRITE) != 0;
             const uint8_t* src = (s.type == SHT_NOBITS || s.data.empty()) ? nullptr : s.data.data();
             map_extra_region(s.addr, src, s.size, writable);
+            if (s.type == SHT_NOBITS && writable) {
+                bss_ranges_.emplace_back(s.addr, s.addr + s.size);
+            }
         }
     }
 
@@ -156,8 +161,57 @@ void GuestArena::begin_iteration(const uint8_t* heap_seed, uint32_t heap_bytes,
     }
 }
 
+void GuestArena::register_bss_range(uint32_t guest_addr, uint32_t size) {
+    if (size > 0) {
+        bss_ranges_.emplace_back(guest_addr, guest_addr + size);
+    }
+}
+
+bool GuestArena::is_bss_addr(uint32_t addr) const {
+    for (const auto& r : bss_ranges_) {
+        if (addr >= r.first && addr + 4u <= r.second)
+            return true;
+    }
+    return false;
+}
+
+void GuestArena::seed_bss_words(const std::vector<std::pair<uint32_t, uint32_t>>& writes) {
+    if (writes.empty())
+        return;
+    uint32_t ps = static_cast<uint32_t>(page_size_);
+    for (const auto& kv : writes) {
+        uint32_t addr = kv.first & ~3u;
+        if (!is_bss_addr(addr) || !is_mapped(addr))
+            continue;
+        uint32_t pg = addr & ~(ps - 1u);
+        auto it = clean_pages_.find(pg);
+        if (it == clean_pages_.end())
+            continue;
+        uint32_t be_val = __builtin_bswap32(kv.second);
+        mprotect(base_ + pg, ps, PROT_READ | PROT_WRITE);
+        std::memcpy(base_ + addr, &be_val, 4);
+        std::memcpy(it->second.data() + (addr - pg), &be_val, 4);
+        mprotect(base_ + pg, ps, PROT_READ);
+        patched_bss_addrs_.push_back(addr);
+    }
+}
+
 void GuestArena::end_iteration() {
     uint32_t ps = static_cast<uint32_t>(page_size_);
+    if (!patched_bss_addrs_.empty()) {
+        for (uint32_t addr : patched_bss_addrs_) {
+            uint32_t pg = addr & ~(ps - 1u);
+            auto it = clean_pages_.find(pg);
+            if (it != clean_pages_.end()) {
+                uint32_t zero = 0u;
+                std::memcpy(it->second.data() + (addr - pg), &zero, 4);
+                mprotect(base_ + pg, ps, PROT_READ | PROT_WRITE);
+                std::memcpy(base_ + addr, &zero, 4);
+                mprotect(base_ + pg, ps, PROT_READ);
+            }
+        }
+        patched_bss_addrs_.clear();
+    }
     for (size_t i = 0; i < dirty_count_; ++i) {
         uint32_t pg = dirty_buf_[i];
         page_flags_[pg >> page_shift_] &= static_cast<uint8_t>(~FLAG_DIRTY);
