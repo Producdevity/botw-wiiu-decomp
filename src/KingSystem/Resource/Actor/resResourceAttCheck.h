@@ -3,6 +3,7 @@
 
 #include "botw/abi.h"
 #include "botw/types.h"
+#include "math/seadVector.h"
 #include "utility/aglParameter.h"
 #include "utility/aglParameterList.h"
 
@@ -37,8 +38,33 @@ class AttCheckEachOtherArea : public AttCheck {
   public:
     static constexpr u32 kCopyMatrix34 = 0x03c6fe5cu;
 
+    struct Matrix34f {
+        be<f32> m[3][4];
+    };
+    BOTW_CHECK_SIZE(Matrix34f, 0x30);
+
+    struct CheckContext {
+        BOTW_PAD(0x00, 0x30);
+        be<f32> mRadiusBias;
+        BOTW_PAD(0x34, 0x02);
+        be<u8> mForcePass;
+    };
+    BOTW_CHECK_OFFSET(CheckContext, mRadiusBias, 0x30);
+    BOTW_CHECK_OFFSET(CheckContext, mForcePass, 0x36);
+
     bool parse(const CreateArg& arg);
     void calcMtx(const void* actor, void* out_mtx) const;
+    f32 getRadius(const void* actor) const;
+    f32 getTop(const void* actor) const;
+    f32 getBottom(const void* actor) const;
+    f32 calcHeightDiff(const Matrix34f* mtx, const sead::Vector3f* target_pos,
+                       const be<f32>* scale) const;
+    void calcModelTopBottom(const void* actor, be<f32>* out_top, be<f32>* out_bottom) const;
+    bool check(const void* actor, const void* target_actor, const Matrix34f* mtx,
+               const be<f32>* scale, const CheckContext* ctx, s32 use_margin) const;
+    f32 calcTop(const void* actor, s32 use_margin, f32 scale) const;
+    f32 calcBottom(const void* actor, s32 use_margin, f32 scale) const;
+    f32 calcRadius(const void* actor, s32 use_margin, f32 scale, f32 bias) const;
     f32 calcMaxRange(const void* actor, const be<f32>* scale) const;
 
     agl::utl::Parameter<bool> mForceEditModelArea;
@@ -69,5 +95,18 @@ BOTW_CHECK_OFFSET(AttCheckEachOtherArea, mFixedBottom, 0xec);
 BOTW_CHECK_OFFSET(AttCheckEachOtherArea, mOffsetTop, 0xfc);
 BOTW_CHECK_OFFSET(AttCheckEachOtherArea, mOffsetBottom, 0x10c);
 BOTW_CHECK_SIZE(AttCheckEachOtherArea, 0x11c);
+
+class AttCheckAngle : public AttCheck {
+  public:
+    bool parse(const CreateArg& arg);
+    bool check(const void* actor, const void* target_actor,
+               const AttCheckEachOtherArea::Matrix34f* mtx) const;
+
+    BOTW_PAD(0x4c, 0x54);
+    agl::utl::ParameterBase mAngleParam;
+    be<f32> mAngleRad;
+};
+BOTW_CHECK_OFFSET(AttCheckAngle, mAngleParam, 0xa0);
+BOTW_CHECK_OFFSET(AttCheckAngle, mAngleRad, 0xac);
 
 } // namespace ksys::res
