@@ -212,6 +212,80 @@ void test_gptr_and_guest_local() {
     CHECK(ok, "gptr/GuestLocal test faulted");
 }
 
+void test_bss_seeding_and_large_heap() {
+    GuestArena a, b;
+    std::string err;
+    CHECK(a.init(nullptr, err), "arena a init: " + err);
+    CHECK(b.init(nullptr, err), "arena b init: " + err);
+
+    constexpr uint32_t BSS_BASE = 0x10400000u;
+    a.map_extra_region(BSS_BASE, nullptr, 0x1000u, true);
+    b.map_extra_region(BSS_BASE, nullptr, 0x1000u, true);
+    a.register_bss_range(BSS_BASE, 0x1000u);
+    b.register_bss_range(BSS_BASE, 0x1000u);
+    CHECK(a.is_bss_addr(BSS_BASE + 0x10u), "expected registered .bss addr");
+    CHECK(!a.is_bss_addr(GuestArena::HEAP_BASE), "heap addr must not be .bss");
+
+    a.begin_iteration(nullptr, 0, nullptr, 0);
+    b.begin_iteration(nullptr, 0, nullptr, 0);
+    std::vector<std::pair<uint32_t, uint32_t>> writes = {{BSS_BASE + 0x10u, GuestArena::HEAP_BASE}};
+    a.seed_bss_words(writes);
+    b.seed_bss_words(writes);
+    CHECK(a.r32(BSS_BASE + 0x10u) == GuestArena::HEAP_BASE, "seeded .bss readback mismatch");
+    CHECK(GuestArena::diff_dirty(a, b).empty(), "seeded .bss must not appear dirty before writes");
+
+    // Verify high-offset heap access (>64 KiB) succeeds without faulting
+    uint32_t fault = 0;
+    bool ok_a =
+        a.run_guarded([&]() { a.w32(GuestArena::HEAP_BASE + 0x10000u, 0x12345678u); }, fault);
+    bool ok_b =
+        b.run_guarded([&]() { b.w32(GuestArena::HEAP_BASE + 0x10000u, 0x12345678u); }, fault);
+    CHECK(ok_a && ok_b, "64 KiB+ heap write faulted");
+    CHECK(GuestArena::diff_dirty(a, b).empty(), "matching 64 KiB+ heap writes should not diff");
+
+    // Verify end_iteration restores seeded .bss back to 0
+    a.end_iteration();
+    b.end_iteration();
+    CHECK(a.r32(BSS_BASE + 0x10u) == 0u, "end_iteration did not restore seeded .bss to 0");
+    CHECK(a.r32(GuestArena::HEAP_BASE + 0x10000u) == 0u, "end_iteration did not restore high heap");
+}
+
+void test_ppc_lwarx_stwcx_and_frsqrte() {
+    // Synthetic PPC32:
+    //   lwarx r4, 0, r3        ; (31<<26)|(4<<21)|(0<<16)|(3<<11)|(20<<1)
+    //   addi r4, r4, 1         ; 0x38840001
+    //   stwcx. r4, 0, r3       ; (31<<26)|(4<<21)|(0<<16)|(3<<11)|(150<<1)|1
+    //   frsqrte f1, f1         ; (63<<26)|(1<<21)|(1<<11)|(26<<1)
+    //   blr                    ; 0x4e800020
+    std::vector<uint8_t> code;
+    append_be32(code, (31u << 26) | (4u << 21) | (0u << 16) | (3u << 11) | (20u << 1));
+    append_be32(code, 0x38840001u);
+    append_be32(code, (31u << 26) | (4u << 21) | (0u << 16) | (3u << 11) | (150u << 1) | 1u);
+    append_be32(code, (63u << 26) | (1u << 21) | (1u << 11) | (26u << 1));
+    append_be32(code, 0x4e800020u);
+
+    GuestArena a;
+    std::string err;
+    CHECK(a.init(nullptr, err), "arena init: " + err);
+    a.map_extra_region(0x02003000u, code.data(), static_cast<uint32_t>(code.size()), false);
+
+    uint8_t seed[64] = {};
+    uint32_t v0 = __builtin_bswap32(41u);
+    std::memcpy(seed, &v0, 4);
+    a.begin_iteration(seed, sizeof(seed), nullptr, 0);
+
+    PPCState st{};
+    st.r[1] = GuestArena::STACK_INIT_SP;
+    st.r[3] = GuestArena::HEAP_BASE;
+    st.f[1] = 4.0;
+    PPCVM vm;
+    VMResult res =
+        vm.run(a, st, 0x02003000u, 0x02003000u + static_cast<uint32_t>(code.size()), nullptr);
+    CHECK(res.ok, "lwarx/frsqrte vm run failed: " + res.error);
+    CHECK(a.r32(GuestArena::HEAP_BASE) == 42u, "lwarx/stwcx. increment mismatch");
+    CHECK(std::fabs(st.f[1] - 0.5) < 1e-6, "frsqrte(4.0) mismatch");
+}
+
 } // namespace
 
 int main() {
@@ -219,6 +293,8 @@ int main() {
     test_ppc_xorshift_and_memory_diff();
     test_ppc_paired_singles_and_calls();
     test_gptr_and_guest_local();
+    test_bss_seeding_and_large_heap();
+    test_ppc_lwarx_stwcx_and_frsqrte();
     if (g_failures == 0) {
         std::cout << "test_oracle: ALL PASSED\n";
         return 0;

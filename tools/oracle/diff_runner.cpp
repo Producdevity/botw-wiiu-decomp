@@ -115,9 +115,9 @@ void compute_mock_return(uint64_t iter_seed, uint32_t iter, uint32_t seq, uint32
                          uint32_t& out_r3, uint32_t& out_r4, double& out_f1) {
     SplitMix64 rng(iter_seed ^ (uint64_t(seq) * 0x9e3779b97f4a7c15ull) ^ (uint64_t(target) << 17));
     uint32_t pick = rng.u32();
-    // On iter % 13 == 0, bias pointer/count mocks toward valid heap pointers and small counts
-    // so long chains of virtual/dynamic-param lookups stay non-faulting across all calls.
-    if ((iter % 13u) == 0 && iter > 0) {
+    // On iter % 13 == 0 or iter % 5 == 0, bias pointer/count mocks toward valid heap pointers
+    // so chains of virtual/dynamic-param/getComponent lookups stay non-faulting across all calls.
+    if (((iter % 13u) == 0 || (iter % 5u) == 0) && iter > 0) {
         switch (pick & 7u) {
         case 0:
             out_r3 = 0u;
@@ -126,7 +126,7 @@ void compute_mock_return(uint64_t iter_seed, uint32_t iter, uint32_t seq, uint32
             out_r3 = 1u;
             break;
         default:
-            out_r3 = GuestArena::HEAP_BASE + ((rng.u32() & 0x1FFu) << 4);
+            out_r3 = GuestArena::HEAP_BASE + ((rng.u32() & 0x3FFu) << 4);
             break;
         }
         out_r4 = rng.u32();
@@ -290,9 +290,27 @@ void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t iter) {
     }
     const size_t ptr_slots = (buf.size() > 512) ? ((buf.size() - 512) / 16) : 1;
     const bool valid_ptr_iter = (iter % 3 == 0) || (iter % 11 == 0) || (iter % 13 == 0);
+    const bool all_ptr_iter = (iter % 19 == 0);
+    const bool all_small_iter = (iter % 17 == 0);
     for (size_t i = 0; i < buf.size(); i += 4) {
         uint32_t v;
-        if (valid_ptr_iter && i % 16 == 0) {
+        if (all_ptr_iter) {
+            uint32_t r = rng.u32();
+            if (i % 16 == 0) {
+                // Keep +0 pointers strictly forward-only or null so linked-list walks stay acyclic.
+                size_t cur_slot = i / 16;
+                if ((r & 3u) == 0 || cur_slot + 1 >= ptr_slots) {
+                    v = 0u;
+                } else {
+                    size_t step = 1u + (r % std::min<size_t>(8u, ptr_slots - cur_slot - 1));
+                    v = GuestArena::HEAP_BASE + static_cast<uint32_t>((cur_slot + step) * 16);
+                }
+            } else {
+                v = ((r & 7u) == 0) ? 0u : (GuestArena::HEAP_BASE + ((r >> 3) % ptr_slots) * 16u);
+            }
+        } else if (all_small_iter) {
+            v = rng.u32() & 7u;
+        } else if (valid_ptr_iter && i % 16 == 0) {
             // Forward-only or null pointers at +0 so linked-list traversals stay acyclic.
             size_t cur_slot = i / 16;
             uint32_t r = rng.u32();
@@ -362,9 +380,9 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
             } else if (iter > 2 && iter < 16 && (rng.u32() & 7u) == 0) {
                 ptr = 0u;
             } else {
-                // Distinct non-overlapping regions inside the seeded heap for different pointer
-                // params
-                uint32_t slot = static_cast<uint32_t>((idx * 256u) % (heap_seed_bytes - 256u));
+                // Distinct non-overlapping regions inside the first 16 KiB of seeded heap
+                // so large structs (up to 48+ KiB) have valid backing above every pointer param.
+                uint32_t slot = static_cast<uint32_t>((idx * 256u) % (16384u - 256u));
                 uint32_t jitter = (iter < 8) ? 0u : ((rng.u32() & 7u) * 16u);
                 ptr = GuestArena::HEAP_BASE + slot + jitter;
             }
@@ -401,6 +419,73 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
 
 bool is_stack_local_ptr(uint32_t addr) {
     return addr >= GuestArena::STACK_BASE && addr < GuestArena::STACK_INIT_SP;
+}
+
+// Statically scan a PPC32 function for lis+(addi/ori/load/store) references into writable .bss
+// so the fuzzer can seed singleton pointers and static globals on a subset of iterations.
+std::vector<uint32_t> collect_bss_refs(const GuestArena& arena, uint32_t entry, uint32_t span_end) {
+    std::vector<uint32_t> refs;
+    std::unordered_set<uint32_t> seen;
+    uint32_t hi_val[32] = {};
+    bool hi_valid[32] = {};
+
+    auto add_ref = [&](uint32_t addr, bool expand_obj) {
+        uint32_t waddr = addr & ~3u;
+        uint32_t count = expand_obj ? 3u : 1u;
+        for (uint32_t k = 0; k < count; ++k) {
+            uint32_t a = waddr + k * 4u;
+            if (refs.size() >= 64u)
+                return;
+            if (arena.is_bss_addr(a) && arena.is_mapped(a) && seen.insert(a).second) {
+                refs.push_back(a);
+            }
+        }
+    };
+
+    for (uint32_t pc = entry; pc + 4u <= span_end; pc += 4u) {
+        if (!arena.is_mapped(pc))
+            break;
+        uint32_t w = arena.r32(pc);
+        uint32_t op = w >> 26;
+        uint32_t rd = (w >> 21) & 31u;
+        uint32_t ra = (w >> 16) & 31u;
+        int16_t simm = static_cast<int16_t>(w & 0xFFFFu);
+        uint32_t uimm = w & 0xFFFFu;
+
+        if (op == 15u && ra == 0u) { // lis rD, simm
+            hi_val[rd] = static_cast<uint32_t>(simm) << 16;
+            hi_valid[rd] = true;
+            continue;
+        }
+        if (op == 14u && ra != 0u && hi_valid[ra]) { // addi rD, rA, simm
+            uint32_t addr = hi_val[ra] + static_cast<uint32_t>(static_cast<int32_t>(simm));
+            add_ref(addr, true);
+            hi_valid[rd] = false;
+            continue;
+        }
+        if (op == 24u && hi_valid[rd]) { // ori rA, rS, uimm (rd field is rS, ra field is rA)
+            uint32_t addr = hi_val[rd] | uimm;
+            add_ref(addr, true);
+            hi_valid[ra] = false;
+            continue;
+        }
+        if ((op == 32u || op == 33u || op == 34u || op == 40u || op == 42u || op == 48u ||
+             op == 50u || op == 36u || op == 38u || op == 44u || op == 52u || op == 54u) &&
+            ra != 0u && hi_valid[ra]) {
+            uint32_t addr = hi_val[ra] + static_cast<uint32_t>(static_cast<int32_t>(simm));
+            add_ref(addr, false);
+            if (op == 32u || op == 33u || op == 34u || op == 40u || op == 42u)
+                hi_valid[rd] = false;
+            continue;
+        }
+        if (op == 18u && (w & 1u)) { // bl clobbers volatile regs r3..r12
+            for (int r = 3; r <= 12; ++r)
+                hi_valid[r] = false;
+        } else if (op == 14u || op == 15u || op == 31u) {
+            hi_valid[rd] = false;
+        }
+    }
+    return refs;
 }
 
 } // namespace
@@ -526,7 +611,7 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    constexpr uint32_t HEAP_SEED_BYTES = 16384;
+    constexpr uint32_t HEAP_SEED_BYTES = 65536;
     std::vector<uint8_t> heap_seed(HEAP_SEED_BYTES);
     PPCVM vm;
 
@@ -579,6 +664,10 @@ int main(int argc, char** argv) {
         CoverageTracker cov;
         uint32_t total_insns =
             PPCVM::count_reachable_insns(arena_ppc, exp.address, exp.address + fn_size);
+        std::vector<uint32_t> bss_refs =
+            collect_bss_refs(arena_ppc, exp.address, exp.address + fn_size);
+        std::vector<std::pair<uint32_t, uint32_t>> bss_writes;
+        bss_writes.reserve(bss_refs.size());
 
         bool fn_ok = true;
         uint32_t passed_iters = 0;
@@ -596,6 +685,28 @@ int main(int argc, char** argv) {
 
             arena_ppc.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
             arena_cand.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
+
+            if (!bss_refs.empty() && it >= 2u && (it % 4u) != 0u) {
+                bss_writes.clear();
+                for (uint32_t baddr : bss_refs) {
+                    uint32_t r = rng.u32();
+                    uint32_t val = 0u;
+                    if ((it % 4u) == 1u || (it % 4u) == 2u) {
+                        val = ((r & 7u) == 0u)
+                                  ? 0u
+                                  : (GuestArena::HEAP_BASE + ((r >> 3) & 0x3FFu) * 16u);
+                    } else {
+                        static constexpr uint32_t SCALARS[] = {0u, 1u, 2u, 0xFFu};
+                        if ((r & 1u) == 0u)
+                            val = SCALARS[(r >> 1) & 3u];
+                        else
+                            val = GuestArena::HEAP_BASE + ((r >> 3) & 0x3FFu) * 16u;
+                    }
+                    bss_writes.emplace_back(baddr, val);
+                }
+                arena_ppc.seed_bss_words(bss_writes);
+                arena_cand.seed_bss_words(bss_writes);
+            }
 
             // 1. Run PPC Oracle
             PPCState ppc_st{};
