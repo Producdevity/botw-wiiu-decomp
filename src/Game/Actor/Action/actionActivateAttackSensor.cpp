@@ -32,21 +32,43 @@ bool ActivateAttackSensor::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1000a4c8u>>(type);
 }
 
+void ActivateAttackSensor::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    const f32 frames = static_cast<f32>(*detail::ptrOf(mFramesActive_s));
+    mDeactivated = 0;
+    mTimerCur = frames;
+    mTimerMax = frames;
+    mTimerElapsed = detail::readGlobal<f32>(0x1000a4fcu);
+    if (detail::readBool(*detail::ptrOf(mIsChangeable_s))) {
+        mFlags.set(Flag_Changeable);
+    }
+    auto* sensor_ctrl = botw::abi::call<void*>(0x02c199c0u, detail::ptrOf(mActor));
+    const s32 damage = detail::readBool(*detail::ptrOf(mUseMapUnitParamForDamage_s))
+                           ? static_cast<s32>(*detail::ptrOf(mAttackPower_m))
+                           : static_cast<s32>(*detail::ptrOf(mAtDamage_s));
+    const f32 power_reduce = static_cast<f32>(static_cast<s32>(*detail::ptrOf(mAtPowerReduce_s)));
+    botw::abi::call<void>(0x02c14f90u, sensor_ctrl, static_cast<s32>(*detail::ptrOf(mAtType_s)),
+                          static_cast<s32>(*detail::ptrOf(mAtAttr_s)), damage,
+                          static_cast<s32>(*detail::ptrOf(mAtPower_s)),
+                          static_cast<s32>(*detail::ptrOf(mAtImpact_s)),
+                          static_cast<s32>(*detail::ptrOf(mAtShieldBreakPower_s)),
+                          static_cast<s32>(*detail::ptrOf(mAtDirType_s)), power_reduce);
+    botw::abi::call<void>(0x02c19ac4u, detail::ptrOf(mActor), &mAtkSensorName_s, 0u);
+    botw::abi::call<void>(0x02c19ee0u, detail::ptrOf(mActor), &mAtkSensorName_s, 0u);
+}
+
 void ActivateAttackSensor::calc_() {
-    u8 val_1 = detail::readField<u8>(this, 0x58);
-    if (val_1 != 0) {
+    if (static_cast<u8>(mDeactivated) != 0) {
         return;
     }
-    botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x4c));
-    f32 fval_2 = detail::readField<f32>(this, 0x4c);
-    if (fval_2 > 1.1920929e-07f) {
+    botw::abi::call<void>(0x037924b4u, &mTimerCur);
+    if (static_cast<f32>(mTimerCur) > 1.1920929e-07f) {
         return;
     }
     botw::abi::call<void>(0x02c19c50u, detail::ptrOf(mActor), &mAtkSensorName_s);
     botw::abi::call<void>(0x02c1a178u, detail::ptrOf(mActor), &mAtkSensorName_s, 0u);
-    detail::writeField<u8>(this, 0x58, static_cast<u8>(1u));
-    u8 val_3 = detail::readField<u8>(detail::ptrOf(mIsSuccessFinishCounterEnd_s), 0x0);
-    if (val_3 == 0) {
+    mDeactivated = 1;
+    if (!detail::readBool(*detail::ptrOf(mIsSuccessFinishCounterEnd_s))) {
         return;
     }
     detail::setFinished(this);
@@ -57,6 +79,7 @@ void ActivateAttackSensor::leave_() {
     botw::abi::call<void>(0x02c1a178u, detail::ptrOf(mActor), &mAtkSensorName_s, 0u);
 }
 
+BOTW_EXPORT(0x02065fdc, &ActivateAttackSensor::enter_);
 BOTW_EXPORT(0x020661a0, &ActivateAttackSensor::calc_);
 BOTW_EXPORT(0x0206622c, &ActivateAttackSensor::leave_);
 BOTW_EXPORT(0x02066270, &ActivateAttackSensor::loadParams_);

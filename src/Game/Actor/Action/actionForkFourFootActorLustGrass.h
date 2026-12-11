@@ -8,6 +8,7 @@ namespace uking::action {
 class ForkFourFootActorLustGrass : public ksys::act::ai::Action {
   public:
     bool hasUpdateForPreDeleteCb();
+    bool updateForPreDelete();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);

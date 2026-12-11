@@ -6,6 +6,7 @@ namespace uking::action {
 
 class SceneSoundSetEndProcAction : public ksys::act::ai::Action {
   public:
+    bool oneShot_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

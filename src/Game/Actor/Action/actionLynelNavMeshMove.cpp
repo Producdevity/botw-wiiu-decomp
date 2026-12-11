@@ -25,12 +25,19 @@ void LynelNavMeshMove::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void LynelNavMeshMove::leave_() {
-    botw::abi::call<void>(0x02b3ba3cu, detail::fieldPtr(this, 0x44), detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b3ba3cu, &mNavHelper, detail::ptrOf(mActor));
     botw::abi::call<void>(0x032cbc00u, this);
+}
+
+void LynelNavMeshMove::loadParams_() {
+    botw::abi::call<void>(0x032cbc04u, this);
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    botw::abi::call<void>(0x02b3b9f4u, &mNavHelper, this);
 }
 
 BOTW_EXPORT(0x022eddc8, &LynelNavMeshMove::enter_);
 BOTW_EXPORT(0x022edf10, &LynelNavMeshMove::leave_);
+BOTW_EXPORT(0x022edf4c, &LynelNavMeshMove::loadParams_);
 BOTW_EXPORT(0x022eddc4, &LynelNavMeshMove::init_);
 BOTW_EXPORT(0x022ee38c, &LynelNavMeshMove::checkDerivedRuntimeTypeInfo);
 

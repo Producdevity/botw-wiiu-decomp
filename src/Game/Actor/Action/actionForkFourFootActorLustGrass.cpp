@@ -62,11 +62,17 @@ void ForkFourFootActorLustGrass::loadParams_() {
 
 bool ForkFourFootActorLustGrass::hasUpdateForPreDeleteCb() { return true; }
 
+bool ForkFourFootActorLustGrass::updateForPreDelete() {
+    botw::abi::call<void>(0x02b85c0cu, detail::fieldPtr(this, 0x48));
+    return true;
+}
+
 BOTW_EXPORT(0x02206698, &ForkFourFootActorLustGrass::init_);
 BOTW_EXPORT(0x02206770, &ForkFourFootActorLustGrass::enter_);
 BOTW_EXPORT(0x02206c98, &ForkFourFootActorLustGrass::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0220696c, &ForkFourFootActorLustGrass::leave_);
 BOTW_EXPORT(0x02206970, &ForkFourFootActorLustGrass::loadParams_);
+BOTW_EXPORT(0x02206d54, &ForkFourFootActorLustGrass::updateForPreDelete);
 
 BOTW_EXPORT(0x02206d7c, &ForkFourFootActorLustGrass::hasUpdateForPreDeleteCb);
 

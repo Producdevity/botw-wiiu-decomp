@@ -23,9 +23,23 @@ void GanonThrowMultiIce::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 void GanonThrowMultiIce::leave_() { botw::abi::tail_call<void>(0x0224781cu, this); }
 
+void GanonThrowMultiIce::loadParams_() {
+    botw::abi::call<void>(0x02247820u, this);
+    getStaticParam(&mThrowNumAtSameTiming_s, "ThrowNumAtSameTiming");
+    getDynamicParam(&mThrowPartsName1_d, "ThrowPartsName1");
+    getDynamicParam(&mThrowPartsName2_d, "ThrowPartsName2");
+    getDynamicParam(&mThrowPartsName3_d, "ThrowPartsName3");
+    getDynamicParam(&mThrowPartsName4_d, "ThrowPartsName4");
+    getDynamicParam(&mThrowPartsName5_d, "ThrowPartsName5");
+    getDynamicParam(&mThrowPartsName6_d, "ThrowPartsName6");
+    getDynamicParam(&mThrowPartsName7_d, "ThrowPartsName7");
+    getDynamicParam(&mThrowPartsName8_d, "ThrowPartsName8");
+}
+
 BOTW_EXPORT(0x02248904, &GanonThrowMultiIce::init_);
 BOTW_EXPORT(0x02248908, &GanonThrowMultiIce::enter_);
 BOTW_EXPORT(0x02248a50, &GanonThrowMultiIce::leave_);
+BOTW_EXPORT(0x02248a54, &GanonThrowMultiIce::loadParams_);
 BOTW_EXPORT(0x022488b0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02247144u>);
 BOTW_EXPORT(0x0224978c, &GanonThrowMultiIce::checkDerivedRuntimeTypeInfo);
 

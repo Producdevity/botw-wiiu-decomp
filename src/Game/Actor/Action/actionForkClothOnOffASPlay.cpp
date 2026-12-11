@@ -5,6 +5,45 @@
 
 namespace uking::action {
 
+namespace {
+
+struct ClothWindSubView {
+    BOTW_PAD(0x00, 0x3c);
+    be<f32> mWindSpeed{};
+};
+BOTW_CHECK_OFFSET(ClothWindSubView, mWindSpeed, 0x3c);
+
+struct ClothSub3a0View {
+    BOTW_PAD(0x00, 0x10);
+    be<u32> mFlags10{};
+    BOTW_PAD(0x14, 0x68);
+    gptr<ClothWindSubView> mWindSub{};
+};
+BOTW_CHECK_OFFSET(ClothSub3a0View, mFlags10, 0x10);
+BOTW_CHECK_OFFSET(ClothSub3a0View, mWindSub, 0x7c);
+
+struct ClothSub3b0View {
+    BOTW_PAD(0x00, 0x0c);
+    be<u32> mFlags0c{};
+    be<u32> mFlags10{};
+};
+BOTW_CHECK_OFFSET(ClothSub3b0View, mFlags0c, 0x0c);
+BOTW_CHECK_OFFSET(ClothSub3b0View, mFlags10, 0x10);
+
+struct ClothActorView {
+    BOTW_PAD(0x00, 0x394);
+    gptr<void> mSub394{};
+    BOTW_PAD(0x398, 0x08);
+    gptr<ClothSub3a0View> mSub3a0{};
+    BOTW_PAD(0x3a4, 0x0c);
+    gptr<ClothSub3b0View> mSub3b0{};
+};
+BOTW_CHECK_OFFSET(ClothActorView, mSub394, 0x394);
+BOTW_CHECK_OFFSET(ClothActorView, mSub3a0, 0x3a0);
+BOTW_CHECK_OFFSET(ClothActorView, mSub3b0, 0x3b0);
+
+} // namespace
+
 void ForkClothOnOffASPlay::loadParams_() {
     getStaticParam(&mEndState_s, "EndState");
     getStaticParam(&mChangeableTiming_s, "ChangeableTiming");
@@ -23,6 +62,43 @@ bool ForkClothOnOffASPlay::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x104889e0u, 0x104889e4u, 0x1004fe28u>,
         sead::RuntimeTypeInfo::TypeNode<0x10485ed4u, 0x10486d3cu, 0x1004fe18u>,
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004fe08u>>(type);
+}
+
+void ForkClothOnOffASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    auto* actor = reinterpret_cast<ClothActorView*>(detail::ptrOf(mActor));
+    auto* sub3b0 = detail::ptrOf(actor->mSub3b0);
+    auto* sub3a0 = sub3b0 != nullptr ? detail::ptrOf(actor->mSub3a0) : nullptr;
+    if (sub3b0 != nullptr && sub3a0 != nullptr) {
+        bool has_wind = false;
+        if (auto* wind = detail::ptrOf(sub3a0->mWindSub)) {
+            has_wind = detail::readGlobal<f32>(0x1004fe38u) < static_cast<f32>(wind->mWindSpeed);
+        }
+
+        const u32 ignore_same =
+            static_cast<u32>(detail::readField<u8>(detail::ptrOf(mIsIgnoreSame_s), 0));
+        if ((static_cast<u32>(sub3b0->mFlags0c) & 0x2u) != 0u && !has_wind) {
+            sub3b0->mFlags10 = static_cast<u32>(sub3b0->mFlags10) | 0x2u;
+            detail::vcallAt<void>(&mASName_s, 0x04, 0x1c);
+            botw::abi::call<void>(0x037946f0u, this, mASName_s.cstr(), ignore_same,
+                                  static_cast<s32>(*detail::ptrOf(mTargetBone_s)),
+                                  static_cast<s32>(*detail::ptrOf(mSeqBank_s)),
+                                  detail::readGlobal<f32>(0x1004fe3cu));
+        } else {
+            sub3a0->mFlags10 = static_cast<u32>(sub3a0->mFlags10) | 0x00020000u;
+            detail::vcallAt<void>(&mClothOffASName_s, 0x04, 0x1c);
+            botw::abi::call<void>(0x037946f0u, this, mClothOffASName_s.cstr(), ignore_same,
+                                  static_cast<s32>(*detail::ptrOf(mTargetBone_s)),
+                                  static_cast<s32>(*detail::ptrOf(mSeqBank_s)),
+                                  detail::readGlobal<f32>(0x1004fe3cu));
+        }
+    }
+
+    if (static_cast<s32>(*detail::ptrOf(mChangeableTiming_s)) == 0) {
+        mFlags.set(Flag_Changeable);
+    } else {
+        mFlags.reset(Flag_Changeable);
+    }
 }
 
 void ForkClothOnOffASPlay::leave_() {
@@ -51,6 +127,7 @@ void ForkClothOnOffASPlay::leave_() {
     }
 }
 
+BOTW_EXPORT(0x021f9f90, &ForkClothOnOffASPlay::enter_);
 BOTW_EXPORT(0x021fa250, &ForkClothOnOffASPlay::leave_);
 BOTW_EXPORT(0x021fa28c, &ForkClothOnOffASPlay::loadParams_);
 

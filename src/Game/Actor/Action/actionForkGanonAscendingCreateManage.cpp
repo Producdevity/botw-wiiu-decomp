@@ -22,6 +22,11 @@ void ForkGanonAscendingCreateManage::loadParams_() {
 
 bool ForkGanonAscendingCreateManage::hasUpdateForPreDeleteCb() { return true; }
 
+bool ForkGanonAscendingCreateManage::updateForPreDelete() {
+    botw::abi::call<void>(0x02b85c0cu, detail::fieldPtr(this, 0x1c));
+    return true;
+}
+
 bool ForkGanonAscendingCreateManage::init_(sead::Heap* heap) {
     detail::vcallAt<void>(&mCreateGrudgeName_s, 0x4, 0x1c, heap);
     u32 val_1 = detail::readField<u32>(this, 0x14);
@@ -40,6 +45,7 @@ BOTW_EXPORT(0x022075e4, &ForkGanonAscendingCreateManage::checkDerivedRuntimeType
 BOTW_EXPORT(0x02207394, &ForkGanonAscendingCreateManage::enter_);
 BOTW_EXPORT(0x0220740c, &ForkGanonAscendingCreateManage::loadParams_);
 
+BOTW_EXPORT(0x022076a0, &ForkGanonAscendingCreateManage::updateForPreDelete);
 BOTW_EXPORT(0x022076c8, &ForkGanonAscendingCreateManage::hasUpdateForPreDeleteCb);
 
 } // namespace uking::action

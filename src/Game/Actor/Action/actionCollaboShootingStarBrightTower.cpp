@@ -53,7 +53,7 @@ BOTW_CHECK_SIZE(TowerRawVec3, 0x0c);
 
 void CollaboShootingStarBrightTower::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
-    auto* tower = botw::abi::call<TowerObjView*>(0x03638aacu, mTowerQuery);
+    auto* tower = botw::abi::call<TowerObjView*>(0x03638aacu, &mTowerHash);
     if (!tower)
         return;
     botw::abi::call<void>(0x036397a0u, tower);
@@ -142,8 +142,19 @@ void CollaboShootingStarBrightTower::calc_() {
     }
 }
 
+void CollaboShootingStarBrightTower::loadParams_() {
+    getAITreeVariable(&mCollaboShootingStarId_a, "CollaboShootingStarId");
+    auto* star_id = detail::ptrOf(mCollaboShootingStarId_a);
+    detail::vcallAt<void>(star_id, 0x04, 0x1c);
+    botw::GuestLocal<sead::SafeString> tmp(star_id->cstr());
+    botw::abi::call<void>(0x030b0cb8u, &mTowerName, tmp.ptr());
+    detail::vcallAt<void>(tmp.ptr(), 0x04, 0x1c);
+    mTowerHash = botw::abi::call<u32>(0x030c5d30u, tmp->cstr());
+}
+
 BOTW_EXPORT(0x021472a4, &CollaboShootingStarBrightTower::enter_);
 BOTW_EXPORT(0x021474ac, &CollaboShootingStarBrightTower::calc_);
+BOTW_EXPORT(0x0214754c, &CollaboShootingStarBrightTower::loadParams_);
 BOTW_EXPORT(0x02147248, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021476ec, &CollaboShootingStarBrightTower::checkDerivedRuntimeTypeInfo);
 
