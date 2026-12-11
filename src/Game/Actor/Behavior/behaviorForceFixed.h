@@ -9,6 +9,7 @@ class ForceFixed : public ksys::act::ai::Behavior {
   public:
     void enter();
     void calc();
+    void leave();
 
   protected:
     u8 mPrevFixedFlagA;

@@ -34,4 +34,18 @@ void SetIgnoreMultiDamageDCCallback::destroy(SetIgnoreMultiDamageDCCallback* sel
 
 BOTW_EXPORT(0x029d63f8, &SetIgnoreMultiDamageDCCallback::destroy);
 
+void SetIgnoreMultiDamageDCCallback::loadParams() {
+#if BOTW_GUEST_LAYOUT
+    botw::abi::call<void>(0x029d4d34u, this);
+    callParamLookup(&mEnableCritical, kGetStaticParamBool, "EnableCritical");
+    callParamLookup(&mEnableSmallHit, kGetStaticParamBool, "EnableSmallHit");
+    callParamLookup(&mEnableMiddleHit, kGetStaticParamBool, "EnableMiddleHit");
+    callParamLookup(&mEnableLargeHit, kGetStaticParamBool, "EnableLargeHit");
+    callParamLookup(&mEnableBlowOff, kGetStaticParamBool, "EnableBlowOff");
+    callParamLookup(&mEnableGust, kGetStaticParamBool, "EnableGust");
+#endif
+}
+
+BOTW_EXPORT(0x029d6604, &SetIgnoreMultiDamageDCCallback::loadParams);
+
 } // namespace uking::behavior

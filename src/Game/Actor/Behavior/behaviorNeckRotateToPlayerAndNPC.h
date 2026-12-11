@@ -7,13 +7,16 @@ namespace uking::behavior {
 
 class NeckRotateToPlayerAndNPC : public ksys::act::ai::Behavior {
   public:
+    static NeckRotateToPlayerAndNPC* construct(NeckRotateToPlayerAndNPC* self, const InitArg* arg);
     static void destroy(NeckRotateToPlayerAndNPC* self, u32 flags);
     void enter();
     void leave();
 
   protected:
     gptr<const be<s32>> mIntervalParam;
-    BOTW_PAD(0x18, 0x0c);
+    gptr<void> mParam18;
+    gptr<void> mParam1c;
+    gptr<void> mParam20;
     be<u32> mTargetHandle;
     BOTW_PAD(0x28, 0x08);
     be<f32> mTimerA;

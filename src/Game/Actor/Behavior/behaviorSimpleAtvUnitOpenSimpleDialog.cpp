@@ -32,4 +32,34 @@ void SimpleAtvUnitOpenSimpleDialog::calc() {
 
 BOTW_EXPORT(0x029dd380, &SimpleAtvUnitOpenSimpleDialog::calc);
 
+SimpleAtvUnitOpenSimpleDialog*
+SimpleAtvUnitOpenSimpleDialog::construct(SimpleAtvUnitOpenSimpleDialog* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self)
+        self = botw::abi::call<SimpleAtvUnitOpenSimpleDialog*>(
+            kOperatorNew, static_cast<u32>(sizeof(SimpleAtvUnitOpenSimpleDialog)));
+    if (self) {
+        botw::abi::call<void>(kBehaviorCtor, self, arg);
+        self->mVtable = gptr<const void>::from_raw(0x10182e40u);
+        for (s32 i = 0; i < 5; ++i)
+            self->mParams[i] = gptr<void>::from_raw(0u);
+        self->mStrA.mStringTop = gptr<const char>::from_raw(0x10263a00u);
+        self->mStrA.mVtable = gptr<const void>::from_raw(0x10263910u);
+        self->mStrB.mStringTop = gptr<const char>::from_raw(0x10263a00u);
+        self->mStrB.mVtable = gptr<const void>::from_raw(0x10263910u);
+        self->mState38 = 0u;
+        self->mState3c = 0u;
+        self->mWaitTimer = 0.0f;
+        self->mIsReady = 0;
+        self->mIsOpened = 0;
+    }
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
+BOTW_EXPORT(0x029dce50, &SimpleAtvUnitOpenSimpleDialog::construct);
+
 } // namespace uking::behavior

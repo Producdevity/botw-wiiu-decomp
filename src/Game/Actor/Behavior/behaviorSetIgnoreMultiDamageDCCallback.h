@@ -20,15 +20,24 @@ class SetIgnoreMultiDamageDCCallback : public ksys::act::ai::Behavior {
     BOTW_CHECK_OFFSET(DamageCallback, mVtable, 0x10);
 
     static void destroy(SetIgnoreMultiDamageDCCallback* self, u32 flags);
+    void loadParams();
 
   protected:
     BOTW_PAD(0x14, 0x04);
     DamageCallback mCallback;
+    u8 mEnableMask;
+    BOTW_PAD(0x2d, 3);
+    gptr<const u8> mEnableCritical;
+    gptr<const u8> mEnableSmallHit;
+    gptr<const u8> mEnableMiddleHit;
+    gptr<const u8> mEnableLargeHit;
+    gptr<const u8> mEnableBlowOff;
+    gptr<const u8> mEnableGust;
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SetIgnoreMultiDamageDCCallback, mCallback, 0x18);
     }
 };
-BOTW_CHECK_SIZE(SetIgnoreMultiDamageDCCallback, 0x2c);
+BOTW_CHECK_SIZE(SetIgnoreMultiDamageDCCallback, 0x48);
 
 } // namespace uking::behavior

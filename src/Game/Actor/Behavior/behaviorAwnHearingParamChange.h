@@ -14,11 +14,12 @@ class AwnHearingParamChange : public ksys::act::ai::Behavior {
     BOTW_CHECK_SIZE(HearingParam, 0x1c);
 
     static AwnHearingParamChange* construct(AwnHearingParamChange* self, const InitArg* arg);
+    void enter();
     void leave();
 
   protected:
-    gptr<void> mParam0;
-    gptr<void> mParam1;
+    gptr<const be<f32>> mParam0;
+    gptr<const be<f32>> mParam1;
     union {
         be<u32> mHearingParam;
         HearingParam mHearing;
