@@ -173,6 +173,7 @@ bool HardModeManager::shouldApplyMasterModeDamageMultiplier(
 #endif
 }
 
+BOTW_EXPORT(0x0316bee8, &HardModeManager::shouldApplyMasterModeDamageMultiplier);
 BOTW_EXPORT(0x0316e188, &destroyHardModeSafeString);
 BOTW_EXPORT(0x0316e1d8, &safeStringEquals);
 BOTW_EXPORT(0x0316e2c0, &isHardModeSafeStringEmpty);
