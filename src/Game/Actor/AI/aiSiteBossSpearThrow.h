@@ -8,6 +8,7 @@ namespace uking::ai {
 class SiteBossSpearThrow : public ksys::act::ai::Ai {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -20,7 +21,9 @@ class SiteBossSpearThrow : public ksys::act::ai::Ai {
     gptr<const be<s32>> mAddAttackPower_s{};
     sead::SafeString mThrowActorName_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
-    u8 mPad38[0x8]{};
+    be<u32> mSub38{};
+    u8 mFlag3C{};
+    u8 mPad3D[0x3]{};
     be<f32> mTimerA{};
     be<f32> mTimerB{};
     be<f32> mTimerC{};
