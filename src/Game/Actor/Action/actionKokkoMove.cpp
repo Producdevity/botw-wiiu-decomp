@@ -1,7 +1,22 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionKokkoMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+void KokkoMove::leave_() {
+    void* nav = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x16c);
+    void* obj = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    if (!nav || !obj)
+        return;
+    if (!detail::readBool(*mAvoidPlayer_s)) {
+        botw::abi::call<void>(0x03471628u, nav);
+    }
+    botw::abi::call<void>(0x0344a2b8u, obj, 1.0f);
+    botw::abi::call<void>(0x0344a2c8u, obj, 0.0f);
+    botw::abi::call<void>(0x03448b44u, obj, 0.0f);
+}
 
 void KokkoMove::loadParams_() {
     getStaticParam(&mSpeed_s, "Speed");
@@ -25,6 +40,7 @@ bool KokkoMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100758c4u>>(type);
 }
 
+BOTW_EXPORT(0x022c6f54, &KokkoMove::leave_);
 BOTW_EXPORT(0x022c7020, &KokkoMove::loadParams_);
 
 BOTW_EXPORT(0x022c5eb8, &ksys::act::ai::ActionBase::destroyActionDefault);

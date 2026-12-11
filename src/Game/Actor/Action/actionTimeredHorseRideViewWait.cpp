@@ -26,16 +26,26 @@ void TimeredHorseRideViewWait::loadParams_() {
     getStaticParam(&mTimeRand_s, "TimeRand");
 }
 
+void TimeredHorseRideViewWait::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x0229cbccu, this, params);
+    auto* rng = detail::readGlobalPtr<void>(0x1046c948u);
+    u32 rand_range = static_cast<u32>(static_cast<s32>(*mTimeRand_s));
+    s32 base_time = static_cast<s32>(*mTime_s);
+    u32 raw = botw::abi::call<u32>(0x030c499cu, rng);
+    u32 offset = static_cast<u32>((static_cast<u64>(raw) * static_cast<u64>(rand_range)) >> 32);
+    mTimer = static_cast<f32>(static_cast<s32>(offset + static_cast<u32>(base_time)));
+}
+
 void TimeredHorseRideViewWait::calc_() {
     botw::abi::call<void>(0x0229cc40u, this);
-    botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x30), -1.0f);
-    f32 fval_1 = detail::readField<f32>(this, 0x30);
-    if (fval_1 > 0.0f) {
+    botw::abi::call<void>(0x0379241cu, &mTimer, -1.0f);
+    if (static_cast<f32>(mTimer) > 0.0f) {
         return;
     }
     detail::setFinished(this);
 }
 
+BOTW_EXPORT(0x0242aa34, &TimeredHorseRideViewWait::enter_);
 BOTW_EXPORT(0x0242aabc, &TimeredHorseRideViewWait::calc_);
 BOTW_EXPORT(0x0242ab18, &TimeredHorseRideViewWait::loadParams_);
 BOTW_EXPORT(0x0242aa30, &TimeredHorseRideViewWait::init_);

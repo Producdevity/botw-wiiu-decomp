@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionHorseReturnToSafePos.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actorCastView.h"
 
 namespace uking::action {
 
@@ -14,6 +15,12 @@ struct HorseSafePosCompView {
 };
 BOTW_CHECK_OFFSET(HorseSafePosCompView, mSub08, 0x08);
 BOTW_CHECK_OFFSET(HorseSafePosCompView, mFlags100, 0x100);
+
+struct HorseSafePosActorView {
+    BOTW_PAD(0x00, 0xc4c);
+    be<u8> mFlagsC4c{};
+};
+BOTW_CHECK_OFFSET(HorseSafePosActorView, mFlagsC4c, 0xc4c);
 
 } // namespace
 
@@ -31,6 +38,19 @@ void HorseReturnToSafePos::enter_(ksys::act::ai::InlineParamPack* params) {
     }
     mIsActive = 1;
     mTimer = detail::readGlobal<f32>(0x1006ca9cu);
+}
+
+void HorseReturnToSafePos::leave_() {
+    if (auto* comp = detail::vcallAt<HorseSafePosCompView*>(detail::ptrOf(mActor), 0xe8, 0x41c)) {
+        botw::abi::call<void>(0x032fdfbcu, comp->mSub08, 0u);
+        botw::abi::call<void>(0x0331e264u, &comp->mFlags100);
+        comp->mFlags100 = static_cast<u32>(comp->mFlags100) & ~0x200u;
+    }
+    if (auto* horse =
+            dynamicCastActor<HorseSafePosActorView, 0x10487250u, 0x1048724cu, 0x1006ca88u>(
+                detail::ptrOf(mActor))) {
+        horse->mFlagsC4c = static_cast<u8>(static_cast<u8>(horse->mFlagsC4c) & ~8u);
+    }
 }
 
 bool HorseReturnToSafePos::checkDerivedRuntimeTypeInfo(
@@ -53,6 +73,7 @@ BOTW_EXPORT(0x02285e84, &HorseReturnToSafePos::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022857b4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02285808, &HorseReturnToSafePos::init_);
 BOTW_EXPORT(0x02285810, &HorseReturnToSafePos::enter_);
+BOTW_EXPORT(0x02285ba8, &HorseReturnToSafePos::leave_);
 BOTW_EXPORT(0x02285d18, &HorseReturnToSafePos::loadParams_);
 
 } // namespace uking::action

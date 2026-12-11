@@ -15,6 +15,24 @@ bool PlayerSlippingDown::checkDerivedRuntimeTypeInfo(
 
 bool PlayerSlippingDown::init_(sead::Heap* heap) { return true; }
 
+void PlayerSlippingDown::leave_() {
+    void* ctrl = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x40c);
+    if (detail::vcallAt<u32>(ctrl, 0x00, 0x1c4) != 0 &&
+        detail::vcallAt<u32>(ctrl, 0x00, 0x1cc) == 0) {
+        void* sub = detail::vcallAt<void*>(ctrl, 0x00, 0x74);
+        botw::abi::call<void>(0x0335d250u, sub);
+        void* obj = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+        u32 flag = botw::abi::call<u32>(0x0344a538u, obj, 0u) ^ 1u;
+        botw::GuestLocal<be<u32>> flag_buf(flag);
+        botw::abi::call<void>(0x0344a898u, obj, flag_buf.ptr());
+        botw::abi::call<void>(0x0344ae90u, obj, detail::globalPtr(0x10549dd0u));
+    }
+    if (void* obj2 = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor))) {
+        void* param = detail::vcallAt<void*>(ctrl, 0x00, 0x28c);
+        botw::abi::call<void>(0x0344a830u, obj2, param);
+    }
+}
+
 void PlayerSlippingDown::loadParams_() {
     getStaticParam(&mDamageInterval_s, "DamageInterval");
     getStaticParam(&mDamageVal_s, "DamageVal");
@@ -51,6 +69,7 @@ BOTW_EXPORT(0x03348c48, &PlayerSlippingDown::isChangeable);
 BOTW_EXPORT(0x0334a328, &PlayerSlippingDown::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x03348bf4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x03348cbc, &PlayerSlippingDown::init_);
+BOTW_EXPORT(0x03349988, &PlayerSlippingDown::leave_);
 BOTW_EXPORT(0x03349a90, &PlayerSlippingDown::loadParams_);
 
 } // namespace uking::action

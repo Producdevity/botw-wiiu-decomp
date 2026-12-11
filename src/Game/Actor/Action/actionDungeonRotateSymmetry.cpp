@@ -5,6 +5,85 @@
 
 namespace uking::action {
 
+namespace {
+
+struct DungeonRotActorView {
+    BOTW_PAD(0x00, 0x22c);
+    u8 mField22c[0x4]{};
+    BOTW_PAD(0x230, 0x188);
+    be<u32> mField3b8{};
+    BOTW_PAD(0x3bc, 0x50);
+    u8 mField40c[0x4]{};
+};
+BOTW_CHECK_OFFSET(DungeonRotActorView, mField22c, 0x22c);
+BOTW_CHECK_OFFSET(DungeonRotActorView, mField3b8, 0x3b8);
+BOTW_CHECK_OFFSET(DungeonRotActorView, mField40c, 0x40c);
+
+struct DungeonRotMtxView {
+    be<f32> m00{};
+    be<f32> m04{};
+    BOTW_PAD(0x08, 0x0c);
+    be<f32> m14{};
+    BOTW_PAD(0x18, 0x0c);
+    be<f32> m24{};
+    BOTW_PAD(0x28, 0x08);
+};
+BOTW_CHECK_SIZE(DungeonRotMtxView, 0x30);
+
+struct DungeonMgrView {
+    BOTW_PAD(0x00, 0x50);
+    gptr<void> mSub50{};
+};
+BOTW_CHECK_OFFSET(DungeonMgrView, mSub50, 0x50);
+
+struct DungeonEntryView {
+    BOTW_PAD(0x00, 0x5a4);
+    be<u8> mFlag5a4{};
+};
+BOTW_CHECK_OFFSET(DungeonEntryView, mFlag5a4, 0x5a4);
+
+} // namespace
+
+void DungeonRotateSymmetry::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mCurAngle40 = 0.0f;
+    mTargetAngle3c = 0.0f;
+    const f32 initRot = static_cast<f32>(*detail::ptrOf(mInitDgnRotRad_m));
+    if (initRot < 0.0f) {
+        mRotDir50 = 3;
+    } else {
+        mRotDir50 = (initRot > 0.0f) ? 1u : 0u;
+    }
+    mFlag51 = 0;
+    mFlag52 = 0;
+    auto* actor = reinterpret_cast<DungeonRotActorView*>(detail::ptrOf(mActor));
+    mSaved3b8 = actor->mField3b8;
+    botw::GuestLocal<sead::SafeString> key(
+        reinterpret_cast<const char*>(detail::globalPtr(0x10036b50u)));
+    if (botw::abi::call<u32>(0x03420b1cu, actor->mField40c, &mIdx4c, key.ptr()) != 1u) {
+        mIdx4c = -1;
+    }
+    mAngSpeedRad44 = static_cast<f32>(*detail::ptrOf(mTiltAngularSpeed_m)) * 0.01745329238474369f;
+    botw::GuestLocal<DungeonRotMtxView> mtx;
+    botw::abi::call<void>(0x03c6fe5cu, actor->mField22c, mtx.ptr());
+    mAxis30.x = static_cast<f32>(static_cast<f64>(static_cast<f32>(mtx->m04)));
+    mAxis30.y = static_cast<f32>(static_cast<f64>(static_cast<f32>(mtx->m14)));
+    mAxis30.z = static_cast<f32>(static_cast<f64>(static_cast<f32>(mtx->m24)));
+    if (static_cast<f32>(mCurAngle40) == static_cast<f32>(mTargetAngle3c)) {
+        mFlag52 = 1;
+    }
+    botw::abi::call<void>(0x02953da0u, actor, &mAxis30,
+                          static_cast<s32>(*detail::ptrOf(mRemainsPartType_m)));
+    mState58 = 0;
+    const u32 id = botw::abi::call<u32>(0x0217a8e0u, this);
+    auto* mgr = detail::ptrOf(
+        *reinterpret_cast<const gptr<DungeonMgrView>*>(detail::globalPtr(0x1047c390u)));
+    if (auto* entry =
+            botw::abi::call<DungeonEntryView*>(0x03596a28u, detail::ptrOf(mgr->mSub50), id)) {
+        entry->mFlag5a4 = 1;
+    }
+}
+
 void DungeonRotateSymmetry::loadParams_() {
     getMapUnitParam(&mInitDgnPriority_m, "InitDgnPriority");
     getMapUnitParam(&mCameraPattern_m, "CameraPattern");
@@ -37,6 +116,7 @@ bool DungeonRotateSymmetry::init_(sead::Heap* heap) {
 }
 
 BOTW_EXPORT(0x0217a890, &DungeonRotateSymmetry::init_);
+BOTW_EXPORT(0x0217ab30, &DungeonRotateSymmetry::enter_);
 BOTW_EXPORT(0x0217b300, &DungeonRotateSymmetry::loadParams_);
 BOTW_EXPORT(0x0217b568, &DungeonRotateSymmetry::checkDerivedRuntimeTypeInfo);
 

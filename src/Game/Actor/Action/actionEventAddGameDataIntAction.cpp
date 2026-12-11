@@ -5,6 +5,50 @@
 
 namespace uking::action {
 
+namespace {
+
+struct EventAddIntGameDataMgrView {
+    BOTW_PAD(0x00, 0x710);
+    gptr<gptr<void>> mIntFlagMgr{};
+    be<u8> mFlag714{};
+};
+BOTW_CHECK_OFFSET(EventAddIntGameDataMgrView, mIntFlagMgr, 0x710);
+BOTW_CHECK_OFFSET(EventAddIntGameDataMgrView, mFlag714, 0x714);
+
+} // namespace
+
+void EventAddGameDataIntAction::calc_() {
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0 ||
+        detail::vcallAt<u32>(this, 0x0c, 0x24) != 0) {
+        return;
+    }
+    if (mPending24 == 0) {
+        detail::setFinished(this);
+        mFlags.set(Flag_Changeable);
+        return;
+    }
+    mPending24 = 0;
+    auto* gdm = detail::ptrOf(
+        *reinterpret_cast<const gptr<EventAddIntGameDataMgrView>*>(detail::globalPtr(0x1046d5b0u)));
+    if (!gdm) {
+        detail::setFailed(this);
+        mFlags.set(Flag_Changeable);
+        return;
+    }
+    botw::GuestLocal<be<s32>> addValue;
+    *addValue = 0;
+    auto* intMgr = detail::ptrOf(*detail::ptrOf(gdm->mIntFlagMgr));
+    if (botw::abi::call<u32>(0x0320fadcu, intMgr, addValue.ptr(), &mGameDataIntSrcName_d,
+                             static_cast<u32>(gdm->mFlag714), 1u) != 0) {
+        s32 delta = static_cast<s32>(*addValue);
+        if (*reinterpret_cast<const u8*>(detail::ptrOf(mIsSignInversion_d)) != 0) {
+            delta = -delta;
+            *addValue = delta;
+        }
+        botw::abi::call<void>(0x03204a14u, gdm, delta, &mGameDataIntDstName_d);
+    }
+}
+
 bool EventAddGameDataIntAction::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -40,6 +84,7 @@ void EventAddGameDataIntAction::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 BOTW_EXPORT(0x03269224, &EventAddGameDataIntAction::enter_);
+BOTW_EXPORT(0x032692a4, &EventAddGameDataIntAction::calc_);
 BOTW_EXPORT(0x032693d8, &EventAddGameDataIntAction::loadParams_);
 BOTW_EXPORT(0x032691c8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x03269bc0, &EventAddGameDataIntAction::checkDerivedRuntimeTypeInfo);

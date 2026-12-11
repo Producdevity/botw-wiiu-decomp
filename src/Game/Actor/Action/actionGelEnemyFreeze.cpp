@@ -8,9 +8,12 @@ namespace uking::action {
 namespace {
 
 struct GelEnemyFreezeActorView {
-    BOTW_PAD(0x00, 0xfb8);
+    BOTW_PAD(0x00, 0xf70);
+    be<f32> mFreezeRate{};
+    BOTW_PAD(0xf74, 0x44);
     be<u8> mStateFlags{};
 };
+BOTW_CHECK_OFFSET(GelEnemyFreezeActorView, mFreezeRate, 0xf70);
 BOTW_CHECK_OFFSET(GelEnemyFreezeActorView, mStateFlags, 0xfb8);
 
 } // namespace
@@ -29,6 +32,19 @@ bool GelEnemyFreeze::checkDerivedRuntimeTypeInfo(
 bool GelEnemyFreeze::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02231b00u, this, heap);
 }
+
+void GelEnemyFreeze::enter_(ksys::act::ai::InlineParamPack* params) {
+    detail::vcallAt<void>(&mASName_s, 0x04, 0x1c);
+    botw::abi::call<void>(0x037946f0u, this, mASName_s.cstr(), 0u, 0u, 0u, -1.0f);
+    botw::abi::call<void>(0x02231d20u, this, params);
+    if (auto* gel =
+            dynamicCastActor<GelEnemyFreezeActorView, 0x10486b28u, 0x10486b24u, 0x10061888u>(
+                detail::ptrOf(mActor))) {
+        gel->mStateFlags = static_cast<u8>(static_cast<u8>(gel->mStateFlags) | 3u);
+        gel->mFreezeRate = 1.0f;
+    }
+}
+
 void GelEnemyFreeze::calc_() { botw::abi::tail_call<void>(0x02232060u, this); }
 
 void GelEnemyFreeze::leave_() {
@@ -47,6 +63,7 @@ void GelEnemyFreeze::loadParams_() {
 
 BOTW_EXPORT(0x0224f614, &GelEnemyFreeze::loadParams_);
 BOTW_EXPORT(0x0224f484, &GelEnemyFreeze::init_);
+BOTW_EXPORT(0x0224f488, &GelEnemyFreeze::enter_);
 BOTW_EXPORT(0x0224f570, &GelEnemyFreeze::calc_);
 BOTW_EXPORT(0x0224f574, &GelEnemyFreeze::leave_);
 BOTW_EXPORT(0x0224f430, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022319d8u>);

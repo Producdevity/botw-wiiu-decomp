@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerUpdateEquip.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Player/Action/playerActorView.h"
 
 namespace uking::action {
@@ -10,6 +11,15 @@ void PlayerUpdateEquip::enter_(ksys::act::ai::InlineParamPack* /*params*/) {
     auto* player = playerView(this);
     player->mSpeedA = 0.0f;
     player->mSpeedB = 0.0f;
+}
+
+void PlayerUpdateEquip::calc_() {
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+    auto* mgr = detail::ptrOf(*reinterpret_cast<const gptr<void>*>(detail::globalPtr(0x10463708u)));
+    if (mgr && botw::abi::call<u32>(0x02a155e0u, mgr) != 0) {
+        detail::vcallAt<void>(detail::ptrOf(mActor), 0xe8, 0xb54);
+        detail::setFinished(this);
+    }
 }
 
 bool PlayerUpdateEquip::checkDerivedRuntimeTypeInfo(
@@ -23,6 +33,7 @@ bool PlayerUpdateEquip::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x02cef6c0, &PlayerUpdateEquip::enter_);
+BOTW_EXPORT(0x02cef700, &PlayerUpdateEquip::calc_);
 BOTW_EXPORT(0x02cefa28, &PlayerUpdateEquip::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

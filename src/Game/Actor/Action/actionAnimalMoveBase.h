@@ -8,6 +8,7 @@ namespace uking::action {
 class AnimalMoveBase : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
@@ -22,6 +23,7 @@ class AnimalMoveBase : public ksys::act::ai::Action {
     gptr<const be<bool>> mIsAutoGearDownEnabled_s{};
     gptr<const be<bool>> mHasToDecelerateNearGoal_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    be<s32> mChosenGear{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(AnimalMoveBase, mMinUseGear_s, 0x10);
@@ -33,8 +35,9 @@ class AnimalMoveBase : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(AnimalMoveBase, mIsAutoGearDownEnabled_s, 0x28);
         BOTW_CHECK_OFFSET(AnimalMoveBase, mHasToDecelerateNearGoal_s, 0x2c);
         BOTW_CHECK_OFFSET(AnimalMoveBase, mTargetPos_d, 0x30);
+        BOTW_CHECK_OFFSET(AnimalMoveBase, mChosenGear, 0x34);
     }
 };
-BOTW_CHECK_SIZE(AnimalMoveBase, 0x34);
+BOTW_CHECK_SIZE(AnimalMoveBase, 0x38);
 
 } // namespace uking::action

@@ -3,6 +3,7 @@
 
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/actorCastView.h"
 
 namespace uking::action {
 
@@ -30,6 +31,19 @@ void AnimalFreeze::enter_(ksys::act::ai::InlineParamPack* params) {
                           detail::readGlobal<f32>(0x100176d8u));
 }
 
+void AnimalFreeze::calc_() {
+    botw::abi::call<void>(0x02283d1cu, this);
+    if (!(static_cast<f32>(mTimer34) < static_cast<f32>(*detail::ptrOf(mThreshold18)))) {
+        botw::abi::call<void>(0x029508d8u, detail::ptrOf(mActor));
+    }
+    if (auto* enemy =
+            dynamicCastActor<void, 0x10486330u, 0x10486334u, 0x100176c8u>(detail::ptrOf(mActor))) {
+        if (detail::vcallAt<u32>(enemy, 0xe8, 0x4bc, 3u) == 0) {
+            detail::setFinished(this);
+        }
+    }
+}
+
 bool AnimalFreeze::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x10487490u, 0x10487494u, 0x10017698u>,
@@ -47,6 +61,7 @@ void AnimalFreeze::loadParams_() { botw::abi::tail_call<void>(0x022840fcu, this)
 
 BOTW_EXPORT(0x020c4138, &AnimalFreeze::init_);
 BOTW_EXPORT(0x020c413c, &AnimalFreeze::enter_);
+BOTW_EXPORT(0x020c4204, &AnimalFreeze::calc_);
 BOTW_EXPORT(0x020c4308, &AnimalFreeze::loadParams_);
 BOTW_EXPORT(0x020c40e4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02283af0u>);
 BOTW_EXPORT(0x020c45d4, &AnimalFreeze::checkDerivedRuntimeTypeInfo);

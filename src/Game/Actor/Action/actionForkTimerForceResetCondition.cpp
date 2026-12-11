@@ -1,7 +1,9 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkTimerForceResetCondition.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/actorCastView.h"
 
 namespace uking::action {
 
@@ -27,10 +29,30 @@ bool ForkTimerForceResetCondition::init_(sead::Heap* heap) {
 void ForkTimerForceResetCondition::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::tail_call<void>(0x02225988u, this, params);
 }
+
+void ForkTimerForceResetCondition::calc_() {
+    botw::abi::call<void>(0x02225a20u, this);
+    if (static_cast<f32>(mTimer18) > 0.0f) {
+        return;
+    }
+    auto* enemy =
+        dynamicCastActor<void, 0x10485ce0u, 0x10485ce4u, 0x1005ad00u>(detail::ptrOf(mActor));
+    if (!enemy) {
+        return;
+    }
+    const s32 cond = static_cast<s32>(*detail::ptrOf(mResetCondition_s));
+    if (cond < 0) {
+        detail::vcallAt<void>(enemy, 0xe8, 0x4b4);
+    } else {
+        detail::vcallAt<void>(enemy, 0xe8, 0x4ac, cond);
+    }
+}
+
 void ForkTimerForceResetCondition::leave_() { botw::abi::tail_call<void>(0x02225aacu, this); }
 
 BOTW_EXPORT(0x02225d64, &ForkTimerForceResetCondition::init_);
 BOTW_EXPORT(0x02225d68, &ForkTimerForceResetCondition::enter_);
+BOTW_EXPORT(0x02225d6c, &ForkTimerForceResetCondition::calc_);
 BOTW_EXPORT(0x02225e58, &ForkTimerForceResetCondition::leave_);
 BOTW_EXPORT(0x02225e5c, &ForkTimerForceResetCondition::loadParams_);
 

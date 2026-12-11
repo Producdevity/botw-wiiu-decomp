@@ -1,7 +1,45 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionThrown.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+namespace {
+
+struct ThrownActorView {
+    BOTW_PAD(0x00, 0xf4);
+    gptr<void> mBody{};
+    BOTW_PAD(0xf8, 0x364 - 0xf8);
+    be<u32> mFlags364{};
+};
+BOTW_CHECK_OFFSET(ThrownActorView, mBody, 0xf4);
+BOTW_CHECK_OFFSET(ThrownActorView, mFlags364, 0x364);
+
+} // namespace
+
+void Thrown::leave_() {
+    auto* actor = reinterpret_cast<ThrownActorView*>(detail::ptrOf(mActor));
+    botw::abi::call<void>(0x0378b1f0u, actor, 0u);
+    actor->mFlags364 = static_cast<u32>(actor->mFlags364) & ~0x40000000u;
+    if (detail::readBool(*mIsOnImpact_s)) {
+        botw::abi::call<void>(0x0295163cu, actor);
+    }
+    if (void* sub = detail::vcallAt<void*>(actor, 0xe8, 0x30c)) {
+        botw::abi::call<void>(0x031983c8u, sub, static_cast<u32>(static_cast<u8>(mSavedSubFlag)));
+    }
+    botw::abi::call<void>(0x02b74ac8u, actor);
+    if (botw::abi::call<u32>(0x037966a8u, actor) == 0) {
+        if (void* body = detail::ptrOf(actor->mBody)) {
+            botw::abi::call<void>(0x0348ce64u, body, static_cast<f32>(mSavedDamping1));
+            botw::abi::call<void>(0x0348cf04u, body, static_cast<f32>(mSavedDamping2));
+        }
+    }
+    botw::abi::call<void>(0x0294f828u, actor, mSubState3c);
+    if (botw::abi::call<u32>(0x0339695cu, actor) == 0) {
+        botw::abi::call<void>(0x0379c1b4u, actor, 44u, 0u);
+    }
+}
 
 void Thrown::loadParams_() {
     getStaticParam(&mReactionLevel_s, "ReactionLevel");
@@ -24,6 +62,7 @@ bool Thrown::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface*
 }
 
 BOTW_EXPORT(0x02425604, &Thrown::loadParams_);
+BOTW_EXPORT(0x02426290, &Thrown::leave_);
 
 BOTW_EXPORT(0x02426ae0, &Thrown::checkDerivedRuntimeTypeInfo);
 

@@ -7,6 +7,7 @@ namespace uking::action {
 
 class Thrown : public ksys::act::ai::Action {
   public:
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
@@ -20,6 +21,10 @@ class Thrown : public ksys::act::ai::Action {
     gptr<be<f32>> mPower_d{};
     gptr<be<bool>> mIsShootByPlayer_d{};
     gptr<sead::Vector3f> mTargetDir_d{};
+    u8 mSubState3c[0x1b]{};
+    be<u8> mSavedSubFlag{};
+    be<f32> mSavedDamping1{};
+    be<f32> mSavedDamping2{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(Thrown, mReactionLevel_s, 0x10);
@@ -31,8 +36,12 @@ class Thrown : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(Thrown, mPower_d, 0x30);
         BOTW_CHECK_OFFSET(Thrown, mIsShootByPlayer_d, 0x34);
         BOTW_CHECK_OFFSET(Thrown, mTargetDir_d, 0x38);
+        BOTW_CHECK_OFFSET(Thrown, mSubState3c, 0x3c);
+        BOTW_CHECK_OFFSET(Thrown, mSavedSubFlag, 0x57);
+        BOTW_CHECK_OFFSET(Thrown, mSavedDamping1, 0x58);
+        BOTW_CHECK_OFFSET(Thrown, mSavedDamping2, 0x5c);
     }
 };
-BOTW_CHECK_SIZE(Thrown, 0x3c);
+BOTW_CHECK_SIZE(Thrown, 0x60);
 
 } // namespace uking::action

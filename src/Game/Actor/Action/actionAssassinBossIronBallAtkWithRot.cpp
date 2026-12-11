@@ -26,6 +26,15 @@ bool AssassinBossIronBallAtkWithRot::init_(sead::Heap* heap) {
     return false;
 }
 
+void AssassinBossIronBallAtkWithRot::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x020f0014u, this, params);
+    mSubFlag = 0;
+    detail::vcallAt<void>(mSubActionHead, 0x8, 0x44, params);
+    auto* rng = detail::ptrOf(*reinterpret_cast<const gptr<void>*>(detail::globalPtr(0x1046c948u)));
+    const u32 r = botw::abi::call<u32>(0x030c499cu, rng);
+    mRotDir = static_cast<s8>((r & 2u) - 1u);
+}
+
 void AssassinBossIronBallAtkWithRot::calc_() {
     botw::abi::call<void>(0x020f0054u, this);
     botw::abi::call<void>(0x020ef3b4u, this);
@@ -38,6 +47,7 @@ void AssassinBossIronBallAtkWithRot::leave_() {
 }
 
 BOTW_EXPORT(0x020ef2c4, &AssassinBossIronBallAtkWithRot::init_);
+BOTW_EXPORT(0x020ef344, &AssassinBossIronBallAtkWithRot::enter_);
 BOTW_EXPORT(0x020ef50c, &AssassinBossIronBallAtkWithRot::calc_);
 BOTW_EXPORT(0x020ef554, &AssassinBossIronBallAtkWithRot::leave_);
 BOTW_EXPORT(0x020ef270, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020efa3cu>);

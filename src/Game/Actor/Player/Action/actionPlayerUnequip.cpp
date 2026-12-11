@@ -5,6 +5,54 @@
 
 namespace uking::action {
 
+namespace {
+
+struct UnequipPlayerView {
+    BOTW_PAD(0x00, 0xfc);
+    gptr<void> mSubFc{};
+    BOTW_PAD(0x100, 0x4fc - 0x100);
+    gptr<be<u32>> mSub4fc{};
+    BOTW_PAD(0x500, 0x83c - 0x500);
+    be<u32> mFlags83c{};
+};
+BOTW_CHECK_OFFSET(UnequipPlayerView, mSubFc, 0xfc);
+BOTW_CHECK_OFFSET(UnequipPlayerView, mSub4fc, 0x4fc);
+BOTW_CHECK_OFFSET(UnequipPlayerView, mFlags83c, 0x83c);
+
+struct UnequipSlotView {
+    BOTW_PAD(0x00, 0x0c);
+    be<u8> mEnabled{};
+    BOTW_PAD(0x0d, 0x03);
+};
+BOTW_CHECK_SIZE(UnequipSlotView, 0x10);
+BOTW_CHECK_OFFSET(UnequipSlotView, mEnabled, 0x0c);
+
+} // namespace
+
+void PlayerUnequip::leave_() {
+    auto* player = reinterpret_cast<UnequipPlayerView*>(detail::ptrOf(mActor));
+    player->mFlags83c = static_cast<u32>(player->mFlags83c) & ~0x80u;
+    botw::abi::call<void>(0x02d4a7e4u, player);
+    const bool has_sub = detail::ptrOf(player->mSubFc) != nullptr ||
+                         (detail::ptrOf(player->mSub4fc) != nullptr &&
+                          (static_cast<u32>(*detail::ptrOf(player->mSub4fc)) & 0x20000u) != 0);
+    if (has_sub) {
+        for (s32 i = 0; i < 4; ++i) {
+            auto* slots = detail::vcallAt<UnequipSlotView*>(player, 0xe8, 0x314);
+            if (static_cast<u8>(slots[i].mEnabled) == 0) {
+                if (i != 1 && i != 3) {
+                    botw::abi::call<void>(0x031cb9ecu, detail::readGlobalPtr(0x1046d3acu));
+                }
+                auto* slots2 = detail::vcallAt<UnequipSlotView*>(player, 0xe8, 0x314);
+                slots2[i].mEnabled = 1;
+            }
+        }
+    }
+    if (detail::vcallAt<u32>(player, 0xe8, 0x58c) != 0) {
+        botw::abi::call<void>(0x02d7a66cu, player);
+    }
+}
+
 bool PlayerUnequip::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -54,6 +102,7 @@ void PlayerUnequip::calc_() {
 }
 
 BOTW_EXPORT(0x02cee864, &PlayerUnequip::calc_);
+BOTW_EXPORT(0x02cee908, &PlayerUnequip::leave_);
 BOTW_EXPORT(0x02cef450, &PlayerUnequip::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

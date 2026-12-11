@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionWindmill_Wing.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include <bit>
 
 namespace uking::action {
 
@@ -27,6 +28,18 @@ bool Windmill_Wing::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100bd6b0u>>(type);
 }
 
+void Windmill_Wing::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    auto* rng = detail::ptrOf(*reinterpret_cast<const gptr<void>*>(detail::globalPtr(0x1046c948u)));
+    const u32 r = botw::abi::call<u32>(0x030c499cu, rng);
+    mInitPhase = (std::bit_cast<f32>((r >> 9) | 0x3f800000u) - 1.0f) * 1.5707963705062866f;
+    detail::vcallAt<void>(this, 0x0c, 0x104, 1u);
+    detail::vcallAt<void>(this, 0x0c, 0x10c);
+    if (*reinterpret_cast<const u8*>(detail::ptrOf(mIsTurnToWindDir_s)) != 0) {
+        detail::vcallAt<void>(this, 0x0c, 0x114, 1.0f);
+    }
+}
+
 void Windmill_Wing::calc_() {
     detail::vcallAt<void>(this, 0xc, 0x104, 0u);
     u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsTurnToWindDir_s), 0x0);
@@ -36,6 +49,7 @@ void Windmill_Wing::calc_() {
     detail::vcallAt<void>(this, 0xc, 0x114, 0.0f);
 }
 
+BOTW_EXPORT(0x02469934, &Windmill_Wing::enter_);
 BOTW_EXPORT(0x02469a00, &Windmill_Wing::calc_);
 BOTW_EXPORT(0x02469a6c, &Windmill_Wing::loadParams_);
 

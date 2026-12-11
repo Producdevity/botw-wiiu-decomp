@@ -1,9 +1,64 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEquipedDeadlyBlowWeapon.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/actorCastView.h"
 
 namespace uking::action {
+
+namespace {
+
+struct DeadlyBlowEffectView {
+    BOTW_PAD(0x00, 0x10);
+    be<u8> mFlags{};
+};
+BOTW_CHECK_OFFSET(DeadlyBlowEffectView, mFlags, 0x10);
+
+struct DeadlyBlowActorView {
+    BOTW_PAD(0x00, 0x874);
+    be<s32> mEquipState{};
+    BOTW_PAD(0x878, 0x28);
+    be<u8> mIsActive{};
+    BOTW_PAD(0x8a1, 0xcf);
+    gptr<DeadlyBlowEffectView> mEffect{};
+};
+BOTW_CHECK_OFFSET(DeadlyBlowActorView, mEquipState, 0x874);
+BOTW_CHECK_OFFSET(DeadlyBlowActorView, mIsActive, 0x8a0);
+BOTW_CHECK_OFFSET(DeadlyBlowActorView, mEffect, 0x970);
+
+} // namespace
+
+void EquipedDeadlyBlowWeapon::calc_() {
+    botw::abi::call<void>(0x032679b8u, this);
+    auto* actor = dynamicCastActor<DeadlyBlowActorView, 0x10486440u, 0x104864a4u, 0x1000d540u>(
+        detail::ptrOf(mActor));
+    if (!actor) {
+        return;
+    }
+    if (detail::vcallAt<u32>(actor, 0xe8, 0x4ec) == 0) {
+        return;
+    }
+    if (static_cast<u8>(actor->mIsActive) == 0) {
+        return;
+    }
+    const s32 state = actor->mEquipState;
+    if (state != 0 && state != 2) {
+        return;
+    }
+    if (detail::vcallAt<u32>(actor, 0xe8, 0x6b4) == 0) {
+        auto* eff = detail::ptrOf(actor->mEffect);
+        if (!eff || (static_cast<u8>(eff->mFlags) & 1u) == 0) {
+            if (!eff) {
+                return;
+            }
+            botw::abi::call<void>(0x024b3048u, eff);
+        }
+    }
+    if (auto* eff = detail::ptrOf(actor->mEffect)) {
+        eff->mFlags = static_cast<u8>(eff->mFlags) | 4u;
+    }
+}
 
 bool EquipedDeadlyBlowWeapon::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -21,6 +76,7 @@ void EquipedDeadlyBlowWeapon::leave_() { botw::abi::tail_call<void>(0x03267a58u,
 void EquipedDeadlyBlowWeapon::loadParams_() { botw::abi::tail_call<void>(0x03267a68u, this); }
 
 BOTW_EXPORT(0x02077fcc, &EquipedDeadlyBlowWeapon::enter_);
+BOTW_EXPORT(0x02077fd0, &EquipedDeadlyBlowWeapon::calc_);
 BOTW_EXPORT(0x020780ec, &EquipedDeadlyBlowWeapon::leave_);
 BOTW_EXPORT(0x020781f8, &EquipedDeadlyBlowWeapon::loadParams_);
 BOTW_EXPORT(0x020784bc, &EquipedDeadlyBlowWeapon::checkDerivedRuntimeTypeInfo);

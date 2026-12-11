@@ -2,6 +2,8 @@
 #include "Game/Actor/Action/actionWaitOnObj.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include <bit>
+#include <cmath>
 
 namespace uking::action {
 
@@ -25,6 +27,22 @@ void WaitOnObj::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+void WaitOnObj::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x024014f8u, this, params);
+    const f32 randF = static_cast<f32>(static_cast<s32>(*detail::ptrOf(mTimeRand_s)));
+    auto* rng = detail::ptrOf(*reinterpret_cast<const gptr<void>*>(detail::globalPtr(0x1046c948u)));
+    const u32 r = botw::abi::call<u32>(0x030c499cu, rng);
+    const f32 baseF = static_cast<f32>(static_cast<s32>(*detail::ptrOf(mTime_s)));
+    const f32 rf = std::bit_cast<f32>((r >> 9) | 0x3f800000u) - 1.0f;
+    const f32 waitTime = std::fmaf(rf, randF, baseF);
+    mTimer = waitTime;
+    mInitTimer = waitTime;
+    mElapsed = -1.0f;
+    detail::vcallAt<void>(&mASName_s, 0x04, 0x1c);
+    botw::abi::call<void>(0x037946f0u, this, mASName_s.cstr(), 0u, 0u, 0u, -1.0f);
+    mFlags.set(Flag_Changeable);
+}
+
 void WaitOnObj::calc_() {
     botw::abi::call<void>(0x0240183cu, this);
     u32 val_1 = detail::readField<u32>(detail::ptrOf(mTime_s), 0x0);
@@ -39,6 +57,7 @@ void WaitOnObj::calc_() {
     botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0xac));
 }
 
+BOTW_EXPORT(0x0244a858, &WaitOnObj::enter_);
 BOTW_EXPORT(0x0244a974, &WaitOnObj::calc_);
 BOTW_EXPORT(0x0244a9ec, &WaitOnObj::loadParams_);
 BOTW_EXPORT(0x0244a854, &WaitOnObj::init_);
