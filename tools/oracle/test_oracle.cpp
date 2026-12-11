@@ -219,19 +219,27 @@ void test_bss_seeding_and_large_heap() {
     CHECK(b.init(nullptr, err), "arena b init: " + err);
 
     constexpr uint32_t BSS_BASE = 0x10400000u;
-    a.map_extra_region(BSS_BASE, nullptr, 0x1000u, true);
-    b.map_extra_region(BSS_BASE, nullptr, 0x1000u, true);
-    a.register_bss_range(BSS_BASE, 0x1000u);
-    b.register_bss_range(BSS_BASE, 0x1000u);
-    CHECK(a.is_bss_addr(BSS_BASE + 0x10u), "expected registered .bss addr");
+    uint8_t init_data[32] = {};
+    uint32_t nonzero_be = __builtin_bswap32(0xDEADBEEFu);
+    std::memcpy(init_data + 0x14u, &nonzero_be, 4);
+    a.map_extra_region(BSS_BASE, init_data, sizeof(init_data), true);
+    b.map_extra_region(BSS_BASE, init_data, sizeof(init_data), true);
+    a.register_bss_range(BSS_BASE, sizeof(init_data));
+    b.register_bss_range(BSS_BASE, sizeof(init_data));
+    CHECK(a.is_zero_writable_global(BSS_BASE + 0x10u), "expected zero writable global");
+    CHECK(!a.is_zero_writable_global(BSS_BASE + 0x14u), "non-zero .data word must not be seeded");
     CHECK(!a.is_bss_addr(GuestArena::HEAP_BASE), "heap addr must not be .bss");
 
     a.begin_iteration(nullptr, 0, nullptr, 0);
     b.begin_iteration(nullptr, 0, nullptr, 0);
-    std::vector<std::pair<uint32_t, uint32_t>> writes = {{BSS_BASE + 0x10u, GuestArena::HEAP_BASE}};
+    std::vector<std::pair<uint32_t, uint32_t>> writes = {
+        {BSS_BASE + 0x10u, GuestArena::HEAP_BASE},
+        {BSS_BASE + 0x14u, GuestArena::HEAP_BASE},
+    };
     a.seed_bss_words(writes);
     b.seed_bss_words(writes);
     CHECK(a.r32(BSS_BASE + 0x10u) == GuestArena::HEAP_BASE, "seeded .bss readback mismatch");
+    CHECK(a.r32(BSS_BASE + 0x14u) == 0xDEADBEEFu, "non-zero .data word must remain untouched");
     CHECK(GuestArena::diff_dirty(a, b).empty(), "seeded .bss must not appear dirty before writes");
 
     // Verify high-offset heap access (>64 KiB) succeeds without faulting

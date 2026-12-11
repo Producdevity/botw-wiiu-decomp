@@ -436,7 +436,7 @@ std::vector<uint32_t> collect_bss_refs(const GuestArena& arena, uint32_t entry, 
             uint32_t a = waddr + k * 4u;
             if (refs.size() >= 64u)
                 return;
-            if (arena.is_bss_addr(a) && arena.is_mapped(a) && seen.insert(a).second) {
+            if (arena.is_zero_writable_global(a) && seen.insert(a).second) {
                 refs.push_back(a);
             }
         }
