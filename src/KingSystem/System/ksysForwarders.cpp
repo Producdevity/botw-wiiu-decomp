@@ -26,6 +26,11 @@ template <u32 Target, s32 Offset>
     botw::abi::tail_call<void>(Target, member, a1, a2, a3);
 }
 
+template <u32 Target, s32 Offset> [[maybe_unused]] f32 forwardMemberF32(u8* self) {
+    void* member = *reinterpret_cast<gptr<void>*>(self + Offset);
+    return botw::abi::tail_call<f32>(Target, member);
+}
+
 template <u32 Target, s32 Offset>
 [[maybe_unused]] void forwardMemberIfNonNull(u8* self, u32 a1, u32 a2, u32 a3) {
     void* member = *reinterpret_cast<gptr<void>*>(self + Offset);
@@ -196,7 +201,7 @@ BOTW_EXPORT(0x0344a508, (&forwardTail<0x0344a4e0u>));
 BOTW_EXPORT(0x0344a530, (&forwardMember<0x03453dbcu, 32>));
 BOTW_EXPORT(0x0344a890, (&forwardMember<0x03488aecu, 4>));
 BOTW_EXPORT(0x0344b764, (&forwardMember<0x0348ccc8u, 4>));
-BOTW_EXPORT(0x0344b76c, (&forwardMember<0x0348cd20u, 4>));
+BOTW_EXPORT(0x0344b76c, (&forwardMemberF32<0x0348cd20u, 4>));
 BOTW_EXPORT(0x0344bac4, (&forwardMember<0x03487920u, 4>));
 BOTW_EXPORT(0x0344c5cc, (&forwardMember<0x03488c2cu, 4>));
 BOTW_EXPORT(0x0344e698, (&forwardMember<0x03488b8cu, 4>));
@@ -205,7 +210,7 @@ BOTW_EXPORT(0x0344e768, (&forwardMember<0x03486fe8u, 4>));
 BOTW_EXPORT(0x0344e9d8, (&forwardMember<0x0348d0b0u, 4>));
 BOTW_EXPORT(0x0344eaa0, (&forwardMember<0x0348d1a8u, 4>));
 BOTW_EXPORT(0x0344eb68, (&forwardMember<0x0348d39cu, 4>));
-BOTW_EXPORT(0x0344ec40, (&forwardMember<0x0348e684u, 4>));
+BOTW_EXPORT(0x0344ec40, (&forwardMemberF32<0x0348e684u, 4>));
 BOTW_EXPORT(0x0344ec48, (&forwardMember<0x0348c390u, 4>));
 BOTW_EXPORT(0x0344ec50, (&forwardMember<0x03488c8cu, 4>));
 BOTW_EXPORT(0x0344f174, (&forwardMember<0x03453db4u, 32>));
