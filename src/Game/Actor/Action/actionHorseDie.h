@@ -9,6 +9,7 @@ class HorseDie : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void leave_();
     void loadParams_();
 
   protected:

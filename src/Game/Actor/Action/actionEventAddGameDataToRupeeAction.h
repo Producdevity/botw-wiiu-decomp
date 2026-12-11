@@ -7,6 +7,7 @@ namespace uking::action {
 
 class EventAddGameDataToRupeeAction : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     bool init_(sead::Heap* heap);
     void leave_();

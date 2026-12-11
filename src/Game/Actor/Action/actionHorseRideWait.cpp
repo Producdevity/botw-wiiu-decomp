@@ -25,6 +25,22 @@ void HorseRideWait::loadParams_() {
     getStaticParam(&mTimeRand_s, "TimeRand");
 }
 
+void HorseRideWait::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02296ad4u, this, params);
+    mFlags.set(Flag_Changeable);
+    auto* rng = detail::ptrOf(*reinterpret_cast<const gptr<void>*>(detail::globalPtr(0x1046c948u)));
+    const u32 randMax = static_cast<u32>(static_cast<s32>(*detail::ptrOf(mTimeRand_s)));
+    const u32 r = botw::abi::call<u32>(0x030c499cu, rng);
+    const u32 randOffset =
+        static_cast<u32>((static_cast<u64>(r) * static_cast<u64>(randMax)) >> 32);
+    const f32 waitTime = static_cast<f32>(
+        static_cast<s32>(static_cast<u32>(static_cast<s32>(*detail::ptrOf(mTime_s))) + randOffset));
+    mTimer = waitTime;
+    mInitTimer = waitTime;
+    mElapsed = -1.0f;
+    botw::abi::call<void>(0x02296894u, this, detail::globalPtr(0x1006f79cu), 1u);
+}
+
 void HorseRideWait::calc_() {
     botw::abi::call<void>(0x02296ad8u, this);
     u32 val_1 = detail::readField<u32>(detail::ptrOf(mTime_s), 0x0);
@@ -39,6 +55,7 @@ void HorseRideWait::calc_() {
     botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x20));
 }
 
+BOTW_EXPORT(0x0229d310, &HorseRideWait::enter_);
 BOTW_EXPORT(0x0229d3c0, &HorseRideWait::calc_);
 BOTW_EXPORT(0x0229d438, &HorseRideWait::loadParams_);
 BOTW_EXPORT(0x0229d30c, &HorseRideWait::init_);

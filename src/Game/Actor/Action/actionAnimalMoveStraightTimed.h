@@ -9,6 +9,7 @@ class AnimalMoveStraightTimed : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 
@@ -22,6 +23,9 @@ class AnimalMoveStraightTimed : public ksys::act::ai::Action {
     gptr<const be<bool>> mIsFinishOnLOSCheckFail_s{};
     gptr<const be<bool>> mUseDesiredMoveDir_s{};
     gptr<const be<bool>> mIsAutoGearDownEnabled_s{};
+    be<f32> mTimer{};
+    be<f32> mInitTimer{};
+    be<f32> mElapsed{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(AnimalMoveStraightTimed, mFramesUntilFinish_s, 0x10);
@@ -33,8 +37,11 @@ class AnimalMoveStraightTimed : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(AnimalMoveStraightTimed, mIsFinishOnLOSCheckFail_s, 0x28);
         BOTW_CHECK_OFFSET(AnimalMoveStraightTimed, mUseDesiredMoveDir_s, 0x2c);
         BOTW_CHECK_OFFSET(AnimalMoveStraightTimed, mIsAutoGearDownEnabled_s, 0x30);
+        BOTW_CHECK_OFFSET(AnimalMoveStraightTimed, mTimer, 0x34);
+        BOTW_CHECK_OFFSET(AnimalMoveStraightTimed, mInitTimer, 0x38);
+        BOTW_CHECK_OFFSET(AnimalMoveStraightTimed, mElapsed, 0x3c);
     }
 };
-BOTW_CHECK_SIZE(AnimalMoveStraightTimed, 0x34);
+BOTW_CHECK_SIZE(AnimalMoveStraightTimed, 0x40);
 
 } // namespace uking::action

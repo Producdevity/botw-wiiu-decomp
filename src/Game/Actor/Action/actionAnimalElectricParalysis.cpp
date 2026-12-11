@@ -3,6 +3,7 @@
 
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/actorCastView.h"
 
 namespace uking::action {
 
@@ -30,6 +31,19 @@ void AnimalElectricParalysis::enter_(ksys::act::ai::InlineParamPack* params) {
                           detail::readGlobal<f32>(0x100173c0u));
 }
 
+void AnimalElectricParalysis::calc_() {
+    botw::abi::call<void>(0x0228099cu, this);
+    if (!(static_cast<f32>(mTimer34) < static_cast<f32>(*detail::ptrOf(mThreshold18)))) {
+        botw::abi::call<void>(0x029508d8u, detail::ptrOf(mActor));
+    }
+    if (auto* enemy =
+            dynamicCastActor<void, 0x10486330u, 0x10486334u, 0x100173b0u>(detail::ptrOf(mActor))) {
+        if (detail::vcallAt<u32>(enemy, 0xe8, 0x4bc, 4u) == 0) {
+            detail::setFinished(this);
+        }
+    }
+}
+
 bool AnimalElectricParalysis::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -48,6 +62,7 @@ void AnimalElectricParalysis::loadParams_() { botw::abi::tail_call<void>(0x02280
 
 BOTW_EXPORT(0x020c3688, &AnimalElectricParalysis::init_);
 BOTW_EXPORT(0x020c368c, &AnimalElectricParalysis::enter_);
+BOTW_EXPORT(0x020c3754, &AnimalElectricParalysis::calc_);
 BOTW_EXPORT(0x020c3858, &AnimalElectricParalysis::loadParams_);
 BOTW_EXPORT(0x020c3634, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02280790u>);
 BOTW_EXPORT(0x020c3b24, &AnimalElectricParalysis::checkDerivedRuntimeTypeInfo);

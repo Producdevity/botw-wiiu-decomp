@@ -2,11 +2,13 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include <math/seadVector.h>
 
 namespace uking::action {
 
 class BalloonBase : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
@@ -26,6 +28,18 @@ class BalloonBase : public ksys::act::ai::Action {
     gptr<const be<bool>> mReturnToOriginalPos_s{};
     gptr<be<s32>> mBalloonHungActorBaseProcID_a{};
     gptr<be<bool>> mIsFlyingBalloon_a{};
+    be<f32> mMass54{};
+    BOTW_PAD(0x58, 0x4);
+    be<f32> mUpSpeed5c{};
+    be<f32> mScale60{};
+    be<f32> mScaleAdj64{};
+    be<u8> mPad68{};
+    be<u8> mFlag69{};
+    BOTW_PAD(0x6a, 0x12);
+    be<f32> mBreakTimer7c{};
+    be<f32> mBreakTimerInit80{};
+    be<f32> mState84{};
+    sead::Vector3f mStartPos88{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(BalloonBase, mUpLimitSpeed_s, 0x1c);
@@ -42,8 +56,17 @@ class BalloonBase : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(BalloonBase, mReturnToOriginalPos_s, 0x48);
         BOTW_CHECK_OFFSET(BalloonBase, mBalloonHungActorBaseProcID_a, 0x4c);
         BOTW_CHECK_OFFSET(BalloonBase, mIsFlyingBalloon_a, 0x50);
+        BOTW_CHECK_OFFSET(BalloonBase, mMass54, 0x54);
+        BOTW_CHECK_OFFSET(BalloonBase, mUpSpeed5c, 0x5c);
+        BOTW_CHECK_OFFSET(BalloonBase, mScale60, 0x60);
+        BOTW_CHECK_OFFSET(BalloonBase, mScaleAdj64, 0x64);
+        BOTW_CHECK_OFFSET(BalloonBase, mFlag69, 0x69);
+        BOTW_CHECK_OFFSET(BalloonBase, mBreakTimer7c, 0x7c);
+        BOTW_CHECK_OFFSET(BalloonBase, mBreakTimerInit80, 0x80);
+        BOTW_CHECK_OFFSET(BalloonBase, mState84, 0x84);
+        BOTW_CHECK_OFFSET(BalloonBase, mStartPos88, 0x88);
     }
 };
-BOTW_CHECK_SIZE(BalloonBase, 0x54);
+BOTW_CHECK_SIZE(BalloonBase, 0x94);
 
 } // namespace uking::action

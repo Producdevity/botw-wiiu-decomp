@@ -7,6 +7,7 @@ namespace uking::action {
 
 class Windmill_Wing : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     bool init_(sead::Heap* heap);
     void leave_();
@@ -21,6 +22,7 @@ class Windmill_Wing : public ksys::act::ai::Action {
     gptr<const be<f32>> mASPlaySpeedMaxWindPower_s{};
     gptr<const be<f32>> mTurnRate_s{};
     gptr<const be<bool>> mIsTurnToWindDir_s{};
+    be<f32> mInitPhase{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(Windmill_Wing, mStartFrameRange_s, 0x10);
@@ -30,8 +32,9 @@ class Windmill_Wing : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(Windmill_Wing, mASPlaySpeedMaxWindPower_s, 0x20);
         BOTW_CHECK_OFFSET(Windmill_Wing, mTurnRate_s, 0x24);
         BOTW_CHECK_OFFSET(Windmill_Wing, mIsTurnToWindDir_s, 0x28);
+        BOTW_CHECK_OFFSET(Windmill_Wing, mInitPhase, 0x2c);
     }
 };
-BOTW_CHECK_SIZE(Windmill_Wing, 0x2c);
+BOTW_CHECK_SIZE(Windmill_Wing, 0x30);
 
 } // namespace uking::action
