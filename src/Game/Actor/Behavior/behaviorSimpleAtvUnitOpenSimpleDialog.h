@@ -11,6 +11,7 @@ class SimpleAtvUnitOpenSimpleDialog : public ksys::act::ai::Behavior {
     static SimpleAtvUnitOpenSimpleDialog* construct(SimpleAtvUnitOpenSimpleDialog* self,
                                                     const InitArg* arg);
     static void destroy(SimpleAtvUnitOpenSimpleDialog* self, u32 flags);
+    bool init_(void* heap);
     void enter();
     void calc();
     bool updateForPreDelete();

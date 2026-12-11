@@ -9,6 +9,7 @@ namespace uking::behavior {
 class GanonBeastFirstMessage : public ksys::act::ai::Behavior {
   public:
     static void destroy(GanonBeastFirstMessage* self, u32 flags);
+    bool init_(void* heap);
     void leave();
 
   protected:

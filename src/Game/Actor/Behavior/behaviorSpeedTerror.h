@@ -20,6 +20,7 @@ class SpeedTerror : public ksys::act::ai::Behavior {
     static void destroy(SpeedTerror* self, u32 flags);
     bool init_(sead::Heap* heap);
     void enter();
+    void calc();
     void leave();
 
   protected:
@@ -29,14 +30,18 @@ class SpeedTerror : public ksys::act::ai::Behavior {
     };
     gptr<const be<s32>> mLevelParam;
     gptr<const be<f32>> mRadiusParam;
+    gptr<const be<f32>> mStartSpeed;
+    gptr<const be<f32>> mEndSpeed;
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SpeedTerror, mTerrorHandle, 0x14);
         BOTW_CHECK_OFFSET(SpeedTerror, mEmitter, 0x14);
         BOTW_CHECK_OFFSET(SpeedTerror, mLevelParam, 0x9c);
         BOTW_CHECK_OFFSET(SpeedTerror, mRadiusParam, 0xa0);
+        BOTW_CHECK_OFFSET(SpeedTerror, mStartSpeed, 0xa4);
+        BOTW_CHECK_OFFSET(SpeedTerror, mEndSpeed, 0xa8);
     }
 };
-BOTW_CHECK_SIZE(SpeedTerror, 0xa4);
+BOTW_CHECK_SIZE(SpeedTerror, 0xac);
 
 } // namespace uking::behavior

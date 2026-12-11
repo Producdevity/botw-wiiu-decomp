@@ -20,6 +20,7 @@ class UnderSelectedReactionNoAction : public ksys::act::ai::Behavior {
     BOTW_CHECK_OFFSET(DamageCallback, mVtable, 0x10);
 
     static void destroy(UnderSelectedReactionNoAction* self, u32 flags);
+    bool init_();
     void loadParams();
 
   protected:

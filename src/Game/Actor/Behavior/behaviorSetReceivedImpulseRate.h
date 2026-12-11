@@ -17,6 +17,7 @@ class SetReceivedImpulseRate : public ksys::act::ai::Behavior {
     BOTW_CHECK_SIZE(Delegate, 0x10);
 
     static SetReceivedImpulseRate* construct(SetReceivedImpulseRate* self, const InitArg* arg);
+    bool init_();
 
   protected:
     gptr<const be<f32>> mRateParam;

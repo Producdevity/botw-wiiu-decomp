@@ -12,6 +12,11 @@ struct GiantRefUnitView {
 };
 BOTW_CHECK_OFFSET(GiantRefUnitView, mVtable, 0x00);
 BOTW_CHECK_OFFSET(GiantRefUnitView, mRefCount, 0x58);
+struct GrabWeaponView {
+    BOTW_PAD(0x00, 0xe8);
+    gptr<const be<u32>> mVtable;
+};
+BOTW_CHECK_OFFSET(GrabWeaponView, mVtable, 0xe8);
 #endif
 } // namespace
 
@@ -60,6 +65,34 @@ void GiantWeaponGrabAS::enter() {
     mFlag6d = 0;
 }
 
+void GiantWeaponGrabAS::calc() {
+#if BOTW_GUEST_LAYOUT
+    auto* weapon = botw::abi::call<GrabWeaponView*>(0x0294d734u, static_cast<void*>(mActor), 0u);
+    if (!weapon) {
+        if (mIsGrabbing != 0u) {
+            mIsGrabbing = 0u;
+            botw::abi::call<void>(0x029bf874u, this);
+        }
+        return;
+    }
+    const u32 is_held_fn = static_cast<u32>(weapon->mVtable[0x74c / 4]);
+    const s32 held = botw::abi::call<s32>(is_held_fn, weapon);
+    if (mIsGrabbing == 0u) {
+        mIsGrabbing = 1u;
+        const s32 flag =
+            botw::abi::call<s32>(0x029534d8u, static_cast<void*>(mActor), 53u, 0u, 0u, 0u);
+        mFlag6d = (held != 0 && flag == 0) ? 1u : 0u;
+        botw::abi::call<void>(0x029bf5b4u, this, weapon);
+        botw::abi::call<void>(0x029bf4b8u, this, static_cast<u32>(mFlag6d));
+        return;
+    }
+    if (botw::abi::call<s32>(0x02953444u, static_cast<void*>(mActor), 53u, 0u, 0u, 0u) != 0)
+        botw::abi::call<void>(0x029bf698u, this);
+    if (botw::abi::call<s32>(0x02953354u, static_cast<void*>(mActor), 53u, 0u, 0u, 0u) != 0)
+        botw::abi::call<void>(0x029bf7e0u, this);
+#endif
+}
+
 void GiantWeaponGrabAS::leave() {
 #if BOTW_GUEST_LAYOUT
     if (mIsGrabbing == 0)
@@ -71,6 +104,7 @@ void GiantWeaponGrabAS::leave() {
 
 BOTW_EXPORT(0x029bef14, &GiantWeaponGrabAS::destroy);
 BOTW_EXPORT(0x029bf3b0, &GiantWeaponGrabAS::enter);
+BOTW_EXPORT(0x029bf908, &GiantWeaponGrabAS::calc);
 BOTW_EXPORT(0x029bfa74, &GiantWeaponGrabAS::leave);
 
 } // namespace uking::behavior

@@ -9,6 +9,7 @@ class NoSensorBombLandNoise : public ksys::act::ai::Behavior {
   public:
     static NoSensorBombLandNoise* construct(NoSensorBombLandNoise* self, const InitArg* arg);
     void enter();
+    void calc();
 
   protected:
     BOTW_PAD(0x14, 0x0c);

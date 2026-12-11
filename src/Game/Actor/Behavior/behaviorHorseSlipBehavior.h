@@ -8,6 +8,8 @@ namespace uking::behavior {
 class HorseSlipBehavior : public ksys::act::ai::Behavior {
   public:
     static HorseSlipBehavior* construct(HorseSlipBehavior* self, const InitArg* arg);
+    void enter();
+    void leave();
 
   protected:
     be<u32> mParams[14];

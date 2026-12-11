@@ -11,6 +11,7 @@ class GiantDownReaction : public ksys::act::ai::Behavior {
     static GiantDownReaction* construct(GiantDownReaction* self, const InitArg* arg);
     static void destroy(GiantDownReaction* self, u32 flags);
     void enter();
+    void calc();
 
   protected:
     gptr<const be<s32>> mParam14;

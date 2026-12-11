@@ -8,6 +8,7 @@ namespace uking::behavior {
 class PlayerLandNoise : public ksys::act::ai::Behavior {
   public:
     static void destroy(PlayerLandNoise* self, u32 flags);
+    void calc();
 };
 BOTW_CHECK_SIZE(PlayerLandNoise, 0x14);
 

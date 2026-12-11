@@ -11,6 +11,7 @@ class LowCeilingController : public ksys::act::ai::Behavior {
     static LowCeilingController* construct(LowCeilingController* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter();
+    void calc();
     void leave();
 
   protected:

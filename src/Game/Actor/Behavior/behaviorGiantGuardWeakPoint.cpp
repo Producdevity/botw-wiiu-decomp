@@ -56,6 +56,19 @@ void GiantGuardWeakPoint::destroy(GiantGuardWeakPoint* self, u32 flags) {
 #endif
 }
 
+void GiantGuardWeakPoint::enter() {
+#if BOTW_GUEST_LAYOUT
+    const f32 timer = static_cast<f32>(static_cast<s32>(*mTimerParam));
+    mTimerA = timer;
+    mTimerB = timer;
+    mTimerC = -1.0f;
+    const u32 has_weak = botw::abi::call<u32>(0x02b5d8d0u, static_cast<void*>(mActor));
+    mFlagAC = static_cast<u8>(has_weak);
+    mFlagAD =
+        (has_weak != 0u) ? botw::abi::call<u8>(0x02b5c744u, static_cast<void*>(mActor), 1u) : 0u;
+#endif
+}
+
 void GiantGuardWeakPoint::leave() {
 #if BOTW_GUEST_LAYOUT
     botw::abi::tail_call<void>(0x02023bc8u, &mGuardState);
@@ -63,6 +76,7 @@ void GiantGuardWeakPoint::leave() {
 }
 
 BOTW_EXPORT(0x029bdd20, &GiantGuardWeakPoint::destroy);
+BOTW_EXPORT(0x029be0cc, &GiantGuardWeakPoint::enter);
 BOTW_EXPORT(0x029be7f0, &GiantGuardWeakPoint::leave);
 
 } // namespace uking::behavior

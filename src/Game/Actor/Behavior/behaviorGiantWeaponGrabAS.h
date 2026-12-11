@@ -9,6 +9,7 @@ class GiantWeaponGrabAS : public ksys::act::ai::Behavior {
   public:
     static void destroy(GiantWeaponGrabAS* self, u32 flags);
     void enter();
+    void calc();
     void leave();
 
   protected:
