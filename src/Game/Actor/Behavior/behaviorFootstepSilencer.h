@@ -8,6 +8,7 @@ namespace uking::behavior {
 class FootstepSilencer : public ksys::act::ai::Behavior {
   public:
     void enter();
+    void leave();
 };
 BOTW_CHECK_SIZE(FootstepSilencer, 0x14);
 

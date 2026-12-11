@@ -20,6 +20,8 @@ class SyncBodyASAndAnimalUnitAS : public ksys::act::ai::Behavior {
     BOTW_CHECK_OFFSET(SyncCallback, mVtable, 0x0c);
 
     static void destroy(SyncBodyASAndAnimalUnitAS* self, u32 flags);
+    void enter();
+    void leave();
     void loadParams();
 
   protected:
@@ -27,12 +29,15 @@ class SyncBodyASAndAnimalUnitAS : public ksys::act::ai::Behavior {
         be<u32> mSyncData;
         SyncCallback mCallback;
     };
+    BOTW_PAD(0x24, 0x10);
+    be<s32> mState;
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SyncBodyASAndAnimalUnitAS, mSyncData, 0x14);
         BOTW_CHECK_OFFSET(SyncBodyASAndAnimalUnitAS, mCallback, 0x14);
+        BOTW_CHECK_OFFSET(SyncBodyASAndAnimalUnitAS, mState, 0x34);
     }
 };
-BOTW_CHECK_SIZE(SyncBodyASAndAnimalUnitAS, 0x24);
+BOTW_CHECK_SIZE(SyncBodyASAndAnimalUnitAS, 0x38);
 
 } // namespace uking::behavior

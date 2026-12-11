@@ -39,6 +39,21 @@ void FootstepSilencer::enter() {
 #endif
 }
 
+void FootstepSilencer::leave() {
+#if BOTW_GUEST_LAYOUT
+    const auto* actor =
+        reinterpret_cast<const ActorFootstepView*>(static_cast<const void*>(mActor));
+    SoundHolderView* sound = actor->mSound;
+    if (!sound)
+        return;
+    FootstepCtrlView* footstep = sound->mFootstep;
+    if (!footstep)
+        return;
+    footstep->mFlags = static_cast<u16>(static_cast<u16>(footstep->mFlags) & ~0x10u);
+#endif
+}
+
 BOTW_EXPORT(0x0329dd18, &FootstepSilencer::enter);
+BOTW_EXPORT(0x0329dd48, &FootstepSilencer::leave);
 
 } // namespace uking::behavior

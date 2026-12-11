@@ -11,9 +11,12 @@ class BeastGanonLastBlowOffMes : public ksys::act::ai::Behavior {
     static void destroy(BeastGanonLastBlowOffMes* self, u32 flags);
     bool init_(sead::Heap* heap);
     void loadParams();
+    bool updateForPreDelete();
 
   protected:
-    BOTW_PAD(0x14, 0x4c);
+    BOTW_PAD(0x14, 0x28);
+    gptr<gptr<void>> mAtvUnitHolder;
+    BOTW_PAD(0x40, 0x20);
     gptr<const be<s32>> mDistXZ;
     gptr<const be<f32>> mSubsY;
     gptr<const be<f32>> mFrontAngle;
