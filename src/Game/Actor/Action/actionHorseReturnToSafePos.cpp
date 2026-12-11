@@ -69,11 +69,20 @@ void HorseReturnToSafePos::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+bool HorseReturnToSafePos::handleMessage_(const ksys::Message& message) {
+    const auto* msg_type = detail::vcallAt<const be<u32>*>(&message, 0x00, 0x24);
+    if (static_cast<u32>(*msg_type) != 0x03000010u)
+        return false;
+    mTimer = 0.0f;
+    return true;
+}
+
 BOTW_EXPORT(0x02285e84, &HorseReturnToSafePos::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022857b4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02285808, &HorseReturnToSafePos::init_);
 BOTW_EXPORT(0x02285810, &HorseReturnToSafePos::enter_);
 BOTW_EXPORT(0x02285ba8, &HorseReturnToSafePos::leave_);
+BOTW_EXPORT(0x02285ca0, &HorseReturnToSafePos::handleMessage_);
 BOTW_EXPORT(0x02285d18, &HorseReturnToSafePos::loadParams_);
 
 } // namespace uking::action

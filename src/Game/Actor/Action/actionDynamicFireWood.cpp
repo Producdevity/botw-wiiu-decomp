@@ -21,6 +21,15 @@ bool DynamicFireWood::init_(sead::Heap* heap) {
 void DynamicFireWood::leave_() { botw::abi::tail_call<void>(0x021d0cc4u, this); }
 void DynamicFireWood::loadParams_() { botw::abi::tail_call<void>(0x021d0cc8u, this); }
 
+bool DynamicFireWood::handleMessage_(const ksys::Message& message) {
+    const auto* msg_type = detail::vcallAt<const be<u32>*>(&message, 0x00, 0x24);
+    if (static_cast<u32>(*msg_type) == 0x080000beu && static_cast<u8>(mIsActive) == 0) {
+        mShouldDelete = 1;
+        return true;
+    }
+    return botw::abi::call<bool>(0x021d0d28u, this, &message);
+}
+
 void DynamicFireWood::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
     botw::abi::call<void>(0x021d0b50u, this);
@@ -49,6 +58,7 @@ BOTW_EXPORT(0x0217bbf0, &DynamicFireWood::calc_);
 BOTW_EXPORT(0x0217bbb8, &DynamicFireWood::init_);
 BOTW_EXPORT(0x0217bc64, &DynamicFireWood::leave_);
 BOTW_EXPORT(0x0217bc68, &DynamicFireWood::loadParams_);
+BOTW_EXPORT(0x0217bc6c, &DynamicFireWood::handleMessage_);
 BOTW_EXPORT(0x0217bb64, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021d0aa8u>);
 BOTW_EXPORT(0x0217bddc, &DynamicFireWood::checkDerivedRuntimeTypeInfo);
 

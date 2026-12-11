@@ -1,7 +1,35 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionDamagedTurn.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+void DamagedTurn::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    void* sub = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x3fc);
+    if (detail::readGlobal<u32>(0x10486254u) == 0) {
+        detail::writeGlobal<u32>(0x10486254u, 1u);
+        detail::writeGlobal<u32>(0x10486510u, 0x1002e548u);
+    }
+    if (sub == nullptr ||
+        detail::vcallAt<u32>(sub, 0x1c, 0x0c, detail::globalPtr(0x10486510u)) == 0) {
+        botw::abi::call<void>(0x030ea2e0u, this);
+        return;
+    }
+
+    if (static_cast<u8>(mASName_s.cstr()[0]) != detail::readGlobal<u8>(0x10263a00u)) {
+        detail::vcallAt<void>(&mASName_s, 0x04, 0x1c);
+        botw::abi::call<void>(0x037946f0u, this, mASName_s.cstr(), 0u, 0u, 0u,
+                              detail::readGlobal<f32>(0x1002e560u));
+    }
+
+    detail::vcallAt<void>(sub, 0x1c, 0xec, &mTurnDir);
+    mTurnDir.x = -static_cast<f32>(mTurnDir.x);
+    mTurnDir.y = -static_cast<f32>(mTurnDir.y);
+    mTurnDir.z = -static_cast<f32>(mTurnDir.z);
+    botw::abi::call<void>(0x02b7f998u, mSub30, detail::ptrOf(mActor));
+}
 
 void DamagedTurn::loadParams_() {
     getStaticParam(&mRotSpeed_s, "RotSpeed");
@@ -18,6 +46,7 @@ bool DamagedTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 }
 
 BOTW_EXPORT(0x0214ed18, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x0214ed74, &DamagedTurn::enter_);
 BOTW_EXPORT(0x0214f0c4, &DamagedTurn::loadParams_);
 BOTW_EXPORT(0x0214f26c, &DamagedTurn::checkDerivedRuntimeTypeInfo);
 

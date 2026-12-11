@@ -24,6 +24,25 @@ bool DemoVoiceTrigger::init_(sead::Heap* heap) {
     return true;
 }
 
+void DemoVoiceTrigger::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::GuestLocal<sead::SafeString> label(sead::SafeString::fromGuestAddr(0x10263a00u));
+    if (getDynamicParam(label.ptr(), "Label"))
+        botw::abi::call<void>(0x030b0cb8u, &mLabel_d, label.ptr());
+
+    botw::GuestLocal<sead::SafeString> actor_inst(sead::SafeString::fromGuestAddr(0x10263a00u));
+    if (getDynamicParam(actor_inst.ptr(), "ActorInstance"))
+        botw::abi::call<void>(0x030b0cb8u, &mActorInstance_d, actor_inst.ptr());
+
+    botw::GuestLocal<gptr<be<bool>>> is_hide;
+    *is_hide = nullptr;
+    if (getDynamicParam(is_hide.ptr(), "IsHideCaption"))
+        mIsHideCaption_d = *is_hide;
+
+    botw::abi::call<void>(0x03265390u, this, &mLabel_d, &mActorInstance_d,
+                          detail::readField<u8>(detail::ptrOf(mIsHideCaption_d), 0x0));
+}
+
 void DemoVoiceTrigger::calc_() {
     u8 val_1 = detail::readField<u8>(this, 0x28);
     if (val_1 == 0) {
@@ -109,6 +128,7 @@ void DemoVoiceTrigger::leave_() {
 }
 
 BOTW_EXPORT(0x03265854, &DemoVoiceTrigger::init_);
+BOTW_EXPORT(0x03265878, &DemoVoiceTrigger::enter_);
 BOTW_EXPORT(0x03265d3c, &DemoVoiceTrigger::calc_);
 BOTW_EXPORT(0x03265dd8, &DemoVoiceTrigger::leave_);
 BOTW_EXPORT(0x03265df0, &DemoVoiceTrigger::loadParams_);

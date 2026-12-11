@@ -8,6 +8,7 @@ namespace uking::action {
 class CameraRumbleLoop : public ksys::act::ai::Action {
   public:
     void loadParams_();
+    bool handleMessage_(const ksys::Message* message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

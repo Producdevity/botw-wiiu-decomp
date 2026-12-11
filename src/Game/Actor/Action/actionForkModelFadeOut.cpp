@@ -29,11 +29,20 @@ void ForkModelFadeOut::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::writeField<u8>(detail::ptrOf(mActor), 0x434, static_cast<u8>(1u));
 }
 
+bool ForkModelFadeOut::handleMessage_(const ksys::Message& message) {
+    const auto* msg_type = detail::vcallAt<const be<u32>*>(&message, 0x00, 0x24);
+    if (static_cast<u32>(*msg_type) != 0x03000010u)
+        return false;
+    botw::abi::call<void>(0x0221da90u, this);
+    return true;
+}
+
 BOTW_EXPORT(0x02212b50, &ForkModelFadeOut::enter_);
 BOTW_EXPORT(0x02212b4c, &ForkModelFadeOut::init_);
 BOTW_EXPORT(0x02212b88, &ForkModelFadeOut::calc_);
 BOTW_EXPORT(0x02212b8c, &ForkModelFadeOut::leave_);
 BOTW_EXPORT(0x02212b90, &ForkModelFadeOut::loadParams_);
+BOTW_EXPORT(0x02212b94, &ForkModelFadeOut::handleMessage_);
 BOTW_EXPORT(0x02212af8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221d998u>);
 BOTW_EXPORT(0x02212ce0, &ForkModelFadeOut::checkDerivedRuntimeTypeInfo);
 

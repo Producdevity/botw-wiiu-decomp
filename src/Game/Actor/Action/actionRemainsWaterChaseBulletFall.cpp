@@ -16,11 +16,20 @@ BOTW_CHECK_OFFSET(ChaseBulletRigidBodyView, mFlags, 0x50);
 struct ChaseBulletActorView {
     BOTW_PAD(0x00, 0xf4);
     gptr<ChaseBulletRigidBodyView> mRigidBody;
-    BOTW_PAD(0xf8, 0x29c);
+    BOTW_PAD(0xf8, 0x11c);
+    be<f32> mPosY;
+    BOTW_PAD(0x218, 0x17c);
     gptr<void> mModel;
+    BOTW_PAD(0x398, 0x9f);
+    be<u8> mIsInWater;
+    BOTW_PAD(0x438, 0x3c);
+    be<f32> mWaterSurfaceY;
 };
 BOTW_CHECK_OFFSET(ChaseBulletActorView, mRigidBody, 0xf4);
+BOTW_CHECK_OFFSET(ChaseBulletActorView, mPosY, 0x214);
 BOTW_CHECK_OFFSET(ChaseBulletActorView, mModel, 0x394);
+BOTW_CHECK_OFFSET(ChaseBulletActorView, mIsInWater, 0x437);
+BOTW_CHECK_OFFSET(ChaseBulletActorView, mWaterSurfaceY, 0x474);
 
 struct MemberFuncRef {
     be<u32> mDelta;
@@ -93,9 +102,35 @@ void RemainsWaterChaseBulletFall::leave_() {
         rb->mFlags = static_cast<u32>(rb->mFlags) & ~0x00100000u;
 }
 
+bool RemainsWaterChaseBulletFall::isFinished() {
+    auto* actor = reinterpret_cast<ChaseBulletActorView*>(detail::ptrOf(mActor));
+    if (botw::abi::call<u32>(0x02c1b6c0u, actor, 0u) != 0)
+        return true;
+
+    const f32 in_water_depth = static_cast<f32>(*detail::ptrOf(mInWaterDepth_s));
+    if (!(in_water_depth < 0.0f)) {
+        if (static_cast<u8>(actor->mIsInWater) == 0) {
+            if (!(0.0f < in_water_depth))
+                return true;
+        } else {
+            const f32 submerge =
+                static_cast<f32>(actor->mWaterSurfaceY) - static_cast<f32>(actor->mPosY);
+            if (!(submerge < in_water_depth))
+                return true;
+        }
+    }
+
+    if (static_cast<f32>(*detail::ptrOf(mEndTimer_s)) > 0.0f) {
+        if (!(static_cast<f32>(mRemainTime) > 1.1920928955078125e-07f))
+            return true;
+    }
+    return false;
+}
+
 BOTW_EXPORT(0x0237ef94, &RemainsWaterChaseBulletFall::enter_);
 BOTW_EXPORT(0x0237f078, &RemainsWaterChaseBulletFall::calc_);
 BOTW_EXPORT(0x0237f094, &RemainsWaterChaseBulletFall::leave_);
+BOTW_EXPORT(0x0237f19c, &RemainsWaterChaseBulletFall::isFinished);
 BOTW_EXPORT(0x0237f358, &RemainsWaterChaseBulletFall::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0237ed9c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0237edf0, &RemainsWaterChaseBulletFall::init_);

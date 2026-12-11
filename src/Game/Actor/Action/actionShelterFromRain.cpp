@@ -29,9 +29,20 @@ void ShelterFromRain::calc_() {
     detail::writeField<u8>(this, 0x29, static_cast<u8>(0u));
 }
 
+bool ShelterFromRain::handleMessage_(const ksys::Message* message) {
+    if (!message)
+        return false;
+    const auto* msg_type = detail::vcallAt<const be<u32>*>(message, 0x00, 0x24);
+    if (static_cast<u32>(*msg_type) != 0x08000076u)
+        return false;
+    mIsInRain = 0;
+    return true;
+}
+
 BOTW_EXPORT(0x023ac7c8, &ShelterFromRain::calc_);
 BOTW_EXPORT(0x023ac7c4, &ShelterFromRain::enter_);
 BOTW_EXPORT(0x023ac800, &ShelterFromRain::loadParams_);
+BOTW_EXPORT(0x023ac840, &ShelterFromRain::handleMessage_);
 
 BOTW_EXPORT(0x023ac7fc, &ShelterFromRain::leave_);
 BOTW_EXPORT(0x023aca8c, &ShelterFromRain::checkDerivedRuntimeTypeInfo);

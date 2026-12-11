@@ -5,6 +5,70 @@
 
 namespace uking::action {
 
+namespace {
+
+struct PlayerRefView {
+    be<u8> mFlag0{};
+    BOTW_PAD(0x01, 0x03);
+    gptr<void> mPtr4{};
+    be<u8> mFlag8{};
+    BOTW_PAD(0x09, 0x03);
+};
+BOTW_CHECK_SIZE(PlayerRefView, 0x0c);
+
+struct LocalFixedString128 {
+    gptr<char> mStringTop{};
+    be<u32> mVtable{};
+    be<s32> mBufferSize{};
+    char mBuffer[128]{};
+};
+BOTW_CHECK_SIZE(LocalFixedString128, 0x8c);
+
+void initFixedString128(LocalFixedString128* s) {
+    s->mStringTop = s->mBuffer;
+    s->mVtable = 0x10263950u;
+    s->mBufferSize = 128;
+    botw::abi::call<void>(0x030b0fbcu, s);
+    *detail::ptrOf(s->mStringTop) = static_cast<char>(detail::readGlobal<u8>(0x10263a00u));
+    s->mVtable = 0x100b9b68u;
+}
+
+} // namespace
+
+void WarpPLToPosAndResetGimmick::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::GuestLocal<PlayerRefView> player_ref;
+    player_ref->mFlag8 = 0;
+    player_ref->mPtr4 = nullptr;
+    player_ref->mFlag0 = 0;
+    botw::abi::call<void>(0x02d41c94u, player_ref.ptr());
+
+    botw::GuestLocal<sead::Vector3f> rot;
+    const f32 zero = detail::readGlobal<f32>(0x100b9ba0u);
+    rot->x = zero;
+    rot->y = static_cast<f32>(*detail::ptrOf(mRotationY_d));
+    rot->z = zero;
+
+    botw::GuestLocal<be<u32>> opt0;
+    *opt0 = 0u;
+    botw::GuestLocal<be<s32>> opt1;
+    *opt1 = static_cast<s32>(*detail::ptrOf(mSystemResetOption_d));
+
+    void* player = botw::abi::call<void*>(0x030e85ccu, player_ref.ptr());
+    void* mgr = detail::readGlobalPtr(0x10463ee8u);
+    if (botw::abi::call<u32>(0x02c585b8u, mgr, opt0.ptr(), opt1.ptr(),
+                             detail::ptrOf(mDestination_d), rot.ptr(), player,
+                             &mAdditionalResetActor_d, 0u) == 0) {
+        botw::GuestLocal<LocalFixedString128> str1;
+        initFixedString128(str1.ptr());
+        botw::GuestLocal<LocalFixedString128> str2;
+        initFixedString128(str2.ptr());
+        botw::abi::call<void>(0x031f6aa0u, detail::ptrOf(mActor), str1.ptr(), str2.ptr());
+        botw::abi::call<void>(0x030ea2e0u, this);
+    }
+    botw::abi::call<void>(0x031f9d70u, player_ref.ptr(), 2u);
+}
+
 void WarpPLToPosAndResetGimmick::loadParams_() {
     getDynamicParam(&mRotationY_d, "RotationY");
     getDynamicParam(&mDestination_d, "Destination");
@@ -41,6 +105,7 @@ void WarpPLToPosAndResetGimmick::calc_() {
     detail::setFinished(this);
 }
 
+BOTW_EXPORT(0x02453a04, &WarpPLToPosAndResetGimmick::enter_);
 BOTW_EXPORT(0x02453b4c, &WarpPLToPosAndResetGimmick::calc_);
 BOTW_EXPORT(0x02453bc8, &WarpPLToPosAndResetGimmick::loadParams_);
 

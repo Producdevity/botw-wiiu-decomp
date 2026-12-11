@@ -34,8 +34,17 @@ void DragonItemInCarryBox::calc_() {
     detail::writeField<u8>(detail::ptrOf(mActor), 0x431, static_cast<u8>(1u));
 }
 
+bool DragonItemInCarryBox::handleMessage_(const ksys::Message& message) {
+    const auto* msg_type = detail::vcallAt<const be<u32>*>(&message, 0x00, 0x24);
+    if (static_cast<u32>(*msg_type) != 0x03000009u)
+        return false;
+    *detail::ptrOf(mIsInsideObserverArea_a) = true;
+    return true;
+}
+
 BOTW_EXPORT(0x0216b04c, &DragonItemInCarryBox::calc_);
 BOTW_EXPORT(0x0216b088, &DragonItemInCarryBox::loadParams_);
+BOTW_EXPORT(0x0216b0dc, &DragonItemInCarryBox::handleMessage_);
 BOTW_EXPORT(0x0216b044, &DragonItemInCarryBox::init_);
 BOTW_EXPORT(0x0216b048, &DragonItemInCarryBox::enter_);
 BOTW_EXPORT(0x0216b084, &DragonItemInCarryBox::leave_);
