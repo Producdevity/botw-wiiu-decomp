@@ -10,10 +10,19 @@ class AssassinMiddleDlcGrabAdapter : public ksys::act::ai::Ai {
     bool isFinished() const;
     bool isFailed() const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0xc]{};
+    u8 mPad20[0x4]{};
+    gptr<void> mTargetLink{};
+    be<u8> mIsMatched{};
+    u8 mPad29[3]{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(AssassinMiddleDlcGrabAdapter, mTargetLink, 0x24);
+        BOTW_CHECK_OFFSET(AssassinMiddleDlcGrabAdapter, mIsMatched, 0x28);
+    }
 };
 BOTW_CHECK_SIZE(AssassinMiddleDlcGrabAdapter, 0x2c);
 

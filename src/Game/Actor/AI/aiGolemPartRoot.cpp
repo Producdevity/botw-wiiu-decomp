@@ -1,8 +1,131 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGolemPartRoot.h"
+
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace {
+
+using PartTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104864c8u, 0x104864ccu, 0x10102b10u>;
+
+struct ParamEntryView {
+    BOTW_PAD(0x0, 0x40);
+    sead::SafeString name;
+};
+BOTW_CHECK_OFFSET(ParamEntryView, name, 0x40);
+
+struct ParamListView {
+    BOTW_PAD(0x0, 0x240);
+    be<u32> count;
+    gptr<gptr<ParamEntryView>> entries;
+};
+BOTW_CHECK_OFFSET(ParamListView, count, 0x240);
+BOTW_CHECK_OFFSET(ParamListView, entries, 0x244);
+
+struct ActorSub39cView {
+    BOTW_PAD(0x0, 0x78);
+    gptr<ParamListView> list78;
+};
+BOTW_CHECK_OFFSET(ActorSub39cView, list78, 0x78);
+
+struct GolemPartActorView {
+    BOTW_PAD(0x0, 0x1f8);
+    be<u32> mtx1f8;
+    BOTW_PAD(0x1fc, 0x1a0);
+    gptr<ActorSub39cView> sub39c;
+    BOTW_PAD(0x3a0, 0x114);
+    be<u32> sub4b4;
+    BOTW_PAD(0x4b8, 0x344);
+    be<u32> sub7fc;
+};
+BOTW_CHECK_OFFSET(GolemPartActorView, mtx1f8, 0x1f8);
+BOTW_CHECK_OFFSET(GolemPartActorView, sub39c, 0x39c);
+BOTW_CHECK_OFFSET(GolemPartActorView, sub4b4, 0x4b4);
+BOTW_CHECK_OFFSET(GolemPartActorView, sub7fc, 0x7fc);
+
+struct GlobalCtxView {
+    BOTW_PAD(0x0, 0x10);
+    gptr<void> field10;
+};
+BOTW_CHECK_OFFSET(GlobalCtxView, field10, 0x10);
+
+struct SpawnParamPack {
+    be<u32> header0{};
+    u8 body[0xc4]{};
+    be<u32> tailC8{};
+};
+BOTW_CHECK_SIZE(SpawnParamPack, 0xcc);
+
+} // namespace
+
+bool GolemPartRoot::init_(sead::Heap* heap) {
+    if (botw::abi::call<u32>(0x02874c60u, this, heap) == 0u)
+        return false;
+
+    auto* actor = reinterpret_cast<GolemPartActorView*>(rawPtr(mActor));
+    auto* list = rawPtr(rawPtr(actor->sub39c)->list78);
+    auto* slot = rawPtr(list->entries);
+    if (static_cast<u32>(list->count) > 70u)
+        slot += 70;
+    auto* entry = rawPtr(*slot);
+    const sead::SafeString* name =
+        (entry != nullptr) ? &entry->name : botw::global_ptr_at<sead::SafeString, 0x10549fecu>();
+    if (name->cstr()[0] == '\0')
+        return true;
+
+    botw::GuestLocal<SpawnParamPack> pack{};
+    pack.ptr()->header0 = 0u;
+    pack.ptr()->tailC8 = 0x10102af0u;
+    botw::abi::call<void>(0x031f9818u, pack.ptr()->body);
+
+    {
+        botw::GuestLocal<sead::SafeString> key(rodataStr<0x10102b24u>("Mtx"));
+        botw::abi::call<void>(0x031f9870u, pack.ptr()->body,
+                              &reinterpret_cast<GolemPartActorView*>(rawPtr(mActor))->mtx1f8,
+                              key.ptr(), 48u, 7u);
+    }
+    {
+        botw::GuestLocal<be<f32>> val(10.0f);
+        botw::GuestLocal<sead::SafeString> key(rodataStr<0x10102b28u>("Radius"));
+        botw::abi::call<void>(0x031f9870u, pack.ptr()->body, val.ptr(), key.ptr(), 4u, 2u);
+    }
+    {
+        botw::GuestLocal<be<u8>> flag(1u);
+        botw::GuestLocal<sead::SafeString> key(rodataStr<0x10102b34u>("FlagA"));
+        botw::abi::call<void>(0x031f9870u, pack.ptr()->body, flag.ptr(), key.ptr(), 1u, 3u);
+    }
+    botw::abi::call<void>(0x037b55a4u, pack.ptr(), static_cast<f32>(*rawPtr(mChemFieldScale_s)));
+    {
+        botw::GuestLocal<be<u8>> flag(0u);
+        botw::GuestLocal<sead::SafeString> key(rodataStr<0x10102b44u>("FlagB"));
+        botw::abi::call<void>(0x031f9870u, pack.ptr()->body, flag.ptr(), key.ptr(), 1u, 3u);
+    }
+
+    virtualCall<void>(name, 0x4u, 2);
+    auto* mgr = rawPtr(botw::global_at<gptr<void>, 0x1047c2b8u>());
+    auto* ctx =
+        reinterpret_cast<GlobalCtxView*>(rawPtr(botw::global_at<gptr<void>, 0x10463f6cu>()));
+    void* spawned = botw::abi::call<void*>(0x037b5cb8u, mgr, name->cstr(), rawPtr(ctx->field10),
+                                           pack.ptr(), 1u, 0u);
+    if (spawned == nullptr)
+        return botw::abi::call<u32>(0x0294ba8cu) != 0u;
+
+    if (auto* golem_part =
+            reinterpret_cast<GolemPartActorView*>(dynamicCast<PartTypeNode>(spawned, 0xe8u))) {
+        if (auto* self_part = reinterpret_cast<GolemPartActorView*>(
+                dynamicCast<PartTypeNode>(rawPtr(mActor), 0xe8u))) {
+            if (botw::abi::call<u32>(0x0378da88u, &self_part->sub4b4) != 0u) {
+                botw::abi::call<void>(0x02005108u, golem_part, &self_part->sub4b4);
+                botw::abi::call<void>(0x02005050u, golem_part, &self_part->sub4b4);
+            }
+        }
+        botw::abi::call<void>(0x0378dce8u, &golem_part->sub7fc, rawPtr(mActor), 0u);
+        botw::abi::call<void>(0x0378dce8u, &mSub74, golem_part, 0u);
+    }
+    return true;
+}
 
 void GolemPartRoot::loadParams_() {
     botw::abi::call<void>(0x028750e4u, this); // base::loadParams_
@@ -24,6 +147,7 @@ bool GolemPartRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10102aa0u>>(type);
 }
 
+BOTW_EXPORT(0x0265d33c, &GolemPartRoot::init_);
 BOTW_EXPORT(0x0265d7e8, &GolemPartRoot::loadParams_);
 
 BOTW_EXPORT(0x0265d7e4, &GolemPartRoot::leave_);

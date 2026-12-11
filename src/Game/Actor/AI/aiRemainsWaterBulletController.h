@@ -8,6 +8,7 @@ namespace uking::ai {
 class RemainsWaterBulletController : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
@@ -26,6 +27,8 @@ class RemainsWaterBulletController : public ksys::act::ai::Ai {
     gptr<const sead::Vector3f> mInsideAreaCenter_s{};
     gptr<const sead::Vector3f> mInsideAreaWidth_s{};
     gptr<void> mRemainsWaterBattleInfo_a{};
+    be<s32> mChaseBulletCounts[4]{};
+    be<s32> mExplodeBulletCounts[4]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(RemainsWaterBulletController, mInsideAreaRadius_s, 0x30);
@@ -40,8 +43,10 @@ class RemainsWaterBulletController : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(RemainsWaterBulletController, mInsideAreaCenter_s, 0x64);
         BOTW_CHECK_OFFSET(RemainsWaterBulletController, mInsideAreaWidth_s, 0x68);
         BOTW_CHECK_OFFSET(RemainsWaterBulletController, mRemainsWaterBattleInfo_a, 0x6c);
+        BOTW_CHECK_OFFSET(RemainsWaterBulletController, mChaseBulletCounts, 0x70);
+        BOTW_CHECK_OFFSET(RemainsWaterBulletController, mExplodeBulletCounts, 0x80);
     }
 };
-BOTW_CHECK_SIZE(RemainsWaterBulletController, 0x70);
+BOTW_CHECK_SIZE(RemainsWaterBulletController, 0x90);
 
 } // namespace uking::ai

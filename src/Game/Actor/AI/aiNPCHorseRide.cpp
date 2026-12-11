@@ -17,13 +17,88 @@ struct HorseLinkHolder {
     u8 flag8;
     u8 pad9[3];
 };
+BOTW_CHECK_SIZE(HorseLinkHolder, 0x0c);
 
-struct HorseParamPack {
-    u8 entries[32 * 52];
-    be<s32> count;
+struct HorseLinkOwner {
+    BOTW_PAD(0x0, 0x8);
+    gptr<void> mgr;
+    be<s32> handleId;
+    be<u8> handleFlag;
+    u8 pad11[3];
+};
+BOTW_CHECK_OFFSET(HorseLinkOwner, mgr, 0x8);
+BOTW_CHECK_OFFSET(HorseLinkOwner, handleId, 0xc);
+BOTW_CHECK_OFFSET(HorseLinkOwner, handleFlag, 0x10);
+
+struct ActorFlagSub4fc {
+    be<u32> flags;
 };
 
+struct ActorSub390 {
+    BOTW_PAD(0x0, 0xd0);
+    be<u16> flagsD0;
+};
+BOTW_CHECK_OFFSET(ActorSub390, flagsD0, 0xd0);
+
+struct RideActorView {
+    BOTW_PAD(0x0, 0xfc);
+    be<u32> fieldFc;
+    BOTW_PAD(0x100, 0x290);
+    gptr<ActorSub390> sub390;
+    BOTW_PAD(0x394, 0x168);
+    gptr<ActorFlagSub4fc> sub4fc;
+};
+BOTW_CHECK_OFFSET(RideActorView, fieldFc, 0xfc);
+BOTW_CHECK_OFFSET(RideActorView, sub390, 0x390);
+BOTW_CHECK_OFFSET(RideActorView, sub4fc, 0x4fc);
+
+using ActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x1012ef6cu>;
+
 } // namespace
+
+void NPCHorseRide::leave_() {
+    auto* actor = reinterpret_cast<RideActorView*>(rawPtr(mActor));
+    bool should_leave = static_cast<u32>(actor->fieldFc) != 0u;
+    if (!should_leave) {
+        if (auto* sub = rawPtr(actor->sub4fc))
+            should_leave = ((static_cast<u32>(sub->flags) >> 17) & 1u) != 0u;
+    }
+    if (!should_leave) {
+        should_leave = ((static_cast<u16>(rawPtr(actor->sub390)->flagsD0) >> 5) & 1u) != 0u;
+    }
+    if (!should_leave)
+        return;
+
+    if (virtualCall<void*>(actor, 0xe8u, 129) != nullptr) {
+        botw::GuestLocal<HorseLinkHolder> ref{};
+        ref.ptr()->flag0 = 0;
+        ref.ptr()->ptr4 = 0;
+        ref.ptr()->flag8 = 0;
+
+        auto* owner = virtualCall<HorseLinkOwner*>(rawPtr(mActor), 0xe8u, 129);
+        if (static_cast<s32>(owner->handleId) != -1) {
+            void* lock = botw::abi::call<void*>(0x0378d87cu, rawPtr(owner->mgr));
+            void* target = botw::abi::call<void*>(0x0378d8dcu, rawPtr(owner->mgr),
+                                                  static_cast<s32>(owner->handleId),
+                                                  static_cast<u32>(owner->handleFlag));
+            if (target != nullptr) {
+                target = dynamicCast<ActorTypeNode>(target, 0xe8u);
+                botw::abi::call<void>(0x031f9dc0u, ref.ptr(), target);
+            }
+            if (lock != nullptr)
+                botw::abi::call<void>(0x030bb69cu, lock);
+        } else {
+            botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+        }
+
+        botw::GuestLocal<be<u32>> msg_id{};
+        *msg_id.ptr() = 0x03800007u;
+        void* dst = botw::abi::call<void*>(0x030e0414u, ref.ptr());
+        botw::abi::call<void>(0x03799f3cu, rawPtr(mActor), dst, msg_id.ptr(), rawPtr(mActor), 1u);
+        botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+    }
+    botw::abi::call<void>(0x032ddb44u, this);
+}
 
 bool NPCHorseRide::init_(sead::Heap* heap) {
     if (!botw::abi::call<bool>(0x032dd818u, this, heap))
@@ -54,6 +129,7 @@ bool NPCHorseRide::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 bool NPCHorseRide::hasPreDeleteCb() { return true; }
 
 BOTW_EXPORT(0x027a0fe8, &NPCHorseRide::init_);
+BOTW_EXPORT(0x027a38ac, &NPCHorseRide::leave_);
 BOTW_EXPORT(0x027a3a7c, &NPCHorseRide::loadParams_);
 BOTW_EXPORT(0x027a455c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x027a461c, &NPCHorseRide::checkDerivedRuntimeTypeInfo);

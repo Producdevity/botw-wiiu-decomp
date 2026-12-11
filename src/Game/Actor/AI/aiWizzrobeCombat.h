@@ -8,6 +8,7 @@ namespace uking::ai {
 class WizzrobeCombat : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:
@@ -22,6 +23,12 @@ class WizzrobeCombat : public ksys::act::ai::Ai {
     gptr<const sead::Vector3f> mTargetOffset_s{};
     gptr<be<s32>> mSummonCount_a{};
     gptr<be<bool>> mIsWizzrobeInBattleAreaFlag_a{};
+    be<u32> mSub50{};
+    be<u8> mFlag54{};
+    u8 mPad55[0x2c3]{};
+    be<u8> mFlag318{};
+    be<u8> mFlag319{};
+    u8 mPad31a[2]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WizzrobeCombat, mWeatherMagicRate_s, 0x20);
@@ -35,8 +42,12 @@ class WizzrobeCombat : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(WizzrobeCombat, mTargetOffset_s, 0x44);
         BOTW_CHECK_OFFSET(WizzrobeCombat, mSummonCount_a, 0x48);
         BOTW_CHECK_OFFSET(WizzrobeCombat, mIsWizzrobeInBattleAreaFlag_a, 0x4c);
+        BOTW_CHECK_OFFSET(WizzrobeCombat, mSub50, 0x50);
+        BOTW_CHECK_OFFSET(WizzrobeCombat, mFlag54, 0x54);
+        BOTW_CHECK_OFFSET(WizzrobeCombat, mFlag318, 0x318);
+        BOTW_CHECK_OFFSET(WizzrobeCombat, mFlag319, 0x319);
     }
 };
-BOTW_CHECK_SIZE(WizzrobeCombat, 0x50);
+BOTW_CHECK_SIZE(WizzrobeCombat, 0x31c);
 
 } // namespace uking::ai

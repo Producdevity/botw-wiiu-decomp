@@ -39,7 +39,79 @@ struct OwnerView {
 };
 BOTW_CHECK_OFFSET(OwnerView, flag2ec, 0x2ec);
 
+struct GlobalCtxView {
+    BOTW_PAD(0x00, 0x10);
+    gptr<void> field10{};
+};
+BOTW_CHECK_OFFSET(GlobalCtxView, field10, 0x10);
+
+struct IronBallInitActorView {
+    BOTW_PAD(0x00, 0x70c);
+    gptr<void> field70c{};
+};
+BOTW_CHECK_OFFSET(IronBallInitActorView, field70c, 0x70c);
+
+struct SpawnParamPack {
+    be<u32> header0{};
+    u8 body[0xc4]{};
+    be<u32> tailC8{};
+};
+BOTW_CHECK_SIZE(SpawnParamPack, 0xcc);
+
+using SpawnedTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104864c8u, 0x104864ccu, 0x1013fb00u>;
+using IronBallActorTypeNode =
+    sead::RuntimeTypeInfo::TypeNode<0x10485ce0u, 0x10485ce4u, 0x1013fa78u>;
+
 } // namespace
+
+bool PriestBossIronBallRoot::init_(sead::Heap* heap) {
+    if (botw::abi::call<u32>(0x027fea28u, this, heap) == 0u)
+        return false;
+
+    if (botw::abi::call<u32>(0x0294ba8cu) == 0u) {
+        botw::GuestLocal<SpawnParamPack> pack{};
+        pack.ptr()->header0 = 0u;
+        pack.ptr()->tailC8 = 0x1013fa58u;
+        botw::abi::call<void>(0x031f9818u, pack.ptr()->body);
+
+        {
+            botw::GuestLocal<be<u32>> val(*rawPtr(mParam24));
+            botw::GuestLocal<sead::SafeString> key(rodataStr<0x1013fb60u>("Param0"));
+            botw::abi::call<void>(0x031f9870u, pack.ptr()->body, val.ptr(), key.ptr(), 4u, 0u);
+        }
+        {
+            botw::GuestLocal<be<u32>> val(*rawPtr(mParam28));
+            botw::GuestLocal<sead::SafeString> key(rodataStr<0x1013fb78u>("Param1"));
+            botw::abi::call<void>(0x031f9870u, pack.ptr()->body, val.ptr(), key.ptr(), 4u, 0u);
+        }
+        {
+            botw::GuestLocal<be<u32>> val(*rawPtr(mParam2c));
+            botw::GuestLocal<sead::SafeString> key(rodataStr<0x1013fb6cu>("Param2"));
+            botw::abi::call<void>(0x031f9870u, pack.ptr()->body, val.ptr(), key.ptr(), 4u, 0u);
+        }
+
+        virtualCall<void>(&mActorName34, 0x4u, 2);
+        auto* mgr = rawPtr(botw::global_at<gptr<void>, 0x1047c2b8u>());
+        auto* ctx =
+            reinterpret_cast<GlobalCtxView*>(rawPtr(botw::global_at<gptr<void>, 0x10463f6cu>()));
+        void* spawned = botw::abi::call<void*>(0x037b5cb8u, mgr, mActorName34.cstr(),
+                                               rawPtr(ctx->field10), pack.ptr(), 1u, 0u);
+        if (spawned != nullptr) {
+            botw::abi::call<void>(0x0378dce8u, &mSub3c, spawned, 0u);
+            if (void* iron_ball = dynamicCast<SpawnedTypeNode>(spawned, 0xe8u)) {
+                botw::abi::call<void>(0x020050fcu, iron_ball, rawPtr(mActor));
+            }
+        }
+    }
+
+    auto* actor = reinterpret_cast<IronBallInitActorView*>(
+        dynamicCast<IronBallActorTypeNode>(rawPtr(mActor), 0xe8u));
+    if (!actor)
+        return false;
+
+    actor->field70c = &mSub1a0;
+    return true;
+}
 
 void PriestBossIronBallRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x027fea30u, this, params);
@@ -104,6 +176,7 @@ bool PriestBossIronBallRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1013fa28u>>(type);
 }
 
+BOTW_EXPORT(0x02827edc, &PriestBossIronBallRoot::init_);
 BOTW_EXPORT(0x028282c8, &PriestBossIronBallRoot::enter_);
 BOTW_EXPORT(0x0282ad20, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0282ad5c, &aiPostLeave);

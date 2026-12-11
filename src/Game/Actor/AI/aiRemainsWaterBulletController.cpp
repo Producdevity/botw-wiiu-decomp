@@ -5,6 +5,109 @@
 
 namespace uking::ai {
 
+namespace {
+
+struct FixedToken32 {
+    gptr<char> stringTop{};
+    be<u32> vtable{};
+    be<s32> bufferSize{};
+    char buf[32]{};
+};
+
+s32 calcSafeStringLength(const char* s) {
+    s32 len = 0;
+    while (s[len] != '\0') {
+        ++len;
+        if (len > 0x80000)
+            return 0;
+    }
+    return len;
+}
+
+void parseBulletCounts(const sead::SafeString& src_param, be<s32> (&dst)[4]) {
+    if (src_param.cstr()[0] == '\0')
+        return;
+
+    botw::GuestLocal<FixedToken32> token;
+    token->stringTop = token->buf;
+    token->vtable = 0x10263950u;
+    token->bufferSize = 32;
+    botw::abi::call<void>(0x030b0fbcu, token.ptr());
+    token->buf[0] = '\0';
+    token->vtable = 0x10149204u;
+
+    botw::GuestLocal<sead::SafeString> src(src_param.cstr());
+    botw::GuestLocal<sead::SafeString> delim(rodataStr<0x101492dcu>(","));
+
+    virtualCall<void>(src.ptr(), 0x4u, 2);
+    const s32 end_pos = calcSafeStringLength(src->cstr()) + 1;
+    s32 cur_pos = 0;
+    s32 idx = 0;
+
+    while (cur_pos != end_pos) {
+        virtualCall<void>(src.ptr(), 0x4u, 2);
+        const s32 cur_len = calcSafeStringLength(src->cstr());
+        if (cur_pos >= 0 && cur_pos <= cur_len) {
+            virtualCall<void>(token.ptr(), 0x4u, 2);
+            const s32 max_chars = static_cast<s32>(token->bufferSize) - 1;
+            char* out = rawPtr(token->stringTop);
+            s32 out_len = 0;
+            s32 next_pos = cur_pos + 1;
+            while (out_len <= max_chars) {
+                const char ch = src->cstr()[cur_pos];
+                if (ch == '\0')
+                    break;
+                virtualCall<void>(delim.ptr(), 0x4u, 2);
+                const char* d = delim->cstr();
+                bool is_delim = false;
+                for (u32 k = 0; k <= 0x80000u; ++k) {
+                    if (d[k] == '\0')
+                        break;
+                    if (d[k] == ch) {
+                        is_delim = true;
+                        break;
+                    }
+                }
+                if (is_delim)
+                    break;
+                out[out_len++] = ch;
+                ++cur_pos;
+                ++next_pos;
+            }
+            out[out_len] = '\0';
+            cur_pos = next_pos;
+        }
+
+        if (rawPtr(token->stringTop)[0] != '\0') {
+            botw::GuestLocal<be<s32>> parsed;
+            if (botw::abi::call<u32>(0x030b3e18u, parsed.ptr(), token.ptr(), -1) != 0u) {
+                const s32 val = static_cast<s32>(*parsed.ptr());
+                if (static_cast<u32>(idx) < 4u)
+                    dst[idx] = val;
+                else
+                    dst[0] = val;
+                ++idx;
+                if (idx >= 4)
+                    break;
+            }
+        }
+    }
+}
+
+} // namespace
+
+bool RemainsWaterBulletController::init_(sead::Heap* heap) {
+    (void)heap;
+    for (u32 i = 0; i < 4u; ++i)
+        mChaseBulletCounts[i] = 1;
+    for (u32 i = 0; i < 4u; ++i)
+        mExplodeBulletCounts[i] = 1;
+
+    parseBulletCounts(mChaseBulletNum_s, mChaseBulletCounts);
+    parseBulletCounts(mExplodeBulletNum_s, mExplodeBulletCounts);
+    return true;
+}
+
 bool RemainsWaterBulletController::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -62,6 +165,7 @@ void RemainsWaterBulletController::loadParams_() {
     getAITreeVariable(&mRemainsWaterBattleInfo_a, "RemainsWaterBattleInfo");
 }
 
+BOTW_EXPORT(0x02865268, &RemainsWaterBulletController::init_);
 BOTW_EXPORT(0x02865b60, &RemainsWaterBulletController::enter_);
 BOTW_EXPORT(0x02867a8c, &RemainsWaterBulletController::leave_);
 BOTW_EXPORT(0x02867ad4, &RemainsWaterBulletController::loadParams_);
