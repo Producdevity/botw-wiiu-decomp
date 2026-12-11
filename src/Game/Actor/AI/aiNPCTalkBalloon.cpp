@@ -18,6 +18,14 @@ bool NPCTalkBalloon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10132290u>>(type);
 }
 
+void NPCTalkBalloon::loadParams_() {
+    getStaticParam(&mDurationTime_s, "DurationTime");
+    getStaticParam(&mDelayFrame_s, "DelayFrame");
+    getDynamicParam(&mMessageId_d, "MessageId");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x027ca1bc, &NPCTalkBalloon::loadParams_);
 BOTW_EXPORT(0x027c96a4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x027ca158, &NPCTalkBalloon::leave_);
 BOTW_EXPORT(0x027cad40, &aiHandlePendingChildChange);

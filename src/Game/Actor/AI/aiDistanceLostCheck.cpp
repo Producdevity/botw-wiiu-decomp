@@ -16,6 +16,14 @@ bool DistanceLostCheck::isFinished() const { return forwardChildBool<0x2cu>(this
 
 bool DistanceLostCheck::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
 
+void DistanceLostCheck::loadParams_() {
+    getStaticParam(&mLostTimer_s, "LostTimer");
+    getStaticParam(&mAddAwarenessRangeType_s, "AddAwarenessRangeType");
+    getStaticParam(&mLostRange_s, "LostRange");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x02565bac, &DistanceLostCheck::loadParams_);
 BOTW_EXPORT(0x025654ac, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x025662e8, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02566324, &aiPostLeave);

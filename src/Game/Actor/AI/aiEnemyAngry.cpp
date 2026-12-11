@@ -9,6 +9,12 @@ bool EnemyAngry::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100e76d8u>>(type);
 }
 
+void EnemyAngry::loadParams_() {
+    getStaticParam(&mTurnAng_s, "TurnAng");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0258ee0c, &EnemyAngry::loadParams_);
 BOTW_EXPORT(0x0258e9c8, (&constructAiZero<EnemyAngry, kAiCtor, 0x100e7768u>));
 BOTW_EXPORT(0x0258f4d0, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0258f50c, &aiPostLeave);

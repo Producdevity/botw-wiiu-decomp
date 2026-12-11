@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class SubsAngleSelect : public ksys::act::ai::Ai {
   public:
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     bool isFinished() const;
@@ -14,7 +15,17 @@ class SubsAngleSelect : public ksys::act::ai::Ai {
     bool isFailed() const;
 
   protected:
-    u8 mStatePad[0x10]{};
+    gptr<const be<f32>> mSubsAngle_s{};
+    gptr<const be<bool>> mCheckOnce_s{};
+    gptr<const be<bool>> mYRotOnly_s{};
+    gptr<sead::Vector3f> mTargetPos_d{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(SubsAngleSelect, mSubsAngle_s, 0x20);
+        BOTW_CHECK_OFFSET(SubsAngleSelect, mCheckOnce_s, 0x24);
+        BOTW_CHECK_OFFSET(SubsAngleSelect, mYRotOnly_s, 0x28);
+        BOTW_CHECK_OFFSET(SubsAngleSelect, mTargetPos_d, 0x2c);
+    }
 };
 BOTW_CHECK_SIZE(SubsAngleSelect, 0x30);
 

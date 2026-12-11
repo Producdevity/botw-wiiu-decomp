@@ -10,6 +10,7 @@ class WillBallOperated : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();
+    bool handleMessage_(const ksys::Message& message);
 
   protected:
     gptr<const be<f32>> mWarpDist_s{};
@@ -19,6 +20,11 @@ class WillBallOperated : public ksys::act::ai::Ai {
     gptr<be<s32>> mCommand_d{};
     gptr<sead::Vector3f> mBasePos_d{};
     gptr<ksys::act::BaseProcLink> mTargetActor_d{};
+    be<f32> mTimer3c{};
+    u8 mReceiver40[0x1c]{};
+    be<u8> mFlag5c{};
+    BOTW_PAD(0x5d, 0x43);
+    be<s32> mIntA0{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WillBallOperated, mWarpDist_s, 0x20);
@@ -28,8 +34,12 @@ class WillBallOperated : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(WillBallOperated, mCommand_d, 0x30);
         BOTW_CHECK_OFFSET(WillBallOperated, mBasePos_d, 0x34);
         BOTW_CHECK_OFFSET(WillBallOperated, mTargetActor_d, 0x38);
+        BOTW_CHECK_OFFSET(WillBallOperated, mTimer3c, 0x3c);
+        BOTW_CHECK_OFFSET(WillBallOperated, mReceiver40, 0x40);
+        BOTW_CHECK_OFFSET(WillBallOperated, mFlag5c, 0x5c);
+        BOTW_CHECK_OFFSET(WillBallOperated, mIntA0, 0xa0);
     }
 };
-BOTW_CHECK_SIZE(WillBallOperated, 0x3c);
+BOTW_CHECK_SIZE(WillBallOperated, 0xa4);
 
 } // namespace uking::ai

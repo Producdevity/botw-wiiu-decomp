@@ -27,9 +27,15 @@ bool EnemyNoticeActiveEnemy::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ee1a8u>>(type);
 }
 
+void EnemyNoticeActiveEnemy::loadParams_() {
+    getDynamicParam(&mTargetActor_d, "TargetActor");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
 BOTW_EXPORT(0x025cc8d0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x025cca10, &EnemyNoticeActiveEnemy::enter_);
 BOTW_EXPORT(0x025cd02c, &EnemyNoticeActiveEnemy::leave_);
+BOTW_EXPORT(0x025cd034, &EnemyNoticeActiveEnemy::loadParams_);
 BOTW_EXPORT(0x025cdb38, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x025cdb74, &aiPostLeave);
 BOTW_EXPORT(0x025cdb80, &EnemyNoticeActiveEnemy::checkDerivedRuntimeTypeInfo);

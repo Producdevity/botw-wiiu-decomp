@@ -10,6 +10,13 @@ bool GolemNoticeWorry::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101028d8u>>(type);
 }
 
+void GolemNoticeWorry::loadParams_() {
+    getStaticParam(&mTurnStartAngle_s, "TurnStartAngle");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mTargetActor_d, "TargetActor");
+}
+
+BOTW_EXPORT(0x0265c7fc, &GolemNoticeWorry::loadParams_);
 BOTW_EXPORT(0x0265bf94, (&constructAiZero<GolemNoticeWorry, kAiCtor, 0x10102990u>));
 BOTW_EXPORT(0x0265c020, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0265cfd8, &aiHandlePendingChildChange);

@@ -7,10 +7,18 @@ namespace uking::ai {
 
 class SeqTwoAction : public ksys::act::ai::Ai {
   public:
+    bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0xc]{};
+    be<u32> mPad20{};
+    gptr<const be<u8>> mIsEndChangeable_s{};
+    gptr<const be<u8>> mIsNotChangeable_s{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(SeqTwoAction, mIsEndChangeable_s, 0x24);
+        BOTW_CHECK_OFFSET(SeqTwoAction, mIsNotChangeable_s, 0x28);
+    }
 };
 BOTW_CHECK_SIZE(SeqTwoAction, 0x2c);
 

@@ -16,6 +16,15 @@ bool RangeObstacleCheck::isFinished() const { return forwardOrFlagBool<0x01u, 0x
 
 bool RangeObstacleCheck::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
 
+void RangeObstacleCheck::loadParams_() {
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mRangeDist_s, "RangeDist");
+    getStaticParam(&mHeightMin_s, "HeightMin");
+    getStaticParam(&mHeightMax_s, "HeightMax");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
+BOTW_EXPORT(0x0284fd20, &RangeObstacleCheck::loadParams_);
 BOTW_EXPORT(0x0284f5b8, (&constructAiZero<RangeObstacleCheck, kAiCtor, 0x10145fdcu>));
 BOTW_EXPORT(0x0284f678, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02850420, &aiHandlePendingChildChange);

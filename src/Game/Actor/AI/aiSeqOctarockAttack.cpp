@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiSeqOctarockAttack.h"
 
+#include "Game/Actor/AI/aiGuest.h"
+
 namespace uking::ai {
 
 bool SeqOctarockAttack::init_(sead::Heap* heap) {
@@ -17,7 +19,19 @@ bool SeqOctarockAttack::checkDerivedRuntimeTypeInfo(
 
 void SeqOctarockAttack::loadParams_() { botw::abi::call<void>(0x028966b0u, this); }
 
+bool SeqOctarockAttack::isChangeable() const {
+    if (*rawPtr(mIsNotChangeable_s) != 0u)
+        return false;
+    if (botw::abi::call<u32>(0x037b7e30u, this) != 0u)
+        return true;
+    if (*rawPtr(mIsEndChangeable_s) == 0u)
+        return false;
+    const auto* child = vcallSelf<const ksys::act::ai::ActionBase*, 0xd4u>(this);
+    return virtualCall<u32>(child, 0x0Cu, 4) != 0u || virtualCall<u32>(child, 0x0Cu, 3) != 0u;
+}
+
 BOTW_EXPORT(0x02892f0c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02896460u>);
+BOTW_EXPORT(0x028931a4, &SeqOctarockAttack::isChangeable);
 BOTW_EXPORT(0x02892f60, &SeqOctarockAttack::init_);
 BOTW_EXPORT(0x02893198, &aiPostLeave);
 BOTW_EXPORT(0x02893278, &SeqOctarockAttack::checkDerivedRuntimeTypeInfo);

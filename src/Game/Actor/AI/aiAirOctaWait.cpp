@@ -9,6 +9,12 @@ bool AirOctaWait::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100c89f0u>>(type);
 }
 
+void AirOctaWait::loadParams_() {
+    getDynamicParam(&mIsSameChange_d, "IsSameChange");
+    getAITreeVariable(&mAirOctaDataMgr_a, "AirOctaDataMgr");
+}
+
+BOTW_EXPORT(0x024cab20, &AirOctaWait::loadParams_);
 BOTW_EXPORT(0x024ca21c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x024caf04, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x024caf40, &aiPostLeave);

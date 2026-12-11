@@ -16,6 +16,14 @@ bool SubsAngleSelect::isFinished() const { return forwardChildBool<0x2cu>(this);
 
 bool SubsAngleSelect::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
 
+void SubsAngleSelect::loadParams_() {
+    getStaticParam(&mSubsAngle_s, "SubsAngle");
+    getStaticParam(&mCheckOnce_s, "CheckOnce");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getStaticParam(&mYRotOnly_s, "YRotOnly");
+}
+
+BOTW_EXPORT(0x02905edc, &SubsAngleSelect::loadParams_);
 BOTW_EXPORT(0x02905838, (&constructAiZero<SubsAngleSelect, kAiCtor, 0x10160860u>));
 BOTW_EXPORT(0x029058c8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x029065a4, &aiHandlePendingChildChange);

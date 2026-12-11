@@ -38,10 +38,17 @@ bool AnimalRushAttack::checkDerivedRuntimeTypeInfo(
 
 bool AnimalRushAttack::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
 
+void AnimalRushAttack::loadParams_() {
+    getStaticParam(&mAttackTime_s, "UpdateTargetPosTime");
+    getStaticParam(&mAttackPosOffsetLength_s, "AttackPosOffsetLength");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
 bool AnimalRushAttack::isFinished() const { return forwardOrFlagBool<0x01u, 0x2cu>(this); }
 
 BOTW_EXPORT(0x024dd848, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x024ddc10, &AnimalRushAttack::enter_);
+BOTW_EXPORT(0x024ddf90, &AnimalRushAttack::loadParams_);
 BOTW_EXPORT(0x024de650, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x024de68c, &aiPostLeave);
 BOTW_EXPORT(0x024de698, &AnimalRushAttack::checkDerivedRuntimeTypeInfo);

@@ -11,6 +11,14 @@ bool SeqDynamicTimeredTwoAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1014f3c4u>>(type);
 }
 
+void SeqDynamicTimeredTwoAction::loadParams_() {
+    botw::abi::call<void>(0x289783cu, this);
+    getDynamicParam(&mDynFirstActionTime_d, "DynFirstActionTime");
+    getDynamicParam(&mDynSecondActionTime_d, "DynSecondActionTime");
+    getDynamicParam(&mDynAllActionTime_d, "DynAllActionTime");
+}
+
+BOTW_EXPORT(0x0288fadc, &SeqDynamicTimeredTwoAction::loadParams_);
 BOTW_EXPORT(0x0288fa88, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x028900b8, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x028900f4, &aiPostLeave);

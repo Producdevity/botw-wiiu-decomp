@@ -14,6 +14,14 @@ bool RangeAttackSelect::isFinished() const { return forwardOrFlagBool<0x01u, 0x2
 
 bool RangeAttackSelect::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
 
+void RangeAttackSelect::loadParams_() {
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mRangeDist_s, "RangeDist");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getStaticParam(&mIsIgnoreSmallHit_s, "IsIgnoreSmallHit");
+}
+
+BOTW_EXPORT(0x0284dda0, &RangeAttackSelect::loadParams_);
 BOTW_EXPORT(0x0284e480, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0284e4bc, &aiPostLeave);
 BOTW_EXPORT(0x0284e4c8, &RangeAttackSelect::checkDerivedRuntimeTypeInfo);
