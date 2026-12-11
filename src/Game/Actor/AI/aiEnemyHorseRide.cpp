@@ -23,10 +23,135 @@ struct Matrix34Raw {
 };
 BOTW_CHECK_SIZE(Matrix34Raw, 0x30);
 
+struct HorseRideElemView {
+    BOTW_PAD(0x0, 0x40);
+    u8 mSub40[0x40];
+    be<f32> mDeg80;
+};
+BOTW_CHECK_OFFSET(HorseRideElemView, mSub40, 0x40);
+BOTW_CHECK_OFFSET(HorseRideElemView, mDeg80, 0x80);
+
+struct HorseRideHolderView {
+    BOTW_PAD(0x0, 0x240);
+    be<u32> mCount;
+    gptr<gptr<HorseRideElemView>> mBuf;
+};
+BOTW_CHECK_OFFSET(HorseRideHolderView, mCount, 0x240);
+BOTW_CHECK_OFFSET(HorseRideHolderView, mBuf, 0x244);
+
+struct HorseRideSub39CView {
+    BOTW_PAD(0x0, 0x78);
+    gptr<HorseRideHolderView> mHolder;
+};
+BOTW_CHECK_OFFSET(HorseRideSub39CView, mHolder, 0x78);
+
+struct HorseRideActorView {
+    BOTW_PAD(0x0, 0x1f8);
+    u8 mMtx[0x30];
+    BOTW_PAD(0x228, 0x174);
+    gptr<HorseRideSub39CView> mSub39C;
+};
+BOTW_CHECK_OFFSET(HorseRideActorView, mMtx, 0x1f8);
+BOTW_CHECK_OFFSET(HorseRideActorView, mSub39C, 0x39c);
+
+struct HorseRidePosView {
+    BOTW_PAD(0x0, 0x204);
+    be<f32> mPosX;
+    BOTW_PAD(0x208, 0xc);
+    be<f32> mPosY;
+    BOTW_PAD(0x218, 0xc);
+    be<f32> mPosZ;
+};
+BOTW_CHECK_OFFSET(HorseRidePosView, mPosX, 0x204);
+BOTW_CHECK_OFFSET(HorseRidePosView, mPosY, 0x214);
+BOTW_CHECK_OFFSET(HorseRidePosView, mPosZ, 0x224);
+
+struct HorseRideLinkView {
+    be<u32> mVal00;
+    BOTW_PAD(0x4, 0x4);
+    u8 mSub08[0x4];
+};
+BOTW_CHECK_OFFSET(HorseRideLinkView, mVal00, 0x0);
+BOTW_CHECK_OFFSET(HorseRideLinkView, mSub08, 0x8);
+
+struct HorseRideMoverView {
+    BOTW_PAD(0x0, 0x198);
+    u8 mLock198[0xa0];
+    sead::Vector3f mVec238;
+};
+BOTW_CHECK_OFFSET(HorseRideMoverView, mLock198, 0x198);
+BOTW_CHECK_OFFSET(HorseRideMoverView, mVec238, 0x238);
+
 } // namespace
 
 bool EnemyHorseRide::init_(sead::Heap* heap) {
     return botw::abi::call<bool>(0x032dd818u, this, heap);
+}
+
+void EnemyHorseRide::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x025b6424u, this);
+    auto* actor = reinterpret_cast<HorseRideActorView*>(rawPtr(mActor));
+    botw::abi::call<void>(0x032dd830u, this, params);
+
+    if (void* obj = virtualCall<void*>(actor, 0xe8u, 126u); obj != nullptr) {
+        virtualCall<void>(obj, 0x1cu, 10u, 4u, mSlotA0);
+        virtualCall<void>(obj, 0x1cu, 10u, 1u, mSlotB4);
+        virtualCall<void>(obj, 0x1cu, 10u, 5u, mSlotC8);
+    }
+
+    botw::abi::call<void>(0x029539a8u, actor);
+
+    if (auto* mover = virtualCall<HorseRideMoverView*>(actor, 0xe8u, 44u); mover != nullptr) {
+        if (const auto* link = virtualCall<const HorseRideLinkView*>(actor, 0xe8u, 129u);
+            link != nullptr) {
+            void* proc = botw::abi::call<void*>(0x0378de50u, link->mSub08, 0u,
+                                                static_cast<u32>(link->mVal00));
+            auto* horse =
+                dynamicCast<ActorTypeNode>(reinterpret_cast<HorseRidePosView*>(proc), 0xe8u);
+            if (horse != nullptr) {
+                if (void* horse_mover = virtualCall<void*>(horse, 0xe8u, 44u);
+                    horse_mover != nullptr) {
+                    botw::GuestLocal<sead::Vector3f> hpos;
+                    hpos->x = horse->mPosX;
+                    hpos->y = horse->mPosY;
+                    hpos->z = horse->mPosZ;
+
+                    botw::GuestLocal<Matrix34Raw> inv_mtx;
+                    botw::abi::call<void>(
+                        0x03c6ff74u, reinterpret_cast<HorseRideActorView*>(rawPtr(mActor))->mMtx,
+                        inv_mtx.ptr());
+
+                    botw::GuestLocal<sead::Vector3f> local_pos;
+                    botw::abi::call<void>(0x03c6fdb4u, inv_mtx.ptr(), hpos.ptr(), local_pos.ptr());
+
+                    const f32 lx = local_pos->x;
+                    const f32 ly = local_pos->y;
+                    const f32 lz = local_pos->z;
+                    if (lx == lx && ly == ly && lz == lz) {
+                        botw::abi::call<void>(0x030bb668u, mover->mLock198);
+                        mover->mVec238.x = lx;
+                        mover->mVec238.y = ly;
+                        mover->mVec238.z = lz;
+                        botw::abi::call<void>(0x030bb69cu, mover->mLock198);
+                    }
+                    botw::abi::call<void>(0x0347145cu, mover, horse_mover);
+                }
+            }
+        }
+    }
+
+    if (void* look = botw::abi::call<void*>(0x0294c4acu, actor); look != nullptr) {
+        auto* holder = rawPtr(rawPtr(actor->mSub39C)->mHolder);
+        const auto* elem =
+            rawPtr(rawPtr(holder->mBuf)[static_cast<u32>(holder->mCount) > 54u ? 54u : 0u]);
+        botw::GuestLocal<be<s32>> idx(botw::abi::call<s32>(0x0318d85cu, look, elem->mSub40));
+        if (static_cast<s32>(*idx) >= 0) {
+            botw::GuestLocal<be<f32>> rad(static_cast<f32>(elem->mDeg80) * 0.01745329238474369f);
+            botw::abi::call<void>(0x0318e4a0u, look, rad.ptr(), idx.ptr());
+            *rad = static_cast<f32>(elem->mDeg80) * 0.01745329238474369f;
+            botw::abi::call<void>(0x0318e3a8u, look, rad.ptr(), idx.ptr());
+        }
+    }
 }
 
 void EnemyHorseRide::leave_() {
@@ -85,6 +210,7 @@ bool EnemyHorseRide::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x025b6420, &EnemyHorseRide::init_);
+BOTW_EXPORT(0x025b66cc, &EnemyHorseRide::enter_);
 BOTW_EXPORT(0x025b6d08, &EnemyHorseRide::leave_);
 BOTW_EXPORT(0x025b6f74, &EnemyHorseRide::handleMessage_);
 BOTW_EXPORT(0x025b756c, &aiHandlePendingChildChange);

@@ -2,6 +2,13 @@
 
 namespace uking::ai {
 
+void ReferenceNPCViewWithDynAS::loadParams_() {
+    getDynamicParam(&mDynASKey_d, "DynASKey");
+    getStaticParam(&mTurnStartAngle_s, "TurnStartAngle");
+    getStaticParam(&mCheckOnce_s, "CheckOnce");
+    getDynamicParam(&mDynASKey_d, "DynASKey");
+}
+
 bool ReferenceNPCViewWithDynAS::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -12,6 +19,7 @@ bool ReferenceNPCViewWithDynAS::checkDerivedRuntimeTypeInfo(
 
 bool ReferenceNPCViewWithDynAS::isFailed() const { return forwardChildBool<0x24u>(this); }
 
+BOTW_EXPORT(0x028545b4, &ReferenceNPCViewWithDynAS::loadParams_);
 BOTW_EXPORT(0x02854da8, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02854de4, &aiPostLeave);
 BOTW_EXPORT(0x02854df0, &ReferenceNPCViewWithDynAS::checkDerivedRuntimeTypeInfo);

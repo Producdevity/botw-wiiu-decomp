@@ -8,6 +8,8 @@ namespace uking::ai {
 class ZokuchoSunazarashi : public ksys::act::ai::Ai {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
+    void leave_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -26,7 +28,8 @@ class ZokuchoSunazarashi : public ksys::act::ai::Ai {
     u8 mFlag54{};
     u8 mFlag55{};
     u8 mFlag56{};
-    BOTW_PAD(0x57, 0x1);
+    BOTW_PAD(0x57, 0x19);
+    u8 mSub70[0x4]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(ZokuchoSunazarashi, mPlayerLostDis_s, 0x20);
@@ -40,8 +43,9 @@ class ZokuchoSunazarashi : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(ZokuchoSunazarashi, mFlag54, 0x54);
         BOTW_CHECK_OFFSET(ZokuchoSunazarashi, mFlag55, 0x55);
         BOTW_CHECK_OFFSET(ZokuchoSunazarashi, mFlag56, 0x56);
+        BOTW_CHECK_OFFSET(ZokuchoSunazarashi, mSub70, 0x70);
     }
 };
-BOTW_CHECK_SIZE(ZokuchoSunazarashi, 0x58);
+BOTW_CHECK_SIZE(ZokuchoSunazarashi, 0x74);
 
 } // namespace uking::ai

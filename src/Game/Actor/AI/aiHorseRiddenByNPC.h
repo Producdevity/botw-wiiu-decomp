@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class HorseRiddenByNPC : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     void loadParams_();
 
     bool init_(sead::Heap* heap);
@@ -15,11 +17,25 @@ class HorseRiddenByNPC : public ksys::act::ai::Ai {
   protected:
     u8 mStatePad[0x8]{};
     gptr<const be<f32>> mNavMeshCharacterScaleAtPrecise_s{};
+    sead::Vector3f mVec2C{};
+    be<f32> mVal38{};
+    be<f32> mVal3C{};
+    be<f32> mVal40{};
+    be<f32> mVal44{};
+    BOTW_PAD(0x48, 0x4);
+    u8 mFlag4C{};
+    u8 mPad4D[3]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(HorseRiddenByNPC, mNavMeshCharacterScaleAtPrecise_s, 0x28);
+        BOTW_CHECK_OFFSET(HorseRiddenByNPC, mVec2C, 0x2c);
+        BOTW_CHECK_OFFSET(HorseRiddenByNPC, mVal38, 0x38);
+        BOTW_CHECK_OFFSET(HorseRiddenByNPC, mVal3C, 0x3c);
+        BOTW_CHECK_OFFSET(HorseRiddenByNPC, mVal40, 0x40);
+        BOTW_CHECK_OFFSET(HorseRiddenByNPC, mVal44, 0x44);
+        BOTW_CHECK_OFFSET(HorseRiddenByNPC, mFlag4C, 0x4c);
     }
 };
-BOTW_CHECK_SIZE(HorseRiddenByNPC, 0x2c);
+BOTW_CHECK_SIZE(HorseRiddenByNPC, 0x50);
 
 } // namespace uking::ai

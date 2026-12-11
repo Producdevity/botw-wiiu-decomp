@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NPCConfrontEnemy : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
@@ -21,6 +22,15 @@ class NPCConfrontEnemy : public ksys::act::ai::Ai {
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<sead::Vector3f> mTargetVel_d{};
     gptr<const be<f32>> mTerritoryArea_m{};
+    gptr<void> mNpcActor48{};
+    be<u8> mFlag4c{};
+    be<u8> mFlag4d{};
+    be<u8> mFlag4e{};
+    be<u8> mFlag4f{};
+    be<u8> mFlag50{};
+    BOTW_PAD(0x51, 0x3f);
+    u8 mSub90[0x84]{};
+    u8 mSub114[0x04]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCConfrontEnemy, mReleaseDistance_s, 0x20);
@@ -33,8 +43,13 @@ class NPCConfrontEnemy : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NPCConfrontEnemy, mTargetPos_d, 0x3c);
         BOTW_CHECK_OFFSET(NPCConfrontEnemy, mTargetVel_d, 0x40);
         BOTW_CHECK_OFFSET(NPCConfrontEnemy, mTerritoryArea_m, 0x44);
+        BOTW_CHECK_OFFSET(NPCConfrontEnemy, mNpcActor48, 0x48);
+        BOTW_CHECK_OFFSET(NPCConfrontEnemy, mFlag4c, 0x4c);
+        BOTW_CHECK_OFFSET(NPCConfrontEnemy, mFlag50, 0x50);
+        BOTW_CHECK_OFFSET(NPCConfrontEnemy, mSub90, 0x90);
+        BOTW_CHECK_OFFSET(NPCConfrontEnemy, mSub114, 0x114);
     }
 };
-BOTW_CHECK_SIZE(NPCConfrontEnemy, 0x48);
+BOTW_CHECK_SIZE(NPCConfrontEnemy, 0x118);
 
 } // namespace uking::ai

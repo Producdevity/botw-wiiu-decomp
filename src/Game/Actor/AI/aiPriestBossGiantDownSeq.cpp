@@ -19,6 +19,13 @@ bool PriestBossGiantDownSeq::init_(sead::Heap* heap) {
     return botw::abi::call<bool>(0x027fea28u, this, heap);
 }
 
+bool PriestBossGiantDownSeq::handleAck_(const ksys::MessageAck& ack) {
+    if (botw::abi::call<u32>(0x02b38decu, mSub44, &ack) == 0u)
+        return false;
+    mAckFlagAd = 1u;
+    return true;
+}
+
 bool PriestBossGiantDownSeq::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -31,6 +38,7 @@ bool PriestBossGiantDownSeq::checkDerivedRuntimeTypeInfo(
 BOTW_EXPORT(0x0281de88, &PriestBossGiantDownSeq::loadParams_);
 
 BOTW_EXPORT(0x0281d890, &PriestBossGiantDownSeq::init_);
+BOTW_EXPORT(0x0281dff4, &PriestBossGiantDownSeq::handleAck_);
 BOTW_EXPORT(0x0281e0cc, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0281e120, &PriestBossGiantDownSeq::checkDerivedRuntimeTypeInfo);
 

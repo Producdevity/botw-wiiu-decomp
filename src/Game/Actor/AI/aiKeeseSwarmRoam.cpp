@@ -13,6 +13,12 @@ bool KeeseSwarmRoam::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10116b2cu>>(type);
 }
 
+void KeeseSwarmRoam::loadParams_() {
+    botw::abi::call<void>(0x02547210u, this);
+    getDynamicParam(&mCentralPos_d, "CentralPos");
+}
+
+BOTW_EXPORT(0x026e48fc, &KeeseSwarmRoam::loadParams_);
 BOTW_EXPORT(0x026e4004, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02546094u>);
 BOTW_EXPORT(0x026e48f8, &KeeseSwarmRoam::leave_);
 BOTW_EXPORT(0x026e4e80, &aiHandlePendingChildChange);

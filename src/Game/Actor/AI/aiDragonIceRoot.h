@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class DragonIceRoot : public ksys::act::ai::Ai {
   public:
+    bool reenter_(ksys::act::ai::ActionBase* other);
     void loadParams_();
 
   protected:
@@ -35,6 +36,11 @@ class DragonIceRoot : public ksys::act::ai::Ai {
     sead::SafeString mGrudgeEventRail_End_s{};
     sead::SafeString mGrudgeEventRail_ReturnToSky_s{};
     sead::SafeString mGrudgeBulletActorName_s{};
+    BOTW_PAD(0x1f8, 0x20);
+    be<f32> mField218{};
+    be<f32> mField21c{};
+    be<f32> mField220{};
+    be<f32> mField224{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DragonIceRoot, mGrudgeBulletMaxNum_s, 0x16c);
@@ -61,8 +67,12 @@ class DragonIceRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(DragonIceRoot, mGrudgeEventRail_End_s, 0x1e0);
         BOTW_CHECK_OFFSET(DragonIceRoot, mGrudgeEventRail_ReturnToSky_s, 0x1e8);
         BOTW_CHECK_OFFSET(DragonIceRoot, mGrudgeBulletActorName_s, 0x1f0);
+        BOTW_CHECK_OFFSET(DragonIceRoot, mField218, 0x218);
+        BOTW_CHECK_OFFSET(DragonIceRoot, mField21c, 0x21c);
+        BOTW_CHECK_OFFSET(DragonIceRoot, mField220, 0x220);
+        BOTW_CHECK_OFFSET(DragonIceRoot, mField224, 0x224);
     }
 };
-BOTW_CHECK_SIZE(DragonIceRoot, 0x1f8);
+BOTW_CHECK_SIZE(DragonIceRoot, 0x228);
 
 } // namespace uking::ai

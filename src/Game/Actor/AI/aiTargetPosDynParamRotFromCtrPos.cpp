@@ -12,6 +12,12 @@ bool TargetPosDynParamRotFromCtrPos::isFinished() const { return forwardChildBoo
 
 bool TargetPosDynParamRotFromCtrPos::isFailed() const { return forwardChildBool<0x24u>(this); }
 
+void TargetPosDynParamRotFromCtrPos::loadParams_() {
+    botw::abi::call<void>(0x0292bee8u, this);
+    getDynamicParam(&mCenterPos_d, "CenterPos");
+}
+
+BOTW_EXPORT(0x0292b824, &TargetPosDynParamRotFromCtrPos::loadParams_);
 BOTW_EXPORT(0x0292b7c0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0292be84u>);
 BOTW_EXPORT(0x0292b814, &TargetPosDynParamRotFromCtrPos::init_);
 BOTW_EXPORT(0x0292b820, &TargetPosDynParamRotFromCtrPos::leave_);

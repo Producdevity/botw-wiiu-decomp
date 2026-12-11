@@ -17,6 +17,12 @@ bool PriestBossNormalQuickRecover::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101410ccu>>(type);
 }
 
+void PriestBossNormalQuickRecover::loadParams_() {
+    botw::abi::call<void>(0x027fea3cu, this);
+    getDynamicParam(&mIsFromRagdoll_d, "IsFromRagdoll");
+}
+
+BOTW_EXPORT(0x02832da4, &PriestBossNormalQuickRecover::loadParams_);
 BOTW_EXPORT(0x02832c28, &ksys::act::ai::ActionBase::destroyBaseDefault<0x027fe828u>);
 BOTW_EXPORT(0x02832c7c, &PriestBossNormalQuickRecover::init_);
 BOTW_EXPORT(0x02832da0, &PriestBossNormalQuickRecover::leave_);

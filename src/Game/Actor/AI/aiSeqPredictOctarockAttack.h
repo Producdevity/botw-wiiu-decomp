@@ -8,11 +8,12 @@ namespace uking::ai {
 class SeqPredictOctarockAttack : public ksys::act::ai::Ai {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    gptr<const sead::Vector3f> mTargetPos_d{};
-    gptr<const sead::Vector3f> mTargetVel_d{};
+    gptr<sead::Vector3f> mTargetPos_d{};
+    gptr<sead::Vector3f> mTargetVel_d{};
     be<bool> mIsFirstFrame{};
     u8 mAlignPad[0x3]{};
     sead::Vector3f mSavedTargetPos{};

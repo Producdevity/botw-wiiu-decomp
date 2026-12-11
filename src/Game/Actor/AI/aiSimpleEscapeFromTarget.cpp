@@ -60,9 +60,17 @@ bool SimpleEscapeFromTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1015374cu>>(type);
 }
 
+void SimpleEscapeFromTarget::loadParams_() {
+    getStaticParam(&mKeepTime_s, "KeepTime");
+    getStaticParam(&mWeaponIdx_s, "WeaponIdx");
+    getStaticParam(&mSpaceDist_s, "SpaceDist");
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+}
+
 BOTW_EXPORT(0x028a2d28, (&constructAiZero<SimpleEscapeFromTarget, kAiCtor, 0x101537f8u>));
 BOTW_EXPORT(0x028a2de4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x028a31c4, &SimpleEscapeFromTarget::calc_);
+BOTW_EXPORT(0x028a340c, &SimpleEscapeFromTarget::loadParams_);
 BOTW_EXPORT(0x028a3f08, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x028a3f44, &aiPostLeave);
 BOTW_EXPORT(0x028a3f50, &SimpleEscapeFromTarget::checkDerivedRuntimeTypeInfo);

@@ -9,11 +9,17 @@ class RemainsWaterChaseBulletRoot : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 
   protected:
-    u8 mStatePad[0x14]{};
+    u8 mPad20{};
+    be<u8> mFlag21{};
+    be<u8> mFlag22{};
+    be<u8> mFlag23{};
+    be<u8> mFlag24{};
+    BOTW_PAD(0x25, 0x0f);
     gptr<const be<s32>> mAtkMinDamage_s{};
     gptr<const be<f32>> mCheckPower_s{};
     gptr<const be<f32>> mHighDamageAddSpd_s{};

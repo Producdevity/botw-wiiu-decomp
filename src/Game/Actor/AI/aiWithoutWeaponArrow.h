@@ -10,6 +10,7 @@ class WithoutWeaponArrow : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
@@ -38,6 +39,15 @@ class WithoutWeaponArrow : public ksys::act::ai::Ai {
     gptr<const sead::Vector3f> mTransOffset_s{};
     gptr<const be<s32>> mAtMinDamage_m{};
     gptr<const be<s32>> mAttackPower_m{};
+    BOTW_PAD(0x88, 0x0c);
+    be<u8> mFlag94{};
+    be<u8> mFlag95{};
+    be<u8> mFlag96{};
+    u8 mPad97{};
+    sead::Vector3f mVec98{};
+    sead::Vector3f mParentPosA4{};
+    BOTW_PAD(0xb0, 0x0c);
+    be<s32> mAtAttrBc{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WithoutWeaponArrow, mAtAttr_s, 0x20);
@@ -64,8 +74,14 @@ class WithoutWeaponArrow : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(WithoutWeaponArrow, mTransOffset_s, 0x7c);
         BOTW_CHECK_OFFSET(WithoutWeaponArrow, mAtMinDamage_m, 0x80);
         BOTW_CHECK_OFFSET(WithoutWeaponArrow, mAttackPower_m, 0x84);
+        BOTW_CHECK_OFFSET(WithoutWeaponArrow, mFlag94, 0x94);
+        BOTW_CHECK_OFFSET(WithoutWeaponArrow, mFlag95, 0x95);
+        BOTW_CHECK_OFFSET(WithoutWeaponArrow, mFlag96, 0x96);
+        BOTW_CHECK_OFFSET(WithoutWeaponArrow, mVec98, 0x98);
+        BOTW_CHECK_OFFSET(WithoutWeaponArrow, mParentPosA4, 0xa4);
+        BOTW_CHECK_OFFSET(WithoutWeaponArrow, mAtAttrBc, 0xbc);
     }
 };
-BOTW_CHECK_SIZE(WithoutWeaponArrow, 0x88);
+BOTW_CHECK_SIZE(WithoutWeaponArrow, 0xc0);
 
 } // namespace uking::ai

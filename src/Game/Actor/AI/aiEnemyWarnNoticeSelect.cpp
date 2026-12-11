@@ -1,8 +1,60 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiEnemyWarnNoticeSelect.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
+#include <cmath>
+
 namespace uking::ai {
+
+namespace {
+
+struct WarnActorView {
+    BOTW_PAD(0x0, 0x364);
+    be<u32> mFlags364;
+};
+BOTW_CHECK_OFFSET(WarnActorView, mFlags364, 0x364);
+
+} // namespace
+
+void EnemyWarnNoticeSelect::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlagCD = 1u;
+    mValC8 = 0u;
+    mFlagCC = 0u;
+
+    const f32 rnd_max = static_cast<f32>(static_cast<s32>(*rawPtr(mWarnNoticeTimeRnd_s)));
+    const f32 r = randomF32(globalRandom());
+    const f32 base_t = static_cast<f32>(static_cast<s32>(*rawPtr(mWarnNoticeTime_s)));
+    botw::abi::call<void>(0x02600b40u, this, std::fma(r, rnd_max, base_t));
+
+    const s32 lc0 = *rawPtr(mLostCounter_s);
+    const u32 rand10 = randomU32(globalRandom(), 10u);
+    const s32 lc1 = static_cast<s32>(*rawPtr(mLostCounter_s)) + static_cast<s32>(rand10);
+    mLostCounterCur = (lc0 < lc1) ? lc0 : lc1;
+    mLostCounterMax = (lc1 > lc0) ? lc1 : lc0;
+    mVal64 = 3;
+    mVal68 = 3;
+
+    auto* actor = reinterpret_cast<WarnActorView*>(rawPtr(mActor));
+    if (*reinterpret_cast<const u8*>(rawPtr(mIsTrgChangeUnderWaterState_a)) != 0u ||
+        (static_cast<u32>(actor->mFlags364) & 0x02000000u) != 0u) {
+        botw::abi::call<void>(0x02600bccu, this, 0u);
+        return;
+    }
+
+    if (*reinterpret_cast<const u8*>(rawPtr(mForceNotice_d)) != 0u ||
+        botw::abi::call<s32>(0x02600e44u, this) == 2) {
+        botw::abi::call<void>(0x02600bccu, this, 1u);
+        return;
+    }
+
+    if (botw::abi::call<u32>(0x03396390u, rawPtr(mTargetActor_d)) != 0u)
+        virtualCall<void>(actor, 0xe8u, 92u, 2u, 0.0f);
+
+    actor->mFlags364 = static_cast<u32>(actor->mFlags364) | 0x01000000u;
+    botw::abi::call<void>(0x02600fe8u, this);
+}
 
 void EnemyWarnNoticeSelect::loadParams_() {
     getStaticParam(&mWarnNoticeTime_s, "WarnNoticeTime");
@@ -36,6 +88,7 @@ bool EnemyWarnNoticeSelect::isFinished() const { return forwardOrFlagBool<0x01u,
 
 bool EnemyWarnNoticeSelect::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
 
+BOTW_EXPORT(0x02601254, &EnemyWarnNoticeSelect::enter_);
 BOTW_EXPORT(0x02602164, &EnemyWarnNoticeSelect::loadParams_);
 
 BOTW_EXPORT(0x02600b38, &EnemyWarnNoticeSelect::init_);
