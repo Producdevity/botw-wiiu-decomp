@@ -8,6 +8,7 @@ namespace uking::behavior {
 
 class FootstepReactionChanger : public ksys::act::ai::Behavior {
   public:
+    void enter();
     void leave();
     void loadParams();
 

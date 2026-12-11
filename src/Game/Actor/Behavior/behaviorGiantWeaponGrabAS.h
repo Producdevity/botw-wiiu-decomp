@@ -7,6 +7,7 @@ namespace uking::behavior {
 
 class GiantWeaponGrabAS : public ksys::act::ai::Behavior {
   public:
+    static void destroy(GiantWeaponGrabAS* self, u32 flags);
     void enter();
     void leave();
 
@@ -15,12 +16,14 @@ class GiantWeaponGrabAS : public ksys::act::ai::Behavior {
     u8 mIsGrabbing;
     u8 mFlag6d;
     BOTW_PAD(0x6e, 2);
+    gptr<gptr<void>> mUnitHolder;
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GiantWeaponGrabAS, mIsGrabbing, 0x6c);
         BOTW_CHECK_OFFSET(GiantWeaponGrabAS, mFlag6d, 0x6d);
+        BOTW_CHECK_OFFSET(GiantWeaponGrabAS, mUnitHolder, 0x70);
     }
 };
-BOTW_CHECK_SIZE(GiantWeaponGrabAS, 0x70);
+BOTW_CHECK_SIZE(GiantWeaponGrabAS, 0x74);
 
 } // namespace uking::behavior

@@ -10,9 +10,12 @@ class SimpleAtvUnitOpenDlgRnd3 : public ksys::act::ai::Behavior {
   public:
     static void destroy(SimpleAtvUnitOpenDlgRnd3* self, u32 flags);
     void loadParams();
+    bool updateForPreDelete();
 
   protected:
-    BOTW_PAD(0x14, 0x3c);
+    BOTW_PAD(0x14, 0x28);
+    gptr<gptr<void>> mAtvUnitHolder;
+    BOTW_PAD(0x40, 0x10);
     sead::SafeString mLabelName2;
     sead::SafeString mLabelName3;
 

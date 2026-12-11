@@ -10,15 +10,17 @@ class SimpleAtvUnitOpenSimpleDialog : public ksys::act::ai::Behavior {
   public:
     static SimpleAtvUnitOpenSimpleDialog* construct(SimpleAtvUnitOpenSimpleDialog* self,
                                                     const InitArg* arg);
+    static void destroy(SimpleAtvUnitOpenSimpleDialog* self, u32 flags);
     void enter();
     void calc();
+    bool updateForPreDelete();
 
   protected:
     gptr<void> mParams[5];
     sead::SafeString mStrA;
     sead::SafeString mStrB;
     be<u32> mState38;
-    be<u32> mState3c;
+    gptr<gptr<void>> mAtvUnitHolder;
     be<f32> mWaitTimer;
     u8 mIsReady;
     u8 mIsOpened;
@@ -29,7 +31,7 @@ class SimpleAtvUnitOpenSimpleDialog : public ksys::act::ai::Behavior {
         BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mStrA, 0x28);
         BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mStrB, 0x30);
         BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mState38, 0x38);
-        BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mState3c, 0x3c);
+        BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mAtvUnitHolder, 0x3c);
         BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mWaitTimer, 0x40);
         BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mIsReady, 0x44);
         BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mIsOpened, 0x45);
