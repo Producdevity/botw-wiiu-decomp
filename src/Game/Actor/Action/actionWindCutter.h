@@ -7,6 +7,7 @@ namespace uking::action {
 
 class WindCutter : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -22,6 +23,8 @@ class WindCutter : public ksys::act::ai::Action {
     gptr<const be<s32>> mAttackLevel_m{};
     gptr<const be<s32>> mAttackDirType_m{};
     gptr<be<bool>> mAttackAttrEventKill_a{};
+    be<u8> mFlag70{};
+    BOTW_PAD(0x71, 0x03);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WindCutter, mLevelAtkMult_s, 0x50);
@@ -32,8 +35,9 @@ class WindCutter : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(WindCutter, mAttackLevel_m, 0x64);
         BOTW_CHECK_OFFSET(WindCutter, mAttackDirType_m, 0x68);
         BOTW_CHECK_OFFSET(WindCutter, mAttackAttrEventKill_a, 0x6c);
+        BOTW_CHECK_OFFSET(WindCutter, mFlag70, 0x70);
     }
 };
-BOTW_CHECK_SIZE(WindCutter, 0x70);
+BOTW_CHECK_SIZE(WindCutter, 0x74);
 
 } // namespace uking::action

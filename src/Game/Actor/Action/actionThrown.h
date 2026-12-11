@@ -7,6 +7,7 @@ namespace uking::action {
 
 class Thrown : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

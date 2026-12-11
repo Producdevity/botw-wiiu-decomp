@@ -5,6 +5,33 @@
 
 namespace uking::action {
 
+void AddNoUseTerritoryCounter::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    if (botw::abi::call<u32>(0x030ea2f4u, this) != 0u) {
+        const u32 min_v = static_cast<u32>(mRandMin);
+        const u32 max_v = static_cast<u32>(mRandMax);
+        s32 chosen = 0;
+        if (min_v == max_v) {
+            chosen = static_cast<s32>(min_v);
+        } else {
+            const u32 r = botw::abi::call<u32>(0x030c499cu, detail::readGlobalPtr(0x1046c948u));
+            const u32 span = max_v - min_v;
+            const u32 hi = static_cast<u32>((static_cast<u64>(r) * static_cast<u64>(span)) >> 32);
+            chosen = static_cast<s32>(hi + min_v);
+        }
+        mTimerValue = static_cast<f32>(chosen);
+        auto* timer_state = reinterpret_cast<be<s32>*>(mTimerObj);
+        if (static_cast<s32>(*timer_state) == 2) {
+            *timer_state = 0;
+        }
+        if (static_cast<f32>(*detail::ptrOf(mTerritoryArea_m)) >
+            detail::readGlobal<f32>(0x10015098u)) {
+            *detail::ptrOf(mIsUseTerritory_a) = true;
+        }
+    }
+    mFlags.set(Flag_Changeable);
+}
+
 void AddNoUseTerritoryCounter::calc_() {
     if (!detail::readBool(*mIsUseTerritory_a))
         return;
@@ -31,6 +58,7 @@ bool AddNoUseTerritoryCounter::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x020b46f8, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x020b47f4, &AddNoUseTerritoryCounter::enter_);
 BOTW_EXPORT(0x020b4904, &AddNoUseTerritoryCounter::calc_);
 BOTW_EXPORT(0x020b49a0, &AddNoUseTerritoryCounter::loadParams_);
 BOTW_EXPORT(0x020b4b34, &AddNoUseTerritoryCounter::checkDerivedRuntimeTypeInfo);

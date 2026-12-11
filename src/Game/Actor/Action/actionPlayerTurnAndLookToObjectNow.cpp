@@ -5,6 +5,14 @@
 
 namespace uking::action {
 
+namespace {
+
+struct TurnProcLink {
+    u8 mStorage[0x10]{};
+};
+
+} // namespace
+
 bool PlayerTurnAndLookToObjectNow::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -22,6 +30,46 @@ bool PlayerTurnAndLookToObjectNow::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x0235e214u, this, heap);
 }
 void PlayerTurnAndLookToObjectNow::loadParams_() { botw::abi::tail_call<void>(0x0235e218u, this); }
+
+void PlayerTurnAndLookToObjectNow::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x0243294cu, this, params);
+    detail::vcallAt<void>(this, 0x0c, 0x10c);
+
+    botw::GuestLocal<TurnProcLink> link;
+    botw::abi::call<void>(0x0378dca0u, link.ptr());
+
+    botw::GuestLocal<sead::Vector3f> pos;
+    pos->x = detail::readGlobal<f32>(0x10549dd0u);
+    pos->y = detail::readGlobal<f32>(0x10549dd4u);
+    pos->z = detail::readGlobal<f32>(0x10549dd8u);
+
+    if (static_cast<u32>(mTurnState) == 0u) {
+        if (detail::vcallAt<u32>(this, 0x0c, 0x114, link.ptr(), pos.ptr(), mField3c, mField44) ==
+            0u) {
+            mTurnReady = 1;
+            mLookMode = 0u;
+        }
+    }
+
+    void* zero_vec = detail::globalPtr(0x10549dd0u);
+    if (botw::abi::call<u32>(0x0378da88u, link.ptr()) != 0u) {
+        detail::vcallAt<void>(this, 0x0c, 0x124, link.ptr(), zero_vec);
+    } else {
+        detail::vcallAt<void>(this, 0x0c, 0x124, nullptr, pos.ptr());
+    }
+
+    const u32 mode = static_cast<u32>(mLookMode);
+    if (mode == 0u) {
+        botw::abi::call<void>(0x02d528c8u, detail::ptrOf(mActor),
+                              static_cast<u32>(static_cast<u8>(mLookFlag39)));
+    } else if (mode == 1u) {
+        botw::abi::call<void>(0x02d52714u, detail::ptrOf(mActor),
+                              static_cast<u32>(static_cast<u8>(mLookFlag39)), 0u, zero_vec, 0u,
+                              zero_vec);
+    }
+    detail::vcallAt<void>(this, 0x0c, 0x144);
+    botw::abi::call<void>(0x0378da14u, link.ptr());
+}
 
 void PlayerTurnAndLookToObjectNow::calc_() {
     botw::abi::call<void>(0x02432950u, this);
@@ -62,6 +110,7 @@ void PlayerTurnAndLookToObjectNow::leave_() {
     detail::writeField<u8>(detail::ptrOf(mActor), 0x2434, static_cast<u8>(1u));
 }
 
+BOTW_EXPORT(0x0235ef1c, &PlayerTurnAndLookToObjectNow::enter_);
 BOTW_EXPORT(0x0235f090, &PlayerTurnAndLookToObjectNow::calc_);
 BOTW_EXPORT(0x0235f158, &PlayerTurnAndLookToObjectNow::leave_);
 BOTW_EXPORT(0x0235ef18, &PlayerTurnAndLookToObjectNow::init_);

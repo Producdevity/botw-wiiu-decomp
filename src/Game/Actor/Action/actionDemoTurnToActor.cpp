@@ -19,9 +19,16 @@ bool DemoTurnToActor::init_(sead::Heap* heap) {
 void DemoTurnToActor::calc_() { botw::abi::tail_call<void>(0x03117ff4u, this); }
 void DemoTurnToActor::leave_() { botw::abi::tail_call<void>(0x03117ff8u, this); }
 
+void DemoTurnToActor::loadParams_() {
+    botw::abi::call<void>(0x03118038u, this);
+    getDynamicParam(&mActorName_d, "ActorName");
+    getDynamicParam(&mUniqueName_d, "UniqueName");
+}
+
 BOTW_EXPORT(0x0215ab1c, &DemoTurnToActor::init_);
 BOTW_EXPORT(0x0215b0ec, &DemoTurnToActor::calc_);
 BOTW_EXPORT(0x0215b0f0, &DemoTurnToActor::leave_);
+BOTW_EXPORT(0x0215b0f4, &DemoTurnToActor::loadParams_);
 BOTW_EXPORT(0x0215b748, &DemoTurnToActor::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

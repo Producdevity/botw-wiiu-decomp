@@ -13,6 +13,8 @@ bool StalEnemyBlownOff::checkDerivedRuntimeTypeInfo(
 
 bool StalEnemyBlownOff::handleMessage_(const ksys::Message& message) { return false; }
 
+bool StalEnemyBlownOff::isChangeable() const { return static_cast<s32>(mState) >= 2; }
+
 void StalEnemyBlownOff::loadParams_() {
     getStaticParam(&mDownTimeBase_s, "DownTimeBase");
     getStaticParam(&mDownTimeRand_s, "DownTimeRand");
@@ -41,6 +43,7 @@ void StalEnemyBlownOff::loadParams_() {
 }
 
 BOTW_EXPORT(0x023f2894, &StalEnemyBlownOff::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x023f2950, &StalEnemyBlownOff::isChangeable);
 BOTW_EXPORT(0x023f2968, &StalEnemyBlownOff::handleMessage_);
 BOTW_EXPORT(0x023f20b4, &StalEnemyBlownOff::loadParams_);
 

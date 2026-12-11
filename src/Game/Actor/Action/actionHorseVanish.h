@@ -7,6 +7,7 @@ namespace uking::action {
 
 class HorseVanish : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(HorseVanish, 0x10);

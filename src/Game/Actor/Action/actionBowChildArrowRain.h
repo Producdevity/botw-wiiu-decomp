@@ -10,6 +10,7 @@ class BowChildArrowRain : public ksys::act::ai::Action {
     bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 
@@ -33,6 +34,24 @@ class BowChildArrowRain : public ksys::act::ai::Action {
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<sead::Vector3f> mMoveTargetPos_d{};
     gptr<ksys::act::BaseProcLink> mParentActor_d{};
+    be<s32> mState5c{};
+    be<f32> mField60{};
+    be<f32> mField64{};
+    BOTW_PAD(0x68, 0x04);
+    be<f32> mRand6c{};
+    be<f32> mRand70{};
+    be<u8> mFlag74{};
+    be<u8> mFlag75{};
+    be<u8> mFlag76{};
+    BOTW_PAD(0x77, 0x05);
+    be<s32> mId7c{};
+    BOTW_PAD(0x80, 0x24);
+    be<s32> mArrA4[5]{};
+    BOTW_PAD(0xb8, 0x3e4);
+    be<f32> mTimer49c{};
+    be<f32> mTimer4a0{};
+    be<f32> mField4a4{};
+    u8 mBytePairs4a8[48]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(BowChildArrowRain, mRainMax_s, 0x10);
@@ -54,8 +73,18 @@ class BowChildArrowRain : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(BowChildArrowRain, mTargetPos_d, 0x50);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mMoveTargetPos_d, 0x54);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mParentActor_d, 0x58);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mState5c, 0x5c);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mField60, 0x60);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mField64, 0x64);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mRand6c, 0x6c);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mRand70, 0x70);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mFlag74, 0x74);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mId7c, 0x7c);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mArrA4, 0xa4);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mTimer49c, 0x49c);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mBytePairs4a8, 0x4a8);
     }
 };
-BOTW_CHECK_SIZE(BowChildArrowRain, 0x5c);
+BOTW_CHECK_SIZE(BowChildArrowRain, 0x4d8);
 
 } // namespace uking::action

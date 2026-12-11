@@ -8,6 +8,7 @@ namespace uking::action {
 class LevelFlyMoveBase : public ksys::act::ai::Action {
   public:
     void leave_();
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
@@ -28,6 +29,8 @@ class LevelFlyMoveBase : public ksys::act::ai::Action {
     gptr<const be<bool>> mIsSlowDownNearGoal_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<void> mRefPosVibrateChecker_a{};
+    BOTW_PAD(0x54, 0x6c);
+    be<u32> mFlyHelper{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(LevelFlyMoveBase, mXZSpeed_s, 0x10);
@@ -47,8 +50,9 @@ class LevelFlyMoveBase : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(LevelFlyMoveBase, mIsSlowDownNearGoal_s, 0x48);
         BOTW_CHECK_OFFSET(LevelFlyMoveBase, mTargetPos_d, 0x4c);
         BOTW_CHECK_OFFSET(LevelFlyMoveBase, mRefPosVibrateChecker_a, 0x50);
+        BOTW_CHECK_OFFSET(LevelFlyMoveBase, mFlyHelper, 0xc0);
     }
 };
-BOTW_CHECK_SIZE(LevelFlyMoveBase, 0x54);
+BOTW_CHECK_SIZE(LevelFlyMoveBase, 0xc4);
 
 } // namespace uking::action

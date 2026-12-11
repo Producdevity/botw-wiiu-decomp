@@ -9,6 +9,7 @@ class StalEnemyBlownOff : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool handleMessage_(const ksys::Message& message);
+    bool isChangeable() const;
     void loadParams_();
 
   protected:
@@ -36,6 +37,8 @@ class StalEnemyBlownOff : public ksys::act::ai::Action {
     gptr<const sead::Vector3f> mDownFrontCtrlOffset_s{};
     gptr<const sead::Vector3f> mHeadShotAddVec_s{};
     gptr<const sead::Vector3f> mHeadRotateOffset_s{};
+    BOTW_PAD(0x98, 0x24);
+    be<s32> mState{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(StalEnemyBlownOff, mDownTimeBase_s, 0x10);
@@ -62,8 +65,9 @@ class StalEnemyBlownOff : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(StalEnemyBlownOff, mDownFrontCtrlOffset_s, 0x8c);
         BOTW_CHECK_OFFSET(StalEnemyBlownOff, mHeadShotAddVec_s, 0x90);
         BOTW_CHECK_OFFSET(StalEnemyBlownOff, mHeadRotateOffset_s, 0x94);
+        BOTW_CHECK_OFFSET(StalEnemyBlownOff, mState, 0xbc);
     }
 };
-BOTW_CHECK_SIZE(StalEnemyBlownOff, 0x98);
+BOTW_CHECK_SIZE(StalEnemyBlownOff, 0xc0);
 
 } // namespace uking::action

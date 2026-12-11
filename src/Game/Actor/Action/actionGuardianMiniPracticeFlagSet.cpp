@@ -1,9 +1,41 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGuardianMiniPracticeFlagSet.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+void GuardianMiniPracticeFlagSet::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlags.set(Flag_Changeable);
+    auto* comp = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x3fc);
+    if (comp == nullptr)
+        return;
+    if (detail::vcallAt<s32>(comp, 0x1c, 0x24) <= 0)
+        return;
+
+    auto* state_ptr = detail::ptrOf(mGuardianMiniPracticeState_a);
+    *state_ptr = static_cast<s32>(*state_ptr) - 1;
+
+    auto* mgr = botw::abi::call<void*>(0x03519850u);
+    if (mgr == nullptr)
+        return;
+
+    switch (static_cast<u32>(*state_ptr)) {
+    case 1:
+        botw::abi::call<void>(0x035185c8u, mgr);
+        break;
+    case 2:
+        botw::abi::call<void>(0x03518524u, mgr);
+        break;
+    case 3:
+        botw::abi::call<void>(0x03518480u, mgr);
+        break;
+    default:
+        break;
+    }
+}
 
 void GuardianMiniPracticeFlagSet::loadParams_() {
     getAITreeVariable(&mGuardianMiniPracticeState_a, "GuardianMiniPracticeState");
@@ -19,6 +51,7 @@ bool GuardianMiniPracticeFlagSet::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x02274310, &constructAction<GuardianMiniPracticeFlagSet, 0x10069748u>);
 BOTW_EXPORT(0x0227437c, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x022743e4, &GuardianMiniPracticeFlagSet::enter_);
 BOTW_EXPORT(0x02274510, &GuardianMiniPracticeFlagSet::loadParams_);
 BOTW_EXPORT(0x02274630, &GuardianMiniPracticeFlagSet::checkDerivedRuntimeTypeInfo);
 

@@ -12,11 +12,23 @@ struct ThrownActorView {
     gptr<void> mBody{};
     BOTW_PAD(0xf8, 0x364 - 0xf8);
     be<u32> mFlags364{};
+    BOTW_PAD(0x368, 0x437 - 0x368);
+    be<u8> mInWaterFlag{};
 };
 BOTW_CHECK_OFFSET(ThrownActorView, mBody, 0xf4);
 BOTW_CHECK_OFFSET(ThrownActorView, mFlags364, 0x364);
+BOTW_CHECK_OFFSET(ThrownActorView, mInWaterFlag, 0x437);
 
 } // namespace
+
+bool Thrown::isFinished() const {
+    if (mFlags.isOn(Flag_Finished))
+        return true;
+    if (botw::abi::call<bool>(0x02425420u, this))
+        return true;
+    const auto* actor = reinterpret_cast<const ThrownActorView*>(detail::ptrOf(mActor));
+    return static_cast<u8>(actor->mInWaterFlag) != 0;
+}
 
 void Thrown::leave_() {
     auto* actor = reinterpret_cast<ThrownActorView*>(detail::ptrOf(mActor));
@@ -61,6 +73,7 @@ bool Thrown::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface*
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100b1710u>>(type);
 }
 
+BOTW_EXPORT(0x02425598, &Thrown::isFinished);
 BOTW_EXPORT(0x02425604, &Thrown::loadParams_);
 BOTW_EXPORT(0x02426290, &Thrown::leave_);
 

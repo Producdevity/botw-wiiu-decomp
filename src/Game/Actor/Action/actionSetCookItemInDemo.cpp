@@ -5,6 +5,15 @@ namespace uking::action {
 
 bool SetCookItemInDemo::init_(sead::Heap* heap) { return true; }
 
+void SetCookItemInDemo::loadParams_() {
+    getDynamicParam(&mSetNum_d, "SetNum");
+    getDynamicParam(&mPorchItemName01_d, "PorchItemName01");
+    getDynamicParam(&mPorchItemName02_d, "PorchItemName02");
+    getDynamicParam(&mPorchItemName03_d, "PorchItemName03");
+    getDynamicParam(&mPorchItemName04_d, "PorchItemName04");
+    getDynamicParam(&mPorchItemName05_d, "PorchItemName05");
+}
+
 bool SetCookItemInDemo::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -15,6 +24,7 @@ bool SetCookItemInDemo::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x0239fb88, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0239fe24, &SetCookItemInDemo::init_);
+BOTW_EXPORT(0x0239fe2c, &SetCookItemInDemo::loadParams_);
 BOTW_EXPORT(0x023a0e88, &SetCookItemInDemo::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

@@ -29,8 +29,27 @@ void EscapeBackTurn::leave_() {
     botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
 }
 
+namespace {
+
+struct EscapeBackTurnActorView {
+    BOTW_PAD(0x00, 0x39c);
+    gptr<void> mAiParam{};
+};
+BOTW_CHECK_OFFSET(EscapeBackTurnActorView, mAiParam, 0x39c);
+
+} // namespace
+
+void EscapeBackTurn::loadParams_() {
+    if (!reinterpret_cast<const EscapeBackTurnActorView*>(detail::ptrOf(mActor))->mAiParam)
+        return;
+    getDynamicParam(&mTargetPos_d, "TargetPos");
+    getDynamicParam(&mTurnDir_d, "TurnDir");
+    getStaticParam(&mMoveSpeed_s, "MoveSpeed");
+}
+
 BOTW_EXPORT(0x02196294, &EscapeBackTurn::enter_);
 BOTW_EXPORT(0x02196b08, &EscapeBackTurn::leave_);
+BOTW_EXPORT(0x02196b40, &EscapeBackTurn::loadParams_);
 BOTW_EXPORT(0x02197098, &EscapeBackTurn::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02197194, &ksys::act::ai::ActionBase::destroyActionDefault);
 

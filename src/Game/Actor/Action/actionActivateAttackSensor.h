@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ActivateAttackSensor : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();
     bool init_(sead::Heap* heap);
@@ -28,6 +29,11 @@ class ActivateAttackSensor : public ksys::act::ai::Action {
     gptr<const be<bool>> mUseMapUnitParamForDamage_s{};
     sead::SafeString mAtkSensorName_s{};
     gptr<const be<s32>> mAttackPower_m{};
+    be<f32> mTimerCur{};
+    be<f32> mTimerMax{};
+    be<f32> mTimerElapsed{};
+    be<u8> mDeactivated{};
+    BOTW_PAD(0x59, 0x03);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(ActivateAttackSensor, mAtDamage_s, 0x10);
@@ -44,8 +50,12 @@ class ActivateAttackSensor : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(ActivateAttackSensor, mUseMapUnitParamForDamage_s, 0x3c);
         BOTW_CHECK_OFFSET(ActivateAttackSensor, mAtkSensorName_s, 0x40);
         BOTW_CHECK_OFFSET(ActivateAttackSensor, mAttackPower_m, 0x48);
+        BOTW_CHECK_OFFSET(ActivateAttackSensor, mTimerCur, 0x4c);
+        BOTW_CHECK_OFFSET(ActivateAttackSensor, mTimerMax, 0x50);
+        BOTW_CHECK_OFFSET(ActivateAttackSensor, mTimerElapsed, 0x54);
+        BOTW_CHECK_OFFSET(ActivateAttackSensor, mDeactivated, 0x58);
     }
 };
-BOTW_CHECK_SIZE(ActivateAttackSensor, 0x4c);
+BOTW_CHECK_SIZE(ActivateAttackSensor, 0x5c);
 
 } // namespace uking::action

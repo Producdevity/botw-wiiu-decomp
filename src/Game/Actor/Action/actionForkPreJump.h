@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ForkPreJump : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(ForkPreJump, 0x10);
