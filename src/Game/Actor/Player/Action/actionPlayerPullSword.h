@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerPullSword : public ksys::act::ai::Action {
   public:
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     void loadParams_();
@@ -21,6 +22,8 @@ class PlayerPullSword : public ksys::act::ai::Action {
     gptr<const be<f32>> mInterruptInterval_s{};
     u8 mPad_1[0x4]{};
     gptr<const be<s32>> mSuccessLife_s{};
+    be<s8> mPullState{};
+    BOTW_PAD(0x39, 0x03);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PlayerPullSword, mLifeDecInterval1_s, 0x18);
@@ -30,8 +33,9 @@ class PlayerPullSword : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(PlayerPullSword, mLifeDecInterval5_s, 0x28);
         BOTW_CHECK_OFFSET(PlayerPullSword, mInterruptInterval_s, 0x2c);
         BOTW_CHECK_OFFSET(PlayerPullSword, mSuccessLife_s, 0x34);
+        BOTW_CHECK_OFFSET(PlayerPullSword, mPullState, 0x38);
     }
 };
-BOTW_CHECK_SIZE(PlayerPullSword, 0x38);
+BOTW_CHECK_SIZE(PlayerPullSword, 0x3c);
 
 } // namespace uking::action

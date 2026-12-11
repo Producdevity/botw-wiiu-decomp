@@ -1,7 +1,13 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventPlayUiOPTextAction.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+void EventPlayUiOPTextAction::leave_() {
+    detail::vcallAt<void>(detail::ptrOf(mUiObj), 0x0c, 0x264);
+}
 
 void EventPlayUiOPTextAction::loadParams_() {
     getDynamicParam(&mClipIndex_d, "ClipIndex");
@@ -17,6 +23,7 @@ bool EventPlayUiOPTextAction::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x021b385c, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x021b3c28, &EventPlayUiOPTextAction::leave_);
 BOTW_EXPORT(0x021b3c3c, &EventPlayUiOPTextAction::loadParams_);
 BOTW_EXPORT(0x021b482c, &EventPlayUiOPTextAction::checkDerivedRuntimeTypeInfo);
 

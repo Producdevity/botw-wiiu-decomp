@@ -5,6 +5,27 @@
 
 namespace uking::action {
 
+namespace {
+
+struct HorseWaitCompView {
+    BOTW_PAD(0x00, 0x08);
+    u8 mSub08[4]{};
+};
+BOTW_CHECK_OFFSET(HorseWaitCompView, mSub08, 0x08);
+
+} // namespace
+
+void HorseWaitEx::leave_() {
+    botw::abi::call<void>(0x032d44a4u, this);
+    auto* comp = detail::vcallAt<HorseWaitCompView*>(detail::ptrOf(mActor), 0xe8, 0x41c);
+    if (comp == nullptr)
+        return;
+    botw::abi::call<void>(0x0330008cu, comp->mSub08);
+    auto* name = detail::globalPtr<sead::SafeString>(0x1054d678u);
+    detail::vcallAt<void>(name, 0x04, 0x1c);
+    botw::abi::call<void>(0x0229fa70u, comp, name->cstr(), 0u);
+}
+
 bool HorseWaitEx::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x104895c0u, 0x104895c4u, 0x1006fea0u>,
@@ -36,6 +57,7 @@ void HorseWaitEx::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 BOTW_EXPORT(0x0229f074, &HorseWaitEx::enter_);
+BOTW_EXPORT(0x0229f8bc, &HorseWaitEx::leave_);
 BOTW_EXPORT(0x0229fafc, &HorseWaitEx::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0229f01c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x032d3604u>);
 BOTW_EXPORT(0x0229f070, &HorseWaitEx::init_);

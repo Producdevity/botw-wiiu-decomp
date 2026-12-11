@@ -8,11 +8,16 @@ namespace uking::action {
 class AnimalFreeze : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x2c];
+    u8 mStatePad[0x10];
+    sead::SafeString mASName_s;
+    BOTW_PAD(0x28, 0x14);
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(AnimalFreeze, mASName_s, 0x20); }
 };
 BOTW_CHECK_SIZE(AnimalFreeze, 0x3c);
 

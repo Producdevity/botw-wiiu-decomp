@@ -5,6 +5,34 @@
 
 namespace uking::action {
 
+namespace {
+
+struct SpinDieActorView {
+    BOTW_PAD(0x00, 0xf4);
+    gptr<void> mRigidBody{};
+};
+BOTW_CHECK_OFFSET(SpinDieActorView, mRigidBody, 0xf4);
+
+} // namespace
+
+void EnemyRigidBodySpinDie::calc_() {
+    botw::abi::call<void>(0x021893a0u, this);
+    if (static_cast<u8>(mFirstFrame) != 0) {
+        mFirstFrame = 0;
+        return;
+    }
+    if (!detail::readBool(*mIsFinishedByBgHit_s))
+        return;
+    auto* actor = reinterpret_cast<SpinDieActorView*>(detail::ptrOf(mActor));
+    void* rb = detail::ptrOf(actor->mRigidBody);
+    if (rb == nullptr)
+        return;
+    botw::GuestLocal<be<u32>> key;
+    *key = 0x10039d34u;
+    if (botw::abi::call<u32>(0x033a5a64u, rb, 0u, key.ptr()) != 0)
+        detail::setFinished(this);
+}
+
 void EnemyRigidBodySpinDie::loadParams_() {
     botw::abi::call<void>(0x02189484u, this); // base::loadParams_
     getStaticParam(&mSpeed_s, "Speed");
@@ -44,6 +72,7 @@ void EnemyRigidBodySpinDie::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 BOTW_EXPORT(0x02189dfc, &EnemyRigidBodySpinDie::enter_);
+BOTW_EXPORT(0x02189e7c, &EnemyRigidBodySpinDie::calc_);
 BOTW_EXPORT(0x02189df8, &EnemyRigidBodySpinDie::init_);
 BOTW_EXPORT(0x02189f18, &EnemyRigidBodySpinDie::leave_);
 BOTW_EXPORT(0x02189f1c, &EnemyRigidBodySpinDie::loadParams_);

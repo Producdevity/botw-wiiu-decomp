@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerWallSlip : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool isFinished() const;
     bool isChangeable() const;
     void loadParams_();

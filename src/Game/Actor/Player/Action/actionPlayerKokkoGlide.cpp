@@ -5,6 +5,44 @@
 
 namespace uking::action {
 
+namespace {
+
+struct KokkoGlidePlayerView {
+    BOTW_PAD(0x00, 0x8dc);
+    be<u32> mFlags8dc{};
+    be<u32> mFlags8e0{};
+    BOTW_PAD(0x8e4, 0x12fc - 0x8e4);
+    be<f32> mTimerA{};
+    be<f32> mTimerB{};
+    be<f32> mTimerC{};
+};
+BOTW_CHECK_OFFSET(KokkoGlidePlayerView, mFlags8dc, 0x8dc);
+BOTW_CHECK_OFFSET(KokkoGlidePlayerView, mFlags8e0, 0x8e0);
+BOTW_CHECK_OFFSET(KokkoGlidePlayerView, mTimerA, 0x12fc);
+BOTW_CHECK_OFFSET(KokkoGlidePlayerView, mTimerB, 0x1300);
+BOTW_CHECK_OFFSET(KokkoGlidePlayerView, mTimerC, 0x1304);
+
+} // namespace
+
+void PlayerKokkoGlide::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02cb7aacu, this, params);
+    auto* player = reinterpret_cast<KokkoGlidePlayerView*>(detail::ptrOf(mActor));
+    player->mFlags8dc = static_cast<u32>(player->mFlags8dc) | 0x00010000u;
+    player->mFlags8e0 = static_cast<u32>(player->mFlags8e0) | 0x204u;
+    const f32 blend = detail::readGlobal<f32>(0x101d2048u);
+    botw::abi::call<void>(0x02d4b4f8u, detail::ptrOf(mActor), detail::globalPtr(0x101d204cu), 0u,
+                          blend);
+    player = reinterpret_cast<KokkoGlidePlayerView*>(detail::ptrOf(mActor));
+    const f32 no_energy =
+        static_cast<f32>(static_cast<f64>(static_cast<f32>(*detail::ptrOf(mNoEnergyTime_s))));
+    player->mTimerC = blend;
+    player->mTimerB = no_energy;
+    player->mTimerA = no_energy;
+    mNoEnergyFlag = 0;
+    void* holder = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x83c);
+    botw::abi::call<void>(0x0335d704u, holder, 1u);
+}
+
 bool PlayerKokkoGlide::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -35,6 +73,7 @@ bool PlayerKokkoGlide::isFinished() const {
 }
 
 BOTW_EXPORT(0x02ca2a68, &PlayerKokkoGlide::isFinished);
+BOTW_EXPORT(0x02ca2ac0, &PlayerKokkoGlide::enter_);
 BOTW_EXPORT(0x02ca2cc8, &PlayerKokkoGlide::loadParams_);
 BOTW_EXPORT(0x02ca2ffc, &PlayerKokkoGlide::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ca317c, &ksys::act::ai::ActionBase::destroyActionDefault);

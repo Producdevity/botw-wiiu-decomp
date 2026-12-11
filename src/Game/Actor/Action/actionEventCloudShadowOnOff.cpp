@@ -2,8 +2,20 @@
 #include "Game/Actor/Action/actionEventCloudShadowOnOff.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/worldMgrView.h"
 
 namespace uking::action {
+
+void EventCloudShadowOnOff::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    auto* cloud = getWorldMgr()->getSubMgr<WorldCloudSubMgrView>(1);
+    cloud->mCloudShadowFlag = 1u;
+}
+
+void EventCloudShadowOnOff::calc_() {
+    auto* cloud = getWorldMgr()->getSubMgr<WorldCloudSubMgrView>(1);
+    cloud->mCloudShadowFlag = 1u;
+}
 
 bool EventCloudShadowOnOff::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -15,6 +27,8 @@ bool EventCloudShadowOnOff::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x0219f670, &constructAction<EventCloudShadowOnOff, 0x1003cf80u>);
 BOTW_EXPORT(0x0219f6d4, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x0219f730, &EventCloudShadowOnOff::enter_);
+BOTW_EXPORT(0x0219f75c, &EventCloudShadowOnOff::calc_);
 BOTW_EXPORT(0x0219f870, &EventCloudShadowOnOff::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

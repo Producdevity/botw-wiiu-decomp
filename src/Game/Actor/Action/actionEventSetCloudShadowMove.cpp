@@ -2,8 +2,15 @@
 #include "Game/Actor/Action/actionEventSetCloudShadowMove.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/worldMgrView.h"
 
 namespace uking::action {
+
+void EventSetCloudShadowMove::calc_() {
+    void* cloud = getWorldMgr()->getSubMgr(1);
+    botw::abi::call<void>(0x0365b350u, cloud, static_cast<f32>(*msetSpeed_x_d),
+                          static_cast<f32>(*msetSpeed_y_d));
+}
 
 void EventSetCloudShadowMove::loadParams_() {
     getDynamicParam(&msetSpeed_x_d, "setSpeed_x");
@@ -30,6 +37,7 @@ BOTW_EXPORT(0x021bb858, &constructAction<EventSetCloudShadowMove, 0x100421b8u>);
 BOTW_EXPORT(0x021bb8c8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021bb91c, &EventSetCloudShadowMove::init_);
 BOTW_EXPORT(0x021bb924, &EventSetCloudShadowMove::enter_);
+BOTW_EXPORT(0x021bb928, &EventSetCloudShadowMove::calc_);
 BOTW_EXPORT(0x021bb960, &EventSetCloudShadowMove::leave_);
 BOTW_EXPORT(0x021bbe7c, &EventSetCloudShadowMove::checkDerivedRuntimeTypeInfo);
 

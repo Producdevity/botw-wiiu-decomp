@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerHorseGetOff : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     void loadParams_();
@@ -14,9 +15,13 @@ class PlayerHorseGetOff : public ksys::act::ai::Action {
   protected:
     u8 mStatePad[0x4]{};
     gptr<const be<f32>> mSideFallSpeed_s{};
+    be<u32> mGetOffState{};
 
-    static void checkOffsets_() { BOTW_CHECK_OFFSET(PlayerHorseGetOff, mSideFallSpeed_s, 0x14); }
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(PlayerHorseGetOff, mSideFallSpeed_s, 0x14);
+        BOTW_CHECK_OFFSET(PlayerHorseGetOff, mGetOffState, 0x18);
+    }
 };
-BOTW_CHECK_SIZE(PlayerHorseGetOff, 0x18);
+BOTW_CHECK_SIZE(PlayerHorseGetOff, 0x1c);
 
 } // namespace uking::action

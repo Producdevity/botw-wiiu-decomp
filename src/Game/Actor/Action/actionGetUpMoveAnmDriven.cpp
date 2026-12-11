@@ -1,7 +1,29 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGetUpMoveAnmDriven.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+namespace {
+
+struct GetUpActorView {
+    BOTW_PAD(0x00, 0x394);
+    gptr<void> mModel{};
+};
+BOTW_CHECK_OFFSET(GetUpActorView, mModel, 0x394);
+
+} // namespace
+
+void GetUpMoveAnmDriven::leave_() {
+    botw::abi::call<void>(0x02254510u, this);
+    auto* actor = reinterpret_cast<GetUpActorView*>(detail::ptrOf(mActor));
+    void* model = detail::ptrOf(actor->mModel);
+    if (static_cast<u8>(mBoneActive) != 0) {
+        mBoneActive = 0;
+        botw::abi::call<void>(0x0370ebdcu, model);
+    }
+}
 
 bool GetUpMoveAnmDriven::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -22,6 +44,7 @@ void GetUpMoveAnmDriven::loadParams_() {
     getStaticParam(&mTargetBoneName_s, "TargetBoneName");
 }
 
+BOTW_EXPORT(0x02257258, &GetUpMoveAnmDriven::leave_);
 BOTW_EXPORT(0x022572a4, &GetUpMoveAnmDriven::loadParams_);
 BOTW_EXPORT(0x02257008, &GetUpMoveAnmDriven::init_);
 BOTW_EXPORT(0x02256fb4, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02254478u>);

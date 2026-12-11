@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionSetBloodyMoonEnv.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Action/worldMgrView.h"
 
 namespace uking::action {
 
@@ -13,8 +14,24 @@ bool SetBloodyMoonEnv::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10099a30u>>(type);
 }
 
+void SetBloodyMoonEnv::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    WorldSkySubMgrView* sky = nullptr;
+    if (auto* world = getWorldMgr()) {
+        sky = world->getSubMgr<WorldSkySubMgrView>(0);
+    }
+    if (sky) {
+        sky->mBloodyMoonEnv = 99;
+        detail::setFinished(this);
+    } else {
+        detail::setFailed(this);
+    }
+    mFlags.set(Flag_Changeable);
+}
+
 BOTW_EXPORT(0x0239e138, &constructAction<SetBloodyMoonEnv, 0x10099c54u>);
 BOTW_EXPORT(0x0239e19c, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x0239e1f8, &SetBloodyMoonEnv::enter_);
 BOTW_EXPORT(0x0239ea98, &SetBloodyMoonEnv::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

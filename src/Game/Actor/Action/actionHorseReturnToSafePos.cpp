@@ -1,7 +1,37 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHorseReturnToSafePos.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+namespace {
+
+struct HorseSafePosCompView {
+    BOTW_PAD(0x00, 0x08);
+    u8 mSub08[0xf8]{};
+    be<u32> mFlags100{};
+};
+BOTW_CHECK_OFFSET(HorseSafePosCompView, mSub08, 0x08);
+BOTW_CHECK_OFFSET(HorseSafePosCompView, mFlags100, 0x100);
+
+} // namespace
+
+void HorseReturnToSafePos::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    const u8 sentinel = detail::readGlobal<u8>(0x10263a00u);
+    const u8 first_ch = static_cast<u8>(*mASName_s.cstr());
+    if (first_ch != sentinel) {
+        auto* comp = detail::vcallAt<HorseSafePosCompView*>(detail::ptrOf(mActor), 0xe8, 0x41c);
+        if (comp != nullptr) {
+            botw::abi::call<void>(0x032fe034u, comp->mSub08, &mASName_s, 0u);
+            botw::abi::call<void>(0x0331e314u, &comp->mFlags100);
+            comp->mFlags100 = 0x200u;
+        }
+    }
+    mIsActive = 1;
+    mTimer = detail::readGlobal<f32>(0x1006ca9cu);
+}
 
 bool HorseReturnToSafePos::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -22,6 +52,7 @@ void HorseReturnToSafePos::loadParams_() {
 BOTW_EXPORT(0x02285e84, &HorseReturnToSafePos::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022857b4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02285808, &HorseReturnToSafePos::init_);
+BOTW_EXPORT(0x02285810, &HorseReturnToSafePos::enter_);
 BOTW_EXPORT(0x02285d18, &HorseReturnToSafePos::loadParams_);
 
 } // namespace uking::action

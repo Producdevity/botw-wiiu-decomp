@@ -1,7 +1,24 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionOpenDungeonSmallTitleSetLabel.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+void OpenDungeonSmallTitleSetLabel::calc_() {
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0)
+        return;
+    if (detail::vcallAt<u32>(this, 0x0c, 0x24) != 0)
+        return;
+    auto* ui = detail::readGlobalPtr<void>(0x1047b054u);
+    if (!ui) {
+        detail::setFailed(this);
+        return;
+    }
+    if (botw::abi::call<u32>(0x035fdbe8u, ui) != 0) {
+        detail::setFinished(this);
+    }
+}
 
 void OpenDungeonSmallTitleSetLabel::loadParams_() {
     getStaticParam(&mMstxt_s, "Mstxt");
@@ -18,6 +35,7 @@ bool OpenDungeonSmallTitleSetLabel::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x023483c4, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x0234863c, &OpenDungeonSmallTitleSetLabel::calc_);
 BOTW_EXPORT(0x023486dc, &OpenDungeonSmallTitleSetLabel::loadParams_);
 BOTW_EXPORT(0x02348fd0, &OpenDungeonSmallTitleSetLabel::checkDerivedRuntimeTypeInfo);
 

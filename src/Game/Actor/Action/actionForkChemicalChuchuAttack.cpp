@@ -1,7 +1,15 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkChemicalChuchuAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+void ForkChemicalChuchuAttack::leave_() {
+    if (void* obj = detail::ptrOf(mAttackObj); obj != nullptr)
+        botw::abi::call<void>(0x034aa718u, obj, static_cast<f32>(mOrigRadius));
+    botw::abi::call<void>(0x02216fbcu, this);
+}
 
 void ForkChemicalChuchuAttack::loadParams_() {
     botw::abi::call<void>(0x02216ff0u,
@@ -21,6 +29,7 @@ bool ForkChemicalChuchuAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1004fc18u>>(type);
 }
 
+BOTW_EXPORT(0x021f9b18, &ForkChemicalChuchuAttack::leave_);
 BOTW_EXPORT(0x021f9b5c, &ForkChemicalChuchuAttack::loadParams_);
 
 BOTW_EXPORT(0x021f96b8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02216f28u>);

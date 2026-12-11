@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SetEnableRayHit : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(SetEnableRayHit, 0x10);

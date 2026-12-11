@@ -7,6 +7,44 @@
 
 namespace uking::action {
 
+namespace {
+
+struct WallJumpPlayerView {
+    BOTW_PAD(0x00, 0x8dc);
+    be<u32> mFlags8dc{};
+    be<u32> mFlags8e0{};
+    be<u32> mFlags8e4{};
+    BOTW_PAD(0x8e8, 0x12a8 - 0x8e8);
+    be<u8> mStateFlagA{};
+    BOTW_PAD(0x12a9, 0x1694 - 0x12a9);
+    be<u32> mJumpFlags{};
+};
+BOTW_CHECK_OFFSET(WallJumpPlayerView, mFlags8dc, 0x8dc);
+BOTW_CHECK_OFFSET(WallJumpPlayerView, mFlags8e0, 0x8e0);
+BOTW_CHECK_OFFSET(WallJumpPlayerView, mFlags8e4, 0x8e4);
+BOTW_CHECK_OFFSET(WallJumpPlayerView, mStateFlagA, 0x12a8);
+BOTW_CHECK_OFFSET(WallJumpPlayerView, mJumpFlags, 0x1694);
+
+} // namespace
+
+void PlayerWallJump::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02c64378u, this, params);
+    auto* player = reinterpret_cast<WallJumpPlayerView*>(detail::ptrOf(mActor));
+    player->mFlags8dc = static_cast<u32>(player->mFlags8dc) | 0x18000000u;
+    player->mFlags8e0 = static_cast<u32>(player->mFlags8e0) | 4u;
+    player->mFlags8e4 = static_cast<u32>(player->mFlags8e4) | 0x00180000u;
+    botw::abi::call<void>(0x02cf6c68u, this);
+    botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), detail::globalPtr(0x101dd044u), 1u,
+                          detail::readGlobal<f32>(0x101dd040u));
+    botw::abi::call<void>(0x02cf6df8u, this);
+    player = reinterpret_cast<WallJumpPlayerView*>(detail::ptrOf(mActor));
+    botw::GuestLocal<be<u32>> jump_flags;
+    botw::abi::call<void>(0x02d5a5d8u, player, jump_flags.ptr());
+    player->mJumpFlags = *jump_flags;
+    player = reinterpret_cast<WallJumpPlayerView*>(detail::ptrOf(mActor));
+    player->mStateFlagA = 0;
+}
+
 bool PlayerWallJump::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -340,6 +378,7 @@ void PlayerWallJump::calc_() {
 }
 
 BOTW_EXPORT(0x02cf6bf4, &PlayerWallJump::isFinished);
+BOTW_EXPORT(0x02cf6ea4, &PlayerWallJump::enter_);
 BOTW_EXPORT(0x02cf6f78, &PlayerWallJump::calc_);
 BOTW_EXPORT(0x02cf70a8, &PlayerWallJump::loadParams_);
 BOTW_EXPORT(0x02cf73d4, &PlayerWallJump::checkDerivedRuntimeTypeInfo);

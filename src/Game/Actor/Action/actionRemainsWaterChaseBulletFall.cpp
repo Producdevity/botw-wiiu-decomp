@@ -82,8 +82,20 @@ void RemainsWaterChaseBulletFall::calc_() {
     botw::abi::tail_call<void>(0x037924b4u, detail::fieldPtr(this, 0x20));
 }
 
+void RemainsWaterChaseBulletFall::leave_() {
+    auto* actor = reinterpret_cast<ChaseBulletActorView*>(detail::ptrOf(mActor));
+    auto* rb = detail::ptrOf(actor->mRigidBody);
+    if (rb == nullptr)
+        return;
+    if (static_cast<u8>(mPrevWaterFlag) != 0)
+        rb->mFlags = static_cast<u32>(rb->mFlags) | 0x00100000u;
+    else
+        rb->mFlags = static_cast<u32>(rb->mFlags) & ~0x00100000u;
+}
+
 BOTW_EXPORT(0x0237ef94, &RemainsWaterChaseBulletFall::enter_);
 BOTW_EXPORT(0x0237f078, &RemainsWaterChaseBulletFall::calc_);
+BOTW_EXPORT(0x0237f094, &RemainsWaterChaseBulletFall::leave_);
 BOTW_EXPORT(0x0237f358, &RemainsWaterChaseBulletFall::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0237ed9c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0237edf0, &RemainsWaterChaseBulletFall::init_);

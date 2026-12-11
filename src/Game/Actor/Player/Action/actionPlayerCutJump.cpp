@@ -1,7 +1,33 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerCutJump.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+namespace {
+
+struct CutJumpAiView {
+    BOTW_PAD(0x00, 0x14);
+    be<u16> mChildIdx{};
+};
+BOTW_CHECK_OFFSET(CutJumpAiView, mChildIdx, 0x14);
+
+} // namespace
+
+void PlayerCutJump::enter_(ksys::act::ai::InlineParamPack* params) {
+    if (botw::abi::call<u32>(0x037b7cacu, this, params) != 0) {
+        const auto* view = reinterpret_cast<const CutJumpAiView*>(this);
+        botw::abi::call<void>(0x037b7e9cu, this,
+                              static_cast<u32>(static_cast<u16>(view->mChildIdx)), 0u);
+        return;
+    }
+    if (detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x614) != 0) {
+        botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x101ded30u), 0u);
+        return;
+    }
+    botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x101ded40u), 0u);
+}
 
 void PlayerCutJump::loadParams_() {
     getStaticParam(&mAttackRatioNSword_s, "AttackRatioNSword");
@@ -39,6 +65,7 @@ bool PlayerCutJump::checkDerivedRuntimeTypeInfo(
 
 void PlayerCutJump::calc_() { botw::abi::tail_call<void>(0x037b84ecu, this); }
 
+BOTW_EXPORT(0x02d03244, &PlayerCutJump::enter_);
 BOTW_EXPORT(0x02d032ec, &PlayerCutJump::calc_);
 BOTW_EXPORT(0x02c716c0, &PlayerCutJump::loadParams_);
 

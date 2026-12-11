@@ -1,7 +1,21 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForceSystemFadeOut.h"
 
+#include "Game/Actor/Action/actorCastView.h"
+
 namespace uking::action {
+
+void ForceSystemFadeOut::calc_() {
+    if (static_cast<u8>(mFadeStarted) == 0) {
+        detail::setFinished(this);
+        return;
+    }
+    if (auto* screen = dynamicCastUiScreen<void, 0x10486f70u, 0x10486f74u, 0x1000e038u>(78u)) {
+        if (botw::abi::call<u32>(0x03a3e4dcu, screen) != 0) {
+            detail::setFinished(this);
+        }
+    }
+}
 
 bool ForceSystemFadeOut::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -12,6 +26,7 @@ bool ForceSystemFadeOut::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x0207bbc8, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x0207bd34, &ForceSystemFadeOut::calc_);
 BOTW_EXPORT(0x0207bee4, &ForceSystemFadeOut::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

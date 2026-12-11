@@ -5,6 +5,27 @@
 
 namespace uking::action {
 
+namespace {
+
+struct RawSafeString {
+    gptr<const char> mStringTop{};
+    be<u32> mVptr{};
+};
+BOTW_CHECK_SIZE(RawSafeString, 0x08);
+
+} // namespace
+
+void NPCSaleAppReception::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    if (void* mgr = detail::readGlobalPtr(0x1046d5b0u); mgr != nullptr) {
+        botw::GuestLocal<RawSafeString> str;
+        str->mStringTop = detail::globalPtr<const char>(0x10085558u);
+        str->mVptr = 0x10263910u;
+        botw::abi::call<void>(0x032002d4u, mgr, 0u, str.ptr());
+    }
+    mState = 0u;
+}
+
 bool NPCSaleAppReception::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -19,6 +40,7 @@ bool NPCSaleAppReception::init_(sead::Heap* heap) {
 }
 
 BOTW_EXPORT(0x0231e898, &NPCSaleAppReception::init_);
+BOTW_EXPORT(0x0231e8a4, &NPCSaleAppReception::enter_);
 BOTW_EXPORT(0x0231e844, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0231ee40, &NPCSaleAppReception::checkDerivedRuntimeTypeInfo);
 
