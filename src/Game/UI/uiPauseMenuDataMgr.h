@@ -18,6 +18,7 @@ class PauseMenuDataMgr {
   public:
     bool getFromShop(const sead::SafeString& name, s32 value,
                      const act::WeaponModifierInfo* modifier);
+    void initInventoryForOpenWorldDemo();
 
   protected:
     BOTW_PAD(0x00, 0x10);

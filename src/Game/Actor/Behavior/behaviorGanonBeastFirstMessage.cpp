@@ -104,6 +104,60 @@ void GanonBeastFirstMessage::destroy(GanonBeastFirstMessage* self, u32 flags) {
 #endif
 }
 
+void GanonBeastFirstMessage::calc() {
+#if BOTW_GUEST_LAYOUT
+    auto resolve_obj = [this]() -> RefObjView* {
+        if (!mAtvUnitHolder)
+            return nullptr;
+        auto* guard = botw::guest_to_host<be<u32>>(0x10488980u);
+        auto* rtti = botw::guest_to_host<be<u32>>(0x10488984u);
+        auto* obj = static_cast<RefObjView*>(mAtvUnitHolder->get());
+        if (static_cast<u32>(*guard) == 0u) {
+            *guard = 1u;
+            *rtti = 0x1017c290u;
+        }
+        if (obj) {
+            const u32 check_fn = static_cast<u32>(obj->mVtable[3]);
+            if (botw::abi::call<s32>(check_fn, obj, rtti) == 0)
+                obj = nullptr;
+        }
+        return obj;
+    };
+
+    RefObjView* obj = resolve_obj();
+    if (!obj || static_cast<s32>(obj->mRefCount) <= 0) {
+        mState = 5;
+        return;
+    }
+
+    const u32 state = static_cast<u32>(static_cast<s32>(mState));
+    if (state == 1u || state == 3u) {
+        const f32 step = static_cast<f32>(*botw::guest_to_host<be<f32>>(0x1017c300u));
+        botw::abi::call<void>(0x0379241cu, &mFloat54, step);
+        const f32 threshold = static_cast<f32>(*botw::guest_to_host<be<f32>>(0x1017c2f0u));
+        if (!(static_cast<f32>(mFloat54) > threshold))
+            botw::abi::call<void>(0x029bc5dcu, this);
+    } else if (state == 2u) {
+        RefObjView* obj2 = resolve_obj();
+        void* float_ptr = obj2 ? static_cast<void*>(&obj2->mFloat4) : nullptr;
+        if (botw::abi::call<s32>(0x02b572acu, float_ptr) == 0) {
+            const s32 delay = static_cast<s32>(*static_cast<const be<s32>*>(mParams[3].get()));
+            if (delay > 0) {
+                mState = 3;
+                mFloat54 = static_cast<f32>(delay);
+            } else {
+                botw::abi::call<void>(0x029bc5dcu, this);
+            }
+        }
+    }
+
+    if (mIsActive != 0 && static_cast<s32>(mState) == 4) {
+        *mMessageCounter = static_cast<s32>(*mMessageCounter) - 1;
+        mIsActive = 0;
+    }
+#endif
+}
+
 void GanonBeastFirstMessage::leave() {
     const u8 active = mIsActive;
     if (*mResetOnLeaveParam != 0) {
@@ -120,6 +174,7 @@ void GanonBeastFirstMessage::leave() {
 
 BOTW_EXPORT(0x029bc368, &GanonBeastFirstMessage::destroy);
 BOTW_EXPORT(0x029bc474, &GanonBeastFirstMessage::init_);
+BOTW_EXPORT(0x029bc8c4, &GanonBeastFirstMessage::calc);
 BOTW_EXPORT(0x029bcac0, &GanonBeastFirstMessage::leave);
 
 } // namespace uking::behavior

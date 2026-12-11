@@ -14,6 +14,7 @@ class AwarenessScale : public ksys::act::ai::Behavior {
     void handlePendingChildChange_();
     void* getChild(u32 idx);
     void postLeave();
+    bool checkDerivedRuntimeTypeInfo(const void* info) const;
     bool isChangeable();
     bool isFinished();
     bool isFailed();
@@ -35,5 +36,17 @@ class AwarenessScale : public ksys::act::ai::Behavior {
     }
 };
 BOTW_CHECK_SIZE(AwarenessScale, 0x34);
+
+class AwarenessScaleBehavior : public ksys::act::ai::Behavior {
+  public:
+    void enter();
+    void leave();
+
+  protected:
+    gptr<const be<f32>> mScaleParams[4];
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(AwarenessScaleBehavior, mScaleParams, 0x14); }
+};
+BOTW_CHECK_SIZE(AwarenessScaleBehavior, 0x24);
 
 } // namespace uking::behavior
