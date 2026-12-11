@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class FishRoot : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -24,6 +25,20 @@ class FishRoot : public ksys::act::ai::Ai {
     gptr<const be<f32>> mIgnoreFoodRand_s{};
     gptr<const be<f32>> mIgnoreFoodAfterSuccessBase_s{};
     gptr<const be<f32>> mIgnoreFoodAfterSuccessRand_s{};
+    u8 mLinkCc[0x30]{};
+    sead::Vector3f mHomePos{};
+    sead::Vector3f mDefaultHomePos{};
+    be<f32> mField114{};
+    be<f32> mField118{};
+    be<f32> mField11c{};
+    be<f32> mHalfHeight{};
+    be<u32> mField124{};
+    be<u32> mField128{};
+    u8 mPad12c[0x10]{};
+    be<u32> mField13c{};
+    u8 mSub140[0x08]{};
+    be<f32> mField148{};
+    be<f32> mField14c{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(FishRoot, mInWaterDepth_s, 0xa0);
@@ -37,8 +52,20 @@ class FishRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(FishRoot, mIgnoreFoodRand_s, 0xc0);
         BOTW_CHECK_OFFSET(FishRoot, mIgnoreFoodAfterSuccessBase_s, 0xc4);
         BOTW_CHECK_OFFSET(FishRoot, mIgnoreFoodAfterSuccessRand_s, 0xc8);
+        BOTW_CHECK_OFFSET(FishRoot, mLinkCc, 0xcc);
+        BOTW_CHECK_OFFSET(FishRoot, mHomePos, 0xfc);
+        BOTW_CHECK_OFFSET(FishRoot, mDefaultHomePos, 0x108);
+        BOTW_CHECK_OFFSET(FishRoot, mField114, 0x114);
+        BOTW_CHECK_OFFSET(FishRoot, mField118, 0x118);
+        BOTW_CHECK_OFFSET(FishRoot, mHalfHeight, 0x120);
+        BOTW_CHECK_OFFSET(FishRoot, mField124, 0x124);
+        BOTW_CHECK_OFFSET(FishRoot, mField128, 0x128);
+        BOTW_CHECK_OFFSET(FishRoot, mField13c, 0x13c);
+        BOTW_CHECK_OFFSET(FishRoot, mSub140, 0x140);
+        BOTW_CHECK_OFFSET(FishRoot, mField148, 0x148);
+        BOTW_CHECK_OFFSET(FishRoot, mField14c, 0x14c);
     }
 };
-BOTW_CHECK_SIZE(FishRoot, 0xcc);
+BOTW_CHECK_SIZE(FishRoot, 0x150);
 
 } // namespace uking::ai

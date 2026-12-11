@@ -1,5 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiWizzrobeCircleMove.h"
+
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
@@ -44,6 +46,43 @@ void WizzrobeCircleMove::enter_(ksys::act::ai::InlineParamPack* params) {
     enter_CircleMoveTarget(this, params);
 }
 
+void WizzrobeCircleMove::calc_() {
+    botw::abi::call<void>(0x02549d14u, this);
+    constexpr f32 kEps = 1.1920928955078125e-07f;
+
+    if (mIsEndTimerMode != 0) {
+        if (static_cast<f32>(mTimer) > kEps) {
+            botw::abi::call<void>(0x037924b4u, &mTimer);
+            if (static_cast<f32>(mTimer) > kEps)
+                return;
+        }
+        void* child = vcallSelf<void*, 0xd4u>(this);
+        if (virtualCall<u32>(child, 0x0cu, 5) != 0)
+            botw::abi::call<void>(0x030ea2ccu, this);
+        return;
+    }
+
+    botw::abi::call<void>(0x037924b4u, &mTimer);
+    if (static_cast<f32>(mTimer) > kEps)
+        return;
+
+    mIsEndTimerMode = 1;
+    const f32 endTimer = static_cast<f32>(*rawPtr(mEndTimer_s));
+    if (endTimer > 0.0f) {
+        mTimerMax = endTimer;
+        mTimer = endTimer;
+        mTimerState = -1.0f;
+        return;
+    }
+
+    mTimerState = 0.0f;
+    mTimerMax = 0.0f;
+    mTimer = 0.0f;
+    void* child = vcallSelf<void*, 0xd4u>(this);
+    if (virtualCall<u32>(child, 0x0cu, 5) != 0)
+        botw::abi::call<void>(0x030ea2ccu, this);
+}
+
 void WizzrobeCircleMove::leave_() { botw::abi::call<void>(0x02549d18u, this); }
 
 BOTW_EXPORT(0x0297fabc, &WizzrobeCircleMove::loadParams_);
@@ -51,6 +90,7 @@ BOTW_EXPORT(0x0297fabc, &WizzrobeCircleMove::loadParams_);
 BOTW_EXPORT(0x0297f844, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02549cb8u>);
 BOTW_EXPORT(0x0297f898, &WizzrobeCircleMove::init_);
 BOTW_EXPORT(0x0297f89c, &WizzrobeCircleMove::enter_);
+BOTW_EXPORT(0x0297f968, &WizzrobeCircleMove::calc_);
 BOTW_EXPORT(0x0297fab8, &WizzrobeCircleMove::leave_);
 BOTW_EXPORT(0x02980350, &aiHandlePendingChildChange);
 

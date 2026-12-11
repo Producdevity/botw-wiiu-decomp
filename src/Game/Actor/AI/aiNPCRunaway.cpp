@@ -2,6 +2,7 @@
 #include "Game/Actor/AI/aiNPCRunaway.h"
 #include "Game/Actor/AI/aiActorView.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include <cstring>
 
 namespace uking::ai {
 
@@ -12,6 +13,27 @@ struct NpcGParamObjView {
     be<u32> mFieldBC{};
 };
 BOTW_CHECK_OFFSET(NpcGParamObjView, mFieldBC, 0xbc);
+
+struct NpcSub3B0View {
+    BOTW_PAD(0x00, 0x0c);
+    be<u32> mFlags0C{};
+};
+BOTW_CHECK_OFFSET(NpcSub3B0View, mFlags0C, 0x0c);
+
+struct NpcRunawayActorView {
+    BOTW_PAD(0x00, 0x3b0);
+    gptr<NpcSub3B0View> mSub3B0{};
+};
+BOTW_CHECK_OFFSET(NpcRunawayActorView, mSub3B0, 0x3b0);
+
+struct NpcActorStateView {
+    BOTW_PAD(0x00, 0xb6c);
+    be<s32> mFieldB6C{};
+    BOTW_PAD(0xb70, 0x0c);
+    be<s32> mFieldB7C{};
+};
+BOTW_CHECK_OFFSET(NpcActorStateView, mFieldB6C, 0xb6c);
+BOTW_CHECK_OFFSET(NpcActorStateView, mFieldB7C, 0xb7c);
 
 } // namespace
 
@@ -24,6 +46,45 @@ bool NPCRunaway::init_(sead::Heap* heap) {
         getGParamListObj(rawPtr(actor->mParamHandler->mGParamList), 38u));
     mGParamValue = gparam_obj->mFieldBC;
     return true;
+}
+
+void NPCRunaway::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x0294c5ccu, rawPtr(mActor), 0);
+
+    auto* actorView = reinterpret_cast<NpcRunawayActorView*>(rawPtr(mActor));
+    auto* sub = rawPtr(actorView->mSub3B0);
+    sub->mFlags0C = static_cast<u32>(sub->mFlags0C) | 0x40000u;
+
+    botw::abi::call<void>(0x02b42d9cu, rawPtr(mActor), mField11C);
+    botw::abi::call<void>(0x027c08b0u, this, mField98);
+
+    if (botw::abi::call<s32>(0x03394870u, rawPtr(mActor), 0x207cbce1u) != 0)
+        botw::abi::call<void>(0x0339a080u, rawPtr(mActor));
+
+    u8 retFromDemo = 0u;
+    std::memcpy(&retFromDemo, rawPtr(mIsReturnFromDemo_d), 1);
+    if (retFromDemo != 0u) {
+        botw::abi::call<void>(0x027c09bcu, this);
+        return;
+    }
+
+    if ((static_cast<u32>(static_cast<s32>(*mTerrorLayer_d)) & 0x100u) != 0u) {
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x10131588u));
+        botw::abi::call<void>(0x02b3fb5cu, rawPtr(mActor), key.ptr());
+    }
+
+    mFlag4D = 0u;
+    if (auto* npc = reinterpret_cast<NpcActorStateView*>(rawPtr(mNpcActor))) {
+        npc->mFieldB7C = 4;
+        botw::abi::call<void>(0x02b41cd4u, rawPtr(mActor));
+        auto* npc2 = reinterpret_cast<NpcActorStateView*>(rawPtr(mNpcActor));
+        npc2->mFieldB6C = 0;
+    }
+
+    botw::abi::call<void>(0x027c0ab4u, this);
+    botw::abi::call<void>(0x027c0b20u, this);
+    botw::abi::call<void>(0x027c0e38u, this);
 }
 
 void NPCRunaway::loadParams_() {
@@ -46,6 +107,7 @@ bool NPCRunaway::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
 }
 
 BOTW_EXPORT(0x027c07f4, &NPCRunaway::init_);
+BOTW_EXPORT(0x027c0e80, &NPCRunaway::enter_);
 BOTW_EXPORT(0x027c37f8, &NPCRunaway::loadParams_);
 
 BOTW_EXPORT(0x027c49b4, &NPCRunaway::checkDerivedRuntimeTypeInfo);

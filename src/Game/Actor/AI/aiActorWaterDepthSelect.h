@@ -8,6 +8,7 @@ namespace uking::ai {
 class ActorWaterDepthSelect : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void calc_();
     bool isFailed() const;
     bool isFinished() const;
     bool isChangeable() const;

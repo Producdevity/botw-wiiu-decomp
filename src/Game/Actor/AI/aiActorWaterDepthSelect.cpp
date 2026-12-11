@@ -1,7 +1,62 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiActorWaterDepthSelect.h"
 
+#include <cstring>
+
 namespace uking::ai {
+
+namespace {
+
+u8 readRawBool(const be<bool>* ptr) {
+    u8 v = 0u;
+    std::memcpy(&v, ptr, sizeof(v));
+    return v;
+}
+
+const char* guestCString(u32 addr, const char* fallback) {
+#if BOTW_GUEST_LAYOUT
+    (void)fallback;
+    return botw::guest_to_host<const char>(addr);
+#else
+    (void)addr;
+    return fallback;
+#endif
+}
+
+} // namespace
+
+void ActorWaterDepthSelect::calc_() {
+    if (readRawBool(mOnEnterOnly_s) != 0u)
+        return;
+
+    const bool isDeep = botw::abi::call<bool>(0x024bcf70u, this);
+    if (readRawBool(mForceDeepChange_s) != 0u && isDeep) {
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x100c6738u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, key.ptr()) != 1u) {
+            botw::abi::call<void>(0x037b8284u, this, guestCString(0x100c6738u, "Deep"),
+                                  static_cast<ksys::act::ai::InlineParamPack*>(nullptr));
+            return;
+        }
+    }
+
+    auto* child = vcallSelf<ksys::act::ai::ActionBase*, 0xd4u>(this);
+    if (vcallSelf<s32, 0x34u>(child) == 0)
+        return;
+
+    if (isDeep) {
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x100c6738u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, key.ptr()) != 1u) {
+            botw::abi::call<void>(0x037b8284u, this, guestCString(0x100c6738u, "Deep"),
+                                  static_cast<ksys::act::ai::InlineParamPack*>(nullptr));
+        }
+    } else {
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x100c6740u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, key.ptr()) != 1u) {
+            botw::abi::call<void>(0x037b8284u, this, guestCString(0x100c6740u, "Shallow"),
+                                  static_cast<ksys::act::ai::InlineParamPack*>(nullptr));
+        }
+    }
+}
 
 bool ActorWaterDepthSelect::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -25,6 +80,7 @@ void ActorWaterDepthSelect::loadParams_() {
 
 BOTW_EXPORT(0x024bce88, (&constructAiZero<ActorWaterDepthSelect, kAiCtor, 0x100c6778u>));
 BOTW_EXPORT(0x024bcf14, &ksys::act::ai::ActionBase::destroyBaseDefault<kAiDtor>);
+BOTW_EXPORT(0x024bd014, &ActorWaterDepthSelect::calc_);
 BOTW_EXPORT(0x024bd15c, &ActorWaterDepthSelect::loadParams_);
 BOTW_EXPORT(0x024bd264, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x024bd2a0, &aiPostLeave);

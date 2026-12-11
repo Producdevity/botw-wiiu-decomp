@@ -8,6 +8,7 @@ namespace uking::ai {
 class RailMoveWithClose : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };

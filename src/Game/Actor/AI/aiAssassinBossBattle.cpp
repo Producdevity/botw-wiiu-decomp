@@ -1,7 +1,32 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiAssassinBossBattle.h"
+#include "Game/Actor/AI/aiGuest.h"
+#include <cmath>
 
 namespace uking::ai {
+
+namespace {
+
+struct AssassinActorPosView {
+    BOTW_PAD(0x00, 0x204);
+    be<f32> mPosX{};
+    BOTW_PAD(0x208, 0x0c);
+    be<f32> mPosY{};
+    BOTW_PAD(0x218, 0x0c);
+    be<f32> mPosZ{};
+};
+BOTW_CHECK_OFFSET(AssassinActorPosView, mPosX, 0x204);
+BOTW_CHECK_OFFSET(AssassinActorPosView, mPosY, 0x214);
+BOTW_CHECK_OFFSET(AssassinActorPosView, mPosZ, 0x224);
+
+struct AssassinVec3 {
+    be<f32> x{};
+    be<f32> y{};
+    be<f32> z{};
+};
+BOTW_CHECK_SIZE(AssassinVec3, 0x0c);
+
+} // namespace
 
 bool AssassinBossBattle::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -12,6 +37,28 @@ bool AssassinBossBattle::checkDerivedRuntimeTypeInfo(
 }
 
 bool AssassinBossBattle::init_(sead::Heap* heap) { return true; }
+
+void AssassinBossBattle::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    auto* actor = reinterpret_cast<AssassinActorPosView*>(rawPtr(mActor));
+    if (botw::abi::call<s32>(0x030e9a80u, this, 0) == 0)
+        botw::abi::call<void>(0x024eaa98u, this);
+
+    botw::GuestLocal<AssassinVec3> anchorPos;
+    botw::abi::call<void>(0x024eac20u, this, anchorPos.ptr());
+
+    const f32 ax = static_cast<f32>(static_cast<f64>(static_cast<f32>(actor->mPosX)));
+    const f32 az = static_cast<f32>(static_cast<f64>(static_cast<f32>(actor->mPosZ)));
+    const f32 dx = static_cast<f32>(anchorPos->x) - ax;
+    const f32 dz = static_cast<f32>(anchorPos->z) - az;
+    const f32 distSq = dx * dx + dz * dz;
+    const f32 dist = (distSq > 0.0f) ? std::sqrt(distSq) : 0.0f;
+
+    if (dist > static_cast<f32>(*mHomeDist_s))
+        botw::abi::call<void>(0x024eac90u, this, anchorPos.ptr());
+    else
+        botw::abi::call<void>(0x024ead44u, this);
+}
 
 void AssassinBossBattle::leave_() {}
 
@@ -31,6 +78,7 @@ void AssassinBossBattle::loadParams_() {
 BOTW_EXPORT(0x024ebd20, &AssassinBossBattle::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024eaa3c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x024eaa90, &AssassinBossBattle::init_);
+BOTW_EXPORT(0x024eadf4, &AssassinBossBattle::enter_);
 BOTW_EXPORT(0x024eb64c, &AssassinBossBattle::leave_);
 BOTW_EXPORT(0x024eb784, &AssassinBossBattle::handleMessage_);
 BOTW_EXPORT(0x024eb650, &AssassinBossBattle::loadParams_);

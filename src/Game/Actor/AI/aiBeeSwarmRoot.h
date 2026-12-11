@@ -8,6 +8,7 @@ namespace uking::ai {
 class BeeSwarmRoot : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
 
     void loadParams_();

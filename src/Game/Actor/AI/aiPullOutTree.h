@@ -8,7 +8,28 @@ namespace uking::ai {
 class PullOutTree : public ksys::act::ai::Ai {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+  protected:
+    struct ActorLinkSlot {
+        u8 mData[0x1c]{};
+        u8 mFlag{};
+        u8 mPad[3]{};
+        be<u32> mVtable{};
+    };
+    BOTW_CHECK_SIZE(ActorLinkSlot, 0x24);
+
+    be<u32> mField20{};
+    gptr<void> mTargetLink{};
+    u8 mField28[0x20]{};
+    ActorLinkSlot mTreeLink{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(PullOutTree, mTargetLink, 0x24);
+        BOTW_CHECK_OFFSET(PullOutTree, mTreeLink, 0x48);
+    }
 };
+BOTW_CHECK_SIZE(PullOutTree, 0x6c);
 
 } // namespace uking::ai

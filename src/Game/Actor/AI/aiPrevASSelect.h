@@ -8,11 +8,14 @@ namespace uking::ai {
 class PrevASSelect : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool isFinished() const;
     bool isFailed() const;
 
   protected:
-    u8 mStatePad[0x8]{};
+    sead::SafeString mASName_s{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(PrevASSelect, mASName_s, 0x20); }
 };
 BOTW_CHECK_SIZE(PrevASSelect, 0x28);
 

@@ -1,6 +1,22 @@
 #include "Game/Actor/AI/aiEnemyShootAttackExplosives.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
+
+void EnemyShootAttackExplosives::enter_(ksys::act::ai::InlineParamPack* params) {
+    if (botw::abi::call<s32>(0x0294fe78u, rawPtr(mActor), static_cast<s32>(*mWeaponIdx_s)) == 0) {
+        botw::abi::call<void>(0x02590b24u, this, params);
+        return;
+    }
+    if (botw::abi::call<s32>(0x025f3874u, this) != 0) {
+        vcallSelf<void, 0x11cu>(this);
+        return;
+    }
+    if (botw::abi::call<s32>(0x025f3948u, this) != 0)
+        botw::abi::call<void>(0x025f3b68u, this);
+    else
+        botw::abi::call<void>(0x025f3c10u, this);
+}
 
 bool EnemyShootAttackExplosives::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -12,6 +28,7 @@ bool EnemyShootAttackExplosives::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x025f3820, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x025f3cb8, &EnemyShootAttackExplosives::enter_);
 BOTW_EXPORT(0x025f43e8, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x025f4424, &aiPostLeave);
 BOTW_EXPORT(0x025f4430, &EnemyShootAttackExplosives::checkDerivedRuntimeTypeInfo);

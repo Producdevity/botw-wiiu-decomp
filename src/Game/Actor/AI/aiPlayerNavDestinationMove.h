@@ -7,10 +7,23 @@ namespace uking::ai {
 
 class PlayerNavDestinationMove : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x28]{};
+    gptr<const be<f32>> mTargetX_d{};
+    gptr<const be<f32>> mTargetY_d{};
+    gptr<const be<f32>> mTargetZ_d{};
+    be<u32> mField2c{};
+    gptr<void> mNavMeshCharacter{};
+    u8 mStatePad[0x14]{};
+
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(PlayerNavDestinationMove, mTargetX_d, 0x20);
+        BOTW_CHECK_OFFSET(PlayerNavDestinationMove, mTargetY_d, 0x24);
+        BOTW_CHECK_OFFSET(PlayerNavDestinationMove, mTargetZ_d, 0x28);
+        BOTW_CHECK_OFFSET(PlayerNavDestinationMove, mNavMeshCharacter, 0x30);
+    }
 };
 BOTW_CHECK_SIZE(PlayerNavDestinationMove, 0x48);
 

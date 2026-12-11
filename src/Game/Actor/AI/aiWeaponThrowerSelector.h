@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WeaponThrowerSelector : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     bool isFinished() const;

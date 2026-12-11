@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class PriestBossActorGiantRoot : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:
@@ -22,6 +23,12 @@ class PriestBossActorGiantRoot : public ksys::act::ai::Ai {
     gptr<be<bool>> mIsArrivedAtDestination_a{};
     gptr<sead::Vector3f> mDestinationPos_a{};
     gptr<sead::Vector3f> mFacePos_a{};
+    be<u32> mPad50{};
+    be<s32> mState{};
+    be<s32> mNextState{};
+    u8 mPad5c[0x30]{};
+    be<f32> mTimerA{};
+    be<f32> mTimerB{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mFreqIronBallAttack_s, 0x24);
@@ -35,8 +42,12 @@ class PriestBossActorGiantRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mIsArrivedAtDestination_a, 0x44);
         BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mDestinationPos_a, 0x48);
         BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mFacePos_a, 0x4c);
+        BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mState, 0x54);
+        BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mNextState, 0x58);
+        BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mTimerA, 0x8c);
+        BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mTimerB, 0x90);
     }
 };
-BOTW_CHECK_SIZE(PriestBossActorGiantRoot, 0x50);
+BOTW_CHECK_SIZE(PriestBossActorGiantRoot, 0x94);
 
 } // namespace uking::ai

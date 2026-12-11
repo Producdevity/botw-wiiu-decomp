@@ -9,6 +9,7 @@ class WizzrobeRoam : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     void loadParams_();
 
@@ -23,6 +24,9 @@ class WizzrobeRoam : public ksys::act::ai::Ai {
     gptr<const be<f32>> mRetryLength_s{};
     gptr<const be<f32>> mHeightOffset_s{};
     gptr<sead::Vector3f> mCentralPos_d{};
+    be<s32> mHeightLevel{};
+    be<s32> mMoveCount{};
+    be<s32> mMoveCountLimit{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WizzrobeRoam, mWizzrobeMagicWeatherUnit_a, 0x20);
@@ -35,8 +39,11 @@ class WizzrobeRoam : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(WizzrobeRoam, mRetryLength_s, 0x3c);
         BOTW_CHECK_OFFSET(WizzrobeRoam, mHeightOffset_s, 0x40);
         BOTW_CHECK_OFFSET(WizzrobeRoam, mCentralPos_d, 0x44);
+        BOTW_CHECK_OFFSET(WizzrobeRoam, mHeightLevel, 0x48);
+        BOTW_CHECK_OFFSET(WizzrobeRoam, mMoveCount, 0x4c);
+        BOTW_CHECK_OFFSET(WizzrobeRoam, mMoveCountLimit, 0x50);
     }
 };
-BOTW_CHECK_SIZE(WizzrobeRoam, 0x48);
+BOTW_CHECK_SIZE(WizzrobeRoam, 0x54);
 
 } // namespace uking::ai

@@ -7,10 +7,14 @@ namespace uking::ai {
 
 class CapturedActorReaction : public ksys::act::ai::Ai {
   public:
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x4]{};
+    be<u8> mSkipOnce{};
+    BOTW_PAD(0x21, 0x03);
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(CapturedActorReaction, mSkipOnce, 0x20); }
 };
 BOTW_CHECK_SIZE(CapturedActorReaction, 0x24);
 
