@@ -41,4 +41,28 @@ BOTW_EXPORT(0x029d69c8, &SetIgnoreReboundDCCallback::leave);
 
 BOTW_EXPORT(0x029d6870, &SetIgnoreReboundDCCallback::destroy);
 
+void SetIgnoreReboundDCCallback::enter() {
+#if BOTW_GUEST_LAYOUT
+    botw::abi::call<void>(0x0294f720u, mActor.raw(), 1u, &mCallback);
+    u8 flags = mReboundFlags;
+    if (*mFlag0Param != 0)
+        flags = static_cast<u8>(flags | 1u);
+    else
+        flags = static_cast<u8>(flags & ~1u);
+    mReboundFlags = flags;
+    if (*mFlag1Param != 0)
+        flags = static_cast<u8>(flags | 2u);
+    else
+        flags = static_cast<u8>(flags & ~2u);
+    mReboundFlags = flags;
+    if (*mFlag2Param != 0)
+        flags = static_cast<u8>(flags | 4u);
+    else
+        flags = static_cast<u8>(flags & ~4u);
+    mReboundFlags = flags;
+#endif
+}
+
+BOTW_EXPORT(0x029d68f4, &SetIgnoreReboundDCCallback::enter);
+
 } // namespace uking::behavior

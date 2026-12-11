@@ -74,4 +74,32 @@ void ForceFixed::calc() {
 BOTW_EXPORT(0x029bbe10, &ForceFixed::enter);
 BOTW_EXPORT(0x029bbec4, &ForceFixed::calc);
 
+void ForceFixed::leave() {
+#if BOTW_GUEST_LAYOUT
+    auto* rb = botw::abi::call<RigidBodyView*>(0x037966a8u, mActor.raw());
+    if (rb) {
+        u32 flags = static_cast<u32>(rb->mFlags);
+        if (mPrevFixedFlagA != 0)
+            flags |= 0x0400u;
+        else
+            flags &= ~0x0400u;
+        rb->mFlags = flags;
+        if (mPrevFixedFlagB != 0)
+            flags |= 0x0800u;
+        else
+            flags &= ~0x0800u;
+        rb->mFlags = flags;
+        botw::abi::call<void>(0x0344e880u, rb, static_cast<u32>(mPrevFixedFlagC));
+        return;
+    }
+    const auto* actor = reinterpret_cast<const FixedActorView*>(static_cast<void*>(mActor));
+    auto* ctrl = static_cast<CharCtrlView*>(actor->mCharCtrl);
+    if (!ctrl)
+        return;
+    botw::abi::call<void>(0x0348da08u, ctrl, static_cast<u32>(mPrevCharFixed), 1u);
+#endif
+}
+
+BOTW_EXPORT(0x029bbf7c, &ForceFixed::leave);
+
 } // namespace uking::behavior

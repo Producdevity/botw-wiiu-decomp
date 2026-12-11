@@ -2,22 +2,34 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiBehavior.h"
+#include "prim/seadSafeString.h"
 
 namespace uking::behavior {
 
 class SimpleAtvUnitOpenSimpleDialog : public ksys::act::ai::Behavior {
   public:
+    static SimpleAtvUnitOpenSimpleDialog* construct(SimpleAtvUnitOpenSimpleDialog* self,
+                                                    const InitArg* arg);
     void enter();
     void calc();
 
   protected:
-    BOTW_PAD(0x14, 0x2c);
+    gptr<void> mParams[5];
+    sead::SafeString mStrA;
+    sead::SafeString mStrB;
+    be<u32> mState38;
+    be<u32> mState3c;
     be<f32> mWaitTimer;
     u8 mIsReady;
     u8 mIsOpened;
     BOTW_PAD(0x46, 2);
 
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mParams, 0x14);
+        BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mStrA, 0x28);
+        BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mStrB, 0x30);
+        BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mState38, 0x38);
+        BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mState3c, 0x3c);
         BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mWaitTimer, 0x40);
         BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mIsReady, 0x44);
         BOTW_CHECK_OFFSET(SimpleAtvUnitOpenSimpleDialog, mIsOpened, 0x45);

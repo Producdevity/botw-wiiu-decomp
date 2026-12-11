@@ -37,4 +37,31 @@ void NeckRotateToPlayerAndNPC::enter() {
 
 BOTW_EXPORT(0x029c8118, &NeckRotateToPlayerAndNPC::enter);
 
+NeckRotateToPlayerAndNPC* NeckRotateToPlayerAndNPC::construct(NeckRotateToPlayerAndNPC* self,
+                                                              const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self)
+        self = botw::abi::call<NeckRotateToPlayerAndNPC*>(
+            kOperatorNew, static_cast<u32>(sizeof(NeckRotateToPlayerAndNPC)));
+    if (self) {
+        botw::abi::call<void>(kBehaviorCtor, self, arg);
+        self->mVtable = gptr<const void>::from_raw(0x1017df84u);
+        self->mIntervalParam = gptr<const be<s32>>::from_raw(0u);
+        self->mParam18 = gptr<void>::from_raw(0u);
+        self->mParam1c = gptr<void>::from_raw(0u);
+        self->mParam20 = gptr<void>::from_raw(0u);
+        botw::abi::call<void>(0x0378dca0u, &self->mTargetHandle);
+        self->mTimerA = 0.0f;
+        self->mTimerB = 0.0f;
+        self->mTimerC = 0.0f;
+    }
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
+BOTW_EXPORT(0x029c7a90, &NeckRotateToPlayerAndNPC::construct);
+
 } // namespace uking::behavior

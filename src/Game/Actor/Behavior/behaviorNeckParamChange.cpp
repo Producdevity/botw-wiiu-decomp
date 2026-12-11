@@ -24,4 +24,26 @@ void NeckParamChange::leave() {
 
 BOTW_EXPORT(0x029c70f8, &NeckParamChange::leave);
 
+NeckParamChange* NeckParamChange::construct(NeckParamChange* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self)
+        self = botw::abi::call<NeckParamChange*>(kOperatorNew,
+                                                 static_cast<u32>(sizeof(NeckParamChange)));
+    if (self) {
+        botw::abi::call<void>(kBehaviorCtor, self, arg);
+        self->mVtable = gptr<const void>::from_raw(0x1017dd28u);
+        for (s32 i = 0; i < 10; ++i)
+            self->mParams[i] = gptr<const be<f32>>::from_raw(0u);
+        for (s32 i = 0; i < 9; ++i)
+            self->mSavedValues[i] = 0.0f;
+    }
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
+BOTW_EXPORT(0x029c6b2c, &NeckParamChange::construct);
+
 } // namespace uking::behavior
