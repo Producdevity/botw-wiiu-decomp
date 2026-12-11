@@ -154,7 +154,33 @@ void EyeBlink::leave() {
 #endif
 }
 
+void EyeBlink::destroy(EyeBlink* self, u32 flags) {
+#if BOTW_GUEST_LAYOUT
+    if (!self)
+        return;
+    self->mVtable = gptr<const void>::from_raw(0x1017bd7cu);
+    auto* guard = botw::guest_to_host<be<u32>>(0x104867bcu);
+    auto* rtti = botw::guest_to_host<be<u32>>(0x104867b8u);
+    auto* actor = reinterpret_cast<ActorEyeBlinkView*>(static_cast<void*>(self->mActor));
+    if (static_cast<u32>(*guard) == 0u) {
+        *guard = 1u;
+        *rtti = 0x1017bcf8u;
+    }
+    if (actor) {
+        const u32 check_fn = static_cast<u32>(actor->mVtable[3]);
+        if (botw::abi::call<s32>(check_fn, actor, rtti) != 0)
+            botw::abi::call<void>(0x02b27e94u, &actor->mEyeBlinkCtrl);
+    }
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(kOperatorDelete, self);
+#else
+    (void)self;
+    (void)flags;
+#endif
+}
+
 BOTW_EXPORT(0x029ba35c, &EyeBlink::construct);
+BOTW_EXPORT(0x029ba440, &EyeBlink::destroy);
 BOTW_EXPORT(0x029ba500, &EyeBlink::init_);
 BOTW_EXPORT(0x029ba61c, &EyeBlink::enter);
 BOTW_EXPORT(0x029ba6a4, &EyeBlink::leave);

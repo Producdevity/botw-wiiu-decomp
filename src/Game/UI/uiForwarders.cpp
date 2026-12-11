@@ -66,6 +66,16 @@ template <u32 Target, u32 C4>
     botw::abi::tail_call<void>(Target, self, C4, a2, a3);
 }
 
+template <u32 Target, u32 C4>
+[[maybe_unused]] u32 forwardConstArg1Ret(void* self, u32 unused, u32 a2, u32 a3) {
+    (void)unused;
+    return botw::abi::tail_call<u32>(Target, self, C4, a2, a3);
+}
+
+template <u32 Target, u32 C4> [[maybe_unused]] u32 forwardConstArg1Unary(void* self) {
+    return botw::abi::tail_call<u32>(Target, self, C4);
+}
+
 template <u32 Target, u32 C4, u32 C5> [[maybe_unused]] void forwardConstArg12(void* self) {
     botw::abi::tail_call<void>(Target, self, C4, C5);
 }
@@ -148,7 +158,7 @@ BOTW_EXPORT(0x02b5bef8, (&forwardConstArg2<0x02b5bd38u, 0x00000001u>));
 BOTW_EXPORT(0x02b5bf00, (&forwardConstArg2<0x02b5bdbcu, 0x00000000u>));
 BOTW_EXPORT(0x02b5bf08, (&forwardConstArg1<0x02b5be40u, 0x00000000u>));
 BOTW_EXPORT(0x02b5c9b0, (&forwardConstArg1<0x02b5c744u, 0x00000000u>));
-BOTW_EXPORT(0x02b5d704, (&forwardConstArg1<0x02b5c744u, 0x00000001u>));
+BOTW_EXPORT(0x02b5d704, (&forwardConstArg1Ret<0x02b5c744u, 0x00000001u>));
 BOTW_EXPORT(0x02b62a40, (&forwardGlobalIfNonNull<0x02d49f40u, 0x10463f38u>));
 BOTW_EXPORT(0x02b62bc4, (&forwardTail<0x02d41c44u>));
 BOTW_EXPORT(0x02b63230, (&forwardTail<0x0339ece4u>));
@@ -1066,7 +1076,7 @@ BOTW_EXPORT(0x0306a658, (&forwardTail<0x034ddee0u>));
 BOTW_EXPORT(0x03071040, (&forwardGlobal<0x03058580u, 0x1046bdd8u>));
 BOTW_EXPORT(0x0307104c, (&forwardGlobal<0x03058688u, 0x1046bdd8u>));
 BOTW_EXPORT(0x03071dd4, (&forwardGlobal<0x03058b40u, 0x1046bdd8u>));
-BOTW_EXPORT(0x030731ec, (&forwardConstArg1<0x03073184u, 0x10549fecu>));
+BOTW_EXPORT(0x030731ec, (&forwardConstArg1Unary<0x03073184u, 0x10549fecu>));
 BOTW_EXPORT(0x03075c08, (&forwardGlobalIfNonNull<0x02ec7cdcu, 0x10469a30u>));
 BOTW_EXPORT(0x03075d40, (&forwardGlobalIfNonNull<0x02ec7708u, 0x10469a30u>));
 BOTW_EXPORT(0x03075d54, (&forwardGlobalIfNonNull<0x02ec7974u, 0x10469a30u>));

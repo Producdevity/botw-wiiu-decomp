@@ -3,6 +3,55 @@
 
 namespace uking::query {
 
+namespace {
+#if BOTW_GUEST_LAYOUT
+struct GameDataMgrIntView {
+    BOTW_PAD(0x000, 0x700);
+    gptr<gptr<void>> mIntFlagMgrHolder;
+    u8 mFlagByte;
+};
+BOTW_CHECK_OFFSET(GameDataMgrIntView, mIntFlagMgrHolder, 0x700);
+BOTW_CHECK_OFFSET(GameDataMgrIntView, mFlagByte, 0x704);
+#endif
+} // namespace
+
+s32 CompareGameDataTime::doQuery() {
+#if BOTW_GUEST_LAYOUT
+    const u32 mgr_addr = *botw::guest_to_host<be<u32>>(0x1046d5b0u);
+    if (!mgr_addr)
+        return 0;
+
+    const auto* mgr = botw::guest_to_host<const GameDataMgrIntView>(mgr_addr);
+    auto get_int = [mgr](be<s32>* out, const sead::SafeString* key) -> bool {
+        return botw::abi::call<s32>(0x0320fadcu, mgr->mIntFlagMgrHolder->get(), out, key,
+                                    static_cast<u32>(mgr->mFlagByte), 1u) != 0;
+    };
+
+    botw::GuestLocal<be<s32>> min_a(0);
+    botw::GuestLocal<be<s32>> sec_a(0);
+    botw::GuestLocal<be<s32>> milli_a(0);
+    botw::GuestLocal<be<s32>> min_b(0);
+    botw::GuestLocal<be<s32>> sec_b(0);
+    botw::GuestLocal<be<s32>> milli_b(0);
+
+    if (!get_int(min_a.ptr(), &mGameDataIntMinA) || !get_int(sec_a.ptr(), &mGameDataIntSecA) ||
+        !get_int(milli_a.ptr(), &mGameDataIntMilliA) || !get_int(min_b.ptr(), &mGameDataIntMinB) ||
+        !get_int(sec_b.ptr(), &mGameDataIntSecB) || !get_int(milli_b.ptr(), &mGameDataIntMilliB)) {
+        return 0;
+    }
+
+    const s32 total_a = static_cast<s32>(*min_a) * 60000 + static_cast<s32>(*sec_a) * 1000 +
+                        static_cast<s32>(*milli_a);
+    const s32 total_b = static_cast<s32>(*min_b) * 60000 + static_cast<s32>(*sec_b) * 1000 +
+                        static_cast<s32>(*milli_b);
+    if (total_a < total_b)
+        return 0;
+    return total_a == total_b ? 1 : 2;
+#else
+    return 0;
+#endif
+}
+
 void CompareGameDataTime::loadParams() {
     getDynamicParam(&mGameDataIntMinA, "GameDataIntMinA");
     getDynamicParam(&mGameDataIntSecA, "GameDataIntSecA");
@@ -21,6 +70,7 @@ void CompareGameDataTime::loadParams(const evfl::QueryArg& arg) {
     loadString(arg.param_accessor, "GameDataIntMilliB");
 }
 
+BOTW_EXPORT(0x02a82ec8, &CompareGameDataTime::doQuery);
 BOTW_EXPORT_OVERLOAD(0x02a83068, void (CompareGameDataTime::*)(const evfl::QueryArg&),
                      &CompareGameDataTime::loadParams);
 BOTW_EXPORT_OVERLOAD(0x02a83170, void (CompareGameDataTime::*)(), &CompareGameDataTime::loadParams);

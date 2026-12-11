@@ -18,6 +18,14 @@ struct ByamlIterLocal {
     gptr<const void> mRootNode;
 };
 BOTW_CHECK_SIZE(ByamlIterLocal, 0x08);
+
+struct FixedSafeString64Raw {
+    gptr<char> mStringTop;
+    gptr<const be<u32>> mVtable;
+    be<s32> mBufferSize;
+    char mBuffer[64];
+};
+BOTW_CHECK_SIZE(FixedSafeString64Raw, 0x4c);
 #endif
 } // namespace
 
@@ -84,6 +92,118 @@ bool PauseMenuDataMgr::getFromShop(const sead::SafeString& name, s32 value,
 #endif
 }
 
+void PauseMenuDataMgr::initInventoryForOpenWorldDemo() {
+#if BOTW_GUEST_LAYOUT
+    if (*botw::guest_to_host<u8>(0x10463e6au) == 0u)
+        return;
+
+    botw::abi::call<void>(0x02eae5c0u, this);
+
+    void* info = static_cast<void*>(*botw::guest_to_host<gptr<void>>(0x1046ca84u));
+
+    botw::GuestLocal<FixedSafeString64Raw> unused;
+    unused->mStringTop = gptr<char>::from_raw(botw::host_to_guest(unused->mBuffer));
+    unused->mVtable = gptr<const be<u32>>::from_raw(0x10263950u);
+    unused->mBufferSize = 64;
+    botw::abi::call<void>(0x030b0fbcu, unused.ptr());
+    unused->mVtable = gptr<const be<u32>>::from_raw(0x1021b4f4u);
+
+    botw::GuestLocal<SafeStringRaw> empty_src;
+    empty_src->mStringTop = gptr<const char>::from_raw(0x1021b7e0u);
+    empty_src->mVtable = gptr<const be<u32>>::from_raw(0x10263910u);
+    const u32 assure_fn = static_cast<u32>(empty_src->mVtable[7]);
+    botw::abi::call<void>(assure_fn, empty_src.ptr());
+    if (static_cast<const char*>(unused->mStringTop) !=
+        static_cast<const char*>(empty_src->mStringTop)) {
+        botw::abi::call<void>(assure_fn, empty_src.ptr());
+        const char* src_cstr = static_cast<const char*>(empty_src->mStringTop);
+        s32 len = 0;
+        while (len <= 0x80000 && src_cstr[len] != '\0')
+            ++len;
+        if (len > 0x80000)
+            len = 0;
+        const s32 cap = static_cast<s32>(unused->mBufferSize);
+        if (len >= cap)
+            len = cap - 1;
+        botw::abi::call<void>(0x04004fd0u, static_cast<char*>(unused->mStringTop), src_cstr,
+                              static_cast<u32>(len), 0u);
+        unused->mBuffer[len] = '\0';
+    }
+    unused->mVtable = gptr<const be<u32>>::from_raw(0x1021b524u);
+
+    const auto add_weapon = [&](const char* item_name) {
+        const char* resolved =
+            botw::abi::call<const char*>(0x02ec0228u, this, botw::guest_rodata_cstr(item_name));
+        const s32 life = info ? botw::abi::call<s32>(0x0310d4b4u, info, resolved) : 30;
+        botw::GuestLocal<SafeStringRaw> name_str;
+        name_str->mStringTop = gptr<const char>::from_raw(botw::host_to_guest(resolved));
+        name_str->mVtable = gptr<const be<u32>>::from_raw(0x10263910u);
+        botw::abi::call<void>(0x02ebfcf4u, this, name_str.ptr(), life, 0);
+        botw::abi::call<void>(0x02eb5d38u, this);
+    };
+
+    add_weapon("Weapon_Sword_001");
+    add_weapon("Weapon_Shield_001");
+    add_weapon("Weapon_Bow_001");
+
+    const auto add_armor = [&](const char* item_name) {
+        botw::GuestLocal<be<u32>> flag{0u};
+        const char* resolved = botw::abi::call<const char*>(
+            0x02ec0230u, this, botw::guest_rodata_cstr(item_name), flag.ptr(), unused.ptr());
+        botw::GuestLocal<SafeStringRaw> name_str;
+        name_str->mStringTop = gptr<const char>::from_raw(botw::host_to_guest(resolved));
+        name_str->mVtable = gptr<const be<u32>>::from_raw(0x10263910u);
+        botw::abi::call<void>(0x02ebfcf4u, this, name_str.ptr(), 0, 0);
+        botw::abi::call<void>(0x02eb5d38u, this);
+    };
+
+    add_armor("Armor_001_Head");
+    add_armor("Armor_116_Upper");
+    add_armor("Armor_001_Lower");
+
+    for (s32 i = 0; i < 10; ++i) {
+        botw::GuestLocal<SafeStringRaw> arrow_str;
+        arrow_str->mStringTop = gptr<const char>::from_raw(
+            botw::host_to_guest(botw::guest_rodata_cstr("Obj_ArrowBundle_A_01")));
+        arrow_str->mVtable = gptr<const be<u32>>::from_raw(0x10263910u);
+        botw::abi::call<void>(0x02ebfcf4u, this, arrow_str.ptr(), 1, 0);
+        botw::abi::call<void>(0x02eb5d38u, this);
+    }
+
+    if (botw::abi::call<void*>(0x037d36acu) == nullptr) {
+        struct DebugItem {
+            const char* name;
+            s32 count;
+        };
+        static constexpr DebugItem kDebugItems[] = {
+            {"Obj_BombArrow_A_01", 100},  {"Obj_AncientArrow_A_01", 100},
+            {"Obj_FireArrow_A_01", 100},  {"Obj_ElectricArrow_A_01", 100},
+            {"Obj_IceArrow_A_01", 100},   {"PlayerStole2", 1},
+            {"Obj_DRStone_Get", 1},       {"GameRomHorseSaddle_01", 1},
+            {"GameRomHorseSaddle_02", 1}, {"GameRomHorseSaddle_03", 1},
+            {"GameRomHorseSaddle_04", 1}, {"GameRomHorseSaddle_05", 1},
+            {"GameRomHorseReins_01", 1},  {"GameRomHorseReins_02", 1},
+            {"GameRomHorseReins_03", 1},  {"GameRomHorseReins_04", 1},
+            {"GameRomHorseReins_05", 1},  {"Weapon_Lsword_056", 1},
+            {"Weapon_Spear_001", 1},      {"Weapon_Lsword_032", 1},
+            {"Weapon_Shield_002", 1},     {"Weapon_Bow_002", 1},
+            {"Weapon_Bow_027", 1},        {"Weapon_Sword_070", 1},
+            {"Weapon_Sword_043", 1},      {"Weapon_Sword_006", 1},
+        };
+        for (const auto& item : kDebugItems) {
+            botw::GuestLocal<SafeStringRaw> name_str;
+            name_str->mStringTop =
+                gptr<const char>::from_raw(botw::host_to_guest(botw::guest_rodata_cstr(item.name)));
+            name_str->mVtable = gptr<const be<u32>>::from_raw(0x10263910u);
+            botw::abi::call<void>(0x02b7a2ccu, name_str.ptr(), item.count);
+        }
+    }
+
+    botw::abi::call<void>(0x02ec00a4u, this);
+#endif
+}
+
 BOTW_EXPORT(0x02ebb970, &PauseMenuDataMgr::getFromShop);
+BOTW_EXPORT(0x02ec0238, &PauseMenuDataMgr::initInventoryForOpenWorldDemo);
 
 } // namespace uking::ui

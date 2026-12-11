@@ -8,8 +8,10 @@ namespace {
 struct AwarenessActorView {
     BOTW_PAD(0x00, 0x38c);
     gptr<void> mAwareness;
+    gptr<void> mSub390;
 };
 BOTW_CHECK_OFFSET(AwarenessActorView, mAwareness, 0x38c);
+BOTW_CHECK_OFFSET(AwarenessActorView, mSub390, 0x390);
 
 struct ActionNodeView {
     BOTW_PAD(0x00, 0x0c);
@@ -96,6 +98,86 @@ void AwarenessScale::postLeave() {
 #endif
 }
 
+bool AwarenessScale::checkDerivedRuntimeTypeInfo(const void* info) const {
+#if BOTW_GUEST_LAYOUT
+    const u32 target = botw::host_to_guest(info);
+
+    auto* guard0 = botw::guest_to_host<be<u32>>(0x1048b550u);
+    auto* rtti0 = botw::guest_to_host<be<u32>>(0x1048b554u);
+    if (static_cast<u32>(*guard0) == 0u) {
+        *guard0 = 1u;
+        *rtti0 = 0x100d2404u;
+    }
+    if (target == 0x1048b554u)
+        return true;
+
+    auto* guard1 = botw::guest_to_host<be<u32>>(0x10485ed8u);
+    auto* rtti1 = botw::guest_to_host<be<u32>>(0x10486e88u);
+    if (static_cast<u32>(*guard1) == 0u) {
+        *guard1 = 1u;
+        *rtti1 = 0x100d23f4u;
+    }
+    if (target == 0x10486e88u)
+        return true;
+
+    auto* guard2 = botw::guest_to_host<be<u32>>(0x10485ed0u);
+    auto* rtti2 = botw::guest_to_host<be<u32>>(0x10486d38u);
+    if (static_cast<u32>(*guard2) == 0u) {
+        *guard2 = 1u;
+        *rtti2 = 0x100d23e4u;
+    }
+    return target == 0x10486d38u;
+#else
+    (void)info;
+    return false;
+#endif
+}
+
+void AwarenessScaleBehavior::enter() {
+#if BOTW_GUEST_LAYOUT
+    const auto* actor = reinterpret_cast<const AwarenessActorView*>(static_cast<void*>(mActor));
+    const u32 awareness = actor->mAwareness.raw();
+    if (awareness == 0u)
+        return;
+
+    const f32 threshold = static_cast<f32>(*botw::guest_to_host<be<f32>>(0x10179114u));
+    for (s32 i = 0; i < 4; ++i) {
+        const f32 scale = static_cast<f32>(*mScaleParams[i]);
+        if (scale > threshold) {
+            const f32 cur = botw::abi::call<f32>(0x0317f9fcu, awareness, i);
+            botw::abi::call<void>(0x0317f9b4u, awareness, i,
+                                  cur * static_cast<f32>(*mScaleParams[i]));
+        } else {
+            botw::abi::call<void>(0x0317f7bcu, awareness, i);
+        }
+    }
+#endif
+}
+
+void AwarenessScaleBehavior::leave() {
+#if BOTW_GUEST_LAYOUT
+    const auto* actor = reinterpret_cast<const AwarenessActorView*>(static_cast<void*>(mActor));
+    if (botw::abi::call<s32>(0x0315aec8u, actor->mSub390.get()) != 0)
+        return;
+    const auto* actor2 = reinterpret_cast<const AwarenessActorView*>(static_cast<void*>(mActor));
+    const u32 awareness = actor2->mAwareness.raw();
+    if (awareness == 0u)
+        return;
+
+    const f32 threshold = static_cast<f32>(*botw::guest_to_host<be<f32>>(0x10179114u));
+    for (s32 i = 0; i < 4; ++i) {
+        const f32 scale = static_cast<f32>(*mScaleParams[i]);
+        if (scale > threshold) {
+            const f32 cur = botw::abi::call<f32>(0x0317f9fcu, awareness, i);
+            botw::abi::call<void>(0x0317f9b4u, awareness, i,
+                                  cur / static_cast<f32>(*mScaleParams[i]));
+        } else {
+            botw::abi::call<void>(0x0317f700u, awareness, i);
+        }
+    }
+#endif
+}
+
 bool AwarenessScale::isChangeable() {
 #if BOTW_GUEST_LAYOUT
     return forwardChildFlag(this, 0x34u / 4u);
@@ -127,8 +209,11 @@ BOTW_EXPORT(0x02507804, &AwarenessScale::loadParams_);
 BOTW_EXPORT(0x025078b8, &AwarenessScale::handlePendingChildChange_);
 BOTW_EXPORT(0x025078cc, &AwarenessScale::getChild);
 BOTW_EXPORT(0x025078f4, &AwarenessScale::postLeave);
+BOTW_EXPORT(0x02507900, &AwarenessScale::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025079bc, &AwarenessScale::isChangeable);
 BOTW_EXPORT(0x025079f8, &AwarenessScale::isFinished);
 BOTW_EXPORT(0x02507a34, &AwarenessScale::isFailed);
+BOTW_EXPORT(0x029afe18, &AwarenessScaleBehavior::enter);
+BOTW_EXPORT(0x029afedc, &AwarenessScaleBehavior::leave);
 
 } // namespace uking::behavior
