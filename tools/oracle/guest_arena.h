@@ -44,6 +44,7 @@ class GuestArena {
     void map_extra_region(uint32_t guest_addr, const uint8_t* data, uint32_t size, bool writable);
     void register_bss_range(uint32_t guest_addr, uint32_t size);
     bool is_bss_addr(uint32_t addr) const;
+    bool is_zero_writable_global(uint32_t addr) const;
 
     void begin_iteration(const uint8_t* heap_seed, uint32_t heap_bytes, const uint8_t* stack_seed,
                          uint32_t stack_bytes);

@@ -81,7 +81,7 @@ bool GuestArena::init(const RpxImage* rpx, std::string& error) {
             bool writable = (s.flags & SHF_WRITE) != 0;
             const uint8_t* src = (s.type == SHT_NOBITS || s.data.empty()) ? nullptr : s.data.data();
             map_extra_region(s.addr, src, s.size, writable);
-            if (s.type == SHT_NOBITS && writable) {
+            if (writable) {
                 bss_ranges_.emplace_back(s.addr, s.addr + s.size);
             }
         }
@@ -175,13 +175,27 @@ bool GuestArena::is_bss_addr(uint32_t addr) const {
     return false;
 }
 
+bool GuestArena::is_zero_writable_global(uint32_t addr) const {
+    addr &= ~3u;
+    if (!is_bss_addr(addr) || !is_mapped(addr))
+        return false;
+    uint32_t ps = static_cast<uint32_t>(page_size_);
+    uint32_t pg = addr & ~(ps - 1u);
+    auto it = clean_pages_.find(pg);
+    if (it == clean_pages_.end())
+        return false;
+    uint32_t cur = 0u;
+    std::memcpy(&cur, it->second.data() + (addr - pg), 4);
+    return cur == 0u;
+}
+
 void GuestArena::seed_bss_words(const std::vector<std::pair<uint32_t, uint32_t>>& writes) {
     if (writes.empty())
         return;
     uint32_t ps = static_cast<uint32_t>(page_size_);
     for (const auto& kv : writes) {
         uint32_t addr = kv.first & ~3u;
-        if (!is_bss_addr(addr) || !is_mapped(addr))
+        if (!is_zero_writable_global(addr))
             continue;
         uint32_t pg = addr & ~(ps - 1u);
         auto it = clean_pages_.find(pg);
