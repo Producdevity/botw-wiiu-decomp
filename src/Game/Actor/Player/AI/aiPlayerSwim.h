@@ -9,19 +9,23 @@ class PlayerSwim : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:
     gptr<const be<f32>> mCatchHeightL_s{};
     gptr<const be<f32>> mCatchHeightH_s{};
     gptr<const be<f32>> mEnableHeight_s{};
+    be<u8> mSwimStateFlag{};
+    BOTW_PAD(0x2d, 0x03);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PlayerSwim, mCatchHeightL_s, 0x20);
         BOTW_CHECK_OFFSET(PlayerSwim, mCatchHeightH_s, 0x24);
         BOTW_CHECK_OFFSET(PlayerSwim, mEnableHeight_s, 0x28);
+        BOTW_CHECK_OFFSET(PlayerSwim, mSwimStateFlag, 0x2c);
     }
 };
-BOTW_CHECK_SIZE(PlayerSwim, 0x2c);
+BOTW_CHECK_SIZE(PlayerSwim, 0x30);
 
 } // namespace uking::ai
