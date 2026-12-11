@@ -164,4 +164,19 @@ inline ksys::act::ai::ActionBase* aiGetChild(const ksys::act::ai::Ai* self, u32 
 #endif
 }
 
+inline u32 msgType(const ksys::Message& msg) {
+#if BOTW_GUEST_LAYOUT
+    return static_cast<u32>(*virtualCall<const be<u32>*>(&msg, 0u, 3u));
+#else
+    (void)msg;
+    return 0u;
+#endif
+}
+
+inline void* msgData(const ksys::Message& msg) { return virtualCall<void*>(&msg, 0u, 4u); }
+
+inline const void* msgSender(const ksys::Message& msg) {
+    return virtualCall<const void*>(&msg, 0u, 1u);
+}
+
 } // namespace uking::ai

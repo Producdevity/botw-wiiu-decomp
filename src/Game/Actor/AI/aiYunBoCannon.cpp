@@ -6,6 +6,27 @@
 
 namespace uking::ai {
 
+namespace {
+
+struct YunBoMatrix34 {
+    be<u32> words[12];
+};
+BOTW_CHECK_SIZE(YunBoMatrix34, 0x30);
+
+struct YunBoActorMtxView {
+    BOTW_PAD(0x0, 0x1f8);
+    YunBoMatrix34 mMtx;
+};
+BOTW_CHECK_OFFSET(YunBoActorMtxView, mMtx, 0x1f8);
+
+struct YunBoSafeStringView {
+    gptr<const char> mStringTop;
+    be<u32> mVtable;
+};
+BOTW_CHECK_SIZE(YunBoSafeStringView, 0x8);
+
+} // namespace
+
 void YunBoCannon::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x025124b4u, this, params);
     botw::GuestLocal<sead::SafeString> key(rodataStr<0x10177510u>(""));
@@ -28,6 +49,46 @@ bool YunBoCannon::init_(sead::Heap* heap) { return botw::abi::call<bool>(0x02512
 
 void YunBoCannon::leave_() { botw::abi::call<void>(0x02512b38u, this); }
 
+bool YunBoCannon::handleMessage_(const ksys::Message& message) {
+    auto* actor = reinterpret_cast<YunBoActorMtxView*>(rawPtr(mActor));
+    switch (msgType(message)) {
+    case 0x0800005eu: {
+        const u16 flags = static_cast<u16>(mField174);
+        if ((flags & 0x40u) != 0u)
+            mField174 = static_cast<u16>(flags | 1u);
+        else
+            botw::abi::call<void>(0x029a33d4u, this);
+        break;
+    }
+    case 0x0800005fu:
+        mField174 = static_cast<u16>(static_cast<u16>(mField174) | 2u);
+        break;
+    case 0x08000060u:
+        mField174 = static_cast<u16>(static_cast<u16>(mField174) | 0x20u);
+        break;
+    case 0x08000061u:
+        mField174 = static_cast<u16>(static_cast<u16>(mField174) | 4u);
+        break;
+    case 0x08000063u:
+        botw::abi::call<void>(0x029a33d4u, this);
+        break;
+    case 0x08000068u: {
+        botw::GuestLocal<YunBoMatrix34> mtx;
+        *mtx.ptr() = actor->mMtx;
+        virtualCall<void>(&mReturnAnchorName_s, 0x4u, 2u);
+        botw::GuestLocal<YunBoSafeStringView> name;
+        name->mStringTop = mReturnAnchorName_s.cstr();
+        name->mVtable = 0x10263910u;
+        botw::abi::call<void>(0x029a3678u, this, mtx.ptr(), name.ptr());
+        botw::abi::call<void>(0x029a3488u, this, mtx.ptr(), 0x08000065u, 1u);
+        break;
+    }
+    default:
+        break;
+    }
+    return false;
+}
+
 bool YunBoCannon::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048e3a8u, 0x1048e3acu, 0x101774f8u>,
@@ -38,6 +99,7 @@ bool YunBoCannon::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 
 BOTW_EXPORT(0x029a3414, &YunBoCannon::enter_);
 BOTW_EXPORT(0x029a3d8c, &YunBoCannon::loadParams_);
+BOTW_EXPORT(0x029a3e28, &YunBoCannon::handleMessage_);
 
 BOTW_EXPORT(0x029a32e4, &YunBoCannon::init_);
 BOTW_EXPORT(0x029a3d88, &YunBoCannon::leave_);
