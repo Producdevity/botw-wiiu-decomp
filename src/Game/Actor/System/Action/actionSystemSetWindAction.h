@@ -8,6 +8,7 @@ namespace uking::action {
 class SystemSetWindAction : public ksys::act::ai::Action {
   public:
     void leave_();
+    void calc_();
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

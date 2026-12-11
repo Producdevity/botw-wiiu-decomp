@@ -27,11 +27,24 @@ bool SystemSetWindAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102b8324u>>(type);
 }
 
+void SystemSetWindAction::calc_() {
+    void* windMgr = detail::readGlobalPtr(0x1047be88u);
+    if (!windMgr) {
+        return;
+    }
+    botw::GuestLocal<sead::Vector3f> dir;
+    dir->x = *mWindDirX_d;
+    dir->y = *mWindDirY_d;
+    dir->z = *mWindDirZ_d;
+    botw::abi::call<void>(0x036792ecu, windMgr, dir.ptr(), 0u, static_cast<f32>(*mWindPower_d));
+}
+
 void SystemSetWindAction::leave_() {
     auto* gval_1 = detail::readGlobalPtr(0x1047be88u);
     botw::abi::tail_call<void>(0x03679320u, gval_1);
 }
 
+BOTW_EXPORT(0x0338e93c, &SystemSetWindAction::calc_);
 BOTW_EXPORT(0x0338e9bc, &SystemSetWindAction::leave_);
 BOTW_EXPORT(0x0338e9c8, &SystemSetWindAction::loadParams_);
 
