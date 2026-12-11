@@ -279,7 +279,9 @@ bool double_eq(double a, double b, uint32_t allow_ulp) {
     return diff <= allow_ulp;
 }
 
-void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t iter) {
+void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t iter,
+                    const std::vector<uint32_t>& const_hints,
+                    const std::vector<uint32_t>& str_hints) {
     if (iter == 0) {
         std::fill(buf.begin(), buf.end(), 0);
         return;
@@ -292,9 +294,36 @@ void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t iter) {
     const bool valid_ptr_iter = (iter % 3 == 0) || (iter % 11 == 0) || (iter % 13 == 0);
     const bool all_ptr_iter = (iter % 19 == 0);
     const bool all_small_iter = (iter % 17 == 0);
+    const bool str_hint_iter = (!str_hints.empty() && (iter % 23 == 0));
+    const bool const_hint_iter = (!const_hints.empty() && (iter % 29 == 0));
     for (size_t i = 0; i < buf.size(); i += 4) {
         uint32_t v;
-        if (all_ptr_iter) {
+        if (str_hint_iter) {
+            uint32_t r = rng.u32();
+            if (i % 16 == 4 || i % 16 == 12) {
+                // Keep small/negative counts at +4/+12 so .rodata ptrs (positive s32) don't hang
+                // signed-count loops.
+                static constexpr uint32_t SAFE_COUNTS[] = {0u, 1u, 2u, 0xFFFFFFFFu};
+                v = SAFE_COUNTS[r & 3u];
+            } else {
+                v = ((r & 3u) == 0) ? 0u : str_hints[(r >> 2) % str_hints.size()];
+            }
+        } else if (const_hint_iter) {
+            uint32_t r = rng.u32();
+            if (i % 16 == 0) {
+                size_t cur_slot = i / 16;
+                if ((r & 3u) == 0 || cur_slot + 1 >= ptr_slots) {
+                    v = 0u;
+                } else {
+                    size_t step = 1u + (r % std::min<size_t>(8u, ptr_slots - cur_slot - 1));
+                    v = GuestArena::HEAP_BASE + static_cast<uint32_t>((cur_slot + step) * 16);
+                }
+            } else if ((r & 3u) == 0) {
+                v = 0xFFFFFFFFu;
+            } else {
+                v = const_hints[(r >> 2) % const_hints.size()];
+            }
+        } else if (all_ptr_iter) {
             uint32_t r = rng.u32();
             if (i % 16 == 0) {
                 // Keep +0 pointers strictly forward-only or null so linked-list walks stay acyclic.
@@ -348,7 +377,8 @@ void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t iter) {
 }
 
 void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCallArgs& io,
-                  uint32_t heap_seed_bytes) {
+                  uint32_t heap_seed_bytes, const std::vector<uint32_t>& const_hints,
+                  const std::vector<uint32_t>& str_hints) {
     static constexpr uint32_t EDGE_INTS[] = {0u,
                                              1u,
                                              2u,
@@ -379,6 +409,9 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
                 ptr = 0u; // Test NULL self/first pointer
             } else if (iter > 2 && iter < 16 && (rng.u32() & 7u) == 0) {
                 ptr = 0u;
+            } else if (idx > 0 && !str_hints.empty() && (iter % 23 == 0) &&
+                       (rng.u32() & 1u) == 0u) {
+                ptr = str_hints[rng.u32() % str_hints.size()];
             } else {
                 // Distinct non-overlapping regions inside the first 16 KiB of seeded heap
                 // so large structs (up to 48+ KiB) have valid backing above every pointer param.
@@ -402,6 +435,8 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
             uint32_t v;
             if (iter < 18) {
                 v = EDGE_INTS[(iter + idx) % 18];
+            } else if (!const_hints.empty() && ((iter % 7) == 0 || (iter % 29) == 0)) {
+                v = const_hints[rng.u32() % const_hints.size()];
             } else if ((iter % 6) == 0) {
                 v = rng.u32() & 7u;
             } else if ((iter & 3u) == 0) {
@@ -486,6 +521,90 @@ std::vector<uint32_t> collect_bss_refs(const GuestArena& arena, uint32_t entry, 
         }
     }
     return refs;
+}
+
+struct FunctionHints {
+    std::vector<uint32_t> consts;
+    std::vector<uint32_t> rodata_strs;
+};
+
+// Statically harvest immediate comparison constants (cmpwi/cmplwi/lis+ori) and .rodata C-string
+// addresses referenced by the target function so switches, message IDs, magic bytes, and
+// string-literal comparisons are exercised during fuzzing.
+FunctionHints collect_func_hints(const GuestArena& arena, uint32_t entry, uint32_t span_end) {
+    FunctionHints out;
+    std::unordered_set<uint32_t> seen_c, seen_s;
+    uint32_t hi_val[32] = {};
+    bool hi_valid[32] = {};
+
+    auto add_const = [&](uint32_t v) {
+        if (out.consts.size() >= 32u)
+            return;
+        if ((v >= 0x02000000u && v < 0x05000000u) || (v >= 0x10000000u && v < 0x11000000u))
+            return;
+        if (seen_c.insert(v).second)
+            out.consts.push_back(v);
+    };
+    auto try_add_str = [&](uint32_t addr) {
+        if (out.rodata_strs.size() >= 16u)
+            return;
+        if (addr >= 0x10000000u && addr < 0x10462bc0u && seen_s.find(addr) == seen_s.end()) {
+            std::string tmp;
+            if (read_bounded_cstr_cand(arena, addr, tmp) && !tmp.empty()) {
+                seen_s.insert(addr);
+                out.rodata_strs.push_back(addr);
+            }
+        }
+    };
+
+    for (uint32_t pc = entry; pc + 4u <= span_end; pc += 4u) {
+        if (!arena.is_mapped(pc))
+            break;
+        uint32_t w = arena.r32(pc);
+        uint32_t op = w >> 26;
+        uint32_t rd = (w >> 21) & 31u;
+        uint32_t ra = (w >> 16) & 31u;
+        int16_t simm = static_cast<int16_t>(w & 0xFFFFu);
+        uint32_t uimm = w & 0xFFFFu;
+
+        if (op == 10u) { // cmplwi
+            add_const(uimm);
+            if (uimm > 0u)
+                add_const(uimm - 1u);
+            add_const(uimm + 1u);
+            continue;
+        }
+        if (op == 11u) { // cmpwi
+            add_const(static_cast<uint32_t>(static_cast<int32_t>(simm)));
+            continue;
+        }
+        if (op == 15u && ra == 0u) { // lis rD, simm
+            hi_val[rd] = static_cast<uint32_t>(simm) << 16;
+            hi_valid[rd] = true;
+            continue;
+        }
+        if (op == 14u && ra != 0u && hi_valid[ra]) { // addi rD, rA, simm
+            uint32_t v = hi_val[ra] + static_cast<uint32_t>(static_cast<int32_t>(simm));
+            try_add_str(v);
+            add_const(v);
+            hi_valid[rd] = false;
+            continue;
+        }
+        if (op == 24u && hi_valid[rd]) { // ori rA, rS, uimm
+            uint32_t v = hi_val[rd] | uimm;
+            try_add_str(v);
+            add_const(v);
+            hi_valid[ra] = false;
+            continue;
+        }
+        if (op == 18u && (w & 1u)) {
+            for (int r = 3; r <= 12; ++r)
+                hi_valid[r] = false;
+        } else if (op == 14u || op == 15u || op == 31u) {
+            hi_valid[rd] = false;
+        }
+    }
+    return out;
 }
 
 } // namespace
@@ -666,6 +785,7 @@ int main(int argc, char** argv) {
             PPCVM::count_reachable_insns(arena_ppc, exp.address, exp.address + fn_size);
         std::vector<uint32_t> bss_refs =
             collect_bss_refs(arena_ppc, exp.address, exp.address + fn_size);
+        FunctionHints hints = collect_func_hints(arena_ppc, exp.address, exp.address + fn_size);
         std::vector<std::pair<uint32_t, uint32_t>> bss_writes;
         bss_writes.reserve(bss_refs.size());
 
@@ -678,10 +798,10 @@ int main(int argc, char** argv) {
             uint64_t iter_seed =
                 seed ^ (uint64_t(exp.address) << 20) ^ (uint64_t(it) * 0x517cc1b727220a95ull);
             SplitMix64 rng(iter_seed);
-            fill_heap_seed(heap_seed, rng, it);
+            fill_heap_seed(heap_seed, rng, it, hints.consts, hints.rodata_strs);
 
             BotwCallArgs in_args{};
-            build_inputs(sig, it, rng, in_args, HEAP_SEED_BYTES);
+            build_inputs(sig, it, rng, in_args, HEAP_SEED_BYTES, hints.consts, hints.rodata_strs);
 
             arena_ppc.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
             arena_cand.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);

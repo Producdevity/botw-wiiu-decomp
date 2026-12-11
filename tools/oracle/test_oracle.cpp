@@ -242,20 +242,29 @@ void test_bss_seeding_and_large_heap() {
     CHECK(a.r32(BSS_BASE + 0x14u) == 0xDEADBEEFu, "non-zero .data word must remain untouched");
     CHECK(GuestArena::diff_dirty(a, b).empty(), "seeded .bss must not appear dirty before writes");
 
-    // Verify high-offset heap access (>64 KiB) succeeds without faulting
+    // Verify high-offset heap access (>64 KiB and >384 KiB) succeeds without faulting
     uint32_t fault = 0;
-    bool ok_a =
-        a.run_guarded([&]() { a.w32(GuestArena::HEAP_BASE + 0x10000u, 0x12345678u); }, fault);
-    bool ok_b =
-        b.run_guarded([&]() { b.w32(GuestArena::HEAP_BASE + 0x10000u, 0x12345678u); }, fault);
-    CHECK(ok_a && ok_b, "64 KiB+ heap write faulted");
-    CHECK(GuestArena::diff_dirty(a, b).empty(), "matching 64 KiB+ heap writes should not diff");
+    bool ok_a = a.run_guarded(
+        [&]() {
+            a.w32(GuestArena::HEAP_BASE + 0x10000u, 0x12345678u);
+            a.w32(GuestArena::HEAP_BASE + 0x60000u, 0xCAFEBABEu);
+        },
+        fault);
+    bool ok_b = b.run_guarded(
+        [&]() {
+            b.w32(GuestArena::HEAP_BASE + 0x10000u, 0x12345678u);
+            b.w32(GuestArena::HEAP_BASE + 0x60000u, 0xCAFEBABEu);
+        },
+        fault);
+    CHECK(ok_a && ok_b, "high-offset heap write faulted");
+    CHECK(GuestArena::diff_dirty(a, b).empty(), "matching high-offset heap writes should not diff");
 
     // Verify end_iteration restores seeded .bss back to 0
     a.end_iteration();
     b.end_iteration();
     CHECK(a.r32(BSS_BASE + 0x10u) == 0u, "end_iteration did not restore seeded .bss to 0");
     CHECK(a.r32(GuestArena::HEAP_BASE + 0x10000u) == 0u, "end_iteration did not restore high heap");
+    CHECK(a.r32(GuestArena::HEAP_BASE + 0x60000u) == 0u, "end_iteration did not restore 384 KiB+");
 }
 
 void test_ppc_lwarx_stwcx_and_frsqrte() {

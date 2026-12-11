@@ -30,7 +30,7 @@ class GuestArena {
     static constexpr uint32_t STACK_INIT_SP = 0x7FFFC000u;
 
     static constexpr uint32_t HEAP_BASE = 0x88000000u;
-    static constexpr uint32_t HEAP_SIZE = 0x00020000u; // 128 KiB fuzzed object arena
+    static constexpr uint32_t HEAP_SIZE = 0x00080000u; // 512 KiB fuzzed object arena
 
     static constexpr size_t MAX_DIRTY_PAGES = 16384;
 
