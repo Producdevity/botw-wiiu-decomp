@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSendMessageBroadCast.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool SendMessageBroadCast::checkDerivedRuntimeTypeInfo(
@@ -15,6 +17,15 @@ bool SendMessageBroadCast::checkDerivedRuntimeTypeInfo(
 bool SendMessageBroadCast::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x0239a1acu, this, heap);
 }
+
+void SendMessageBroadCast::calc_() {
+    botw::abi::call<void>(0x0239a214u, this);
+    if (static_cast<s32>(*detail::ptrOf(mSendTiming_s)) == 1 &&
+        !botw::abi::call<bool>(0x0378da88u, mTargetLink)) {
+        botw::abi::call<void>(0x02957330u, detail::ptrOf(mActor), &mMsgId, mTargetLink);
+    }
+}
+
 void SendMessageBroadCast::leave_() { botw::abi::tail_call<void>(0x0239a218u, this); }
 
 void SendMessageBroadCast::loadParams_() {
@@ -24,6 +35,7 @@ void SendMessageBroadCast::loadParams_() {
 
 BOTW_EXPORT(0x0239ad6c, &SendMessageBroadCast::loadParams_);
 BOTW_EXPORT(0x0239ac3c, &SendMessageBroadCast::init_);
+BOTW_EXPORT(0x0239ad00, &SendMessageBroadCast::calc_);
 BOTW_EXPORT(0x0239ad68, &SendMessageBroadCast::leave_);
 BOTW_EXPORT(0x0239b12c, &SendMessageBroadCast::checkDerivedRuntimeTypeInfo);
 

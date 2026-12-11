@@ -5,6 +5,49 @@
 
 namespace uking::action {
 
+namespace {
+
+struct HorseWaitActorView {
+    BOTW_PAD(0x00, 0x394);
+    gptr<void> mModel;
+};
+BOTW_CHECK_OFFSET(HorseWaitActorView, mModel, 0x394);
+
+} // namespace
+
+bool HorseWaitAction::isFinished() {
+    auto* actor = reinterpret_cast<HorseWaitActorView*>(detail::ptrOf(mActor));
+    auto* cur =
+        botw::abi::call<sead::SafeString*>(0x0370e458u, detail::ptrOf(actor->mModel), 0u, 0u);
+    auto* wait_str = reinterpret_cast<sead::SafeString*>(detail::globalPtr(0x1054d5e8u));
+    detail::vcallAt<void>(wait_str, 0x04, 0x1c);
+    detail::vcallAt<void>(wait_str, 0x04, 0x1c);
+    const char* lhs = wait_str->cstr();
+    detail::vcallAt<void>(cur, 0x04, 0x1c);
+    const char* rhs = cur->cstr();
+
+    bool is_wait = (lhs == rhs);
+    if (!is_wait) {
+        const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+        for (u32 i = 0; i < 0x80001u; ++i) {
+            const u8 a = static_cast<u8>(lhs[i]);
+            const u8 b = static_cast<u8>(rhs[i]);
+            if (a != b)
+                break;
+            if (a == nul) {
+                is_wait = true;
+                break;
+            }
+        }
+    }
+
+    if (mFlags.isOn(Flag_Finished))
+        return true;
+    if (!is_wait)
+        return false;
+    return botw::abi::call<u32>(0x03794838u, this, 0u, 0u) != 0;
+}
+
 bool HorseWaitAction::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -35,5 +78,6 @@ BOTW_EXPORT(0x032d3604, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x032d3658, &HorseWaitAction::init_);
 BOTW_EXPORT(0x032d44a4, &HorseWaitAction::leave_);
 BOTW_EXPORT(0x032d44e0, &HorseWaitAction::loadParams_);
+BOTW_EXPORT(0x032d45d4, &HorseWaitAction::isFinished);
 
 } // namespace uking::action

@@ -5,6 +5,48 @@
 
 namespace uking::action {
 
+namespace {
+
+struct WindActorView {
+    BOTW_PAD(0x00, 0x04);
+    sead::SafeString mName;
+};
+BOTW_CHECK_OFFSET(WindActorView, mName, 0x04);
+
+} // namespace
+
+bool WindControl::init_(sead::Heap* heap) {
+    (void)heap;
+    botw::abi::call<void>(0x0362b13cu, mWindSub);
+    auto* actor = reinterpret_cast<WindActorView*>(detail::ptrOf(mActor));
+    if (actor != nullptr) {
+        botw::GuestLocal<sead::SafeString> expected(sead::SafeString::fromGuestAddr(0x100bd258u));
+        detail::vcallAt<void>(&actor->mName, 0x04, 0x1c);
+        detail::vcallAt<void>(&actor->mName, 0x04, 0x1c);
+        const char* lhs = actor->mName.cstr();
+        detail::vcallAt<void>(expected.ptr(), 0x04, 0x1c);
+        const char* rhs = expected->cstr();
+
+        bool equal = (lhs == rhs);
+        if (!equal) {
+            const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+            for (u32 i = 0; i < 0x80001u; ++i) {
+                const u8 a = static_cast<u8>(lhs[i]);
+                const u8 b = static_cast<u8>(rhs[i]);
+                if (a != b)
+                    break;
+                if (a == nul) {
+                    equal = true;
+                    break;
+                }
+            }
+        }
+        if (equal)
+            mIsLength = 1;
+    }
+    return true;
+}
+
 void WindControl::loadParams_() {
     getStaticParam(&mRadius_s, "Radius");
     getStaticParam(&mMaxSpeed_s, "MaxSpeed");
@@ -85,6 +127,7 @@ void WindControl::leave_() {
     botw::abi::call<void>(0x0362aee8u, detail::fieldPtr(this, 0xac), 0u);
 }
 
+BOTW_EXPORT(0x0246822c, &WindControl::init_);
 BOTW_EXPORT(0x02468350, &WindControl::enter_);
 BOTW_EXPORT(0x024688f0, &WindControl::leave_);
 BOTW_EXPORT(0x0246893c, &WindControl::loadParams_);

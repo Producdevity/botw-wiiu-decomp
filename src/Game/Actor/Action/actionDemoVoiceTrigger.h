@@ -8,6 +8,7 @@ namespace uking::action {
 class DemoVoiceTrigger : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();
     void loadParams_();

@@ -11,6 +11,7 @@ class AnmArmorBindAction : public ksys::act::ai::Action {
     void calc_();
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

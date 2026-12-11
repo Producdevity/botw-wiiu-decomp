@@ -10,6 +10,7 @@ class HorseWaitAction : public ksys::act::ai::Action {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();
+    bool isFinished();
     void loadParams_();
 
   protected:

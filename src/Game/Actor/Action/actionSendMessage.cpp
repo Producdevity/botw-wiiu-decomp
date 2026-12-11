@@ -27,12 +27,18 @@ void SendMessage::loadParams_() { getStaticParam(&mSendTiming_s, "SendTiming"); 
 
 void SendMessage::calc_() {}
 
+void SendMessage::leave_() {
+    if (static_cast<s32>(*detail::ptrOf(mSendTiming_s)) == 1)
+        detail::vcallAt<void>(this, 0x0c, 0x104);
+}
+
 void SendMessage::doSendMessage() {}
 
 BOTW_EXPORT(0x0239a358, &SendMessage::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0239a158, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0239a1ac, &SendMessage::init_);
 BOTW_EXPORT(0x0239a1b4, &SendMessage::enter_);
+BOTW_EXPORT(0x0239a218, &SendMessage::leave_);
 BOTW_EXPORT(0x0239a238, &SendMessage::loadParams_);
 BOTW_EXPORT(0x0239a414, &SendMessage::doSendMessage);
 

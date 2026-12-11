@@ -8,6 +8,7 @@ namespace uking::action {
 class PlayerLadderMove : public ksys::act::ai::Action {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    bool isFinished();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     void leave_();

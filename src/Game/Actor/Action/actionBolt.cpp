@@ -1,7 +1,18 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBolt.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+namespace {
+
+struct BoltMsgPayload {
+    be<u32> mWords[4]{};
+};
+BOTW_CHECK_SIZE(BoltMsgPayload, 0x10);
+
+} // namespace
 
 bool Bolt::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -16,9 +27,24 @@ void Bolt::leave_() {}
 
 void Bolt::loadParams_() { getMapUnitParam(&mIsNoBindAlive_m, "IsNoBindAlive"); }
 
+bool Bolt::handleMessage_(const ksys::Message& message) {
+    if (static_cast<u8>(mHasMsg) != 0)
+        return false;
+    const auto* msg_type = detail::vcallAt<const be<u32>*>(&message, 0x00, 0x24);
+    if (static_cast<u32>(*msg_type) != 0x0800002au)
+        return false;
+    mHasMsg = 1;
+    const auto* payload = detail::vcallAt<const BoltMsgPayload*>(&message, 0x00, 0x14);
+    for (s32 i = 0; i < 4; ++i) {
+        mMsgData[i] = static_cast<u32>(payload->mWords[i]);
+    }
+    return true;
+}
+
 BOTW_EXPORT(0x0211d2d8, &Bolt::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0211ce64, &Bolt::init_);
 BOTW_EXPORT(0x0211d0e8, &Bolt::leave_);
 BOTW_EXPORT(0x0211d0ec, &Bolt::loadParams_);
+BOTW_EXPORT(0x0211d12c, &Bolt::handleMessage_);
 
 } // namespace uking::action

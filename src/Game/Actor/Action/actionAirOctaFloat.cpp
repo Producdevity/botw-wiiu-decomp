@@ -17,7 +17,30 @@ bool AirOctaFloat::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x020ba8f8u, this, heap);
 }
 void AirOctaFloat::leave_() { botw::abi::tail_call<void>(0x020bb418u, this); }
+namespace {
+
+struct AirOctaFloatPayload {
+    be<s32> mKind{};
+    BOTW_PAD(0x04, 0x08);
+    be<f32> mValue{};
+};
+BOTW_CHECK_OFFSET(AirOctaFloatPayload, mKind, 0x00);
+BOTW_CHECK_OFFSET(AirOctaFloatPayload, mValue, 0x0c);
+
+} // namespace
+
 void AirOctaFloat::loadParams_() { botw::abi::tail_call<void>(0x020bb458u, this); }
+
+bool AirOctaFloat::handleMessage_(const ksys::Message& message) {
+    const auto* msg_type = detail::vcallAt<const be<u32>*>(&message, 0x00, 0x24);
+    if (static_cast<u32>(*msg_type) != 0x080000c8u)
+        return false;
+    const auto* payload = detail::vcallAt<const AirOctaFloatPayload*>(&message, 0x00, 0x2c);
+    if (!payload || static_cast<s32>(payload->mKind) != 12)
+        return false;
+    mFloatHeight = static_cast<f32>(payload->mValue);
+    return true;
+}
 
 void AirOctaFloat::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -45,6 +68,7 @@ BOTW_EXPORT(0x020b6084, &AirOctaFloat::enter_);
 BOTW_EXPORT(0x020b6080, &AirOctaFloat::init_);
 BOTW_EXPORT(0x020b6354, &AirOctaFloat::leave_);
 BOTW_EXPORT(0x020b6358, &AirOctaFloat::loadParams_);
+BOTW_EXPORT(0x020b635c, &AirOctaFloat::handleMessage_);
 BOTW_EXPORT(0x020b602c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x020ba87cu>);
 BOTW_EXPORT(0x020b7498, &AirOctaFloat::checkDerivedRuntimeTypeInfo);
 
