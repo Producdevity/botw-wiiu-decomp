@@ -8,6 +8,7 @@ namespace uking::action {
 class DungeonRotateBase : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void leave_();
     void loadParams_();
 
   protected:
@@ -21,6 +22,9 @@ class DungeonRotateBase : public ksys::act::ai::Action {
     gptr<const be<f32>> mCameraRange_m{};
     gptr<const be<f32>> mVelocityControlRate_m{};
     gptr<const be<f32>> mAngleVelocityControlAccelDeg_m{};
+    BOTW_PAD(0x38, 0x28);
+    gptr<void> mSoundHandleA{};
+    gptr<void> mSoundHandleB{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DungeonRotateBase, mRotateAxisIndex_s, 0x10);
@@ -33,8 +37,10 @@ class DungeonRotateBase : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(DungeonRotateBase, mCameraRange_m, 0x2c);
         BOTW_CHECK_OFFSET(DungeonRotateBase, mVelocityControlRate_m, 0x30);
         BOTW_CHECK_OFFSET(DungeonRotateBase, mAngleVelocityControlAccelDeg_m, 0x34);
+        BOTW_CHECK_OFFSET(DungeonRotateBase, mSoundHandleA, 0x60);
+        BOTW_CHECK_OFFSET(DungeonRotateBase, mSoundHandleB, 0x64);
     }
 };
-BOTW_CHECK_SIZE(DungeonRotateBase, 0x38);
+BOTW_CHECK_SIZE(DungeonRotateBase, 0x68);
 
 } // namespace uking::action

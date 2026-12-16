@@ -8,6 +8,7 @@ namespace uking::action {
 class HorseFollowBase : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
@@ -33,6 +34,9 @@ class HorseFollowBase : public ksys::act::ai::Action {
     gptr<sead::Vector3f> mTargetPos_d{};
     be<s32> mNavState{};
     be<f32> mSavedRadius{};
+    be<f32> mElapsedTime{};
+    be<u8> mFlag64{};
+    BOTW_PAD(0x65, 0x03);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(HorseFollowBase, mUseGearType_s, 0x10);
@@ -55,8 +59,10 @@ class HorseFollowBase : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(HorseFollowBase, mTargetPos_d, 0x54);
         BOTW_CHECK_OFFSET(HorseFollowBase, mNavState, 0x58);
         BOTW_CHECK_OFFSET(HorseFollowBase, mSavedRadius, 0x5c);
+        BOTW_CHECK_OFFSET(HorseFollowBase, mElapsedTime, 0x60);
+        BOTW_CHECK_OFFSET(HorseFollowBase, mFlag64, 0x64);
     }
 };
-BOTW_CHECK_SIZE(HorseFollowBase, 0x60);
+BOTW_CHECK_SIZE(HorseFollowBase, 0x68);
 
 } // namespace uking::action

@@ -8,6 +8,7 @@ namespace uking::action {
 class HorseRandomMoveAction : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:

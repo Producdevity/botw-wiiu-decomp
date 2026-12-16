@@ -1,7 +1,21 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventVariableFadeIn.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+namespace {
+
+struct ScreenManagerView {
+    BOTW_PAD(0x00, 0x14);
+    be<u32> mScreenCount;
+    gptr<gptr<void>> mScreens;
+};
+BOTW_CHECK_OFFSET(ScreenManagerView, mScreenCount, 0x14);
+BOTW_CHECK_OFFSET(ScreenManagerView, mScreens, 0x18);
+
+} // namespace
 
 bool EventVariableFadeIn::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -15,9 +29,41 @@ bool EventVariableFadeIn::checkDerivedRuntimeTypeInfo(
 bool EventVariableFadeIn::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x021c6c40u, this, heap);
 }
+
+void EventVariableFadeIn::leave_() {
+    const s32 fadeType = static_cast<s32>(*detail::ptrOf(mFadeType_d));
+    if (fadeType < 0) {
+        return;
+    }
+    auto* eventMgr = detail::readGlobalPtr<void>(0x1046d3acu);
+    botw::abi::call<void>(0x031cb974u, eventMgr, fadeType);
+
+    void* screen = nullptr;
+    if (mUseAlternateScreen == 0) {
+        screen = botw::abi::call<void*>(0x021c6c48u, this);
+    } else {
+        auto* uiMgr = detail::readGlobalPtr<ScreenManagerView>(0x1047e650u);
+        const u32 idx = static_cast<u32>(uiMgr->mScreenCount) > 78u ? 78u : 0u;
+        screen = detail::ptrOf(detail::ptrOf(uiMgr->mScreens)[idx]);
+
+        auto* guard = reinterpret_cast<be<u32>*>(detail::globalPtr(0x10486f70u));
+        auto* typeInfo = reinterpret_cast<be<u32>*>(detail::globalPtr(0x10486f74u));
+        if (static_cast<u32>(*guard) == 0u) {
+            *guard = 1u;
+            *typeInfo = 0x100446e0u;
+        }
+        if (screen && detail::vcallAt<u32>(screen, 0x0c, 0x14, typeInfo) == 0u) {
+            screen = nullptr;
+        }
+    }
+    detail::vcallAt<void>(screen, 0x0c, 0x264);
+    detail::vcallAt<void>(screen, 0x0c, 0x34, -4);
+}
+
 void EventVariableFadeIn::loadParams_() { botw::abi::tail_call<void>(0x021c6f70u, this); }
 
 BOTW_EXPORT(0x021c8120, &EventVariableFadeIn::init_);
+BOTW_EXPORT(0x021c8570, &EventVariableFadeIn::leave_);
 BOTW_EXPORT(0x021c86a8, &EventVariableFadeIn::loadParams_);
 BOTW_EXPORT(0x021c80cc, &ksys::act::ai::ActionBase::destroyBaseDefault<0x021c6becu>);
 BOTW_EXPORT(0x021c8e64, &EventVariableFadeIn::checkDerivedRuntimeTypeInfo);
