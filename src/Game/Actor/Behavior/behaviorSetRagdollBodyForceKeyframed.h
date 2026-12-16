@@ -11,6 +11,7 @@ class SetRagdollBodyForceKeyframed : public ksys::act::ai::Behavior {
     static void destroy(SetRagdollBodyForceKeyframed* self, u32 flags);
     void enter();
     void leave();
+    void loadParams();
 
   protected:
     sead::SafeString mBodyNames[2];

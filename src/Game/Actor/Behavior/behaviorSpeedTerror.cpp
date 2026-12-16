@@ -23,8 +23,68 @@ struct ActorTerrorMgrView {
 };
 BOTW_CHECK_OFFSET(ActorTerrorMgrView, mRigidBody, 0xf4);
 BOTW_CHECK_OFFSET(ActorTerrorMgrView, mTerrorMgr, 0x388);
+
+struct SpeedTerrorEmitterLayout {
+    be<u32> mHandle;
+    gptr<const void> mInnerVtable;
+    gptr<void> mActor;
+    u8 mInnerFlag;
+    BOTW_PAD(0x0d, 3);
+    u8 mSubObj[0x4c];
+    be<u32> mField5c;
+    be<u32> mPosA[3];
+    be<u32> mPosB[3];
+    be<u32> mField78;
+    be<u32> mField7c;
+    u8 mTailFlag;
+    BOTW_PAD(0x81, 3);
+    gptr<const void> mVtable;
+};
+BOTW_CHECK_SIZE(SpeedTerrorEmitterLayout, 0x88);
+BOTW_CHECK_OFFSET(SpeedTerrorEmitterLayout, mSubObj, 0x10);
+BOTW_CHECK_OFFSET(SpeedTerrorEmitterLayout, mField5c, 0x5c);
+BOTW_CHECK_OFFSET(SpeedTerrorEmitterLayout, mTailFlag, 0x80);
+BOTW_CHECK_OFFSET(SpeedTerrorEmitterLayout, mVtable, 0x84);
 #endif
 } // namespace
+
+SpeedTerror* SpeedTerror::construct(SpeedTerror* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self)
+        self = botw::abi::call<SpeedTerror*>(kOperatorNew, static_cast<u32>(sizeof(SpeedTerror)));
+    if (self) {
+        botw::abi::call<void>(kBehaviorCtor, self, arg);
+        self->mVtable = gptr<const void>::from_raw(0x10183384u);
+
+        auto* em = reinterpret_cast<SpeedTerrorEmitterLayout*>(&self->mEmitter);
+        em->mHandle = 0u;
+        em->mVtable = gptr<const void>::from_raw(0x10183230u);
+        em->mInnerVtable = gptr<const void>::from_raw(0x10183240u);
+        em->mActor = gptr<void>::from_raw(self->mActor.raw());
+        em->mInnerFlag = 0u;
+        botw::abi::call<void>(0x031764d8u, em->mSubObj, static_cast<void*>(self->mActor));
+        em->mField5c = 0u;
+        const auto* zero_vec = botw::guest_to_host<const be<u32>>(0x10549dd0u);
+        for (s32 i = 0; i < 3; ++i) {
+            em->mPosA[i] = zero_vec[i];
+            em->mPosB[i] = zero_vec[i];
+        }
+        em->mField78 = 0u;
+        em->mField7c = 0u;
+        em->mTailFlag = 0u;
+
+        auto* params = reinterpret_cast<be<u32>*>(&self->mLevelParam);
+        for (s32 i = 0; i < 16; ++i)
+            params[i] = 0u;
+    }
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
+BOTW_EXPORT(0x029de3b8, &SpeedTerror::construct);
 
 bool SpeedTerror::init_(sead::Heap*) {
 #if BOTW_GUEST_LAYOUT
