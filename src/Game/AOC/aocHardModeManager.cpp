@@ -16,6 +16,8 @@ static constexpr u32 kAccessorHasTag = 0x030e0790u;
 static constexpr u32 kIsTestOfStrengthShrine = 0x03169d70u;
 static constexpr u32 kAccessorGetProfile = 0x030e04c8u;
 static constexpr u32 kAccessorGetName = 0x030e0578u;
+static constexpr u32 kSafeStringAssign = 0x030b0cb8u;
+static constexpr u32 kSafeStringCstr = 0x0316e19cu;
 static constexpr u32 kTagIsMasterModeDamageMultiplierActor = 0x49b834f7u;
 static constexpr u32 kTagAncientGuardTarget = 0x3a61e2a9u;
 #endif
@@ -91,7 +93,182 @@ static constexpr u32 kTagAncientGuardTarget = 0x3a61e2a9u;
     return safeStringEquals(lhs, rhs.ptr());
 }
 
+[[maybe_unused]] bool safeStringStartsWithLit(const sead::SafeString* self, const char* prefix) {
+#if BOTW_GUEST_LAYOUT
+    const u8 nul = *botw::guest_to_host<u8>(0x10263a00u);
+    const char* s = self->cstr();
+    const char* p = botw::guest_rodata_cstr(prefix);
+    for (s32 i = 0;; ++i) {
+        const u8 cp = static_cast<u8>(p[i]);
+        if (cp == nul)
+            return true;
+        if (static_cast<u8>(s[i]) != cp)
+            return false;
+    }
+#else
+    const char* s = self->cstr();
+    for (s32 i = 0; prefix[i] != '\0'; ++i) {
+        if (s[i] != prefix[i])
+            return false;
+    }
+    return true;
+#endif
+}
+
 } // namespace
+
+bool HardModeManager::isTestOfStrengthShrine() const {
+    if (!safeStringEqualsLit(&mMapType, "CDungeon"))
+        return false;
+
+    if (safeStringStartsWithLit(&mMapName, "Dungeon07") ||
+        safeStringStartsWithLit(&mMapName, "Dungeon08")) {
+        return true;
+    }
+
+    return safeStringEqualsLit(&mMapName, "Dungeon135");
+}
+
+bool HardModeManager::rankUpEnemy(const sead::SafeString& actor_name, const ksys::map::Object& obj,
+                                  gptr<const char>* new_name) const {
+    if ((static_cast<u16>(obj.mFlags) & ksys::map::Object::kFlagHasUniqueName) != 0u ||
+        (static_cast<u8>(obj.mHardModeFlags) & ksys::map::Object::kHardModeFlagDisableRankup) !=
+            0u) {
+        return false;
+    }
+
+    if (!safeStringStartsWithLit(&actor_name, "Enemy"))
+        return false;
+
+#if BOTW_GUEST_LAYOUT
+    if (botw::abi::call<bool>(kIsTestOfStrengthShrine, this))
+        return false;
+#else
+    if (isTestOfStrengthShrine())
+        return false;
+#endif
+
+    botw::GuestLocal<sead::SafeString> next(botw::guest_rodata_cstr(""));
+
+    if (!safeStringStartsWithLit(&actor_name, "Enemy")) {
+        destroyHardModeSafeString(next.ptr(), 2u);
+        return false;
+    }
+
+    const char* replacement = nullptr;
+    if (safeStringEqualsLit(&actor_name, "Enemy_Assassin_Junior"))
+        replacement = "Enemy_Assassin_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Assassin_Middle"))
+        replacement = "Enemy_Assassin_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Assassin_Shooter_Junior"))
+        replacement = "Enemy_Assassin_Shooter_Azito_Junior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Bokoblin_Junior"))
+        replacement = "Enemy_Bokoblin_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Bokoblin_Middle"))
+        replacement = "Enemy_Bokoblin_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Bokoblin_Senior"))
+        replacement = "Enemy_Bokoblin_Dark";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Bokoblin_Dark"))
+        replacement = "Enemy_Bokoblin_Gold";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Bokoblin_Guard_Junior"))
+        replacement = "Enemy_Bokoblin_Guard_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Bokoblin_Guard_Junior_Ambush"))
+        replacement = "Enemy_Bokoblin_Guard_Middle_Ambush";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Bokoblin_Guard_Junior_TreeHouseTop"))
+        replacement = "Enemy_Bokoblin_Guard_Middle_TreeHouseTop";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Bokoblin_Guard_Junior_Ambush"))
+        replacement = "Enemy_Bokoblin_Guard_Middle_Ambush";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Chuchu_Electric_Junior"))
+        replacement = "Enemy_Chuchu_Electric_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Chuchu_Electric_Middle"))
+        replacement = "Enemy_Chuchu_Electric_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Chuchu_Fire_Junior"))
+        replacement = "Enemy_Chuchu_Fire_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Chuchu_Fire_Middle"))
+        replacement = "Enemy_Chuchu_Fire_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Chuchu_Ice_Junior"))
+        replacement = "Enemy_Chuchu_Ice_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Chuchu_Ice_Middle"))
+        replacement = "Enemy_Chuchu_Ice_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Chuchu_Junior"))
+        replacement = "Enemy_Chuchu_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Chuchu_Middle"))
+        replacement = "Enemy_Chuchu_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Giant_Junior"))
+        replacement = "Enemy_Giant_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Giant_Middle"))
+        replacement = "Enemy_Giant_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Golem_Junior"))
+        replacement = "Enemy_Golem_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Golem_Middle"))
+        replacement = "Enemy_Golem_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Guardian_Mini_Baby"))
+        replacement = "Enemy_Guardian_Mini_Junior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Guardian_Mini_Junior"))
+        replacement = "Enemy_Guardian_Mini_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Guardian_Mini_Middle"))
+        replacement = "Enemy_Guardian_Mini_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Guardian_Mini_Junior_DetachLineBeam"))
+        replacement = "Enemy_Guardian_Mini_Middle_DetachLineBeam";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Lizalfos_Junior"))
+        replacement = "Enemy_Lizalfos_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Lizalfos_Middle"))
+        replacement = "Enemy_Lizalfos_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Lizalfos_Senior"))
+        replacement = "Enemy_Lizalfos_Dark";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Lizalfos_Dark"))
+        replacement = "Enemy_Lizalfos_Gold";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Lizalfos_Guard_Junior"))
+        replacement = "Enemy_Lizalfos_Guard_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Lizalfos_Guard_Junior_LongVisibility"))
+        replacement = "Enemy_Lizalfos_Guard_Middle_LongVisibility";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Lizalfos_Junior_Guard_Ambush"))
+        replacement = "Enemy_Lizalfos_Middle_Guard_Ambush";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Lynel_Junior"))
+        replacement = "Enemy_Lynel_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Lynel_Middle"))
+        replacement = "Enemy_Lynel_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Lynel_Senior"))
+        replacement = "Enemy_Lynel_Dark";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Lynel_Dark"))
+        replacement = "Enemy_Lynel_Gold";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Moriblin_Junior"))
+        replacement = "Enemy_Moriblin_Middle";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Moriblin_Middle"))
+        replacement = "Enemy_Moriblin_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Moriblin_Senior"))
+        replacement = "Enemy_Moriblin_Dark";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Moriblin_Dark"))
+        replacement = "Enemy_Moriblin_Gold";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Wizzrobe_Electric"))
+        replacement = "Enemy_Wizzrobe_Electric_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Wizzrobe_Fire"))
+        replacement = "Enemy_Wizzrobe_Fire_Senior";
+    else if (safeStringEqualsLit(&actor_name, "Enemy_Wizzrobe_Ice"))
+        replacement = "Enemy_Wizzrobe_Ice_Senior";
+
+    if (replacement) {
+        botw::GuestLocal<sead::SafeString> tmp(botw::guest_rodata_cstr(replacement));
+#if BOTW_GUEST_LAYOUT
+        botw::abi::call<sead::SafeString*>(kSafeStringAssign, next.ptr(), tmp.ptr());
+#else
+        *next.ptr() = *tmp.ptr();
+#endif
+    }
+
+    if (isHardModeSafeStringEmpty(next.ptr())) {
+        destroyHardModeSafeString(next.ptr(), 2u);
+        return false;
+    }
+
+#if BOTW_GUEST_LAYOUT
+    *new_name = botw::abi::call<const char*>(kSafeStringCstr, next.ptr());
+#else
+    *new_name = next->cstr();
+#endif
+    destroyHardModeSafeString(next.ptr(), 2u);
+    return true;
+}
 
 bool HardModeManager::shouldApplyMasterModeDamageMultiplier(
     const ksys::act::ActorLinkConstDataAccess& accessor) {
@@ -173,6 +350,7 @@ bool HardModeManager::shouldApplyMasterModeDamageMultiplier(
 #endif
 }
 
+BOTW_EXPORT(0x0316a00c, &HardModeManager::rankUpEnemy);
 BOTW_EXPORT(0x0316bee8, &HardModeManager::shouldApplyMasterModeDamageMultiplier);
 BOTW_EXPORT(0x0316e188, &destroyHardModeSafeString);
 BOTW_EXPORT(0x0316e1d8, &safeStringEquals);
