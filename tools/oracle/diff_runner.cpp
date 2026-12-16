@@ -230,7 +230,7 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
                 ptr = 0u;
             } else if (idx > 0 && !str_hints.empty() &&
                        ((iter % 23 == 0) || (str_hints.size() > 32u && (iter % 7 == 0))) &&
-                       (rng.u32() & 3u) != 0u) {
+                       (rng.u32() & 3u) == 0u) {
                 size_t step = (str_hints.size() > 32u) ? (iter / 7u + iter / 23u) : (iter / 23u);
                 ptr = str_hints[(step + idx) % str_hints.size()];
             } else {
