@@ -1,4 +1,5 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiUnarmedEnemyNoiseTarget.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
@@ -20,6 +21,34 @@ void UnarmedEnemyNoiseTarget::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+void UnarmedEnemyNoiseTarget::leave_() {
+    using UnarmedEnemyTypeNode =
+        sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x1016cb18u>;
+
+    botw::abi::call<void>(0x0277eed0u, this);
+    botw::abi::call<void>(0x02950880u, rawPtr(mActor));
+
+    if (void* enemy = dynamicCast<UnarmedEnemyTypeNode>(rawPtr(mActor), 0xe8u)) {
+        const s32 idx = static_cast<s32>(*rawPtr(mWeaponIdx_s));
+        void* slot = botw::abi::call<void*>(0x0294d734u, enemy, idx);
+        botw::abi::call<void>(0x020196d0u, enemy, slot);
+        botw::abi::call<void>(0x0201975cu, enemy, mSub74);
+    }
+
+    auto* head = &mPool98.mHead;
+    for (auto* node = rawPtr(head->mNext); node != head;) {
+        auto* next = rawPtr(node->mNext);
+        botw::abi::call<void>(0x0308e808u, node);
+        mPool98.mCount = static_cast<s32>(mPool98.mCount) - 1;
+        auto* elem = reinterpret_cast<gptr<void>*>(reinterpret_cast<u8*>(node) - 0xa0u);
+        if (elem != nullptr)
+            botw::abi::call<void>(0x03176280u, elem, 2u);
+        *elem = mPool98.mFreeHead;
+        mPool98.mFreeHead = elem;
+        node = next;
+    }
+}
+
 bool UnarmedEnemyNoiseTarget::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -29,6 +58,7 @@ bool UnarmedEnemyNoiseTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1016ca98u>>(type);
 }
 
+BOTW_EXPORT(0x02948d98, &UnarmedEnemyNoiseTarget::leave_);
 BOTW_EXPORT(0x02948ebc, &UnarmedEnemyNoiseTarget::loadParams_);
 
 BOTW_EXPORT(0x0294a86c, &aiHandlePendingChildChange);

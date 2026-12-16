@@ -7,11 +7,25 @@ namespace uking::ai {
 
 class LandHumEnemyUnarmedBattle : public ksys::act::ai::Ai {
   public:
+    void leave_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
+    struct ListNode {
+        gptr<ListNode> mPrev{};
+        gptr<ListNode> mNext{};
+    };
+    BOTW_CHECK_SIZE(ListNode, 0x8);
+
+    struct NodePool {
+        ListNode mHead{};
+        be<s32> mCount{};
+        gptr<void> mFreeHead{};
+    };
+    BOTW_CHECK_SIZE(NodePool, 0x10);
+
     u8 mStatePad[0x1c]{};
     gptr<const be<s32>> mEquipItemSearchIdx_s{};
     gptr<const be<s32>> mLostTimer_s{};
@@ -33,6 +47,9 @@ class LandHumEnemyUnarmedBattle : public ksys::act::ai::Ai {
     gptr<const be<f32>> mLostRange_s{};
     gptr<const be<f32>> mOnCoHitAllowGrabAngle_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    u8 mSub8C[0x0c]{};
+    u8 mSub98[0x28]{};
+    NodePool mPoolC0{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(LandHumEnemyUnarmedBattle, mEquipItemSearchIdx_s, 0x3c);
@@ -55,8 +72,11 @@ class LandHumEnemyUnarmedBattle : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(LandHumEnemyUnarmedBattle, mLostRange_s, 0x80);
         BOTW_CHECK_OFFSET(LandHumEnemyUnarmedBattle, mOnCoHitAllowGrabAngle_s, 0x84);
         BOTW_CHECK_OFFSET(LandHumEnemyUnarmedBattle, mTargetPos_d, 0x88);
+        BOTW_CHECK_OFFSET(LandHumEnemyUnarmedBattle, mSub8C, 0x8c);
+        BOTW_CHECK_OFFSET(LandHumEnemyUnarmedBattle, mSub98, 0x98);
+        BOTW_CHECK_OFFSET(LandHumEnemyUnarmedBattle, mPoolC0, 0xc0);
     }
 };
-BOTW_CHECK_SIZE(LandHumEnemyUnarmedBattle, 0x8c);
+BOTW_CHECK_SIZE(LandHumEnemyUnarmedBattle, 0xd0);
 
 } // namespace uking::ai

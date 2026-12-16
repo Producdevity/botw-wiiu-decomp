@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GuardianMiniReaction : public ksys::act::ai::Ai {
   public:
+    void leave_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -25,6 +26,8 @@ class GuardianMiniReaction : public ksys::act::ai::Ai {
     gptr<const be<s32>> mJustGuardNumForBreak_s{};
     gptr<const be<bool>> mIsChangeWeapon_s{};
     gptr<be<s32>> mGuardianMiniChanceTimeState_a{};
+    BOTW_PAD(0x84, 0x08);
+    u8 mSub8C[0x4]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GuardianMiniReaction, mRootNodeName_s, 0x3c);
@@ -39,8 +42,9 @@ class GuardianMiniReaction : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GuardianMiniReaction, mJustGuardNumForBreak_s, 0x78);
         BOTW_CHECK_OFFSET(GuardianMiniReaction, mIsChangeWeapon_s, 0x7c);
         BOTW_CHECK_OFFSET(GuardianMiniReaction, mGuardianMiniChanceTimeState_a, 0x80);
+        BOTW_CHECK_OFFSET(GuardianMiniReaction, mSub8C, 0x8c);
     }
 };
-BOTW_CHECK_SIZE(GuardianMiniReaction, 0x84);
+BOTW_CHECK_SIZE(GuardianMiniReaction, 0x90);
 
 } // namespace uking::ai

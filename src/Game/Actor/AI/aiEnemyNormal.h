@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class EnemyNormal : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -36,6 +37,22 @@ class EnemyNormal : public ksys::act::ai::Ai {
     gptr<const be<bool>> mIsMindDoubtTarget_s{};
     sead::SafeString mFortressTag_s{};
     gptr<const be<f32>> mTerritoryArea_m{};
+    be<f32> mTimer9C{};
+    be<s32> mReactMinA0{};
+    be<s32> mReactMaxA4{};
+    u8 mFlagA8{};
+    BOTW_PAD(0xa9, 0x10f);
+    u8 mSub1B8[0x1c]{};
+    u8 mFlag1D4{};
+    BOTW_PAD(0x1d5, 0x03);
+    gptr<void> mSub1B8Vtbl{};
+    BOTW_PAD(0x1dc, 0x70);
+    be<f32> mFloat24C{};
+    be<f32> mFloat250{};
+    be<f32> mFloat254{};
+    BOTW_PAD(0x258, 0x34);
+    be<u32> mFlags28C{};
+    gptr<const be<f32>> mActiveTerritory290{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(EnemyNormal, mPlayerSoundSealRefCount_a, 0x20);
@@ -61,8 +78,19 @@ class EnemyNormal : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(EnemyNormal, mIsMindDoubtTarget_s, 0x8c);
         BOTW_CHECK_OFFSET(EnemyNormal, mFortressTag_s, 0x90);
         BOTW_CHECK_OFFSET(EnemyNormal, mTerritoryArea_m, 0x98);
+        BOTW_CHECK_OFFSET(EnemyNormal, mTimer9C, 0x9c);
+        BOTW_CHECK_OFFSET(EnemyNormal, mReactMinA0, 0xa0);
+        BOTW_CHECK_OFFSET(EnemyNormal, mReactMaxA4, 0xa4);
+        BOTW_CHECK_OFFSET(EnemyNormal, mFlagA8, 0xa8);
+        BOTW_CHECK_OFFSET(EnemyNormal, mSub1B8, 0x1b8);
+        BOTW_CHECK_OFFSET(EnemyNormal, mFlag1D4, 0x1d4);
+        BOTW_CHECK_OFFSET(EnemyNormal, mFloat24C, 0x24c);
+        BOTW_CHECK_OFFSET(EnemyNormal, mFloat250, 0x250);
+        BOTW_CHECK_OFFSET(EnemyNormal, mFloat254, 0x254);
+        BOTW_CHECK_OFFSET(EnemyNormal, mFlags28C, 0x28c);
+        BOTW_CHECK_OFFSET(EnemyNormal, mActiveTerritory290, 0x290);
     }
 };
-BOTW_CHECK_SIZE(EnemyNormal, 0x9c);
+BOTW_CHECK_SIZE(EnemyNormal, 0x294);
 
 } // namespace uking::ai

@@ -62,7 +62,62 @@ void OctarockRoot::calc_() {
     botw::abi::call<void>(0x0295bbc0u, this);
 }
 
+void OctarockRoot::leave_() {
+    struct OctarockLinkData {
+        gptr<void> mBase{};
+        be<s32> mIndex{};
+        u8 mFlag8{};
+    };
+    BOTW_CHECK_OFFSET(OctarockLinkData, mBase, 0x0);
+    BOTW_CHECK_OFFSET(OctarockLinkData, mIndex, 0x4);
+    BOTW_CHECK_OFFSET(OctarockLinkData, mFlag8, 0x8);
+
+    struct OctarockActorRefLocal {
+        u8 mFlag0{};
+        u8 mPad1[3]{};
+        be<u32> mVal4{};
+        u8 mFlag8{};
+        u8 mPad9[3]{};
+    };
+    BOTW_CHECK_SIZE(OctarockActorRefLocal, 0xc);
+
+    for (u32 i = 0; i < 3u; ++i) {
+        auto& entry = mEntries18C[i];
+        if (static_cast<u32>(entry.mVal0) != 0u || entry.mFlag4 != 0u)
+            botw::abi::call<void>(0x0378c734u, &entry);
+    }
+
+    if (void* sub = virtualCall<void*>(rawPtr(mActor), 0xe8u, 100u)) {
+        botw::GuestLocal<sead::SafeString> key(rodataStr<0x10134900u>(""));
+        auto* link = botw::abi::call<OctarockLinkData*>(0x031271f0u, sub, key.ptr());
+        if (botw::abi::call<bool>(0x0378da88u, link)) {
+            botw::GuestLocal<OctarockActorRefLocal> ref;
+            ref->mFlag8 = 0u;
+            ref->mVal4 = 0u;
+            ref->mFlag0 = 0u;
+            if (static_cast<s32>(link->mIndex) != -1) {
+                void* mgr = botw::abi::call<void*>(0x0378d87cu, rawPtr(link->mBase));
+                void* target = botw::abi::call<void*>(0x0378d8dcu, rawPtr(link->mBase),
+                                                      static_cast<s32>(link->mIndex), link->mFlag8);
+                if (target != nullptr) {
+                    target = dynamicCast<ActorTypeNode>(target, 0xe8u);
+                    botw::abi::call<void>(0x031f9dc0u, ref.ptr(), target);
+                }
+                if (mgr != nullptr)
+                    botw::abi::call<void>(0x030bb69cu, mgr);
+            } else {
+                botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+            }
+            botw::abi::call<void>(0x030e0984u, ref.ptr(), 0u);
+            botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+        }
+    }
+
+    botw::abi::call<void>(0x0295bbc4u, this);
+}
+
 BOTW_EXPORT(0x027dc600, &OctarockRoot::calc_);
+BOTW_EXPORT(0x027dc82c, &OctarockRoot::leave_);
 BOTW_EXPORT(0x027dd420, &aiHandlePendingChildChange);
 
 } // namespace uking::ai

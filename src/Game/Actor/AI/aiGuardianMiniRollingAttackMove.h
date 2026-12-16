@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GuardianMiniRollingAttackMove : public ksys::act::ai::Ai {
   public:
+    void leave_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -36,6 +37,9 @@ class GuardianMiniRollingAttackMove : public ksys::act::ai::Ai {
     gptr<const be<bool>> mIsValidChanceTime_s{};
     gptr<const be<s32>> mCrashDamage_s{};
     gptr<const be<s32>> mBreakPillarTime_s{};
+    BOTW_PAD(0x10c, 0xb0);
+    u8 mSub1BC[0x14]{};
+    u8 mSub1D0[0x4]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mRootNodeName_s, 0xa4);
@@ -61,8 +65,10 @@ class GuardianMiniRollingAttackMove : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mIsValidChanceTime_s, 0x100);
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mCrashDamage_s, 0x104);
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mBreakPillarTime_s, 0x108);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mSub1BC, 0x1bc);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mSub1D0, 0x1d0);
     }
 };
-BOTW_CHECK_SIZE(GuardianMiniRollingAttackMove, 0x10c);
+BOTW_CHECK_SIZE(GuardianMiniRollingAttackMove, 0x1d4);
 
 } // namespace uking::ai

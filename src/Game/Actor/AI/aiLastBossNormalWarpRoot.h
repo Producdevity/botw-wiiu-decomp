@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class LastBossNormalWarpRoot : public ksys::act::ai::Ai {
   public:
+    void leave_();
     void loadParams_();
 
     bool init_(sead::Heap* heap);
