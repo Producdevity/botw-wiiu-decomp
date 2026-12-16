@@ -9,6 +9,7 @@ class SandwormASPlay : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:
@@ -23,6 +24,9 @@ class SandwormASPlay : public ksys::act::ai::Action {
     gptr<const be<bool>> mIsUseTossAt_s{};
     sead::SafeString mASName_s{};
     sead::SafeString mTransBoneName_s{};
+    be<f32> mDelayTimer{};
+    be<f32> mDelayTotal{};
+    be<f32> mDelayElapsed{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SandwormASPlay, mChangeOffsetDelay_s, 0x18);
@@ -35,8 +39,11 @@ class SandwormASPlay : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(SandwormASPlay, mIsUseTossAt_s, 0x34);
         BOTW_CHECK_OFFSET(SandwormASPlay, mASName_s, 0x38);
         BOTW_CHECK_OFFSET(SandwormASPlay, mTransBoneName_s, 0x40);
+        BOTW_CHECK_OFFSET(SandwormASPlay, mDelayTimer, 0x48);
+        BOTW_CHECK_OFFSET(SandwormASPlay, mDelayTotal, 0x4c);
+        BOTW_CHECK_OFFSET(SandwormASPlay, mDelayElapsed, 0x50);
     }
 };
-BOTW_CHECK_SIZE(SandwormASPlay, 0x48);
+BOTW_CHECK_SIZE(SandwormASPlay, 0x54);
 
 } // namespace uking::action

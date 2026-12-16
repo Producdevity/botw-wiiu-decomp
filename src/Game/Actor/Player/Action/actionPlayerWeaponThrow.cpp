@@ -8,17 +8,43 @@ namespace uking::action {
 namespace {
 
 struct PlayerWeaponThrowActorView {
-    BOTW_PAD(0x00, 0x8dc);
+    BOTW_PAD(0x00, 0x394);
+    gptr<void> mSub394{};
+    BOTW_PAD(0x398, 0x840 - 0x398);
+    be<u32> mFlags840{};
+    BOTW_PAD(0x844, 0x8dc - 0x844);
     be<u32> mFlags8dc{};
     be<u32> mFlags8e0{};
     BOTW_PAD(0x8e4, 0x1200);
     be<f32> mSpeed1ae4{};
     be<f32> mSpeed1ae8{};
 };
+BOTW_CHECK_OFFSET(PlayerWeaponThrowActorView, mSub394, 0x394);
+BOTW_CHECK_OFFSET(PlayerWeaponThrowActorView, mFlags840, 0x840);
 BOTW_CHECK_OFFSET(PlayerWeaponThrowActorView, mFlags8dc, 0x8dc);
 BOTW_CHECK_OFFSET(PlayerWeaponThrowActorView, mFlags8e0, 0x8e0);
 BOTW_CHECK_OFFSET(PlayerWeaponThrowActorView, mSpeed1ae4, 0x1ae4);
 BOTW_CHECK_OFFSET(PlayerWeaponThrowActorView, mSpeed1ae8, 0x1ae8);
+
+bool safeStringsEqual(const sead::SafeString* lhs, const sead::SafeString* rhs) {
+    detail::vcallAt<void>(lhs, 0x04, 0x1c);
+    detail::vcallAt<void>(lhs, 0x04, 0x1c);
+    const char* a = detail::ptrOf(lhs->mStringTop);
+    detail::vcallAt<void>(rhs, 0x04, 0x1c);
+    const char* b = detail::ptrOf(rhs->mStringTop);
+    if (a == b)
+        return true;
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    for (u32 i = 0; i < 0x80001u; ++i) {
+        const u8 ca = static_cast<u8>(a[i]);
+        const u8 cb = static_cast<u8>(b[i]);
+        if (ca != cb)
+            return false;
+        if (ca == nul)
+            return true;
+    }
+    return false;
+}
 
 } // namespace
 
@@ -46,6 +72,18 @@ void PlayerWeaponThrow::enter_(ksys::act::ai::InlineParamPack* params) {
     p->mFlags8dc = static_cast<u32>(p->mFlags8dc) | 2u;
 }
 
+void PlayerWeaponThrow::leave_() {
+    auto* p = reinterpret_cast<PlayerWeaponThrowActorView*>(detail::ptrOf(mActor));
+    p->mFlags840 = static_cast<u32>(p->mFlags840) & ~0x100u;
+
+    botw::GuestLocal<sead::SafeString> target(
+        reinterpret_cast<const char*>(detail::globalPtr(0x101ddaa4u)));
+    const auto* cur =
+        botw::abi::call<const sead::SafeString*>(0x0370e458u, detail::ptrOf(p->mSub394), 1u, 1u);
+    if (safeStringsEqual(cur, target.ptr()))
+        botw::abi::call<void>(0x02d4b3d4u, detail::ptrOf(mActor), 1u);
+}
+
 void PlayerWeaponThrow::loadParams_() {
     getStaticParam(&mThrowSpeedY_s, "ThrowSpeedY");
     getStaticParam(&mThrowSpeedF_s, "ThrowSpeedF");
@@ -65,6 +103,7 @@ bool PlayerWeaponThrow::checkDerivedRuntimeTypeInfo(
 bool PlayerWeaponThrow::isChangeable() const { return false; }
 
 BOTW_EXPORT(0x02cfa54c, &PlayerWeaponThrow::enter_);
+BOTW_EXPORT(0x02cfb1dc, &PlayerWeaponThrow::leave_);
 BOTW_EXPORT(0x02cfb304, &PlayerWeaponThrow::loadParams_);
 
 BOTW_EXPORT(0x02cfb68c, &PlayerWeaponThrow::checkDerivedRuntimeTypeInfo);

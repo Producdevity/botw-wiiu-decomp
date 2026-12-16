@@ -8,11 +8,13 @@ namespace uking::action {
 class PlayerGuardSlip : public ksys::act::ai::Action {
   public:
     bool isChangeable() const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
   protected:
-    BOTW_PAD(0x10, 0x4);
+    be<u8> mChangeable{};
+    BOTW_PAD(0x11, 0x3);
     gptr<const be<f32>> mBaseInitSpeedNSword_s{};
     gptr<const be<f32>> mBaseInitSpeedLSword_s{};
     gptr<const be<f32>> mBaseInitSpeedSpear_s{};

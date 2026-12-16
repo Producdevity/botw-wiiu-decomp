@@ -9,6 +9,7 @@ class SiteBossLswordTornadoAttack : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

@@ -7,6 +7,36 @@
 
 namespace uking::action {
 
+namespace {
+
+struct AtnWaitPlayerView {
+    BOTW_PAD(0x00, 0x394);
+    gptr<void> mSub394{};
+};
+BOTW_CHECK_OFFSET(AtnWaitPlayerView, mSub394, 0x394);
+
+bool safeStringsEqual(const sead::SafeString* lhs, const sead::SafeString* rhs) {
+    detail::vcallAt<void>(lhs, 0x04, 0x1c);
+    detail::vcallAt<void>(lhs, 0x04, 0x1c);
+    const char* a = detail::ptrOf(lhs->mStringTop);
+    detail::vcallAt<void>(rhs, 0x04, 0x1c);
+    const char* b = detail::ptrOf(rhs->mStringTop);
+    if (a == b)
+        return true;
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    for (u32 i = 0; i < 0x80001u; ++i) {
+        const u8 ca = static_cast<u8>(a[i]);
+        const u8 cb = static_cast<u8>(b[i]);
+        if (ca != cb)
+            return false;
+        if (ca == nul)
+            return true;
+    }
+    return false;
+}
+
+} // namespace
+
 bool PlayerAtnWait::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -50,7 +80,19 @@ void PlayerAtnWait::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::writeField<f32>(detail::ptrOf(mActor), 0x12c8, 0.0f);
 }
 
+void PlayerAtnWait::leave_() {
+    auto* player = reinterpret_cast<AtnWaitPlayerView*>(detail::ptrOf(mActor));
+    botw::GuestLocal<sead::SafeString> target(
+        reinterpret_cast<const char*>(detail::globalPtr(0x101c86c0u)));
+    const auto* cur = botw::abi::call<const sead::SafeString*>(
+        0x0370e458u, detail::ptrOf(player->mSub394), 1u, 1u);
+    if (safeStringsEqual(cur, target.ptr()))
+        botw::abi::call<void>(0x02d4b3d4u, detail::ptrOf(mActor), 1u);
+    botw::abi::call<void>(0x02d4b63cu, detail::ptrOf(mActor), detail::readGlobal<f32>(0x101c86bcu));
+}
+
 BOTW_EXPORT(0x02c6161c, &PlayerAtnWait::enter_);
+BOTW_EXPORT(0x02c61bfc, &PlayerAtnWait::leave_);
 BOTW_EXPORT(0x02c61d1c, &PlayerAtnWait::loadParams_);
 BOTW_EXPORT(0x02c62020, &PlayerAtnWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c62160, &ksys::act::ai::ActionBase::destroyActionDefault);
