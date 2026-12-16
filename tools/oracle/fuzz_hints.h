@@ -87,7 +87,10 @@ inline void compute_mock_return(uint64_t iter_seed, uint32_t iter, uint32_t seq,
             out_r3 = 0u;
             break;
         case 1:
-            out_r3 = 1u;
+            out_r3 = str_hint_iter ? 0u : 1u;
+            break;
+        case 2:
+            out_r3 = str_hint_iter ? 0u : (GuestArena::HEAP_BASE + ((rng.u32() & 0x3FFu) << 4));
             break;
         default:
             out_r3 = GuestArena::HEAP_BASE + ((rng.u32() & 0x3FFu) << 4);
@@ -334,6 +337,14 @@ inline FunctionHints collect_func_hints(const GuestArena& arena, uint32_t entry,
             try_add_str(v);
             add_const(v);
             hi_valid[rd] = false;
+            continue;
+        }
+        if ((op == 34u || op == 35u) && ra != 0u && hi_valid[ra]) { // lbz/lbzu rD, simm(rA)
+            uint32_t v = hi_val[ra] + static_cast<uint32_t>(static_cast<int32_t>(simm));
+            try_add_str(v);
+            hi_valid[rd] = false;
+            if (op == 35u)
+                hi_valid[ra] = false;
             continue;
         }
         if (op == 24u && hi_valid[rd]) { // ori rA, rS, uimm
