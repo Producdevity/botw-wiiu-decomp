@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiEnemySearch.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
 
@@ -13,6 +14,33 @@ void EnemySearch::loadParams_() {
     getStaticParam(&mLineReachableWeaponDist_s, "LineReachableWeaponDist");
 }
 
+void EnemySearch::leave_() {
+    using SearchEnemyTypeNode =
+        sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x100f18d8u>;
+
+    botw::abi::call<void>(0x0277eed0u, this);
+    botw::abi::call<void>(0x02950880u, rawPtr(mActor));
+
+    if (void* enemy = dynamicCast<SearchEnemyTypeNode>(rawPtr(mActor), 0xe8u)) {
+        const s32 idx = static_cast<s32>(*rawPtr(mEquipItemSearchIdx_s));
+        void* slot = botw::abi::call<void*>(0x0294d734u, enemy, idx);
+        botw::abi::call<void>(0x020196d0u, enemy, slot);
+    }
+
+    auto* head = &mPool48.mHead;
+    for (auto* node = rawPtr(head->mNext); node != head;) {
+        auto* next = rawPtr(node->mNext);
+        botw::abi::call<void>(0x0308e808u, node);
+        mPool48.mCount = static_cast<s32>(mPool48.mCount) - 1;
+        auto* elem = reinterpret_cast<gptr<void>*>(reinterpret_cast<u8*>(node) - 0xa0u);
+        if (elem != nullptr)
+            botw::abi::call<void>(0x03176280u, elem, 2u);
+        *elem = mPool48.mFreeHead;
+        mPool48.mFreeHead = elem;
+        node = next;
+    }
+}
+
 bool EnemySearch::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048be28u, 0x1048be24u, 0x100f1898u>,
@@ -21,6 +49,7 @@ bool EnemySearch::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100f1858u>>(type);
 }
 
+BOTW_EXPORT(0x025ebc4c, &EnemySearch::leave_);
 BOTW_EXPORT(0x025ebd64, &EnemySearch::loadParams_);
 
 BOTW_EXPORT(0x025edf44, &EnemySearch::checkDerivedRuntimeTypeInfo);

@@ -8,6 +8,7 @@ namespace uking::ai {
 class AirOctaState : public ksys::act::ai::Ai {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
 
@@ -23,6 +24,8 @@ class AirOctaState : public ksys::act::ai::Ai {
     be<s32> mVal158{};
     u8 mLink15C[0xc]{};
     u8 mLink168[0xc]{};
+    BOTW_PAD(0x174, 0x38);
+    be<u32> mFlags1AC{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(AirOctaState, mRopeGravityFactor_s, 0x130);
@@ -32,8 +35,9 @@ class AirOctaState : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(AirOctaState, mVal158, 0x158);
         BOTW_CHECK_OFFSET(AirOctaState, mLink15C, 0x15c);
         BOTW_CHECK_OFFSET(AirOctaState, mLink168, 0x168);
+        BOTW_CHECK_OFFSET(AirOctaState, mFlags1AC, 0x1ac);
     }
 };
-BOTW_CHECK_SIZE(AirOctaState, 0x174);
+BOTW_CHECK_SIZE(AirOctaState, 0x1b0);
 
 } // namespace uking::ai

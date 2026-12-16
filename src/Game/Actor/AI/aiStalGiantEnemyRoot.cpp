@@ -58,6 +58,77 @@ void StalGiantEnemyRoot::leave_() {
     }
 }
 
+bool StalGiantEnemyRoot::init_(sead::Heap* heap) {
+    using StalGiantTypeNode =
+        sead::RuntimeTypeInfo::TypeNode<0x10486b78u, 0x10486b7cu, 0x1015e154u>;
+
+    struct StalGiantView {
+        BOTW_PAD(0x0, 0xee8);
+        gptr<void> mFieldEE8{};
+    };
+    BOTW_CHECK_OFFSET(StalGiantView, mFieldEE8, 0xee8);
+
+    struct StalSafeStringView {
+        gptr<const char> mTop{};
+        be<u32> mVtable{};
+    };
+    BOTW_CHECK_SIZE(StalSafeStringView, 0x8);
+
+    if (!botw::abi::call<bool>(0x028f0df8u, this, heap))
+        return false;
+
+    mFlag214 = static_cast<u8>(mFlag214 | 2u);
+
+    auto* actor = rawPtr(mActor);
+    for (u32 i = 2u; i < 7u; ++i) {
+        if (!botw::abi::call<bool>(0x02b5bbccu, actor, heap, i))
+            return false;
+    }
+
+    if (!botw::abi::call<bool>(0x0294ba8cu)) {
+        u8 flags[4] = {0u, 0u, 0u, 0u};
+        const u32 count = randomU32(globalRandom(), 3u) + 2u;
+        for (u32 i = 0; i < count; ++i)
+            flags[i < 4u ? i : 0u] = 1u;
+
+        for (u32 i = 0; i < 4u; ++i) {
+            const u32 r = botw::abi::call<u32>(0x030c499cu, globalRandom()) >> 30;
+            if (flags[i] != flags[r]) {
+                flags[i] ^= 1u;
+                flags[r] ^= 1u;
+            }
+        }
+
+        if (!botw::abi::call<bool>(0x028f0c64u, this, mSub55C, 2u))
+            return false;
+        if (flags[0] != 0u && !botw::abi::call<bool>(0x028f0c64u, this, mSub564, 3u))
+            return false;
+        if (flags[1] != 0u && !botw::abi::call<bool>(0x028f0c64u, this, mSub56C, 4u))
+            return false;
+        if (flags[2] != 0u && !botw::abi::call<bool>(0x028f0c64u, this, mSub574, 5u))
+            return false;
+        if (flags[3] != 0u && !botw::abi::call<bool>(0x028f0c64u, this, mSub57C, 6u))
+            return false;
+    }
+
+    if (!botw::abi::call<bool>(0x0294ba8cu)) {
+        if (!botw::abi::call<bool>(0x028f7730u, this, heap))
+            return false;
+    }
+
+    botw::abi::call<void>(0x028f7d8cu, this);
+    auto* giant =
+        reinterpret_cast<StalGiantView*>(dynamicCast<StalGiantTypeNode>(rawPtr(mActor), 0xe8u));
+    if (giant != nullptr) {
+        auto* cur_actor = rawPtr(mActor);
+        auto* str = botw::abi::call<StalSafeStringView*>(0x02c19614u);
+        virtualCall<void>(str, 0x4u, 2u);
+        giant->mFieldEE8 = botw::abi::call<void*>(0x037a7f44u, cur_actor, rawPtr(str->mTop),
+                                                  rodataStr<0x1015e198u>(""));
+    }
+    return true;
+}
+
 bool StalGiantEnemyRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -67,6 +138,7 @@ bool StalGiantEnemyRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1015dff4u>>(type);
 }
 
+BOTW_EXPORT(0x028f7fac, &StalGiantEnemyRoot::init_);
 BOTW_EXPORT(0x028f865c, &StalGiantEnemyRoot::calc_);
 BOTW_EXPORT(0x028f8738, &StalGiantEnemyRoot::leave_);
 BOTW_EXPORT(0x028f94cc, &aiHandlePendingChildChange);

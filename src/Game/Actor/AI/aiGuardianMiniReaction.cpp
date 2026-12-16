@@ -1,8 +1,68 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianMiniReaction.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+void GuardianMiniReaction::leave_() {
+    struct MiniActorView {
+        BOTW_PAD(0x0, 0x394);
+        gptr<void> mAsList{};
+    };
+    BOTW_CHECK_OFFSET(MiniActorView, mAsList, 0x394);
+
+    struct MiniSafeStringView {
+        gptr<const char> mTop{};
+        be<u32> mVtable{};
+    };
+    BOTW_CHECK_SIZE(MiniSafeStringView, 0x8);
+
+    botw::abi::call<void>(0x025a1dd8u, this);
+    botw::abi::call<void>(0x0268fb0cu, this, 0u);
+
+    auto* actor = reinterpret_cast<MiniActorView*>(rawPtr(mActor));
+    bool matched = false;
+    if (rawPtr(actor->mAsList) != nullptr) {
+        botw::GuestLocal<MiniSafeStringView> target;
+        target->mTop = rodataStr<0x1010ac58u>("");
+        target->mVtable = 0x10263910u;
+
+        auto* cur =
+            botw::abi::call<MiniSafeStringView*>(0x0370e458u, rawPtr(actor->mAsList), 0u, 0u);
+        virtualCall<void>(cur, 0x4u, 2u);
+        virtualCall<void>(cur, 0x4u, 2u);
+        virtualCall<void>(target.ptr(), 0x4u, 2u);
+
+        const char* s1 = rawPtr(cur->mTop);
+        const char* s2 = rawPtr(target->mTop);
+        if (s1 == s2) {
+            matched = true;
+        } else {
+            const char nul = *rodataStr<0x10263a00u>("");
+            for (u32 n = 0; n <= 0x80000u; ++n) {
+                const char c1 = s1[n];
+                const char c2 = s2[n];
+                if (c1 != c2)
+                    break;
+                if (c1 == nul) {
+                    matched = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (matched) {
+        botw::GuestLocal<MiniSafeStringView> as_name;
+        as_name->mTop = rodataStr<0x1010ac6cu>("");
+        as_name->mVtable = 0x10263910u;
+        auto* as_list = rawPtr(reinterpret_cast<MiniActorView*>(rawPtr(mActor))->mAsList);
+        botw::abi::call<void>(0x0370dcfcu, as_list, as_name.ptr(), 0u, 0u, 1u, 1u);
+    }
+
+    botw::abi::call<void>(0x0378da14u, mSub8C);
+}
 
 void GuardianMiniReaction::loadParams_() {
     botw::abi::call<void>(0x025a1c34u, this); // uking::ai::EnemyDefaultReaction::loadParams_
@@ -29,6 +89,7 @@ bool GuardianMiniReaction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1010aaa4u>>(type);
 }
 
+BOTW_EXPORT(0x02690b80, &GuardianMiniReaction::leave_);
 BOTW_EXPORT(0x02690cd4, &GuardianMiniReaction::loadParams_);
 
 BOTW_EXPORT(0x02692be0, &aiHandlePendingChildChange);

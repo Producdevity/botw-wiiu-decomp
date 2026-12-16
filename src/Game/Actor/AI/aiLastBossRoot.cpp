@@ -1,7 +1,153 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/AI/aiActorView.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiLastBossRoot.h"
 
 namespace uking::ai {
+
+namespace {
+
+using LastBossActorTypeNode =
+    sead::RuntimeTypeInfo::TypeNode<0x10488f34u, 0x10488f38u, 0x1011d4d0u>;
+using LastBossEnemyTypeNode =
+    sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x1011d4c0u>;
+using LastBossBaseActorTypeNode =
+    sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x1011d490u>;
+
+struct LastBossView {
+    BOTW_PAD(0x0, 0xea4);
+    be<u32> mFlagsEA4{};
+};
+BOTW_CHECK_OFFSET(LastBossView, mFlagsEA4, 0xea4);
+
+struct LastBossLinkData {
+    gptr<void> mBase{};
+    be<s32> mIndex{};
+    u8 mFlag8{};
+};
+BOTW_CHECK_OFFSET(LastBossLinkData, mBase, 0x0);
+BOTW_CHECK_OFFSET(LastBossLinkData, mIndex, 0x4);
+BOTW_CHECK_OFFSET(LastBossLinkData, mFlag8, 0x8);
+
+struct LastBossLinkEntry {
+    BOTW_PAD(0x0, 0x10);
+    LastBossLinkData mLink{};
+};
+BOTW_CHECK_OFFSET(LastBossLinkEntry, mLink, 0x10);
+
+struct LastBossListNode {
+    gptr<LastBossListNode> mPrev{};
+    gptr<LastBossListNode> mNext{};
+    gptr<LastBossLinkEntry> mEntry{};
+};
+BOTW_CHECK_OFFSET(LastBossListNode, mNext, 0x4);
+BOTW_CHECK_OFFSET(LastBossListNode, mEntry, 0x8);
+
+struct LastBossEnemyLinkListView {
+    BOTW_PAD(0x0, 0xbf0);
+    LastBossListNode mHead{};
+};
+BOTW_CHECK_OFFSET(LastBossEnemyLinkListView, mHead, 0xbf0);
+
+struct LastBossActorRefLocal {
+    u8 mFlag0{};
+    u8 mPad1[3]{};
+    be<u32> mVal4{};
+    u8 mFlag8{};
+    u8 mPad9[3]{};
+};
+BOTW_CHECK_SIZE(LastBossActorRefLocal, 0xc);
+
+struct LastBossMgrItemView {
+    BOTW_PAD(0x0, 0x5c4);
+    be<u32> mFlags5C4{};
+};
+BOTW_CHECK_OFFSET(LastBossMgrItemView, mFlags5C4, 0x5c4);
+
+struct LastBossMgrView {
+    BOTW_PAD(0x0, 0x45c);
+    be<u32> mCount{};
+    BOTW_PAD(0x460, 0x4);
+    gptr<gptr<LastBossMgrItemView>> mItems{};
+};
+BOTW_CHECK_OFFSET(LastBossMgrView, mCount, 0x45c);
+BOTW_CHECK_OFFSET(LastBossMgrView, mItems, 0x464);
+
+} // namespace
+
+void LastBossRoot::leave_() {
+    auto* boss =
+        reinterpret_cast<LastBossView*>(dynamicCast<LastBossActorTypeNode>(rawPtr(mActor), 0xe8u));
+    if (boss != nullptr) {
+        botw::abi::call<void>(0x024762c0u, boss, 0u);
+        botw::abi::call<void>(0x024772e0u, boss);
+        botw::abi::call<void>(0x02475c98u, boss);
+        botw::abi::call<void>(0x02475e60u, boss);
+    }
+
+    auto* actor = actorView(rawPtr(mActor));
+    if (botw::abi::call<bool>(0x030ea31cu, rawPtr(actor->mRootAi))) {
+        auto* enemy = reinterpret_cast<LastBossEnemyLinkListView*>(
+            dynamicCast<LastBossEnemyTypeNode>(rawPtr(mActor), 0xe8u));
+        if (enemy != nullptr) {
+            auto* head = &enemy->mHead;
+            for (auto* node = rawPtr(head->mNext); node != head; node = rawPtr(node->mNext)) {
+                auto* link = &rawPtr(node->mEntry)->mLink;
+                if (!botw::abi::call<bool>(0x0378db34u, link))
+                    continue;
+                botw::GuestLocal<LastBossActorRefLocal> ref;
+                ref->mFlag8 = 0u;
+                ref->mVal4 = 0u;
+                ref->mFlag0 = 0u;
+                if (static_cast<s32>(link->mIndex) != -1) {
+                    void* mgr = botw::abi::call<void*>(0x0378d87cu, rawPtr(link->mBase));
+                    void* target =
+                        botw::abi::call<void*>(0x0378d8dcu, rawPtr(link->mBase),
+                                               static_cast<s32>(link->mIndex), link->mFlag8);
+                    if (target != nullptr) {
+                        target = dynamicCast<LastBossBaseActorTypeNode>(target, 0xe8u);
+                        botw::abi::call<void>(0x031f9dc0u, ref.ptr(), target);
+                    }
+                    if (mgr != nullptr)
+                        botw::abi::call<void>(0x030bb69cu, mgr);
+                } else {
+                    botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+                }
+                if (botw::abi::call<bool>(0x030e0790u, ref.ptr(), 0u))
+                    botw::abi::call<void>(0x030e0bd0u, ref.ptr(), 0u);
+                botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+            }
+        }
+        botw::abi::call<void>(0x0294c588u, rawPtr(mActor));
+        botw::abi::call<void>(0x02950880u, rawPtr(mActor));
+        botw::abi::call<void>(0x02b757f0u, rawPtr(mActor));
+        if (void* sub = botw::abi::call<void*>(0x02b757a8u, rawPtr(mActor)))
+            botw::abi::call<void>(0x0318ac7cu, sub);
+        if (boss != nullptr) {
+            if ((static_cast<u32>(boss->mFlagsEA4) & 1u) != 0u)
+                botw::abi::call<void>(0x02475d30u, boss);
+            const auto* hp = virtualCall<const be<s32>*>(boss, 0xe8u, 86u);
+            if (hp != nullptr && static_cast<s32>(*hp) == 0)
+                botw::abi::call<void>(0x02477344u, boss);
+        }
+    } else if (botw::abi::call<bool>(0x0315aec8u, rawPtr(actorView(rawPtr(mActor))->mRootAi))) {
+        if (boss != nullptr) {
+            botw::abi::call<void>(0x02475d30u, boss);
+            botw::abi::call<void>(0x02477344u, boss);
+        }
+    }
+
+    if (auto* mgr = rawPtr(botw::global_at<gptr<LastBossMgrView>, 0x1047be88u>())) {
+        if (static_cast<u32>(mgr->mCount) > 8u) {
+            auto* item = rawPtr(rawPtr(mgr->mItems)[8]);
+            if (item != nullptr) {
+                auto* item2 =
+                    static_cast<u32>(mgr->mCount) > 8u ? rawPtr(rawPtr(mgr->mItems)[8]) : nullptr;
+                item2->mFlags5C4 = static_cast<u32>(item2->mFlags5C4) | 8u;
+            }
+        }
+    }
+}
 
 bool LastBossRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -26,6 +172,7 @@ bool LastBossRoot::hasPreDeleteCb() { return true; }
 
 BOTW_EXPORT(0x02720c04, &LastBossRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02720cc8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x02720388, &LastBossRoot::leave_);
 BOTW_EXPORT(0x027206d8, &LastBossRoot::loadParams_);
 
 BOTW_EXPORT(0x02720cc0, &LastBossRoot::hasPreDeleteCb);

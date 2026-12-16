@@ -150,6 +150,88 @@ bool GuardianMiniRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1010bba8u>>(type);
 }
 
+bool GuardianMiniRoot::init_(sead::Heap* heap) {
+    using MiniEnemyTypeNode =
+        sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x1010bd20u>;
+
+    struct MiniEnemyView {
+        BOTW_PAD(0x0, 0xc00);
+        u8 mSubC00[0x4]{};
+    };
+    BOTW_CHECK_OFFSET(MiniEnemyView, mSubC00, 0xc00);
+
+    struct MiniMsgObj1 {
+        gptr<void> mActorSub{};
+        be<u32> mMsgId{};
+        u8 mFlag8{};
+        u8 mPad9[3]{};
+        be<u32> mVtable{};
+        be<u32> mVec[3]{};
+        be<f32> mFloat1C{};
+        u8 mFlag20{};
+        u8 mPad21[3]{};
+        be<u32> mVal24{};
+    };
+    BOTW_CHECK_SIZE(MiniMsgObj1, 0x28);
+
+    struct MiniMsgObj2 {
+        gptr<void> mActorSub{};
+        be<u32> mMsgId{};
+        u8 mFlag8{};
+        u8 mPad9[3]{};
+        be<u32> mVtable{};
+        be<u32> mVal10{};
+        be<u32> mVal14{};
+    };
+    BOTW_CHECK_SIZE(MiniMsgObj2, 0x18);
+
+    if (!botw::abi::call<bool>(0x025e7548u, this, heap))
+        return false;
+
+    auto* obj1 = botw::abi::call<MiniMsgObj1*>(0x0308e5a0u, 40u, heap, 4u);
+    if (obj1 == nullptr) {
+        mObj1A0 = nullptr;
+        return false;
+    }
+    obj1->mActorSub = reinterpret_cast<u8*>(rawPtr(mActor)) + 0x3d4u;
+    obj1->mMsgId = 0x08000021u;
+    obj1->mFlag8 = 0u;
+    obj1->mVtable = 0x1010bc88u;
+    const auto* zero = &botw::global_at<be<u32>, 0x10549dd0u>();
+    obj1->mVec[0] = zero[0];
+    obj1->mVec[1] = zero[1];
+    obj1->mVec[2] = zero[2];
+    obj1->mFloat1C = botw::global_at<be<f32>, 0x1010bd74u>();
+    obj1->mFlag20 = 0u;
+    obj1->mVal24 = 0u;
+    mObj1A0 = obj1;
+
+    auto* obj2 = botw::abi::call<MiniMsgObj2*>(0x0308e5a0u, 24u, heap, 4u);
+    if (obj2 == nullptr) {
+        mObj1A4 = nullptr;
+        return false;
+    }
+    obj2->mActorSub = reinterpret_cast<u8*>(rawPtr(mActor)) + 0x3d4u;
+    obj2->mMsgId = 0x08000047u;
+    obj2->mFlag8 = 0u;
+    obj2->mVtable = 0x1010bca0u;
+    obj2->mVal10 = 0u;
+    obj2->mVal14 = 0u;
+    mObj1A4 = obj2;
+
+    for (u32 i = 0; i < 3u; ++i) {
+        mFlags24C[i] = 0u;
+        mFlags24F[i] = 0u;
+    }
+
+    if (auto* enemy = reinterpret_cast<MiniEnemyView*>(
+            dynamicCast<MiniEnemyTypeNode>(rawPtr(mActor), 0xe8u))) {
+        botw::abi::call<void>(0x02ae05e4u, enemy->mSubC00, mSub254);
+    }
+    return true;
+}
+
+BOTW_EXPORT(0x0269a320, &GuardianMiniRoot::init_);
 BOTW_EXPORT(0x0269b234, &GuardianMiniRoot::enter_);
 BOTW_EXPORT(0x0269d854, &GuardianMiniRoot::leave_);
 BOTW_EXPORT(0x0269d8a4, &GuardianMiniRoot::loadParams_);

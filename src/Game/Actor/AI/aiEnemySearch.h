@@ -7,12 +7,28 @@ namespace uking::ai {
 
 class EnemySearch : public ksys::act::ai::Ai {
   public:
+    void leave_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x58c]{};
+    struct ListNode {
+        gptr<ListNode> mPrev{};
+        gptr<ListNode> mNext{};
+    };
+    BOTW_CHECK_SIZE(ListNode, 0x8);
+
+    struct NodePool {
+        ListNode mHead{};
+        be<s32> mCount{};
+        gptr<void> mFreeHead{};
+    };
+    BOTW_CHECK_SIZE(NodePool, 0x10);
+
+    BOTW_PAD(0x20, 0x28);
+    NodePool mPool48{};
+    BOTW_PAD(0x58, 0x554);
     gptr<const be<s32>> mEquipItemSearchIdx_s{};
     gptr<const be<s32>> mRepathTime_s{};
     gptr<const be<f32>> mSearchDist_s{};
@@ -21,6 +37,7 @@ class EnemySearch : public ksys::act::ai::Ai {
     gptr<const be<f32>> mLineReachableWeaponDist_s{};
 
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(EnemySearch, mPool48, 0x48);
         BOTW_CHECK_OFFSET(EnemySearch, mEquipItemSearchIdx_s, 0x5ac);
         BOTW_CHECK_OFFSET(EnemySearch, mRepathTime_s, 0x5b0);
         BOTW_CHECK_OFFSET(EnemySearch, mSearchDist_s, 0x5b4);

@@ -7,11 +7,25 @@ namespace uking::ai {
 
 class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
   public:
+    void leave_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
+    struct ListNode {
+        gptr<ListNode> mPrev{};
+        gptr<ListNode> mNext{};
+    };
+    BOTW_CHECK_SIZE(ListNode, 0x8);
+
+    struct NodePool {
+        ListNode mHead{};
+        be<s32> mCount{};
+        gptr<void> mFreeHead{};
+    };
+    BOTW_CHECK_SIZE(NodePool, 0x10);
+
     u8 mStatePad[0x1c]{};
     gptr<const be<s32>> mLostTime_s{};
     gptr<const be<s32>> mWeaponIdx_s{};
@@ -25,6 +39,9 @@ class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
     gptr<const be<s32>> mRepathTime_s{};
     gptr<const be<f32>> mSearchWeaponTargetDist_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    BOTW_PAD(0x6c, 0x08);
+    u8 mSub74[0x24]{};
+    NodePool mPool98{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mLostTime_s, 0x3c);
@@ -39,8 +56,10 @@ class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mRepathTime_s, 0x60);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mSearchWeaponTargetDist_s, 0x64);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mTargetPos_d, 0x68);
+        BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mSub74, 0x74);
+        BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mPool98, 0x98);
     }
 };
-BOTW_CHECK_SIZE(UnarmedEnemyNoiseTarget, 0x6c);
+BOTW_CHECK_SIZE(UnarmedEnemyNoiseTarget, 0xa8);
 
 } // namespace uking::ai

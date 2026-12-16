@@ -52,7 +52,88 @@ struct AirOctaMtx {
 };
 BOTW_CHECK_SIZE(AirOctaMtx, 0x30);
 
+struct AirOctaParamPackBuf {
+    u8 mEntries[32 * 52]{};
+    be<u32> mCount{};
+};
+BOTW_CHECK_SIZE(AirOctaParamPackBuf, 0x684);
+
+bool isChildFinishedOrFailed(AirOctaState* self) {
+    void* child = vcallSelf<void*, 0xd4u>(self);
+    if (virtualCall<u32>(child, 0x0cu, 4) != 0u)
+        return true;
+    return virtualCall<u32>(child, 0x0cu, 3) != 0u;
+}
+
 } // namespace
+
+void AirOctaState::calc_() {
+    if ((static_cast<u32>(mFlags1AC) & 1u) == 0u)
+        mFlags1AC = static_cast<u32>(mFlags1AC) | 1u;
+
+    auto finish = [&]() {
+        botw::abi::call<void>(0x024c70ccu, this);
+        botw::abi::call<void>(0x024c72bcu, this);
+        botw::abi::call<void>(0x024c73c8u, this);
+        botw::abi::call<void>(0x024c7494u, this);
+        botw::abi::call<void>(0x024c77bcu, this);
+        botw::abi::call<void>(0x024c78dcu, this);
+        botw::GuestLocal<AirOctaParamPackBuf> pack;
+        botw::abi::call<void>(0x0420cbd8u, pack->mEntries, 32u, 52u, 0x024c9bacu);
+        pack->mCount = 0u;
+        botw::abi::call<void>(0x024c6b10u, this, pack.ptr());
+        botw::abi::call<void>(0x025e7950u, this);
+        botw::abi::call<void>(0x024c8158u, this);
+        botw::abi::call<void>(0x024c83b8u, this);
+        botw::abi::call<void>(0x0420cd64u, pack->mEntries, 32u, 52u, 0x024c9c48u, 0u, 0u);
+    };
+
+    {
+        botw::GuestLocal<sead::SafeString> name(
+            rawPtr(botw::global_at<gptr<const char>, 0x10463194u>()));
+        if (botw::abi::call<u32>(0x037b82e8u, this, name.ptr()) != 0u) {
+            if (isChildFinishedOrFailed(this)) {
+                botw::abi::call<void>(0x024c7078u, this);
+                botw::abi::call<void>(0x024c6b30u, this, 0u);
+            }
+            finish();
+            return;
+        }
+    }
+
+    {
+        botw::GuestLocal<sead::SafeString> name(
+            rawPtr(botw::global_at<gptr<const char>, 0x10463198u>()));
+        if (botw::abi::call<u32>(0x037b82e8u, this, name.ptr()) != 0u) {
+            if (isChildFinishedOrFailed(this))
+                botw::abi::call<void>(0x024c6b30u, this, 0u);
+            finish();
+            return;
+        }
+    }
+
+    if ((static_cast<u32>(mFlags1AC) & 2u) != 0u && vcallSelf<u32, 0x124u>(this) == 0u) {
+        const char* child_name = rawPtr(botw::global_at<gptr<const char>, 0x104631a0u>());
+        botw::GuestLocal<sead::SafeString> name(child_name);
+        if (botw::abi::call<u32>(0x037b82e8u, this, name.ptr()) == 0u) {
+            const char* target = rawPtr(botw::global_at<gptr<const char>, 0x104631a0u>());
+            aiChangeChildRaw(this, target, nullptr);
+        }
+        finish();
+        return;
+    }
+
+    {
+        botw::GuestLocal<sead::SafeString> name(
+            rawPtr(botw::global_at<gptr<const char>, 0x10463190u>()));
+        if (botw::abi::call<u32>(0x037b82e8u, this, name.ptr()) == 0u) {
+            if (isChildFinishedOrFailed(this))
+                botw::abi::call<void>(0x024c6b30u, this, 0u);
+        }
+    }
+
+    finish();
+}
 
 void AirOctaState::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x025e754cu, this, params);
@@ -196,6 +277,7 @@ bool AirOctaState::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 }
 
 BOTW_EXPORT(0x024c6c5c, &AirOctaState::enter_);
+BOTW_EXPORT(0x024c8480, &AirOctaState::calc_);
 BOTW_EXPORT(0x024c8880, &AirOctaState::leave_);
 BOTW_EXPORT(0x024c88b4, &AirOctaState::loadParams_);
 
