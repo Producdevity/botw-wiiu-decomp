@@ -55,6 +55,47 @@ bool GuardianMoveToPosition::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x0226c884u, this, heap);
 }
 
+void GuardianMoveToPosition::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x0226c9f4u, this, params);
+    mElapsedTime = detail::readGlobal<f32>(0x10069b44u);
+    mFlags.set(Flag_Changeable);
+    auto* ctrl = detail::vcallAt<GuardianMoveCtrlView*>(detail::ptrOf(mActor), 0xe8, 0x16c);
+    if (!ctrl) {
+        detail::setFailed(this);
+        return;
+    }
+    botw::abi::call<void>(0x03467dd8u, ctrl);
+    botw::abi::call<void>(0x030bb668u, ctrl->mMutex);
+    ctrl->mFlags = (static_cast<u32>(ctrl->mFlags) | 0x00010000u) & 0xffdfefffu;
+    ctrl->mMoveActive = 0;
+
+    auto* nan_guard = detail::globalPtr<be<u32>>(0x10485d38u);
+    auto* nan_slot = detail::globalPtr<be<f32>>(0x10486b1cu);
+    if (static_cast<u32>(*nan_guard) == 0) {
+        *nan_guard = 1u;
+        *nan_slot = std::bit_cast<f32>(0x7fc00000u);
+    }
+    const f32 nan_val = static_cast<f32>(*nan_slot);
+    ctrl->mTargetPos.x = nan_val;
+    ctrl->mTargetPos.y = nan_val;
+    ctrl->mTargetPos.z = nan_val;
+    if (static_cast<u32>(*nan_guard) == 0) {
+        *nan_guard = 1u;
+        *nan_slot = std::bit_cast<f32>(0x7fc00000u);
+    }
+    const f32 nan_val2 = static_cast<f32>(*nan_slot);
+    const f32 zero = detail::readGlobal<f32>(0x10069ae0u);
+    ctrl->mTargetDir.x = nan_val2;
+    ctrl->mTargetDir.y = nan_val2;
+    ctrl->mTargetDir.z = nan_val2;
+    ctrl->mVelocity.x = zero;
+    ctrl->mVelocity.y = zero;
+    ctrl->mVelocity.z = zero;
+    ctrl->mMoveSpeed = zero;
+    ctrl->mHasTarget = 0;
+    botw::abi::call<void>(0x030bb69cu, ctrl->mMutex);
+}
+
 void GuardianMoveToPosition::leave_() {
     botw::abi::call<void>(0x0226ca34u, this);
     auto* ctrl = detail::vcallAt<GuardianMoveCtrlView*>(detail::ptrOf(mActor), 0xe8, 0x16c);
@@ -92,6 +133,7 @@ void GuardianMoveToPosition::leave_() {
 }
 
 BOTW_EXPORT(0x02275f4c, &GuardianMoveToPosition::init_);
+BOTW_EXPORT(0x02275f50, &GuardianMoveToPosition::enter_);
 BOTW_EXPORT(0x0227653c, &GuardianMoveToPosition::leave_);
 BOTW_EXPORT(0x02276660, &GuardianMoveToPosition::loadParams_);
 

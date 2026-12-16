@@ -103,6 +103,81 @@ void DemoMotorcyclePutMaterials::leave_() {
     }
 }
 
+namespace {
+
+struct MotorcycleActorView {
+    BOTW_PAD(0x000, 0x394);
+    gptr<void> mASList{};
+};
+BOTW_CHECK_OFFSET(MotorcycleActorView, mASList, 0x394);
+
+struct MotorcycleMgrView {
+    BOTW_PAD(0x00, 0x88);
+    be<f32> mProgress{};
+};
+BOTW_CHECK_OFFSET(MotorcycleMgrView, mProgress, 0x88);
+
+} // namespace
+
+void DemoMotorcyclePutMaterials::calc_() {
+    const f32 zero = detail::readGlobal<f32>(0x1000c208u);
+    if (static_cast<f32>(mTimer) < zero) {
+        mTimer = zero;
+        return;
+    }
+
+    auto* mgr1 = detail::readGlobalPtr<MotorcycleMgrView>(0x104636b0u);
+    auto* mgr2 = detail::readGlobalPtr<void>(0x104637c0u);
+    const auto* actor = reinterpret_cast<const MotorcycleActorView*>(detail::ptrOf(mActor));
+    f32 ratio = botw::abi::call<f32>(0x0370e810u, detail::ptrOf(actor->mASList), 1, 0, 0);
+    const f32 one = detail::readGlobal<f32>(0x1000c3d4u);
+    if (mgr1) {
+        const auto* actor2 = reinterpret_cast<const MotorcycleActorView*>(detail::ptrOf(mActor));
+        const u32 frame = botw::abi::call<u32>(0x0370e3bcu, detail::ptrOf(actor2->mASList), 1, 0);
+        botw::abi::call<void>(0x02072440u, this, mgr1, frame);
+        if (ratio < zero) {
+            mgr1->mProgress = zero;
+        } else {
+            if (ratio > one)
+                ratio = one;
+            mgr1->mProgress = ratio;
+        }
+    }
+
+    const f32 prev_timer = static_cast<f32>(mTimer);
+    botw::abi::call<void>(0x0379241cu, &mTimer, one);
+    const f32 cur_timer = static_cast<f32>(mTimer);
+
+    f32 close_frame = 0.0f;
+    f32 finish_frame = 0.0f;
+    if (static_cast<s32>(mIsFairy) > 0) {
+        close_frame = static_cast<f32>(*detail::ptrOf(mCloseSaddleFramesSincePutFairy_s));
+        finish_frame = static_cast<f32>(*detail::ptrOf(mFinishCookFramesSincePutFairy_s));
+    } else {
+        close_frame = static_cast<f32>(*detail::ptrOf(mCloseSaddleFramesSincePut_s));
+        finish_frame = static_cast<f32>(*detail::ptrOf(mFinishCookFramesSincePut_s));
+    }
+
+    if (!(close_frame > cur_timer)) {
+        botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x1000c3d8u), 1, 0, 0,
+                              detail::readGlobal<f32>(0x1000c330u));
+    }
+
+    if (prev_timer < finish_frame && !(finish_frame > cur_timer)) {
+        if (mgr2)
+            botw::abi::call<void>(0x02a33dc8u, mgr2);
+        const auto* a1 = reinterpret_cast<const MotorcycleActorView*>(detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0370d910u, detail::ptrOf(a1->mASList), 1, 0, 1);
+        const auto* a2 = reinterpret_cast<const MotorcycleActorView*>(detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0370d910u, detail::ptrOf(a2->mASList), 2, 0, 1);
+    }
+
+    if (!(close_frame > cur_timer) && !(finish_frame > cur_timer)) {
+        detail::setFinished(this);
+    }
+}
+
+BOTW_EXPORT(0x02072cfc, &DemoMotorcyclePutMaterials::calc_);
 BOTW_EXPORT(0x02072f40, &DemoMotorcyclePutMaterials::leave_);
 BOTW_EXPORT(0x020736f4, &DemoMotorcyclePutMaterials::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02072040, &ksys::act::ai::ActionBase::destroyActionDefault);
