@@ -29,8 +29,62 @@ struct ContactOutBuf {
     u8 mData[0x10];
 };
 BOTW_CHECK_SIZE(ContactOutBuf, 0x10);
+struct PrintFormatterBuf {
+    u8 mData[0x20];
+};
+BOTW_CHECK_SIZE(PrintFormatterBuf, 0x20);
+
+struct PrintFormatterView {
+    BOTW_PAD(0x00, 0x04);
+    gptr<void> mOutput;
+};
+BOTW_CHECK_OFFSET(PrintFormatterView, mOutput, 0x04);
+
+struct FormatSpecBuf {
+    char mData[0x20];
+};
+BOTW_CHECK_SIZE(FormatSpecBuf, 0x20);
 #endif
 } // namespace
+
+void GiantDownReaction::loadParams() {
+#if BOTW_GUEST_LAYOUT
+    botw::GuestLocal<sead::SafeString> key_param(gptr<const char>::from_raw(0x1017c5b8u));
+    botw::abi::call<void>(0x030ff774u, this, &mParam14, key_param.ptr());
+
+    key_param->mStringTop = gptr<const char>::from_raw(0x1017c5c8u);
+    key_param->mVtable = gptr<const void>::from_raw(sead::SafeString::kWiiUVtable);
+    botw::abi::call<void>(0x030ff740u, this, &mBaseName, key_param.ptr());
+
+    botw::GuestLocal<sead::FixedSafeString<32>> key;
+    key->mStringTop = key->mBuffer;
+    key->mVtable = gptr<const void>::from_raw(0x10263950u);
+    key->mBufferSize = 32;
+    botw::abi::call<void>(0x030b0fbcu, key.ptr());
+    key->mBuffer[0] = static_cast<char>(*botw::guest_to_host<u8>(0x10263a00u));
+    key->mVtable = gptr<const void>::from_raw(0x1017c540u);
+
+    botw::GuestLocal<PrintFormatterBuf> fmt_buf;
+    botw::GuestLocal<FormatSpecBuf> spec_buf;
+    botw::GuestLocal<be<s32>> idx_val;
+
+    for (s32 i = 0; i < 3; ++i) {
+        auto* fmt = botw::abi::call<void*>(0x030afd4cu, fmt_buf.ptr(), key.ptr());
+        auto* fmt_view = botw::abi::call<PrintFormatterView*>(0x030afc14u, fmt, 0x1017c5e0u);
+        *idx_val = i;
+        if (botw::abi::call<s32>(0x030af5b4u, fmt_view, spec_buf.ptr()) != 0) {
+            const char* spec = spec_buf->mData[0] != '\0' ? spec_buf->mData : nullptr;
+            botw::abi::call<void>(0x030b06f8u, idx_val.ptr(), spec,
+                                  static_cast<void*>(fmt_view->mOutput));
+        }
+        botw::abi::call<void>(0x030af868u, fmt_view);
+        botw::abi::call<void>(0x030af204u, fmt_buf->mData + 0x14, 0);
+        botw::abi::call<void>(0x030ff740u, this, &mPartNames[i], key.ptr());
+    }
+#endif
+}
+
+BOTW_EXPORT(0x029bd67c, &GiantDownReaction::loadParams);
 
 void GiantDownReaction::enter() {
     mFlag38 = 0;

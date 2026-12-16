@@ -17,6 +17,7 @@ class TerrorBehavior : public ksys::act::ai::Behavior {
     BOTW_CHECK_OFFSET(TerrorEmitter, mSub, 0x10);
     BOTW_CHECK_OFFSET(TerrorEmitter, mVtable, 0x84);
 
+    static TerrorBehavior* construct(TerrorBehavior* self, const InitArg* arg);
     static void destroy(TerrorBehavior* self, u32 flags);
     bool init_(sead::Heap* heap);
     void enter();
