@@ -5,6 +5,33 @@
 
 namespace uking::action {
 
+namespace {
+
+struct TornadoActorLink {
+    gptr<void> mPool{};
+    be<s32> mId{};
+    be<u8> mFlag8{};
+    BOTW_PAD(0x09, 0x03);
+};
+BOTW_CHECK_SIZE(TornadoActorLink, 0x0c);
+
+struct TornadoActorRef {
+    be<u8> mFlag0{};
+    BOTW_PAD(0x01, 0x03);
+    gptr<void> mPtr4{};
+    be<u8> mFlag8{};
+    BOTW_PAD(0x09, 0x03);
+};
+BOTW_CHECK_SIZE(TornadoActorRef, 0x0c);
+
+struct TornadoBossView {
+    BOTW_PAD(0x00, 0xbf0);
+    u8 mSubBf0[0x10]{};
+};
+BOTW_CHECK_OFFSET(TornadoBossView, mSubBf0, 0xbf0);
+
+} // namespace
+
 bool SiteBossLswordTornadoAttack::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -44,8 +71,60 @@ void SiteBossLswordTornadoAttack::enter_(ksys::act::ai::InlineParamPack* params)
     detail::writeField<u8>(this, 0xb, static_cast<u8>((val_4 & 0xfffffffbu)));
 }
 
+void SiteBossLswordTornadoAttack::leave_() {
+    if (detail::readGlobal<u32>(0x104867bcu) == 0u) {
+        detail::writeGlobal<u32>(0x104867bcu, 1u);
+        detail::writeGlobal<u32>(0x104867b8u, 0x100a2880u);
+    }
+    auto* boss = reinterpret_cast<TornadoBossView*>(detail::ptrOf(mActor));
+    if (boss != nullptr &&
+        detail::vcallAt<u32>(boss, 0xe8, 0x0c, detail::globalPtr(0x104867b8u)) == 0u) {
+        boss = nullptr;
+    }
+
+    const char* key_str = detail::globalPtr<const char>(0x100a28c0u);
+    bool has_tornado = false;
+    if (boss != nullptr) {
+        botw::GuestLocal<sead::SafeString> key1(key_str);
+        void* entry = botw::abi::call<void*>(0x031271f0u, boss->mSubBf0, key1.ptr());
+        if (botw::abi::call<u32>(0x0378da88u, entry) != 0u)
+            has_tornado = true;
+    }
+
+    if (has_tornado) {
+        botw::GuestLocal<sead::SafeString> key2(key_str);
+        botw::GuestLocal<TornadoActorRef> ref{};
+        const auto* link =
+            botw::abi::call<const TornadoActorLink*>(0x031271f0u, boss->mSubBf0, key2.ptr());
+        if (static_cast<s32>(link->mId) != -1) {
+            void* lock = botw::abi::call<void*>(0x0378d87cu, detail::ptrOf(link->mPool));
+            void* obj =
+                botw::abi::call<void*>(0x0378d8dcu, detail::ptrOf(link->mPool),
+                                       static_cast<s32>(link->mId), static_cast<u8>(link->mFlag8));
+            if (obj != nullptr) {
+                if (detail::readGlobal<u32>(0x10485cd8u) == 0u) {
+                    detail::writeGlobal<u32>(0x10485cd8u, 1u);
+                    detail::writeGlobal<u32>(0x10485cdcu, 0x100a2840u);
+                }
+                if (detail::vcallAt<u32>(obj, 0xe8, 0x0c, detail::globalPtr(0x10485cdcu)) == 0u)
+                    obj = nullptr;
+                botw::abi::call<void>(0x031f9dc0u, ref.ptr(), obj);
+            }
+            if (lock != nullptr)
+                botw::abi::call<void>(0x030bb69cu, lock);
+        } else {
+            botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+        }
+        botw::abi::call<void>(0x030e0bd0u, ref.ptr(), 0u);
+        botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+    }
+
+    botw::abi::call<void>(0x02b7580cu, detail::ptrOf(mActor));
+}
+
 BOTW_EXPORT(0x023cd420, &SiteBossLswordTornadoAttack::init_);
 BOTW_EXPORT(0x023cd450, &SiteBossLswordTornadoAttack::enter_);
+BOTW_EXPORT(0x023cdba4, &SiteBossLswordTornadoAttack::leave_);
 BOTW_EXPORT(0x023ce140, &SiteBossLswordTornadoAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023cdd84, &SiteBossLswordTornadoAttack::loadParams_);
 

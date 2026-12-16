@@ -8,6 +8,7 @@ namespace uking::action {
 class PlayerWait : public ksys::act::ai::Action {
   public:
     bool isChangeable() const;
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

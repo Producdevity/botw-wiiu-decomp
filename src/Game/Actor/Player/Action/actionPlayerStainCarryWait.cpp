@@ -23,7 +23,16 @@ void PlayerStainCarryWait::leave_() {
     botw::abi::tail_call<void>(0x02eb6e94u, gval_1);
 }
 
+bool PlayerStainCarryWait::handleMessage_(const ksys::Message& message) {
+    const auto* msg_type = detail::vcallAt<const be<u32>*>(&message, 0x00, 0x24);
+    if (static_cast<u32>(*msg_type) != 0x08000003u)
+        return false;
+    mReceivedReleaseMsg = 1;
+    return true;
+}
+
 BOTW_EXPORT(0x02cdaf60, &PlayerStainCarryWait::leave_);
+BOTW_EXPORT(0x02cdaf74, &PlayerStainCarryWait::handleMessage_);
 BOTW_EXPORT(0x02cdb2a8, &PlayerStainCarryWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cdb3e8, &ksys::act::ai::ActionBase::destroyActionDefault);
 

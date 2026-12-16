@@ -70,6 +70,22 @@ struct ActorView {
 BOTW_CHECK_OFFSET(ActorView, mBody, 0xf4);
 BOTW_CHECK_OFFSET(ActorView, mUserData, 0x3b8);
 
+struct MagneEffectNode {
+    BOTW_PAD(0x00, 0x0c);
+    be<u32> mGen{};
+    gptr<void> mEmitter{};
+    gptr<const be<u32>> mIndexPtr{};
+};
+BOTW_CHECK_OFFSET(MagneEffectNode, mGen, 0x0c);
+BOTW_CHECK_OFFSET(MagneEffectNode, mEmitter, 0x10);
+BOTW_CHECK_OFFSET(MagneEffectNode, mIndexPtr, 0x14);
+
+struct MagneExtraView {
+    gptr<void> mEffectHandle{};
+    be<u32> mEffectGen{};
+};
+BOTW_CHECK_SIZE(MagneExtraView, 0x08);
+
 } // namespace
 
 bool MagneGearEmbeded::init_(sead::Heap* heap) {
@@ -125,6 +141,32 @@ bool MagneGearEmbeded::init_(sead::Heap* heap) {
     return true;
 }
 
+void MagneGearEmbeded::leave_() {
+    botw::abi::call<void>(0x0339a0c4u, detail::ptrOf(mActor));
+    if (void* hinge = detail::ptrOf(mHingeConstraint); hinge != nullptr)
+        botw::abi::call<void>(0x03458474u, hinge);
+
+    for (u32 i = 0; i < 4u; ++i) {
+        if (void* slider = detail::ptrOf(mSliderConstraints[i]); slider != nullptr)
+            botw::abi::call<void>(0x03458474u, slider);
+    }
+
+    if (auto* extra = reinterpret_cast<MagneExtraView*>(detail::ptrOf(mExtraData));
+        extra != nullptr) {
+        auto* eff = reinterpret_cast<MagneEffectNode*>(detail::ptrOf(extra->mEffectHandle));
+        if (eff != nullptr && static_cast<u32>(eff->mGen) == static_cast<u32>(extra->mEffectGen)) {
+            void* emitter = detail::ptrOf(eff->mEmitter);
+            const void* fmt = detail::globalPtr(0x1007b9bcu);
+            botw::abi::call<void>(0x03b9f470u, emitter, fmt,
+                                  static_cast<u32>(*detail::ptrOf(eff->mIndexPtr)));
+            auto* eff2 = reinterpret_cast<MagneEffectNode*>(detail::ptrOf(extra->mEffectHandle));
+            botw::abi::call<void>(0x03ba12a8u, emitter, eff2, fmt,
+                                  static_cast<u32>(*detail::ptrOf(eff2->mIndexPtr)));
+            botw::abi::call<void>(0x03b95ad8u, detail::ptrOf(extra->mEffectHandle), -1);
+        }
+    }
+}
+
 bool MagneGearEmbeded::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -134,6 +176,7 @@ bool MagneGearEmbeded::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x022f201c, &MagneGearEmbeded::init_);
+BOTW_EXPORT(0x022f2b7c, &MagneGearEmbeded::leave_);
 BOTW_EXPORT(0x022f2d74, &MagneGearEmbeded::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

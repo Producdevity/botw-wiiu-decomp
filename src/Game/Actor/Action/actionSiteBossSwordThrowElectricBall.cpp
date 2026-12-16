@@ -21,6 +21,29 @@ BOTW_CHECK_OFFSET(ActorMtxPosView, mPosX, 0x204);
 BOTW_CHECK_OFFSET(ActorMtxPosView, mPosY, 0x214);
 BOTW_CHECK_OFFSET(ActorMtxPosView, mPosZ, 0x224);
 
+struct ElectricBallActorLink {
+    gptr<void> mPool{};
+    be<s32> mId{};
+    be<u8> mFlag8{};
+    BOTW_PAD(0x09, 0x03);
+};
+BOTW_CHECK_SIZE(ElectricBallActorLink, 0x0c);
+
+struct ElectricBallActorRef {
+    be<u8> mFlag0{};
+    BOTW_PAD(0x01, 0x03);
+    gptr<void> mPtr4{};
+    be<u8> mFlag8{};
+    BOTW_PAD(0x09, 0x03);
+};
+BOTW_CHECK_SIZE(ElectricBallActorRef, 0x0c);
+
+struct ElectricBallBossView {
+    BOTW_PAD(0x00, 0xbf0);
+    u8 mSubBf0[0x10]{};
+};
+BOTW_CHECK_OFFSET(ElectricBallBossView, mSubBf0, 0xbf0);
+
 } // namespace
 
 bool SiteBossSwordThrowElectricBall::init_(sead::Heap* heap) {
@@ -57,6 +80,53 @@ void SiteBossSwordThrowElectricBall::enter_(ksys::act::ai::InlineParamPack* para
     botw::abi::call<void>(0x02b7f8a0u, mSubHelper, detail::ptrOf(mActor));
 }
 
+void SiteBossSwordThrowElectricBall::leave_() {
+    botw::abi::call<void>(0x023e6230u, this);
+    if (botw::abi::call<u32>(0x030ea31cu, this) == 0u)
+        return;
+
+    if (detail::readGlobal<u32>(0x104867bcu) == 0u) {
+        detail::writeGlobal<u32>(0x104867bcu, 1u);
+        detail::writeGlobal<u32>(0x104867b8u, 0x100a5fc4u);
+    }
+    auto* boss = reinterpret_cast<ElectricBallBossView*>(detail::ptrOf(mActor));
+    if (boss == nullptr ||
+        detail::vcallAt<u32>(boss, 0xe8, 0x0c, detail::globalPtr(0x104867b8u)) == 0u) {
+        return;
+    }
+
+    for (u32 i = 0; i < 3u; ++i) {
+        botw::GuestLocal<ElectricBallActorRef> ref{};
+        const auto* link = botw::abi::call<const ElectricBallActorLink*>(0x031271f0u, boss->mSubBf0,
+                                                                         mEffectName1 + i * 0x2cu);
+        if (static_cast<s32>(link->mId) != -1) {
+            void* lock = botw::abi::call<void*>(0x0378d87cu, detail::ptrOf(link->mPool));
+            void* obj =
+                botw::abi::call<void*>(0x0378d8dcu, detail::ptrOf(link->mPool),
+                                       static_cast<s32>(link->mId), static_cast<u8>(link->mFlag8));
+            if (obj != nullptr) {
+                if (detail::readGlobal<u32>(0x10485cd8u) == 0u) {
+                    detail::writeGlobal<u32>(0x10485cd8u, 1u);
+                    detail::writeGlobal<u32>(0x10485cdcu, 0x100a5f94u);
+                }
+                if (detail::vcallAt<u32>(obj, 0xe8, 0x0c, detail::globalPtr(0x10485cdcu)) == 0u)
+                    obj = nullptr;
+                botw::abi::call<void>(0x031f9dc0u, ref.ptr(), obj);
+            }
+            if (lock != nullptr)
+                botw::abi::call<void>(0x030bb69cu, lock);
+        } else {
+            botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+        }
+
+        if (detail::ptrOf(ref->mPtr4) != nullptr &&
+            botw::abi::call<u32>(0x030e0facu, ref.ptr()) != 0u) {
+            botw::abi::call<void>(0x030e0bd0u, ref.ptr(), 0u);
+        }
+        botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+    }
+}
+
 bool SiteBossSwordThrowElectricBall::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -78,6 +148,7 @@ bool SiteBossSwordThrowElectricBall::isFinished() const {
 
 BOTW_EXPORT(0x023e4920, &SiteBossSwordThrowElectricBall::init_);
 BOTW_EXPORT(0x023e49ac, &SiteBossSwordThrowElectricBall::enter_);
+BOTW_EXPORT(0x023e4dfc, &SiteBossSwordThrowElectricBall::leave_);
 BOTW_EXPORT(0x023e5458, &SiteBossSwordThrowElectricBall::isFinished);
 BOTW_EXPORT(0x023e4fe4, &SiteBossSwordThrowElectricBall::loadParams_);
 BOTW_EXPORT(0x023e546c, &SiteBossSwordThrowElectricBall::checkDerivedRuntimeTypeInfo);

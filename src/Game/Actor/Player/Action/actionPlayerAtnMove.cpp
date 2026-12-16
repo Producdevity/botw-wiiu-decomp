@@ -10,7 +10,9 @@ namespace uking::action {
 namespace {
 
 struct PlayerAtnMoveActorView {
-    BOTW_PAD(0x00, 0x850);
+    BOTW_PAD(0x00, 0x394);
+    gptr<void> mSub394{};
+    BOTW_PAD(0x398, 0x850 - 0x398);
     be<u32> mFlags850{};
     BOTW_PAD(0x854, 0x88);
     be<u32> mFlags8dc{};
@@ -28,6 +30,7 @@ struct PlayerAtnMoveActorView {
     BOTW_PAD(0x18a0, 0x244);
     be<f32> mSpeed1ae4{};
 };
+BOTW_CHECK_OFFSET(PlayerAtnMoveActorView, mSub394, 0x394);
 BOTW_CHECK_OFFSET(PlayerAtnMoveActorView, mFlags850, 0x850);
 BOTW_CHECK_OFFSET(PlayerAtnMoveActorView, mFlags8dc, 0x8dc);
 BOTW_CHECK_OFFSET(PlayerAtnMoveActorView, mFlags8e0, 0x8e0);
@@ -36,6 +39,26 @@ BOTW_CHECK_OFFSET(PlayerAtnMoveActorView, mVec12c8, 0x12c8);
 BOTW_CHECK_OFFSET(PlayerAtnMoveActorView, mTimer17fc, 0x17fc);
 BOTW_CHECK_OFFSET(PlayerAtnMoveActorView, mVal1898, 0x1898);
 BOTW_CHECK_OFFSET(PlayerAtnMoveActorView, mSpeed1ae4, 0x1ae4);
+
+bool safeStringsEqual(const sead::SafeString* lhs, const sead::SafeString* rhs) {
+    detail::vcallAt<void>(lhs, 0x04, 0x1c);
+    detail::vcallAt<void>(lhs, 0x04, 0x1c);
+    const char* a = detail::ptrOf(lhs->mStringTop);
+    detail::vcallAt<void>(rhs, 0x04, 0x1c);
+    const char* b = detail::ptrOf(rhs->mStringTop);
+    if (a == b)
+        return true;
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    for (u32 i = 0; i < 0x80001u; ++i) {
+        const u8 ca = static_cast<u8>(a[i]);
+        const u8 cb = static_cast<u8>(b[i]);
+        if (ca != cb)
+            return false;
+        if (ca == nul)
+            return true;
+    }
+    return false;
+}
 
 } // namespace
 
@@ -64,6 +87,24 @@ void PlayerAtnMove::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+void PlayerAtnMove::leave_() {
+    auto* p = reinterpret_cast<PlayerAtnMoveActorView*>(detail::ptrOf(mActor));
+    botw::GuestLocal<sead::SafeString> target1(
+        reinterpret_cast<const char*>(detail::globalPtr(0x101c852cu)));
+    const auto* cur1 =
+        botw::abi::call<const sead::SafeString*>(0x0370e458u, detail::ptrOf(p->mSub394), 1u, 1u);
+    if (safeStringsEqual(cur1, target1.ptr()))
+        botw::abi::call<void>(0x02d4b3d4u, detail::ptrOf(mActor), 1u);
+
+    p = reinterpret_cast<PlayerAtnMoveActorView*>(detail::ptrOf(mActor));
+    botw::GuestLocal<sead::SafeString> target2(
+        reinterpret_cast<const char*>(detail::globalPtr(0x101c8518u)));
+    const auto* cur2 =
+        botw::abi::call<const sead::SafeString*>(0x0370e458u, detail::ptrOf(p->mSub394), 1u, 1u);
+    if (safeStringsEqual(cur2, target2.ptr()))
+        botw::abi::call<void>(0x02d4b3d4u, detail::ptrOf(mActor), 1u);
+}
+
 bool PlayerAtnMove::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -75,6 +116,7 @@ bool PlayerAtnMove::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x02c609ac, &PlayerAtnMove::enter_);
+BOTW_EXPORT(0x02c60f68, &PlayerAtnMove::leave_);
 BOTW_EXPORT(0x02c61410, &PlayerAtnMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c61550, &ksys::act::ai::ActionBase::destroyActionDefault);
 
