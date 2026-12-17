@@ -607,13 +607,12 @@ namespace {
     return 0x00000000u;
 }
 
-[[maybe_unused]] void fwdHelper_030a3fa0(u32 a0, u32 a1) {
-    if (a1 > 0x007eu) {
-        [[maybe_unused]] u32 v0 = readGuestU32(0x102609f4u);
-        return;
-    }
-    [[maybe_unused]] u32 v1 = readGuestU32(0x102609f0u);
-    return;
+[[maybe_unused]] f32 fwdHelper_030a3fa0(u32 a0, u32 a1) {
+    (void)a0;
+    const u32 bits = (a1 > 0x007eu) ? readGuestU32(0x102609f4u) : readGuestU32(0x102609f0u);
+    f32 out = 0.0f;
+    std::memcpy(&out, &bits, sizeof(out));
+    return out;
 }
 
 [[maybe_unused]] u32 fwdHelper_030a5fa4(u32 a0, u32 a1, u32 a2, u32 a3) {

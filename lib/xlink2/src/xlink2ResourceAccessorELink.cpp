@@ -6,6 +6,7 @@ namespace xlink2 {
 class ResourceAccessorELink : public ResourceAccessor {
   public:
     const char* getAssetName(const ResAssetCallTable& asset_ctb) const;
+    s32 getClipType(const ResAssetCallTable& asset_ctb) const;
     bool isAutoOneTimeFade(const ResAssetCallTable& asset_ctb) const;
     s32 getForceCalc(const ResAssetCallTable& asset_ctb) const;
     s32 getMtxSetType(const ResAssetCallTable& asset_ctb) const;
@@ -43,6 +44,25 @@ class ResourceAccessorELink : public ResourceAccessor {
 
 const char* ResourceAccessorELink::getAssetName(const ResAssetCallTable& asset_ctb) const {
     return getResParamValueStringHelper("getAssetName", asset_ctb, 1u, 0x103c54b4u);
+}
+
+s32 ResourceAccessorELink::getClipType(const ResAssetCallTable& asset_ctb) const {
+    if (!checkAndErrorIsAsset_(asset_ctb, "getClipType"))
+        return 0;
+    const ResParam* param =
+        getResParamFromAssetParamPos(static_cast<u32>(asset_ctb.paramStartPos), 7u);
+    s32 clip_type = 0;
+    if (param) {
+        clip_type = getResParamValueInt_(*param);
+    } else {
+#if BOTW_GUEST_LAYOUT
+        clip_type =
+            botw::abi::call<s32>(kGetAssetParamDefaultValueInt, getSystemParamDefineTable(), 7u);
+#endif
+    }
+    if (clip_type != 0)
+        return clip_type;
+    return isNeedObserve(asset_ctb) ? 2 : 1;
 }
 
 bool ResourceAccessorELink::isAutoOneTimeFade(const ResAssetCallTable& asset_ctb) const {
@@ -186,6 +206,7 @@ u32 ResourceAccessorELink::getAssetBitFlag_(const ResAssetCallTable& asset_ctb) 
 }
 
 BOTW_EXPORT(0x03b84dcc, &ResourceAccessorELink::getAssetName);
+BOTW_EXPORT(0x03b84ef8, &ResourceAccessorELink::getClipType);
 BOTW_EXPORT(0x03b84ff0, &ResourceAccessorELink::isAutoOneTimeFade);
 BOTW_EXPORT(0x03b85020, &ResourceAccessorELink::getForceCalc);
 BOTW_EXPORT(0x03b850d0, &ResourceAccessorELink::getMtxSetType);

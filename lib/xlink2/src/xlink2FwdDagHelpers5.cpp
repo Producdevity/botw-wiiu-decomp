@@ -549,17 +549,18 @@ namespace {
     return m5;
 }
 
-[[maybe_unused]] void fwdHelper5_03b970a8(u32 a0, u32 a1) {
+[[maybe_unused]] f32 fwdHelper5_03b970a8(u32 a0, u32 a1) {
     [[maybe_unused]] u32 v0 = readGuestU32((a0 + 4u));
     if (a1 >= v0) {
-        [[maybe_unused]] u32 v1 = readGuestU32(0x103c66a8u);
-        return;
+        return 0.0f;
     }
     [[maybe_unused]] u32 v2 = static_cast<u32>(static_cast<s32>(a1) * 12);
     [[maybe_unused]] u32 v3 = readGuestU32((a0 + 16u));
     [[maybe_unused]] u32 v4 = (v3 + v2);
     [[maybe_unused]] u32 v5 = readGuestU32((v4 + 8u));
-    return;
+    f32 out = 0.0f;
+    std::memcpy(&out, &v5, sizeof(out));
+    return out;
 }
 
 [[maybe_unused]] u32 fwdHelper5_03b970d4(u32 a0, u32 a1) {

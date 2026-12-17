@@ -456,18 +456,12 @@ namespace {
     return v11;
 }
 
-[[maybe_unused]] void fwdHelper3_040e388c(u32 a0) {
-    botw::GuestLocal<std::array<u8, 64>> stackBuf;
-    [[maybe_unused]] u32 v0 = (a0 << 12);
-    [[maybe_unused]] u32 v1 = static_cast<u32>(v0 + 0x3b800000u);
-    [[maybe_unused]] u8* v2 = stackBuf.ptr()->data() + 8u;
-    writeU32(stackBuf.ptr()->data() + 8u, v1);
-    if (static_cast<s32>(a0) == static_cast<s32>(0x00000000u)) {
-        [[maybe_unused]] u32 v3 = readGuestU32(0x1040cdc8u);
-        return;
-    }
-    [[maybe_unused]] u32 v4 = readU32(v2);
-    return;
+[[maybe_unused]] f32 fwdHelper3_040e388c(u32 a0) {
+    const u32 bits =
+        (static_cast<s32>(a0) == 0) ? readGuestU32(0x1040cdc8u) : ((a0 << 12) + 0x3b800000u);
+    f32 out = 0.0f;
+    std::memcpy(&out, &bits, sizeof(out));
+    return out;
 }
 
 [[maybe_unused]] u32 fwdHelper3_041c6c70(u32 a0) {
