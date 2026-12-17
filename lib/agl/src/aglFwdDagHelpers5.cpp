@@ -4350,14 +4350,13 @@ namespace {
     return m12;
 }
 
-[[maybe_unused]] void fwdHelper5_03ae4b3c(u32 a0) {
+[[maybe_unused]] f32 fwdHelper5_03ae4b3c(u32 a0) {
     [[maybe_unused]] u32 v0 = readGuestU32((a0 + 412u));
-    if (static_cast<s32>(v0) != static_cast<s32>(0x00000000u)) {
-        [[maybe_unused]] u32 v1 = readGuestU32((v0 + 180u));
-        return;
-    }
-    [[maybe_unused]] u32 v2 = readGuestU32(0x1036d974u);
-    return;
+    const u32 bits =
+        (static_cast<s32>(v0) != 0) ? readGuestU32((v0 + 180u)) : readGuestU32(0x1036d974u);
+    f32 out = 0.0f;
+    std::memcpy(&out, &bits, sizeof(out));
+    return out;
 }
 
 [[maybe_unused]] u32 fwdHelper5_03ae8654(u32 a0) {
