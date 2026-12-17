@@ -63,6 +63,8 @@ bool GuestArena::init(const RpxImage* rpx, std::string& error) {
     clean_pages_.clear();
     bss_ranges_.clear();
     patched_bss_addrs_.clear();
+    saved_trace_pages_.clear();
+    temp_trace_pages_.clear();
     dirty_count_ = 0;
     dirty_buf_.assign(MAX_DIRTY_PAGES, 0);
     page_flags_.assign(static_cast<size_t>((uint64_t(1) << 32) >> page_shift_), 0);
@@ -210,8 +212,54 @@ void GuestArena::seed_bss_words(const std::vector<std::pair<uint32_t, uint32_t>>
     }
 }
 
+void GuestArena::seed_trace_bytes(uint32_t guest_addr, const uint8_t* data, uint32_t len) {
+    if (!data || len == 0)
+        return;
+    uint32_t ps = static_cast<uint32_t>(page_size_);
+    uint32_t first_pg = guest_addr & ~(ps - 1u);
+    uint64_t end64 = uint64_t(guest_addr) + uint64_t(len);
+    uint32_t end_addr = (end64 > 0xFFFFFFFFull) ? 0xFFFFFFFFu : static_cast<uint32_t>(end64);
+    for (uint32_t pg = first_pg; pg < end_addr; pg += ps) {
+        uint32_t idx = pg >> page_shift_;
+        auto it = clean_pages_.find(pg);
+        if (it == clean_pages_.end()) {
+            it = clean_pages_.emplace(pg, std::vector<uint8_t>(ps, 0)).first;
+            page_flags_[idx] |= static_cast<uint8_t>(FLAG_MAPPED | FLAG_WRITABLE);
+            temp_trace_pages_.push_back(pg);
+            mprotect(base_ + pg, ps, PROT_READ | PROT_WRITE);
+            std::memset(base_ + pg, 0, ps);
+        } else if (saved_trace_pages_.find(pg) == saved_trace_pages_.end()) {
+            saved_trace_pages_.emplace(pg, it->second);
+        }
+        uint32_t copy_lo = std::max(pg, guest_addr);
+        uint32_t copy_hi = std::min(pg + ps, end_addr);
+        if (copy_hi > copy_lo) {
+            uint32_t pg_off = copy_lo - pg;
+            uint32_t src_off = copy_lo - guest_addr;
+            uint32_t n = copy_hi - copy_lo;
+            mprotect(base_ + pg, ps, PROT_READ | PROT_WRITE);
+            std::memcpy(base_ + copy_lo, data + src_off, n);
+            std::memcpy(it->second.data() + pg_off, data + src_off, n);
+            mprotect(base_ + pg, ps, PROT_READ);
+        }
+        if (pg + ps < pg)
+            break;
+    }
+}
+
 void GuestArena::end_iteration() {
     uint32_t ps = static_cast<uint32_t>(page_size_);
+    for (size_t i = 0; i < dirty_count_; ++i) {
+        uint32_t pg = dirty_buf_[i];
+        page_flags_[pg >> page_shift_] &= static_cast<uint8_t>(~FLAG_DIRTY);
+        auto it = clean_pages_.find(pg);
+        if (it != clean_pages_.end()) {
+            mprotect(base_ + pg, ps, PROT_READ | PROT_WRITE);
+            std::memcpy(base_ + pg, it->second.data(), ps);
+            mprotect(base_ + pg, ps, PROT_READ);
+        }
+    }
+    dirty_count_ = 0;
     if (!patched_bss_addrs_.empty()) {
         for (uint32_t addr : patched_bss_addrs_) {
             uint32_t pg = addr & ~(ps - 1u);
@@ -226,17 +274,28 @@ void GuestArena::end_iteration() {
         }
         patched_bss_addrs_.clear();
     }
-    for (size_t i = 0; i < dirty_count_; ++i) {
-        uint32_t pg = dirty_buf_[i];
-        page_flags_[pg >> page_shift_] &= static_cast<uint8_t>(~FLAG_DIRTY);
-        auto it = clean_pages_.find(pg);
-        if (it != clean_pages_.end()) {
-            mprotect(base_ + pg, ps, PROT_READ | PROT_WRITE);
-            std::memcpy(base_ + pg, it->second.data(), ps);
-            mprotect(base_ + pg, ps, PROT_READ);
+    if (!saved_trace_pages_.empty()) {
+        for (const auto& kv : saved_trace_pages_) {
+            uint32_t pg = kv.first;
+            auto it = clean_pages_.find(pg);
+            if (it != clean_pages_.end()) {
+                it->second = kv.second;
+                mprotect(base_ + pg, ps, PROT_READ | PROT_WRITE);
+                std::memcpy(base_ + pg, kv.second.data(), ps);
+                mprotect(base_ + pg, ps, PROT_READ);
+            }
         }
+        saved_trace_pages_.clear();
     }
-    dirty_count_ = 0;
+    if (!temp_trace_pages_.empty()) {
+        for (uint32_t pg : temp_trace_pages_) {
+            uint32_t idx = pg >> page_shift_;
+            page_flags_[idx] = 0;
+            clean_pages_.erase(pg);
+            mprotect(base_ + pg, ps, PROT_NONE);
+        }
+        temp_trace_pages_.clear();
+    }
 }
 
 bool GuestArena::handle_fault_signal_safe(uintptr_t host_addr) {

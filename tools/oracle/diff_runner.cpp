@@ -20,6 +20,7 @@
 #include "guest_arena.h"
 #include "ppc_vm.h"
 #include "rpx_loader.h"
+#include "trace_format.h"
 
 namespace {
 
@@ -51,20 +52,22 @@ ParsedSig parse_sig(const std::string& s) {
 
 std::unordered_map<uint32_t, uint32_t> load_function_sizes(const std::string& tsv_path) {
     std::unordered_map<uint32_t, uint32_t> sizes;
-    std::ifstream in(tsv_path);
+    sizes.reserve(210000);
+    std::ifstream in(tsv_path, std::ios::binary);
     std::string line;
     std::getline(in, line); // header
     while (std::getline(in, line)) {
         if (line.empty())
             continue;
-        auto t1 = line.find('\t');
-        if (t1 == std::string::npos)
+        const char* p = line.c_str();
+        char* end1 = nullptr;
+        uint32_t addr = static_cast<uint32_t>(std::strtoul(p, &end1, 16));
+        if (!end1 || *end1 != '\t')
             continue;
-        auto t2 = line.find('\t', t1 + 1);
-        uint32_t addr = static_cast<uint32_t>(std::stoul(line.substr(0, t1), nullptr, 16));
-        uint32_t sz = static_cast<uint32_t>(
-            std::stoul(line.substr(t1 + 1, (t2 == std::string::npos ? line.size() : t2) - t1 - 1)));
-        sizes[addr] = sz;
+        char* end2 = nullptr;
+        uint32_t sz = static_cast<uint32_t>(std::strtoul(end1 + 1, &end2, 10));
+        if (end2 > end1 + 1)
+            sizes.emplace(addr, sz);
     }
     return sizes;
 }
@@ -85,10 +88,11 @@ struct MockContext {
     uint32_t seq = 0;
     uint32_t current_entry = 0;
     uint32_t depth = 0;
-    const GuestArena* arena = nullptr;
+    GuestArena* arena = nullptr;
     const std::unordered_map<uint32_t, BotwThunkFn>* follow_thunks = nullptr;
     const std::vector<uint32_t>* const_hints = nullptr;
     const std::vector<uint32_t>* str_hints = nullptr;
+    const TraceCase* trace_case = nullptr;
     std::vector<CandCallEvent> cand_calls;
 };
 
@@ -103,7 +107,7 @@ void capture_cand_arg_string(const GuestArena& arena, uint32_t ptr, std::string&
             out = "SS:" + out;
             return;
         }
-        if (read_bounded_cstr(arena, ptr, out)) {
+        if (read_bounded_cstr(arena, ptr, out) && out.size() >= 2u) {
             out = "CS:" + out;
             return;
         }
@@ -121,7 +125,7 @@ void cand_external_handler(uint32_t target, BotwCallArgs* args, bool is_tail) {
     if (!g_mock || !args)
         return;
     target &= ~3u;
-    if (g_mock->follow_thunks && target != g_mock->current_entry && g_mock->depth < 16) {
+    if (g_mock->follow_thunks && target != g_mock->current_entry && g_mock->depth < 15) {
         auto it = g_mock->follow_thunks->find(target);
         if (it != g_mock->follow_thunks->end()) {
             ++g_mock->depth;
@@ -143,7 +147,19 @@ void cand_external_handler(uint32_t target, BotwCallArgs* args, bool is_tail) {
         }
     }
     g_mock->cand_calls.push_back(std::move(ev));
-    compute_mock_return(g_mock->iter_seed, g_mock->iter, g_mock->seq++, target, g_mock->const_hints,
+    uint32_t call_idx = g_mock->seq++;
+    if (g_mock->trace_case && call_idx < g_mock->trace_case->calls.size()) {
+        const auto& cm = g_mock->trace_case->calls[call_idx];
+        if (cm.target == 0 || cm.target == target) {
+            if (g_mock->arena)
+                apply_trace_out_writes(*g_mock->arena, cm, args->gpr);
+            args->ret_r3 = cm.ret_r3;
+            args->ret_r4 = cm.ret_r4;
+            args->ret_f1 = cm.ret_f1;
+            return;
+        }
+    }
+    compute_mock_return(g_mock->iter_seed, g_mock->iter, call_idx, target, g_mock->const_hints,
                         g_mock->str_hints, args->ret_r3, args->ret_r4, args->ret_f1);
 }
 
@@ -354,12 +370,15 @@ int main(int argc, char** argv) {
     std::string func_table_path;
     uint32_t filter_addr = 0;
     std::string addrs_file_path;
+    std::string trace_path;
     uint32_t shard_idx = 0;
     uint32_t shard_count = 1;
     uint32_t override_size = 0;
     uint32_t iters = 2000;
     uint64_t seed = 0xB070208ull;
     uint32_t allow_ulp = 0;
+    enum class FollowMode { All, Target, None };
+    FollowMode follow_mode = FollowMode::All;
 
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
@@ -382,6 +401,8 @@ int main(int argc, char** argv) {
             filter_addr = static_cast<uint32_t>(std::stoul(next_val(), nullptr, 16));
         else if (arg == "--addrs-file")
             addrs_file_path = next_val();
+        else if (arg == "--trace")
+            trace_path = next_val();
         else if (arg == "--shard") {
             std::string sv = next_val();
             auto slash = sv.find('/');
@@ -403,7 +424,19 @@ int main(int argc, char** argv) {
             seed = std::stoull(next_val(), nullptr, 0);
         else if (arg == "--allow-ulp")
             allow_ulp = static_cast<uint32_t>(std::stoul(next_val(), nullptr, 0));
-        else {
+        else if (arg == "--follow") {
+            std::string fm = next_val();
+            if (fm == "all")
+                follow_mode = FollowMode::All;
+            else if (fm == "target")
+                follow_mode = FollowMode::Target;
+            else if (fm == "none")
+                follow_mode = FollowMode::None;
+            else {
+                std::cerr << "invalid --follow value, expected all, target, or none\n";
+                return 2;
+            }
+        } else {
             std::cerr << "unknown arg: " << arg << "\n";
             return 2;
         }
@@ -436,6 +469,14 @@ int main(int argc, char** argv) {
     std::unordered_map<uint32_t, uint32_t> func_sizes;
     if (!func_table_path.empty()) {
         func_sizes = load_function_sizes(func_table_path);
+    }
+
+    std::unordered_map<uint32_t, std::vector<TraceCase>> trace_by_entry;
+    if (!trace_path.empty()) {
+        if (!load_trace_file(trace_path, trace_by_entry, err)) {
+            std::cerr << "{\"ok\":false,\"error\":\"" << json_escape(err) << "\"}\n";
+            return 1;
+        }
     }
 
     void* handle = dlopen(lib_path.c_str(), RTLD_NOW | RTLD_LOCAL);
@@ -476,11 +517,18 @@ int main(int argc, char** argv) {
     // already-decompiled C++ callees directly or via botw::abi::call seamlessly.
     std::unordered_map<uint32_t, uint32_t> follow_spans;
     std::unordered_map<uint32_t, BotwThunkFn> follow_thunks;
-    for (size_t ei = 0; ei < export_count; ++ei) {
-        auto it = func_sizes.find(exports[ei].address);
-        if (it != func_sizes.end()) {
-            follow_spans[exports[ei].address] = it->second;
-            follow_thunks[exports[ei].address] = exports[ei].thunk;
+    if (follow_mode != FollowMode::None) {
+        for (size_t ei = 0; ei < export_count; ++ei) {
+            uint32_t ea = exports[ei].address;
+            if (follow_mode == FollowMode::Target && !filter_addrs.empty() &&
+                filter_addrs.find(ea) == filter_addrs.end()) {
+                continue;
+            }
+            auto it = func_sizes.find(ea);
+            if (it != func_sizes.end()) {
+                follow_spans[ea] = it->second;
+                follow_thunks[ea] = exports[ei].thunk;
+            }
         }
     }
 
@@ -532,38 +580,73 @@ int main(int argc, char** argv) {
         std::string fail_reason;
         uint32_t fail_iter = 0;
 
-        for (uint32_t it = 0; it < iters; ++it) {
+        if (sig.ret != "f" && sig.ret != "d" &&
+            PPCVM::has_liveout_f1_return(arena_ppc, exp.address, exp.address + fn_size)) {
+            fn_ok = false;
+            fail_reason = "return signature mismatch: PPC returns float in f1 before blr, but "
+                          "candidate declared '" +
+                          sig.ret + "'";
+        }
+
+        const std::vector<TraceCase>* fn_traces = nullptr;
+        if (auto tit = trace_by_entry.find(exp.address); tit != trace_by_entry.end())
+            fn_traces = &tit->second;
+        const uint32_t num_traces = fn_traces ? static_cast<uint32_t>(fn_traces->size()) : 0u;
+        const uint32_t total_iters = num_traces + iters;
+
+        for (uint32_t it = 0; fn_ok && it < total_iters; ++it) {
+            const TraceCase* active_trace = (it < num_traces) ? &(*fn_traces)[it] : nullptr;
+            const uint32_t fuzz_it = active_trace ? 0u : (it - num_traces);
             uint64_t iter_seed =
-                seed ^ (uint64_t(exp.address) << 20) ^ (uint64_t(it) * 0x517cc1b727220a95ull);
+                seed ^ (uint64_t(exp.address) << 20) ^ (uint64_t(fuzz_it) * 0x517cc1b727220a95ull);
             SplitMix64 rng(iter_seed);
-            fill_heap_seed(heap_seed, rng, it, hints.consts, hints.rodata_strs);
 
             BotwCallArgs in_args{};
-            build_inputs(sig, it, rng, in_args, HEAP_SEED_BYTES, hints.consts, hints.rodata_strs);
-
-            arena_ppc.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
-            arena_cand.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
-
-            if (!bss_refs.empty() && it >= 2u && (it % 4u) != 0u) {
-                bss_writes.clear();
-                for (uint32_t baddr : bss_refs) {
-                    uint32_t r = rng.u32();
-                    uint32_t val = 0u;
-                    if ((it % 4u) == 1u || (it % 4u) == 2u) {
-                        val = ((r & 7u) == 0u)
-                                  ? 0u
-                                  : (GuestArena::HEAP_BASE + ((r >> 3) & 0x3FFu) * 16u);
-                    } else {
-                        static constexpr uint32_t SCALARS[] = {0u, 1u, 2u, 0xFFu};
-                        if ((r & 1u) == 0u)
-                            val = SCALARS[(r >> 1) & 3u];
-                        else
-                            val = GuestArena::HEAP_BASE + ((r >> 3) & 0x3FFu) * 16u;
+            if (active_trace) {
+                std::fill(heap_seed.begin(), heap_seed.end(), 0);
+                arena_ppc.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
+                arena_cand.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
+                for (const auto& mp : active_trace->mem_patches) {
+                    if (!mp.bytes.empty()) {
+                        arena_ppc.seed_trace_bytes(mp.addr, mp.bytes.data(),
+                                                   static_cast<uint32_t>(mp.bytes.size()));
+                        arena_cand.seed_trace_bytes(mp.addr, mp.bytes.data(),
+                                                    static_cast<uint32_t>(mp.bytes.size()));
                     }
-                    bss_writes.emplace_back(baddr, val);
                 }
-                arena_ppc.seed_bss_words(bss_writes);
-                arena_cand.seed_bss_words(bss_writes);
+                for (int k = 0; k < 8; ++k) {
+                    in_args.gpr[k] = active_trace->gpr[k];
+                    in_args.fpr[k] = active_trace->fpr[k];
+                }
+            } else {
+                fill_heap_seed(heap_seed, rng, fuzz_it, hints.consts, hints.rodata_strs);
+                build_inputs(sig, fuzz_it, rng, in_args, HEAP_SEED_BYTES, hints.consts,
+                             hints.rodata_strs);
+
+                arena_ppc.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
+                arena_cand.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
+
+                if (!bss_refs.empty() && fuzz_it >= 2u && (fuzz_it % 4u) != 0u) {
+                    bss_writes.clear();
+                    for (uint32_t baddr : bss_refs) {
+                        uint32_t r = rng.u32();
+                        uint32_t val = 0u;
+                        if ((fuzz_it % 4u) == 1u || (fuzz_it % 4u) == 2u) {
+                            val = ((r & 7u) == 0u)
+                                      ? 0u
+                                      : (GuestArena::HEAP_BASE + ((r >> 3) & 0x3FFu) * 16u);
+                        } else {
+                            static constexpr uint32_t SCALARS[] = {0u, 1u, 2u, 0xFFu};
+                            if ((r & 1u) == 0u)
+                                val = SCALARS[(r >> 1) & 3u];
+                            else
+                                val = GuestArena::HEAP_BASE + ((r >> 3) & 0x3FFu) * 16u;
+                        }
+                        bss_writes.emplace_back(baddr, val);
+                    }
+                    arena_ppc.seed_bss_words(bss_writes);
+                    arena_cand.seed_bss_words(bss_writes);
+                }
             }
 
             // 1. Run PPC Oracle
@@ -578,9 +661,24 @@ int main(int argc, char** argv) {
             VMResult ppc_res = vm.run(
                 arena_ppc, ppc_st, exp.address, exp.address + fn_size,
                 [&](uint32_t target, bool /*is_tail*/, PPCState& st) {
+                    uint32_t call_idx = ppc_call_seq++;
+                    if (active_trace && call_idx < active_trace->calls.size()) {
+                        const auto& cm = active_trace->calls[call_idx];
+                        if (cm.target == 0 || cm.target == target) {
+                            uint32_t call_gpr[8];
+                            for (int k = 0; k < 8; ++k)
+                                call_gpr[k] = st.r[3 + k];
+                            apply_trace_out_writes(arena_ppc, cm, call_gpr);
+                            st.r[3] = cm.ret_r3;
+                            st.r[4] = cm.ret_r4;
+                            st.f[1] = cm.ret_f1;
+                            st.ps1[1] = cm.ret_f1;
+                            return;
+                        }
+                    }
                     uint32_t r3 = 0, r4 = 0;
                     double f1 = 0.0;
-                    compute_mock_return(iter_seed, it, ppc_call_seq++, target, &hints.consts,
+                    compute_mock_return(iter_seed, fuzz_it, call_idx, target, &hints.consts,
                                         &hints.rodata_strs, r3, r4, f1);
                     st.r[3] = r3;
                     st.r[4] = r4;
@@ -602,12 +700,13 @@ int main(int argc, char** argv) {
             // 2. Run Candidate C++
             MockContext mctx;
             mctx.iter_seed = iter_seed;
-            mctx.iter = it;
+            mctx.iter = fuzz_it;
             mctx.current_entry = exp.address;
             mctx.arena = &arena_cand;
             mctx.follow_thunks = &follow_thunks;
             mctx.const_hints = &hints.consts;
             mctx.str_hints = &hints.rodata_strs;
+            mctx.trace_case = active_trace;
             g_mock = &mctx;
             bind_fn(arena_cand.base(), GuestArena::STACK_INIT_SP, &cand_external_handler);
 
@@ -807,7 +906,7 @@ int main(int argc, char** argv) {
                   << exp.address << std::dec << "\",\"name\":\"" << json_escape(exp.name)
                   << "\",\"signature\":\"" << json_escape(exp.signature ? exp.signature : "")
                   << "\",\"size\":" << fn_size << ",\"passed\":" << (fn_ok ? "true" : "false")
-                  << ",\"iters_passed\":" << passed_iters << ",\"iters_total\":" << iters
+                  << ",\"iters_passed\":" << passed_iters << ",\"iters_total\":" << total_iters
                   << ",\"insns_covered\":" << cov.executed_pcs.size()
                   << ",\"insns_total\":" << total_insns << ",\"coverage\":" << std::fixed
                   << std::setprecision(4) << insn_cov << ",\"elapsed_ms\":" << std::setprecision(2)

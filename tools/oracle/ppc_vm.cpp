@@ -275,7 +275,7 @@ inline void capture_arg_string(const GuestArena& arena, uint32_t ptr, std::strin
             out = "SS:" + out;
             return;
         }
-        if (read_bounded_cstr(arena, ptr, out)) {
+        if (read_bounded_cstr(arena, ptr, out) && out.size() >= 2u) {
             out = "CS:" + out;
             return;
         }
@@ -306,7 +306,73 @@ inline void record_call(const GuestArena& arena, VMResult& res, uint32_t target,
 uint32_t PPCVM::count_reachable_insns(const GuestArena& arena, uint32_t entry, uint32_t span_end) {
     if (span_end <= entry || ((span_end - entry) & 3u) != 0)
         return 0;
-    return (span_end - entry) / 4u;
+    const uint32_t n = (span_end - entry) / 4u;
+    std::vector<uint32_t> words(n);
+    bool has_bctr = false;
+    for (uint32_t i = 0; i < n; ++i) {
+        uint32_t pc = entry + i * 4u;
+        if (!arena.is_mapped(pc))
+            return i;
+        uint32_t w = arena.r32(pc);
+        words[i] = w;
+        if ((w >> 26) == 19u && ((w >> 1) & 1023u) == 528u && (w & 1u) == 0u)
+            has_bctr = true;
+    }
+    if (has_bctr) {
+        // Functions with indirect jump-table bctr may target arbitrary blocks inside the span;
+        // trim only trailing zero/nop alignment words so coverage stays conservatively <= 100%.
+        uint32_t trimmed = n;
+        while (trimmed > 1u && (words[trimmed - 1u] == 0u || words[trimmed - 1u] == 0x60000000u))
+            --trimmed;
+        return trimmed;
+    }
+
+    std::vector<uint8_t> visited(n, 0);
+    std::vector<uint32_t> worklist;
+    worklist.reserve(n);
+    worklist.push_back(0u);
+    uint32_t count = 0;
+    while (!worklist.empty()) {
+        uint32_t idx = worklist.back();
+        worklist.pop_back();
+        if (idx >= n || visited[idx])
+            continue;
+        visited[idx] = 1;
+        ++count;
+        uint32_t w = words[idx];
+        uint32_t op = w >> 26;
+        bool lk = (w & 1u) != 0u;
+        uint32_t bo = (w >> 21) & 31u;
+        if (op == 18u) { // b / bl
+            int32_t li = sext26(w & 0x03FFFFFCu);
+            bool aa = (w & 2u) != 0u;
+            uint32_t target =
+                aa ? static_cast<uint32_t>(li) : (entry + idx * 4u + static_cast<uint32_t>(li));
+            if (lk) {
+                worklist.push_back(idx + 1u);
+            } else if (target >= entry && target < span_end && ((target - entry) & 3u) == 0u) {
+                worklist.push_back((target - entry) / 4u);
+            }
+        } else if (op == 16u) { // bc / bcl
+            int32_t bd = sext16(w & 0xFFFCu);
+            bool aa = (w & 2u) != 0u;
+            uint32_t target =
+                aa ? static_cast<uint32_t>(bd) : (entry + idx * 4u + static_cast<uint32_t>(bd));
+            bool uncond = (bo & 0x14u) == 0x14u;
+            if (lk || !uncond)
+                worklist.push_back(idx + 1u);
+            if (target >= entry && target < span_end && ((target - entry) & 3u) == 0u)
+                worklist.push_back((target - entry) / 4u);
+        } else if (op == 19u && ((w >> 1) & 1023u) == 16u) { // bclr / blr
+            bool uncond = (bo & 0x14u) == 0x14u;
+            if (lk || !uncond)
+                worklist.push_back(idx + 1u);
+        } else if (op == 31u && ((w >> 1) & 1023u) == 4u && bo == 31u) { // unconditional trap
+        } else {
+            worklist.push_back(idx + 1u);
+        }
+    }
+    return count;
 }
 
 VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t span_end,
@@ -337,7 +403,7 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                 uint32_t pc = st.pc;
                 uint32_t cur_start = frames.back().start;
                 uint32_t cur_end = frames.back().end;
-                bool top_frame = (frames.size() == 1);
+                bool top_frame = (frames.size() == 1 && pc >= entry && pc < span_end);
                 if (cov && top_frame)
                     cov->executed_pcs.insert(pc);
                 uint32_t w = arena.r32(pc);
@@ -742,6 +808,22 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                         set_cr_s(st, rd >> 2, static_cast<int32_t>(st.r[ra]),
                                  static_cast<int32_t>(st.r[rb]));
                         break;
+                    case 4: { // tw
+                        int32_t sa = static_cast<int32_t>(st.r[ra]);
+                        int32_t sb = static_cast<int32_t>(st.r[rb]);
+                        uint32_t ua = st.r[ra];
+                        uint32_t ub = st.r[rb];
+                        bool trap = ((rd & 16u) && sa < sb) || ((rd & 8u) && sa > sb) ||
+                                    ((rd & 4u) && sa == sb) || ((rd & 2u) && ua < ub) ||
+                                    ((rd & 1u) && ua > ub);
+                        if (trap) {
+                            res.faulted = true;
+                            res.fault_addr = pc;
+                            res.error = "PPC tw trap";
+                            return;
+                        }
+                        break;
+                    }
                     case 32: // cmpl
                         set_cr_u(st, rd >> 2, st.r[ra], st.r[rb]);
                         break;
@@ -1034,6 +1116,54 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                     case 854: // eieio
                     case 982: // icbi
                         break;
+                    case 371: { // mftb
+                        uint32_t tbr = ((rb & 31u) << 5) | (ra & 31u);
+                        uint64_t tb = res.steps;
+                        if (tbr == 268u)
+                            st.r[rd] = static_cast<uint32_t>(tb);
+                        else if (tbr == 269u)
+                            st.r[rd] = static_cast<uint32_t>(tb >> 32);
+                        else
+                            st.r[rd] = 0u;
+                        break;
+                    }
+                    case 597: { // lswi
+                        uint32_t ea = (ra == 0u) ? 0u : st.r[ra];
+                        uint32_t n = (rb == 0u) ? 32u : rb;
+                        uint32_t r = rd;
+                        uint32_t shift = 24u;
+                        uint32_t acc = 0u;
+                        for (uint32_t k = 0; k < n; ++k) {
+                            acc |= static_cast<uint32_t>(arena.r8(ea + k)) << shift;
+                            if (shift == 0u) {
+                                st.r[r] = acc;
+                                r = (r + 1u) & 31u;
+                                acc = 0u;
+                                shift = 24u;
+                            } else {
+                                shift -= 8u;
+                            }
+                        }
+                        if (shift != 24u)
+                            st.r[r] = acc;
+                        break;
+                    }
+                    case 725: { // stswi
+                        uint32_t ea = (ra == 0u) ? 0u : st.r[ra];
+                        uint32_t n = (rb == 0u) ? 32u : rb;
+                        uint32_t r = rd;
+                        uint32_t shift = 24u;
+                        for (uint32_t k = 0; k < n; ++k) {
+                            arena.w8(ea + k, static_cast<uint8_t>((st.r[r] >> shift) & 0xFFu));
+                            if (shift == 0u) {
+                                r = (r + 1u) & 31u;
+                                shift = 24u;
+                            } else {
+                                shift -= 8u;
+                            }
+                        }
+                        break;
+                    }
                     case 1014: { // dcbz (32-byte cache line zero)
                         uint32_t a = ea_x(ra, rb) & ~31u;
                         for (uint32_t k = 0; k < 32; k += 4)
@@ -1509,8 +1639,70 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
         res.error = "memory fault in PPC VM";
         return res;
     }
-    res.ok = !res.timed_out && !res.unsupported_insn;
+    res.ok = !res.timed_out && !res.unsupported_insn && !res.faulted;
     return res;
+}
+
+bool PPCVM::has_liveout_f1_return(const GuestArena& arena, uint32_t entry, uint32_t span_end) {
+    if (span_end <= entry || ((span_end - entry) & 3u) != 0)
+        return false;
+    const uint32_t n = (span_end - entry) / 4u;
+    for (uint32_t i = 0; i < n; ++i) {
+        uint32_t pc = entry + i * 4u;
+        if (!arena.is_mapped(pc))
+            break;
+        if (arena.r32(pc) != 0x4E800020u) // blr
+            continue;
+        bool f1_read = false;
+        const uint32_t stop = (i > 10u) ? (i - 10u) : 0u;
+        for (uint32_t k = i; k > stop; --k) {
+            uint32_t wk = arena.r32(entry + (k - 1u) * 4u);
+            uint32_t op = wk >> 26;
+            uint32_t rd = (wk >> 21) & 31u;
+            uint32_t ra = (wk >> 16) & 31u;
+            uint32_t rb = (wk >> 11) & 31u;
+            uint32_t rc = (wk >> 6) & 31u;
+            if (op == 18u)
+                break;
+            if (op == 19u && (((wk >> 1) & 1023u) == 16u || ((wk >> 1) & 1023u) == 528u))
+                break;
+            bool is_f_write = (op == 48u || op == 49u || op == 50u || op == 51u || op == 56u ||
+                               op == 57u || op == 59u || op == 63u || op == 4u) &&
+                              rd == 1u;
+            if (op == 31u && rd == 1u) {
+                uint32_t xo = (wk >> 1) & 1023u;
+                if (xo == 535u || xo == 567u || xo == 599u || xo == 631u)
+                    is_f_write = true;
+            }
+            if (op == 63u) {
+                uint32_t xo10 = (wk >> 1) & 1023u;
+                if (xo10 == 0u || xo10 == 32u || xo10 == 38u || xo10 == 64u || xo10 == 70u ||
+                    xo10 == 134u || xo10 == 711u)
+                    is_f_write = false;
+            }
+            if (op == 4u) {
+                uint32_t xo10 = (wk >> 1) & 1023u;
+                if (xo10 == 0u || xo10 == 32u || xo10 == 64u || xo10 == 96u)
+                    is_f_write = false;
+            }
+            if (is_f_write) {
+                if (!f1_read)
+                    return true;
+                break;
+            }
+            if ((op == 52u || op == 53u || op == 54u || op == 55u || op == 60u || op == 61u) &&
+                rd == 1u) {
+                f1_read = true;
+            } else if (op == 31u && rd == 1u) {
+                uint32_t xo = (wk >> 1) & 1023u;
+                if (xo == 663u || xo == 695u || xo == 727u || xo == 759u || xo == 983u)
+                    f1_read = true;
+            } else if ((op == 59u || op == 63u || op == 4u) && (ra == 1u || rb == 1u || rc == 1u)) {
+                f1_read = true;
+            }
+        }
+    }
+    return false;
 }
 
 } // namespace botw::oracle

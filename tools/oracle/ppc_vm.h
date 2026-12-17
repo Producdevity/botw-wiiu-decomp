@@ -69,6 +69,9 @@ class PPCVM {
     // Count reachable instruction PCs inside [entry, span_end) for coverage denominator.
     static uint32_t count_reachable_insns(const GuestArena& arena, uint32_t entry,
                                           uint32_t span_end);
+
+    // Detect PPC functions that produce a live-out floating-point value in f1 directly before blr.
+    static bool has_liveout_f1_return(const GuestArena& arena, uint32_t entry, uint32_t span_end);
 };
 
 } // namespace botw::oracle
