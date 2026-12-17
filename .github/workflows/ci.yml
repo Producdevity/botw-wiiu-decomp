@@ -19,25 +19,58 @@ jobs:
       - name: Install toolchain
         run: |
           sudo apt-get update -qq
-          sudo apt-get install --no-install-recommends -y cmake ninja-build clang clang-format zlib1g-dev
+          sudo apt-get install --no-install-recommends -y cmake ninja-build clang lld ccache clang-format zlib1g-dev
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ccache-dual-mode
+          max-size: 2G
       - name: Build guest layout and PPC32 oracle
+        env:
+          CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
+          CCACHE_COMPRESS: "true"
         run: |
-          cmake -B build/guest -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DBOTW_NATIVE_LAYOUT=OFF
+          cmake -B build/guest -G Ninja \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_FLAGS="-Xclang -fno-pch-timestamp" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-fuse-ld=lld" \
+            -DBOTW_NATIVE_LAYOUT=OFF
           cmake --build build/guest
+          ccache --show-stats
       - name: Run oracle unit tests
         run: ctest --test-dir build/guest --output-on-failure
       - name: Build native 64-bit layout
+        env:
+          CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
+          CCACHE_COMPRESS: "true"
         run: |
-          cmake -B build/native -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DBOTW_NATIVE_LAYOUT=ON
+          cmake -B build/native -G Ninja \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_FLAGS="-Xclang -fno-pch-timestamp" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-fuse-ld=lld" \
+            -DBOTW_NATIVE_LAYOUT=ON
           cmake --build build/native
+          ccache --show-stats
       - name: Run style, hygiene & catalog checks
         run: |
-          python3 tools/style_lint.py
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+            python3 tools/style_lint.py --base FETCH_HEAD
+          else
+            python3 tools/style_lint.py
+          fi
           python3 tools/progress.py --check
 
   publish-progress:
     needs: build-and-check
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    concurrency:
+      group: publish-progress
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
