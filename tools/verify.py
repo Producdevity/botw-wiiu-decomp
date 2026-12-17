@@ -60,6 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--iters", type=int, default=2000, help="Fuzz iterations per function (default 2000)")
     parser.add_argument("--min-coverage", type=float, default=0.75, help="Minimum instruction coverage ratio (default 0.75)")
     parser.add_argument("--allow-ulp", type=int, default=0, help="Allowed floating-point ULP tolerance (default 0)")
+    parser.add_argument("--follow", choices=("all", "target", "none"), default="all", help="Follow all exports (all), only targeted file/addrs (target), or none (none)")
+    parser.add_argument("--trace", type=Path, help="Optional BOTWTRC1 replay trace file (e.g. .local/traces/...)")
     parser.add_argument("--mutate", action="store_true", help="Run mutation testing on targeted files")
     parser.add_argument("--check-native", action="store_true", help="Also verify BOTW_NATIVE_LAYOUT=ON compiles")
     parser.add_argument("--no-build", action="store_true", help="Skip incremental cmake build")
@@ -102,7 +104,10 @@ def main(argv: list[str] | None = None) -> int:
         "--func-table", str(ROOT / "config/functions.tsv"),
         "--iters", str(args.iters),
         "--allow-ulp", str(args.allow_ulp),
+        "--follow", args.follow,
     ]
+    if args.trace:
+        base_cmd.extend(["--trace", str(args.trace.resolve())])
 
     all_results = []
     dedup_addrs: list[str] = []
@@ -190,6 +195,8 @@ def main(argv: list[str] | None = None) -> int:
                 mcmd.extend(["--file", str(mf)])
             if args.addr:
                 mcmd.extend(["--addr", args.addr])
+            if args.trace:
+                mcmd.extend(["--trace", str(args.trace.resolve())])
             mp = subprocess.run(mcmd, capture_output=True, text=True)
             if mp.stdout.strip():
                 mutate_report = json.loads(mp.stdout)

@@ -147,6 +147,7 @@ inline void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t 
     const bool str_hint_iter =
         (!str_hints.empty() && ((iter % 23 == 0) || (large_str_table && (iter % 7 == 0))));
     const bool const_hint_iter = (!const_hints.empty() && (iter % 29 == 0));
+    const bool ptr_const_iter = (!const_hints.empty() && (iter % 13 == 0));
     const bool msg_const_iter = (!const_hints.empty() && (iter % 31 == 0));
     const size_t str_base_idx =
         str_hint_iter
@@ -182,6 +183,29 @@ inline void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t 
                 } else {
                     size_t step = 1u + (r % std::min<size_t>(8u, ptr_slots - cur_slot - 1));
                     v = GuestArena::HEAP_BASE + static_cast<uint32_t>((cur_slot + step) * 16);
+                }
+            } else if ((r & 3u) == 0) {
+                v = 0xFFFFFFFFu;
+            } else {
+                v = const_hints[(r >> 2) % const_hints.size()];
+            }
+        } else if (ptr_const_iter) {
+            uint32_t r = rng.u32();
+            if (i % 16 == 0) {
+                size_t cur_slot = i / 16;
+                if ((r & 1u) == 0 && cur_slot + 1 < ptr_slots) {
+                    size_t step = 1u + ((r >> 1) % std::min<size_t>(8u, ptr_slots - cur_slot - 1));
+                    v = GuestArena::HEAP_BASE + static_cast<uint32_t>((cur_slot + step) * 16);
+                } else {
+                    size_t cidx = ((iter / 13u) + (r >> 1)) % const_hints.size();
+                    v = const_hints[cidx];
+                }
+            } else if (i % 16 == 4 || i % 16 == 8) {
+                if ((r & 7u) != 0) {
+                    v = GuestArena::HEAP_BASE + ((r >> 3) % ptr_slots) * 16u;
+                } else {
+                    size_t cidx = ((iter / 13u) + (r >> 3)) % const_hints.size();
+                    v = const_hints[cidx];
                 }
             } else if ((r & 3u) == 0) {
                 v = 0xFFFFFFFFu;
@@ -276,7 +300,14 @@ inline FunctionHints collect_func_hints(const GuestArena& arena, uint32_t entry,
     std::unordered_set<uint32_t> seen_c, seen_s;
     uint32_t hi_val[32] = {};
     bool hi_valid[32] = {};
+    uint8_t rshift[32] = {};
 
+    auto add_const_unchecked = [&](uint32_t v) {
+        if (out.consts.size() >= 96u)
+            return;
+        if (seen_c.insert(v).second)
+            out.consts.push_back(v);
+    };
     auto add_const = [&](uint32_t v) {
         if (out.consts.size() >= 96u)
             return;
@@ -310,11 +341,28 @@ inline FunctionHints collect_func_hints(const GuestArena& arena, uint32_t entry,
         int16_t simm = static_cast<int16_t>(w & 0xFFFFu);
         uint32_t uimm = w & 0xFFFFu;
 
+        if (op == 21u) { // rlwinm rA, rS, sh, mb, me (detect srwi bitfield extraction)
+            uint32_t sh = (w >> 11) & 31u;
+            uint32_t mb = (w >> 6) & 31u;
+            uint32_t me = (w >> 1) & 31u;
+            rshift[ra] =
+                (sh > 0u && mb == (32u - sh) && me == 31u) ? static_cast<uint8_t>(32u - sh) : 0u;
+            hi_valid[ra] = false;
+            continue;
+        }
         if (op == 10u) { // cmplwi
+            uint8_t sh = rshift[ra];
             if (uimm > 0u && uimm <= 32u) {
-                for (uint32_t k = 0u; k <= uimm; ++k)
-                    add_const(k);
-                add_const(uimm + 1u);
+                for (uint32_t k = 0u; k <= uimm; ++k) {
+                    if (sh > 0u)
+                        add_const_unchecked(k << sh);
+                    else
+                        add_const(k);
+                }
+                if (sh > 0u)
+                    add_const_unchecked((uimm + 1u) << sh);
+                else
+                    add_const(uimm + 1u);
             } else {
                 add_const(uimm);
                 if (uimm > 0u)

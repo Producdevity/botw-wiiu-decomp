@@ -49,6 +49,7 @@ class GuestArena {
     void begin_iteration(const uint8_t* heap_seed, uint32_t heap_bytes, const uint8_t* stack_seed,
                          uint32_t stack_bytes);
     void seed_bss_words(const std::vector<std::pair<uint32_t, uint32_t>>& writes);
+    void seed_trace_bytes(uint32_t guest_addr, const uint8_t* data, uint32_t len);
     void end_iteration();
 
     // Execute `fn` with hardware SIGSEGV/SIGBUS trapping + async-signal-safe COW tracking.
@@ -89,6 +90,8 @@ class GuestArena {
     std::unordered_map<uint32_t, std::vector<uint8_t>> clean_pages_;
     std::vector<std::pair<uint32_t, uint32_t>> bss_ranges_;
     std::vector<uint32_t> patched_bss_addrs_;
+    std::unordered_map<uint32_t, std::vector<uint8_t>> saved_trace_pages_;
+    std::vector<uint32_t> temp_trace_pages_;
 };
 
 } // namespace botw::oracle

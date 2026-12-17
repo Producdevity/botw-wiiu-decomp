@@ -97,6 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-mutants", type=int, default=12, help="Max mutants per file (default 12)")
     parser.add_argument("--iters", type=int, default=200, help="Iterations per mutant (default 200)")
     parser.add_argument("--min-kill-rate", type=float, default=0.85, help="Minimum kill rate (default 0.85)")
+    parser.add_argument("--trace", type=Path, help="Optional BOTWTRC1 replay trace file")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -131,6 +132,8 @@ def main(argv: list[str] | None = None) -> int:
                 ]
                 if args.addr:
                     cmd.extend(["--addr", args.addr])
+                if args.trace:
+                    cmd.extend(["--trace", str(args.trace.resolve())])
                 p = subprocess.run(cmd, capture_output=True, text=True)
                 if p.returncode != 0:
                     killed += 1
@@ -138,8 +141,12 @@ def main(argv: list[str] | None = None) -> int:
                     survived.append({"file": fpath.relative_to(ROOT).as_posix(), "line": line_no, "kind": mname})
 
     total = killed + len(survived)
-    kill_rate = (killed / total) if total > 0 else 1.0
-    ok = kill_rate >= args.min_kill_rate
+    if total == 0 and skipped > 0:
+        kill_rate = 0.0
+        ok = False
+    else:
+        kill_rate = (killed / total) if total > 0 else 1.0
+        ok = kill_rate >= args.min_kill_rate
     report = {
         "ok": ok,
         "killed": killed,

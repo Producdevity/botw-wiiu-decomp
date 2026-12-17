@@ -11,6 +11,7 @@
 #include "guest_arena.h"
 #include "ppc_vm.h"
 #include "rpx_loader.h"
+#include "trace_format.h"
 
 namespace {
 
@@ -470,6 +471,164 @@ void test_large_rodata_str_hints() {
           "compute_mock_return on str_hint_iter must bias r3 toward valid heap pointers");
 }
 
+void test_ppc_lswi_stswi_mftb_tw() {
+    // 0x02006000:
+    //   lswi r5, r3, 6     ; copy 6 bytes from [r3] into r5..r6 (zeroing low 16b of r6)
+    //   stswi r5, r4, 6    ; write 6 bytes from r5..r6 to [r4]
+    //   mftb r7, 268       ; read lower timebase into r7
+    //   tw 4, r3, r4       ; trap if r3 == r4
+    //   blr
+    std::vector<uint8_t> code;
+    append_be32(code, 0x7CA334AAu);
+    append_be32(code, 0x7CA435AAu);
+    append_be32(code, 0x7CEC42E6u);
+    append_be32(code, 0x7C832008u);
+    append_be32(code, 0x4E800020u);
+
+    GuestArena a;
+    std::string err;
+    CHECK(a.init(nullptr, err), "arena init: " + err);
+    a.map_extra_region(0x02006000u, code.data(), static_cast<uint32_t>(code.size()), false);
+
+    uint8_t seed[64] = {};
+    const uint8_t payload[6] = {0x11, 0x22, 0x33, 0x44, 0x55, 0x66};
+    std::memcpy(seed, payload, 6);
+    a.begin_iteration(seed, sizeof(seed), nullptr, 0);
+
+    PPCState st{};
+    st.r[1] = GuestArena::STACK_INIT_SP;
+    st.r[3] = GuestArena::HEAP_BASE;
+    st.r[4] = GuestArena::HEAP_BASE + 16u;
+    PPCVM vm;
+    VMResult res =
+        vm.run(a, st, 0x02006000u, 0x02006000u + static_cast<uint32_t>(code.size()), nullptr);
+    CHECK(res.ok && !res.faulted, "lswi/stswi/mftb/tw non-trapping run failed: " + res.error);
+    CHECK(st.r[5] == 0x11223344u, "lswi r5 mismatch");
+    CHECK(st.r[6] == 0x55660000u, "lswi r6 zero-pad mismatch");
+    CHECK(st.r[7] > 0u, "mftb must return non-zero step counter");
+    for (uint32_t i = 0; i < 6u; ++i) {
+        CHECK(a.r8(GuestArena::HEAP_BASE + 16u + i) == payload[i], "stswi byte mismatch");
+    }
+
+    // Re-run with r3 == r4 so tw traps cleanly.
+    a.begin_iteration(seed, sizeof(seed), nullptr, 0);
+    PPCState trap_st{};
+    trap_st.r[1] = GuestArena::STACK_INIT_SP;
+    trap_st.r[3] = GuestArena::HEAP_BASE;
+    trap_st.r[4] = GuestArena::HEAP_BASE;
+    VMResult trap_res =
+        vm.run(a, trap_st, 0x02006000u, 0x02006000u + static_cast<uint32_t>(code.size()), nullptr);
+    CHECK(!trap_res.ok && trap_res.faulted, "tw with r3 == r4 must trap");
+
+    // Verify count_reachable_insns excludes unreachable trailing blocks after blr.
+    std::vector<uint8_t> dead_code;
+    append_be32(dead_code, 0x38600001u); // li r3, 1
+    append_be32(dead_code, 0x4E800020u); // blr
+    append_be32(dead_code, 0x38600002u); // unreachable li r3, 2
+    append_be32(dead_code, 0x60000000u); // unreachable nop
+    a.map_extra_region(0x02007000u, dead_code.data(), static_cast<uint32_t>(dead_code.size()),
+                       false);
+    uint32_t reach = PPCVM::count_reachable_insns(a, 0x02007000u, 0x02007010u);
+    CHECK(reach == 2u, "count_reachable_insns must exclude unreachable instructions after blr");
+
+    // Verify has_liveout_f1_return detects float returns and ignores consumed/arg f1 writes.
+    std::vector<uint8_t> fret_code;
+    append_be32(fret_code, 0xC0230000u); // lfs f1, 0(r3)
+    append_be32(fret_code, 0x38210010u); // addi r1, r1, 16
+    append_be32(fret_code, 0x4E800020u); // blr
+    a.map_extra_region(0x02007100u, fret_code.data(), static_cast<uint32_t>(fret_code.size()),
+                       false);
+    CHECK(PPCVM::has_liveout_f1_return(a, 0x02007100u, 0x0200710Cu),
+          "has_liveout_f1_return must detect live-out f1 before epilogue + blr");
+
+    std::vector<uint8_t> fstore_code;
+    append_be32(fstore_code, 0xC0230000u); // lfs f1, 0(r3)
+    append_be32(fstore_code, 0xD0240000u); // stfs f1, 0(r4)
+    append_be32(fstore_code, 0x4E800020u); // blr
+    a.map_extra_region(0x02007200u, fstore_code.data(), static_cast<uint32_t>(fstore_code.size()),
+                       false);
+    CHECK(!PPCVM::has_liveout_f1_return(a, 0x02007200u, 0x0200720Cu),
+          "has_liveout_f1_return must ignore f1 consumed by stfs");
+
+    std::vector<uint8_t> fcall_code;
+    append_be32(fcall_code, 0xC0230000u); // lfs f1, 0(r3)
+    append_be32(fcall_code, 0x48000001u); // bl self
+    append_be32(fcall_code, 0x4E800020u); // blr
+    a.map_extra_region(0x02007300u, fcall_code.data(), static_cast<uint32_t>(fcall_code.size()),
+                       false);
+    CHECK(!PPCVM::has_liveout_f1_return(a, 0x02007300u, 0x0200730Cu),
+          "has_liveout_f1_return must stop at bl boundary");
+}
+
+void test_trace_format_and_replay() {
+    TraceCase tc;
+    tc.entry_addr = 0x02008000u;
+    tc.gpr[0] = 0x20004000u;
+    tc.fpr[0] = 2.5;
+    tc.mem_patches.push_back({0x20004000u, {0x00, 0x00, 0x00, 0x2Au}});
+    TraceCallMock cm;
+    cm.target = 0x02009000u;
+    cm.ret_r3 = 1u;
+    cm.out_writes.push_back({0u, 1u, 0u, {0x00, 0x00, 0x00, 0x07u}});
+    tc.calls.push_back(cm);
+
+    const std::string path = "/tmp/botw_test_oracle_trace.btrc";
+    std::string err;
+    CHECK(save_trace_file(path, {tc}, err), "save_trace_file: " + err);
+    std::unordered_map<uint32_t, std::vector<TraceCase>> loaded;
+    CHECK(load_trace_file(path, loaded, err), "load_trace_file: " + err);
+    std::remove(path.c_str());
+
+    CHECK(loaded.size() == 1u && loaded[0x02008000u].size() == 1u, "trace load count mismatch");
+    const auto& rt = loaded[0x02008000u][0];
+    CHECK(rt.gpr[0] == 0x20004000u && rt.fpr[0] == 2.5, "trace reg roundtrip mismatch");
+    CHECK(rt.calls.size() == 1u && rt.calls[0].out_writes.size() == 1u,
+          "trace call roundtrip mismatch");
+
+    // 0x02008000: read MEM2 patch [r3] into r31, pass stack ptr in r4 to bl 0x02009000
+    // (mock writes 7 to [r4]), then return r5 + r31 == 49.
+    std::vector<uint8_t> code;
+    append_be32(code, 0x9421FFE0u); // stwu r1, -0x20(r1)
+    append_be32(code, 0x7C0802A6u); // mflr r0
+    append_be32(code, 0x90010024u); // stw r0, 0x24(r1)
+    append_be32(code, 0x83E30000u); // lwz r31, 0(r3) -> 42
+    append_be32(code, 0x38810008u); // addi r4, r1, 8
+    append_be32(code, 0x48000FEdu); // bl +0xFEC -> 0x02009000
+    append_be32(code, 0x80A10008u); // lwz r5, 8(r1) -> 7
+    append_be32(code, 0x7C65FA14u); // add r3, r5, r31 -> 49
+    append_be32(code, 0x80010024u); // lwz r0, 0x24(r1)
+    append_be32(code, 0x7C0803A6u); // mtlr r0
+    append_be32(code, 0x38210020u); // addi r1, r1, 0x20
+    append_be32(code, 0x4E800020u); // blr
+
+    GuestArena a;
+    CHECK(a.init(nullptr, err), "arena init: " + err);
+    a.map_extra_region(0x02008000u, code.data(), static_cast<uint32_t>(code.size()), false);
+    a.begin_iteration(nullptr, 0, nullptr, 0);
+    for (const auto& mp : rt.mem_patches)
+        a.seed_trace_bytes(mp.addr, mp.bytes.data(), static_cast<uint32_t>(mp.bytes.size()));
+    CHECK(a.is_mapped(0x20004000u), "MEM2 trace page must be mapped");
+
+    PPCState st{};
+    st.r[1] = GuestArena::STACK_INIT_SP;
+    st.r[3] = rt.gpr[0];
+    PPCVM vm;
+    VMResult res = vm.run(a, st, 0x02008000u, 0x02008000u + static_cast<uint32_t>(code.size()),
+                          [&](uint32_t target, bool, PPCState& s) {
+                              CHECK(target == 0x02009000u, "trace mock target mismatch");
+                              uint32_t gpr[8];
+                              for (int k = 0; k < 8; ++k)
+                                  gpr[k] = s.r[3 + k];
+                              apply_trace_out_writes(a, rt.calls[0], gpr);
+                              s.r[3] = rt.calls[0].ret_r3;
+                          });
+    CHECK(res.ok && !res.faulted, "trace replay VM run failed: " + res.error);
+    CHECK(st.r[3] == 49u, "trace replay must sum MEM2 patch (42) + relative stack out-write (7)");
+
+    a.end_iteration();
+    CHECK(!a.is_mapped(0x20004000u), "end_iteration must unmap temporary MEM2 trace pages");
+}
+
 } // namespace
 
 int main() {
@@ -481,6 +640,8 @@ int main() {
     test_ppc_lwarx_stwcx_and_frsqrte();
     test_func_hints_and_msg_const_seeding();
     test_large_rodata_str_hints();
+    test_ppc_lswi_stswi_mftb_tw();
+    test_trace_format_and_replay();
     if (g_failures == 0) {
         std::cout << "test_oracle: ALL PASSED\n";
         return 0;
