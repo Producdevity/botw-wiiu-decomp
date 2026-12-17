@@ -11,8 +11,12 @@ permissions:
 jobs:
   differential-verify:
     # Enable by setting repository variable ENABLE_SELF_HOSTED_VERIFY=true once a self-hosted runner
-    # with the local RPX is attached. Stays skipped ($0 cost) otherwise.
-    if: vars.ENABLE_SELF_HOSTED_VERIFY == 'true'
+    # with the local RPX is attached. Restrict PR runs to same-repo branches so untrusted forks
+    # cannot execute arbitrary build scripts against the self-hosted runner's RPX.
+    if: >-
+      vars.ENABLE_SELF_HOSTED_VERIFY == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, botw-verify]
     timeout-minutes: 30
     steps:

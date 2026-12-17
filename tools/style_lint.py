@@ -68,14 +68,18 @@ def main(argv: list[str] | None = None) -> int:
         if not cf:
             errors.append("clang-format not found in PATH")
         else:
-            p = subprocess.run(
-                [cf, "--dry-run", "--Werror", *[str(x) for x in cpp_files]],
-                cwd=ROOT,
-                capture_output=True,
-                text=True,
-            )
-            if p.returncode != 0:
-                errors.append("clang-format failed:\n" + p.stderr.strip())
+            batch_size = 250
+            for start in range(0, len(cpp_files), batch_size):
+                batch = cpp_files[start : start + batch_size]
+                p = subprocess.run(
+                    [cf, "--dry-run", "--Werror", *[str(x) for x in batch]],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                )
+                if p.returncode != 0:
+                    errors.append("clang-format failed:\n" + p.stderr.strip())
+                    break
 
     # Validate all BOTW_EXPORT addresses against config/functions.tsv
     rc = progress.main(["--check"])
