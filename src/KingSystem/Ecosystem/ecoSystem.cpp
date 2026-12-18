@@ -19,10 +19,44 @@ struct EcoTraitsResult {
 };
 BOTW_CHECK_OFFSET(EcoTraitsResult, count, 0x30);
 
+struct AreaWeapon {
+    gptr<const char> name;
+    be<f32> prob;
+};
+BOTW_CHECK_SIZE(AreaWeapon, 0x08);
+
+struct AreaItem {
+    gptr<const char> name;
+    be<f32> num;
+    AreaWeapon weapons[24];
+    be<s32> num_weapons;
+    gptr<const char> set;
+    be<f32> radius;
+};
+BOTW_CHECK_SIZE(AreaItem, 0xd4);
+BOTW_CHECK_OFFSET(AreaItem, num_weapons, 0xc8);
+BOTW_CHECK_OFFSET(AreaItem, set, 0xcc);
+BOTW_CHECK_OFFSET(AreaItem, radius, 0xd0);
+
+struct AreaItems {
+    AreaItem items[32];
+    be<s32> count;
+};
+BOTW_CHECK_OFFSET(AreaItems, count, 0x1a80);
+
+struct StatusEffectInfo {
+    u8 is_special;
+    BOTW_PAD(0x01, 3);
+    be<f32> val;
+};
+BOTW_CHECK_SIZE(StatusEffectInfo, 0x08);
+
 class Ecosystem {
   public:
     void init(void* heap);
+    void getAreaItems(s32 area_num, s32 type_idx, AreaItems* out) const;
     void getEcoTraitsByNum(s32 area_num, EcoTraitsResult* out) const;
+    void getStatusEffectInfo(s32 effect_idx, s32 level, StatusEffectInfo* out) const;
 
     BOTW_PAD(0x000, 0x014);
     u8 mHandle0[0x30];
@@ -145,6 +179,212 @@ void Ecosystem::init(void* heap) {
 #endif
 }
 
+void Ecosystem::getAreaItems(s32 area_num, s32 type_idx, AreaItems* out) const {
+#if BOTW_GUEST_LAYOUT
+    constexpr u32 kByamlIterCtor = 0x0396bd98u;
+    constexpr u32 kByamlTryGetIterByIndex = 0x0396c904u;
+    constexpr u32 kByamlTryGetIterByKey = 0x0396c2bcu;
+    constexpr u32 kByamlGetSize = 0x0396ce3cu;
+    constexpr u32 kByamlTryGetStringByKey = 0x0396c384u;
+    constexpr u32 kByamlTryGetIntByKey = 0x0396c450u;
+    constexpr u32 kByamlTryGetFloatByKey = 0x0396c600u;
+
+    out->count = 0;
+    if (area_num < 0 || area_num >= static_cast<s32>(mFieldMapAreaCount))
+        return;
+
+    struct ByamlIterStorage {
+        u8 data[0x08];
+    };
+    botw::GuestLocal<ByamlIterStorage> area_iter;
+    botw::abi::call<void>(kByamlIterCtor, area_iter.ptr());
+    if (botw::abi::call<u32>(kByamlTryGetIterByIndex, mFieldMapAreaIter.get(), area_iter.ptr(),
+                             area_num) == 0u) {
+        return;
+    }
+
+    botw::GuestLocal<ByamlIterStorage> list_iter;
+    botw::abi::call<void>(kByamlIterCtor, list_iter.ptr());
+
+    struct KeyTbl14 {
+        gptr<const char> keys[14];
+    };
+    botw::GuestLocal<KeyTbl14> key_tbl;
+    const auto* ro_keys = botw::guest_to_host<const gptr<const char>>(0x102a41dcu);
+    for (s32 k = 0; k < 14; ++k)
+        key_tbl->keys[k] = ro_keys[k];
+    const u32 key_addr = botw::host_to_guest(key_tbl.ptr()) + (static_cast<u32>(type_idx) << 2);
+    const u32 key_raw = static_cast<u32>(*botw::guest_to_host<const be<u32>>(key_addr));
+    if (botw::abi::call<u32>(kByamlTryGetIterByKey, area_iter.ptr(), list_iter.ptr(), key_raw) ==
+        0u) {
+        return;
+    }
+
+    const s32 count = botw::abi::call<s32>(kByamlGetSize, list_iter.ptr());
+    out->count = count;
+    if (count <= 0)
+        return;
+
+    const char* key_name = botw::guest_to_host<const char>(0x102a44f8u);
+    const char* key_num = botw::guest_to_host<const char>(0x102a44f0u);
+    const char* key_set = botw::guest_to_host<const char>(0x102a44f4u);
+    const char* key_radius = botw::guest_to_host<const char>(0x102a4500u);
+    const char* key_weapons = botw::guest_to_host<const char>(0x102a44e8u);
+    const char* key_prob = botw::guest_to_host<const char>(0x102a4508u);
+
+    for (s32 i = 0; i < static_cast<s32>(out->count); ++i) {
+        botw::GuestLocal<ByamlIterStorage> entry_iter;
+        botw::abi::call<void>(kByamlIterCtor, entry_iter.ptr());
+        if (botw::abi::call<u32>(kByamlTryGetIterByIndex, list_iter.ptr(), entry_iter.ptr(), i) ==
+            0u) {
+            continue;
+        }
+
+        AreaItem& item = (static_cast<u32>(i) < 32u) ? out->items[i] : out->items[0];
+        botw::abi::call<u32>(kByamlTryGetStringByKey, entry_iter.ptr(), &item.name, key_name);
+        botw::abi::call<u32>(kByamlTryGetFloatByKey, entry_iter.ptr(), &item.num, key_num);
+        if (botw::abi::call<u32>(kByamlTryGetStringByKey, entry_iter.ptr(), &item.set, key_set) ==
+            0u) {
+            item.set = nullptr;
+        }
+        if (botw::abi::call<u32>(kByamlTryGetFloatByKey, entry_iter.ptr(), &item.radius,
+                                 key_radius) == 0u) {
+            item.radius = 0.0f;
+        }
+
+        botw::GuestLocal<ByamlIterStorage> weapons_iter;
+        botw::abi::call<void>(kByamlIterCtor, weapons_iter.ptr());
+        if (botw::abi::call<u32>(kByamlTryGetIterByKey, entry_iter.ptr(), weapons_iter.ptr(),
+                                 key_weapons) != 0u) {
+            for (s32 j = 0; j < botw::abi::call<s32>(kByamlGetSize, weapons_iter.ptr()); ++j) {
+                botw::GuestLocal<ByamlIterStorage> w_iter;
+                botw::abi::call<void>(kByamlIterCtor, w_iter.ptr());
+                if (botw::abi::call<u32>(kByamlTryGetIterByIndex, weapons_iter.ptr(), w_iter.ptr(),
+                                         j) == 0u) {
+                    continue;
+                }
+                AreaWeapon& w = (static_cast<u32>(j) < 24u) ? item.weapons[j] : item.weapons[0];
+                botw::abi::call<u32>(kByamlTryGetStringByKey, w_iter.ptr(), &w.name, key_name);
+                if (botw::abi::call<u32>(kByamlTryGetFloatByKey, w_iter.ptr(), &w.prob, key_prob) ==
+                    0u) {
+                    botw::GuestLocal<be<s32>> prob_i(0);
+                    if (botw::abi::call<u32>(kByamlTryGetIntByKey, w_iter.ptr(), prob_i.ptr(),
+                                             key_prob) != 0u) {
+                        w.prob = static_cast<f32>(static_cast<s32>(*prob_i));
+                    } else {
+                        w.prob = 100.0f;
+                    }
+                }
+            }
+            item.num_weapons = botw::abi::call<s32>(kByamlGetSize, weapons_iter.ptr());
+        } else {
+            item.num_weapons = 0;
+        }
+    }
+#else
+    (void)area_num;
+    (void)type_idx;
+    (void)out;
+#endif
+}
+
+void Ecosystem::getStatusEffectInfo(s32 effect_idx, s32 level, StatusEffectInfo* out) const {
+#if BOTW_GUEST_LAYOUT
+    constexpr u32 kByamlIterCtor = 0x0396bd98u;
+    constexpr u32 kByamlTryGetIterByIndex = 0x0396c904u;
+    constexpr u32 kByamlTryGetIterByKey = 0x0396c2bcu;
+    constexpr u32 kByamlGetSize = 0x0396ce3cu;
+    constexpr u32 kByamlTryGetIntByKey = 0x0396c450u;
+    constexpr u32 kByamlTryGetFloatByKey = 0x0396c600u;
+    constexpr u32 kByamlTryGetBoolByKey = 0x0396c6c8u;
+
+    struct ByamlIterStorage {
+        u8 data[0x08];
+    };
+    struct KeyTblFrame {
+        u8 align_pad[8];
+        gptr<const char> keys[21];
+        u8 saved_area[36];
+    };
+    botw::GuestLocal<KeyTblFrame> key_frame;
+    botw::GuestLocal<ByamlIterStorage> root_iter;
+    botw::abi::call<void>(kByamlIterCtor, root_iter.ptr());
+    if (botw::abi::call<u32>(kByamlTryGetIterByIndex, mStatusEffectIter.get(), root_iter.ptr(),
+                             0) == 0u) {
+        return;
+    }
+
+    botw::GuestLocal<ByamlIterStorage> effect_iter;
+    botw::abi::call<void>(kByamlIterCtor, effect_iter.ptr());
+    const auto* ro_keys = botw::guest_to_host<const gptr<const char>>(0x102a43d4u);
+    for (s32 k = 0; k < 21; ++k)
+        key_frame->keys[k] = ro_keys[k];
+    const u32 key_addr = botw::host_to_guest(key_frame->keys) + (static_cast<u32>(effect_idx) << 2);
+    const u32 key_raw = static_cast<u32>(*botw::guest_to_host<const be<u32>>(key_addr));
+    if (botw::abi::call<u32>(kByamlTryGetIterByKey, root_iter.ptr(), effect_iter.ptr(), key_raw) ==
+        0u) {
+        out->val = 0.0f;
+        out->is_special = 1u;
+        return;
+    }
+
+    botw::GuestLocal<u8> is_special(0u);
+    botw::GuestLocal<ByamlIterStorage> sub0;
+    botw::abi::call<void>(kByamlIterCtor, sub0.ptr());
+    if (botw::abi::call<u32>(kByamlTryGetIterByIndex, effect_iter.ptr(), sub0.ptr(), 0) != 0u) {
+        botw::abi::call<u32>(kByamlTryGetBoolByKey, sub0.ptr(), is_special.ptr(),
+                             botw::guest_to_host<const char>(0x102a456cu));
+    }
+    if (*is_special != 0u) {
+        out->val = 0.0f;
+        out->is_special = 1u;
+        return;
+    }
+
+    botw::GuestLocal<ByamlIterStorage> sub1;
+    botw::abi::call<void>(kByamlIterCtor, sub1.ptr());
+    if (botw::abi::call<u32>(kByamlTryGetIterByIndex, effect_iter.ptr(), sub1.ptr(), 1) == 0u)
+        return;
+
+    botw::GuestLocal<ByamlIterStorage> levels_iter;
+    botw::abi::call<void>(kByamlIterCtor, levels_iter.ptr());
+    botw::abi::call<u32>(kByamlTryGetIterByIndex, sub1.ptr(), levels_iter.ptr(), 0);
+    const s32 n = botw::abi::call<s32>(kByamlGetSize, levels_iter.ptr());
+    if (level > n - 1)
+        level = n - 1;
+    if (n <= 0) {
+        out->val = 0.0f;
+        out->is_special = 1u;
+        return;
+    }
+
+    botw::GuestLocal<ByamlIterStorage> val_iter;
+    botw::abi::call<void>(kByamlIterCtor, val_iter.ptr());
+    if (botw::abi::call<u32>(kByamlTryGetIterByIndex, levels_iter.ptr(), val_iter.ptr(), level) ==
+        0u) {
+        return;
+    }
+
+    botw::GuestLocal<be<f32>> fval(0.0f);
+    botw::GuestLocal<be<s32>> ival(0);
+    const char* key_val = botw::guest_to_host<const char>(0x102a4574u);
+    if (botw::abi::call<u32>(kByamlTryGetFloatByKey, val_iter.ptr(), fval.ptr(), key_val) != 0u) {
+        out->is_special = 0u;
+        out->val = *fval;
+        return;
+    }
+    if (botw::abi::call<u32>(kByamlTryGetIntByKey, val_iter.ptr(), ival.ptr(), key_val) != 0u) {
+        out->is_special = 0u;
+        out->val = static_cast<f32>(static_cast<s32>(*ival));
+        return;
+    }
+#else
+    (void)effect_idx;
+    (void)level;
+    (void)out;
+#endif
+}
+
 void Ecosystem::getEcoTraitsByNum(s32 area_num, EcoTraitsResult* out) const {
 #if BOTW_GUEST_LAYOUT
     constexpr u32 kByamlIterCtor = 0x0396bd98u;
@@ -207,6 +447,8 @@ void Ecosystem::getEcoTraitsByNum(s32 area_num, EcoTraitsResult* out) const {
 }
 
 BOTW_EXPORT(0x032aeb68, &Ecosystem::init);
+BOTW_EXPORT(0x032aefb8, &Ecosystem::getAreaItems);
 BOTW_EXPORT(0x032af454, &Ecosystem::getEcoTraitsByNum);
+BOTW_EXPORT(0x032af62c, &Ecosystem::getStatusEffectInfo);
 
 } // namespace ksys::eco

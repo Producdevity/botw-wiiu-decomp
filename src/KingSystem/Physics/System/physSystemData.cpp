@@ -143,6 +143,113 @@ void* SystemData::loadCharacterCtrlTableRes() {
                              "Physics/System/CharacterControllerTable.bphyscharcon", true);
 }
 
+void SystemData::loadCharacterCtrlTable(sead::Heap* heap) {
+#if BOTW_GUEST_LAYOUT
+    const auto calc_len = [](const char* str) -> s32 {
+        constexpr s32 kMaxLen = 0x80000;
+        s32 len = 0;
+        while (str[len] != '\0') {
+            ++len;
+            if (len > kMaxLen)
+                return 0;
+        }
+        return len;
+    };
+
+    {
+        botw::GuestLocal<sead::SafeString> list_name(sead::SafeString::fromGuestAddr(0x10333f0cu));
+        mCharacterCtrlTable.mParamIO.addList(&mCharacterCtrlTable.mParamList, *list_name);
+    }
+
+    auto* guard1 = botw::guest_to_host<be<u32>>(0x10485e74u);
+    auto* cached_name = botw::guest_to_host<be<u32>>(0x10496824u);
+    bool need_lock = false;
+    void* lock = nullptr;
+    if (static_cast<u32>(*guard1) == 0u) {
+        *guard1 = 1u;
+        *cached_name = 0u;
+        lock = botw::abi::call<void*>(kGetGlobalLock);
+        need_lock = true;
+    } else if (static_cast<u32>(*cached_name) == 0u) {
+        lock = botw::abi::call<void*>(kGetGlobalLock);
+        need_lock = true;
+    }
+
+    if (need_lock) {
+        botw::abi::call<void>(kCriticalSectionLock, lock);
+        if (static_cast<u32>(*cached_name) == 0u) {
+            auto* static_str = botw::guest_to_host<sead::FixedSafeString<8>>(0x10496810u);
+            auto* guard2 = botw::guest_to_host<be<u32>>(0x10485e78u);
+            if (static_cast<u32>(*guard2) == 0u) {
+                *guard2 = 1u;
+                static_str->mStringTop = gptr<const char>::from_raw(0x1049681cu);
+                static_str->mVtable = gptr<const void>::from_raw(0x10263950u);
+                static_str->mBufferSize = 8;
+                botw::abi::call<void>(kBufferedSafeStringInit, static_str);
+                static_str->mVtable = gptr<const void>::from_raw(0x10333b04u);
+
+                botw::GuestLocal<sead::SafeString> src(
+                    sead::SafeString::fromGuestAddr(0x10333ad8u));
+                const u32 dst_raw = static_str->mStringTop.raw();
+                src->callAssureTermination();
+                const u32 src_raw = src->mStringTop.raw();
+                if (dst_raw != src_raw) {
+                    src->callAssureTermination();
+                    s32 len = calc_len(src->cstr());
+                    const s32 buf_size = static_str->mBufferSize;
+                    if (len >= buf_size)
+                        len = buf_size - 1;
+                    botw::abi::call<void>(kMemMove, dst_raw, src_raw, len, 0);
+                    *botw::guest_to_host<char>(dst_raw + static_cast<u32>(len)) = '\0';
+                }
+                static_str->mVtable = gptr<const void>::from_raw(0x10333b34u);
+                botw::abi::call<void>(kRegisterDtor, botw::guest_to_host<void>(0x1047cb48u));
+            }
+            static_str->callAssureTermination();
+            if (calc_len(static_str->cstr()) == 7) {
+                static_str->callAssureTermination();
+                botw::abi::call<void>(kInitStaticName, botw::guest_to_host<void>(0x10496828u),
+                                      static_str->cstr(), 1);
+            }
+            *cached_name = 0x10496828u;
+        }
+        botw::abi::call<void>(kCriticalSectionUnlock, lock);
+    }
+
+    {
+        const char* obj_name =
+            botw::guest_to_host<gptr<const char>>(static_cast<u32>(*cached_name))->get();
+        botw::GuestLocal<sead::SafeString> ss_obj_name(obj_name);
+        mCharacterCtrlTable.mParamList.addObj(&mCharacterCtrlTable.mTables[0], *ss_obj_name);
+    }
+
+    const f32 default_val = static_cast<f32>(*botw::guest_to_host<const be<f32>>(0x10333f08u));
+    for (s32 i = 0; i < 36; ++i) {
+        botw::GuestLocal<be<s32>> idx_arg(i);
+        const char* param_name = botw::abi::call<const char*>(kCharCtrlParamToText, idx_arg.ptr());
+        auto& param = mCharacterCtrlTable.mTables[0].params[i];
+        botw::GuestLocal<sead::SafeString> ss_name(param_name);
+        botw::GuestLocal<sead::SafeString> ss_label(param_name);
+        botw::GuestLocal<sead::SafeString> ss_meta(sead::SafeString::fromGuestAddr(0x10333ae1u));
+        param.initializeListNode(*ss_name, *ss_label, *ss_meta, &mCharacterCtrlTable.mTables[0]);
+        param.mValue = default_val;
+    }
+
+    auto* handle = botw::abi::call<res::Handle*>(kOperatorNewHeap,
+                                                 static_cast<u32>(sizeof(res::Handle)), heap, 4u);
+    if (handle)
+        handle = botw::abi::call<res::Handle*>(kHandleCtor, handle);
+    mCharacterCtrlTable.mResHandle = handle;
+
+    void* archive_data = loadCharacterCtrlTableRes();
+    botw::GuestLocal<agl::utl::ResParameterArchive> archive;
+    archive->mData = archive_data;
+    botw::abi::call<void>(kApplyCharCtrlTableArchive, this, &mCharacterCtrlTable, archive.ptr());
+#else
+    (void)heap;
+#endif
+}
+
 void SystemData::loadRagdollCtrlKeyList(sead::Heap* heap) {
 #if BOTW_GUEST_LAYOUT
     auto* handle = botw::abi::call<res::Handle*>(kOperatorNewHeap,
@@ -175,5 +282,6 @@ BOTW_EXPORT(0x038dc908, &SystemData::loadMaterialTableRes);
 BOTW_EXPORT(0x038dca04, &SystemData::loadSubMaterialTableRes);
 BOTW_EXPORT(0x038dcbd8, &SystemData::loadContactInfoTableRes);
 BOTW_EXPORT(0x038dce58, &SystemData::loadCharacterCtrlTableRes);
+BOTW_EXPORT(0x038dcf54, &SystemData::loadCharacterCtrlTable);
 
 } // namespace ksys::phys

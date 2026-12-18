@@ -48,4 +48,22 @@ struct ClothParam : public PhysParameterObj {
 };
 BOTW_CHECK_SIZE(ClothParam, 0xc4);
 
+struct ClothHeaderParam : public PhysParameterObj {
+    ClothHeaderParam();
+
+    agl::utl::Parameter<sead::SafeString> cloth_setup_file_path;
+    agl::utl::Parameter<s32> cloth_num;
+    sead::FixedSafeString<64> cloth_setup_file_path_str;
+};
+BOTW_CHECK_SIZE(ClothHeaderParam, 0x8c);
+
+struct ClothSetParam : public agl::utl::IParameterList {
+    ClothSetParam();
+
+    ClothHeaderParam header;
+    ClothSubWindParam sub_wind;
+    sead::Buffer<ClothParam> params;
+};
+BOTW_CHECK_SIZE(ClothSetParam, 0x10c);
+
 } // namespace ksys::phys

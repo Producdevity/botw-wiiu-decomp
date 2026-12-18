@@ -33,6 +33,7 @@ class Manager {
         DisableRevival = 0x40000u,
     };
 
+    void init(sead::Heap* heap, sead::Framework* framework);
     void loadShopGameDataInfo(const sead::SafeString& path);
     u32 getRevivalFlagHandle(const sead::SafeString& actor_name,
                              const map::MubinIter* mubin_iter) const;
@@ -41,38 +42,60 @@ class Manager {
     void startSyncOnLoadEnd();
 
     gptr<const void> mVtable;
-    BOTW_PAD(0x04, 0x6b0);
+    BOTW_PAD(0x04, 0x1c);
+    gptr<sead::Heap> mHeap;
+    gptr<sead::Heap> mSaveAreaHeap;
+    gptr<sead::Heap> mComHeap;
+    BOTW_PAD(0x2c, 0x688);
     u8 mShopGameDataInfoHandle[0x30];
     ByamlIterStorage mShopAreaInfoValues;
     gptr<const void> mShopAreaInfoHashes;
     ByamlIterStorage mShopSoldOutInfoValues;
     gptr<const void> mShopSoldOutInfoHashes;
-    BOTW_PAD(0x6fc, 0x10);
+    gptr<gptr<TriggerParam>> mParamBufferPtr2;
+    gptr<gptr<TriggerParam>> mFlagBufferPtr2;
+    BOTW_PAD(0x704, 0x08);
     gptr<gptr<TriggerParam>> mParamBufferPtr;
-    BOTW_PAD(0x710, 0x10);
+    gptr<gptr<TriggerParam>> mFlagBufferPtr1;
+    BOTW_PAD(0x714, 0x08);
+    gptr<void> mLogBuf;
     gptr<TriggerParam> mFlagBuffer1;
     gptr<TriggerParam> mFlagBuffer;
     gptr<TriggerParam> mRetryBuffer;
     gptr<TriggerParam> mGimmickResetBuffer;
     be<u32> mBitFlags;
-    BOTW_PAD(0x734, 0x0c);
+    BOTW_PAD(0x734, 0x08);
+    be<u32> mField73c;
     be<u32> mFlagHandleVersion;
-    BOTW_PAD(0x744, 0x80);
+    BOTW_PAD(0x744, 0x20);
+    u8 mCriticalSection[0x48];
+    gptr<void> mInitCallback;
+    BOTW_PAD(0x7b0, 0x14);
     gptr<void> mMapNameProvider;
     BOTW_PAD(0x7c8, 0x50);
     be<s32> mSyncStep;
 };
+BOTW_CHECK_OFFSET(Manager, mHeap, 0x20);
+BOTW_CHECK_OFFSET(Manager, mSaveAreaHeap, 0x24);
+BOTW_CHECK_OFFSET(Manager, mComHeap, 0x28);
 BOTW_CHECK_OFFSET(Manager, mShopGameDataInfoHandle, 0x6b4);
 BOTW_CHECK_OFFSET(Manager, mShopAreaInfoValues, 0x6e4);
 BOTW_CHECK_OFFSET(Manager, mShopAreaInfoHashes, 0x6ec);
 BOTW_CHECK_OFFSET(Manager, mShopSoldOutInfoValues, 0x6f0);
 BOTW_CHECK_OFFSET(Manager, mShopSoldOutInfoHashes, 0x6f8);
+BOTW_CHECK_OFFSET(Manager, mParamBufferPtr2, 0x6fc);
+BOTW_CHECK_OFFSET(Manager, mFlagBufferPtr2, 0x700);
 BOTW_CHECK_OFFSET(Manager, mParamBufferPtr, 0x70c);
+BOTW_CHECK_OFFSET(Manager, mFlagBufferPtr1, 0x710);
+BOTW_CHECK_OFFSET(Manager, mLogBuf, 0x71c);
 BOTW_CHECK_OFFSET(Manager, mFlagBuffer1, 0x720);
 BOTW_CHECK_OFFSET(Manager, mFlagBuffer, 0x724);
 BOTW_CHECK_OFFSET(Manager, mRetryBuffer, 0x728);
 BOTW_CHECK_OFFSET(Manager, mBitFlags, 0x730);
+BOTW_CHECK_OFFSET(Manager, mField73c, 0x73c);
 BOTW_CHECK_OFFSET(Manager, mFlagHandleVersion, 0x740);
+BOTW_CHECK_OFFSET(Manager, mCriticalSection, 0x764);
+BOTW_CHECK_OFFSET(Manager, mInitCallback, 0x7ac);
 BOTW_CHECK_OFFSET(Manager, mMapNameProvider, 0x7c4);
 BOTW_CHECK_OFFSET(Manager, mSyncStep, 0x818);
 

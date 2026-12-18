@@ -60,7 +60,16 @@ class SystemData {
     static constexpr u32 kOperatorNewHeap = 0x0308e5a0u;
     static constexpr u32 kSafeStringAssign = 0x030b0cb8u;
     static constexpr u32 kContactLayerToText = 0x0332ec90u;
+    static constexpr u32 kCharCtrlParamToText = 0x0332f278u;
     static constexpr u32 kApplyLayerTableArchive = 0x038dc57cu;
+    static constexpr u32 kApplyCharCtrlTableArchive = 0x038dce28u;
+    static constexpr u32 kGetGlobalLock = 0x030ac724u;
+    static constexpr u32 kCriticalSectionLock = 0x030bb668u;
+    static constexpr u32 kCriticalSectionUnlock = 0x030bb69cu;
+    static constexpr u32 kBufferedSafeStringInit = 0x030b0fbcu;
+    static constexpr u32 kMemMove = 0x04004fd0u;
+    static constexpr u32 kRegisterDtor = 0x0420ce6cu;
+    static constexpr u32 kInitStaticName = 0x030ac648u;
 
     template <typename Table, s32 Count> struct Tables {
         Table mTables[Count];
@@ -80,6 +89,7 @@ class SystemData {
     BOTW_CHECK_OFFSET(CharCtrlTables, mResHandle, 0x40c);
 
     void loadLayerTable(sead::Heap* heap, GroupFilter* filter, s32 type);
+    void loadCharacterCtrlTable(sead::Heap* heap);
     void loadRagdollCtrlKeyList(sead::Heap* heap);
 
     void* loadLayerTableRes(const LayerMatrix& matrix, s32 type);

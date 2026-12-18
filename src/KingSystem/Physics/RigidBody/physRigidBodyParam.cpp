@@ -154,6 +154,154 @@ RigidBodyParamInfo::RigidBodyParamInfo()
 #endif
 }
 
+void RigidBodyParamInfo::postRead_() {
+#if BOTW_GUEST_LAYOUT
+    constexpr u32 kVecDtor = 0x0420cd64u;
+    constexpr u32 kSubMatEntryDtor = 0x0349dbf0u;
+    constexpr u32 kBufferedSafeStringInit = 0x030b0fbcu;
+    constexpr u32 kAddGroundHitMask = 0x034b9fd8u;
+
+    const auto calc_len = [](const char* str) -> s32 {
+        constexpr s32 kMaxLen = 0x80000;
+        s32 len = 0;
+        while (str[len] != '\0') {
+            ++len;
+            if (len > kMaxLen)
+                return 0;
+        }
+        return len;
+    };
+
+    const auto equals_str = [](const sead::SafeString& lhs_ss,
+                               const sead::SafeString& rhs_ss) -> bool {
+        lhs_ss.callAssureTermination();
+        lhs_ss.callAssureTermination();
+        const u32 lhs_raw = lhs_ss.mStringTop.raw();
+        rhs_ss.callAssureTermination();
+        const u32 rhs_raw = rhs_ss.mStringTop.raw();
+        if (lhs_raw == rhs_raw)
+            return true;
+        const char* lhs = lhs_ss.cstr();
+        const char* rhs = rhs_ss.cstr();
+        constexpr s32 kMaxLen = 0x80001;
+        for (s32 i = 0; i < kMaxLen; ++i) {
+            if (lhs[i] != rhs[i])
+                return false;
+            if (lhs[i] == '\0')
+                return true;
+        }
+        return false;
+    };
+
+    const auto* navmesh_table = botw::guest_to_host<const be<u32>>(0x102cac24u);
+    for (s32 i = 0; i < 20; ++i) {
+        botw::GuestLocal<sead::SafeString> target(
+            sead::SafeString::fromGuestAddr(static_cast<u32>(navmesh_table[i])));
+        if (equals_str(navmesh.mValue, *target)) {
+            navmesh_val = i;
+            break;
+        }
+    }
+
+    navmesh_sub_material_val = 21;
+
+    struct SubMatEntry {
+        sead::SafeString name;
+        be<s32> value;
+    };
+    BOTW_CHECK_SIZE(SubMatEntry, 12);
+    struct SubMatTable {
+        SubMatEntry entries[6];
+    };
+    botw::GuestLocal<SubMatTable> sub_mats;
+    static constexpr u32 kSubMatNames[6] = {
+        0x102cac04u, 0x102cabf4u, 0x102cabe8u, 0x102cabe0u, 0x102cac14u, 0x102cabfcu,
+    };
+    for (s32 i = 0; i < 6; ++i) {
+        sub_mats->entries[i].name = sead::SafeString::fromGuestAddr(kSubMatNames[i]);
+        sub_mats->entries[i].value = 15 + i;
+    }
+
+    for (s32 i = 0; i < 6; ++i) {
+        if (equals_str(navmesh_sub_material.mValue, sub_mats->entries[i].name)) {
+            navmesh_sub_material_val = sub_mats->entries[i].value;
+            break;
+        }
+    }
+
+    ground_hit_mask = 0u;
+    if (use_ground_hit_type_mask.mValue && ground_hit_type_mask.mValue.cstr()[0] != '\0') {
+        botw::GuestLocal<sead::FixedSafeString<64>> token(sead::SafeString::NoInitTag{});
+        token->mStringTop = token->mBuffer;
+        token->mVtable = gptr<const void>::from_raw(0x10263950u);
+        token->mBufferSize = 64;
+        botw::abi::call<void>(kBufferedSafeStringInit, token.ptr());
+        token->mBuffer[0] = '\0';
+        token->mVtable = gptr<const void>::from_raw(0x102ca474u);
+
+        botw::GuestLocal<sead::SafeString> delim(sead::SafeString::fromGuestAddr(0x102cabf0u));
+
+        ground_hit_type_mask.mValue.callAssureTermination();
+        const s32 total_len = calc_len(ground_hit_type_mask.mValue.cstr());
+        const s32 end_idx = total_len + 1;
+        s32 cur_idx = 0;
+
+        while (cur_idx != end_idx) {
+            ground_hit_type_mask.mValue.callAssureTermination();
+            const s32 cur_len = calc_len(ground_hit_type_mask.mValue.cstr());
+            if (cur_idx >= 0 && cur_idx <= cur_len) {
+                token->callAssureTermination();
+                const s32 max_chars = static_cast<s32>(token->mBufferSize) - 1;
+                char* out_buf = const_cast<char*>(token->cstr());
+                s32 out_pos = 0;
+                s32 next_idx = cur_idx + 1;
+                s32 scan_idx = cur_idx;
+                bool terminated = false;
+                while (out_pos <= max_chars) {
+                    const char ch = ground_hit_type_mask.mValue.cstr()[scan_idx];
+                    if (ch == '\0') {
+                        out_buf[out_pos] = '\0';
+                        cur_idx = next_idx;
+                        terminated = true;
+                        break;
+                    }
+                    delim->callAssureTermination();
+                    const char* dstr = delim->cstr();
+                    bool is_delim = false;
+                    constexpr s32 kMaxDelim = 0x80001;
+                    for (s32 di = 0; di < kMaxDelim; ++di) {
+                        if (dstr[di] == '\0')
+                            break;
+                        if (dstr[di] == ch) {
+                            is_delim = true;
+                            break;
+                        }
+                    }
+                    if (is_delim) {
+                        out_buf[out_pos] = '\0';
+                        cur_idx = next_idx;
+                        terminated = true;
+                        break;
+                    }
+                    out_buf[out_pos] = ch;
+                    ++out_pos;
+                    ++next_idx;
+                    ++scan_idx;
+                }
+                (void)terminated;
+            }
+            if (token->cstr()[0] != '\0') {
+                ground_hit_mask = botw::abi::call<u32>(
+                    kAddGroundHitMask, static_cast<u32>(ground_hit_mask), token.ptr());
+            }
+        }
+    }
+
+    botw::abi::call<void>(kVecDtor, sub_mats.ptr(), 6u, 12u, kSubMatEntryDtor, 0u, 0u);
+#endif
+}
+
+BOTW_EXPORT(0x0349d4d4, &RigidBodyParamInfo::postRead_);
 BOTW_EXPORT(0x0349db8c, &destroyRigidBodySafeString);
 BOTW_EXPORT(0x0349dba0, &constructRigidBodySafeString);
 BOTW_EXPORT(0x0349dc10, &constructRigidBodyParam<bool, RigidBodyParamInfo::kParamBoolVtable>);

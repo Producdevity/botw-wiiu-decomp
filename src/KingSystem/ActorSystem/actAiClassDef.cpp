@@ -19,14 +19,17 @@ class AIClassDef {
     BOTW_CHECK_SIZE(Entry, 0x0c);
 
     struct Data {
-        BOTW_PAD(0x00, 0x38);
-        sead::Buffer<Entry> mQueries;
-        BOTW_PAD(0x40, 0x10);
+        bool load(sead::Heap* heap);
+
+        u8 mIters[4][0x08];
+        sead::Buffer<Entry> mEntries[4];
+        be<s32> mKeyIndices[4];
         be<s32> mField50;
         u8 mRootIter[0x08];
     };
     BOTW_CHECK_SIZE(Data, 0x5c);
-    BOTW_CHECK_OFFSET(Data, mQueries, 0x38);
+    BOTW_CHECK_OFFSET(Data, mEntries, 0x20);
+    BOTW_CHECK_OFFSET(Data, mKeyIndices, 0x40);
     BOTW_CHECK_OFFSET(Data, mField50, 0x50);
     BOTW_CHECK_OFFSET(Data, mRootIter, 0x54);
 
@@ -141,7 +144,7 @@ bool AIClassDef::isSystemQuery(const sead::SafeString& name) const {
     if (!data)
         return *result != 0u;
 
-    const s32 count = static_cast<s32>(data->mQueries.mSize);
+    const s32 count = static_cast<s32>(data->mEntries[3].mSize);
     if (count == 0)
         return *result != 0u;
 
@@ -151,8 +154,8 @@ bool AIClassDef::isSystemQuery(const sead::SafeString& name) const {
     bool matched = false;
     while (lo < hi) {
         const s32 mid = static_cast<s32>(static_cast<u32>(lo) + static_cast<u32>(hi)) / 2;
-        const u32 entry_addr =
-            data->mQueries.mBuffer.raw() + static_cast<u32>(mid) * static_cast<u32>(sizeof(Entry));
+        const u32 entry_addr = data->mEntries[3].mBuffer.raw() +
+                               static_cast<u32>(mid) * static_cast<u32>(sizeof(Entry));
         const s32 cmp =
             botw::abi::call<s32>(kCompareEntry, botw::guest_to_host<void>(entry_addr), hash.ptr());
         if (cmp < 0) {
@@ -167,8 +170,8 @@ bool AIClassDef::isSystemQuery(const sead::SafeString& name) const {
     }
 
     if (!matched) {
-        const u32 entry_addr =
-            data->mQueries.mBuffer.raw() + static_cast<u32>(lo) * static_cast<u32>(sizeof(Entry));
+        const u32 entry_addr = data->mEntries[3].mBuffer.raw() +
+                               static_cast<u32>(lo) * static_cast<u32>(sizeof(Entry));
         if (botw::abi::call<s32>(kCompareEntry, botw::guest_to_host<void>(entry_addr),
                                  hash.ptr()) == 0) {
             found = lo;
@@ -176,8 +179,8 @@ bool AIClassDef::isSystemQuery(const sead::SafeString& name) const {
     }
 
     if (found >= 0) {
-        const u32 base = data->mQueries.mBuffer.raw();
-        const u32 addr = static_cast<u32>(found) < static_cast<u32>(data->mQueries.mSize)
+        const u32 base = data->mEntries[3].mBuffer.raw();
+        const u32 addr = static_cast<u32>(found) < static_cast<u32>(data->mEntries[3].mSize)
                              ? base + static_cast<u32>(found) * static_cast<u32>(sizeof(Entry))
                              : base;
         auto* entry = botw::guest_to_host<Entry>(addr);
@@ -192,6 +195,82 @@ bool AIClassDef::isSystemQuery(const sead::SafeString& name) const {
 #endif
 }
 
+bool AIClassDef::Data::load(sead::Heap* heap) {
+#if BOTW_GUEST_LAYOUT
+    constexpr u32 kByamlTryGetIterByKey = 0x0396c2bcu;
+    constexpr u32 kByamlGetKeyIndex = 0x0396bff0u;
+    constexpr u32 kByamlIsValid = 0x0396bf60u;
+    constexpr u32 kByamlGetSize = 0x0396ce3cu;
+    constexpr u32 kByamlIterCtor = 0x0396bd98u;
+    constexpr u32 kByamlTryGetIterAndKeyName = 0x0396ca28u;
+    constexpr u32 kCalcStringHash = 0x030c5d30u;
+    constexpr u32 kSortEntries = 0x037bbc58u;
+    constexpr u32 kSortCompareFn = 0x037bbc2cu;
+
+    const auto* iter_names = botw::guest_to_host<const sead::Buffer<gptr<const char>>>(0x105802e4u);
+    for (u32 i = 0; i < 4u; ++i) {
+        const char* key = (*iter_names)[i];
+        botw::abi::call<bool>(kByamlTryGetIterByKey, mRootIter, mIters[i], key);
+    }
+
+    const auto* key_names = botw::guest_to_host<const sead::Buffer<gptr<const char>>>(0x105802d4u);
+    for (u32 i = 0; i < 4u; ++i) {
+        const char* key = (*key_names)[i];
+        mKeyIndices[i] = botw::abi::call<s32>(kByamlGetKeyIndex, mRootIter, key);
+    }
+
+    mField50 = botw::abi::call<s32>(kByamlGetKeyIndex, mRootIter,
+                                    botw::guest_to_host<const char>(0x1031b86cu));
+
+    {
+        const u32 heap_vtbl =
+            *botw::guest_to_host<const be<u32>>(botw::host_to_guest(heap) + 0x0cu);
+        const u32 free_sz_fn = *botw::guest_to_host<const be<u32>>(heap_vtbl + 0x7cu);
+        botw::abi::call<void>(free_sz_fn, heap);
+    }
+
+    for (u32 i = 0; i < 4u; ++i) {
+        if (!botw::abi::call<bool>(kByamlIsValid, mIters[i]))
+            continue;
+        const s32 count = botw::abi::call<s32>(kByamlGetSize, mIters[i]);
+        if (count <= 0)
+            continue;
+
+        const u32 heap_vtbl =
+            *botw::guest_to_host<const be<u32>>(botw::host_to_guest(heap) + 0x0cu);
+        const u32 alloc_fn = *botw::guest_to_host<const be<u32>>(heap_vtbl + 0x34u);
+        auto* buf = botw::abi::call<Entry*>(
+            alloc_fn, heap, static_cast<u32>(count) * static_cast<u32>(sizeof(Entry)), 4);
+        if (buf) {
+            for (s32 j = 0; j < count; ++j)
+                botw::abi::call<void>(kByamlIterCtor, buf[j].iter);
+            mEntries[i].mBuffer = buf;
+            mEntries[i].mSize = count;
+        }
+        if (!mEntries[i].mBuffer)
+            continue;
+
+        for (s32 j = 0; j < count; ++j) {
+            auto& entry = mEntries[i][static_cast<u32>(j)];
+            entry.hash = 0u;
+            botw::GuestLocal<gptr<const char>> key_name(nullptr);
+            if (botw::abi::call<bool>(kByamlTryGetIterAndKeyName, mIters[i], entry.iter,
+                                      key_name.ptr(), j)) {
+                mEntries[i][static_cast<u32>(j)].hash =
+                    botw::abi::call<u32>(kCalcStringHash, key_name->get());
+            }
+        }
+
+        botw::abi::call<void>(kSortEntries, &mEntries[i], kSortCompareFn, 0, count - 1);
+    }
+    return true;
+#else
+    (void)heap;
+    return true;
+#endif
+}
+
+BOTW_EXPORT(0x037b9f70, &AIClassDef::Data::load);
 BOTW_EXPORT(0x037ba2e8, &AIClassDef::init);
 BOTW_EXPORT(0x037ba510, &AIClassDef::isSystemQuery);
 

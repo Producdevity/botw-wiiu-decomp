@@ -24,12 +24,54 @@ class Manager {
     static constexpr u32 kResHandleLoad = 0x037e63a4u;
     static constexpr u32 kHasFile = 0x031659e8u;
     static constexpr u32 kCheckPathPrefixes = 0x03165e0cu;
+    static constexpr u32 kIsAocDungeonPack = 0x03165c2cu;
+    static constexpr u32 kIsAocMovie = 0x03167358u;
+    static constexpr u32 kMemMove = 0x04004fd0u;
 
     void loadVersionFile();
     sead::FileDevice* getFileDeviceForStaticCompound(const sead::SafeString& path) const;
+    sead::FileDevice* getFileDeviceForTeraMesh(const sead::SafeString& path) const;
     sead::FileDevice* getFileDeviceForNavMesh(const sead::SafeString& path) const;
+    sead::FileDevice* getFileDeviceForTerrain(const sead::SafeString& path) const;
+    sead::FileDevice* getFileDeviceForGame(const sead::SafeString& path) const;
+    sead::FileDevice* getFileDeviceForUI(const sead::SafeString& path) const;
+    sead::FileDevice* getFileDeviceForDungeonPack(const sead::SafeString& path) const;
+    bool changeMoviePath(sead::BufferedSafeString* path) const;
 
   private:
+    static s32 calcStringLength(const char* str) {
+        constexpr s32 kMaxLength = 0x80000;
+        s32 len = 0;
+        while (str[len] != '\0') {
+            ++len;
+            if (len > kMaxLength)
+                return 0;
+        }
+        return len;
+    }
+
+    static bool startsWith(const char* str, const char* prefix) {
+        for (s32 i = 0; prefix[i] != '\0'; ++i) {
+            if (str[i] != prefix[i])
+                return false;
+        }
+        return true;
+    }
+
+    sead::FileDevice* getFileDeviceWithPrefix(const sead::SafeString& path, u32 min_version,
+                                              u32 prefix_addr) const {
+        if ((static_cast<u32>(mVersion) >> 8) < min_version)
+            return nullptr;
+#if BOTW_GUEST_LAYOUT
+        const char* prefix = botw::guest_to_host<const char>(prefix_addr);
+        if (startsWith(path.cstr(), prefix))
+            return mFileDevice;
+#else
+        (void)path;
+        (void)prefix_addr;
+#endif
+        return nullptr;
+    }
     sead::FileDevice* getFileDeviceWithPrefixes(const sead::SafeString& path, u32 p0, u32 p1,
                                                 u32 p2, u32 p3) const {
         if ((static_cast<u32>(mVersion) >> 8) < 2u)
@@ -104,12 +146,115 @@ sead::FileDevice* Manager::getFileDeviceForStaticCompound(const sead::SafeString
     return getFileDeviceWithPrefixes(path, 0x10289534u, 0x1028954cu, 0x10289570u, 0x1028959cu);
 }
 
+sead::FileDevice* Manager::getFileDeviceForTeraMesh(const sead::SafeString& path) const {
+    return getFileDeviceWithPrefix(path, 2u, 0x102895c0u);
+}
+
 sead::FileDevice* Manager::getFileDeviceForNavMesh(const sead::SafeString& path) const {
     return getFileDeviceWithPrefixes(path, 0x10289628u, 0x102895e4u, 0x102895f8u, 0x10289614u);
 }
 
+sead::FileDevice* Manager::getFileDeviceForTerrain(const sead::SafeString& path) const {
+    return getFileDeviceWithPrefix(path, 2u, 0x10289634u);
+}
+
+sead::FileDevice* Manager::getFileDeviceForGame(const sead::SafeString& path) const {
+    return getFileDeviceWithPrefix(path, 2u, 0x10289648u);
+}
+
+sead::FileDevice* Manager::getFileDeviceForUI(const sead::SafeString& path) const {
+    return getFileDeviceWithPrefix(path, 3u, 0x10289658u);
+}
+
+sead::FileDevice* Manager::getFileDeviceForDungeonPack(const sead::SafeString& path) const {
+    if ((static_cast<u32>(mVersion) >> 8) < 3u)
+        return nullptr;
+    sead::FileDevice* dev = mFileDevice;
+#if BOTW_GUEST_LAYOUT
+    botw::GuestLocal<sead::SafeString> prefix(sead::SafeString::fromGuestAddr(0x102896e4u));
+    prefix->callAssureTermination();
+    const s32 prefix_len = calcStringLength(prefix->cstr());
+    if (!startsWith(path.cstr(), prefix->cstr()))
+        return nullptr;
+
+    path.callAssureTermination();
+    const s32 path_len = calcStringLength(path.cstr());
+    botw::GuestLocal<sead::SafeString> sub;
+    if (prefix_len < 0 || prefix_len > path_len) {
+        sub->mStringTop = botw::global_at<gptr<const char>, 0x10549fecu>();
+    } else {
+        sub->mStringTop =
+            gptr<const char>::from_raw(path.mStringTop.raw() + static_cast<u32>(prefix_len));
+    }
+
+    const char* dungeon_prefix = botw::guest_to_host<const char>(0x102896dcu);
+    if (!startsWith(sub->cstr(), dungeon_prefix))
+        return dev;
+
+    return botw::abi::call<s32>(kIsAocDungeonPack, sub.ptr()) != 0 ? dev : nullptr;
+#else
+    (void)path;
+    (void)dev;
+    return nullptr;
+#endif
+}
+
+bool Manager::changeMoviePath(sead::BufferedSafeString* path) const {
+    if ((static_cast<u32>(mVersion) >> 8) < 3u)
+        return false;
+#if BOTW_GUEST_LAYOUT
+    botw::GuestLocal<sead::SafeString> prefix(sead::SafeString::fromGuestAddr(0x10289700u));
+    prefix->callAssureTermination();
+    const s32 prefix_len = calcStringLength(prefix->cstr());
+    if (!startsWith(path->cstr(), prefix->cstr()))
+        return false;
+
+    path->callAssureTermination();
+    const s32 path_len = calcStringLength(path->cstr());
+    botw::GuestLocal<sead::SafeString> sub;
+    if (prefix_len < 0 || prefix_len > path_len) {
+        sub->mStringTop = botw::global_at<gptr<const char>, 0x10549fecu>();
+    } else {
+        sub->mStringTop =
+            gptr<const char>::from_raw(path->mStringTop.raw() + static_cast<u32>(prefix_len));
+    }
+
+    if (botw::abi::call<s32>(kIsAocMovie, sub.ptr()) == 0)
+        return false;
+
+    botw::GuestLocal<sead::SafeString> aoc_prefix(sead::SafeString::fromGuestAddr(0x10289708u));
+    aoc_prefix->callAssureTermination();
+    s32 aoc_len = calcStringLength(aoc_prefix->cstr());
+
+    path->callAssureTermination();
+    s32 cur_len = calcStringLength(path->cstr());
+    const s32 buf_size = path->mBufferSize;
+    if (aoc_len >= buf_size - cur_len) {
+        if (aoc_len >= buf_size)
+            aoc_len = buf_size - 1;
+        cur_len = buf_size - aoc_len - 1;
+    }
+
+    const u32 buf_addr = path->mStringTop.raw();
+    botw::abi::call<void>(kMemMove, buf_addr + static_cast<u32>(aoc_len), buf_addr, cur_len, 0);
+    aoc_prefix->callAssureTermination();
+    botw::abi::call<void>(kMemMove, buf_addr, aoc_prefix->mStringTop.raw(), aoc_len, 0);
+    *botw::guest_to_host<char>(buf_addr + static_cast<u32>(aoc_len + cur_len)) = '\0';
+    return true;
+#else
+    (void)path;
+    return false;
+#endif
+}
+
 BOTW_EXPORT(0x031641f8, &Manager::loadVersionFile);
 BOTW_EXPORT(0x031666e8, &Manager::getFileDeviceForStaticCompound);
+BOTW_EXPORT(0x031667e4, &Manager::getFileDeviceForTeraMesh);
 BOTW_EXPORT(0x03166880, &Manager::getFileDeviceForNavMesh);
+BOTW_EXPORT(0x0316697c, &Manager::getFileDeviceForTerrain);
+BOTW_EXPORT(0x03166a18, &Manager::getFileDeviceForGame);
+BOTW_EXPORT(0x03166ab4, &Manager::getFileDeviceForUI);
+BOTW_EXPORT(0x0316709c, &Manager::getFileDeviceForDungeonPack);
+BOTW_EXPORT(0x031673a8, &Manager::changeMoviePath);
 
 } // namespace ksys::aoc

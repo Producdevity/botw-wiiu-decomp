@@ -4,6 +4,7 @@
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
 #include "math/seadVector.h"
+#include "prim/seadSafeString.h"
 
 namespace sead {
 class Heap;
@@ -60,9 +61,25 @@ class InfoData {
     };
     BOTW_CHECK_OFFSET(Locators, locators, 0x04);
 
+    struct RecipeItem {
+        sead::FixedSafeString<64> name;
+        be<s32> count;
+    };
+    BOTW_CHECK_SIZE(RecipeItem, 0x50);
+    BOTW_CHECK_OFFSET(RecipeItem, count, 0x4c);
+
+    struct RecipeInfo {
+        be<s32> num;
+        RecipeItem items[3];
+    };
+    BOTW_CHECK_SIZE(RecipeInfo, 0xf4);
+    BOTW_CHECK_OFFSET(RecipeInfo, items, 0x04);
+
     void init(u8* data, sead::Heap* heap, sead::Heap* debug_heap);
+    bool logFailure(const sead::SafeString& actor) const;
     s32 getTerrainTextures(const char* actor, u8* out_textures) const;
     void getModelInfo(const char* actor, ModelInfo& info) const;
+    void getRecipeInfo(const char* actor, RecipeInfo& info) const;
     void getHomeAreas(const char* actor, gptr<const char>* out_areas) const;
     void getLocators(const char* actor, Locators& info) const;
 
