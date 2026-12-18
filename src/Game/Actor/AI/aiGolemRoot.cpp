@@ -36,7 +36,70 @@ BOTW_CHECK_OFFSET(GolemWorldMgrView, mState63C, 0x63c);
 
 f32 quietCopyF32(f32 v) { return static_cast<f32>(static_cast<f64>(v)); }
 
+using GolemActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10486b78u, 0x10486b7cu, 0x10103378u>;
+using GolemEnemyTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x10103368u>;
+
+[[maybe_unused]] void enableBreakContactTree(void* actor) {
+    void* key = botw::abi::call<void*>(0x033a4318u);
+    virtualCall<void>(key, 0x4u, 2u);
+    void* list =
+        botw::abi::call<void*>(0x037a7ef0u, actor, static_cast<u32>(fieldAt<be<u32>>(key, 0x0u)));
+    if (list == nullptr)
+        return;
+    for (s32 i = 0; i < static_cast<s32>(fieldAt<be<s32>>(list, 0xcu)); ++i) {
+        const u32 count = static_cast<u32>(fieldAt<be<s32>>(list, 0xcu));
+        void* body = (static_cast<u32>(i) < count)
+                         ? rawPtr(fieldAt<gptr<void>>(rawPtr(fieldAt<gptr<void>>(list, 0x14u)),
+                                                      static_cast<u32>(i) * 4u))
+                         : nullptr;
+        if (body != nullptr)
+            botw::abi::call<void>(0x0295157cu, body, 0, 0, 0, 0, 0, 1);
+    }
+}
+
 } // namespace
+
+bool GolemRoot::init_(sead::Heap* heap) {
+    if (!botw::abi::call<bool>(0x02662d40u, this, heap))
+        return false;
+    if (!botw::abi::call<bool>(0x02660cacu, this, heap) && !botw::abi::call<bool>(0x0294ba8cu))
+        return false;
+
+    botw::abi::call<void>(0x02660274u, mSub1F4, rawPtr(mActor), rawPtr(mGolemClimbedTime_a),
+                          rawPtr(mClimbFinishTime_s), rawPtr(mStandContactHeight_s));
+
+    if (void* phys = rawPtr(fieldAt<gptr<void>>(rawPtr(mActor), 0x3a0u)); phys != nullptr) {
+        const u32 layer = botw::abi::call<u32>(0x033a430cu);
+        if (void* list = botw::abi::call<void*>(0x034bcbbcu, phys, layer); list != nullptr) {
+            for (s32 i = 0; i < static_cast<s32>(fieldAt<be<s32>>(list, 0xcu)); ++i) {
+                const u32 count = static_cast<u32>(fieldAt<be<s32>>(list, 0xcu));
+                void* body =
+                    (static_cast<u32>(i) < count)
+                        ? rawPtr(fieldAt<gptr<void>>(rawPtr(fieldAt<gptr<void>>(list, 0x14u)),
+                                                     static_cast<u32>(i) * 4u))
+                        : nullptr;
+                if (body != nullptr) {
+                    auto& flags = fieldAt<be<u32>>(body, 0x50u);
+                    flags = static_cast<u32>(flags) | 0x200u;
+                }
+            }
+        }
+    }
+
+    if (static_cast<bool>(*rawPtr(mIsBreakContactTree_s)))
+        enableBreakContactTree(rawPtr(mActor));
+
+    if (void* golem = dynamicCast<GolemActorTypeNode>(rawPtr(mActor), 0xe8u); golem != nullptr) {
+        void* actor = rawPtr(mActor);
+        void* key = botw::abi::call<void*>(0x02c19610u);
+        virtualCall<void>(key, 0x4u, 2u);
+        const u32 body_id =
+            botw::abi::call<u32>(0x037a7f44u, actor, static_cast<u32>(fieldAt<be<u32>>(key, 0x0u)),
+                                 rodataStr<0x101033e0u>("TgtBody"));
+        fieldAt<be<u32>>(golem, 0xee8u) = body_id;
+    }
+    return true;
+}
 
 void GolemRoot::calc_() {
     botw::abi::call<void>(0x0266396cu, this);
@@ -103,6 +166,7 @@ void GolemRoot::loadParams_() {
     getAITreeVariable(&mGolemClimbedTime_a, "GolemClimbedTime");
 }
 
+BOTW_EXPORT(0x02660ea0, &GolemRoot::init_);
 BOTW_EXPORT(0x02661424, &GolemRoot::calc_);
 BOTW_EXPORT(0x02661618, &GolemRoot::leave_);
 BOTW_EXPORT(0x02661650, &GolemRoot::loadParams_);

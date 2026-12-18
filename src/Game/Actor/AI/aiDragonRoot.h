@@ -7,8 +7,10 @@ namespace uking::ai {
 
 class DragonRoot : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool reenter_(ksys::act::ai::ActionBase* other);
     void loadParams_();
+    bool handleMessage_(const ksys::Message& message);
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

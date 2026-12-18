@@ -45,8 +45,132 @@ BOTW_CHECK_OFFSET(PreyRootSubView, mField100, 0x100);
 bool PreyRoot::init_(sead::Heap* heap) {
     (void)heap;
     void* enemy = dynamicCast<EnemyTypeNode>(rawPtr(mActor), 0xE8u);
-    fieldAt<gptr<void>>(this, 0xD4u) = enemy;
+    mEnemyD4 = enemy;
     return enemy != nullptr;
+}
+
+void PreyRoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    void* enemy = rawPtr(mEnemyD4);
+    if (enemy == nullptr) {
+        aiSetFailed(this);
+        return;
+    }
+
+    mCanGrab = botw::abi::call<u8>(0x03394870u, enemy, 0xff2ecb67u);
+    if (void* sub38c = rawPtr(fieldAt<gptr<void>>(rawPtr(mEnemyD4), 0x38cu))) {
+        botw::abi::call<void>(0x0317f638u, sub38c);
+        const s32 type = fieldAt<be<s32>>(sub38c, 0x264u);
+        fieldAt<be<u32>>(sub38c, 0x260u) = 0x00010201u;
+        if (type == 32)
+            fieldAt<be<u32>>(sub38c, 0x260u) = 0x00010211u;
+    }
+
+    void* phys = botw::abi::call<void*>(0x037966a8u, rawPtr(mEnemyD4));
+    void* nav = virtualCall<void*>(rawPtr(mEnemyD4), 0xe8u, 44u);
+    if (phys != nullptr && nav != nullptr) {
+        botw::GuestLocal<sead::Vector3f> offset;
+        if (botw::abi::call<u32>(0x0330cb1cu, phys, 0u, 0u, offset.ptr()) != 0u) {
+            const f32 ox = offset->x;
+            const f32 oy = offset->y;
+            const f32 oz = offset->z;
+            if (ox == ox && oy == oy && oz == oz) {
+                void* lock = static_cast<u8*>(nav) + 0x198u;
+                botw::abi::call<void>(0x030bb668u, lock);
+                fieldAt<be<f32>>(nav, 0x238u) = offset->x;
+                fieldAt<be<f32>>(nav, 0x23cu) = offset->y;
+                fieldAt<be<f32>>(nav, 0x240u) = offset->z;
+                botw::abi::call<void>(0x030bb69cu, lock);
+            }
+        }
+        botw::abi::call<void>(0x0344f14cu, phys, 1u);
+        if (void* ctrl = rawPtr(fieldAt<gptr<void>>(rawPtr(mEnemyD4), 0xc28u))) {
+            if (botw::abi::call<u32>(0x03394870u, rawPtr(mActor), 0xfa5c683eu) != 0u) {
+                fieldAt<be<f32>>(ctrl, 0x24u) = 0.3490999937057495f;
+                fieldAt<be<f32>>(ctrl, 0x28u) = -0.3490999937057495f;
+                fieldAt<be<f32>>(ctrl, 0x2cu) = 0.06981000304222107f;
+                fieldAt<be<f32>>(ctrl, 0x30u) = 0.06981000304222107f;
+                botw::abi::call<void>(0x032e368cu, ctrl, 0.0f);
+            } else {
+                fieldAt<be<f32>>(ctrl, 0x24u) = 0.61080002784729f;
+                fieldAt<be<f32>>(ctrl, 0x28u) = -0.61080002784729f;
+                fieldAt<be<f32>>(ctrl, 0x2cu) = 0.10471999645233154f;
+                fieldAt<be<f32>>(ctrl, 0x30u) = 0.10471999645233154f;
+                botw::abi::call<void>(0x032e368cu, ctrl, 0.0f);
+            }
+        } else {
+            botw::abi::call<void>(0x0344eb70u, phys, 0.0f);
+        }
+        if (static_cast<bool>(*rawPtr(mIsUseWeakForcePushOutside_s))) {
+            auto& pflags = fieldAt<be<u32>>(phys, 0xe8u);
+            pflags = static_cast<u32>(pflags) | 0x00080000u;
+        }
+    }
+
+    botw::GuestLocal<sead::SafeString> grab_key(rodataStr<0x10139850u>("Grab"));
+    if (mCanGrab != 0u) {
+        botw::abi::call<void>(0x0339bd18u, rawPtr(mEnemyD4), grab_key.ptr());
+    } else {
+        botw::abi::call<void>(0x0339bd38u, rawPtr(mEnemyD4), grab_key.ptr());
+    }
+
+    if (virtualCall<void*>(rawPtr(mEnemyD4), 0xe8u, 130u) != nullptr) {
+        void* sub130 = virtualCall<void*>(rawPtr(mEnemyD4), 0xe8u, 130u);
+        botw::abi::call<void>(0x0331e264u, static_cast<u8*>(sub130) + 0x100u);
+    }
+
+    if (botw::abi::call<u32>(0x033983e0u, rawPtr(mEnemyD4)) != 0u) {
+        if (void* res = botw::abi::call<void*>(0x02c199c0u, rawPtr(mEnemyD4))) {
+            auto& f18 = fieldAt<be<u32>>(res, 0x18u);
+            f18 = static_cast<u32>(f18) | 0x10u;
+        }
+    }
+
+    auto* self_bytes = reinterpret_cast<u8*>(this);
+    botw::abi::call<void>(0x0294f720u, rawPtr(mEnemyD4), 0u, self_bytes + 0x50u);
+    botw::abi::call<void>(0x0294f720u, rawPtr(mEnemyD4), 0u, self_bytes + 0x90u);
+    botw::abi::call<void>(0x0294f720u, rawPtr(mEnemyD4), 1u, self_bytes + 0x68u);
+    botw::abi::call<void>(0x027fb1f0u, this);
+
+    void* e2 = rawPtr(mEnemyD4);
+    if (rawPtr(fieldAt<gptr<void>>(e2, 0x330u)) != nullptr) {
+        botw::GuestLocal<sead::SafeString> root_key(rodataStr<0x10139858u>("Root"));
+        botw::abi::call<void>(0x0370e85cu, rawPtr(fieldAt<gptr<void>>(e2, 0x394u)), root_key.ptr());
+    }
+
+    void* e3 = rawPtr(mEnemyD4);
+    void* root_ai = rawPtr(fieldAt<gptr<void>>(rawPtr(mActor), 0x390u));
+    if (root_ai != nullptr && static_cast<s32>(fieldAt<be<s32>>(root_ai, 0xacu)) == 10) {
+        botw::abi::call<void>(0x02b7b4fcu, e3,
+                              static_cast<s32>(*rawPtr(mCreateDeadConditionType_a)));
+    }
+
+    void* e4 = rawPtr(mEnemyD4);
+    mForwardD8.x = fieldAt<be<f32>>(e4, 0x200u);
+    mForwardD8.y = fieldAt<be<f32>>(e4, 0x210u);
+    mForwardD8.z = fieldAt<be<f32>>(e4, 0x220u);
+    mTimerF4 = 0.0f;
+    mTimerF0 = 0.0f;
+    botw::abi::call<void>(0x03713060u, rawPtr(fieldAt<gptr<void>>(e4, 0x394u)), 9u, 0u, 0.0f);
+    botw::abi::call<void>(0x02b526e8u, mSub108);
+
+    const f32 esc_time = *rawPtr(mEscapeForceEndTime_s);
+    mEscapeTimer138 = esc_time;
+    mEscapeTimer13C = -1.0f;
+    mEscapeTimer134 = esc_time;
+    virtualCall<void>(this, 0x0cu, 43u);
+
+    botw::abi::call<void>(0x02b72550u, rawPtr(mEnemyD4));
+    const f32 rnd = randomF32(globalRandom());
+    mTimer104 = -1.0f;
+    const f32 t = std::fmaf(rnd, 30.0f, 5.0f);
+    mTimerFC = t;
+    mTimer100 = t;
+
+    const void* actor = rawPtr(mActor);
+    mStartPosE4.x = fieldAt<be<f32>>(actor, 0x204u);
+    mStartPosE4.y = fieldAt<be<f32>>(actor, 0x214u);
+    mStartPosE4.z = fieldAt<be<f32>>(actor, 0x224u);
 }
 
 void PreyRoot::calc_() {
@@ -114,6 +238,7 @@ bool PreyRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
 }
 
 BOTW_EXPORT(0x027fb15c, &PreyRoot::init_);
+BOTW_EXPORT(0x027fb254, &PreyRoot::enter_);
 BOTW_EXPORT(0x027fc3c8, &PreyRoot::calc_);
 BOTW_EXPORT(0x027fc514, &PreyRoot::leave_);
 BOTW_EXPORT(0x027fc594, &PreyRoot::loadParams_);

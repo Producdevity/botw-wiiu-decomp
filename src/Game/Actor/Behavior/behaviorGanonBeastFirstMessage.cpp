@@ -104,6 +104,25 @@ void GanonBeastFirstMessage::destroy(GanonBeastFirstMessage* self, u32 flags) {
 #endif
 }
 
+void GanonBeastFirstMessage::enter() {
+#if BOTW_GUEST_LAYOUT
+    if (static_cast<s32>(mState) == 5) {
+        mIsActive = 0u;
+        return;
+    }
+    *mMessageCounter = static_cast<s32>(*mMessageCounter) + 1;
+    mIsActive = 1u;
+    mInt58 = 0u;
+    const s32 delay = static_cast<s32>(*static_cast<const be<s32>*>(mParams[1].get()));
+    if (delay > 0) {
+        mState = 1;
+        mFloat54 = static_cast<f32>(delay);
+        return;
+    }
+    botw::abi::call<void>(0x029bc5dcu, this);
+#endif
+}
+
 void GanonBeastFirstMessage::calc() {
 #if BOTW_GUEST_LAYOUT
     auto resolve_obj = [this]() -> RefObjView* {
@@ -174,6 +193,7 @@ void GanonBeastFirstMessage::leave() {
 
 BOTW_EXPORT(0x029bc368, &GanonBeastFirstMessage::destroy);
 BOTW_EXPORT(0x029bc474, &GanonBeastFirstMessage::init_);
+BOTW_EXPORT(0x029bc814, &GanonBeastFirstMessage::enter);
 BOTW_EXPORT(0x029bc8c4, &GanonBeastFirstMessage::calc);
 BOTW_EXPORT(0x029bcac0, &GanonBeastFirstMessage::leave);
 

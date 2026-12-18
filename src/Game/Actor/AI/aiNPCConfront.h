@@ -8,6 +8,7 @@ namespace uking::ai {
 class NPCConfront : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 
@@ -26,6 +27,15 @@ class NPCConfront : public ksys::act::ai::Ai {
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<ksys::act::BaseProcLink> mTerrorEmitter_d{};
     u8 mField4c{};
+    u8 mFlag4d{};
+    u8 mFlag4e{};
+    u8 mFlag4f{};
+    u8 mFlag50{};
+    u8 mFlag51{};
+    u8 mFlag52{};
+    u8 mPad53{};
+    u8 mSub54[0x24]{};
+    be<s32> mInt78{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCConfront, mCounterGuardCount_s, 0x20);
@@ -40,8 +50,16 @@ class NPCConfront : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NPCConfront, mTargetPos_d, 0x44);
         BOTW_CHECK_OFFSET(NPCConfront, mTerrorEmitter_d, 0x48);
         BOTW_CHECK_OFFSET(NPCConfront, mField4c, 0x4c);
+        BOTW_CHECK_OFFSET(NPCConfront, mFlag4d, 0x4d);
+        BOTW_CHECK_OFFSET(NPCConfront, mFlag4e, 0x4e);
+        BOTW_CHECK_OFFSET(NPCConfront, mFlag4f, 0x4f);
+        BOTW_CHECK_OFFSET(NPCConfront, mFlag50, 0x50);
+        BOTW_CHECK_OFFSET(NPCConfront, mFlag51, 0x51);
+        BOTW_CHECK_OFFSET(NPCConfront, mFlag52, 0x52);
+        BOTW_CHECK_OFFSET(NPCConfront, mSub54, 0x54);
+        BOTW_CHECK_OFFSET(NPCConfront, mInt78, 0x78);
     }
 };
-BOTW_CHECK_SIZE(NPCConfront, 0x50);
+BOTW_CHECK_SIZE(NPCConfront, 0x7c);
 
 } // namespace uking::ai

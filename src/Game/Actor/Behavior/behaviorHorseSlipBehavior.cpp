@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Behavior/behaviorHorseSlipBehavior.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::behavior {
 
 namespace {
@@ -42,6 +44,27 @@ struct SafeStringRaw {
     gptr<const be<u32>> mVtable;
 };
 BOTW_CHECK_SIZE(SafeStringRaw, 0x08);
+
+bool safeStringEqualsRaw(SafeStringRaw* lhs_s, SafeStringRaw* rhs_s) {
+    botw::abi::call<void>(static_cast<u32>(lhs_s->mVtable[7]), lhs_s);
+    botw::abi::call<void>(static_cast<u32>(lhs_s->mVtable[7]), lhs_s);
+    const auto lhs_ptr = lhs_s->mStringTop;
+    botw::abi::call<void>(static_cast<u32>(rhs_s->mVtable[7]), rhs_s);
+    if (lhs_ptr.raw() == rhs_s->mStringTop.raw())
+        return true;
+    const u8* lhs = static_cast<const u8*>(lhs_s->mStringTop);
+    const u8* rhs = static_cast<const u8*>(rhs_s->mStringTop);
+    const u8 nul = *botw::guest_to_host<const u8>(0x10263a00u);
+    for (u32 i = 0; i < 0x80001u; ++i) {
+        const u8 c1 = lhs[i];
+        const u8 c2 = rhs[i];
+        if (c1 != c2)
+            return false;
+        if (c1 == nul)
+            return true;
+    }
+    return false;
+}
 #endif
 } // namespace
 
@@ -98,6 +121,99 @@ void HorseSlipBehavior::enter() {
 #endif
 }
 
+void HorseSlipBehavior::calc() {
+#if BOTW_GUEST_LAYOUT
+    using namespace uking::action::detail;
+    auto* actor = reinterpret_cast<HorseActorLeaveView*>(static_cast<void*>(mActor));
+    void* model_bind = static_cast<void*>(actor->mModelBind);
+    void* sub = vcallAt<void*>(actor, 0xe8, 0x41c);
+    void* rb = botw::abi::call<void*>(0x037966a8u, static_cast<void*>(mActor));
+    if (!model_bind || !sub || !rb)
+        return;
+
+    if (readGlobal<u32>(0x1048688cu) == 0u) {
+        writeGlobal<u32>(0x1048688cu, 1u);
+        writeGlobal<u32>(0x104868f0u, 0x102ab0acu);
+    }
+    void* horse = mActor.get();
+    if (horse != nullptr && vcallAt<s32>(horse, 0xe8, 0x0c, globalPtr(0x104868f0u)) != 0) {
+        const u16 bits = readField<u16>(horse, 0x7b4);
+        botw::abi::call<void>(0x03448a5cu, rb, static_cast<u32>((bits >> 10) & 1u));
+    }
+
+    const f32 p8 = readField<f32>(botw::guest_to_host<void>(static_cast<u32>(mParams[8])), 0x00);
+    const f32 slope = readField<f32>(sub, 0x12c);
+    f32 rate = (slope - p8) / (1.0f - p8);
+    if (rate < 0.0f) {
+        const f32 p9 =
+            readField<f32>(botw::guest_to_host<void>(static_cast<u32>(mParams[9])), 0x00);
+        rate *= p9;
+    }
+
+    botw::abi::call<void>(0x0379241cu, &mTimerA, rate);
+    f32 timer_a = static_cast<f32>(mTimerA);
+    if (timer_a < 0.0f) {
+        timer_a = 0.0f;
+        mTimerA = 0.0f;
+    }
+
+    const f32 thresh =
+        readField<f32>(botw::guest_to_host<void>(static_cast<u32>(mParams[7])), 0x00);
+    auto* slip_as = botw::guest_to_host<SafeStringRaw>(0x1054d698u);
+    if (!(timer_a < thresh) && rate > 0.0f) {
+        auto* cur_as = botw::abi::call<SafeStringRaw*>(0x0370e458u, model_bind, 0u, 0u);
+        if (!safeStringEqualsRaw(cur_as, slip_as))
+            botw::abi::call<void>(0x032fe034u, fieldPtr(sub, 0x08), slip_as, 0u);
+        const f32 p5 =
+            readField<f32>(botw::guest_to_host<void>(static_cast<u32>(mParams[5])), 0x00);
+        botw::abi::call<void>(0x0344a420u, rb, p5);
+        mTimerA = 0.0f;
+    } else {
+        const bool is_sliding = (readField<u32>(sub, 0x00) & (1u << 13)) != 0u;
+        auto* cur_as = botw::abi::call<SafeStringRaw*>(0x0370e458u, model_bind, 0u, 0u);
+        if (is_sliding) {
+            auto* alt_as = botw::guest_to_host<SafeStringRaw>(0x1054d620u);
+            if (safeStringEqualsRaw(cur_as, alt_as)) {
+                const f32 p5 =
+                    readField<f32>(botw::guest_to_host<void>(static_cast<u32>(mParams[5])), 0x00);
+                botw::abi::call<void>(0x0344a420u, rb, p5);
+                mTimerA = 0.0f;
+            } else {
+                botw::abi::call<void>(0x032defccu, this, rb, sub);
+            }
+        } else {
+            if (safeStringEqualsRaw(cur_as, slip_as))
+                botw::abi::call<void>(0x032fe034u, fieldPtr(sub, 0x08), globalPtr(0x1054d6a0u), 0u);
+            botw::abi::call<void>(0x032defccu, this, rb, sub);
+        }
+    }
+
+    u32 gear = readField<u8>(sub, 0x0f);
+    if (gear == 0u)
+        gear = readField<u8>(sub, 0x0d);
+    if (static_cast<s32>(gear) > 2) {
+        mTimerB = 0.0f;
+        return;
+    }
+
+    if ((readField<u32>(sub, 0x00) & (1u << 13)) == 0u) {
+        if (botw::abi::call<s32>(0x032df098u, this, rb) == 0) {
+            mTimerB = 0.0f;
+            return;
+        }
+    }
+
+    botw::abi::call<void>(0x0379241cu, &mTimerB, 1.0f);
+    const f32 limit =
+        readField<f32>(botw::guest_to_host<void>(static_cast<u32>(mParams[13])), 0x00);
+    if (!(static_cast<f32>(mTimerB) < limit)) {
+        botw::GuestLocal<be<s32>> next_gear(1);
+        botw::GuestLocal<be<s32>> slip_mode(3);
+        botw::abi::call<void>(0x032e0decu, sub, next_gear.ptr(), slip_mode.ptr(), 30.0f);
+    }
+#endif
+}
+
 void HorseSlipBehavior::leave() {
 #if BOTW_GUEST_LAYOUT
     if (void* ctrl = botw::abi::call<void*>(0x037966a8u, static_cast<void*>(mActor)))
@@ -143,6 +259,7 @@ void HorseSlipBehavior::leave() {
 
 BOTW_EXPORT(0x032dedd0, &HorseSlipBehavior::construct);
 BOTW_EXPORT(0x032deeb4, &HorseSlipBehavior::enter);
+BOTW_EXPORT(0x032df3ac, &HorseSlipBehavior::calc);
 BOTW_EXPORT(0x032df85c, &HorseSlipBehavior::leave);
 
 } // namespace uking::behavior

@@ -73,7 +73,82 @@ struct DroneLightArg {
 };
 BOTW_CHECK_SIZE(DroneLightArg, 0x48);
 
+struct DroneMaterialMask {
+    be<u32> mBits0;
+    be<u32> mBits4;
+    be<u32> mVtable;
+};
+BOTW_CHECK_SIZE(DroneMaterialMask, 0xc);
+
+using RigidBodyTypeNode = sead::RuntimeTypeInfo::TypeNode<0x1048c688u, 0x1048c684u, 0x101484ecu>;
+
 } // namespace
+
+bool RemainsFireDroneNormal::init_(sead::Heap* heap) {
+    if (!botw::abi::call<bool>(0x02510960u, this, heap))
+        return false;
+
+    void* actor = rawPtr(mActor);
+    {
+        botw::GuestLocal<sead::SafeString> key(rodataStr<0x1014863cu>("Propeller_Top"));
+        botw::abi::call<void>(0x0398863cu, mBoneTop, rawPtr(fieldAt<gptr<void>>(actor, 0x330u)),
+                              key.ptr());
+    }
+    {
+        botw::GuestLocal<sead::SafeString> key(rodataStr<0x1014864cu>("Propeller_Bottom"));
+        botw::abi::call<void>(0x0398863cu, mBoneBottom, rawPtr(fieldAt<gptr<void>>(actor, 0x330u)),
+                              key.ptr());
+    }
+    {
+        botw::GuestLocal<sead::SafeString> key(rodataStr<0x10148630u>("Searchlight"));
+        botw::abi::call<void>(0x0398863cu, mBoneSearchlight,
+                              rawPtr(fieldAt<gptr<void>>(actor, 0x330u)), key.ptr());
+    }
+    {
+        botw::GuestLocal<sead::SafeString> key(rodataStr<0x10148628u>("Body"));
+        botw::abi::call<void>(0x0398863cu, mBoneBody, rawPtr(fieldAt<gptr<void>>(actor, 0x330u)),
+                              key.ptr());
+    }
+
+    void* cb = botw::abi::call<void*>(0x0308e5a0u, 0x74u, heap, 4u);
+    if (cb != nullptr) {
+        botw::abi::call<void>(0x0312534cu, cb);
+        fieldAt<gptr<void>>(cb, 0x70u) = this;
+#if BOTW_GUEST_LAYOUT
+        fieldAt<be<u32>>(cb, 0x14u) = 0x1014854cu;
+#endif
+        mCallback200 = cb;
+    } else {
+        mCallback200 = nullptr;
+    }
+
+    const u32 has_rail = botw::abi::call<u32>(0x033aa78cu, rawPtr(mActor), 0u);
+    mFlag165 = (has_rail != 0u) ? 1u : 0u;
+
+    if (void* phys = rawPtr(fieldAt<gptr<void>>(rawPtr(mActor), 0x3a0u))) {
+        botw::GuestLocal<sead::SafeString> body_key(rodataStr<0x10148628u>("Body"));
+        botw::GuestLocal<sead::SafeString> barrier_key(rodataStr<0x10148620u>("Barrier"));
+        void* body = botw::abi::call<void*>(0x034bcc24u, phys, body_key.ptr(), barrier_key.ptr());
+        const auto* type = RigidBodyTypeNode::get();
+        if (body != nullptr && !virtualCall<bool>(body, 0x0cu, 1u, type))
+            body = nullptr;
+        if (body != nullptr) {
+            auto& flags = fieldAt<be<u32>>(body, 0x50u);
+            flags = static_cast<u32>(flags) | 0x01000000u;
+            botw::abi::call<void>(0x0348e540u, body, 0.0f);
+            botw::abi::call<void>(0x0348e490u, body, 0.0f);
+            botw::abi::call<void>(0x0348e624u, body, 0.0f);
+            const auto* cur_mask = botw::abi::call<const u8*>(0x0349e9d0u, body);
+            botw::GuestLocal<DroneMaterialMask> mask;
+            mask->mVtable = 0x102b3138u;
+            mask->mBits0 = static_cast<u32>(fieldAt<be<u32>>(cur_mask, 0x0u)) | 0x40000000u;
+            mask->mBits4 = fieldAt<be<u32>>(cur_mask, 0x4u);
+            botw::abi::call<void>(0x0349e9c8u, body, mask.ptr());
+            botw::abi::call<void>(0x0333bcecu, mask.ptr(), 2u);
+        }
+    }
+    return true;
+}
 
 void RemainsFireDroneNormal::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -123,7 +198,7 @@ void RemainsFireDroneNormal::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 
     mVal210 = 0.0f;
-    botw::abi::call<void>(0x03798804u, rawPtr(mActor), static_cast<u32>(mVal200));
+    botw::abi::call<void>(0x03798804u, rawPtr(mActor), rawPtr(mCallback200));
     mFlag164 = 0u;
     botw::abi::call<void>(0x0285f330u, this);
     botw::abi::call<void>(0x02c19b48u, rawPtr(mActor));
@@ -150,6 +225,32 @@ void RemainsFireDroneNormal::enter_(ksys::act::ai::InlineParamPack* params) {
         botw::abi::call<void>(0x034c44a4u, sub3a0, val);
 }
 
+void RemainsFireDroneNormal::leave_() {
+    botw::abi::call<void>(0x025117b8u, this);
+    botw::abi::call<void>(0x0379884cu, rawPtr(mActor), rawPtr(mCallback200));
+
+    auto fadeHandle = [](XLinkHandle& handle, const char* fmt) {
+        if (void* ev = rawPtr(handle.mEvent);
+            ev != nullptr && fieldAt<be<u32>>(ev, 0x0cu) == handle.mCreateId) {
+            void* user = rawPtr(fieldAt<gptr<void>>(ev, 0x10u));
+            void* info = rawPtr(fieldAt<gptr<void>>(ev, 0x14u));
+            botw::abi::call<void>(0x03b9f470u, user, fmt,
+                                  static_cast<u32>(fieldAt<be<u32>>(info, 0x0u)));
+            void* ev2 = rawPtr(handle.mEvent);
+            void* info2 = rawPtr(fieldAt<gptr<void>>(ev2, 0x14u));
+            botw::abi::call<void>(0x03ba12a8u, user, ev2, fmt,
+                                  static_cast<u32>(fieldAt<be<u32>>(info2, 0x0u)));
+            botw::abi::call<void>(0x03b95ad8u, rawPtr(handle.mEvent), -1);
+        }
+    };
+
+    fadeHandle(mELinkHandle, rodataStr<0x1014851cu>("HandleELink::fade(%s)"));
+    fadeHandle(mSLinkHandle1, rodataStr<0x10148534u>("HandleSLink::fade(%s)"));
+    fadeHandle(mSLinkHandle2, rodataStr<0x10148534u>("HandleSLink::fade(%s)"));
+
+    botw::abi::call<void>(0x02c19cc4u, rawPtr(mActor));
+}
+
 void RemainsFireDroneNormal::loadParams_() {
     botw::abi::call<void>(0x025117bcu, this); // base::loadParams_
     getStaticParam(&mLightLengthOffset_s, "LightLengthOffset");
@@ -169,7 +270,9 @@ bool RemainsFireDroneNormal::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101483f4u>>(type);
 }
 
+BOTW_EXPORT(0x0285efac, &RemainsFireDroneNormal::init_);
 BOTW_EXPORT(0x0285f424, &RemainsFireDroneNormal::enter_);
+BOTW_EXPORT(0x02860bd8, &RemainsFireDroneNormal::leave_);
 BOTW_EXPORT(0x02860d50, &RemainsFireDroneNormal::loadParams_);
 
 BOTW_EXPORT(0x02861474, &aiHandlePendingChildChange);

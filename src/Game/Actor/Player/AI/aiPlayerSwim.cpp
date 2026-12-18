@@ -1,7 +1,10 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/AI/aiPlayerSwim.h"
 
+#include <cmath>
+
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
 
@@ -106,6 +109,88 @@ void PlayerSwim::enter_(ksys::act::ai::InlineParamPack* params) {
     mSwimStateFlag = 0u;
 }
 
+void PlayerSwim::leave_() {
+    struct Matrix34Raw {
+        be<f32> m[3][4];
+    };
+
+    auto* player = rawPtr(mActor);
+    fieldAt<be<u32>>(player, 0x083cu) = static_cast<u32>(fieldAt<be<u32>>(player, 0x083cu)) & ~0x2u;
+    fieldAt<be<u32>>(player, 0x0844u) =
+        static_cast<u32>(fieldAt<be<u32>>(player, 0x0844u)) | 0x800u;
+    fieldAt<be<f32>>(player, 0x18e0u) = 10.0f;
+    fieldAt<be<f32>>(player, 0x18e4u) = 10.0f;
+    fieldAt<be<f32>>(player, 0x18e8u) = -1.0f;
+    fieldAt<be<f32>>(player, 0x19c8u) = 0.0f;
+
+    if (virtualCall<bool>(player, 0xe8u, 187u)) {
+        const u64 handle =
+            botw::abi::call<u64>(0x031abb78u, player, rodataStr<0x101e2258u>("ReactionWater_Out"));
+        const u32 obj_raw = static_cast<u32>(handle >> 32);
+        const u32 id = static_cast<u32>(handle);
+        const f32 px = static_cast<f32>(fieldAt<be<f32>>(player, 0x1238u));
+        const f32 py = static_cast<f32>(fieldAt<be<f32>>(player, 0x1afcu));
+        const f32 pz = static_cast<f32>(fieldAt<be<f32>>(player, 0x1240u));
+#if BOTW_GUEST_LAYOUT
+        void* effect = obj_raw ? botw::guest_to_host<void>(obj_raw) : nullptr;
+#else
+        void* effect = reinterpret_cast<void*>(static_cast<uintptr_t>(obj_raw));
+#endif
+        if (effect && static_cast<u32>(fieldAt<be<u32>>(effect, 0x0cu)) == id) {
+            fieldAt<be<f32>>(effect, 0x64u) = px;
+            fieldAt<be<f32>>(effect, 0x68u) = py;
+            fieldAt<be<f32>>(effect, 0x6cu) = pz;
+            fieldAt<be<f32>>(effect, 0x70u) = 1.0f;
+            fieldAt<be<f32>>(effect, 0x74u) = 1.0f;
+            fieldAt<be<f32>>(effect, 0x78u) = 1.0f;
+            fieldAt<be<u32>>(effect, 0x138u) =
+                static_cast<u32>(fieldAt<be<u32>>(effect, 0x138u)) | 4u;
+        }
+    }
+
+    auto* player_bytes = reinterpret_cast<u8*>(player);
+    botw::abi::call<void>(0x02650b90u, player_bytes + 0x1598u, 0u, 0u, 0u);
+
+    const auto& offset = botw::global_at<sead::Vector3f, 0x10549dd0u>();
+    f32 src[3][4];
+    for (s32 r = 0; r < 3; ++r) {
+        src[r][0] = static_cast<f32>(fieldAt<be<f32>>(player_bytes + 0x1598u, r * 12u + 0u));
+        src[r][1] = static_cast<f32>(fieldAt<be<f32>>(player_bytes + 0x1598u, r * 12u + 4u));
+        src[r][2] = static_cast<f32>(fieldAt<be<f32>>(player_bytes + 0x1598u, r * 12u + 8u));
+    }
+    src[0][3] = static_cast<f32>(offset.x);
+    src[1][3] = static_cast<f32>(offset.y);
+    src[2][3] = static_cast<f32>(offset.z);
+
+    botw::GuestLocal<Matrix34Raw> out_mtx;
+    for (s32 r = 0; r < 3; ++r) {
+        const f32 b0 = static_cast<f32>(fieldAt<be<f32>>(player_bytes + 0x15bcu, r * 12u + 0u));
+        const f32 b1 = static_cast<f32>(fieldAt<be<f32>>(player_bytes + 0x15bcu, r * 12u + 4u));
+        const f32 b2 = static_cast<f32>(fieldAt<be<f32>>(player_bytes + 0x15bcu, r * 12u + 8u));
+        for (s32 c = 0; c < 4; ++c) {
+            const f32 t0 = static_cast<f32>(static_cast<f64>(src[0][c]) * static_cast<f64>(b0));
+            const f32 t1 = static_cast<f32>(
+                std::fma(static_cast<f64>(src[1][c]), static_cast<f64>(b1), static_cast<f64>(t0)));
+            const f32 t2 = static_cast<f32>(
+                std::fma(static_cast<f64>(src[2][c]), static_cast<f64>(b2), static_cast<f64>(t1)));
+            out_mtx->m[r][c] = t2;
+        }
+    }
+
+    botw::abi::call<void>(0x03c6fe5cu, out_mtx.ptr(), player_bytes + 0x1568u);
+
+    fieldAt<be<f32>>(player, 0x1ae8u) = 0.0f;
+    fieldAt<be<f32>>(player, 0x1ae4u) = 0.0f;
+    fieldAt<be<f32>>(player, 0x18d4u) = 0.0f;
+    fieldAt<be<f32>>(player, 0x18d8u) = 0.0f;
+    fieldAt<be<f32>>(player, 0x18dcu) = 1.0f;
+
+    if (auto* rigid_body = botw::abi::call<SwimRigidBodyView*>(0x037966a8u, player)) {
+        rigid_body->mFlags = static_cast<u32>(rigid_body->mFlags) & ~0x00022000u;
+    }
+    botw::abi::call<void>(0x02d754ecu, player);
+}
+
 void PlayerSwim::loadParams_() {
     getStaticParam(&mCatchHeightL_s, "CatchHeightL");
     getStaticParam(&mCatchHeightH_s, "CatchHeightH");
@@ -116,6 +201,7 @@ BOTW_EXPORT(0x02d2f7d8, &PlayerSwim::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02d2f894, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02d2f8e8, &PlayerSwim::init_);
 BOTW_EXPORT(0x02d2c6a4, &PlayerSwim::enter_);
+BOTW_EXPORT(0x02d2e9fc, &PlayerSwim::leave_);
 BOTW_EXPORT(0x02d2ecb0, &PlayerSwim::loadParams_);
 
 } // namespace uking::ai
