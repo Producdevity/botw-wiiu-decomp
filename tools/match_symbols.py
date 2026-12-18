@@ -32,9 +32,6 @@ import cartography as C  # noqa: E402
 PURE_STUB = 0x0420CF58
 HK_CLASS_CTOR = 0x03F78708
 HK_TYPEINFO_FINISH = 0x0420CE94
-DEFAULT_SWITCH_REPO = (
-    ROOT.parent / "botw-port" / ".agents" / "research" / "zeldaret-botw"
-)
 
 
 def load_config() -> dict:
@@ -709,7 +706,11 @@ def run_matcher(
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--rpx", type=Path, help="Path to U-King.rpx (defaults to .local/config.json)")
-    ap.add_argument("--switch-repo", type=Path, default=DEFAULT_SWITCH_REPO)
+    ap.add_argument(
+        "--switch-repo",
+        type=Path,
+        help="Path to local zeldaret/botw checkout (defaults to switch_repo in .local/config.json)",
+    )
     ap.add_argument("--out", type=Path, default=ROOT / ".local" / "matched_symbols.tsv")
     ap.add_argument(
         "--validate-holdout",
@@ -723,7 +724,17 @@ def main() -> int:
     if not rpx_path.exists():
         print(f"ERROR: U-King.rpx not found at {rpx_path}", file=sys.stderr)
         return 1
-    sw_csv = args.switch_repo / "data" / "uking_functions.csv"
+    switch_repo_val = args.switch_repo or (
+        Path(cfg["switch_repo"]) if cfg.get("switch_repo") else None
+    )
+    if switch_repo_val is None:
+        print(
+            "ERROR: zeldaret/botw checkout not configured. Pass --switch-repo PATH or run "
+            "python3 tools/setup.py --switch-repo PATH.",
+            file=sys.stderr,
+        )
+        return 1
+    sw_csv = switch_repo_val / "data" / "uking_functions.csv"
     if not sw_csv.exists():
         print(f"ERROR: Switch uking_functions.csv not found at {sw_csv}", file=sys.stderr)
         return 1

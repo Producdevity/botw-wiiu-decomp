@@ -10,6 +10,14 @@ template <u32 Target> [[maybe_unused]] void forwardTail(void* a0, u32 a1, u32 a2
     botw::abi::tail_call<void>(Target, a0, a1, a2, a3);
 }
 
+template <u32 Target> [[maybe_unused]] void forwardTail1(void* a0) {
+    botw::abi::tail_call<void>(Target, a0);
+}
+
+template <u32 Target> [[maybe_unused]] u32 forwardTail2(void* a0, u32 a1) {
+    return botw::abi::tail_call<u32>(Target, a0, a1);
+}
+
 template <u32 Target, s32 Offset>
 [[maybe_unused]] void forwardOffset(u8* self, u32 a1, u32 a2, u32 a3) {
 #if BOTW_GUEST_LAYOUT
@@ -17,6 +25,15 @@ template <u32 Target, s32 Offset>
     botw::abi::tail_call<void>(Target, adjusted, a1, a2, a3);
 #else
     botw::abi::tail_call<void>(Target, self + Offset, a1, a2, a3);
+#endif
+}
+
+template <u32 Target, s32 Offset> [[maybe_unused]] u32 forwardOffset1(u8* self) {
+#if BOTW_GUEST_LAYOUT
+    const u32 adjusted = botw::host_to_guest(self) + static_cast<u32>(Offset);
+    return botw::abi::tail_call<u32>(Target, adjusted);
+#else
+    return botw::abi::tail_call<u32>(Target, self + Offset);
 #endif
 }
 
@@ -57,6 +74,18 @@ template <u32 Target, u32 GlobalAddr>
     (void)a1;
     (void)a2;
     (void)a3;
+#endif
+}
+
+template <u32 Target, u32 GlobalAddr, u32 FallbackAddr>
+[[maybe_unused]] u32 forwardGlobalIfNonNullOrConst() {
+#if BOTW_GUEST_LAYOUT
+    void* obj = *botw::guest_to_host<gptr<void>>(GlobalAddr);
+    if (obj != nullptr)
+        return botw::abi::tail_call<u32>(Target, obj);
+    return FallbackAddr;
+#else
+    return 0u;
 #endif
 }
 
@@ -135,7 +164,7 @@ BOTW_EXPORT(0x02b1cee4, (&forwardConstArg2<0x02b1ce30u, 0x00000000u>));
 BOTW_EXPORT(0x02b39438, (&forwardOffset<0x02b393b8u, 16>));
 BOTW_EXPORT(0x02b3d294, (&forwardTail<0x02b3d220u>));
 BOTW_EXPORT(0x02b3d298, (&forwardTail<0x02b3d294u>));
-BOTW_EXPORT(0x02b40030, (&forwardTail<0x033a15d4u>));
+BOTW_EXPORT(0x02b40030, (&forwardTail1<0x033a15d4u>));
 BOTW_EXPORT(0x02b4006c, (&forwardTail<0x033a18b8u>));
 BOTW_EXPORT(0x02b489dc, (&forwardMemberIfNonNull<0x02b4efc8u, 116>));
 BOTW_EXPORT(0x02b4edf4, (&forwardTail<0x02b4ed8cu>));
@@ -143,7 +172,7 @@ BOTW_EXPORT(0x02b53e18, (&forwardConstArg12<0x0383e968u, 0x101af3ccu, 0x00000002
 BOTW_EXPORT(0x02b54c68, (&forwardConstArg12<0x0383e968u, 0x101af400u, 0x00000002u>));
 BOTW_EXPORT(0x02b54c7c, (&forwardConstArg12<0x0383e968u, 0x101af408u, 0x00000002u>));
 BOTW_EXPORT(0x02b54c90, (&forwardConstArg12<0x0383e968u, 0x101af414u, 0x00000002u>));
-BOTW_EXPORT(0x02b573d0, (&forwardOffset<0x02b57190u, 572>));
+BOTW_EXPORT(0x02b573d0, (&forwardOffset1<0x02b57190u, 572>));
 BOTW_EXPORT(0x02b57ad8, (&forwardOffset<0x02b57030u, 572>));
 BOTW_EXPORT(0x02b5beb0, (&forwardConstArg0<0x02b5bb20u, 0x00000000u>));
 BOTW_EXPORT(0x02b5beb8, (&forwardConstArg0<0x02b5bb20u, 0x00000001u>));
@@ -159,10 +188,10 @@ BOTW_EXPORT(0x02b5bf00, (&forwardConstArg2<0x02b5bdbcu, 0x00000000u>));
 BOTW_EXPORT(0x02b5bf08, (&forwardConstArg1<0x02b5be40u, 0x00000000u>));
 BOTW_EXPORT(0x02b5c9b0, (&forwardConstArg1<0x02b5c744u, 0x00000000u>));
 BOTW_EXPORT(0x02b5d704, (&forwardConstArg1Ret<0x02b5c744u, 0x00000001u>));
-BOTW_EXPORT(0x02b62a40, (&forwardGlobalIfNonNull<0x02d49f40u, 0x10463f38u>));
+BOTW_EXPORT(0x02b62a40, (&forwardGlobalIfNonNullOrConst<0x02d49f40u, 0x10463f38u, 0x10549dd0u>));
 BOTW_EXPORT(0x02b62bc4, (&forwardTail<0x02d41c44u>));
-BOTW_EXPORT(0x02b63230, (&forwardTail<0x0339ece4u>));
-BOTW_EXPORT(0x02b6659c, (&forwardTail<0x0339e38cu>));
+BOTW_EXPORT(0x02b63230, (&forwardTail2<0x0339ece4u>));
+BOTW_EXPORT(0x02b6659c, (&forwardTail2<0x0339e38cu>));
 BOTW_EXPORT(0x02b665a0, (&forwardTail<0x0339e44cu>));
 BOTW_EXPORT(0x02b68828, (&forwardTail<0x02b68678u>));
 BOTW_EXPORT(0x02b6ba28, (&forwardMember<0x02b6ba10u, 1276>));
@@ -170,12 +199,12 @@ BOTW_EXPORT(0x02b71a30, (&forwardConstArg1<0x0339488cu, 0xf3a5f416u>));
 BOTW_EXPORT(0x02b71a3c, (&forwardConstArg1<0x0339488cu, 0xffb4932fu>));
 BOTW_EXPORT(0x02b738c0, (&forwardTail<0x0339ecd4u>));
 BOTW_EXPORT(0x02b738c4, (&forwardTail<0x0339ee74u>));
-BOTW_EXPORT(0x02b738c8, (&forwardTail<0x0339eec4u>));
+BOTW_EXPORT(0x02b738c8, (&forwardTail2<0x0339eec4u>));
 BOTW_EXPORT(0x02b738cc, (&forwardTail<0x0339ef20u>));
 BOTW_EXPORT(0x02b738d0, (&forwardTail<0x0339ef7cu>));
 BOTW_EXPORT(0x02b749bc, (&forwardTail<0x030e2cb4u>));
 BOTW_EXPORT(0x02b78714, (&forwardOffset<0x02b786a8u, 4>));
-BOTW_EXPORT(0x02b7f998, (&forwardTail<0x02b7f8a0u>));
+BOTW_EXPORT(0x02b7f998, (&forwardTail2<0x02b7f8a0u>));
 BOTW_EXPORT(0x02dc1600, (&forwardTail<0x031b91c8u>));
 BOTW_EXPORT(0x02dc882c, (&forwardOffset<0x032bd490u, 116>));
 BOTW_EXPORT(0x02dcb584, (&forwardConstArg1<0x02aa6df0u, 0x02dcb4a8u>));
@@ -201,8 +230,8 @@ BOTW_EXPORT(0x02e1d574, (&forwardTail<0x033a4a58u>));
 BOTW_EXPORT(0x02e1d578, (&forwardTail<0x033a4d94u>));
 BOTW_EXPORT(0x02e1d57c, (&forwardTail<0x033a5144u>));
 BOTW_EXPORT(0x02e270f4, (&forwardTail<0x02e26dd0u>));
-BOTW_EXPORT(0x02e2a320, (&forwardOffset<0x0378da14u, 148>));
-BOTW_EXPORT(0x02e2a59c, (&forwardOffset<0x0378da88u, 160>));
+BOTW_EXPORT(0x02e2a320, (&forwardOffset1<0x0378da14u, 148>));
+BOTW_EXPORT(0x02e2a59c, (&forwardOffset1<0x0378da88u, 160>));
 BOTW_EXPORT(0x02e2bd8c, (&forwardOffset<0x02e2bd08u, -4>));
 BOTW_EXPORT(0x02e2ed48, (&forwardMemberIfNonNull<0x03290064u, 80>));
 BOTW_EXPORT(0x02e314ec, (&forwardMemberIfNonNull<0x02b0717cu, 40>));
