@@ -9,6 +9,7 @@ class GrabAndShoot : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
+    void calc_();
     void leave_();
     void loadParams_();
 

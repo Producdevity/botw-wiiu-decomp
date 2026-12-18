@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PutFromParent : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
@@ -18,6 +19,9 @@ class PutFromParent : public ksys::act::ai::Action {
     be<f32> mSavedParam9c{};
     be<f32> mSavedParamA0{};
     be<f32> mSavedParamA4{};
+    be<f32> mRotSpeed{};
+    u8 mFlagAc{};
+    BOTW_PAD(0xad, 0x03);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PutFromParent, mTimer_s, 0x10);
@@ -26,8 +30,10 @@ class PutFromParent : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(PutFromParent, mSavedParam9c, 0x9c);
         BOTW_CHECK_OFFSET(PutFromParent, mSavedParamA0, 0xa0);
         BOTW_CHECK_OFFSET(PutFromParent, mSavedParamA4, 0xa4);
+        BOTW_CHECK_OFFSET(PutFromParent, mRotSpeed, 0xa8);
+        BOTW_CHECK_OFFSET(PutFromParent, mFlagAc, 0xac);
     }
 };
-BOTW_CHECK_SIZE(PutFromParent, 0xa8);
+BOTW_CHECK_SIZE(PutFromParent, 0xb0);
 
 } // namespace uking::action

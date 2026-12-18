@@ -7,6 +7,8 @@ namespace uking::action {
 
 class AssassinBossIronBallAttack : public ksys::act::ai::Action {
   public:
+    static void destroy(AssassinBossIronBallAttack* self, u32 flags);
+
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

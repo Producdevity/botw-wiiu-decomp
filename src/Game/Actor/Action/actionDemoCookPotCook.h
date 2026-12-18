@@ -9,6 +9,7 @@ class DemoCookPotCook : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 
@@ -35,7 +36,8 @@ class DemoCookPotCook : public ksys::act::ai::Action {
     be<s16> mSlotC1{};
     BOTW_PAD(0x68, 0x1c);
     MaterialSlot mMaterialSlots[5]{};
-    BOTW_PAD(0x124, 0x08);
+    be<s32> mMaterialCount{};
+    be<s32> mFairyCount{};
     u8 mIsGreatSuccess{};
     BOTW_PAD(0x12d, 0x03);
 
@@ -49,6 +51,8 @@ class DemoCookPotCook : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(DemoCookPotCook, mSlotB0, 0x44);
         BOTW_CHECK_OFFSET(DemoCookPotCook, mSlotC0, 0x64);
         BOTW_CHECK_OFFSET(DemoCookPotCook, mMaterialSlots, 0x84);
+        BOTW_CHECK_OFFSET(DemoCookPotCook, mMaterialCount, 0x124);
+        BOTW_CHECK_OFFSET(DemoCookPotCook, mFairyCount, 0x128);
         BOTW_CHECK_OFFSET(DemoCookPotCook, mIsGreatSuccess, 0x12c);
     }
 };

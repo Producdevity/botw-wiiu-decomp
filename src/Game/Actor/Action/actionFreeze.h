@@ -8,6 +8,8 @@ namespace uking::action {
 class Freeze : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     void loadParams_();
 
   protected:

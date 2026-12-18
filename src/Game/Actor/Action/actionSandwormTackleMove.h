@@ -11,6 +11,7 @@ class SandwormTackleMove : public ksys::act::ai::Action {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isFailed() const;
     void loadParams_();
+    void calc_();
 
   protected:
     u8 mStatePad[0x6c]{};

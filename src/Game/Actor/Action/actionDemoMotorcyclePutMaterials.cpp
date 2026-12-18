@@ -13,7 +13,10 @@ bool DemoMotorcyclePutMaterials::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1000c224u>>(type);
 }
 
-bool DemoMotorcyclePutMaterials::init_(sead::Heap* heap) { return true; }
+bool DemoMotorcyclePutMaterials::init_(sead::Heap* heap) {
+    (void)heap;
+    return true;
+}
 
 void DemoMotorcyclePutMaterials::loadParams_() {
     getStaticParam(&mCloseSaddleFramesSincePut_s, "CloseSaddleFramesSincePut");
@@ -117,7 +120,95 @@ struct MotorcycleMgrView {
 };
 BOTW_CHECK_OFFSET(MotorcycleMgrView, mProgress, 0x88);
 
+struct BoneFormatBuf {
+    u8 mData[0x30]{};
+};
+BOTW_CHECK_SIZE(BoneFormatBuf, 0x30);
+
+[[maybe_unused]] s32 findBoneIndex(void* model, u32 str_guest_addr) {
+    botw::GuestLocal<sead::SafeString> name;
+#if BOTW_GUEST_LAYOUT
+    name->mStringTop = gptr<const char>::from_raw(str_guest_addr);
+    name->mVtable = gptr<const void>::from_raw(0x10263910u);
+#else
+    (void)str_guest_addr;
+    name->mStringTop = "";
+#endif
+    return botw::abi::call<s32>(0x03985f28u, model, name.ptr());
+}
+
 } // namespace
+
+void DemoMotorcyclePutMaterials::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    if (void* mgr = detail::readGlobalPtr(0x104636b0u)) {
+        mIsFairy = botw::abi::call<s32>(0x02a10e1cu, mgr);
+        const s32 total = botw::abi::call<s32>(0x02a0f520u, mgr);
+        mMaterialCount = total - static_cast<s32>(mIsFairy);
+        botw::abi::call<void>(0x02a10bf8u, mgr);
+    } else {
+        mMaterialCount = 0;
+        mIsFairy = 0;
+    }
+
+    const auto* actor = reinterpret_cast<const MotorcycleActorView*>(detail::ptrOf(mActor));
+    void* as_list = detail::ptrOf(actor->mASList);
+    botw::abi::call<void>(0x03713060u, as_list, 17, 0,
+                          static_cast<f32>(static_cast<s32>(mMaterialCount)));
+    botw::abi::call<void>(0x03713060u, as_list, 25, 0,
+                          static_cast<f32>(static_cast<s32>(mIsFairy)));
+
+    const f32 neg_one = detail::readGlobal<f32>(0x1000c330u);
+    {
+        botw::GuestLocal<sead::SafeString> as_name;
+#if BOTW_GUEST_LAYOUT
+        as_name->mStringTop = gptr<const char>::from_raw(0x1000c360u);
+        as_name->mVtable = gptr<const void>::from_raw(0x10263910u);
+#else
+        as_name->mStringTop = "PreCooking";
+#endif
+        botw::abi::call<void>(0x0370dcf8u, as_list, as_name.ptr(), 1, 0, 1, neg_one, neg_one);
+    }
+
+    if (static_cast<s32>(mIsFairy) > 0) {
+        botw::GuestLocal<sead::SafeString> as_name;
+#if BOTW_GUEST_LAYOUT
+        as_name->mStringTop = gptr<const char>::from_raw(0x1000c334u);
+        as_name->mVtable = gptr<const void>::from_raw(0x10263910u);
+#else
+        as_name->mStringTop = "PreCookingFairy";
+#endif
+        botw::abi::call<void>(0x0370dcf8u, as_list, as_name.ptr(), 2, 0, 1, neg_one, neg_one);
+    }
+
+    const u32 xlink_addr = (static_cast<s32>(mIsFairy) > 0) ? 0x1000c344u : 0x1000c36cu;
+    botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor), detail::globalPtr(xlink_addr), 2, 0);
+
+    if (void* model = detail::readPtr(detail::ptrOf(mActor), 0x330)) {
+        mBoneLocRoot = findBoneIndex(model, 0x1000c384u);
+        mBoneLocAnimRoot = findBoneIndex(model, 0x1000c390u);
+        mBoneFairyAnimRoot = findBoneIndex(model, 0x1000c3a0u);
+
+        botw::GuestLocal<BoneFormatBuf> fmt_buf;
+        for (s32 i = 0; i < static_cast<s32>(mMaterialCount) + static_cast<s32>(mIsFairy); ++i) {
+            const s32 mat_count = static_cast<s32>(mMaterialCount);
+            void* bone_str = nullptr;
+            if (i < mat_count) {
+                bone_str = botw::abi::call<void*>(0x020732c0u, fmt_buf.ptr(),
+                                                  detail::globalPtr(0x1000c3b0u), i + 1);
+            } else {
+                bone_str =
+                    botw::abi::call<void*>(0x020732c0u, fmt_buf.ptr(),
+                                           detail::globalPtr(0x1000c3bcu), (i + 1) - mat_count);
+            }
+            const s32 bone_idx = botw::abi::call<s32>(0x03985f28u, model, bone_str);
+            const u32 slot = (static_cast<u32>(i) < 5u) ? static_cast<u32>(i) : 0u;
+            mSlotBones[slot] = bone_idx;
+        }
+    }
+
+    mTimer = neg_one;
+}
 
 void DemoMotorcyclePutMaterials::calc_() {
     const f32 zero = detail::readGlobal<f32>(0x1000c208u);
@@ -177,6 +268,7 @@ void DemoMotorcyclePutMaterials::calc_() {
     }
 }
 
+BOTW_EXPORT(0x0207209c, &DemoMotorcyclePutMaterials::enter_);
 BOTW_EXPORT(0x02072cfc, &DemoMotorcyclePutMaterials::calc_);
 BOTW_EXPORT(0x02072f40, &DemoMotorcyclePutMaterials::leave_);
 BOTW_EXPORT(0x020736f4, &DemoMotorcyclePutMaterials::checkDerivedRuntimeTypeInfo);
