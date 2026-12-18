@@ -8,6 +8,7 @@ namespace uking::action {
 class NPCEscape : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
@@ -23,7 +24,12 @@ class NPCEscape : public ksys::act::ai::Action {
     sead::SafeString mASName_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<sead::Vector3f> mTargetVel_d{};
-    u8 mPad_1[0x28]{};
+    sead::Vector3f mStartPos{};
+    u8 mPad5c[0x0c]{};
+    gptr<void> mNpcActor{};
+    be<f32> mTimerCurrent{};
+    be<f32> mTimerDuration{};
+    be<f32> mTimerRate{};
     gptr<const be<f32>> mTerritoryArea_m{};
 
     static void checkOffsets_() {
@@ -37,6 +43,11 @@ class NPCEscape : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(NPCEscape, mASName_s, 0x40);
         BOTW_CHECK_OFFSET(NPCEscape, mTargetPos_d, 0x48);
         BOTW_CHECK_OFFSET(NPCEscape, mTargetVel_d, 0x4c);
+        BOTW_CHECK_OFFSET(NPCEscape, mStartPos, 0x50);
+        BOTW_CHECK_OFFSET(NPCEscape, mNpcActor, 0x68);
+        BOTW_CHECK_OFFSET(NPCEscape, mTimerCurrent, 0x6c);
+        BOTW_CHECK_OFFSET(NPCEscape, mTimerDuration, 0x70);
+        BOTW_CHECK_OFFSET(NPCEscape, mTimerRate, 0x74);
         BOTW_CHECK_OFFSET(NPCEscape, mTerritoryArea_m, 0x78);
     }
 };

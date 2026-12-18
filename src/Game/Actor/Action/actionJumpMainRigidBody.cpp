@@ -5,6 +5,41 @@
 
 namespace uking::action {
 
+void JumpMainRigidBody::destroy(JumpMainRigidBody* self, u32 flags) {
+    if (self == nullptr)
+        return;
+
+    void* checker_slot = detail::readPtr(self, 0x38);
+    detail::writeField<u32>(self, 0x0c, 0x1007407cu);
+    if (checker_slot != nullptr) {
+        void* holder = detail::readPtr(checker_slot, 0x0);
+        if (detail::readGlobal<u32>(0x104877e8u) == 0u) {
+            detail::writeGlobal<u32>(0x104877e8u, 1u);
+            detail::writeGlobal<u32>(0x104877e4u, 0x10073facu);
+        }
+        if (holder != nullptr &&
+            detail::vcallAt<u32>(holder, 0x0, 0x0c, detail::globalPtr(0x104877e4u)) == 0u) {
+            holder = nullptr;
+        }
+        if (holder != nullptr) {
+            s32 ref_count = detail::readField<s32>(holder, 0xac);
+            if (ref_count > 0) {
+                --ref_count;
+                detail::writeField<s32>(holder, 0xac, ref_count);
+                if (ref_count <= 0) {
+                    detail::writePtr(detail::readPtr(self, 0x38), 0x0, nullptr);
+                    detail::vcallAt<void>(holder, 0x0, 0x1c, 3u);
+                }
+            }
+        }
+        detail::writePtr(self, 0x38, nullptr);
+    }
+
+    botw::abi::call<void>(0x030eb73cu, detail::fieldPtr(self, 0x4), 2u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(0x0308e6d0u, self);
+}
+
 bool JumpMainRigidBody::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -430,6 +465,7 @@ bool JumpMainRigidBody::isFinished() const {
     return true;
 }
 
+BOTW_EXPORT(0x022bc570, &JumpMainRigidBody::destroy);
 BOTW_EXPORT(0x022bc68c, &JumpMainRigidBody::init_);
 BOTW_EXPORT(0x022bd640, &JumpMainRigidBody::leave_);
 BOTW_EXPORT(0x022bd8fc, &JumpMainRigidBody::isFinished);

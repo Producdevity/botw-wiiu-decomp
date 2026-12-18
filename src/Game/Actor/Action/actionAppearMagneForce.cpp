@@ -5,6 +5,47 @@
 
 namespace uking::action {
 
+namespace {
+
+struct MagneProcLink {
+    be<u8> mFlag0{};
+    BOTW_PAD(0x01, 0x03);
+    be<u32> mWord4{};
+    be<u8> mFlag8{};
+    BOTW_PAD(0x09, 0x03);
+};
+BOTW_CHECK_SIZE(MagneProcLink, 0x0c);
+
+[[maybe_unused]] bool checkMagneDynamicCast(const void* obj, u32 guard_addr, u32 type_addr,
+                                            u32 parent_addr) {
+    if (detail::readGlobal<u32>(guard_addr) == 0u) {
+        detail::writeGlobal<u32>(guard_addr, 1u);
+        detail::writeGlobal<u32>(type_addr, parent_addr);
+    }
+    if (obj == nullptr)
+        return false;
+    return detail::vcallAt<u32>(obj, 0xe8, 0x0c, detail::globalPtr(type_addr)) != 0u;
+}
+
+[[maybe_unused]] void releaseMagneEffect(void* self, s32 handle_off, s32 gen_off) {
+    void* eff = detail::readPtr(self, handle_off);
+    if (eff == nullptr)
+        return;
+    const u32 gen = detail::readField<u32>(self, gen_off);
+    if (detail::readField<u32>(eff, 0x0c) != gen)
+        return;
+    void* emitter = detail::readPtr(eff, 0x10);
+    const void* fmt = detail::globalPtr(0x1001a938u);
+    botw::abi::call<void>(0x03b9f470u, emitter, fmt,
+                          detail::readField<u32>(detail::readPtr(eff, 0x14), 0));
+    void* eff2 = detail::readPtr(self, handle_off);
+    botw::abi::call<void>(0x03ba12a8u, emitter, eff2, fmt,
+                          detail::readField<u32>(detail::readPtr(eff2, 0x14), 0));
+    botw::abi::call<void>(0x03b95ad8u, detail::readPtr(self, handle_off), -1);
+}
+
+} // namespace
+
 bool AppearMagneForce::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -40,7 +81,120 @@ bool AppearMagneForce::init_(sead::Heap* heap) {
     return true;
 }
 
+void AppearMagneForce::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u8>(this, 0xc0, 0u);
+    void* mgr = detail::readGlobalPtr(0x10467be0u);
+    const f32 f31 = detail::readGlobal<f32>(0x1001ab24u);
+    if (mgr != nullptr) {
+        detail::writeField<u32>(mgr, 0x2b4, 0u);
+        botw::abi::call<void>(0x02e2a000u, mgr);
+        botw::abi::call<void>(0x02e2a240u, mgr,
+                              static_cast<f32>(*detail::ptrOf(mMaxMagneForceRange_s)));
+        botw::abi::call<void>(0x02e2a314u, mgr, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x02e2a428u, mgr, f31);
+        botw::GuestLocal<sead::Vector3f> pos{};
+        botw::abi::call<void>(0x02e2a5a4u, pos.ptr(), mgr);
+        detail::writeField<f32>(this, 0xe0, static_cast<f32>(pos->x));
+        detail::writeField<f32>(this, 0xe4, static_cast<f32>(pos->y));
+        detail::writeField<f32>(this, 0xe8, static_cast<f32>(pos->z));
+        detail::writeField<u8>(this, 0x9d, detail::readField<u8>(mgr, 0x2c1));
+    }
+
+    const u64 eff =
+        botw::abi::call<u64>(0x031abb78u, detail::ptrOf(mActor), detail::globalPtr(0x1001ab2cu));
+    detail::writeField<f32>(this, 0x78, f31);
+    detail::writeField<f32>(this, 0x98, f31);
+    detail::writeField<u8>(this, 0x9c, 0u);
+    detail::writeField<f32>(this, 0x7c, f31);
+    detail::writeField<f32>(this, 0xcc, f31);
+    detail::writeField<f32>(this, 0xd0, f31);
+    detail::writeField<f32>(this, 0xa0, f31);
+    detail::writeField<f32>(this, 0xc8, f31);
+    detail::writeField<f32>(this, 0x74, f31);
+    detail::writeField<f32>(this, 0xa4, f31);
+    detail::writeField<f32>(this, 0xc4, f31);
+    detail::writeField<u32>(this, 0x5c, static_cast<u32>(eff));
+    detail::writeField<u32>(this, 0x58, static_cast<u32>(eff >> 32));
+    detail::writeField<f32>(this, 0xa8, f31);
+    botw::abi::call<void>(0x02e2a5c8u, detail::readGlobalPtr(0x10467be0u));
+
+    void* actor = detail::ptrOf(mActor);
+    if (checkMagneDynamicCast(actor, 0x1048678cu, 0x10486790u, 0x1001a900u)) {
+        if (void* sub7d0 = detail::readPtr(actor, 0x7d0); sub7d0 != nullptr) {
+            botw::abi::call<void>(0x02ae05e4u, sub7d0, detail::fieldPtr(this, 0xac));
+        }
+    }
+
+    botw::GuestLocal<MagneProcLink> cam{};
+    cam->mFlag8 = 0u;
+    cam->mFlag0 = 0u;
+    cam->mWord4 = 0u;
+    botw::abi::call<void>(0x02d41c94u, cam.ptr());
+    if (mgr != nullptr && botw::abi::call<u32>(0x02e2a59cu, mgr) != 0u) {
+        botw::GuestLocal<sead::Vector3f> pos2{};
+        botw::abi::call<void>(0x02e2a5a4u, pos2.ptr(), mgr);
+        detail::writeField<f32>(this, 0xd4, static_cast<f32>(pos2->x));
+        detail::writeField<f32>(this, 0xdc, static_cast<f32>(pos2->z));
+        detail::writeField<f32>(this, 0xd8, static_cast<f32>(pos2->y));
+        botw::abi::call<void>(0x0378dc60u, detail::fieldPtr(this, 0x1cc),
+                              detail::fieldPtr(mgr, 0xa0));
+        void* cam_pos = botw::abi::call<void*>(0x02d39084u, cam.ptr());
+        detail::writeField<f32>(this, 0x80, detail::readField<f32>(cam_pos, 0));
+        detail::writeField<f32>(this, 0x84, detail::readField<f32>(cam_pos, 4));
+        detail::writeField<f32>(this, 0x88, detail::readField<f32>(cam_pos, 8));
+    } else {
+        void* dir = botw::abi::call<void*>(0x02d3918cu, cam.ptr());
+        const f32 range = static_cast<f32>(*detail::ptrOf(mMaxMagneForceRange_s));
+        const f32 sx = detail::readField<f32>(dir, 0) * range;
+        const f32 sy = detail::readField<f32>(dir, 4) * range;
+        const f32 sz = detail::readField<f32>(dir, 8) * range;
+        void* cam_pos = botw::abi::call<void*>(0x02d39084u, cam.ptr());
+        detail::writeField<f32>(this, 0xd4, detail::readField<f32>(cam_pos, 0) + sx);
+        detail::writeField<f32>(this, 0xd8, detail::readField<f32>(cam_pos, 4) + sy);
+        detail::writeField<f32>(this, 0xdc, detail::readField<f32>(cam_pos, 8) + sz);
+        botw::abi::call<void>(0x0378da14u, detail::fieldPtr(this, 0x1cc));
+        void* cam_pos2 = botw::abi::call<void*>(0x02d39084u, cam.ptr());
+        detail::writeField<f32>(this, 0x80, detail::readField<f32>(cam_pos2, 0));
+        detail::writeField<f32>(this, 0x84, detail::readField<f32>(cam_pos2, 4));
+        detail::writeField<f32>(this, 0x88, detail::readField<f32>(cam_pos2, 8));
+    }
+    mFlags.setDirect(static_cast<u8>(mFlags.getDirect() | 4u));
+    botw::abi::call<void>(0x031f9d70u, cam.ptr(), 2u);
+}
+
+void AppearMagneForce::leave_() {
+    if (void* mgr = detail::readGlobalPtr(0x10467be0u); mgr != nullptr) {
+        botw::GuestLocal<MagneProcLink> link{};
+        link->mFlag0 = 0u;
+        link->mWord4 = 0u;
+        link->mFlag8 = 0u;
+        botw::abi::call<void>(0x02e2985cu, mgr, link.ptr());
+        botw::GuestLocal<be<u32>> msg_type(0x080000b4u);
+        void* handle = botw::abi::call<void*>(0x030e0414u, link.ptr());
+        botw::abi::call<void>(0x03799f3cu, detail::ptrOf(mActor), handle, msg_type.ptr(), 0u, 1u);
+        botw::abi::call<void>(0x02e2a00cu, mgr);
+        botw::abi::call<void>(0x02e2a320u, mgr);
+        botw::abi::call<void>(0x02e2a77cu, mgr);
+        botw::abi::call<void>(0x031f9d70u, link.ptr(), 2u);
+    }
+
+    releaseMagneEffect(this, 0x58, 0x5c);
+    releaseMagneEffect(this, 0x60, 0x64);
+    detail::writeField<u8>(this, 0xc0, 0u);
+
+    void* actor = detail::ptrOf(mActor);
+    if (checkMagneDynamicCast(actor, 0x1048678cu, 0x10486790u, 0x1001a900u)) {
+        if (void* sub7d0 = detail::readPtr(actor, 0x7d0); sub7d0 != nullptr) {
+            botw::abi::call<void>(0x02ae04a4u, sub7d0, detail::fieldPtr(this, 0xac));
+        }
+    }
+    mFlags.setDirect(static_cast<u8>(mFlags.getDirect() & ~4u));
+}
+
 BOTW_EXPORT(0x020d6214, &AppearMagneForce::init_);
+BOTW_EXPORT(0x020d6224, &AppearMagneForce::enter_);
+BOTW_EXPORT(0x020d87d4, &AppearMagneForce::leave_);
 BOTW_EXPORT(0x020d99b0, &AppearMagneForce::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020d89ec, &AppearMagneForce::loadParams_);
 

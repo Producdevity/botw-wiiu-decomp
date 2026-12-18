@@ -7,6 +7,8 @@ namespace uking::action {
 
 class JumpMainRigidBody : public ksys::act::ai::Action {
   public:
+    static void destroy(JumpMainRigidBody* self, u32 flags);
+
     bool init_(sead::Heap* heap);
     void leave_();
     bool isFinished() const;

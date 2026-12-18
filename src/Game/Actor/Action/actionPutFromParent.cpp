@@ -37,7 +37,96 @@ struct PutCompView {
 };
 BOTW_CHECK_OFFSET(PutCompView, mVec9c, 0x9c);
 
+[[maybe_unused]] void* castParentActor(void* actor) {
+    if (detail::readGlobal<u32>(0x10485cd8u) == 0u) {
+        detail::writeGlobal<u32>(0x10485cdcu, 0x10090a80u);
+        detail::writeGlobal<u32>(0x10485cd8u, 1u);
+    }
+    if (actor && detail::vcallAt<u32>(actor, 0xe8, 0x0c, detail::globalPtr(0x10485cdcu)) != 0u) {
+        return actor;
+    }
+    return nullptr;
+}
+
 } // namespace
+
+void PutFromParent::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    void* actor = detail::ptrOf(mActor);
+    void* parent = castParentActor(botw::abi::call<void*>(0x0378af6cu, actor));
+
+    botw::abi::call<void>(0x0378dce8u, mParentLink, parent, 0u);
+    detail::vcallAt<void>(mParentLink, 0x14, 0x54, mParentLink);
+
+    auto* bone_name = botw::abi::call<sead::SafeString*>(0x02951ce0u, actor);
+    detail::vcallAt<void>(bone_name, 0x04, 0x1c);
+    detail::writeField<s16>(this, 0x3a, static_cast<s16>(-1));
+    detail::writePtr(this, 0x34, detail::ptrOf(bone_name->mStringTop));
+    detail::writeField<s16>(this, 0x38, static_cast<s16>(-1));
+
+    void* mtx = botw::abi::call<void*>(0x02951ca0u, actor);
+    botw::abi::call<void>(0x03c6fe5cu, mtx, detail::fieldPtr(this, 0x58));
+    detail::writeField<u32>(this, 0x88, 0u);
+    botw::abi::call<void>(0x03798804u, detail::ptrOf(mActor), mParentLink);
+
+    void* parent2 = castParentActor(botw::abi::call<void*>(0x0378af6cu, actor));
+    botw::abi::call<void>(0x02b749d8u, actor, parent2);
+
+    void* phys = botw::abi::call<void*>(0x037966a8u, actor);
+    const f32 zero = detail::readGlobal<f32>(0x10090aa0u);
+    const f32 neg_one = detail::readGlobal<f32>(0x10090aa4u);
+    if (phys != nullptr) {
+        botw::abi::call<void>(0x0344e9e0u, phys, 0u);
+        mSavedParam9c = botw::abi::call<f32>(0x0344e9d8u, phys);
+        botw::abi::call<void>(0x0344e908u, phys, neg_one);
+        botw::GuestLocal<be<s32>> mode(3);
+        botw::abi::call<void>(0x0344a898u, phys, mode.ptr());
+    } else if (void* rigid = detail::readPtr(actor, 0xf4)) {
+        botw::abi::call<void>(0x0348d10cu, rigid, 0u);
+        mSavedParam9c = botw::abi::call<f32>(0x0348d0b0u, rigid);
+        botw::abi::call<void>(0x0348d05cu, rigid, neg_one);
+        mSavedParamA4 = botw::abi::call<f32>(0x0348cebcu, rigid);
+        mSavedParamA0 = botw::abi::call<f32>(0x0348cf5cu, rigid);
+        botw::abi::call<void>(0x0348ce64u, rigid, zero);
+        botw::abi::call<void>(0x0348cf04u, rigid, zero);
+    }
+
+    mRotSpeed = detail::readGlobal<f32>(0x10090aa8u);
+    if (void* comp = detail::vcallAt<void*>(actor, 0xe8, 0x324)) {
+        const f32 angle = botw::abi::call<f32>(0x032c60a4u, comp);
+        void* parent3 = castParentActor(botw::abi::call<void*>(0x0378af6cu, actor));
+        if (botw::abi::call<u32>(0x03396334u, parent3) != 0u) {
+            if (botw::abi::call<void*>(0x030e9a18u, this) != nullptr) {
+                void* res1 = botw::abi::call<void*>(0x030e9a18u, this);
+                const u32 cnt1 = detail::readField<u32>(res1, 0x240);
+                void* arr1 = detail::readPtr(res1, 0x244);
+                void* item1 = detail::readPtr(arr1, (cnt1 > 30u) ? 0x78 : 0);
+                if (item1 != nullptr) {
+                    void* res2 = botw::abi::call<void*>(0x030e9a18u, this);
+                    const u32 cnt2 = detail::readField<u32>(res2, 0x240);
+                    void* arr2 = detail::readPtr(res2, 0x244);
+                    void* item2 = detail::readPtr(arr2, (cnt2 > 30u) ? 0x78 : 0);
+                    const f32 frames = static_cast<f32>(detail::readField<s32>(item2, 0x114));
+                    if (frames > zero) {
+                        f32 spd = angle / frames;
+                        const f32 min_spd = detail::readGlobal<f32>(0x10090ab8u);
+                        if (spd < min_spd)
+                            spd = min_spd;
+                        mRotSpeed = spd;
+                    }
+                }
+            }
+        }
+    }
+
+    mFlagAc = 0;
+    detail::writeField<u8>(this, 0x98, 0u);
+    detail::writeField<u8>(this, 0x99, 0u);
+    detail::writeField<u8>(this, 0x9a, 0u);
+    detail::writeField<f32>(this, 0x8c, zero);
+    detail::writeField<f32>(this, 0x90, zero);
+    detail::writeField<f32>(this, 0x94, detail::readGlobal<f32>(0x10090abcu));
+}
 
 bool PutFromParent::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -85,6 +174,7 @@ void PutFromParent::leave_() {
 }
 
 BOTW_EXPORT(0x02369dac, &PutFromParent::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02368974, &PutFromParent::enter_);
 BOTW_EXPORT(0x02369aa0, &PutFromParent::leave_);
 BOTW_EXPORT(0x02369c1c, &PutFromParent::loadParams_);
 

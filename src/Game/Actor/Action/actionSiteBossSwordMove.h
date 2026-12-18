@@ -8,6 +8,8 @@ namespace uking::action {
 class SiteBossSwordMove : public ksys::act::ai::Action {
   public:
     bool isFinished() const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -22,6 +24,20 @@ class SiteBossSwordMove : public ksys::act::ai::Action {
     gptr<sead::Vector3f> mMoveDstPos_d{};
     gptr<sead::Vector3f> mAfterImage0Pos_d{};
     gptr<sead::Vector3f> mAfterImage1Pos_d{};
+    be<s32> mDelayFrames{};
+    be<f32> mTimer0Current{};
+    be<f32> mTimer0Duration{};
+    be<f32> mTimer0Rate{};
+    be<f32> mTimer1Current{};
+    be<f32> mTimer1Duration{};
+    be<f32> mTimer1Rate{};
+    be<f32> mTimer2Current{};
+    be<f32> mTimer2Duration{};
+    be<f32> mTimer2Rate{};
+    be<u8> mEffectFlags{};
+    u8 mPad5d[3]{};
+    sead::Vector3f mStartPos{};
+    be<f32> mTurnMtx[3][3]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossSwordMove, mAfterImage0AppearFrame_s, 0x10);
@@ -33,8 +49,15 @@ class SiteBossSwordMove : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(SiteBossSwordMove, mMoveDstPos_d, 0x28);
         BOTW_CHECK_OFFSET(SiteBossSwordMove, mAfterImage0Pos_d, 0x2c);
         BOTW_CHECK_OFFSET(SiteBossSwordMove, mAfterImage1Pos_d, 0x30);
+        BOTW_CHECK_OFFSET(SiteBossSwordMove, mDelayFrames, 0x34);
+        BOTW_CHECK_OFFSET(SiteBossSwordMove, mTimer0Current, 0x38);
+        BOTW_CHECK_OFFSET(SiteBossSwordMove, mTimer1Current, 0x44);
+        BOTW_CHECK_OFFSET(SiteBossSwordMove, mTimer2Current, 0x50);
+        BOTW_CHECK_OFFSET(SiteBossSwordMove, mEffectFlags, 0x5c);
+        BOTW_CHECK_OFFSET(SiteBossSwordMove, mStartPos, 0x60);
+        BOTW_CHECK_OFFSET(SiteBossSwordMove, mTurnMtx, 0x6c);
     }
 };
-BOTW_CHECK_SIZE(SiteBossSwordMove, 0x34);
+BOTW_CHECK_SIZE(SiteBossSwordMove, 0x90);
 
 } // namespace uking::action

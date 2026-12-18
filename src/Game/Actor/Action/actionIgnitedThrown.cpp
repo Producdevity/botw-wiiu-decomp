@@ -1,9 +1,35 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionIgnitedThrown.h"
 
+#include <cmath>
+#include <limits>
+
 #include "Game/Actor/Action/actionCommon.h"
 
 namespace uking::action {
+
+namespace {
+
+struct ActorTagInfoBuf {
+    u8 mFlag0{};
+    BOTW_PAD(0x01, 0x03);
+    be<u32> mField4{};
+    u8 mFlag8{};
+    BOTW_PAD(0x09, 0x03);
+};
+BOTW_CHECK_SIZE(ActorTagInfoBuf, 0x0c);
+
+[[maybe_unused]] s32 floatToS32TruncSat(f32 v) {
+    if (std::isnan(v) || v <= -2147483648.0f) {
+        return std::numeric_limits<s32>::min();
+    }
+    if (v >= 2147483648.0f) {
+        return std::numeric_limits<s32>::max();
+    }
+    return static_cast<s32>(v);
+}
+
+} // namespace
 
 bool IgnitedThrown::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -13,7 +39,110 @@ bool IgnitedThrown::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10070c80u>>(type);
 }
 
-bool IgnitedThrown::init_(sead::Heap* heap) { return true; }
+bool IgnitedThrown::init_(sead::Heap* heap) {
+    (void)heap;
+    return true;
+}
+
+void IgnitedThrown::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mFlag38 = 1;
+    const f32 neg_one = detail::readGlobal<f32>(0x10070cdcu);
+    const u8 null_ch = detail::readGlobal<u8>(0x10263a00u);
+    void* actor = detail::ptrOf(mActor);
+    if (static_cast<u8>(detail::ptrOf(mAS_s.mStringTop)[0]) != null_ch) {
+        detail::vcallAt<void>(&mAS_s, 0x04, 0x1c);
+        botw::abi::call<void>(0x037946f0u, this, detail::ptrOf(mAS_s.mStringTop), 1, 0, 0, neg_one);
+    }
+
+    const u16 f4a6 = detail::readField<u16>(actor, 0x4a6);
+    detail::writeField<u16>(actor, 0x4a6, static_cast<u16>(f4a6 | 1u));
+    if (void* rigid = detail::readPtr(actor, 0xf4)) {
+        botw::abi::call<void>(0x03489294u, rigid, 0u);
+    }
+
+    void* p1 = detail::readPtr(actor, 0x39c);
+    void* p2 = detail::readPtr(p1, 0x78);
+    const u32 cnt = detail::readField<u32>(p2, 0x240);
+    void* arr = detail::readPtr(p2, 0x244);
+    void* item = detail::readPtr(arr, (cnt > 8u) ? 0x20 : 0);
+    const f32 base_dmg = static_cast<f32>(detail::readField<s32>(item, 0x2c));
+    const f32 scaled_dmg = base_dmg * static_cast<f32>(*detail::ptrOf(mDamageScale_s));
+    const u32 reaction_flag = botw::abi::call<u32>(0x022a270cu, this, scaled_dmg) & 0xffu;
+    const u32 able_guard = detail::readField<u8>(detail::ptrOf(mIsAbleGuard_s), 0);
+    const u32 force_only = detail::readField<u8>(detail::ptrOf(mIsForceOnly_s), 0);
+    botw::abi::call<void>(0x02951370u, actor, floatToS32TruncSat(scaled_dmg), reaction_flag,
+                          able_guard, 0u, force_only, 0u);
+
+    if (void* atk = detail::vcallAt<void*>(actor, 0xe8, 0x30c)) {
+        const u32 flags = detail::readField<u32>(atk, 0x08);
+        mFlag3a = static_cast<u8>((flags >> 6) & 1u);
+        botw::abi::call<void>(0x031983c8u, atk, 1u);
+    }
+
+    mFlag39 = 0;
+    void* comp = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x324);
+    if (comp != nullptr && botw::abi::call<u32>(0x032c6648u, comp, detail::ptrOf(mActor)) != 0u) {
+        mFlag39 = 1;
+    } else if (botw::abi::call<void*>(0x0378af6cu, detail::ptrOf(mActor)) != nullptr) {
+        void* parent = botw::abi::call<void*>(0x0378af6cu, detail::ptrOf(mActor));
+        if (detail::readGlobal<u32>(0x10485cd8u) == 0u) {
+            detail::writeGlobal<u32>(0x10485cd8u, 1u);
+            detail::writeGlobal<u32>(0x10485cdcu, 0x10070cb0u);
+        }
+        if (!parent ||
+            detail::vcallAt<u32>(parent, 0xe8, 0x0c, detail::globalPtr(0x10485cdcu)) == 0u) {
+            parent = nullptr;
+        }
+        botw::abi::call<void>(0x02b749d8u, actor, parent);
+        mFlag39 = 1;
+    } else if (botw::abi::call<u32>(0x0378da88u, detail::fieldPtr(detail::ptrOf(mActor), 0x4b4)) !=
+               0u) {
+        botw::abi::call<void>(0x02b74a10u, actor, detail::fieldPtr(detail::ptrOf(mActor), 0x4b4));
+        mFlag39 = 1;
+    }
+
+    const f32 ten = detail::readGlobal<f32>(0x10070ce8u);
+    mTimer = ten;
+    mMaxTimer = ten;
+    mField44 = neg_one;
+
+    if (detail::readBool(*detail::ptrOf(mIsScaling_s))) {
+        void* cur_actor = detail::ptrOf(mActor);
+        void* sub390 = detail::readPtr(cur_actor, 0x390);
+        if (detail::readField<s32>(sub390, 0xac) != 5) {
+            const f32 scale = detail::readGlobal<f32>(0x10070cecu);
+            detail::writeField<f32>(cur_actor, 0x278, scale);
+            detail::writeField<f32>(cur_actor, 0x27c, scale);
+            detail::writeField<f32>(cur_actor, 0x274, scale);
+        }
+    }
+
+    if (!detail::readBool(*detail::ptrOf(mIsFadeIn_s))) {
+        botw::abi::call<void>(0x0379a7a8u, detail::ptrOf(mActor));
+    }
+
+    mFlag5e = 0;
+    if (comp != nullptr) {
+        botw::GuestLocal<ActorTagInfoBuf> info;
+        info->mFlag0 = 0;
+        info->mField4 = 0u;
+        info->mFlag8 = 0;
+        if (botw::abi::call<u32>(0x032c651cu, comp, info.ptr()) != 0u) {
+            if (botw::abi::call<u32>(0x030e0790u, info.ptr(), 0x5f20e8b5u) != 0u) {
+                mFlag5e = 1;
+            }
+        }
+        botw::abi::call<void>(0x031f9d70u, info.ptr(), 2u);
+    }
+
+    const auto* vec_zero = detail::globalPtr<sead::Vector3f>(0x10549dd0u);
+    mVec50.x = vec_zero->x;
+    mVec50.y = vec_zero->y;
+    mVec50.z = vec_zero->z;
+    mFlag5c = 0;
+    mFlag5d = 1;
+}
 
 void IgnitedThrown::loadParams_() {
     getStaticParam(&mReactionLevel_s, "ReactionLevel");
@@ -56,6 +185,7 @@ BOTW_EXPORT(0x022a2680, &IgnitedThrown::isFinished);
 BOTW_EXPORT(0x022a3258, &IgnitedThrown::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022a2524, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022a2704, &IgnitedThrown::init_);
+BOTW_EXPORT(0x022a27fc, &IgnitedThrown::enter_);
 BOTW_EXPORT(0x022a301c, &IgnitedThrown::loadParams_);
 
 } // namespace uking::action

@@ -7,6 +7,7 @@ namespace uking::action {
 
 class DemoMotorcyclePutMaterials : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -18,9 +19,12 @@ class DemoMotorcyclePutMaterials : public ksys::act::ai::Action {
     gptr<const be<f32>> mFinishCookFramesSincePut_s{};
     gptr<const be<f32>> mCloseSaddleFramesSincePutFairy_s{};
     gptr<const be<f32>> mFinishCookFramesSincePutFairy_s{};
-    BOTW_PAD(0x20, 0x20);
+    be<s32> mBoneLocRoot{};
+    be<s32> mBoneLocAnimRoot{};
+    be<s32> mBoneFairyAnimRoot{};
+    be<s32> mSlotBones[5]{};
     be<f32> mTimer{};
-    BOTW_PAD(0x44, 0x04);
+    be<s32> mMaterialCount{};
     be<s32> mIsFairy{};
 
     static void checkOffsets_() {
@@ -28,7 +32,12 @@ class DemoMotorcyclePutMaterials : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(DemoMotorcyclePutMaterials, mFinishCookFramesSincePut_s, 0x14);
         BOTW_CHECK_OFFSET(DemoMotorcyclePutMaterials, mCloseSaddleFramesSincePutFairy_s, 0x18);
         BOTW_CHECK_OFFSET(DemoMotorcyclePutMaterials, mFinishCookFramesSincePutFairy_s, 0x1c);
+        BOTW_CHECK_OFFSET(DemoMotorcyclePutMaterials, mBoneLocRoot, 0x20);
+        BOTW_CHECK_OFFSET(DemoMotorcyclePutMaterials, mBoneLocAnimRoot, 0x24);
+        BOTW_CHECK_OFFSET(DemoMotorcyclePutMaterials, mBoneFairyAnimRoot, 0x28);
+        BOTW_CHECK_OFFSET(DemoMotorcyclePutMaterials, mSlotBones, 0x2c);
         BOTW_CHECK_OFFSET(DemoMotorcyclePutMaterials, mTimer, 0x40);
+        BOTW_CHECK_OFFSET(DemoMotorcyclePutMaterials, mMaterialCount, 0x44);
         BOTW_CHECK_OFFSET(DemoMotorcyclePutMaterials, mIsFairy, 0x48);
     }
 };

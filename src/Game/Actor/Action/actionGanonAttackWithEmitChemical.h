@@ -7,6 +7,9 @@ namespace uking::action {
 
 class GanonAttackWithEmitChemical : public ksys::act::ai::Action {
   public:
+    static void destroy(GanonAttackWithEmitChemical* self, u32 flags);
+    bool init_(sead::Heap* heap);
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
@@ -32,6 +35,13 @@ class GanonAttackWithEmitChemical : public ksys::act::ai::Action {
     sead::SafeString mCallSEKeyAtAtOn_s{};
     gptr<const sead::Vector3f> mEmitActorSpeed_s{};
     gptr<const sead::Vector3f> mEmitBoneRotateOffset_s{};
+    be<f32> mEmitTimerCurrent{};
+    be<f32> mEmitTimerDuration{};
+    be<f32> mEmitTimerRate{};
+    be<s32> mEmitCount{};
+    be<u8> mIsEmitting{};
+    be<u8> mHasPlayedSE{};
+    u8 mPadC6[2]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GanonAttackWithEmitChemical, mEmitNum_s, 0x54);
@@ -54,8 +64,14 @@ class GanonAttackWithEmitChemical : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(GanonAttackWithEmitChemical, mCallSEKeyAtAtOn_s, 0xa4);
         BOTW_CHECK_OFFSET(GanonAttackWithEmitChemical, mEmitActorSpeed_s, 0xac);
         BOTW_CHECK_OFFSET(GanonAttackWithEmitChemical, mEmitBoneRotateOffset_s, 0xb0);
+        BOTW_CHECK_OFFSET(GanonAttackWithEmitChemical, mEmitTimerCurrent, 0xb4);
+        BOTW_CHECK_OFFSET(GanonAttackWithEmitChemical, mEmitTimerDuration, 0xb8);
+        BOTW_CHECK_OFFSET(GanonAttackWithEmitChemical, mEmitTimerRate, 0xbc);
+        BOTW_CHECK_OFFSET(GanonAttackWithEmitChemical, mEmitCount, 0xc0);
+        BOTW_CHECK_OFFSET(GanonAttackWithEmitChemical, mIsEmitting, 0xc4);
+        BOTW_CHECK_OFFSET(GanonAttackWithEmitChemical, mHasPlayedSE, 0xc5);
     }
 };
-BOTW_CHECK_SIZE(GanonAttackWithEmitChemical, 0xb4);
+BOTW_CHECK_SIZE(GanonAttackWithEmitChemical, 0xc8);
 
 } // namespace uking::action

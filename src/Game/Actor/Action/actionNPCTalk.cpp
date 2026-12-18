@@ -5,6 +5,176 @@
 
 namespace uking::action {
 
+namespace {
+
+struct NpcTalkSlotParam {
+    be<u32> w0{};
+    be<u32> w1{};
+};
+BOTW_CHECK_SIZE(NpcTalkSlotParam, 0x08);
+
+[[maybe_unused]] s32 calcSafeStringLength(const char* s, u8 null_ch) {
+    s32 len = 0;
+    while (static_cast<u8>(s[len]) != null_ch) {
+        ++len;
+        if (len > 0x80000)
+            return 0;
+    }
+    return len;
+}
+
+} // namespace
+
+void NPCTalk::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    if (detail::readGlobalPtr(0x1047b054u) == nullptr) {
+        detail::setFailed(this);
+        return;
+    }
+
+    void* actor = detail::ptrOf(mActor);
+    detail::writeField<u8>(this, 0x37, 0u);
+    detail::writeField<u8>(this, 0x34, 0u);
+    detail::writeField<u8>(this, 0x38, 0u);
+
+    if ((detail::readField<u32>(actor, 0x364) & 0x40000u) != 0u) {
+        if (botw::abi::call<u32>(0x03794838u, this, 0u, 0u) != 0u) {
+            void* a = detail::ptrOf(mActor);
+            detail::writeField<u32>(a, 0x364, detail::readField<u32>(a, 0x364) & ~0x40000u);
+        } else {
+            detail::writeField<u8>(this, 0x37, 1u);
+        }
+    } else if (void* npc = detail::readPtr(this, 0x88); npc != nullptr) {
+        if ((detail::readField<u32>(npc, 0xb34) & 0x40u) == 0u) {
+            botw::GuestLocal<NpcTalkSlotParam> slot_param;
+            slot_param->w0 = detail::readGlobal<u32>(0x10086638u);
+            slot_param->w1 = detail::readGlobal<u32>(0x1008663cu);
+            if (botw::abi::call<u32>(0x0370f324u, detail::readPtr(actor, 0x394), 22u, 0u, 0u, 0u,
+                                     slot_param.ptr(), 1u) != 0u) {
+                if (botw::abi::call<u32>(0x0370e3bcu, detail::readPtr(detail::ptrOf(mActor), 0x394),
+                                         0u, 0u) == 0u) {
+                    detail::writeField<u8>(this, 0x38, 1u);
+                }
+            }
+        }
+    }
+
+    detail::writeField<u8>(this, 0x39, 0u);
+    detail::writeField<u8>(this, 0x3a, 0u);
+    detail::writeField<u8>(this, 0x3b, 0u);
+    detail::writeGlobal<u32>(0x10580104u, detail::readGlobal<u32>(0x10580104u) & ~2u);
+
+    if (void* npc = detail::readPtr(this, 0x88); npc != nullptr) {
+        const char* cur_state = botw::abi::call<const char*>(
+            0x03712fd0u, detail::readPtr(detail::ptrOf(mActor), 0x394), 56u, 1u);
+        botw::GuestLocal<sead::SafeString> state_ss(cur_state);
+        botw::abi::call<void>(0x030b0cb8u, detail::fieldPtr(npc, 0x588), state_ss.ptr());
+        void* npc2 = detail::readPtr(this, 0x88);
+        detail::writeField<u32>(npc2, 0xb34, detail::readField<u32>(npc2, 0xb34) | 0x8000u);
+    }
+
+    botw::abi::call<void>(0x030b0cb8u, detail::fieldPtr(this, 0x40), detail::fieldPtr(this, 0x2c));
+    botw::GuestLocal<sead::SafeString> g_ss1(detail::readGlobalPtr<const char>(0x104630c8u));
+    botw::abi::call<void>(0x030b0cb8u, detail::fieldPtr(this, 0x48), g_ss1.ptr());
+
+    u32 dst_raw = detail::readField<u32>(this, 0x50);
+    botw::GuestLocal<sead::SafeString> g_ss2(detail::readGlobalPtr<const char>(0x104630c4u));
+    g_ss2->callAssureTermination();
+    u32 src_raw = detail::readField<u32>(g_ss2.ptr(), 0x0);
+    u8 null_ch = detail::readGlobal<u8>(0x10263a00u);
+    if (dst_raw != src_raw) {
+        g_ss2->callAssureTermination();
+        s32 len = calcSafeStringLength(g_ss2->cstr(), null_ch);
+        s32 cap = detail::readField<s32>(this, 0x58);
+        if (len >= cap)
+            len = static_cast<s32>(static_cast<u32>(cap) - 1u);
+        botw::abi::call<void>(0x0200bfccu, detail::globalPtr(dst_raw), detail::globalPtr(src_raw),
+                              static_cast<u32>(len), 0u);
+        detail::writeGlobal<u8>(dst_raw + static_cast<u32>(len), null_ch);
+    }
+
+    if (static_cast<u8>(detail::readPtr<const char>(this, 0x40)[0]) == null_ch) {
+        botw::GuestLocal<sead::SafeString> out_as(sead::SafeString::fromGuestAddr(0x10263a00u));
+        if (botw::abi::call<u32>(0x02328214u, this, out_as.ptr()) != 0u) {
+            botw::abi::call<void>(0x030b0cb8u, detail::fieldPtr(this, 0x40), out_as.ptr());
+        } else {
+            const char* fallback = botw::abi::call<const char*>(0x0232868cu, this);
+            botw::GuestLocal<sead::SafeString> fb_ss(fallback);
+            botw::abi::call<void>(0x030b0cb8u, detail::fieldPtr(this, 0x40), fb_ss.ptr());
+            void* ai_mgr = detail::readPtr(detail::ptrOf(mActor), 0x404);
+            if (ai_mgr != nullptr && detail::readPtr(this, 0x88) != nullptr) {
+                auto* cur_name = detail::fieldPtr<sead::SafeString>(ai_mgr, 0x60);
+                botw::GuestLocal<sead::SafeString> sleep_ss(
+                    sead::SafeString::fromGuestAddr(0x100867f4u));
+                cur_name->callAssureTermination();
+                s32 len1 = calcSafeStringLength(cur_name->cstr(), null_ch);
+                sleep_ss->callAssureTermination();
+                s32 len2 = calcSafeStringLength(sleep_ss->cstr(), null_ch);
+                s32 diff = len1 - len2;
+                bool found = false;
+                if (diff >= 0) {
+                    for (s32 idx = 0; idx <= diff; ++idx) {
+                        botw::GuestLocal<sead::SafeString> sub_ss(cur_name->cstr() + idx);
+                        sub_ss->callAssureTermination();
+                        sub_ss->callAssureTermination();
+                        const char* sa = sub_ss->cstr();
+                        sleep_ss->callAssureTermination();
+                        const char* sb = sleep_ss->cstr();
+                        bool match = true;
+                        if (sa != sb && len2 > 0) {
+                            const char* pa = sub_ss->cstr();
+                            const char* pb = sb;
+                            for (s32 k = 0; k < len2; ++k) {
+                                u8 ca = static_cast<u8>(pa[k]);
+                                u8 cb = static_cast<u8>(pb[k]);
+                                if (ca != cb) {
+                                    match = false;
+                                    break;
+                                }
+                                if (ca == null_ch)
+                                    break;
+                            }
+                        }
+                        if (match) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                if (found && static_cast<u8>(cur_name->cstr()[0]) != null_ch) {
+                    void* npc3 = detail::readPtr(this, 0x88);
+                    if ((detail::readField<u32>(npc3, 0xb34) & 0x100000u) == 0u) {
+                        botw::abi::call<void>(0x030b0cb8u, detail::fieldPtr(this, 0x40),
+                                              detail::globalPtr(0x10549fecu));
+                        botw::abi::call<void>(0x030b0cb8u, detail::fieldPtr(this, 0x48),
+                                              detail::globalPtr(0x10549fecu));
+                        void* npc4 = detail::readPtr(this, 0x88);
+                        detail::writeField<u32>(npc4, 0xb34,
+                                                detail::readField<u32>(npc4, 0xb34) | 0x40000000u);
+                    }
+                }
+            }
+        }
+    }
+
+    void* mgr = detail::readGlobalPtr(0x1046407cu);
+    if (botw::abi::call<u32>(0x032bd4dcu, detail::fieldPtr(mgr, 0x74), detail::ptrOf(mActor)) ==
+        0u) {
+        if (void* dlg = detail::readGlobalPtr(0x1047b054u); dlg != nullptr) {
+            if (botw::abi::call<u32>(0x035fd78cu, dlg) != 0u) {
+                detail::writeField<u8>(this, 0x39, 1u);
+                botw::abi::call<void>(0x035feca4u, dlg, 0u);
+            }
+        }
+    }
+
+    if (detail::readBool(*detail::ptrOf(mIsBecomingSpeaker_d))) {
+        botw::abi::call<void>(0x02dc8934u, detail::readGlobalPtr(0x1046407cu),
+                              detail::ptrOf(mActor));
+    }
+    botw::abi::call<void>(0x02b4179cu, detail::ptrOf(mActor));
+}
+
 void NPCTalk::loadParams_() {
     getStaticParam(&mIsRemainOpeningDialog_s, "IsRemainOpeningDialog");
     getStaticParam(&mMinTalkTime_s, "MinTalkTime");
@@ -74,6 +244,7 @@ void NPCTalk::leave_() {
 }
 
 BOTW_EXPORT(0x02328184, &NPCTalk::init_);
+BOTW_EXPORT(0x02328978, &NPCTalk::enter_);
 BOTW_EXPORT(0x0232af80, &NPCTalk::leave_);
 BOTW_EXPORT(0x0232afec, &NPCTalk::loadParams_);
 
