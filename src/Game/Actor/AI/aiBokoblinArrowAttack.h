@@ -8,6 +8,7 @@ namespace uking::ai {
 class BokoblinArrowAttack : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool isChangeable() const;

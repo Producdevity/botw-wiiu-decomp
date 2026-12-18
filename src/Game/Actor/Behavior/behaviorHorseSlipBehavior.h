@@ -9,6 +9,7 @@ class HorseSlipBehavior : public ksys::act::ai::Behavior {
   public:
     static HorseSlipBehavior* construct(HorseSlipBehavior* self, const InitArg* arg);
     void enter();
+    void calc();
     void leave();
 
   protected:

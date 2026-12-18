@@ -7,12 +7,20 @@ namespace uking::ai {
 
 class RemainsFireDroneNormal : public ksys::act::ai::Ai {
   public:
+    bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
+    struct XLinkHandle {
+        gptr<void> mEvent{};
+        be<u32> mCreateId{};
+    };
+    BOTW_CHECK_SIZE(XLinkHandle, 0x8);
+
     u8 mStatePad[0x4c]{};
     gptr<const be<f32>> mLightLengthOffset_s{};
     gptr<const be<bool>> mAdjustRadius_s{};
@@ -25,8 +33,15 @@ class RemainsFireDroneNormal : public ksys::act::ai::Ai {
     u8 mFlag165{};
     u8 mFlag166{};
     u8 mPad167{};
-    BOTW_PAD(0x168, 0x98);
-    be<u32> mVal200{};
+    BOTW_PAD(0x168, 0x4);
+    u8 mBoneTop[0x20]{};
+    u8 mBoneBottom[0x20]{};
+    u8 mBoneSearchlight[0x20]{};
+    u8 mBoneBody[0x1c]{};
+    XLinkHandle mELinkHandle{};
+    XLinkHandle mSLinkHandle1{};
+    XLinkHandle mSLinkHandle2{};
+    gptr<void> mCallback200{};
     BOTW_PAD(0x204, 0xc);
     be<f32> mVal210{};
 
@@ -40,7 +55,14 @@ class RemainsFireDroneNormal : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mFlag164, 0x164);
         BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mFlag165, 0x165);
         BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mFlag166, 0x166);
-        BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mVal200, 0x200);
+        BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mBoneTop, 0x16c);
+        BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mBoneBottom, 0x18c);
+        BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mBoneSearchlight, 0x1ac);
+        BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mBoneBody, 0x1cc);
+        BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mELinkHandle, 0x1e8);
+        BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mSLinkHandle1, 0x1f0);
+        BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mSLinkHandle2, 0x1f8);
+        BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mCallback200, 0x200);
         BOTW_CHECK_OFFSET(RemainsFireDroneNormal, mVal210, 0x210);
     }
 };
