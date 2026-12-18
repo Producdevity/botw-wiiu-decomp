@@ -40,8 +40,25 @@ def candidate_mutants(source: str, max_mutants: int) -> list[tuple[str, int, str
     lines = source.splitlines(keepends=True)
     mutants: list[tuple[str, int, str]] = []
     in_body = 0
+    # Track #if BOTW_GUEST_LAYOUT ... #else ... #endif so we never waste mutant slots on
+    # native-only #else branches that are not compiled under -DBOTW_NATIVE_LAYOUT=0.
+    pp_stack: list[tuple[bool, bool]] = []  # (is_guest_guard, in_else)
     for idx, line in enumerate(lines):
         stripped = line.strip()
+        if stripped.startswith("#if"):
+            is_guest = "BOTW_GUEST_LAYOUT" in stripped and not stripped.startswith("#ifndef")
+            pp_stack.append((is_guest, False))
+            continue
+        if stripped.startswith("#else"):
+            if pp_stack:
+                pp_stack[-1] = (pp_stack[-1][0], True)
+            continue
+        if stripped.startswith("#endif"):
+            if pp_stack:
+                pp_stack.pop()
+            continue
+        if any(is_g and in_e for is_g, in_e in pp_stack):
+            continue
         if stripped.startswith(("#", "//", "/*", "*", "BOTW_EXPORT", "BOTW_CHECK", "constexpr")):
             in_body += line.count("{") - line.count("}")
             continue
@@ -95,7 +112,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--file", type=Path, action="append", required=True)
     parser.add_argument("--addr", help="Optional single address filter")
     parser.add_argument("--max-mutants", type=int, default=12, help="Max mutants per file (default 12)")
-    parser.add_argument("--iters", type=int, default=200, help="Iterations per mutant (default 200)")
+    parser.add_argument(
+        "--iters", type=int, default=1000, help="Iterations per mutant (default 1000)"
+    )
     parser.add_argument("--min-kill-rate", type=float, default=0.85, help="Minimum kill rate (default 0.85)")
     parser.add_argument("--trace", type=Path, help="Optional BOTWTRC1 replay trace file")
     parser.add_argument("--json", action="store_true")

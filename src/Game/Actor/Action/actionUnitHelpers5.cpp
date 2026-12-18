@@ -1493,7 +1493,7 @@ void action_helper_02398694(void* arg_p0, u32 arg_u1) {
 }
 BOTW_EXPORT(0x02398694, &action_helper_02398694);
 
-void action_helper_02425b38(void* arg_p0) {
+u32 action_helper_02425b38(void* arg_p0) {
     u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
     u32 res_2 = botw::abi::call<u32>(0x0378af6cu, val_1);
     u32 gval_3 = detail::readGlobal<u32>(0x10485cd8u);
@@ -1502,15 +1502,13 @@ void action_helper_02425b38(void* arg_p0) {
         detail::writeField<u32>(detail::globalPtr(0x10485cdcu), 0x0, 0x100b1778u);
     }
     if (res_2 == 0x0u) {
-        botw::abi::call<void>(0x03396334u, 0x0u);
-    } else {
-        u32 res_4 = detail::vcallAt<u32>(detail::globalPtr(res_2), 0xe8, 0xc, 0x10485cdcu);
-        if (res_4 == 0x0u) {
-            botw::abi::call<void>(0x03396334u, 0x0u);
-        } else {
-            botw::abi::call<void>(0x03396334u, res_2);
-        }
+        return botw::abi::call<u32>(0x03396334u, 0x0u);
     }
+    u32 res_4 = detail::vcallAt<u32>(detail::globalPtr(res_2), 0xe8, 0xc, 0x10485cdcu);
+    if (res_4 == 0x0u) {
+        return botw::abi::call<u32>(0x03396334u, 0x0u);
+    }
+    return botw::abi::call<u32>(0x03396334u, res_2);
 }
 BOTW_EXPORT(0x02425b38, &action_helper_02425b38);
 
