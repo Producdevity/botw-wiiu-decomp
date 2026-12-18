@@ -14,6 +14,7 @@ class EnvSeEmitPointBirdPlayAction : public act::ai::ActionBase {
 
     static EnvSeEmitPointBirdPlayAction* construct(EnvSeEmitPointBirdPlayAction* self,
                                                    const void* param);
+    bool init_(void* heap);
     void enter_();
 
     be<u64> mStartTick;
@@ -49,6 +50,46 @@ EnvSeEmitPointBirdPlayAction::construct(EnvSeEmitPointBirdPlayAction* self, cons
 #endif
 }
 
+bool EnvSeEmitPointBirdPlayAction::init_(void* heap) {
+    (void)heap;
+#if BOTW_GUEST_LAYOUT
+    auto* actor = reinterpret_cast<u8*>(mActor.get());
+    auto* actor_name = reinterpret_cast<sead::SafeString*>(actor + 4);
+    const auto matches = [actor_name](u32 literal_addr) -> bool {
+        botw::GuestLocal<sead::SafeString> target(sead::SafeString::fromGuestAddr(literal_addr));
+        actor_name->callAssureTermination();
+        actor_name->callAssureTermination();
+        const u32 lhs_raw = actor_name->mStringTop.raw();
+        target->callAssureTermination();
+        const u32 rhs_raw = target->mStringTop.raw();
+        if (lhs_raw == rhs_raw)
+            return true;
+        const char* lhs = actor_name->cstr();
+        const char* rhs = target->cstr();
+        constexpr s32 kMaxLen = 0x80001;
+        for (s32 i = 0; i < kMaxLen; ++i) {
+            if (lhs[i] != rhs[i])
+                return false;
+            if (lhs[i] == '\0')
+                return true;
+        }
+        return false;
+    };
+
+    static constexpr u32 kNames[8] = {
+        0x102d1270u, 0x102d128cu, 0x102d12f4u, 0x102d12a8u,
+        0x102d1310u, 0x102d12c4u, 0x102d12dcu, 0x102d132cu,
+    };
+    for (u32 i = 0; i < 8; ++i) {
+        if (matches(kNames[i])) {
+            mField28 = i;
+            break;
+        }
+    }
+#endif
+    return true;
+}
+
 void EnvSeEmitPointBirdPlayAction::enter_() {
 #if BOTW_GUEST_LAYOUT
     mStartTick = botw::abi::call<u64>(kGetTick);
@@ -63,6 +104,7 @@ void EnvSeEmitPointBirdPlayAction::enter_() {
 }
 
 BOTW_EXPORT(0x034fe7c8, &EnvSeEmitPointBirdPlayAction::construct);
+BOTW_EXPORT(0x034fe8a8, &EnvSeEmitPointBirdPlayAction::init_);
 BOTW_EXPORT(0x034ff170, &EnvSeEmitPointBirdPlayAction::enter_);
 
 } // namespace ksys::snd

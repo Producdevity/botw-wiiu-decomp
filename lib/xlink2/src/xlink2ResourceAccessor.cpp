@@ -18,6 +18,30 @@ User* getErrorUser(const ResourceAccessor* self) {
 } // namespace
 #endif
 
+const ResAssetCallTable* ResourceAccessor::getCallTable(u32 idx) const {
+    const UserResource* user_res = mpUserResource;
+    if (!user_res)
+        return nullptr;
+    const System* sys = mpSystem;
+    if (!sys->isCallEnabled())
+        return nullptr;
+    const UserResourceParam* param = user_res->getParam();
+    if (!param || static_cast<u8>(param->isSetup) == 0u)
+        return nullptr;
+    if (idx < static_cast<u32>(mpUserHeader->numCallTable)) {
+#if BOTW_GUEST_LAYOUT
+        return botw::abi::call<const ResAssetCallTable*>(kUserResourceGetAssetCallTableItem,
+                                                         user_res, idx);
+#else
+        return nullptr;
+#endif
+    }
+#if BOTW_GUEST_LAYOUT
+    botw::abi::call<void>(kSetError, this, botw::guest_to_host<const char>(0x103c67fcu), idx);
+#endif
+    return nullptr;
+}
+
 const char* ResourceAccessor::getKeyName(const ResAssetCallTable& asset_ctb) const {
     return asset_ctb.keyName;
 }
@@ -36,6 +60,35 @@ const ResContainerParam* ResourceAccessor::getContainer(const ResAssetCallTable&
 #endif
     }
     return nullptr;
+}
+
+const sead::SafeString*
+ResourceAccessor::getCallTableTypeName(const ResAssetCallTable& asset_ctb) const {
+#if BOTW_GUEST_LAYOUT
+    const auto* names = botw::guest_to_host<const sead::SafeString>(0x10597e44u);
+    const ResContainerParam* container = getContainer(asset_ctb);
+    if (!container)
+        return &names[5];
+    switch (static_cast<u32>(container->type)) {
+    case 0:
+        return &names[0];
+    case 1:
+        return &names[1];
+    case 2:
+        return &names[2];
+    case 3:
+        return &names[3];
+    case 4:
+        return &names[4];
+    default:
+        botw::abi::call<void>(kSetError, this, botw::guest_to_host<const char>(0x103c682cu),
+                              asset_ctb.keyName.get());
+        return &names[5];
+    }
+#else
+    (void)asset_ctb;
+    return nullptr;
+#endif
 }
 
 const char* ResourceAccessor::getCustomParamValueString(u32 idx,
@@ -141,6 +194,42 @@ s32 ResourceAccessor::getCustomParamValueInt(u32 idx, const ResAssetCallTable& a
 }
 
 namespace {
+
+[[maybe_unused]] bool checkAndErrorIsAssetImpl(const ResourceAccessor* self,
+                                               const ResAssetCallTable& asset_ctb,
+                                               const char* fmt) {
+    if (!self->isContainer(asset_ctb))
+        return true;
+#if BOTW_GUEST_LAYOUT
+    struct VaList {
+        u8 gpr;
+        u8 fpr;
+        u8 pad[2];
+        be<u32> overflow_arg_area;
+        be<u32> reg_save_area;
+    };
+    botw::GuestLocal<VaList> va_list;
+    va_list->gpr = 3u;
+    va_list->fpr = 0u;
+
+    botw::GuestLocal<sead::FixedSafeString<256>> msg;
+    msg->mStringTop = msg->mBuffer;
+    msg->mVtable = gptr<const void>::from_raw(0x10263950u);
+    msg->mBufferSize = 256;
+    botw::abi::call<void>(0x030b0fbcu, msg.ptr());
+    msg->mBuffer[0] = static_cast<char>(*botw::guest_to_host<const u8>(0x10263a00u));
+    msg->mVtable = gptr<const void>::from_raw(0x103c67c0u);
+    botw::abi::call<void>(0x030b0df8u, msg.ptr(), fmt, va_list.ptr());
+    const u32 assure_fn = *botw::guest_to_host<const be<u32>>(msg->mVtable.raw() + 0x1cu);
+    botw::abi::call<void>(assure_fn, msg.ptr());
+    botw::abi::call<void>(ResourceAccessor::kSystemAddError, static_cast<System*>(self->mpSystem),
+                          16u, getErrorUser(self), botw::guest_to_host<const char>(0x103c6850u),
+                          msg->cstr(), asset_ctb.keyName.get());
+#else
+    (void)fmt;
+#endif
+    return false;
+}
 
 [[maybe_unused]] s32 getResParamValueIntImpl(const ResourceAccessor* self, const ResParam& param) {
     const UserResourceParam* user_param = self->mpUserResource->getParam();
@@ -272,9 +361,12 @@ f32 ResourceAccessor::getCustomParamValueFloat(u32 idx, const ResAssetCallTable&
 #endif
 }
 
+BOTW_EXPORT(0x03b978f8, &ResourceAccessor::getCallTable);
 BOTW_EXPORT(0x03b979d4, &ResourceAccessor::getKeyName);
 BOTW_EXPORT(0x03b979dc, &ResourceAccessor::isContainer);
 BOTW_EXPORT(0x03b979e8, &ResourceAccessor::getContainer);
+BOTW_EXPORT(0x03b97a1c, &ResourceAccessor::getCallTableTypeName);
+BOTW_EXPORT(0x03b97cbc, &checkAndErrorIsAssetImpl);
 BOTW_EXPORT(0x03b97e94, &ResourceAccessor::getCustomParamValueString);
 BOTW_EXPORT(0x03b9806c, &getResParamValueIntImpl);
 BOTW_EXPORT(0x03b980a4, &ResourceAccessor::getCustomParamValueBool);

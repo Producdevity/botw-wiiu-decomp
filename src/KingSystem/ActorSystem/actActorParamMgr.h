@@ -62,6 +62,7 @@ class ActorParamMgr {
     static constexpr u32 kResourceMgrTaskPtr = 0x1047c3c8u;
     static constexpr u32 kHandleLoad = 0x037e6210u;
 
+    void init(sead::Heap* heap, sead::Heap* debug_heap);
     res::Archive* loadActorPack(res::Handle* handle, const sead::SafeString& actor_name,
                                 u32 lane_id);
 
@@ -70,9 +71,11 @@ class ActorParamMgr {
     BOTW_PAD(0x28, 0x80);
     gptr<sead::Heap> mDebugHeap;
     gptr<sead::Heap> mTempHeap;
+    u8 mDummyHandles[0x30 * 28];
 };
 BOTW_CHECK_OFFSET(ActorParamMgr, mParams, 0x24);
 BOTW_CHECK_OFFSET(ActorParamMgr, mDebugHeap, 0xa8);
 BOTW_CHECK_OFFSET(ActorParamMgr, mTempHeap, 0xac);
+BOTW_CHECK_OFFSET(ActorParamMgr, mDummyHandles, 0xb0);
 
 } // namespace ksys::act

@@ -43,6 +43,7 @@ class OrderParam {
   public:
     bool initialize(s32 entry_count);
     const OrderParamEntry* getParam(s32 index) const;
+    OrderParamEntry* tryAlloc(s32 type, u32 size, const sead::SafeString& name);
 
     gptr<sead::Heap> mHeap;
     sead::Buffer<OrderParamEntry> mEntries;

@@ -38,6 +38,52 @@ constexpr u32 kLogFailureAddr = 0x0310e370u;
 constexpr u32 kGetModelResourceAddr = 0x03126240u;
 constexpr u32 kModelResourceDividePtr = 0x1046caa8u;
 constexpr u32 kGetLocatorTypeFromStrAddr = 0x0377e250u;
+constexpr u32 kOSBlockMoveAddr = 0x04004fd0u;
+
+[[maybe_unused]] bool safeStringStartsWith(const sead::SafeString& str, const char* prefix) {
+    const u8 nul = *botw::guest_to_host<u8>(0x10263a00u);
+    if (static_cast<u8>(prefix[0]) == nul)
+        return true;
+    const char* s = str.cstr();
+    for (u32 i = 0;; ++i) {
+        const u8 pc = static_cast<u8>(prefix[i]);
+        if (pc == nul)
+            return true;
+        if (static_cast<u8>(s[i]) != pc)
+            return false;
+    }
+}
+
+[[maybe_unused]] void bufferedStringCopy(sead::BufferedSafeString& dst,
+                                         const sead::SafeString& src) {
+    const u32 dst_raw = dst.mStringTop.raw();
+    src.callAssureTermination();
+    const u32 src_raw = src.mStringTop.raw();
+    if (dst_raw == src_raw)
+        return;
+
+    src.callAssureTermination();
+    const u8 nul = *botw::guest_to_host<u8>(0x10263a00u);
+    const char* p = src.cstr();
+    s32 len = 0;
+    if (static_cast<u8>(p[0]) != nul) {
+        for (;;) {
+            ++len;
+            if (len > 0x80000) {
+                len = 0;
+                break;
+            }
+            if (static_cast<u8>(p[len]) == nul)
+                break;
+        }
+    }
+    const s32 buf_size = static_cast<s32>(dst.mBufferSize);
+    if (len >= buf_size)
+        len = static_cast<s32>(static_cast<u32>(buf_size) - 1u);
+    botw::abi::call<void>(kOSBlockMoveAddr, botw::guest_to_host<char>(dst_raw),
+                          botw::guest_to_host<const char>(src_raw), static_cast<u32>(len), 0u);
+    *botw::guest_to_host<char>(dst_raw + static_cast<u32>(len)) = static_cast<char>(nul);
+}
 #endif
 
 } // namespace
@@ -289,8 +335,8 @@ void InfoData::init(u8* data, sead::Heap* heap, sead::Heap* debug_heap) {
 
     if (debug_heap) {
         const u32 cookie_size = *botw::guest_to_host<be<u32>>(0x104809b8u);
-        auto* raw = botw::abi::call<u8*>(kOperatorNewArrayHeapAddr,
-                                         cookie_size + 512u * sizeof(DebugEntry), debug_heap, 4u);
+        const u32 alloc_size = cookie_size + 512u * static_cast<u32>(sizeof(DebugEntry));
+        auto* raw = botw::abi::call<u8*>(kOperatorNewArrayHeapAddr, alloc_size, debug_heap, 4u);
         DebugEntry* entries = nullptr;
         if (raw) {
             entries = botw::abi::call<DebugEntry*>(kConstructArrayAddr, raw + cookie_size, 512u,
@@ -487,7 +533,7 @@ void InfoData::getHomeAreas(const char* actor, gptr<const char>* out_areas) cons
     botw::GuestLocal<al::ByamlIter> areas_iter;
     botw::abi::call<void>(kByamlIterCtorAddr, areas_iter.ptr());
     if (!botw::abi::call<bool>(kTryGetIterByKeyAddr, iter.ptr(), areas_iter.ptr(),
-                               botw::guest_rodata_cstr("homeArea"))) {
+                               botw::guest_to_host<const char>(0x10281050u))) {
         return;
     }
 
@@ -518,7 +564,7 @@ void InfoData::getLocators(const char* actor, Locators& info) const {
     botw::GuestLocal<al::ByamlIter> loc_iter;
     botw::abi::call<void>(kByamlIterCtorAddr, loc_iter.ptr());
     if (!botw::abi::call<bool>(kTryGetIterByKeyAddr, iter.ptr(), loc_iter.ptr(),
-                               botw::guest_rodata_cstr("locators"))) {
+                               botw::guest_to_host<const char>(0x10281098u))) {
         return;
     }
 
@@ -533,19 +579,19 @@ void InfoData::getLocators(const char* actor, Locators& info) const {
         Locator& loc = (static_cast<u32>(i) < 8u) ? info.locators[i] : info.locators[0];
         botw::GuestLocal<gptr<const char>> type_str(nullptr);
         botw::abi::call<bool>(kTryGetFloatByKeyAddr, entry.ptr(), &loc.pos.x,
-                              botw::guest_rodata_cstr("pos_x"));
+                              botw::guest_to_host<const char>(0x10281060u));
         botw::abi::call<bool>(kTryGetFloatByKeyAddr, entry.ptr(), &loc.pos.y,
-                              botw::guest_rodata_cstr("pos_y"));
+                              botw::guest_to_host<const char>(0x10281068u));
         botw::abi::call<bool>(kTryGetFloatByKeyAddr, entry.ptr(), &loc.pos.z,
-                              botw::guest_rodata_cstr("pos_z"));
+                              botw::guest_to_host<const char>(0x10281070u));
         botw::abi::call<bool>(kTryGetFloatByKeyAddr, entry.ptr(), &loc.rot.x,
-                              botw::guest_rodata_cstr("rot_x"));
+                              botw::guest_to_host<const char>(0x10281078u));
         botw::abi::call<bool>(kTryGetFloatByKeyAddr, entry.ptr(), &loc.rot.y,
-                              botw::guest_rodata_cstr("rot_y"));
+                              botw::guest_to_host<const char>(0x10281080u));
         botw::abi::call<bool>(kTryGetFloatByKeyAddr, entry.ptr(), &loc.rot.z,
-                              botw::guest_rodata_cstr("rot_z"));
+                              botw::guest_to_host<const char>(0x10281088u));
         botw::abi::call<bool>(kTryGetStringByKeyAddr, entry.ptr(), type_str.ptr(),
-                              botw::guest_rodata_cstr("type"));
+                              botw::guest_to_host<const char>(0x10281090u));
         if (*type_str) {
             botw::GuestLocal<sead::SafeString> ss_type(type_str->get());
             loc.type = botw::abi::call<s32>(kGetLocatorTypeFromStrAddr, ss_type.ptr());
@@ -562,6 +608,117 @@ void InfoData::getLocators(const char* actor, Locators& info) const {
 #endif
 }
 
+bool InfoData::logFailure(const sead::SafeString& actor) const {
+#if BOTW_GUEST_LAYOUT
+    if (!botw::abi::call<bool>(0x0310e2e8u, this))
+        return false;
+
+    if (safeStringStartsWith(actor, botw::guest_rodata_cstr("MergedGrudge")))
+        return false;
+    if (safeStringStartsWith(actor, botw::guest_rodata_cstr("Armor_50")))
+        return false;
+
+    botw::GuestLocal<sead::SafeString> demo_check(
+        botw::guest_rodata_cstr("Weapon_Sword_DemoCheck"));
+    actor.callAssureTermination();
+    actor.callAssureTermination();
+    const char* lhs = actor.cstr();
+    demo_check->callAssureTermination();
+    const char* rhs = demo_check->cstr();
+    if (lhs == rhs)
+        return false;
+
+    const u8 nul = *botw::guest_to_host<u8>(0x10263a00u);
+    const char* a = actor.cstr();
+    const char* b = demo_check->cstr();
+    for (u32 i = 0; i <= 0x80000u; ++i) {
+        const u8 ca = static_cast<u8>(a[i]);
+        const u8 cb = static_cast<u8>(b[i]);
+        if (ca != cb)
+            return true;
+        if (ca == nul)
+            return false;
+    }
+    return true;
+#else
+    (void)actor;
+    return false;
+#endif
+}
+
+void InfoData::getRecipeInfo(const char* actor, RecipeInfo& info) const {
+#if BOTW_GUEST_LAYOUT
+    botw::GuestLocal<al::ByamlIter> iter;
+    botw::abi::call<void>(kByamlIterCtorAddr, iter.ptr());
+    if (botw::abi::call<bool>(kGetActorIterAddr, this, iter.ptr(), actor, 1)) {
+        info.num = botw::abi::call<s32>(kGetIntIterAddr, iter.ptr(),
+                                        botw::guest_rodata_cstr("normal0StuffNum"), 0, 1);
+        static constexpr const char* kNameKeys[3] = {
+            "normal0ItemName01",
+            "normal0ItemName02",
+            "normal0ItemName03",
+        };
+        static constexpr const char* kNumKeys[3] = {
+            "normal0ItemNum01",
+            "normal0ItemNum02",
+            "normal0ItemNum03",
+        };
+        for (s32 i = 0; i < 3; ++i) {
+            botw::GuestLocal<sead::SafeString> def_str(
+                sead::SafeString::fromGuestAddr(0x10280fb8u));
+            const char* name_cstr = botw::abi::call<const char*>(
+                kGetStringIterAddr, iter.ptr(), botw::guest_rodata_cstr(kNameKeys[i]),
+                def_str.ptr(), 1);
+            botw::GuestLocal<sead::SafeString> src(name_cstr);
+            bufferedStringCopy(info.items[i].name, *src);
+            info.items[i].count = botw::abi::call<s32>(kGetIntIterAddr, iter.ptr(),
+                                                       botw::guest_rodata_cstr(kNumKeys[i]), 0, 1);
+        }
+    } else {
+        info.num = 0;
+        const auto* empty_str = botw::guest_to_host<const sead::SafeString>(0x10549fecu);
+        empty_str->callAssureTermination();
+        const u32 empty_raw = empty_str->mStringTop.raw();
+        for (s32 i = 0; i < 3; ++i) {
+            if (i > 0)
+                empty_str->callAssureTermination();
+            const u32 dst_raw = info.items[i].name.mStringTop.raw();
+            if (dst_raw != empty_raw) {
+                empty_str->callAssureTermination();
+                const u8 nul = *botw::guest_to_host<u8>(0x10263a00u);
+                const char* empty_cstr = botw::guest_to_host<const char>(empty_raw);
+                s32 len = 0;
+                if (static_cast<u8>(empty_cstr[0]) != nul) {
+                    for (;;) {
+                        ++len;
+                        if (len > 0x80000) {
+                            len = 0;
+                            break;
+                        }
+                        if (static_cast<u8>(empty_cstr[len]) == nul)
+                            break;
+                    }
+                }
+                const s32 buf_size = static_cast<s32>(info.items[i].name.mBufferSize);
+                if (len >= buf_size)
+                    len = static_cast<s32>(static_cast<u32>(buf_size) - 1u);
+                botw::abi::call<void>(kOSBlockMoveAddr, botw::guest_to_host<char>(dst_raw),
+                                      botw::guest_to_host<const char>(empty_raw),
+                                      static_cast<u32>(len), 0u);
+                *botw::guest_to_host<char>(dst_raw + static_cast<u32>(len)) =
+                    static_cast<char>(nul);
+            }
+            info.items[i].count = 0;
+        }
+    }
+#else
+    (void)actor;
+    (void)info;
+#endif
+}
+
+BOTW_EXPORT(0x0310e064, &InfoData::init);
+BOTW_EXPORT(0x0310e370, &InfoData::logFailure);
 BOTW_EXPORT(0x0310eb98, &InfoData::getScale);
 BOTW_EXPORT(0x0310ebb0, &InfoData::getTraverseDist);
 BOTW_EXPORT(0x0310ebc8, &InfoData::getInstSize);
@@ -577,7 +734,9 @@ BOTW_EXPORT(0x0310f678, &InfoData::getSLinkAndELinkUsers);
 BOTW_EXPORT(0x0310f770, &InfoData::getXLinkUser);
 BOTW_EXPORT(0x0310f7b8, &InfoData::getTerrainTextures);
 BOTW_EXPORT(0x0310f8e4, &InfoData::getModelInfo);
+BOTW_EXPORT(0x0310fccc, &InfoData::getRecipeInfo);
 BOTW_EXPORT(0x031101d4, &InfoData::getHomeAreas);
+BOTW_EXPORT(0x03110328, &InfoData::getLocators);
 BOTW_EXPORT(0x03110a00, &InfoData::getBugMask);
 BOTW_EXPORT(0x03110cb4, &InfoData::getVariationMatAnim);
 

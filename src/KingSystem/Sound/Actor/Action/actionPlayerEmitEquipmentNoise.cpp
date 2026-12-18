@@ -5,7 +5,12 @@ namespace ksys::snd {
 
 class PlayerEmitEquipmentNoise : public act::ai::ActionBase {
   public:
+    static constexpr u32 kEmitNoiseType1 = 0x03572bfcu;
+    static constexpr u32 kEmitNoiseType2 = 0x03572b88u;
+    static constexpr u32 kEmitNoiseDefault = 0x03572c70u;
+
     static void destroy(PlayerEmitEquipmentNoise* self, s32 flags);
+    bool oneShot_();
     bool init_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const void* type_info) const;
@@ -26,6 +31,63 @@ void PlayerEmitEquipmentNoise::destroy(PlayerEmitEquipmentNoise* self, s32 flags
 #else
     (void)self;
     (void)flags;
+#endif
+}
+
+bool PlayerEmitEquipmentNoise::oneShot_() {
+#if BOTW_GUEST_LAYOUT
+    const auto matches = [](const sead::SafeString& str, u32 literal_addr) -> bool {
+        botw::GuestLocal<sead::SafeString> target(sead::SafeString::fromGuestAddr(literal_addr));
+        str.callAssureTermination();
+        str.callAssureTermination();
+        const u32 lhs_raw = str.mStringTop.raw();
+        target->callAssureTermination();
+        const u32 rhs_raw = target->mStringTop.raw();
+        if (lhs_raw == rhs_raw)
+            return true;
+        const char* lhs = str.cstr();
+        const char* rhs = target->cstr();
+        constexpr s32 kMaxLen = 0x80001;
+        for (s32 i = 0; i < kMaxLen; ++i) {
+            if (lhs[i] != rhs[i])
+                return false;
+            if (lhs[i] == '\0')
+                return true;
+        }
+        return false;
+    };
+
+    botw::GuestLocal<be<s32>> equip_type;
+    *equip_type = 1;
+    f32 volume = static_cast<f32>(*botw::guest_to_host<const be<f32>>(0x102d252cu));
+
+    if (matches(mEquipSlot, 0x102d2544u)) {
+        volume = static_cast<f32>(*botw::guest_to_host<const be<f32>>(0x102d2530u));
+        *equip_type = 3;
+    } else if (matches(mEquipSlot, 0x102d254cu)) {
+        volume = static_cast<f32>(*botw::guest_to_host<const be<f32>>(0x102d2534u));
+        *equip_type = 2;
+    } else if (matches(mEquipSlot, 0x102d2554u)) {
+        volume = static_cast<f32>(*botw::guest_to_host<const be<f32>>(0x102d2538u));
+        *equip_type = 2;
+    }
+
+    if (matches(mNoiseType, 0x102d253cu)) {
+        void* mgr = botw::guest_to_host<gptr<void>>(0x10470628u)->get();
+        botw::abi::call<void>(kEmitNoiseType1, mgr, volume);
+        return true;
+    }
+    if (matches(mNoiseType, 0x102d255cu)) {
+        void* mgr = botw::guest_to_host<gptr<void>>(0x10470628u)->get();
+        botw::abi::call<void>(kEmitNoiseType2, mgr, volume);
+        return true;
+    }
+
+    void* mgr = botw::guest_to_host<gptr<void>>(0x10470628u)->get();
+    botw::abi::call<void>(kEmitNoiseDefault, mgr, equip_type.ptr());
+    return true;
+#else
+    return true;
 #endif
 }
 
@@ -77,6 +139,7 @@ void PlayerEmitEquipmentNoise::loadParams_() {
 }
 
 BOTW_EXPORT(0x03504bcc, &PlayerEmitEquipmentNoise::destroy);
+BOTW_EXPORT(0x03504c20, &PlayerEmitEquipmentNoise::oneShot_);
 BOTW_EXPORT(0x03504fdc, &PlayerEmitEquipmentNoise::init_);
 BOTW_EXPORT(0x03504fe4, &PlayerEmitEquipmentNoise::loadParams_);
 BOTW_EXPORT(0x0350551c, &PlayerEmitEquipmentNoise::checkDerivedRuntimeTypeInfo);

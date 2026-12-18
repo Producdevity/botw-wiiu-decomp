@@ -26,6 +26,7 @@ struct RigidBodyParamInfo : public RigidBodyParamObj {
     static constexpr u32 kParamStrVtable = 0x102ca844u;
 
     RigidBodyParamInfo();
+    void postRead_();
 
     agl::utl::Parameter<sead::SafeString> rigid_body_name;
     agl::utl::Parameter<f32> mass;
