@@ -531,6 +531,82 @@ void test_ppc_lswi_stswi_mftb_tw() {
     uint32_t reach = PPCVM::count_reachable_insns(a, 0x02007000u, 0x02007010u);
     CHECK(reach == 2u, "count_reachable_insns must exclude unreachable instructions after blr");
 
+    // Verify count_reachable_insns prunes GHS stack placement-new null check (addi rD, r1, +imm;
+    // cmpwi; beq).
+    std::vector<uint8_t> stack_null_code;
+    append_be32(stack_null_code, 0x38810010u); // addi r4, r1, 16
+    append_be32(stack_null_code, 0x2C040000u); // cmpwi cr0, r4, 0
+    append_be32(stack_null_code, 0x4182000Cu); // beq +12 (to dead block)
+    append_be32(stack_null_code, 0x38600001u); // li r3, 1
+    append_be32(stack_null_code, 0x4E800020u); // blr
+    append_be32(stack_null_code, 0x38600000u); // dead: li r3, 0
+    append_be32(stack_null_code, 0x4E800020u); // dead: blr
+    a.map_extra_region(0x02007020u, stack_null_code.data(),
+                       static_cast<uint32_t>(stack_null_code.size()), false);
+    CHECK(PPCVM::count_reachable_insns(a, 0x02007020u, 0x0200703Cu) == 5u,
+          "count_reachable_insns must prune beq on r1 + +imm == 0");
+
+    // Verify count_reachable_insns prunes GHS member-subobject null check (addi rD, r31, +imm;
+    // cmpwi cr2; beq).
+    std::vector<uint8_t> member_null_code;
+    append_be32(member_null_code, 0x38800000u | (31u << 16) | 0x20u); // addi r4, r31, 32
+    append_be32(member_null_code, 0x2D040000u);                       // cmpwi cr2, r4, 0
+    append_be32(member_null_code, 0x418A000Cu); // beq cr2, +12 (to dead block)
+    append_be32(member_null_code, 0x38600001u); // li r3, 1
+    append_be32(member_null_code, 0x4E800020u); // blr
+    append_be32(member_null_code, 0x38600000u); // dead: li r3, 0
+    append_be32(member_null_code, 0x4E800020u); // dead: blr
+    a.map_extra_region(0x02007040u, member_null_code.data(),
+                       static_cast<uint32_t>(member_null_code.size()), false);
+    CHECK(PPCVM::count_reachable_insns(a, 0x02007040u, 0x0200705Cu) == 5u,
+          "count_reachable_insns must prune beq cr2 on r31 + +imm == 0");
+
+    // Verify count_reachable_insns prunes GHS stack offset check (addi r5, r1, 8; cmpwi r5, -16;
+    // bne).
+    std::vector<uint8_t> stack_neg_code;
+    append_be32(stack_neg_code, 0x38A10008u); // addi r5, r1, 8
+    append_be32(stack_neg_code, 0x2C05FFF0u); // cmpwi cr0, r5, -16
+    append_be32(stack_neg_code, 0x4082000Cu); // bne +12 (always taken)
+    append_be32(stack_neg_code, 0x38600008u); // dead: li r3, 8
+    append_be32(stack_neg_code, 0x48000005u); // dead: bl +4
+    append_be32(stack_neg_code, 0x4E800020u); // blr
+    a.map_extra_region(0x02007060u, stack_neg_code.data(),
+                       static_cast<uint32_t>(stack_neg_code.size()), false);
+    CHECK(PPCVM::count_reachable_insns(a, 0x02007060u, 0x02007078u) == 4u,
+          "count_reachable_insns must prune bne fallthrough on r1 + +imm == -16");
+
+    // Verify count_reachable_insns prunes addic. r30, r31, +imm; bne fallthrough, while keeping
+    // entry this == 0 check.
+    std::vector<uint8_t> ctor_code;
+    append_be32(ctor_code, 0x7C7F1B79u); // mr. r31, r3
+    append_be32(ctor_code, 0x40820008u); // bne +8 (skip null return)
+    append_be32(ctor_code, 0x4E800020u); // reachable: blr (if r3 == 0)
+    append_be32(ctor_code, 0x37DF01D0u); // addic. r30, r31, 464
+    append_be32(ctor_code, 0x4082000Cu); // bne +12 (always taken)
+    append_be32(ctor_code, 0x38600010u); // dead: li r3, 16
+    append_be32(ctor_code, 0x48000005u); // dead: bl +4
+    append_be32(ctor_code, 0x4E800020u); // blr
+    a.map_extra_region(0x02007080u, ctor_code.data(), static_cast<uint32_t>(ctor_code.size()),
+                       false);
+    CHECK(PPCVM::count_reachable_insns(a, 0x02007080u, 0x020070A0u) == 6u,
+          "count_reachable_insns must preserve entry r31 null check and prune addic. member null "
+          "check");
+
+    // Verify count_reachable_insns does NOT prune when r31 is overwritten by a load or incremented
+    // in place.
+    std::vector<uint8_t> int_code;
+    append_be32(int_code, 0x83E30000u); // lwz r31, 0(r3)
+    append_be32(int_code, 0x389F0001u); // addi r4, r31, 1
+    append_be32(int_code, 0x2C040000u); // cmpwi cr0, r4, 0
+    append_be32(int_code, 0x4182000Cu); // beq +12 (reachable when r31 == -1)
+    append_be32(int_code, 0x38600001u); // li r3, 1
+    append_be32(int_code, 0x4E800020u); // blr
+    append_be32(int_code, 0x38600000u); // li r3, 0
+    append_be32(int_code, 0x4E800020u); // blr
+    a.map_extra_region(0x020070A0u, int_code.data(), static_cast<uint32_t>(int_code.size()), false);
+    CHECK(PPCVM::count_reachable_insns(a, 0x020070A0u, 0x020070C0u) == 8u,
+          "count_reachable_insns must not prune integer null checks after lwz r31");
+
     // Verify has_liveout_f1_return detects float returns and ignores consumed/arg f1 writes.
     std::vector<uint8_t> fret_code;
     append_be32(fret_code, 0xC0230000u); // lfs f1, 0(r3)
