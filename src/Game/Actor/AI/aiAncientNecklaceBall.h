@@ -5,6 +5,9 @@
 
 namespace uking::ai {
 
-class AncientNecklaceBall : public ksys::act::ai::Ai {};
+class AncientNecklaceBall : public ksys::act::ai::Ai {
+  public:
+    static AncientNecklaceBall* construct(AncientNecklaceBall* self, const InitArg* arg);
+};
 
 } // namespace uking::ai

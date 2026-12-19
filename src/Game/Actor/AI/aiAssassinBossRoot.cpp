@@ -29,7 +29,72 @@ s32 truncF32ToS32(f32 v) {
     return static_cast<s32>(v);
 }
 
+#if BOTW_GUEST_LAYOUT
+void initCallback20(void* base, u32 offset, u32 vtable) {
+    for (u32 off = 0u; off <= 0x0cu; off += 4u)
+        fieldAt<be<u32>>(base, offset + off) = 0u;
+    fieldAt<be<u32>>(base, offset + 0x10u) = vtable;
+}
+#endif
+
 } // namespace
+
+AssassinBossRoot* AssassinBossRoot::construct(AssassinBossRoot* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<AssassinBossRoot*>(kOperatorNew, 0x298u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x024f5b70u, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x100cee38u);
+
+    fieldAt<be<u32>>(self, 0x1b4u) = 0u;
+    fieldAt<be<u32>>(self, 0x1b8u) = 0u;
+
+    initCallback20(self, 0x1bcu, 0x100cefb8u);
+    fieldAt<u8>(self, 0x1d0u) = 0u;
+    fieldAt<u8>(self, 0x1d1u) = 0u;
+    fieldAt<u8>(self, 0x1d2u) = 0u;
+    fieldAt<u8>(self, 0x1d3u) = 0u;
+
+    initCallback20(self, 0x1d4u, 0x100cefe0u);
+    fieldAt<u8>(self, 0x1e8u) = 0u;
+
+    initCallback20(self, 0x1ecu, 0x100cf008u);
+    fieldAt<u8>(self, 0x200u) = 0u;
+    fieldAt<u8>(self, 0x201u) = 0u;
+
+    initCallback20(self, 0x204u, 0x100cf030u);
+
+    const u32 actor0 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    fieldAt<be<u32>>(self, 0x218u) = actor0 + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x21cu) = 0x08000008u;
+    fieldAt<u8>(self, 0x220u) = 0u;
+    fieldAt<be<u32>>(self, 0x224u) = 0x100cec88u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x228u);
+    fieldAt<be<u32>>(self, 0x234u) = 0u;
+
+    const u32 actor1 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    fieldAt<be<u32>>(self, 0x238u) = actor1 + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x23cu) = 0x08000037u;
+    fieldAt<u8>(self, 0x240u) = 0u;
+    fieldAt<be<u32>>(self, 0x244u) = 0x100ceca0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x248u);
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x254u);
+    fieldAt<sead::Vector3f>(self, 0x260u) = botw::global_at<sead::Vector3f, 0x10549dd0u>();
+    fieldAt<be<u32>>(self, 0x284u) = 0u;
+    fieldAt<be<u32>>(self, 0x288u) = 0u;
+    fieldAt<be<u32>>(self, 0x28cu) = 0u;
+    fieldAt<be<u32>>(self, 0x290u) = 0u;
+
+    fieldAt<u8>(self, 0x294u) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 void AssassinBossRoot::calc_() {
     if (mFlag201 != 0u || mFlag1E8 != 0u) {
@@ -105,6 +170,7 @@ void AssassinBossRoot::loadParams_() {
     getStaticParam(&mBattleAvoidNum_s, "BattleAvoidNum");
 }
 
+BOTW_EXPORT(0x024f2f68, &AssassinBossRoot::construct);
 BOTW_EXPORT(0x024f3aec, &AssassinBossRoot::calc_);
 BOTW_EXPORT(0x024f3ef0, &AssassinBossRoot::loadParams_);
 

@@ -17,6 +17,55 @@ BOTW_CHECK_OFFSET(WarnActorView, mFlags364, 0x364);
 
 } // namespace
 
+EnemyWarnNoticeSelect* EnemyWarnNoticeSelect::construct(EnemyWarnNoticeSelect* self,
+                                                        const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<EnemyWarnNoticeSelect*>(kOperatorNew, 0xd0u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x100f4850u);
+
+    auto* base = reinterpret_cast<u8*>(self);
+    for (u32 off = 0x20u; off <= 0x50u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    const u32 f_val = static_cast<u32>(botw::global_at<be<u32>, 0x100f4710u>());
+    for (u32 off : {0x54u, 0x60u}) {
+        fieldAt<be<u32>>(self, off) = f_val;
+        fieldAt<be<u32>>(self, off + 4u) = 0u;
+        fieldAt<be<u32>>(self, off + 8u) = 0u;
+    }
+
+    botw::abi::call<void>(0x0378dca0u, base + 0x6cu);
+    fieldAt<be<u32>>(self, 0x78u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x7cu) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x80u) = 0u;
+    fieldAt<be<u32>>(self, 0x84u) = 0u;
+    fieldAt<u8>(self, 0x88u) = 0u;
+    fieldAt<be<u32>>(self, 0x8cu) = 0x101acf10u;
+
+    botw::abi::call<void>(0x0378dca0u, base + 0x90u);
+    botw::abi::call<void>(0x0378dca0u, base + 0x9cu);
+    fieldAt<be<u32>>(self, 0xa8u) = 0x7fffffffu;
+    fieldAt<be<u32>>(self, 0xacu) = 0u;
+    fieldAt<sead::Vector3f>(self, 0xb0u) = botw::global_at<sead::Vector3f, 0x10549dd0u>();
+    fieldAt<u8>(self, 0xbcu) = 0u;
+    fieldAt<be<u32>>(self, 0xc0u) = 0u;
+
+    fieldAt<be<u32>>(self, 0xc4u) = f_val;
+    fieldAt<be<u32>>(self, 0xc8u) = 0u;
+    fieldAt<u8>(self, 0xccu) = 0u;
+    fieldAt<u8>(self, 0xcdu) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 void EnemyWarnNoticeSelect::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
     mFlagCD = 1u;
@@ -88,6 +137,7 @@ bool EnemyWarnNoticeSelect::isFinished() const { return forwardOrFlagBool<0x01u,
 
 bool EnemyWarnNoticeSelect::isFailed() const { return forwardOrFlagBool<0x02u, 0x24u>(this); }
 
+BOTW_EXPORT(0x02600810, &EnemyWarnNoticeSelect::construct);
 BOTW_EXPORT(0x02601254, &EnemyWarnNoticeSelect::enter_);
 BOTW_EXPORT(0x02602164, &EnemyWarnNoticeSelect::loadParams_);
 

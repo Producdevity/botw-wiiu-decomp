@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
   public:
+    static UnarmedEnemyNoiseTarget* construct(UnarmedEnemyNoiseTarget* self, const InitArg* arg);
     void leave_();
     void loadParams_();
 
@@ -42,6 +43,7 @@ class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
     BOTW_PAD(0x6c, 0x08);
     u8 mSub74[0x24]{};
     NodePool mPool98{};
+    BOTW_PAD(0xa8, 0x554);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mLostTime_s, 0x3c);
@@ -60,6 +62,6 @@ class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mPool98, 0x98);
     }
 };
-BOTW_CHECK_SIZE(UnarmedEnemyNoiseTarget, 0xa8);
+BOTW_CHECK_SIZE(UnarmedEnemyNoiseTarget, 0x5fc);
 
 } // namespace uking::ai

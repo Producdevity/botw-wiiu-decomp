@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class PriestBossGiantStageRotate : public ksys::act::ai::Ai {
   public:
+    static PriestBossGiantStageRotate* construct(PriestBossGiantStageRotate* self,
+                                                 const InitArg* arg);
     void loadParams_();
 
     bool init_(sead::Heap* heap);

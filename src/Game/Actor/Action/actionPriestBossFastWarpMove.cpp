@@ -1,9 +1,50 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPriestBossFastWarpMove.h"
 
-#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+namespace {
+
+void fillVec3(void* base, s32 offset, u32 val) {
+    for (s32 i = 0; i < 3; ++i)
+        detail::writeField<u32>(base, offset + i * 4, val);
+}
+
+} // namespace
+
+PriestBossFastWarpMove* PriestBossFastWarpMove::construct(PriestBossFastWarpMove* self,
+                                                          const InitArg* arg) {
+    if (!self) {
+        self = static_cast<PriestBossFastWarpMove*>(detail::allocObject(0x1a4u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02362f4cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x100900c0u);
+
+    void* sub14 = detail::addOffset(self, 0x14);
+    detail::writeField<u32>(sub14, 0x00, 0u);
+    detail::writeField<u32>(sub14, 0x04, 0u);
+    detail::writeField<u32>(sub14, 0x08, 0u);
+    detail::writeGuestPtr(sub14, 0x0c, 0x10263a00u);
+    detail::writeGuestPtr(sub14, 0x10, 0x10263910u);
+    for (s32 off = 0x14; off <= 0x28; off += 4)
+        detail::writeField<u32>(sub14, off, 0u);
+
+    botw::abi::call<void>(0x04211384u, detail::addOffset(self, 0x40), 0x108u);
+    botw::abi::call<void>(0x0420cbd8u, detail::addOffset(self, 0x40), 6u, 0x2cu, 0x02365ed8u);
+
+    detail::writeField<u32>(self, 0x148, 0u);
+    const u32 f_val = detail::readGlobal<u32>(0x1008fffcu);
+    fillVec3(self, 0x14c, f_val);
+    fillVec3(self, 0x158, f_val);
+    fillVec3(self, 0x164, f_val);
+    detail::writeField<u8>(self, 0x170, 0u);
+    fillVec3(self, 0x174, f_val);
+    return self;
+}
 
 bool PriestBossFastWarpMove::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -58,6 +99,7 @@ void PriestBossFastWarpMove::leave_() {
     detail::writeField<u32>(detail::ptrOf(mActor), 0x364, static_cast<u32>((val_3 & 0xffffffdfu)));
 }
 
+BOTW_EXPORT(0x0236405c, &PriestBossFastWarpMove::construct);
 BOTW_EXPORT(0x023642c8, &PriestBossFastWarpMove::isFinished);
 BOTW_EXPORT(0x02364dc4, &PriestBossFastWarpMove::leave_);
 BOTW_EXPORT(0x02364e3c, &PriestBossFastWarpMove::loadParams_);

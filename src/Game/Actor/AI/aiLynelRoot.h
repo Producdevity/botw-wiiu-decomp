@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class LynelRoot : public ksys::act::ai::Ai {
   public:
+    static LynelRoot* construct(LynelRoot* self, const InitArg* arg);
+
     bool init_(sead::Heap* heap);
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

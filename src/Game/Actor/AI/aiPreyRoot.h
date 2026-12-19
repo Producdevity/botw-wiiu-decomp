@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class PreyRoot : public ksys::act::ai::Ai {
   public:
+    static PreyRoot* construct(PreyRoot* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();

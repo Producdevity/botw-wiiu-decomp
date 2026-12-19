@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class DogNormal : public ksys::act::ai::Ai {
   public:
+    static DogNormal* construct(DogNormal* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();

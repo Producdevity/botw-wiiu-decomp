@@ -1,6 +1,7 @@
 #include "Game/Actor/AI/aiBowShoot.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -17,6 +18,76 @@ struct FixedSafeString32 {
 BOTW_CHECK_SIZE(FixedSafeString32, 0x2c);
 
 } // namespace
+
+BowShoot* BowShoot::construct(BowShoot* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<BowShoot*>(kOperatorNew, 0x12cu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    fieldAt<u8>(self, 0x21u) = 0u;
+    self->mFlag20 = 0u;
+    self->mVtable = gptr<const void>::from_raw(0x100d6d68u);
+
+    u8* self_bytes = reinterpret_cast<u8*>(self);
+    botw::abi::call<void>(0x04211384u, self_bytes + 0x24u, 0xa0u);
+    botw::abi::call<void>(0x0420cbd8u, self_bytes + 0x24u, 0x14u, 8u, 0x0378c550u);
+
+    const be<u32> v1 = *botw::guest_to_host<const be<u32>>(0x100d6b98u);
+    const be<u32> v2 = *botw::guest_to_host<const be<u32>>(0x100d6b9cu);
+    fieldAt<be<u32>>(self, 0xc4u) = v1;
+    fieldAt<be<u32>>(self, 0xc8u) = v1;
+    fieldAt<be<u32>>(self, 0xccu) = v2;
+    fieldAt<be<u32>>(self, 0xd0u) = 0u;
+    fieldAt<be<u32>>(self, 0xd4u) = 0u;
+    for (u32 off = 0xd8u; off <= 0xf8u; off += 4u)
+        fieldAt<be<u32>>(self, off) = v1;
+
+    self->mFlagFc = 0u;
+    self->mFlagFd = 0u;
+    self->mFlagFe = -1;
+
+    u8* s = self_bytes + 0x100u;
+    fieldAt<gptr<void>>(s, 0x0u) = s + 0xcu;
+    fieldAt<be<u32>>(s, 0x4u) = 0x10263950u;
+    fieldAt<be<s32>>(s, 0x8u) = 0x20;
+    botw::abi::call<void>(0x030b0fbcu, s);
+    fieldAt<be<u32>>(s, 0x4u) = 0x100d6aa8u;
+
+    const auto* src = botw::guest_to_host<const sead::SafeString>(0x10549fecu);
+    u8* dst_buf = rawPtr(fieldAt<gptr<u8>>(s, 0x0u));
+    virtualCall<void>(src, 0x4u, 2u);
+    const auto* src_buf = reinterpret_cast<const u8*>(rawPtr(src->mStringTop));
+    if (dst_buf != src_buf) {
+        virtualCall<void>(src, 0x4u, 2u);
+        const u8 nul = *botw::guest_to_host<const u8>(0x10263a00u);
+        s32 len = 0;
+        if (src_buf[0] != nul) {
+            while (true) {
+                ++len;
+                if (len > 0x80000) {
+                    len = 0;
+                    break;
+                }
+                if (src_buf[len] == nul)
+                    break;
+            }
+        }
+        const s32 buf_sz = static_cast<s32>(fieldAt<be<s32>>(s, 0x8u));
+        if (len >= buf_sz)
+            len = buf_sz - 1;
+        botw::abi::call<void>(0x04004fd0u, dst_buf, src_buf, static_cast<u32>(len), 0u);
+        dst_buf[len] = nul;
+    }
+    fieldAt<be<u32>>(s, 0x4u) = 0x100d6ad8u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 bool BowShoot::isChangeable() const { return forwardChildBool<0x34u>(this); }
 
@@ -75,6 +146,7 @@ bool BowShoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100d6a10u>>(type);
 }
 
+BOTW_EXPORT(0x02526438, &BowShoot::construct);
 BOTW_EXPORT(0x025267d0, &BowShoot::isChangeable);
 BOTW_EXPORT(0x02527094, &BowShoot::enter_);
 BOTW_EXPORT(0x0252b128, &BowShoot::leave_);

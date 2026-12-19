@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PriestBossFastWarpMove : public ksys::act::ai::Action {
   public:
+    static PriestBossFastWarpMove* construct(PriestBossFastWarpMove* self, const InitArg* arg);
     bool isFinished() const;
     void leave_();
     bool init_(sead::Heap* heap);

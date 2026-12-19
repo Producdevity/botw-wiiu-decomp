@@ -2,9 +2,12 @@
 #include "Game/Actor/AI/aiNPCRunaway.h"
 #include "Game/Actor/AI/aiActorView.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 #include <cstring>
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -36,6 +39,34 @@ BOTW_CHECK_OFFSET(NpcActorStateView, mFieldB6C, 0xb6c);
 BOTW_CHECK_OFFSET(NpcActorStateView, mFieldB7C, 0xb7c);
 
 } // namespace
+
+NPCRunaway* NPCRunaway::construct(NPCRunaway* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<NPCRunaway*>(detail::allocObject(0x168u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x101317b4u);
+
+    for (s32 off = 0x20; off < 0x48; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeField<u32>(self, 0x48, 0x1eu);
+    detail::writeField<u8>(self, 0x4c, 0u);
+    detail::writeField<u8>(self, 0x4d, 0u);
+
+    const u32 f_val = detail::readGlobal<u32>(0x101314e0u);
+    for (s32 off = 0x50; off < 0x98; off += 4)
+        detail::writeField<u32>(self, off, f_val);
+
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x98));
+    botw::abi::call<void>(0x04211384u, detail::addOffset(self, 0xa4), 0x78u);
+    botw::abi::call<void>(0x0420cbd8u, detail::addOffset(self, 0xa4), 10u, 12u, 0x027c4180u);
+    botw::abi::call<void>(0x030bb49cu, detail::addOffset(self, 0x11c));
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x158));
+    detail::writeField<u32>(self, 0x164, f_val);
+    return self;
+}
 
 bool NPCRunaway::init_(sead::Heap* heap) {
     (void)heap;
@@ -106,6 +137,7 @@ bool NPCRunaway::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101314e4u>>(type);
 }
 
+BOTW_EXPORT(0x027c0528, &NPCRunaway::construct);
 BOTW_EXPORT(0x027c07f4, &NPCRunaway::init_);
 BOTW_EXPORT(0x027c0e80, &NPCRunaway::enter_);
 BOTW_EXPORT(0x027c37f8, &NPCRunaway::loadParams_);

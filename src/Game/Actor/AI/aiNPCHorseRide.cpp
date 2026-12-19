@@ -56,6 +56,56 @@ using ActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 
 
 } // namespace
 
+NPCHorseRide* NPCHorseRide::construct(NPCHorseRide* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<NPCHorseRide*>(kOperatorNew, 0x1f0u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x032dd72cu, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1012f13cu);
+
+    fieldAt<be<u32>>(self, 0x94u) = 0u;
+    fieldAt<be<u32>>(self, 0x98u) = 0u;
+    fieldAt<be<u32>>(self, 0x9cu) = 0u;
+    for (u32 off = 0xa0u; off <= 0xa6u; ++off)
+        fieldAt<u8>(self, off) = 0u;
+    fieldAt<be<u32>>(self, 0xa8u) = 0u;
+    fieldAt<be<u32>>(self, 0xacu) = 0u;
+
+    const u32 val_efdc = static_cast<u32>(botw::global_at<be<u32>, 0x1012efdcu>());
+    fieldAt<be<u32>>(self, 0xb0u) = val_efdc;
+    fieldAt<be<u32>>(self, 0xb4u) = 0u;
+
+    const auto vec_9dd0 = botw::global_at<sead::Vector3f, 0x10549dd0u>();
+    fieldAt<sead::Vector3f>(self, 0xb8u) = vec_9dd0;
+    fieldAt<sead::Vector3f>(self, 0xc4u) = vec_9dd0;
+    for (u32 off = 0xd0u; off <= 0xe4u; off += 4u)
+        fieldAt<be<u32>>(self, off) = val_efdc;
+
+    fieldAt<u8>(self, 0xe8u) = 0u;
+    fieldAt<u8>(self, 0xe9u) = 0u;
+    fieldAt<be<u32>>(self, 0xf8u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0xfcu) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x100u) = 0u;
+    fieldAt<be<u32>>(self, 0x104u) = 0u;
+
+    botw::abi::call<void>(0x030bb49cu, reinterpret_cast<u8*>(self) + 0x108u);
+    botw::abi::call<void>(0x030bb49cu, reinterpret_cast<u8*>(self) + 0x150u);
+    botw::abi::call<void>(0x030bb49cu, reinterpret_cast<u8*>(self) + 0x198u);
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x1d4u);
+    fieldAt<be<u32>>(self, 0x1e0u) = val_efdc;
+    fieldAt<be<u32>>(self, 0x1e4u) = 0u;
+    fieldAt<be<u32>>(self, 0x1e8u) = 0x1012ef9cu;
+    fieldAt<be<u32>>(self, 0x1ecu) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 void NPCHorseRide::leave_() {
     auto* actor = reinterpret_cast<RideActorView*>(rawPtr(mActor));
     bool should_leave = static_cast<u32>(actor->fieldFc) != 0u;
@@ -128,6 +178,7 @@ bool NPCHorseRide::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 
 bool NPCHorseRide::hasPreDeleteCb() { return true; }
 
+BOTW_EXPORT(0x027a0ce0, &NPCHorseRide::construct);
 BOTW_EXPORT(0x027a0fe8, &NPCHorseRide::init_);
 BOTW_EXPORT(0x027a38ac, &NPCHorseRide::leave_);
 BOTW_EXPORT(0x027a3a7c, &NPCHorseRide::loadParams_);

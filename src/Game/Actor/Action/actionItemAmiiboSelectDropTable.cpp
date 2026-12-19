@@ -1,7 +1,31 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionItemAmiiboSelectDropTable.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::action {
+
+ItemAmiiboSelectDropTable* ItemAmiiboSelectDropTable::construct(ItemAmiiboSelectDropTable* self,
+                                                                const InitArg* arg) {
+    if (!self) {
+        self = static_cast<ItemAmiiboSelectDropTable*>(detail::allocObject(0xf8u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x10073748u);
+
+    for (s32 off = 0x10; off < 0xe8; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+    detail::writeField<u32>(self, 0xe8, 0u);
+    detail::writeField<u32>(self, 0xec, 0u);
+    detail::writeField<u32>(self, 0xf0, 0u);
+    detail::writeField<u32>(self, 0xf4, 0u);
+    return self;
+}
 
 bool ItemAmiiboSelectDropTable::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -47,6 +71,7 @@ void ItemAmiiboSelectDropTable::loadParams_() {
     getMapUnitParam(&mAmiiboNumberingId_m, "AmiiboNumberingId");
 }
 
+BOTW_EXPORT(0x022b57d0, &ItemAmiiboSelectDropTable::construct);
 BOTW_EXPORT(0x022b83a4, &ItemAmiiboSelectDropTable::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022b5be0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022b5c34, &ItemAmiiboSelectDropTable::init_);

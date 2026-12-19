@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WillBallRoot : public ksys::act::ai::Ai {
   public:
+    static WillBallRoot* construct(WillBallRoot* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);

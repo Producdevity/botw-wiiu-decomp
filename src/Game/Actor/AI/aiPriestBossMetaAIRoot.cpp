@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiPriestBossMetaAIRoot.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -41,6 +42,61 @@ struct SafeStringEntry {
 BOTW_CHECK_SIZE(SafeStringEntry, 0x08);
 
 } // namespace
+
+PriestBossMetaAIRoot* PriestBossMetaAIRoot::construct(PriestBossMetaAIRoot* self,
+                                                      const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<PriestBossMetaAIRoot*>(kOperatorNew, 0xd0u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0282fdd4u, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x10140e04u);
+
+    fieldAt<be<u32>>(self, 0x2cu) = 0u;
+    fieldAt<be<u32>>(self, 0x30u) = 0u;
+    for (u32 off : {0x34u, 0x3cu, 0x44u, 0x4cu, 0x58u}) {
+        fieldAt<be<u32>>(self, off) = 0x10263a00u;
+        fieldAt<be<u32>>(self, off + 4u) = 0x10263910u;
+    }
+    fieldAt<be<u32>>(self, 0x54u) = 0u;
+
+    const u32 actor_sub = self->mActor.raw() + 0x3d4u;
+    const be<u32> f1_bits = *botw::guest_to_host<const be<u32>>(0x10140d24u);
+    const be<u32> f2_bits = *botw::guest_to_host<const be<u32>>(0x10140d28u);
+
+    fieldAt<be<u32>>(self, 0x60u) = actor_sub;
+    fieldAt<be<u32>>(self, 0x64u) = 0x080000d7u;
+    fieldAt<u8>(self, 0x68u) = 0u;
+    fieldAt<be<u32>>(self, 0x6cu) = 0x10140c94u;
+    fieldAt<be<u32>>(self, 0x70u) = f1_bits;
+    fieldAt<be<u32>>(self, 0x74u) = f1_bits;
+    fieldAt<be<u32>>(self, 0x78u) = 0u;
+    fieldAt<u8>(self, 0x7cu) = 0u;
+    fieldAt<be<u32>>(self, 0x80u) = 0u;
+
+    fieldAt<be<u32>>(self, 0x84u) = actor_sub;
+    fieldAt<be<u32>>(self, 0x88u) = 0x080000dau;
+    fieldAt<u8>(self, 0x8cu) = 0u;
+    fieldAt<be<u32>>(self, 0x90u) = 0x10140cacu;
+    fieldAt<be<u32>>(self, 0x94u) = 0u;
+    fieldAt<be<u32>>(self, 0xa4u) = 0u;
+    fieldAt<be<u32>>(self, 0xa8u) = 0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0xacu);
+
+    fieldAt<be<u32>>(self, 0xb8u) = f1_bits;
+    fieldAt<be<u32>>(self, 0xbcu) = f1_bits;
+    fieldAt<be<u32>>(self, 0xc0u) = f2_bits;
+    fieldAt<be<u32>>(self, 0xc4u) = 0u;
+    fieldAt<be<u32>>(self, 0xc8u) = 0u;
+    fieldAt<be<u32>>(self, 0xccu) = 0xffffffffu;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 bool PriestBossMetaAIRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -103,6 +159,7 @@ void PriestBossMetaAIRoot::loadParams_() {
     getMapUnitParam(&mUniqueNameMessageLabel_m, "UniqueNameMessageLabel");
 }
 
+BOTW_EXPORT(0x028303d8, &PriestBossMetaAIRoot::construct);
 BOTW_EXPORT(0x02831448, &PriestBossMetaAIRoot::init_);
 BOTW_EXPORT(0x02831534, &PriestBossMetaAIRoot::enter_);
 BOTW_EXPORT(0x02831da8, &PriestBossMetaAIRoot::checkDerivedRuntimeTypeInfo);

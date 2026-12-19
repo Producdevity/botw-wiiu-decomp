@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class TreasureBox : public ksys::act::ai::Ai {
   public:
+    static TreasureBox* construct(TreasureBox* self, const InitArg* arg);
     void loadParams_();
     bool handleMessage_(const ksys::Message& message);
 

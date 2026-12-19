@@ -1,8 +1,42 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiDragonItemRoot.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+DragonItemRoot* DragonItemRoot::construct(DragonItemRoot* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<DragonItemRoot*>(kOperatorNew, 0xccu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x026dc4a8u, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x100e3aacu);
+
+    for (u32 off = 0x2cu; off <= 0x38u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    for (u32 off = 0x3cu; off <= 0x84u; off += 8u) {
+        fieldAt<be<u32>>(self, off) = 0x10263a00u;
+        fieldAt<be<u32>>(self, off + 4u) = 0x10263910u;
+    }
+    for (u32 off = 0x8cu; off <= 0x98u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    const u32 val_3870 = static_cast<u32>(botw::global_at<be<u32>, 0x100e3870u>());
+    fieldAt<be<u32>>(self, 0xb4u) = val_3870;
+    fieldAt<u8>(self, 0xb8u) = 0u;
+    fieldAt<be<u32>>(self, 0xbcu) = val_3870;
+    fieldAt<be<u32>>(self, 0xc0u) = val_3870;
+    fieldAt<be<u32>>(self, 0xc4u) = val_3870;
+    fieldAt<be<u32>>(self, 0xc8u) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 void DragonItemRoot::loadParams_() {
     botw::abi::call<void>(0x026dc8d8u, this); // uking::ai::ItemRoot::loadParams_
@@ -40,6 +74,7 @@ bool DragonItemRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100e37e0u>>(type);
 }
 
+BOTW_EXPORT(0x02575414, &DragonItemRoot::construct);
 BOTW_EXPORT(0x02576a08, &DragonItemRoot::loadParams_);
 
 BOTW_EXPORT(0x0257566c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x026dc51cu>);

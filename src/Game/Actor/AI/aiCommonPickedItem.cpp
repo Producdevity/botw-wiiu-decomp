@@ -2,8 +2,53 @@
 #include "Game/Actor/AI/aiCommonPickedItem.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
+
+CommonPickedItem* CommonPickedItem::construct(CommonPickedItem* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<CommonPickedItem*>(detail::allocObject(0x88u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x100dd3b8u);
+
+    detail::writeField<u32>(self, 0x20, 0u);
+    detail::writeField<u32>(self, 0x24, 0u);
+    detail::writeGuestPtr(self, 0x28, 0x10263a00u);
+    detail::writeGuestPtr(self, 0x2c, 0x10263910u);
+
+    detail::writeField<u32>(self, 0x30, 0u);
+    detail::writeGuestPtr(self, 0x34, 0x10263a00u);
+    detail::writeGuestPtr(self, 0x38, 0x10263910u);
+    detail::writeGuestPtr(self, 0x3c, 0x10263a00u);
+    detail::writeGuestPtr(self, 0x40, 0x10263910u);
+    detail::writeField<u32>(self, 0x44, 0u);
+
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x48));
+    detail::writeField<u32>(self, 0x54, 0xffffffffu);
+    detail::writeField<u32>(self, 0x58, 0xffffffffu);
+    detail::writeField<u32>(self, 0x5c, 0u);
+    detail::writeField<u32>(self, 0x60, 0u);
+    detail::writeField<u8>(self, 0x64, 0u);
+    detail::writeGuestPtr(self, 0x68, 0x100dd268u);
+    detail::writeField<u32>(self, 0x6c, 0x01800029u);
+    detail::writeField<u8>(self, 0x70, 0u);
+    detail::writeGuestPtr(self, 0x68, 0x101ad020u);
+    detail::writeGuestPtr(self, 0x68, 0x100dd288u);
+    detail::writeField<u8>(self, 0x74, 0u);
+    detail::writeField<u8>(self, 0x75, 0u);
+
+    detail::writeField<u32>(self, 0x78, 0u);
+    detail::writeField<u32>(self, 0x7c, 0u);
+    detail::writeField<u32>(self, 0x80, 0u);
+    detail::writeField<u32>(self, 0x84, 0u);
+    return self;
+}
 
 void CommonPickedItem::destroy(CommonPickedItem* self, u32 flags) {
     if (!self)
@@ -54,6 +99,7 @@ bool CommonPickedItem::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100dd1d0u>>(type);
 }
 
+BOTW_EXPORT(0x02550308, &CommonPickedItem::construct);
 BOTW_EXPORT(0x02550514, &CommonPickedItem::destroy);
 BOTW_EXPORT(0x0255124c, &CommonPickedItem::loadParams_);
 

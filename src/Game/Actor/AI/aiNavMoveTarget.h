@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NavMoveTarget : public ksys::act::ai::Ai {
   public:
+    static NavMoveTarget* construct(NavMoveTarget* self, const InitArg* arg);
     void leave_();
     void loadParams_();
 
@@ -27,6 +28,7 @@ class NavMoveTarget : public ksys::act::ai::Ai {
     gptr<const be<s32>> mRotVibrateCheckTime_s{};
     gptr<const be<bool>> mIsLastLineReachCheck_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    BOTW_PAD(0x25c, 0x10);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NavMoveTarget, mRefPosVibrateCheckerForAI_a, 0x24);
@@ -42,6 +44,6 @@ class NavMoveTarget : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NavMoveTarget, mTargetPos_d, 0x258);
     }
 };
-BOTW_CHECK_SIZE(NavMoveTarget, 0x25c);
+BOTW_CHECK_SIZE(NavMoveTarget, 0x26c);
 
 } // namespace uking::ai

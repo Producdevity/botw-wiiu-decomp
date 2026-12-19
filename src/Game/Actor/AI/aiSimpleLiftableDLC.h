@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class SimpleLiftableDLC : public ksys::act::ai::Ai {
   public:
+    static SimpleLiftableDLC* construct(SimpleLiftableDLC* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
     void loadParams_();

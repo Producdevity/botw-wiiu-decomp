@@ -2,8 +2,66 @@
 #include "Game/Actor/Action/actionDgnObjDlcGondolaCreateTag.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+namespace {
+
+void initFixedObjArray(void* base, s32 offset, u32 count) {
+    void* arr = detail::addOffset(base, offset);
+    for (s32 off = 0; off < 0x14; off += 4)
+        detail::writeField<u32>(arr, off, 0u);
+    const u32 nodes_addr = detail::guestAddrOf(detail::addOffset(arr, 0x14));
+    detail::writeField<u32>(arr, 0x0c, nodes_addr);
+    for (u32 i = 0; i + 1u < count; ++i) {
+        const s32 cur_off = 0x14 + static_cast<s32>(i * 0xcu);
+        detail::writeField<u32>(arr, cur_off, nodes_addr + (i + 1u) * 0xcu);
+    }
+    detail::writeField<u32>(arr, 0x14 + static_cast<s32>((count - 1u) * 0xcu), 0u);
+    detail::writeField<u32>(arr, 0x10, nodes_addr);
+    botw::abi::call<void>(0x0308ea24u, arr, count,
+                          detail::addOffset(arr, 0x14 + static_cast<s32>(count * 0xcu)));
+}
+
+} // namespace
+
+DgnObjDlcGondolaCreateTag* DgnObjDlcGondolaCreateTag::construct(DgnObjDlcGondolaCreateTag* self,
+                                                                const InitArg* arg) {
+    if (!self) {
+        self = static_cast<DgnObjDlcGondolaCreateTag*>(detail::allocObject(0x6b0u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1000c9d4u);
+
+    detail::writeGuestPtr(self, 0x10, 0x10263a00u);
+    detail::writeGuestPtr(self, 0x14, 0x10263910u);
+    detail::writeField<u32>(self, 0x18, 0u);
+    detail::writeField<u32>(self, 0x1c, 0u);
+
+    initFixedObjArray(self, 0x20, 32u);
+    initFixedObjArray(self, 0x234, 64u);
+
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x648), 5u, 8u, 0x0378c550u);
+    botw::abi::call<void>(0x0378c550u, detail::addOffset(self, 0x670));
+
+    void* link678 = detail::addOffset(self, 0x678);
+    detail::writeGuestPtr(link678, 0x20, 0x1000c8f8u);
+    botw::abi::call<void>(0x0378dca0u, link678);
+    detail::writeField<u32>(link678, 0x0c, 0xffffffffu);
+    detail::writeField<u32>(link678, 0x10, 0xffffffffu);
+    detail::writeField<u32>(link678, 0x14, 0u);
+    detail::writeField<u32>(link678, 0x18, 0u);
+    detail::writeField<u8>(link678, 0x1c, 0u);
+    detail::writeGuestPtr(link678, 0x20, 0x1000c948u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(link678, 0x24));
+    detail::writeField<u32>(link678, 0x30, 0u);
+
+    detail::writeField<u32>(self, 0x6ac, detail::readGlobal<u32>(0x1000c968u));
+    return self;
+}
 
 void DgnObjDlcGondolaCreateTag::loadParams_() {
     getStaticParam(&mActorName_s, "ActorName");
@@ -36,6 +94,7 @@ void DgnObjDlcGondolaCreateTag::enter_(ksys::act::ai::InlineParamPack* params) {
     mSpawnTimer = *mIntervalTime_m;
 }
 
+BOTW_EXPORT(0x020748b0, &DgnObjDlcGondolaCreateTag::construct);
 BOTW_EXPORT(0x02074f30, &DgnObjDlcGondolaCreateTag::init_);
 BOTW_EXPORT(0x02074fd0, &DgnObjDlcGondolaCreateTag::enter_);
 BOTW_EXPORT(0x0207551c, &DgnObjDlcGondolaCreateTag::loadParams_);

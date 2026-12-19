@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGoronHeroDescendentRoot.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -48,7 +49,88 @@ struct GoronMtx48 {
 };
 BOTW_CHECK_SIZE(GoronMtx48, 0x30);
 
+#if BOTW_GUEST_LAYOUT
+void initVec3(void* base, u32 offset, f32 x, f32 y, f32 z) {
+    fieldAt<be<f32>>(base, offset) = x;
+    fieldAt<be<f32>>(base, offset + 4u) = y;
+    fieldAt<be<f32>>(base, offset + 8u) = z;
+}
+
+void initLinkRecord(void* base, u32 offset) {
+    fieldAt<be<u32>>(base, offset) = 0xffffffffu;
+    fieldAt<be<u32>>(base, offset + 4u) = 0xffffffffu;
+    fieldAt<be<u32>>(base, offset + 8u) = 0u;
+    fieldAt<be<u32>>(base, offset + 12u) = 0u;
+}
+
+void initLinkSlot(void* base, u32 offset, u32 derived_vtable) {
+    u8* slot = static_cast<u8*>(base) + offset;
+    fieldAt<be<u32>>(slot, 0x20u) = 0x10104ac0u;
+    botw::abi::call<void>(0x0378dca0u, slot);
+    initLinkRecord(slot, 0x0cu);
+    fieldAt<u8>(slot, 0x1cu) = 0u;
+    fieldAt<be<u32>>(slot, 0x20u) = derived_vtable;
+}
+#endif
+
 } // namespace
+
+GoronHeroDescendentRoot* GoronHeroDescendentRoot::construct(GoronHeroDescendentRoot* self,
+                                                            const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<GoronHeroDescendentRoot*>(kOperatorNew, 0x1acu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x10105240u);
+
+    for (u32 off = 0x20u; off <= 0x38u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    fieldAt<gptr<const void>>(self, 0x3cu) = gptr<const void>::from_raw(0x10263a00u);
+    fieldAt<gptr<const void>>(self, 0x40u) = gptr<const void>::from_raw(0x10263910u);
+    fieldAt<be<u32>>(self, 0x44u) = 0u;
+
+    for (u32 off = 0x48u; off <= 0x4cu; ++off)
+        fieldAt<u8>(self, off) = 0u;
+
+    fieldAt<sead::Vector3f>(self, 0xb0u) = botw::global_at<sead::Vector3f, 0x10549dd0u>();
+    fieldAt<be<f32>>(self, 0xbcu) = 0.0f;
+    fieldAt<be<u32>>(self, 0xc0u) = 0x08000000u;
+
+    initVec3(self, 0xc4u, 0.0f, 0.0f, 0.0f);
+    initVec3(self, 0xd0u, 0.0f, 0.0f, 0.0f);
+    initVec3(self, 0xdcu, -1.0f, -1.0f, 0.0f);
+
+    initLinkRecord(self, 0xe8u);
+    for (u32 off = 0xf8u; off <= 0x104u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    const u32 actor_raw = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    fieldAt<be<u32>>(self, 0x108u) = actor_raw + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x10cu) = 0x08000040u;
+    fieldAt<u8>(self, 0x110u) = 0u;
+    fieldAt<be<u32>>(self, 0x114u) = 0x10104aa8u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x118u);
+    fieldAt<be<u32>>(self, 0x124u) = 0u;
+
+    initLinkSlot(self, 0x128u, 0x10104b20u);
+    initLinkSlot(self, 0x14cu, 0x10104b40u);
+    initLinkSlot(self, 0x170u, 0x10104ae0u);
+    fieldAt<be<u32>>(self, 0x194u) = 0x08000000u;
+
+    fieldAt<u8>(self, 0x198u) = 0u;
+    fieldAt<be<u32>>(self, 0x19cu) = 0x10104b60u;
+    fieldAt<gptr<void>>(self, 0x1a0u) = self;
+    fieldAt<be<u32>>(self, 0x1a4u) = 0x0000ffffu;
+    fieldAt<be<u32>>(self, 0x1a8u) = 0x0266e08cu;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 void GoronHeroDescendentRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -189,6 +271,7 @@ void GoronHeroDescendentRoot::loadParams_() {
     getStaticParam(&mPlayerFollowOffset_s, "PlayerFollowOffset");
 }
 
+BOTW_EXPORT(0x0266a044, &GoronHeroDescendentRoot::construct);
 BOTW_EXPORT(0x0266f7a4, &GoronHeroDescendentRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0266ae14, &GoronHeroDescendentRoot::enter_);
 BOTW_EXPORT(0x0266da60, &GoronHeroDescendentRoot::leave_);

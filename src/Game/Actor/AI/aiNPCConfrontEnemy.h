@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NPCConfrontEnemy : public ksys::act::ai::Ai {
   public:
+    static NPCConfrontEnemy* construct(NPCConfrontEnemy* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

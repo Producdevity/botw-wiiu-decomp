@@ -7,6 +7,7 @@ namespace uking::action {
 
 class LyzalfosFlame : public ksys::act::ai::Action {
   public:
+    static LyzalfosFlame* construct(LyzalfosFlame* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
@@ -20,6 +21,7 @@ class LyzalfosFlame : public ksys::act::ai::Action {
     gptr<const be<f32>> mChaseMax_s{};
     gptr<const be<f32>> mChaseRate_s{};
     gptr<const sead::Vector3f> mOffsetRot_s{};
+    BOTW_PAD(0x74, 0xdc);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(LyzalfosFlame, mLengthFrame_s, 0x58);
@@ -31,6 +33,6 @@ class LyzalfosFlame : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(LyzalfosFlame, mOffsetRot_s, 0x70);
     }
 };
-BOTW_CHECK_SIZE(LyzalfosFlame, 0x74);
+BOTW_CHECK_SIZE(LyzalfosFlame, 0x150);
 
 } // namespace uking::action

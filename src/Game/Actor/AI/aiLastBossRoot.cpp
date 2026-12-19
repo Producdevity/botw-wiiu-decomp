@@ -2,10 +2,24 @@
 #include "Game/Actor/AI/aiActorView.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiLastBossRoot.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
 
+namespace detail = uking::action::detail;
+
 namespace {
+
+void initEmptySafeString(void* base, s32 offset) {
+    detail::writeGuestPtr(base, offset, 0x10263a00u);
+    detail::writeGuestPtr(base, offset + 4, 0x10263910u);
+}
+
+void initVec3Word(void* base, s32 offset, u32 word) {
+    detail::writeField<u32>(base, offset, word);
+    detail::writeField<u32>(base, offset + 4, word);
+    detail::writeField<u32>(base, offset + 8, word);
+}
 
 using LastBossActorTypeNode =
     sead::RuntimeTypeInfo::TypeNode<0x10488f34u, 0x10488f38u, 0x1011d4d0u>;
@@ -74,6 +88,37 @@ BOTW_CHECK_OFFSET(LastBossMgrView, mCount, 0x45c);
 BOTW_CHECK_OFFSET(LastBossMgrView, mItems, 0x464);
 
 } // namespace
+
+LastBossRoot* LastBossRoot::construct(LastBossRoot* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<LastBossRoot*>(detail::allocObject(0x8cu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1011d6e8u);
+
+    for (s32 off = 0x20; off < 0x34; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    initEmptySafeString(self, 0x34);
+    initEmptySafeString(self, 0x3c);
+    initEmptySafeString(self, 0x44);
+    initEmptySafeString(self, 0x4c);
+    initEmptySafeString(self, 0x54);
+
+    detail::writeField<u32>(self, 0x5c, 0u);
+    detail::writeField<u8>(self, 0x60, 0u);
+    detail::writeField<u8>(self, 0x61, 0u);
+    detail::writeField<u8>(self, 0x62, 0u);
+
+    const u32 f_val = detail::readGlobal<u32>(0x1011d4e0u);
+    initVec3Word(self, 0x64, f_val);
+    initVec3Word(self, 0x70, f_val);
+    initVec3Word(self, 0x7c, f_val);
+    detail::writeField<u32>(self, 0x88, 0u);
+    return self;
+}
 
 void LastBossRoot::leave_() {
     auto* boss =
@@ -170,6 +215,7 @@ void LastBossRoot::loadParams_() {
 
 bool LastBossRoot::hasPreDeleteCb() { return true; }
 
+BOTW_EXPORT(0x0271ebe8, &LastBossRoot::construct);
 BOTW_EXPORT(0x02720c04, &LastBossRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02720cc8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02720388, &LastBossRoot::leave_);

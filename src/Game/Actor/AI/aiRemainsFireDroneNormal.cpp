@@ -2,10 +2,37 @@
 #include "Game/Actor/AI/aiRemainsFireDroneNormal.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
 
+namespace detail = uking::action::detail;
+
 namespace {
+
+void initProcLinkHold(void* base, s32 offset, u32 vtable) {
+    void* obj = detail::addOffset(base, offset);
+    botw::abi::call<void>(0x0378dca0u, obj);
+    detail::writeField<u32>(obj, 0x0c, 0xffffffffu);
+    detail::writeField<u32>(obj, 0x10, 0xffffffffu);
+    detail::writeField<u32>(obj, 0x14, 0u);
+    detail::writeField<u32>(obj, 0x18, 0u);
+    detail::writeField<u8>(obj, 0x1c, 0u);
+    detail::writeGuestPtr(obj, 0x20, vtable);
+}
+
+void initPosLink(void* base, s32 offset) {
+    void* obj = detail::addOffset(base, offset);
+    botw::abi::call<void>(0x0378dca0u, obj);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(obj, 0x0c));
+    detail::writeField<u32>(obj, 0x18, 0x7fffffffu);
+    detail::writeField<u32>(obj, 0x1c, 0u);
+    detail::writeField<u32>(obj, 0x20, detail::readGlobal<u32>(0x10549dd0u));
+    detail::writeField<u32>(obj, 0x24, detail::readGlobal<u32>(0x10549dd4u));
+    detail::writeField<u32>(obj, 0x28, detail::readGlobal<u32>(0x10549dd8u));
+    detail::writeField<u8>(obj, 0x2c, 0u);
+    detail::writeField<u32>(obj, 0x30, 0u);
+}
 
 struct DroneSearchLightView {
     BOTW_PAD(0x0, 0x1c4);
@@ -83,6 +110,64 @@ BOTW_CHECK_SIZE(DroneMaterialMask, 0xc);
 using RigidBodyTypeNode = sead::RuntimeTypeInfo::TypeNode<0x1048c688u, 0x1048c684u, 0x101484ecu>;
 
 } // namespace
+
+RemainsFireDroneNormal* RemainsFireDroneNormal::construct(RemainsFireDroneNormal* self,
+                                                          const InitArg* arg) {
+    if (!self) {
+        self = static_cast<RemainsFireDroneNormal*>(detail::allocObject(0x21cu));
+        if (!self) {
+            return nullptr;
+        }
+    }
+    botw::abi::call<void>(0x02510898u, self, arg);
+    detail::writeGuestPtr(self, 0xc, 0x101487dcu);
+
+    for (s32 off = 0x6c; off < 0x84; off += 4) {
+        detail::writeField<u32>(self, off, 0u);
+    }
+
+    const u32 actor_addr = detail::readField<u32>(self, 0x0);
+    detail::writeField<u32>(self, 0x84, actor_addr + 0x3d4u);
+    detail::writeField<u32>(self, 0x88, 0x08000040u);
+    detail::writeField<u8>(self, 0x8c, 0u);
+    detail::writeGuestPtr(self, 0x90, 0x10148474u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x94));
+    detail::writeField<u32>(self, 0xa0, 0u);
+
+    const u32 actor_addr2 = detail::readField<u32>(self, 0x0);
+    detail::writeField<u32>(self, 0xa4, actor_addr2 + 0x3d4u);
+    detail::writeField<u32>(self, 0xa8, 0x08000006u);
+    detail::writeField<u8>(self, 0xac, 0u);
+    detail::writeGuestPtr(self, 0xb0, 0x1014843cu);
+    initPosLink(self, 0xb4);
+
+    initProcLinkHold(self, 0xe8, 0x101acf10u);
+    initPosLink(self, 0x10c);
+    initProcLinkHold(self, 0x140, 0x101484fcu);
+
+    detail::writeField<u8>(self, 0x164, 0u);
+    detail::writeField<u8>(self, 0x165, 0u);
+    detail::writeField<u8>(self, 0x166, 0u);
+
+    botw::abi::call<void>(0x039886b4u, detail::addOffset(self, 0x168));
+    botw::abi::call<void>(0x039886b4u, detail::addOffset(self, 0x188));
+    botw::abi::call<void>(0x039886b4u, detail::addOffset(self, 0x1a8));
+    botw::abi::call<void>(0x039886b4u, detail::addOffset(self, 0x1c8));
+
+    for (s32 off = 0x1e8; off < 0x204; off += 4) {
+        detail::writeField<u32>(self, off, 0u);
+    }
+
+    detail::writeField<u32>(self, 0x204, detail::readGlobal<u32>(0x101485a4u));
+    detail::writeField<u32>(self, 0x208, detail::readGlobal<u32>(0x101485a8u));
+
+    const u32 f_3e4 = detail::readGlobal<u32>(0x101483e4u);
+    detail::writeField<u32>(self, 0x20c, f_3e4);
+    detail::writeField<u32>(self, 0x210, f_3e4);
+    detail::writeField<u32>(self, 0x214, f_3e4);
+    detail::writeField<u32>(self, 0x218, f_3e4);
+    return self;
+}
 
 bool RemainsFireDroneNormal::init_(sead::Heap* heap) {
     if (!botw::abi::call<bool>(0x02510960u, this, heap))
@@ -270,6 +355,7 @@ bool RemainsFireDroneNormal::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101483f4u>>(type);
 }
 
+BOTW_EXPORT(0x0285df4c, &RemainsFireDroneNormal::construct);
 BOTW_EXPORT(0x0285efac, &RemainsFireDroneNormal::init_);
 BOTW_EXPORT(0x0285f424, &RemainsFireDroneNormal::enter_);
 BOTW_EXPORT(0x02860bd8, &RemainsFireDroneNormal::leave_);

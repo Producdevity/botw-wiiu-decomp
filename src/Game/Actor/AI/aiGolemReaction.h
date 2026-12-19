@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GolemReaction : public ksys::act::ai::Ai {
   public:
+    static GolemReaction* construct(GolemReaction* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();
@@ -29,6 +30,7 @@ class GolemReaction : public ksys::act::ai::Ai {
     sead::SafeString mArmRMaterialName_s{};
     gptr<be<f32>> mGolemClimbedTime_a{};
     gptr<void> mGolemChemicalController_a{};
+    BOTW_PAD(0x94, 0x20);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GolemReaction, mClimbLimitTime_s, 0x20);
@@ -50,6 +52,6 @@ class GolemReaction : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GolemReaction, mGolemChemicalController_a, 0x90);
     }
 };
-BOTW_CHECK_SIZE(GolemReaction, 0x94);
+BOTW_CHECK_SIZE(GolemReaction, 0xb4);
 
 } // namespace uking::ai

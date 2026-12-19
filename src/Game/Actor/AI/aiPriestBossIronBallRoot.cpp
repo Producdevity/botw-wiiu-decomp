@@ -62,7 +62,98 @@ using SpawnedTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104864c8u, 0x104864ccu
 using IronBallActorTypeNode =
     sead::RuntimeTypeInfo::TypeNode<0x10485ce0u, 0x10485ce4u, 0x1013fa78u>;
 
+#if BOTW_GUEST_LAYOUT
+void initVec3(void* base, u32 offset, f32 x, f32 y, f32 z) {
+    fieldAt<be<f32>>(base, offset) = x;
+    fieldAt<be<f32>>(base, offset + 4u) = y;
+    fieldAt<be<f32>>(base, offset + 8u) = z;
+}
+
+void initLinkSlot(void* base, u32 offset, u32 derived_vtable) {
+    u8* slot = static_cast<u8*>(base) + offset;
+    fieldAt<be<u32>>(slot, 0x20u) = 0x1013fa88u;
+    botw::abi::call<void>(0x0378dca0u, slot);
+    fieldAt<be<u32>>(slot, 0x0cu) = 0xffffffffu;
+    fieldAt<be<u32>>(slot, 0x10u) = 0xffffffffu;
+    fieldAt<be<u32>>(slot, 0x14u) = 0u;
+    fieldAt<be<u32>>(slot, 0x18u) = 0u;
+    fieldAt<u8>(slot, 0x1cu) = 0u;
+    fieldAt<be<u32>>(slot, 0x20u) = derived_vtable;
+}
+#endif
+
 } // namespace
+
+PriestBossIronBallRoot* PriestBossIronBallRoot::construct(PriestBossIronBallRoot* self,
+                                                          const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<PriestBossIronBallRoot*>(kOperatorNew, 0x1c8u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x027fe7bcu, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1013fca4u);
+
+    for (u32 off = 0x24u; off <= 0x30u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    fieldAt<gptr<const void>>(self, 0x34u) = gptr<const void>::from_raw(0x10263a00u);
+    fieldAt<gptr<const void>>(self, 0x38u) = gptr<const void>::from_raw(0x10263910u);
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x3cu);
+    fieldAt<be<u16>>(self, 0x48u) = 0u;
+    initVec3(self, 0x4cu, 0.0f, 0.0f, 0.0f);
+
+    initLinkSlot(self, 0x58u, 0x101ad830u);
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x7cu);
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x88u);
+    fieldAt<sead::Vector3f>(self, 0x94u) = botw::global_at<sead::Vector3f, 0x10549dd0u>();
+    for (u32 off = 0xb8u; off <= 0xc4u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    initLinkSlot(self, 0xc8u, 0x101acf60u);
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0xecu);
+    fieldAt<be<u32>>(self, 0xf8u) = 0u;
+
+    initLinkSlot(self, 0xfcu, 0x101ad4f0u);
+    fieldAt<be<u32>>(self, 0x120u) = 0u;
+    fieldAt<be<u32>>(self, 0x130u) = 0u;
+    fieldAt<be<u32>>(self, 0x134u) = 0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x138u);
+
+    const u32 actor_raw = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    fieldAt<be<u32>>(self, 0x144u) = actor_raw + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x148u) = 0x080000dau;
+    fieldAt<u8>(self, 0x14cu) = 0u;
+    fieldAt<be<u32>>(self, 0x150u) = 0x1013fac0u;
+    fieldAt<be<u32>>(self, 0x154u) = 0u;
+    fieldAt<be<u32>>(self, 0x164u) = 0u;
+    fieldAt<be<u32>>(self, 0x168u) = 0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x16cu);
+
+    fieldAt<be<u32>>(self, 0x178u) = actor_raw + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x17cu) = 0x080000deu;
+    fieldAt<u8>(self, 0x180u) = 0u;
+    fieldAt<be<u32>>(self, 0x184u) = 0x1013fad8u;
+    fieldAt<be<u32>>(self, 0x188u) = 0u;
+    fieldAt<be<u32>>(self, 0x18cu) = 1u;
+    fieldAt<be<u32>>(self, 0x190u) = 0xffffffffu;
+
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x194u);
+
+    fieldAt<be<u32>>(self, 0x1a0u) = 0x1013fb28u;
+    fieldAt<gptr<void>>(self, 0x1a4u) = self;
+    fieldAt<be<u32>>(self, 0x1a8u) = 0x0000ffffu;
+    fieldAt<be<u32>>(self, 0x1acu) = 0x0282a2acu;
+
+    fieldAt<be<f32>>(self, 0x1b0u) = -1.0f;
+    initVec3(self, 0x1b8u, 0.0f, 0.0f, 0.0f);
+    fieldAt<be<u32>>(self, 0x1c4u) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 bool PriestBossIronBallRoot::init_(sead::Heap* heap) {
     if (botw::abi::call<u32>(0x027fea28u, this, heap) == 0u)
@@ -176,6 +267,7 @@ bool PriestBossIronBallRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1013fa28u>>(type);
 }
 
+BOTW_EXPORT(0x028275f8, &PriestBossIronBallRoot::construct);
 BOTW_EXPORT(0x02827edc, &PriestBossIronBallRoot::init_);
 BOTW_EXPORT(0x028282c8, &PriestBossIronBallRoot::enter_);
 BOTW_EXPORT(0x0282ad20, &aiHandlePendingChildChange);

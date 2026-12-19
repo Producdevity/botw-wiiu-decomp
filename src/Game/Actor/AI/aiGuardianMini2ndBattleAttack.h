@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class GuardianMini2ndBattleAttack : public ksys::act::ai::Ai {
   public:
+    static GuardianMini2ndBattleAttack* construct(GuardianMini2ndBattleAttack* self,
+                                                  const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

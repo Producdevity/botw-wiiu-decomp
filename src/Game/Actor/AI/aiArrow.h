@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class Arrow : public ksys::act::ai::Ai {
   public:
+    static Arrow* construct(Arrow* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -39,6 +40,7 @@ class Arrow : public ksys::act::ai::Ai {
     u8 mFlagB8{};
     BOTW_PAD(0xb9, 0x57);
     u8 mLink110[0xc]{};
+    BOTW_PAD(0x11c, 0x20);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(Arrow, mSub38, 0x38);
@@ -57,6 +59,6 @@ class Arrow : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(Arrow, mLink110, 0x110);
     }
 };
-BOTW_CHECK_SIZE(Arrow, 0x11c);
+BOTW_CHECK_SIZE(Arrow, 0x13c);
 
 } // namespace uking::ai

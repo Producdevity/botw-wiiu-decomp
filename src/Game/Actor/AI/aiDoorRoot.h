@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class DoorRoot : public ksys::act::ai::Ai {
   public:
+    static DoorRoot* construct(DoorRoot* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
@@ -20,6 +21,7 @@ class DoorRoot : public ksys::act::ai::Ai {
     sead::SafeString mNpcCanOpenFlag_m{};
     gptr<be<bool>> mIsOpenDoor_a{};
     gptr<be<bool>> mIsOpenToInside_a{};
+    BOTW_PAD(0x58, 0x38);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DoorRoot, mCloseWaitFrame_s, 0x20);
@@ -33,6 +35,6 @@ class DoorRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(DoorRoot, mIsOpenToInside_a, 0x54);
     }
 };
-BOTW_CHECK_SIZE(DoorRoot, 0x58);
+BOTW_CHECK_SIZE(DoorRoot, 0x90);
 
 } // namespace uking::ai

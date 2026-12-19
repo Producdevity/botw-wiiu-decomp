@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGanonBeastRoot.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -45,7 +46,66 @@ struct BeastEnemyView {
 BOTW_CHECK_OFFSET(BeastEnemyView, mFieldA18, 0xa18);
 BOTW_CHECK_OFFSET(BeastEnemyView, mListHead, 0xbf0);
 
+#if BOTW_GUEST_LAYOUT
+void initSafeString(void* base, u32 offset) {
+    fieldAt<gptr<const void>>(base, offset) = gptr<const void>::from_raw(0x10263a00u);
+    fieldAt<gptr<const void>>(base, offset + 4u) = gptr<const void>::from_raw(0x10263910u);
+}
+#endif
+
 } // namespace
+
+GanonBeastRoot* GanonBeastRoot::construct(GanonBeastRoot* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<GanonBeastRoot*>(kOperatorNew, 0xc0u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x100fcd68u);
+
+    auto* base = reinterpret_cast<u8*>(self);
+    for (u32 off = 0x20u; off <= 0x28u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    const u32 f_ba0 = static_cast<u32>(botw::global_at<be<u32>, 0x100fcba0u>());
+    fieldAt<be<u32>>(self, 0x2cu) = f_ba0;
+    fieldAt<be<u32>>(self, 0x30u) = f_ba0;
+    fieldAt<be<u32>>(self, 0x34u) = f_ba0;
+    fieldAt<be<u32>>(self, 0x38u) = 0u;
+    fieldAt<be<u32>>(self, 0x3cu) = 1u;
+    fieldAt<be<u32>>(self, 0x40u) = f_ba0;
+    fieldAt<be<u32>>(self, 0x44u) = 0u;
+    fieldAt<be<u32>>(self, 0x48u) = 0u;
+    fieldAt<be<u32>>(self, 0x4cu) = 0x100fcd28u;
+
+    fieldAt<be<u32>>(self, 0x50u) = static_cast<u32>(botw::global_at<be<u32>, 0x100fcba4u>());
+    fieldAt<be<u32>>(self, 0x54u) = static_cast<u32>(botw::global_at<be<u32>, 0x100fcba8u>());
+    fieldAt<be<u32>>(self, 0x58u) = static_cast<u32>(botw::global_at<be<u32>, 0x100fcbacu>());
+    fieldAt<be<u32>>(self, 0x5cu) = static_cast<u32>(botw::global_at<be<u32>, 0x100fcbb0u>());
+    initSafeString(self, 0x60u);
+    initSafeString(self, 0x68u);
+
+    botw::abi::call<void>(0x0306ed30u, base + 0x70u);
+    fieldAt<u8>(self, 0x7cu) = 0u;
+    fieldAt<u8>(self, 0x7du) = 0u;
+    botw::abi::call<void>(0x0306ed74u, base + 0x70u, 2u);
+
+    for (u32 off = 0x80u; off <= 0x9cu; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    initSafeString(self, 0xa0u);
+
+    botw::abi::call<void>(0x0378dca0u, base + 0xa8u);
+    fieldAt<be<u32>>(self, 0xb4u) = f_ba0;
+    fieldAt<be<u32>>(self, 0xb8u) = 0xffffffffu;
+    fieldAt<u8>(self, 0xbcu) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 void GanonBeastRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -142,6 +202,7 @@ bool GanonBeastRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100fcb08u>>(type);
 }
 
+BOTW_EXPORT(0x02637d50, &GanonBeastRoot::construct);
 BOTW_EXPORT(0x02638200, &GanonBeastRoot::enter_);
 BOTW_EXPORT(0x026396f8, &GanonBeastRoot::checkDerivedRuntimeTypeInfo);
 

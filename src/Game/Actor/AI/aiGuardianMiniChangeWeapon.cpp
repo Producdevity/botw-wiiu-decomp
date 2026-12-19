@@ -1,5 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianMiniChangeWeapon.h"
+#include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 #include "botw/globals.h"
 
 namespace uking::ai {
@@ -30,6 +32,50 @@ struct DefaultVec3Raw {
 };
 
 } // namespace
+
+GuardianMiniChangeWeapon* GuardianMiniChangeWeapon::construct(GuardianMiniChangeWeapon* self,
+                                                              const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<GuardianMiniChangeWeapon*>(kOperatorNew, 0x94u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x10109904u);
+
+    fieldAt<be<u32>>(self, 0x20u) = 0u;
+    fieldAt<be<u32>>(self, 0x24u) = 0u;
+    for (u32 off = 0x28u; off <= 0x38u; off += 8u) {
+        fieldAt<gptr<const void>>(self, off) = gptr<const void>::from_raw(0x10263a00u);
+        fieldAt<gptr<const void>>(self, off + 4u) = gptr<const void>::from_raw(0x10263910u);
+    }
+
+    for (u32 off = 0x40u; off <= 0x4cu; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    fieldAt<be<u32>>(self, 0x50u) = 0x10109780u;
+    fieldAt<be<u32>>(self, 0x54u) = 0u;
+    fieldAt<be<u32>>(self, 0x50u) = 0x101098dcu;
+
+    fieldAt<be<u32>>(self, 0x78u) = 0x101097b8u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x58u);
+    fieldAt<be<u32>>(self, 0x64u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x68u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x6cu) = 0u;
+    fieldAt<be<u32>>(self, 0x70u) = 0u;
+    fieldAt<u8>(self, 0x74u) = 0u;
+    fieldAt<be<u32>>(self, 0x78u) = 0x101ace58u;
+
+    fieldAt<sead::Vector3f>(self, 0x7cu) = botw::global_at<sead::Vector3f, 0x10549dd0u>();
+    fieldAt<be<u32>>(self, 0x88u) = botw::global_at<be<u32>, 0x10109808u>();
+    fieldAt<u8>(self, 0x8cu) = 0u;
+    fieldAt<be<u32>>(self, 0x90u) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 bool GuardianMiniChangeWeapon::init_(sead::Heap* heap) {
     auto* task = botw::abi::call<GuardianMiniWeaponNeckTask*>(0x0308e5a0u, 40u, heap, 4u);
@@ -72,6 +118,7 @@ void GuardianMiniChangeWeapon::loadParams_() {
 
 bool GuardianMiniChangeWeapon::isChangeable() const { return false; }
 
+BOTW_EXPORT(0x02688a88, &GuardianMiniChangeWeapon::construct);
 BOTW_EXPORT(0x02688e48, &GuardianMiniChangeWeapon::init_);
 BOTW_EXPORT(0x02689e78, &GuardianMiniChangeWeapon::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02689b18, &GuardianMiniChangeWeapon::loadParams_);

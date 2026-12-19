@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class DragonItemRoot : public ksys::act::ai::Ai {
   public:
+    static DragonItemRoot* construct(DragonItemRoot* self, const InitArg* arg);
     void loadParams_();
 
     bool init_(sead::Heap* heap);
@@ -32,6 +33,7 @@ class DragonItemRoot : public ksys::act::ai::Ai {
     gptr<const sead::Vector3f> mTargetPosition_m{};
     gptr<be<bool>> mIsInitFromCarryBox_a{};
     gptr<be<bool>> mIsInsideObserverArea_a{};
+    BOTW_PAD(0x98, 0x34);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DragonItemRoot, mFlyStartTime_s, 0x2c);
@@ -53,6 +55,6 @@ class DragonItemRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(DragonItemRoot, mIsInsideObserverArea_a, 0x94);
     }
 };
-BOTW_CHECK_SIZE(DragonItemRoot, 0x98);
+BOTW_CHECK_SIZE(DragonItemRoot, 0xcc);
 
 } // namespace uking::ai

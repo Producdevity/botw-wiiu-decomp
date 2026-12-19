@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class SimpleLiftable : public ksys::act::ai::Ai {
   public:
+    static SimpleLiftable* construct(SimpleLiftable* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

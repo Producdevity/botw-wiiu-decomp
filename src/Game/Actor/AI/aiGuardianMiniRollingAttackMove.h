@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class GuardianMiniRollingAttackMove : public ksys::act::ai::Ai {
   public:
+    static GuardianMiniRollingAttackMove* construct(GuardianMiniRollingAttackMove* self,
+                                                    const InitArg* arg);
     void leave_();
     void loadParams_();
 
@@ -40,6 +42,7 @@ class GuardianMiniRollingAttackMove : public ksys::act::ai::Ai {
     BOTW_PAD(0x10c, 0xb0);
     u8 mSub1BC[0x14]{};
     u8 mSub1D0[0x4]{};
+    BOTW_PAD(0x1d4, 0x48);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mRootNodeName_s, 0xa4);
@@ -69,6 +72,6 @@ class GuardianMiniRollingAttackMove : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mSub1D0, 0x1d0);
     }
 };
-BOTW_CHECK_SIZE(GuardianMiniRollingAttackMove, 0x1d4);
+BOTW_CHECK_SIZE(GuardianMiniRollingAttackMove, 0x21c);
 
 } // namespace uking::ai

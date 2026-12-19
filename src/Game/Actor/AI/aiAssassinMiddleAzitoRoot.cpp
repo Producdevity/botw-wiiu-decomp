@@ -1,8 +1,52 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiAssassinMiddleAzitoRoot.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+AssassinMiddleAzitoRoot* AssassinMiddleAzitoRoot::construct(AssassinMiddleAzitoRoot* self,
+                                                            const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<AssassinMiddleAzitoRoot*>(kOperatorNew, 0x3bcu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02672f1cu, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x100d05a8u);
+
+    for (u32 off = 0x2d8u; off <= 0x2e8u; off += 8u) {
+        fieldAt<be<u32>>(self, off) = 0x10263a00u;
+        fieldAt<be<u32>>(self, off + 4u) = 0x10263910u;
+    }
+
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x2f0u);
+
+    const u32 actor_raw = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    fieldAt<be<u32>>(self, 0x2fcu) = actor_raw + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x300u) = 0x08000040u;
+    fieldAt<u8>(self, 0x304u) = 0u;
+    fieldAt<be<u32>>(self, 0x308u) = 0x100d018cu;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x30cu);
+    fieldAt<be<u32>>(self, 0x318u) = 0u;
+
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x31cu);
+    fieldAt<be<u32>>(self, 0x328u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x32cu) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x330u) = 0u;
+    fieldAt<be<u32>>(self, 0x334u) = 0u;
+    fieldAt<u8>(self, 0x338u) = 0u;
+
+    fieldAt<be<u32>>(self, 0x33cu) = 0x101ad068u;
+    botw::abi::call<void>(0x0420cbd8u, reinterpret_cast<u8*>(self) + 0x340u, 10u, 12u, 0x024fd814u);
+    fieldAt<u8>(self, 0x3b8u) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 void AssassinMiddleAzitoRoot::loadParams_() {
     botw::abi::call<void>(0x02673084u, this); // base::loadParams_
@@ -11,6 +55,7 @@ void AssassinMiddleAzitoRoot::loadParams_() {
     getStaticParam(&mLikeItem_s, "LikeItem");
 }
 
+BOTW_EXPORT(0x024faf5c, &AssassinMiddleAzitoRoot::construct);
 BOTW_EXPORT(0x024fb9e0, &AssassinMiddleAzitoRoot::loadParams_);
 
 BOTW_EXPORT(0x024fdc94, &aiHandlePendingChildChange);

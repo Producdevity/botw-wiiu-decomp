@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GuardianMiniChangeWeapon : public ksys::act::ai::Ai {
   public:
+    static GuardianMiniChangeWeapon* construct(GuardianMiniChangeWeapon* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
@@ -21,6 +22,7 @@ class GuardianMiniChangeWeapon : public ksys::act::ai::Ai {
     sead::SafeString mDamageASName_s{};
     BOTW_PAD(0x40, 0x14);
     gptr<void> mNeckRotTask{};
+    BOTW_PAD(0x58, 0x3c);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GuardianMiniChangeWeapon, mRotValue_s, 0x20);
@@ -31,6 +33,6 @@ class GuardianMiniChangeWeapon : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GuardianMiniChangeWeapon, mNeckRotTask, 0x54);
     }
 };
-BOTW_CHECK_SIZE(GuardianMiniChangeWeapon, 0x58);
+BOTW_CHECK_SIZE(GuardianMiniChangeWeapon, 0x94);
 
 } // namespace uking::ai

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class EnemyRoot : public ksys::act::ai::Ai {
   public:
+    static EnemyRoot* construct(EnemyRoot* self, const InitArg* arg);
     void loadParams_();
 
     void leave_();
@@ -29,6 +30,7 @@ class EnemyRoot : public ksys::act::ai::Ai {
     gptr<be<s32>> mCreateDeadConditionType_a{};
     gptr<be<s32>> mForceSealSilentKillCount_a{};
     gptr<be<bool>> mIsTrgChangeUnderWaterState_a{};
+    BOTW_PAD(0x78, 0xb8);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(EnemyRoot, mInWaterDepth_s, 0x24);
@@ -48,6 +50,6 @@ class EnemyRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(EnemyRoot, mIsTrgChangeUnderWaterState_a, 0x74);
     }
 };
-BOTW_CHECK_SIZE(EnemyRoot, 0x78);
+BOTW_CHECK_SIZE(EnemyRoot, 0x130);
 
 } // namespace uking::ai

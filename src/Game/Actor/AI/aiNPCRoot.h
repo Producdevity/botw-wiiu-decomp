@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NPCRoot : public ksys::act::ai::Ai {
   public:
+    static NPCRoot* construct(NPCRoot* self, const InitArg* arg);
     void onPreDelete();
     void loadParams_();
 

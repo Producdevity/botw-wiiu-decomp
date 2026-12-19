@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class OctarockRoot : public ksys::act::ai::Ai {
   public:
+    static OctarockRoot* construct(OctarockRoot* self, const InitArg* arg);
     static void destroy(OctarockRoot* self, u32 flags);
     void calc_();
     void leave_();

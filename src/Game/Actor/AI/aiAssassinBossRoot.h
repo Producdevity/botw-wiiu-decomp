@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class AssassinBossRoot : public ksys::act::ai::Ai {
   public:
+    static AssassinBossRoot* construct(AssassinBossRoot* self, const InitArg* arg);
     void calc_();
     void loadParams_();
 

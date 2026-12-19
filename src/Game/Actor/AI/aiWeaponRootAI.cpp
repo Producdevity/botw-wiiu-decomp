@@ -26,6 +26,52 @@ BOTW_CHECK_OFFSET(WeaponChemView, mState88, 0x88);
 
 } // namespace
 
+WeaponRootAI* WeaponRootAI::construct(WeaponRootAI* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<WeaponRootAI*>(kOperatorNew, 0xa8u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1029e0e4u);
+
+    const be<u32> val_dee8 = botw::global_at<be<u32>, 0x1029dee8u>();
+    const be<u32> val_deec = botw::global_at<be<u32>, 0x1029deecu>();
+
+    fieldAt<u8>(self, 0x20u) = 0u;
+    fieldAt<u8>(self, 0x21u) = 0u;
+    fieldAt<be<u32>>(self, 0x24u) = 1u;
+
+    for (u32 off = 0x28u; off <= 0x58u; off += 12u) {
+        fieldAt<be<u32>>(self, off) = val_dee8;
+        fieldAt<be<u32>>(self, off + 4u) = val_dee8;
+        fieldAt<be<u32>>(self, off + 8u) = val_deec;
+    }
+
+    for (u32 off = 0x64u; off <= 0x74u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    for (u32 off = 0x78u; off <= 0x7cu; ++off)
+        fieldAt<u8>(self, off) = 0u;
+
+    fieldAt<be<u32>>(self, 0x80u) = val_dee8;
+    fieldAt<be<u32>>(self, 0x84u) = val_dee8;
+    fieldAt<be<u32>>(self, 0x88u) = val_dee8;
+    fieldAt<be<u32>>(self, 0x8cu) = val_dee8;
+    fieldAt<be<u32>>(self, 0x90u) = val_dee8;
+    fieldAt<u8>(self, 0x94u) = 0u;
+    fieldAt<u8>(self, 0x95u) = 1u;
+
+    botw::abi::call<void>(0x04211384u, reinterpret_cast<u8*>(self) + 0x98u, 0x10u);
+    for (u32 off = 0x98u; off <= 0xa4u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 void WeaponRootAI::calc_() {
     if (mFlag94 != 0u) {
         if (void* wpn = dynamicCast<WeaponType>(rawPtr(mActor), 0xe8u)) {
@@ -86,6 +132,7 @@ bool WeaponRootAI::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 
 bool WeaponRootAI::isChangeable() const { return true; }
 
+BOTW_EXPORT(0x0327a614, &WeaponRootAI::construct);
 BOTW_EXPORT(0x0327d5ac, &WeaponRootAI::calc_);
 BOTW_EXPORT(0x0327d848, &WeaponRootAI::loadParams_);
 

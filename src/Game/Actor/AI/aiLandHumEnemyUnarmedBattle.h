@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class LandHumEnemyUnarmedBattle : public ksys::act::ai::Ai {
   public:
+    static LandHumEnemyUnarmedBattle* construct(LandHumEnemyUnarmedBattle* self,
+                                                const InitArg* arg);
     void leave_();
     void loadParams_();
 
@@ -50,6 +52,7 @@ class LandHumEnemyUnarmedBattle : public ksys::act::ai::Ai {
     u8 mSub8C[0x0c]{};
     u8 mSub98[0x28]{};
     NodePool mPoolC0{};
+    BOTW_PAD(0xd0, 0x564);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(LandHumEnemyUnarmedBattle, mEquipItemSearchIdx_s, 0x3c);
@@ -77,6 +80,6 @@ class LandHumEnemyUnarmedBattle : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(LandHumEnemyUnarmedBattle, mPoolC0, 0xc0);
     }
 };
-BOTW_CHECK_SIZE(LandHumEnemyUnarmedBattle, 0xd0);
+BOTW_CHECK_SIZE(LandHumEnemyUnarmedBattle, 0x634);
 
 } // namespace uking::ai

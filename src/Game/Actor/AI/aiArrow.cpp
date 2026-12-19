@@ -23,7 +23,73 @@ BOTW_CHECK_OFFSET(ArrowActorView, mSub3A0, 0x3a0);
 BOTW_CHECK_OFFSET(ArrowActorView, mFlag89A, 0x89a);
 BOTW_CHECK_OFFSET(ArrowActorView, mVal8BC, 0x8bc);
 
+#if BOTW_GUEST_LAYOUT
+void initVec3(void* base, u32 offset, f32 x, f32 y, f32 z) {
+    fieldAt<be<f32>>(base, offset) = x;
+    fieldAt<be<f32>>(base, offset + 4u) = y;
+    fieldAt<be<f32>>(base, offset + 8u) = z;
+}
+#endif
+
 } // namespace
+
+Arrow* Arrow::construct(Arrow* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<Arrow*>(kOperatorNew, 0x13cu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1011a8d0u);
+
+    initVec3(self, 0x20u, 0.0f, 0.0f, 0.0f);
+    initVec3(self, 0x2cu, 0.0f, 0.0f, 0.0f);
+    fieldAt<be<u32>>(self, 0x38u) = botw::global_at<be<u32>, 0x10549fecu>();
+    fieldAt<gptr<const void>>(self, 0x3cu) = gptr<const void>::from_raw(0x10263910u);
+
+    initVec3(self, 0x40u, 0.0f, 0.0f, -1.0f);
+    initVec3(self, 0x4cu, 0.0f, 0.0f, -1.0f);
+    initVec3(self, 0x58u, 0.0f, 0.0f, -1.0f);
+    initVec3(self, 0x64u, 0.1f, 0.1f, -1.0f);
+    initVec3(self, 0x70u, 0.0f, 0.0f, -1.0f);
+
+    fieldAt<be<u32>>(self, 0x7cu) = 0x13u;
+    initVec3(self, 0x80u, 0.0f, 0.0f, 0.0f);
+    for (u32 off = 0x8cu; off <= 0x92u; ++off)
+        fieldAt<u8>(self, off) = 0u;
+    fieldAt<be<f32>>(self, 0x94u) = 1.0f;
+
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x98u);
+    fieldAt<u8>(self, 0xa4u) = 0u;
+    initVec3(self, 0xa8u, 0.0f, 0.0f, 0.0f);
+    fieldAt<be<f32>>(self, 0xb4u) = 0.0f;
+    fieldAt<u8>(self, 0xb8u) = 0u;
+
+    for (u32 off = 0xbcu; off <= 0xfcu; off += 0x10u) {
+        botw::abi::call<void>(0x04211384u, reinterpret_cast<u8*>(self) + off, 0x10u);
+        for (u32 i = 0; i < 0x10u; i += 4u)
+            fieldAt<be<u32>>(self, off + i) = 0u;
+    }
+
+    fieldAt<be<u32>>(self, 0x10cu) = 0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x110u);
+    botw::abi::call<void>(0x0378c550u, reinterpret_cast<u8*>(self) + 0x11cu);
+
+    const u32 actor_raw = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    fieldAt<be<u32>>(self, 0x124u) = actor_raw + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x128u) = 0x080000bbu;
+    fieldAt<u8>(self, 0x12cu) = 0u;
+    fieldAt<be<u32>>(self, 0x130u) = 0x1011a320u;
+
+    fieldAt<be<u32>>(self, 0x134u) = 0u;
+    fieldAt<be<u32>>(self, 0x138u) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 void Arrow::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -101,6 +167,7 @@ bool Arrow::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* 
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1011a268u>>(type);
 }
 
+BOTW_EXPORT(0x026fc408, &Arrow::construct);
 BOTW_EXPORT(0x026fca08, &Arrow::isChangeable);
 BOTW_EXPORT(0x026fdfcc, &Arrow::enter_);
 BOTW_EXPORT(0x027074ec, &aiHandlePendingChildChange);

@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class LumberjackTree : public ksys::act::ai::Ai {
   public:
+    static LumberjackTree* construct(LumberjackTree* self, const InitArg* arg);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

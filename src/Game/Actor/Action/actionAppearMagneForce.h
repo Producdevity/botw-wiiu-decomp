@@ -7,6 +7,8 @@ namespace uking::action {
 
 class AppearMagneForce : public ksys::act::ai::Action {
   public:
+    static AppearMagneForce* construct(AppearMagneForce* self, const InitArg* arg);
+
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();

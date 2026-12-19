@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class FishRoot : public ksys::act::ai::Ai {
   public:
+    static FishRoot* construct(FishRoot* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 

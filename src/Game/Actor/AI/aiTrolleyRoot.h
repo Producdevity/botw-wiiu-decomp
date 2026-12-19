@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class TrolleyRoot : public ksys::act::ai::Ai {
   public:
+    static TrolleyRoot* construct(TrolleyRoot* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();
@@ -19,6 +20,7 @@ class TrolleyRoot : public ksys::act::ai::Ai {
     u8 mPad2c[0x5c]{};
     gptr<void> mConstraint{};
     be<u32> mSub8c{};
+    BOTW_PAD(0x90, 0x0c);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(TrolleyRoot, mNearGoalDist_s, 0x20);
@@ -28,6 +30,6 @@ class TrolleyRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(TrolleyRoot, mSub8c, 0x8c);
     }
 };
-BOTW_CHECK_SIZE(TrolleyRoot, 0x90);
+BOTW_CHECK_SIZE(TrolleyRoot, 0x9c);
 
 } // namespace uking::ai

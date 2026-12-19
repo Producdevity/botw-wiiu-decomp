@@ -7,6 +7,8 @@ namespace uking::action {
 
 class ObjBoardWoodTriangle01 : public ksys::act::ai::Action {
   public:
+    static ObjBoardWoodTriangle01* construct(ObjBoardWoodTriangle01* self, const InitArg* arg);
+
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

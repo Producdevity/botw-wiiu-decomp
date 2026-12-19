@@ -25,6 +25,51 @@ BOTW_CHECK_SIZE(PoolEntry, 0x10);
 
 } // namespace
 
+PriestBossPhaseSecond* PriestBossPhaseSecond::construct(PriestBossPhaseSecond* self,
+                                                        const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<PriestBossPhaseSecond*>(kOperatorNew, 0x8b0u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0283417cu, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x101424d8u);
+
+    auto* base = reinterpret_cast<u8*>(self);
+    for (u32 off = 0x50u; off <= 0xa4u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    fieldAt<be<u32>>(self, 0xa8u) = static_cast<u32>(botw::global_at<be<u32>, 0x10142304u>());
+    fieldAt<be<u32>>(self, 0xacu) = 0u;
+
+    botw::abi::call<void>(0x02b4eb0cu, base + 0xd4u);
+    botw::abi::call<void>(0x02b4d8c8u, base + 0x370u);
+
+    for (u32 off = 0x4d0u; off <= 0x4e8u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    botw::abi::call<void>(0x02b4624cu, base + 0x4ecu);
+    botw::abi::call<void>(0x02b46f74u, base + 0x6fcu);
+
+    botw::abi::call<void>(0x0378dca0u, base + 0x874u);
+    fieldAt<be<u32>>(self, 0x880u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x884u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x888u) = 0u;
+    fieldAt<be<u32>>(self, 0x88cu) = 0u;
+    fieldAt<u8>(self, 0x890u) = 0u;
+    fieldAt<be<u32>>(self, 0x894u) = 0x101ad518u;
+
+    fieldAt<be<u32>>(self, 0x898u) = 0u;
+    botw::abi::call<void>(0x0378dca0u, base + 0x89cu);
+    fieldAt<be<u32>>(self, 0x8a8u) = 0u;
+    fieldAt<be<u32>>(self, 0x8acu) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 bool PriestBossPhaseSecond::init_(sead::Heap* heap) {
     if (botw::abi::call<u32>(0x02834c04u, this, heap) == 0u)
         return false;
@@ -90,6 +135,7 @@ void PriestBossPhaseSecond::loadParams_() {
     getMapUnitParam(&mPriestBossStartPhase_m, "PriestBossStartPhase");
 }
 
+BOTW_EXPORT(0x02838b54, &PriestBossPhaseSecond::construct);
 BOTW_EXPORT(0x02839168, &PriestBossPhaseSecond::init_);
 BOTW_EXPORT(0x0283a558, &PriestBossPhaseSecond::loadParams_);
 

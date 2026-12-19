@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PlayerPlayASAdapt : public ksys::act::ai::Action {
   public:
+    static PlayerPlayASAdapt* construct(PlayerPlayASAdapt* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     void loadParams_();

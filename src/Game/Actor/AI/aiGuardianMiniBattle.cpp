@@ -16,6 +16,51 @@ BOTW_CHECK_OFFSET(BattleActorFlagsView, flags, 0x364);
 
 } // namespace
 
+GuardianMiniBattle* GuardianMiniBattle::construct(GuardianMiniBattle* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<GuardianMiniBattle*>(kOperatorNew, 0x108u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02596418u, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x101086b0u);
+
+    for (u32 off = 0x4cu; off <= 0x64u; off += 8u) {
+        fieldAt<be<u32>>(self, off) = 0x10263a00u;
+        fieldAt<be<u32>>(self, off + 4u) = 0x10263910u;
+    }
+    for (u32 off = 0x6cu; off <= 0xa0u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    fieldAt<u8>(self, 0xa4u) = 0u;
+    fieldAt<u8>(self, 0xa5u) = 0u;
+    fieldAt<be<u32>>(self, 0xa8u) = 0u;
+
+    fieldAt<be<u32>>(self, 0xccu) = 0x10108278u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0xacu);
+    fieldAt<be<u32>>(self, 0xb8u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0xbcu) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0xc0u) = 0u;
+    fieldAt<be<u32>>(self, 0xc4u) = 0u;
+    fieldAt<u8>(self, 0xc8u) = 0u;
+    fieldAt<be<u32>>(self, 0xccu) = 0x101ad358u;
+    fieldAt<be<u32>>(self, 0xd0u) = 0u;
+    fieldAt<be<u32>>(self, 0xd4u) = 0u;
+
+    const u32 timer_init = static_cast<u32>(botw::global_at<be<u32>, 0x10108308u>());
+    const u32 timer_neg = static_cast<u32>(botw::global_at<be<u32>, 0x1010830cu>());
+    for (u32 off = 0xd8u; off <= 0xfcu; off += 12u) {
+        fieldAt<be<u32>>(self, off) = timer_init;
+        fieldAt<be<u32>>(self, off + 4u) = timer_init;
+        fieldAt<be<u32>>(self, off + 8u) = timer_neg;
+    }
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 void GuardianMiniBattle::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
     auto* actor = reinterpret_cast<BattleActorFlagsView*>(rawPtr(mActor));
@@ -90,6 +135,7 @@ bool GuardianMiniBattle::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10108238u>>(type);
 }
 
+BOTW_EXPORT(0x0267e05c, &GuardianMiniBattle::construct);
 BOTW_EXPORT(0x0267e758, &GuardianMiniBattle::enter_);
 BOTW_EXPORT(0x026812d0, &GuardianMiniBattle::loadParams_);
 

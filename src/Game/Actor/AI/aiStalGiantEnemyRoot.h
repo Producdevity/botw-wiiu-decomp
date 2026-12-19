@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class StalGiantEnemyRoot : public ksys::act::ai::Ai {
   public:
+    static StalGiantEnemyRoot* construct(StalGiantEnemyRoot* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void calc_();
     void leave_();

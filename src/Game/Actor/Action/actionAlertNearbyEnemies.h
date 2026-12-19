@@ -7,6 +7,7 @@ namespace uking::action {
 
 class AlertNearbyEnemies : public ksys::act::ai::Action {
   public:
+    static AlertNearbyEnemies* construct(AlertNearbyEnemies* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

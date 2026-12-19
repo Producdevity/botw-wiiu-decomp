@@ -7,6 +7,8 @@ namespace uking::action {
 
 class EnemyFortressChatSpeak : public ksys::act::ai::Action {
   public:
+    static EnemyFortressChatSpeak* construct(EnemyFortressChatSpeak* self, const InitArg* arg);
+
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();

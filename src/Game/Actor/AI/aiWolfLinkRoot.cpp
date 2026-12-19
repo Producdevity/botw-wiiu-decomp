@@ -1,8 +1,11 @@
 #include "Game/Actor/AI/aiActorView.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiWolfLinkRoot.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -158,6 +161,49 @@ bool WolfLinkRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101766ecu>>(type);
 }
 
+WolfLinkRoot* WolfLinkRoot::construct(WolfLinkRoot* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<WolfLinkRoot*>(detail::allocObject(0x9cu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x10176888u);
+
+    const u32 f_val = detail::readGlobal<u32>(0x101767c4u);
+    for (s32 off = 0x20; off <= 0x28; off += 4)
+        detail::writeField<u32>(self, off, f_val);
+    botw::abi::call<void>(0x03793f2cu, detail::addOffset(self, 0x2c));
+    for (s32 off = 0x38; off <= 0x40; off += 4)
+        detail::writeField<u32>(self, off, f_val);
+
+    for (s32 off = 0x44; off <= 0x50; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeGuestPtr(self, 0x54, 0x1017672cu);
+    detail::writeField<u8>(self, 0x58, 0u);
+    detail::writeGuestPtr(self, 0x54, 0x101b21bcu);
+
+    for (s32 off = 0x5c; off <= 0x68; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeGuestPtr(self, 0x6c, 0x1017672cu);
+
+    const u32 actor_raw = detail::readField<u32>(self, 0x0);
+    detail::writeGuestPtr(self, 0x6c, 0x101769c8u);
+
+    for (s32 off = 0x70; off <= 0x7c; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeGuestPtr(self, 0x80, 0x1017672cu);
+    detail::writeGuestPtr(self, 0x80, 0x101769f0u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x84));
+    botw::abi::call<void>(0x0378dce8u, detail::addOffset(self, 0x84), actor_raw, 0u);
+
+    detail::writeField<u32>(self, 0x90, 0u);
+    detail::writeField<u32>(self, 0x94, 0u);
+    detail::writeField<u8>(self, 0x98, 0u);
+    return self;
+}
+
+BOTW_EXPORT(0x0299b7e4, &WolfLinkRoot::construct);
 BOTW_EXPORT(0x0299b9ec, &WolfLinkRoot::init_);
 BOTW_EXPORT(0x0299bad4, &WolfLinkRoot::enter_);
 BOTW_EXPORT(0x0299c034, &WolfLinkRoot::leave_);

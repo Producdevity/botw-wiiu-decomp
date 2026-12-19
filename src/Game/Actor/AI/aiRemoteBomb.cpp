@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiRemoteBomb.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -32,7 +33,59 @@ struct WindParamView {
 };
 BOTW_CHECK_OFFSET(WindParamView, ratio, 0x114);
 
+#if BOTW_GUEST_LAYOUT
+void initLinkSlot(void* base, u32 offset, u32 derived_vtable) {
+    u8* slot = static_cast<u8*>(base) + offset;
+    fieldAt<be<u32>>(slot, 0x20u) = 0x1014a88cu;
+    botw::abi::call<void>(0x0378dca0u, slot);
+    fieldAt<be<u32>>(slot, 0x0cu) = 0xffffffffu;
+    fieldAt<be<u32>>(slot, 0x10u) = 0xffffffffu;
+    fieldAt<be<u32>>(slot, 0x14u) = 0u;
+    fieldAt<be<u32>>(slot, 0x18u) = 0u;
+    fieldAt<u8>(slot, 0x1cu) = 0u;
+    fieldAt<be<u32>>(slot, 0x20u) = derived_vtable;
+}
+#endif
+
 } // namespace
+
+RemoteBomb* RemoteBomb::construct(RemoteBomb* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<RemoteBomb*>(kOperatorNew, 0x108u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1014a97cu);
+
+    fieldAt<be<u32>>(self, 0x20u) = 0u;
+    fieldAt<be<u32>>(self, 0x24u) = 0x10263a00u;
+    fieldAt<be<u32>>(self, 0x28u) = 0x10263910u;
+    fieldAt<be<u32>>(self, 0x2cu) = 0u;
+
+    initLinkSlot(self, 0x30u, 0x101ad3d8u);
+    fieldAt<be<u32>>(self, 0x54u) = 0x01800004u;
+    fieldAt<u8>(self, 0x58u) = 0u;
+
+    initLinkSlot(self, 0x5cu, 0x101ad0b8u);
+    initLinkSlot(self, 0x80u, 0x101ad3a8u);
+
+    initLinkSlot(self, 0xa4u, 0x101ad798u);
+    fieldAt<be<u32>>(self, 0xc8u) = 0u;
+
+    initLinkSlot(self, 0xccu, 0x1014a8acu);
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0xf0u);
+    fieldAt<be<u32>>(self, 0xfcu) = 0u;
+
+    fieldAt<be<u32>>(self, 0x100u) = 0u;
+    fieldAt<u8>(self, 0x104u) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 void RemoteBomb::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -127,6 +180,7 @@ void RemoteBomb::loadParams_() {
     getAITreeVariable(&mIsIgniteCarriedBomb_a, "IsIgniteCarriedBomb");
 }
 
+BOTW_EXPORT(0x02871800, &RemoteBomb::construct);
 BOTW_EXPORT(0x02872b70, &RemoteBomb::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02871cec, &RemoteBomb::init_);
 BOTW_EXPORT(0x02871f08, &RemoteBomb::enter_);

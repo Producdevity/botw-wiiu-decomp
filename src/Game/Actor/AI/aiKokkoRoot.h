@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class KokkoRoot : public ksys::act::ai::Ai {
   public:
+    static KokkoRoot* construct(KokkoRoot* self, const InitArg* arg);
     void loadParams_();
 
     bool init_(sead::Heap* heap);

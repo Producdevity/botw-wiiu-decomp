@@ -83,6 +83,7 @@ struct ShapeParamObj : public agl::utl::IParameterObj {
     static constexpr u32 kFormatVertexNameFn = 0x0389c2d8u;
     static constexpr u32 kParamVec3Vtable = 0x1032f264u;
 
+    static ShapeParamObj* construct(ShapeParamObj* self);
     bool parse(const agl::utl::ResParameterObj& res_obj, sead::Heap* heap);
     s32 getShapeType() const;
 

@@ -7,6 +7,8 @@ namespace uking::action {
 
 class AreaLocation : public ksys::act::ai::Action {
   public:
+    static AreaLocation* construct(AreaLocation* self, const InitArg* arg);
+
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

@@ -46,7 +46,66 @@ u8 guestNullChar() {
 #endif
 }
 
+#if BOTW_GUEST_LAYOUT
+void initSafeString(void* base, u32 offset) {
+    fieldAt<be<u32>>(base, offset) = 0x10263a00u;
+    fieldAt<be<u32>>(base, offset + 4u) = 0x10263910u;
+}
+#endif
+
 } // namespace
+
+OctarockRoot* OctarockRoot::construct(OctarockRoot* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<OctarockRoot*>(kOperatorNew, 0x230u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0295bad0u, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x10134a04u);
+
+    fieldAt<be<u32>>(self, 0x130u) = 0u;
+    for (u32 off = 0x134u; off <= 0x14cu; off += 8u)
+        initSafeString(self, off);
+    botw::abi::call<void>(0x0420cbd8u, reinterpret_cast<u8*>(self) + 0x154u, 3u, 8u, 0x027dd170u);
+    for (u32 off = 0x16cu; off <= 0x17cu; off += 8u)
+        initSafeString(self, off);
+
+    fieldAt<be<u32>>(self, 0x184u) = 0u;
+    fieldAt<be<u32>>(self, 0x188u) = 0u;
+    botw::abi::call<void>(0x0420cbd8u, reinterpret_cast<u8*>(self) + 0x18cu, 3u, 8u, 0x0378c550u);
+    fieldAt<be<u32>>(self, 0x1a4u) = 1u;
+
+    fieldAt<be<u32>>(self, 0x1c8u) = 0x101347a0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x1a8u);
+    fieldAt<be<u32>>(self, 0x1b4u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x1b8u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x1bcu) = 0u;
+    fieldAt<be<u32>>(self, 0x1c0u) = 0u;
+    fieldAt<u8>(self, 0x1c4u) = 0u;
+    fieldAt<be<u32>>(self, 0x1c8u) = 0x10134870u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x1ccu);
+    fieldAt<be<u32>>(self, 0x1d8u) = 0u;
+
+    fieldAt<u8>(self, 0x1dcu) = 0u;
+    const u32 f_zero = static_cast<u32>(botw::global_at<be<u32>, 0x101346d0u>());
+    fieldAt<be<u32>>(self, 0x1e0u) = f_zero;
+    fieldAt<be<u32>>(self, 0x1e4u) = f_zero;
+    fieldAt<be<u32>>(self, 0x1e8u) = f_zero;
+
+    botw::abi::call<void>(0x02b4374cu, reinterpret_cast<u8*>(self) + 0x1ecu,
+                          static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+
+    fieldAt<be<u32>>(self, 0x220u) = 0x101347e0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x224u);
+    fieldAt<be<u32>>(self, 0x220u) = 0x10134800u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 void OctarockRoot::destroy(OctarockRoot* self, u32 flags) {
     if (!self)
@@ -185,6 +244,7 @@ void OctarockRoot::leave_() {
     botw::abi::call<void>(0x0295bbc4u, this);
 }
 
+BOTW_EXPORT(0x027db490, &OctarockRoot::construct);
 BOTW_EXPORT(0x027db780, &OctarockRoot::destroy);
 BOTW_EXPORT(0x027dc600, &OctarockRoot::calc_);
 BOTW_EXPORT(0x027dc82c, &OctarockRoot::leave_);

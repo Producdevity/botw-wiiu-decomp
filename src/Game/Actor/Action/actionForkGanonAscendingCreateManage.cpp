@@ -2,8 +2,43 @@
 #include "Game/Actor/Action/actionForkGanonAscendingCreateManage.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+ForkGanonAscendingCreateManage*
+ForkGanonAscendingCreateManage::construct(ForkGanonAscendingCreateManage* self,
+                                          const InitArg* arg) {
+    if (!self) {
+        self = static_cast<ForkGanonAscendingCreateManage*>(detail::allocObject(0x80u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x10052fa0u);
+
+    detail::writeField<u32>(self, 0x10, 0u);
+    detail::writeGuestPtr(self, 0x14, 0x10263a00u);
+    detail::writeGuestPtr(self, 0x18, 0x10263910u);
+    detail::writeField<u32>(self, 0x1c, 0u);
+    detail::writeField<u32>(self, 0x20, 0u);
+
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x24));
+    detail::writeField<u32>(self, 0x30, 0xffffffffu);
+    detail::writeField<u32>(self, 0x34, 0xffffffffu);
+    detail::writeField<u32>(self, 0x38, 0u);
+    detail::writeField<u32>(self, 0x3c, 0u);
+    detail::writeField<u8>(self, 0x40, 0u);
+    detail::writeGuestPtr(self, 0x44, 0x101ad670u);
+
+    for (u32 i = 0; i < 12u; ++i) {
+        detail::writeField<u32>(self, 0x48 + static_cast<s32>(i * 4u),
+                                detail::readGlobal<u32>(0x10549864u + i * 4u));
+    }
+    detail::writeField<u32>(self, 0x78, 0u);
+    detail::writeField<u32>(self, 0x7c, 0u);
+    return self;
+}
 
 bool ForkGanonAscendingCreateManage::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -39,6 +74,7 @@ void ForkGanonAscendingCreateManage::calc_() {
     botw::abi::tail_call<void>(0x02b864d8u, detail::fieldPtr(this, 0x1c));
 }
 
+BOTW_EXPORT(0x022070d8, &ForkGanonAscendingCreateManage::construct);
 BOTW_EXPORT(0x02207330, &ForkGanonAscendingCreateManage::init_);
 BOTW_EXPORT(0x02207398, &ForkGanonAscendingCreateManage::calc_);
 BOTW_EXPORT(0x022075e4, &ForkGanonAscendingCreateManage::checkDerivedRuntimeTypeInfo);

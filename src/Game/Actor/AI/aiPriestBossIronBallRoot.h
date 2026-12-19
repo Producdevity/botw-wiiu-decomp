@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class PriestBossIronBallRoot : public ksys::act::ai::Ai {
   public:
+    static PriestBossIronBallRoot* construct(PriestBossIronBallRoot* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -39,6 +40,7 @@ class PriestBossIronBallRoot : public ksys::act::ai::Ai {
     be<f32> mField1b0{};
     u8 mFlag1b4{};
     u8 mPad1b5[3]{};
+    BOTW_PAD(0x1b8, 0x10);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mParam24, 0x24);
@@ -52,6 +54,6 @@ class PriestBossIronBallRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mFlag1b4, 0x1b4);
     }
 };
-BOTW_CHECK_SIZE(PriestBossIronBallRoot, 0x1b8);
+BOTW_CHECK_SIZE(PriestBossIronBallRoot, 0x1c8);
 
 } // namespace uking::ai

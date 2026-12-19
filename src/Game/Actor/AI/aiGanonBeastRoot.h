@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GanonBeastRoot : public ksys::act::ai::Ai {
   public:
+    static GanonBeastRoot* construct(GanonBeastRoot* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

@@ -69,6 +69,47 @@ BOTW_CHECK_OFFSET(FishActorView, paramHolder, 0x39c);
 
 } // namespace
 
+FishRoot* FishRoot::construct(FishRoot* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<FishRoot*>(kOperatorNew, 0x158u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02534038u, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x100f6bbcu);
+
+    auto* base = reinterpret_cast<u8*>(self);
+    for (u32 off = 0xa0u; off <= 0xc8u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    botw::abi::call<void>(0x0378dca0u, base + 0xccu);
+
+    const u32 f_81c = static_cast<u32>(botw::global_at<be<u32>, 0x100f681cu>());
+    for (u32 off = 0xd8u; off <= 0x120u; off += 4u)
+        fieldAt<be<u32>>(self, off) = f_81c;
+
+    for (u32 off = 0x124u; off <= 0x130u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    fieldAt<u8>(self, 0x134u) = 0u;
+    fieldAt<u8>(self, 0x135u) = 0u;
+    fieldAt<u8>(self, 0x136u) = 0u;
+
+    fieldAt<be<u32>>(self, 0x138u) = 0u;
+    fieldAt<be<u32>>(self, 0x13cu) = 0u;
+
+    fieldAt<be<u32>>(self, 0x140u) = 0x100f6b94u;
+    fieldAt<gptr<void>>(self, 0x144u) = base + 0x138u;
+    fieldAt<be<u32>>(self, 0x148u) = static_cast<u32>(botw::global_at<be<u32>, 0x100f66dcu>());
+    fieldAt<be<u32>>(self, 0x14cu) = static_cast<u32>(botw::global_at<be<u32>, 0x100f6820u>());
+    fieldAt<be<u32>>(self, 0x150u) = static_cast<u32>(botw::global_at<be<u32>, 0x100f6824u>());
+    fieldAt<u8>(self, 0x154u) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 void FishRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x025342e8u, this, params);
     botw::abi::call<void>(0x0260defcu, this);
@@ -148,6 +189,7 @@ bool FishRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100f6718u>>(type);
 }
 
+BOTW_EXPORT(0x0260d0fc, &FishRoot::construct);
 BOTW_EXPORT(0x0260e3e0, &FishRoot::enter_);
 BOTW_EXPORT(0x02610b38, &FishRoot::loadParams_);
 

@@ -1,8 +1,11 @@
 #include "Game/Actor/AI/aiActorView.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiStalGiantEnemyRoot.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -138,6 +141,33 @@ bool StalGiantEnemyRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1015dff4u>>(type);
 }
 
+StalGiantEnemyRoot* StalGiantEnemyRoot::construct(StalGiantEnemyRoot* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<StalGiantEnemyRoot*>(detail::allocObject(0x598u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x028f02acu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1015e26cu);
+
+    botw::abi::call<void>(0x0420cbd8u, detail::addOffset(self, 0x224), 4u, 8u, 0x028f9610u);
+    botw::abi::call<void>(0x0420cbd8u, detail::addOffset(self, 0x244), 3u, 0x108u, 0x028f9680u);
+    for (s32 off = 0x55c; off <= 0x57c; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+    detail::writeField<u32>(self, 0x584, 0u);
+
+    const u32 f_val = detail::readGlobal<u32>(0x1015e164u);
+    detail::writeGuestPtr(self, 0x588, 0x101af4e8u);
+    detail::writeField<u32>(self, 0x58c, f_val);
+    detail::writeGuestPtr(self, 0x590, 0x101af4e8u);
+    detail::writeField<u32>(self, 0x594, f_val);
+    detail::writeGuestPtr(self, 0x590, 0x101af500u);
+    return self;
+}
+
+BOTW_EXPORT(0x028f7044, &StalGiantEnemyRoot::construct);
 BOTW_EXPORT(0x028f7fac, &StalGiantEnemyRoot::init_);
 BOTW_EXPORT(0x028f865c, &StalGiantEnemyRoot::calc_);
 BOTW_EXPORT(0x028f8738, &StalGiantEnemyRoot::leave_);

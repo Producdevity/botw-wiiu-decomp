@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WillBallOperated : public ksys::act::ai::Ai {
   public:
+    static WillBallOperated* construct(WillBallOperated* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();

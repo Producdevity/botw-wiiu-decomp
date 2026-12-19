@@ -7,6 +7,7 @@ namespace uking::action {
 
 class NPCTargetMove : public ksys::act::ai::Action {
   public:
+    static NPCTargetMove* construct(NPCTargetMove* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

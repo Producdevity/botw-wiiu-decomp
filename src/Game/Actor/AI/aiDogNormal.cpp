@@ -26,6 +26,46 @@ BOTW_CHECK_SIZE(RawVec3, 0x0c);
 
 } // namespace
 
+DogNormal* DogNormal::construct(DogNormal* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<DogNormal*>(kOperatorNew, 0x320u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0256906cu, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x100e196cu);
+
+    for (u32 off = 0x29cu; off <= 0x2dcu; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    const u32 val_1668 = static_cast<u32>(botw::global_at<be<u32>, 0x100e1668u>());
+    const u32 val_166c = static_cast<u32>(botw::global_at<be<u32>, 0x100e166cu>());
+    fieldAt<be<u32>>(self, 0x2e0u) = val_1668;
+    fieldAt<be<u32>>(self, 0x2e4u) = val_1668;
+    fieldAt<be<u32>>(self, 0x2e8u) = val_166c;
+    for (u32 off = 0x2ecu; off <= 0x300u; off += 4u)
+        fieldAt<be<u32>>(self, off) = val_1668;
+
+    if (static_cast<s32>(botw::global_at<be<s32>, 0x10485d38u>()) == 0) {
+        botw::global_at<be<s32>, 0x10485d38u>() = 1;
+        botw::global_at<be<u32>, 0x10486b1cu>() = 0x7fc00000u;
+    }
+    const u32 nan_bits = static_cast<u32>(botw::global_at<be<u32>, 0x10486b1cu>());
+    fieldAt<be<u32>>(self, 0x304u) = nan_bits;
+    fieldAt<be<u32>>(self, 0x308u) = nan_bits;
+    fieldAt<be<u32>>(self, 0x30cu) = nan_bits;
+    fieldAt<be<u32>>(self, 0x310u) = nan_bits;
+    fieldAt<be<u32>>(self, 0x314u) = val_1668;
+    fieldAt<be<u32>>(self, 0x318u) = 0u;
+    fieldAt<be<u16>>(self, 0x31cu) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 bool DogNormal::init_(sead::Heap* heap) {
     if (!botw::abi::call<bool>(0x02569218u, this, heap))
         return false;
@@ -80,6 +120,7 @@ void DogNormal::loadParams_() {
 
 void DogNormal::leave_() { botw::abi::call<void>(0x02569efcu, this); }
 
+BOTW_EXPORT(0x02566d04, &DogNormal::construct);
 BOTW_EXPORT(0x0256702c, &DogNormal::init_);
 BOTW_EXPORT(0x02567128, &DogNormal::enter_);
 BOTW_EXPORT(0x025682c8, &DogNormal::loadParams_);

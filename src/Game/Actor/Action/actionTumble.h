@@ -7,6 +7,7 @@ namespace uking::action {
 
 class Tumble : public ksys::act::ai::Action {
   public:
+    static Tumble* construct(Tumble* self, const InitArg* arg);
     void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

@@ -7,6 +7,7 @@ namespace uking::action {
 
 class GanonThrowFireBall : public ksys::act::ai::Action {
   public:
+    static GanonThrowFireBall* construct(GanonThrowFireBall* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     bool isFinished() const;

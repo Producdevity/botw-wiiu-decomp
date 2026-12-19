@@ -1,9 +1,38 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionLyzalfosFlame.h"
 
-#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+LyzalfosFlame* LyzalfosFlame::construct(LyzalfosFlame* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<LyzalfosFlame*>(detail::allocObject(0x150u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0213edc4u, self, arg);
+    detail::writeGuestPtr(self, 0xc, 0x1007b7f4u);
+
+    for (s32 off = 0x58; off < 0x74; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    botw::abi::call<void>(0x0312534cu, detail::addOffset(self, 0x74));
+
+    const u32 val_b73c = detail::readGlobal<u32>(0x1007b73cu);
+    const u32 val_b740 = detail::readGlobal<u32>(0x1007b740u);
+    for (s32 off = 0xe4; off < 0x120; off += 4)
+        detail::writeField<u32>(self, off, val_b73c);
+    for (s32 off = 0x120; off < 0x144; off += 12) {
+        detail::writeField<u32>(self, off, val_b73c);
+        detail::writeField<u32>(self, off + 4, val_b73c);
+        detail::writeField<u32>(self, off + 8, val_b740);
+    }
+
+    detail::writeField<u32>(self, 0x144, 0u);
+    detail::writeField<u32>(self, 0x148, 0u);
+    detail::writeField<u8>(self, 0x14c, 0u);
+    return self;
+}
 
 void LyzalfosFlame::loadParams_() {
     botw::abi::call<void>(0x0213efc0u, this); // uking::action::ChemicalAttack::loadParams_
@@ -67,6 +96,7 @@ bool LyzalfosFlame::init_(sead::Heap* heap) {
     }
 }
 
+BOTW_EXPORT(0x022ef7f0, &LyzalfosFlame::construct);
 BOTW_EXPORT(0x022efa88, &LyzalfosFlame::init_);
 BOTW_EXPORT(0x022f18f8, &LyzalfosFlame::loadParams_);
 
