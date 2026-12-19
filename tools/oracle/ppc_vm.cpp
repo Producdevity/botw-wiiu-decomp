@@ -327,51 +327,354 @@ uint32_t PPCVM::count_reachable_insns(const GuestArena& arena, uint32_t entry, u
         return trimmed;
     }
 
+    // Forward must-analysis tracking provably non-null pointers (stack r1 + offset, member
+    // subobject r31/ptr + positive offset, and non-zero registers guarded by prior null checks)
+    // to prune unreachable GHS placement-new / member-subobject null-check branches.
+    struct ReachFact {
+        uint32_t ptr_gpr = 0;
+        uint32_t nz_gpr = 0;
+        uint8_t cr_ne_mask = 0;
+        uint8_t cr_cmp0_mask = 0;
+        uint8_t cr_cmp0_reg[8] = {};
+        bool r3_is_entry = false;
+        bool r31_is_this = false;
+
+        bool operator==(const ReachFact& o) const {
+            if (ptr_gpr != o.ptr_gpr || nz_gpr != o.nz_gpr || cr_ne_mask != o.cr_ne_mask ||
+                cr_cmp0_mask != o.cr_cmp0_mask || r3_is_entry != o.r3_is_entry ||
+                r31_is_this != o.r31_is_this)
+                return false;
+            for (int f = 0; f < 8; ++f) {
+                if ((cr_cmp0_mask & (1u << f)) && cr_cmp0_reg[f] != o.cr_cmp0_reg[f])
+                    return false;
+            }
+            return true;
+        }
+        bool operator!=(const ReachFact& o) const { return !(*this == o); }
+    };
+
+    auto intersect_facts = [](const ReachFact& a, const ReachFact& b) -> ReachFact {
+        ReachFact out;
+        out.ptr_gpr = a.ptr_gpr & b.ptr_gpr;
+        out.nz_gpr = a.nz_gpr & b.nz_gpr;
+        out.cr_ne_mask = static_cast<uint8_t>(a.cr_ne_mask & b.cr_ne_mask);
+        out.r3_is_entry = a.r3_is_entry && b.r3_is_entry;
+        out.r31_is_this = a.r31_is_this && b.r31_is_this;
+        uint8_t shared_cmp0 = static_cast<uint8_t>(a.cr_cmp0_mask & b.cr_cmp0_mask);
+        for (int f = 0; f < 8; ++f) {
+            if ((shared_cmp0 & (1u << f)) && a.cr_cmp0_reg[f] == b.cr_cmp0_reg[f]) {
+                out.cr_cmp0_mask |= static_cast<uint8_t>(1u << f);
+                out.cr_cmp0_reg[f] = a.cr_cmp0_reg[f];
+            }
+        }
+        return out;
+    };
+
+    auto clear_cr = [](ReachFact& st, uint32_t crf) {
+        uint8_t bit = static_cast<uint8_t>(1u << (crf & 7u));
+        st.cr_ne_mask &= static_cast<uint8_t>(~bit);
+        st.cr_cmp0_mask &= static_cast<uint8_t>(~bit);
+    };
+
+    auto clear_gpr = [](ReachFact& st, uint32_t reg) {
+        reg &= 31u;
+        st.ptr_gpr &= ~(1u << reg);
+        st.nz_gpr &= ~(1u << reg);
+        if (reg == 3u)
+            st.r3_is_entry = false;
+        if (reg == 31u)
+            st.r31_is_this = false;
+        for (int f = 0; f < 8; ++f) {
+            if ((st.cr_cmp0_mask & (1u << f)) && st.cr_cmp0_reg[f] == reg)
+                st.cr_cmp0_mask &= static_cast<uint8_t>(~(1u << f));
+        }
+    };
+
+    auto apply_call_clobbers = [](ReachFact& st) {
+        constexpr uint32_t kVolatileGpr = (1u << 0) | (0x3FFu << 3); // r0, r3..r12
+        st.ptr_gpr &= ~kVolatileGpr;
+        st.nz_gpr &= ~kVolatileGpr;
+        st.r3_is_entry = false;
+        constexpr uint8_t kCalleeSavedCr = 0x1Cu; // cr2..cr4
+        st.cr_ne_mask &= kCalleeSavedCr;
+        st.cr_cmp0_mask &= kCalleeSavedCr;
+        for (int f = 0; f < 8; ++f) {
+            if ((st.cr_cmp0_mask & (1u << f)) && (kVolatileGpr & (1u << st.cr_cmp0_reg[f])))
+                st.cr_cmp0_mask &= static_cast<uint8_t>(~(1u << f));
+        }
+    };
+
     std::vector<uint8_t> visited(n, 0);
+    std::vector<ReachFact> in_state(n);
     std::vector<uint32_t> worklist;
     worklist.reserve(n);
-    worklist.push_back(0u);
-    uint32_t count = 0;
+
+    auto push_edge = [&](uint32_t next_idx, const ReachFact& edge_state) {
+        if (next_idx >= n)
+            return;
+        if (!visited[next_idx]) {
+            visited[next_idx] = 1;
+            in_state[next_idx] = edge_state;
+            worklist.push_back(next_idx);
+        } else {
+            ReachFact joined = intersect_facts(in_state[next_idx], edge_state);
+            if (joined != in_state[next_idx]) {
+                in_state[next_idx] = joined;
+                worklist.push_back(next_idx);
+            }
+        }
+    };
+
+    ReachFact init_fact;
+    init_fact.ptr_gpr = (1u << 1);
+    init_fact.nz_gpr = (1u << 1);
+    init_fact.r3_is_entry = true;
+    init_fact.r31_is_this = true;
+    push_edge(0u, init_fact);
+
     while (!worklist.empty()) {
         uint32_t idx = worklist.back();
         worklist.pop_back();
-        if (idx >= n || visited[idx])
-            continue;
-        visited[idx] = 1;
-        ++count;
+        ReachFact st = in_state[idx];
         uint32_t w = words[idx];
         uint32_t op = w >> 26;
         bool lk = (w & 1u) != 0u;
         uint32_t bo = (w >> 21) & 31u;
+
         if (op == 18u) { // b / bl
             int32_t li = sext26(w & 0x03FFFFFCu);
             bool aa = (w & 2u) != 0u;
             uint32_t target =
                 aa ? static_cast<uint32_t>(li) : (entry + idx * 4u + static_cast<uint32_t>(li));
             if (lk) {
-                worklist.push_back(idx + 1u);
+                apply_call_clobbers(st);
+                push_edge(idx + 1u, st);
             } else if (target >= entry && target < span_end && ((target - entry) & 3u) == 0u) {
-                worklist.push_back((target - entry) / 4u);
+                push_edge((target - entry) / 4u, st);
             }
-        } else if (op == 16u) { // bc / bcl
+            continue;
+        }
+        if (op == 16u) { // bc / bcl
             int32_t bd = sext16(w & 0xFFFCu);
             bool aa = (w & 2u) != 0u;
             uint32_t target =
                 aa ? static_cast<uint32_t>(bd) : (entry + idx * 4u + static_cast<uint32_t>(bd));
+            bool target_in_span =
+                target >= entry && target < span_end && ((target - entry) & 3u) == 0u;
+            uint32_t target_idx = target_in_span ? ((target - entry) / 4u) : n;
             bool uncond = (bo & 0x14u) == 0x14u;
+            uint32_t bi = (w >> 16) & 31u;
+            uint32_t crf = bi >> 2;
+            bool is_eq_branch = !lk && ((bo & 0x14u) == 0x04u) && ((bi & 3u) == 2u);
+            bool branch_on_eq = (bo & 0x08u) != 0u;
+
+            if (is_eq_branch && (st.cr_ne_mask & (1u << crf))) {
+                if (branch_on_eq) {
+                    // beq on provably non-zero CR: never taken.
+                    push_edge(idx + 1u, st);
+                } else {
+                    // bne on provably non-zero CR: always taken.
+                    if (target_in_span)
+                        push_edge(target_idx, st);
+                }
+                continue;
+            }
+
+            ReachFact fall_st = st;
+            ReachFact taken_st = st;
+            if (is_eq_branch && (st.cr_cmp0_mask & (1u << crf))) {
+                uint32_t reg = st.cr_cmp0_reg[crf];
+                if (branch_on_eq) {
+                    fall_st.nz_gpr |= (1u << reg);
+                    clear_gpr(taken_st, reg);
+                } else {
+                    taken_st.nz_gpr |= (1u << reg);
+                    clear_gpr(fall_st, reg);
+                }
+            }
+            if (lk)
+                apply_call_clobbers(fall_st);
             if (lk || !uncond)
-                worklist.push_back(idx + 1u);
-            if (target >= entry && target < span_end && ((target - entry) & 3u) == 0u)
-                worklist.push_back((target - entry) / 4u);
-        } else if (op == 19u && ((w >> 1) & 1023u) == 16u) { // bclr / blr
-            bool uncond = (bo & 0x14u) == 0x14u;
-            if (lk || !uncond)
-                worklist.push_back(idx + 1u);
-        } else if (op == 31u && ((w >> 1) & 1023u) == 4u && bo == 31u) { // unconditional trap
-        } else {
-            worklist.push_back(idx + 1u);
+                push_edge(idx + 1u, fall_st);
+            if (target_in_span)
+                push_edge(target_idx, taken_st);
+            continue;
         }
+        if (op == 19u && ((w >> 1) & 1023u) == 16u) { // bclr / blr
+            bool uncond = (bo & 0x14u) == 0x14u;
+            if (lk)
+                apply_call_clobbers(st);
+            if (lk || !uncond)
+                push_edge(idx + 1u, st);
+            continue;
+        }
+        if (op == 31u && ((w >> 1) & 1023u) == 4u && bo == 31u) { // unconditional trap
+            continue;
+        }
+
+        // Update abstract state for fallthrough instructions.
+        uint32_t rd = (w >> 21) & 31u;
+        uint32_t ra = (w >> 16) & 31u;
+        uint32_t rb = (w >> 11) & 31u;
+        if (op == 12u || op == 13u || op == 14u) { // addic, addic., addi
+            int32_t simm = sext16(w);
+            bool non_null_ptr = false;
+            if (ra == 1u) {
+                non_null_ptr = true;
+            } else if (ra != 0u && simm > 0) {
+                if ((st.ptr_gpr & (1u << ra)) != 0u || (ra == 31u && st.r31_is_this && rd != 31u) ||
+                    ((st.nz_gpr & (1u << ra)) != 0u && rd != ra && simm >= 4)) {
+                    non_null_ptr = true;
+                }
+            }
+            clear_gpr(st, rd);
+            if (non_null_ptr) {
+                st.ptr_gpr |= (1u << rd);
+                st.nz_gpr |= (1u << rd);
+            }
+            if (op == 13u) { // addic.
+                clear_cr(st, 0u);
+                if (non_null_ptr) {
+                    st.cr_ne_mask |= 1u;
+                } else {
+                    st.cr_cmp0_mask |= 1u;
+                    st.cr_cmp0_reg[0] = static_cast<uint8_t>(rd);
+                }
+            }
+        } else if (op == 11u) { // cmpwi
+            uint32_t crf = (w >> 23) & 7u;
+            int32_t simm = sext16(w);
+            clear_cr(st, crf);
+            if (simm == 0) {
+                if (((st.nz_gpr | st.ptr_gpr) & (1u << ra)) != 0u) {
+                    st.cr_ne_mask |= static_cast<uint8_t>(1u << crf);
+                } else {
+                    st.cr_cmp0_mask |= static_cast<uint8_t>(1u << crf);
+                    st.cr_cmp0_reg[crf] = static_cast<uint8_t>(ra);
+                }
+            } else if (simm < 0 && (st.ptr_gpr & (1u << ra)) != 0u) {
+                st.cr_ne_mask |= static_cast<uint8_t>(1u << crf);
+            }
+        } else if (op == 10u) { // cmplwi
+            uint32_t crf = (w >> 23) & 7u;
+            uint32_t uimm = w & 0xFFFFu;
+            clear_cr(st, crf);
+            if (uimm == 0u) {
+                if (((st.nz_gpr | st.ptr_gpr) & (1u << ra)) != 0u) {
+                    st.cr_ne_mask |= static_cast<uint8_t>(1u << crf);
+                } else {
+                    st.cr_cmp0_mask |= static_cast<uint8_t>(1u << crf);
+                    st.cr_cmp0_reg[crf] = static_cast<uint8_t>(ra);
+                }
+            }
+        } else if (op == 31u) {
+            uint32_t xo = (w >> 1) & 1023u;
+            bool rc = (w & 1u) != 0u;
+            if (xo == 444u && rd == rb) { // mr / mr. (or rA, rS, rS)
+                bool src_ptr = (st.ptr_gpr & (1u << rd)) != 0u;
+                bool src_nz = (st.nz_gpr & (1u << rd)) != 0u;
+                bool src_entry_r3 = (rd == 3u && st.r3_is_entry);
+                clear_gpr(st, ra);
+                if (src_ptr)
+                    st.ptr_gpr |= (1u << ra);
+                if (src_nz)
+                    st.nz_gpr |= (1u << ra);
+                if (ra == 31u && src_entry_r3)
+                    st.r31_is_this = true;
+                if (rc) {
+                    clear_cr(st, 0u);
+                    if (src_ptr || src_nz) {
+                        st.cr_ne_mask |= 1u;
+                    } else {
+                        st.cr_cmp0_mask |= 1u;
+                        st.cr_cmp0_reg[0] = static_cast<uint8_t>(ra);
+                    }
+                }
+            } else if (xo == 0u || xo == 32u || xo == 512u) { // cmp, cmpl, mcrxr
+                clear_cr(st, (w >> 23) & 7u);
+            } else if (xo == 144u) { // mtcrf
+                st.cr_ne_mask = 0;
+                st.cr_cmp0_mask = 0;
+            } else if (xo == 151u || xo == 215u || xo == 407u || xo == 662u || xo == 918u ||
+                       xo == 661u || xo == 725u || xo == 663u || xo == 727u || xo == 983u ||
+                       xo == 467u || xo == 146u || xo == 86u || xo == 54u || xo == 278u ||
+                       xo == 246u || xo == 1014u || xo == 982u || xo == 598u || xo == 854u) {
+                // Stores without update, cache/sync/mtspr: no GPR written.
+                if (rc)
+                    clear_cr(st, 0u);
+            } else if (xo == 150u) { // stwcx.
+                clear_cr(st, 0u);
+            } else if (xo == 183u || xo == 247u || xo == 439u || xo == 695u || xo == 759u) {
+                // Store with update: writes rA (preserve r1 as stack pointer).
+                if (ra != 1u)
+                    clear_gpr(st, ra);
+            } else if (xo == 28u || xo == 60u || xo == 124u || xo == 284u || xo == 316u ||
+                       xo == 412u || xo == 444u || xo == 476u || xo == 24u || xo == 536u ||
+                       xo == 792u || xo == 824u || xo == 922u || xo == 954u || xo == 26u) {
+                // Logical / shift / extend / cntlzw: writes rA.
+                clear_gpr(st, ra);
+                if (rc)
+                    clear_cr(st, 0u);
+            } else {
+                clear_gpr(st, rd);
+                if (xo == 55u || xo == 119u || xo == 311u || xo == 375u)
+                    clear_gpr(st, ra);
+                if (rc)
+                    clear_cr(st, 0u);
+            }
+        } else if (op == 19u) {
+            uint32_t xo = (w >> 1) & 1023u;
+            if (xo == 0u) { // mcrf
+                clear_cr(st, (w >> 23) & 7u);
+            } else if (xo == 33u || xo == 129u || xo == 193u || xo == 225u || xo == 257u ||
+                       xo == 289u || xo == 417u || xo == 449u) {
+                clear_cr(st, rd >> 2);
+            } else if (xo == 528u && lk) { // bctrl
+                apply_call_clobbers(st);
+            }
+        } else if (op == 7u || op == 8u || op == 15u) { // mulli, subfic, addis
+            clear_gpr(st, rd);
+        } else if (op == 20u || op == 21u || op == 23u) { // rlwimi, rlwinm, rlwnm
+            clear_gpr(st, ra);
+            if (w & 1u)
+                clear_cr(st, 0u);
+        } else if (op == 24u || op == 25u || op == 26u || op == 27u) { // ori, oris, xori, xoris
+            clear_gpr(st, ra);
+        } else if (op == 28u || op == 29u) { // andi., andis.
+            clear_gpr(st, ra);
+            clear_cr(st, 0u);
+        } else if (op == 32u || op == 34u || op == 40u || op == 42u) { // lwz, lbz, lhz, lha
+            clear_gpr(st, rd);
+        } else if (op == 33u || op == 35u || op == 41u || op == 43u) { // lwzu, lbzu, lhzu, lhau
+            clear_gpr(st, rd);
+            clear_gpr(st, ra);
+        } else if (op == 46u) { // lmw
+            for (uint32_t r = rd; r < 32u; ++r)
+                clear_gpr(st, r);
+        } else if (op == 37u) { // stwu
+            if (ra != 1u)
+                clear_gpr(st, ra);
+        } else if (op == 39u || op == 45u || op == 49u || op == 51u || op == 53u || op == 55u ||
+                   op == 57u || op == 61u) { // other update-form loads/stores
+            if (ra != 1u)
+                clear_gpr(st, ra);
+        } else if (op == 63u) {
+            uint32_t xo = (w >> 1) & 1023u;
+            if (xo == 0u || xo == 32u || xo == 64u)
+                clear_cr(st, (w >> 23) & 7u);
+            else if (w & 1u)
+                clear_cr(st, 1u);
+        } else if (op == 59u || op == 4u) {
+            if (w & 1u)
+                clear_cr(st, 1u);
+        }
+
+        push_edge(idx + 1u, st);
     }
+
+    uint32_t count = 0;
+    for (uint8_t v : visited)
+        count += v;
     return count;
 }
 
