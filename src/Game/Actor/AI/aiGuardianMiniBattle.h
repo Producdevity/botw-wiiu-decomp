@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GuardianMiniBattle : public ksys::act::ai::Ai {
   public:
+    static GuardianMiniBattle* construct(GuardianMiniBattle* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 

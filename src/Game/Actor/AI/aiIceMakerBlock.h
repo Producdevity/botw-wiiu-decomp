@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class IceMakerBlock : public ksys::act::ai::Ai {
   public:
+    static IceMakerBlock* construct(IceMakerBlock* self, const InitArg* arg);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -16,6 +17,7 @@ class IceMakerBlock : public ksys::act::ai::Ai {
     gptr<const be<f32>> mSubRigidStartOffset_s{};
     gptr<const be<f32>> mSubRigidEndOffset_s{};
     gptr<const be<f32>> mSubRigidExOffset_s{};
+    BOTW_PAD(0x40, 0xb8);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(IceMakerBlock, mSubRigidStartOffset_s, 0x34);
@@ -23,6 +25,6 @@ class IceMakerBlock : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(IceMakerBlock, mSubRigidExOffset_s, 0x3c);
     }
 };
-BOTW_CHECK_SIZE(IceMakerBlock, 0x40);
+BOTW_CHECK_SIZE(IceMakerBlock, 0xf8);
 
 } // namespace uking::ai

@@ -7,6 +7,8 @@ namespace uking::action {
 
 class CameraMotorcycle : public ksys::act::ai::Action {
   public:
+    static CameraMotorcycle* construct(CameraMotorcycle* self, const InitArg* arg);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

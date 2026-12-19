@@ -7,6 +7,7 @@ namespace uking::action {
 
 class CameraEventMove : public ksys::act::ai::Action {
   public:
+    static CameraEventMove* construct(CameraEventMove* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

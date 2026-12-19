@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WizzrobeRoot : public ksys::act::ai::Ai {
   public:
+    static WizzrobeRoot* construct(WizzrobeRoot* self, const InitArg* arg);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -17,6 +18,7 @@ class WizzrobeRoot : public ksys::act::ai::Ai {
     sead::SafeString mStartASName_s{};
     sead::SafeString mStopASName_s{};
     gptr<void> mWizzrobeMagicWeatherUnit_a{};
+    BOTW_PAD(0x148, 0xb4);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WizzrobeRoot, mMagicTargetIdx_s, 0x130);
@@ -25,6 +27,6 @@ class WizzrobeRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(WizzrobeRoot, mWizzrobeMagicWeatherUnit_a, 0x144);
     }
 };
-BOTW_CHECK_SIZE(WizzrobeRoot, 0x148);
+BOTW_CHECK_SIZE(WizzrobeRoot, 0x1fc);
 
 } // namespace uking::ai

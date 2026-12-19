@@ -4,8 +4,11 @@
 #include <array>
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -39,6 +42,51 @@ struct TrolleyConstraintArg {
 BOTW_CHECK_SIZE(TrolleyConstraintArg, 0x78);
 
 } // namespace
+
+TrolleyRoot* TrolleyRoot::construct(TrolleyRoot* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<TrolleyRoot*>(detail::allocObject(0x9cu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1016c454u);
+
+    detail::writeField<u32>(self, 0x20, 0u);
+    detail::writeField<u32>(self, 0x24, 0u);
+    detail::writeField<u32>(self, 0x28, 0u);
+
+    for (u32 i = 0; i < 3u; ++i) {
+        detail::writeField<u32>(self, 0x2c + static_cast<s32>(i * 4u),
+                                detail::readGlobal<u32>(0x10549dd0u + i * 4u));
+    }
+    detail::writeField<u32>(self, 0x38, detail::readGlobal<u32>(0x10463458u));
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x3c));
+
+    detail::writeGuestPtr(self, 0x68, 0x1016c310u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x48));
+    detail::writeField<u32>(self, 0x54, 0xffffffffu);
+    detail::writeField<u32>(self, 0x58, 0xffffffffu);
+    detail::writeField<u32>(self, 0x5c, 0u);
+    detail::writeField<u32>(self, 0x60, 0u);
+    detail::writeField<u8>(self, 0x64, 0u);
+    detail::writeGuestPtr(self, 0x68, 0x101acf38u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x6c));
+    detail::writeField<u32>(self, 0x78, 0u);
+
+    for (u32 i = 0; i < 3u; ++i) {
+        detail::writeField<u32>(self, 0x7c + static_cast<s32>(i * 4u),
+                                detail::readGlobal<u32>(0x10549dd0u + i * 4u));
+    }
+    detail::writeField<u32>(self, 0x88, 0u);
+
+    detail::writeGuestPtr(self, 0x8c, 0x1016c340u);
+    detail::writeField<u32>(self, 0x90, detail::guestAddrOf(self));
+    detail::writeField<u32>(self, 0x94, 0x0000ffffu);
+    detail::writeField<u32>(self, 0x98, 0x029436e8u);
+    detail::writeGuestPtr(self, 0x8c, 0x1016c358u);
+    return self;
+}
 
 bool TrolleyRoot::init_(sead::Heap* heap) {
     auto* actor = reinterpret_cast<TrolleyActorView*>(
@@ -90,6 +138,7 @@ void TrolleyRoot::loadParams_() {
     getStaticParam(&mNearGoalReduceRate_s, "NearGoalReduceRate");
 }
 
+BOTW_EXPORT(0x02941c70, &TrolleyRoot::construct);
 BOTW_EXPORT(0x02941f78, &TrolleyRoot::init_);
 BOTW_EXPORT(0x029444a8, &TrolleyRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0294361c, &TrolleyRoot::leave_);

@@ -1,7 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionTumble.h"
 
-#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -13,7 +13,56 @@ struct TumbleActorView {
 };
 BOTW_CHECK_OFFSET(TumbleActorView, mUpY, 0x20c);
 
+void writeVec3Words(void* base, s32 offset, u32 x, u32 y, u32 z) {
+    detail::writeField<u32>(base, offset, x);
+    detail::writeField<u32>(base, offset + 4, y);
+    detail::writeField<u32>(base, offset + 8, z);
+}
+
 } // namespace
+
+Tumble* Tumble::construct(Tumble* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<Tumble*>(detail::allocObject(0xdcu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0xc, 0x100b3c88u);
+
+    const u32 val_3c00 = detail::readGlobal<u32>(0x100b3c00u);
+    const u32 val_3c04 = detail::readGlobal<u32>(0x100b3c04u);
+    botw::GuestLocal<be<u32>> init_val(val_3c00);
+    botw::abi::call<void>(0x03793f74u, detail::addOffset(self, 0x10), init_val.ptr());
+    botw::abi::call<void>(0x0379393cu, detail::addOffset(self, 0x1c));
+
+    writeVec3Words(self, 0x40, val_3c00, val_3c00, val_3c04);
+    writeVec3Words(self, 0x4c, val_3c00, val_3c00, val_3c04);
+
+    for (s32 off = 0x58; off < 0x68; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeGuestPtr(self, 0x68, 0x101b1cccu);
+
+    writeVec3Words(self, 0x6c, val_3c00, val_3c00, val_3c00);
+
+    const u32 ps0 = detail::readGlobal<u32>(0x100b3b80u);
+    const u32 ps1 = detail::readGlobal<u32>(0x100b3b84u);
+    for (s32 off = 0x78; off < 0x98; off += 8) {
+        detail::writeField<u32>(self, off, ps0);
+        detail::writeField<u32>(self, off + 4, ps1);
+    }
+    detail::writeField<u32>(self, 0x98, val_3c00);
+
+    writeVec3Words(self, 0x9c, val_3c00, val_3c00, val_3c00);
+    writeVec3Words(self, 0xa8, val_3c00, val_3c00, val_3c00);
+    detail::writeField<u32>(self, 0xb4, val_3c00);
+
+    for (s32 off = 0xb8; off < 0xcc; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeField<u32>(self, 0xcc, 0xffffffffu);
+    writeVec3Words(self, 0xd0, val_3c00, val_3c00, val_3c00);
+    return self;
+}
 
 bool Tumble::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -55,6 +104,7 @@ void Tumble::calc_() {
 
 void Tumble::leave_() { botw::abi::tail_call<void>(0x0294f828u, detail::ptrOf(mActor), mSub58); }
 
+BOTW_EXPORT(0x0242fd20, &Tumble::construct);
 BOTW_EXPORT(0x024304c0, &Tumble::calc_);
 BOTW_EXPORT(0x02430664, &Tumble::leave_);
 BOTW_EXPORT(0x0243085c, &Tumble::checkDerivedRuntimeTypeInfo);

@@ -2,8 +2,11 @@
 #include "Game/Actor/AI/aiWillBallOperated.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -46,6 +49,40 @@ bool WillBallOperated::handleMessage_(const ksys::Message& message) {
     return true;
 }
 
+WillBallOperated* WillBallOperated::construct(WillBallOperated* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<WillBallOperated*>(detail::allocObject(0xb0u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x101729d0u);
+
+    for (s32 off = 0x20; off <= 0x38; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeField<u32>(self, 0x3c, detail::readGlobal<u32>(0x10172800u));
+
+    detail::writeGuestPtr(self, 0x60, 0x101727c0u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x40));
+    detail::writeField<u32>(self, 0x4c, 0xffffffffu);
+    detail::writeField<u32>(self, 0x50, 0xffffffffu);
+    detail::writeField<u32>(self, 0x54, 0u);
+    detail::writeField<u32>(self, 0x58, 0u);
+    detail::writeField<u8>(self, 0x5c, 0u);
+    detail::writeGuestPtr(self, 0x60, 0x101ad830u);
+
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x64));
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x70));
+    for (u32 i = 0; i < 3u; ++i) {
+        detail::writeField<u32>(self, 0x7c + static_cast<s32>(i * 4u),
+                                detail::readGlobal<u32>(0x10549dd0u + i * 4u));
+    }
+    for (s32 off = 0xa0; off <= 0xac; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    return self;
+}
+
+BOTW_EXPORT(0x02976f50, &WillBallOperated::construct);
 BOTW_EXPORT(0x02979a08, &WillBallOperated::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x029771f4, &WillBallOperated::init_);
 BOTW_EXPORT(0x02978b64, &WillBallOperated::loadParams_);

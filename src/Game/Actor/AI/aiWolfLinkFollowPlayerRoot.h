@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WolfLinkFollowPlayerRoot : public ksys::act::ai::Ai {
   public:
+    static WolfLinkFollowPlayerRoot* construct(WolfLinkFollowPlayerRoot* self, const InitArg* arg);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

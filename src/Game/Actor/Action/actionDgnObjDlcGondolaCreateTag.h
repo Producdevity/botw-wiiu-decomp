@@ -7,6 +7,8 @@ namespace uking::action {
 
 class DgnObjDlcGondolaCreateTag : public ksys::act::ai::Action {
   public:
+    static DgnObjDlcGondolaCreateTag* construct(DgnObjDlcGondolaCreateTag* self,
+                                                const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();

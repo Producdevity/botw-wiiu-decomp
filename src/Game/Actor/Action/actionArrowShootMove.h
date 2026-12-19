@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ArrowShootMove : public ksys::act::ai::Action {
   public:
+    static ArrowShootMove* construct(ArrowShootMove* self, const InitArg* arg);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

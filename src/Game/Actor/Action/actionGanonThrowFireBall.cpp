@@ -2,8 +2,49 @@
 #include "Game/Actor/Action/actionGanonThrowFireBall.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+namespace {
+
+void initEmptySafeString(void* base, s32 offset) {
+    detail::writeGuestPtr(base, offset, 0x10263a00u);
+    detail::writeGuestPtr(base, offset + 4, 0x10263910u);
+}
+
+} // namespace
+
+GanonThrowFireBall* GanonThrowFireBall::construct(GanonThrowFireBall* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GanonThrowFireBall*>(detail::allocObject(0x88u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x10060724u);
+
+    detail::writeField<u32>(self, 0x10, 0u);
+    detail::writeField<u32>(self, 0x14, 0u);
+    detail::writeField<u32>(self, 0x18, 0u);
+    initEmptySafeString(self, 0x1c);
+    initEmptySafeString(self, 0x24);
+    detail::writeField<u32>(self, 0x2c, 0u);
+    detail::writeField<u32>(self, 0x30, 0u);
+
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x4c));
+    detail::writeField<u32>(self, 0x58, detail::readGlobal<u32>(0x1006069cu));
+
+    void* str5c = detail::addOffset(self, 0x5c);
+    detail::writeField<u32>(str5c, 0x0, detail::guestAddrOf(detail::addOffset(str5c, 0x0c)));
+    detail::writeField<s32>(str5c, 0x8, 32);
+    detail::writeGuestPtr(str5c, 0x4, 0x10263950u);
+    botw::abi::call<void>(0x030b0fbcu, str5c);
+    detail::writeGuestPtr(str5c, 0x4, 0x100605e4u);
+    detail::writeField<u8>(str5c, 0x0c, detail::readGlobal<u8>(0x10263a00u));
+    detail::writeGuestPtr(str5c, 0x4, 0x10060614u);
+    return self;
+}
 
 void GanonThrowFireBall::loadParams_() {
     getStaticParam(&mInitVelocity_s, "InitVelocity");
@@ -54,6 +95,7 @@ bool GanonThrowFireBall::isFinished() const {
     return botw::abi::tail_call<bool>(0x03794838u, this);
 }
 
+BOTW_EXPORT(0x02246f5c, &GanonThrowFireBall::construct);
 BOTW_EXPORT(0x02247508, &GanonThrowFireBall::enter_);
 BOTW_EXPORT(0x022477a8, &GanonThrowFireBall::calc_);
 BOTW_EXPORT(0x0224870c, &GanonThrowFireBall::isFinished);

@@ -2,10 +2,44 @@
 #include "Game/Actor/Action/actionBowChildReflectBullet.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 #include <bit>
 #include <cmath>
 
 namespace uking::action {
+
+BowChildReflectBullet* BowChildReflectBullet::construct(BowChildReflectBullet* self,
+                                                        const InitArg* arg) {
+    if (!self) {
+        self = static_cast<BowChildReflectBullet*>(detail::allocObject(0xccu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x100283a8u);
+
+    for (s32 off = 0x10; off < 0x48; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    const u32 f_val = detail::readGlobal<u32>(0x10028268u);
+    detail::writeField<u32>(self, 0x48, f_val);
+    detail::writeField<u32>(self, 0x4c, f_val);
+    detail::writeField<u32>(self, 0x50, f_val);
+    detail::writeField<u32>(self, 0x54, f_val);
+    detail::writeField<u32>(self, 0x58, 0u);
+    detail::writeField<u8>(self, 0x5c, 0u);
+    detail::writeField<u32>(self, 0x60, f_val);
+    detail::writeField<u32>(self, 0x64, f_val);
+    detail::writeField<u32>(self, 0x68, f_val);
+
+    botw::abi::call<void>(0x02022554u, detail::addOffset(self, 0x90), 0x28u);
+
+    for (u32 i = 0; i < 4u; ++i) {
+        detail::writeField<u8>(self, 0xc4 + static_cast<s32>(i * 2u + 1u), 0u);
+        detail::writeField<u8>(self, 0xc4 + static_cast<s32>(i * 2u), 0u);
+    }
+    return self;
+}
 
 bool BowChildReflectBullet::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -70,6 +104,7 @@ void BowChildReflectBullet::loadParams_() {
     getDynamicParam(&mParentActor_d, "ParentActor");
 }
 
+BOTW_EXPORT(0x0212bac4, &BowChildReflectBullet::construct);
 BOTW_EXPORT(0x0212e378, &BowChildReflectBullet::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0212bcac, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0212bd00, &BowChildReflectBullet::init_);

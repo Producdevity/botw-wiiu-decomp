@@ -40,7 +40,81 @@ struct PreyRootSubView {
 };
 BOTW_CHECK_OFFSET(PreyRootSubView, mField100, 0x100);
 
+#if BOTW_GUEST_LAYOUT
+void initCallback20(void* base, u32 offset, u32 vtable) {
+    for (u32 off = 0u; off <= 0x0cu; off += 4u)
+        fieldAt<be<u32>>(base, offset + off) = 0u;
+    fieldAt<be<u32>>(base, offset + 0x10u) = vtable;
+}
+
+void initVec3U32(void* base, u32 offset, u32 word) {
+    fieldAt<be<u32>>(base, offset) = word;
+    fieldAt<be<u32>>(base, offset + 4u) = word;
+    fieldAt<be<u32>>(base, offset + 8u) = word;
+}
+#endif
+
 } // namespace
+
+PreyRoot* PreyRoot::construct(PreyRoot* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<PreyRoot*>(kOperatorNew, 0x14cu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x10139b60u);
+
+    for (u32 off = 0x20u; off <= 0x4cu; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    const u32 actor_raw = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    initCallback20(self, 0x50u, 0x10139ae8u);
+    fieldAt<be<u32>>(self, 0x64u) = actor_raw;
+
+    initCallback20(self, 0x68u, 0x10139b10u);
+    initCallback20(self, 0x7cu, 0x10139b38u);
+
+    const u32 actor_raw2 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    initCallback20(self, 0x90u, 0x10139ac0u);
+    fieldAt<be<u32>>(self, 0xa4u) = actor_raw2;
+
+    fieldAt<be<u32>>(self, 0xc8u) = 0x1013977cu;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0xa8u);
+    fieldAt<be<u32>>(self, 0xb4u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0xb8u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0xbcu) = 0u;
+    fieldAt<be<u32>>(self, 0xc0u) = 0u;
+    fieldAt<u8>(self, 0xc4u) = 0u;
+    fieldAt<be<u32>>(self, 0xccu) = 0x01800004u;
+    fieldAt<u8>(self, 0xd0u) = 0u;
+    fieldAt<be<u32>>(self, 0xc8u) = 0x101ad3d8u;
+
+    fieldAt<be<u32>>(self, 0xd4u) = 0u;
+    const u32 f_zero = static_cast<u32>(botw::global_at<be<u32>, 0x10139824u>());
+    initVec3U32(self, 0xd8u, f_zero);
+    initVec3U32(self, 0xe4u, f_zero);
+    botw::abi::call<void>(0x03793f2cu, reinterpret_cast<u8*>(self) + 0xf0u);
+    initVec3U32(self, 0xfcu, f_zero);
+    botw::abi::call<void>(0x02b52600u, reinterpret_cast<u8*>(self) + 0x108u,
+                          static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    initVec3U32(self, 0x134u, f_zero);
+
+    if (static_cast<s32>(botw::global_at<be<s32>, 0x10485d38u>()) == 0) {
+        botw::global_at<be<s32>, 0x10485d38u>() = 1;
+        botw::global_at<be<u32>, 0x10486b1cu>() = 0x7fc00000u;
+    }
+    fieldAt<be<u32>>(self, 0x140u) = static_cast<u32>(botw::global_at<be<u32>, 0x10486b1cu>());
+    fieldAt<be<u32>>(self, 0x144u) = f_zero;
+    fieldAt<u8>(self, 0x148u) = 0u;
+    fieldAt<u8>(self, 0x149u) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 bool PreyRoot::init_(sead::Heap* heap) {
     (void)heap;
@@ -237,6 +311,7 @@ bool PreyRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1013973cu>>(type);
 }
 
+BOTW_EXPORT(0x027fac3c, &PreyRoot::construct);
 BOTW_EXPORT(0x027fb15c, &PreyRoot::init_);
 BOTW_EXPORT(0x027fb254, &PreyRoot::enter_);
 BOTW_EXPORT(0x027fc3c8, &PreyRoot::calc_);

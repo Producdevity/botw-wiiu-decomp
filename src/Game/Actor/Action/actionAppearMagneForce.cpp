@@ -2,10 +2,17 @@
 #include "Game/Actor/Action/actionAppearMagneForce.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
 namespace {
+
+void initVec3Fill(void* base, s32 offset, u32 fill_val) {
+    detail::writeField<u32>(base, offset + 0x0, fill_val);
+    detail::writeField<u32>(base, offset + 0x4, fill_val);
+    detail::writeField<u32>(base, offset + 0x8, fill_val);
+}
 
 struct MagneProcLink {
     be<u8> mFlag0{};
@@ -45,6 +52,50 @@ BOTW_CHECK_SIZE(MagneProcLink, 0x0c);
 }
 
 } // namespace
+
+AppearMagneForce* AppearMagneForce::construct(AppearMagneForce* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<AppearMagneForce*>(detail::allocObject(0x1d8u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1001acecu);
+
+    for (s32 off = 0x10; off < 0x68; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    const u32 f_val = detail::readGlobal<u32>(0x1001ab24u);
+    initVec3Fill(self, 0x68, f_val);
+    initVec3Fill(self, 0x74, f_val);
+    detail::writeField<u32>(self, 0x80, detail::readGlobal<u32>(0x10549dd0u));
+    detail::writeField<u32>(self, 0x84, detail::readGlobal<u32>(0x10549dd4u));
+    detail::writeField<u32>(self, 0x88, detail::readGlobal<u32>(0x10549dd8u));
+    detail::writeField<u32>(self, 0x8c, detail::readGlobal<u32>(0x1001ab28u));
+    detail::writeField<u32>(self, 0x90, f_val);
+    detail::writeField<u32>(self, 0x94, 0u);
+    detail::writeField<u32>(self, 0x98, f_val);
+    detail::writeField<u8>(self, 0x9c, 0u);
+    detail::writeField<u8>(self, 0x9d, 0u);
+    detail::writeField<u32>(self, 0xa0, f_val);
+    detail::writeField<u32>(self, 0xa4, f_val);
+    detail::writeField<u32>(self, 0xa8, f_val);
+
+    void* sub = detail::addOffset(self, 0xac);
+    detail::writeField<u32>(sub, 0x00, 0u);
+    detail::writeField<u32>(sub, 0x04, 0u);
+    detail::writeField<u32>(sub, 0x08, 0u);
+    detail::writeGuestPtr(sub, 0x0c, 0x1001acc4u);
+    detail::writeField<u32>(sub, 0x10, 0u);
+    detail::writeField<u8>(sub, 0x14, 0u);
+
+    initVec3Fill(self, 0xc4, f_val);
+    detail::writeField<u32>(self, 0xd0, f_val);
+    detail::writeField<u8>(self, 0xec, 0u);
+    botw::abi::call<void>(0x02dbc3c0u, detail::addOffset(self, 0xf0));
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x1cc));
+    return self;
+}
 
 bool AppearMagneForce::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -192,6 +243,7 @@ void AppearMagneForce::leave_() {
     mFlags.setDirect(static_cast<u8>(mFlags.getDirect() & ~4u));
 }
 
+BOTW_EXPORT(0x020d5f58, &AppearMagneForce::construct);
 BOTW_EXPORT(0x020d6214, &AppearMagneForce::init_);
 BOTW_EXPORT(0x020d6224, &AppearMagneForce::enter_);
 BOTW_EXPORT(0x020d87d4, &AppearMagneForce::leave_);

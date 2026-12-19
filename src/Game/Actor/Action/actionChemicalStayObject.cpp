@@ -2,8 +2,52 @@
 #include "Game/Actor/Action/actionChemicalStayObject.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+ChemicalStayObject* ChemicalStayObject::construct(ChemicalStayObject* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<ChemicalStayObject*>(detail::allocObject(0x128u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1002bd04u);
+
+    for (s32 off = 0x10; off < 0x34; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeGuestPtr(self, 0x34, 0x10263a00u);
+    detail::writeGuestPtr(self, 0x38, 0x10263910u);
+    detail::writeField<u32>(self, 0x3c, 0u);
+
+    for (s32 off = 0x40; off < 0x50; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    const u32 f_b98 = detail::readGlobal<u32>(0x1002bb98u);
+    const u32 f_b44 = detail::readGlobal<u32>(0x1002bb44u);
+    detail::writeField<u32>(self, 0x50, f_b98);
+    detail::writeField<u32>(self, 0x54, f_b44);
+    detail::writeField<u8>(self, 0x58, 0u);
+    detail::writeField<u32>(self, 0x5c, f_b98);
+    detail::writeField<u32>(self, 0x60, f_b98);
+    detail::writeField<u32>(self, 0x64, f_b98);
+    detail::writeField<u32>(self, 0x68, 0u);
+    detail::writeField<u32>(self, 0x6c, 0u);
+    detail::writeField<u8>(self, 0x70, 0u);
+
+    for (s32 off = 0x80; off <= 0x98; off += 12) {
+        detail::writeField<u32>(self, off, f_b98);
+        detail::writeField<u32>(self, off + 4, f_b98);
+        detail::writeField<u32>(self, off + 8, f_b98);
+    }
+
+    botw::abi::call<void>(0x0312534cu, detail::addOffset(self, 0xa4));
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x114));
+    detail::writeField<u32>(self, 0x120, 0u);
+    detail::writeField<u32>(self, 0x124, 0u);
+    return self;
+}
 
 bool ChemicalStayObject::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -105,6 +149,7 @@ void ChemicalStayObject::leave_() {
     }
 }
 
+BOTW_EXPORT(0x02140d7c, &ChemicalStayObject::construct);
 BOTW_EXPORT(0x0214237c, &ChemicalStayObject::leave_);
 BOTW_EXPORT(0x02142760, &ChemicalStayObject::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02142438, &ChemicalStayObject::loadParams_);

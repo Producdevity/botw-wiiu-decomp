@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GolemRoot : public ksys::act::ai::Ai {
   public:
+    static GolemRoot* construct(GolemRoot* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();

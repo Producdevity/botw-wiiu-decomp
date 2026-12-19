@@ -2,8 +2,11 @@
 #include "Game/Actor/AI/aiGerudoQueenBattle.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -18,7 +21,56 @@ struct ActorAcquireHandle {
     u8 pad9[3]{};
 };
 
+void copyMatrix34fIdent(void* base, s32 offset) {
+    for (u32 i = 0; i < 12u; ++i) {
+        detail::writeField<u32>(base, offset + static_cast<s32>(i * 4u),
+                                detail::readGlobal<u32>(0x10549864u + i * 4u));
+    }
+}
+
+void fillVec3(void* base, s32 offset, u32 val) {
+    for (s32 i = 0; i < 3; ++i)
+        detail::writeField<u32>(base, offset + i * 4, val);
+}
+
 } // namespace
+
+GerudoQueenBattle* GerudoQueenBattle::construct(GerudoQueenBattle* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GerudoQueenBattle*>(detail::allocObject(0xe8u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x101001e0u);
+
+    detail::writeField<u32>(self, 0x20, 0u);
+    detail::writeField<u32>(self, 0x24, 0u);
+    detail::writeField<u32>(self, 0x28, 0u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x38));
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x44));
+
+    detail::writeField<u32>(self, 0x50, 0u);
+    detail::writeField<u8>(self, 0x54, 0u);
+    detail::writeField<u8>(self, 0x55, 0u);
+    copyMatrix34fIdent(self, 0x58);
+    copyMatrix34fIdent(self, 0x88);
+
+    const u32 vec_xy = detail::readGlobal<u32>(0x1010001cu);
+    const u32 vec_z = detail::readGlobal<u32>(0x10100030u);
+    detail::writeField<u32>(self, 0xb8, vec_xy);
+    detail::writeField<u32>(self, 0xbc, vec_xy);
+    detail::writeField<u32>(self, 0xc0, vec_z);
+    detail::writeField<u8>(self, 0xc4, 0u);
+    detail::writeField<u32>(self, 0xc8, 0u);
+
+    const u32 u_val = detail::readGlobal<u32>(0x10100020u);
+    fillVec3(self, 0xcc, u_val);
+    fillVec3(self, 0xd8, u_val);
+    detail::writeField<u32>(self, 0xe4, 0u);
+    return self;
+}
 
 bool GerudoQueenBattle::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -100,6 +152,7 @@ void GerudoQueenBattle::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void GerudoQueenBattle::loadParams_() { getStaticParam(&mRetireFrame_s, "RetireFrame"); }
 
+BOTW_EXPORT(0x0264e2b0, &GerudoQueenBattle::construct);
 BOTW_EXPORT(0x0264f288, &GerudoQueenBattle::enter_);
 BOTW_EXPORT(0x0265012c, &GerudoQueenBattle::loadParams_);
 BOTW_EXPORT(0x02650ad4, &GerudoQueenBattle::checkDerivedRuntimeTypeInfo);

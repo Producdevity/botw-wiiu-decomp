@@ -7,6 +7,7 @@ namespace uking::action {
 
 class DragonFollow : public ksys::act::ai::Action {
   public:
+    static DragonFollow* construct(DragonFollow* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void leave_();
     void enter_(ksys::act::ai::InlineParamPack* params);

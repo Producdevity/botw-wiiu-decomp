@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiWillBallRoot.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -36,7 +37,63 @@ struct WillBallSensorView {
 };
 BOTW_CHECK_OFFSET(WillBallSensorView, mFloat114, 0x114);
 
+#if BOTW_GUEST_LAYOUT
+void initLinkHoldBase(void* obj, u32 vtable) {
+    fieldAt<be<u32>>(obj, 0x20u) = vtable;
+    botw::abi::call<void>(0x0378dca0u, obj);
+    fieldAt<be<u32>>(obj, 0x0cu) = 0xffffffffu;
+    fieldAt<be<u32>>(obj, 0x10u) = 0xffffffffu;
+    fieldAt<be<u32>>(obj, 0x14u) = 0u;
+    fieldAt<be<u32>>(obj, 0x18u) = 0u;
+    fieldAt<u8>(obj, 0x1cu) = 0u;
+}
+#endif
+
 } // namespace
+
+WillBallRoot* WillBallRoot::construct(WillBallRoot* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<WillBallRoot*>(kOperatorNew, 0xfcu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x10172cacu);
+
+    for (u32 off = 0x20u; off <= 0x40u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x44u);
+
+    auto* link50 = reinterpret_cast<u8*>(self) + 0x50u;
+    initLinkHoldBase(link50, 0x10172b20u);
+    fieldAt<be<u32>>(link50, 0x20u) = 0x101ad830u;
+    auto* sub74 = link50 + 0x24u;
+    botw::abi::call<void>(0x0378dca0u, sub74);
+    botw::abi::call<void>(0x0378dca0u, sub74 + 0x0cu);
+    fieldAt<sead::Vector3f>(sub74, 0x18u) = botw::global_at<sead::Vector3f, 0x10549dd0u>();
+    fieldAt<be<u32>>(sub74, 0x3cu) = 0u;
+    fieldAt<be<u32>>(sub74, 0x40u) = 0u;
+    fieldAt<be<u32>>(sub74, 0x44u) = 0u;
+    fieldAt<be<u32>>(sub74, 0x48u) = 0u;
+
+    auto* linkc0 = reinterpret_cast<u8*>(self) + 0xc0u;
+    initLinkHoldBase(linkc0, 0x10172b20u);
+    fieldAt<be<u32>>(linkc0, 0x20u) = 0x101acf60u;
+    botw::abi::call<void>(0x0378dca0u, linkc0 + 0x24u);
+    fieldAt<be<u32>>(linkc0, 0x30u) = 0u;
+
+    fieldAt<be<u32>>(self, 0xf4u) = static_cast<u32>(botw::global_at<be<u32>, 0x10172b60u>());
+    fieldAt<u8>(self, 0xf8u) = 0u;
+    fieldAt<u8>(self, 0xf9u) = 0u;
+    fieldAt<u8>(self, 0xfau) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 bool WillBallRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -103,6 +160,7 @@ void WillBallRoot::loadParams_() {
     getMapUnitParam(&mCount_m, "Count");
 }
 
+BOTW_EXPORT(0x02979ac4, &WillBallRoot::construct);
 BOTW_EXPORT(0x0297b368, &WillBallRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02979ea0, &WillBallRoot::init_);
 BOTW_EXPORT(0x0297a0e4, &WillBallRoot::enter_);

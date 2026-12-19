@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NPCHorseRide : public ksys::act::ai::Ai {
   public:
+    static NPCHorseRide* construct(NPCHorseRide* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
@@ -21,6 +22,7 @@ class NPCHorseRide : public ksys::act::ai::Ai {
     gptr<const be<f32>> mPlayerNearDistance_s{};
     u8 mPad_1[0x144]{};
     gptr<void> mEventBindUnit_a{};
+    BOTW_PAD(0x1e8, 0x8);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCHorseRide, mGearLevel_s, 0x94);
@@ -29,6 +31,6 @@ class NPCHorseRide : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NPCHorseRide, mEventBindUnit_a, 0x1e4);
     }
 };
-BOTW_CHECK_SIZE(NPCHorseRide, 0x1e8);
+BOTW_CHECK_SIZE(NPCHorseRide, 0x1f0);
 
 } // namespace uking::ai

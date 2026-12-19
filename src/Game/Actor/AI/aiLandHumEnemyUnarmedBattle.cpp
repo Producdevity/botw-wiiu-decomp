@@ -5,6 +5,54 @@
 
 namespace uking::ai {
 
+LandHumEnemyUnarmedBattle* LandHumEnemyUnarmedBattle::construct(LandHumEnemyUnarmedBattle* self,
+                                                                const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<LandHumEnemyUnarmedBattle*>(kOperatorNew, 0x634u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0277e77cu, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1011b160u);
+
+    for (u32 off = 0x3cu; off <= 0x88u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x8cu);
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x98u);
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0xa4u);
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0xb0u);
+    fieldAt<be<u32>>(self, 0xbcu) = 0xffffffffu;
+
+    u8* list_base = reinterpret_cast<u8*>(self) + 0xc0u;
+    fieldAt<gptr<void>>(list_base, 0x0u) = list_base;
+    fieldAt<gptr<void>>(list_base, 0x4u) = list_base;
+    fieldAt<be<u32>>(list_base, 0x8u) = 0u;
+    fieldAt<gptr<void>>(list_base, 0xcu) = list_base + 0x18u;
+    for (u32 i = 0; i < 7u; ++i)
+        fieldAt<gptr<void>>(list_base, 0x18u + i * 0xa8u) = list_base + 0x18u + (i + 1u) * 0xa8u;
+    fieldAt<be<u32>>(list_base, 0x18u + 7u * 0xa8u) = 0u;
+    fieldAt<gptr<void>>(list_base, 0x10u) = list_base + 0x18u;
+    fieldAt<be<u32>>(list_base, 0x14u) = 8u;
+
+    const u32 val_ae28 = static_cast<u32>(botw::global_at<be<u32>, 0x1011ae28u>());
+    const u32 val_ae2c = static_cast<u32>(botw::global_at<be<u32>, 0x1011ae2cu>());
+    fieldAt<be<u32>>(self, 0x618u) = val_ae28;
+    fieldAt<be<u32>>(self, 0x61cu) = val_ae28;
+    fieldAt<be<u32>>(self, 0x620u) = val_ae2c;
+    fieldAt<be<u32>>(self, 0x624u) = val_ae28;
+    fieldAt<be<u32>>(self, 0x628u) = 0u;
+    fieldAt<be<u32>>(self, 0x62cu) = 0u;
+    fieldAt<u8>(self, 0x630u) = 1u;
+    fieldAt<u8>(self, 0x631u) = 1u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 void LandHumEnemyUnarmedBattle::loadParams_() {
     botw::abi::call<void>(0x0277eed4u, this); // base::loadParams_
     getStaticParam(&mLostTimer_s, "LostTimer");
@@ -69,6 +117,7 @@ bool LandHumEnemyUnarmedBattle::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1011ad88u>>(type);
 }
 
+BOTW_EXPORT(0x027092e4, &LandHumEnemyUnarmedBattle::construct);
 BOTW_EXPORT(0x0270eb48, &LandHumEnemyUnarmedBattle::leave_);
 BOTW_EXPORT(0x0270ec80, &LandHumEnemyUnarmedBattle::loadParams_);
 

@@ -1,7 +1,56 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionStalEnemyBlownOff.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::action {
+
+StalEnemyBlownOff* StalEnemyBlownOff::construct(StalEnemyBlownOff* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<StalEnemyBlownOff*>(detail::allocObject(0x144u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0xc, 0x100a8340u);
+
+    for (s32 off = 0x10; off < 0x38; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    for (s32 off = 0x38; off < 0x88; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+    for (s32 off = 0x88; off < 0x98; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    const u32 fill = detail::readGlobal<u32>(0x100a80b0u);
+    for (s32 off = 0x98; off < 0xbc; off += 4)
+        detail::writeField<u32>(self, off, fill);
+
+    detail::writeField<u32>(self, 0xbc, 0xffffffffu);
+    detail::writeField<u32>(self, 0xc0, 0u);
+    detail::writeField<u32>(self, 0xc4, 1u);
+    detail::writeField<u32>(self, 0xc8, 0xffffffffu);
+    detail::writeField<u32>(self, 0xcc, fill);
+    detail::writeField<u32>(self, 0xd0, fill);
+    detail::writeField<u8>(self, 0xd4, 0u);
+    detail::writeField<u8>(self, 0xd5, 0u);
+    detail::writeField<u8>(self, 0xd6, 0u);
+
+    for (s32 i = 0; i < 3; ++i) {
+        const s32 base = 0xfc + i * 0xc;
+        detail::writeField<u32>(self, base + 0x0, detail::readGlobal<u32>(0x10549dd0u));
+        detail::writeField<u32>(self, base + 0x4, detail::readGlobal<u32>(0x10549dd4u));
+        detail::writeField<u32>(self, base + 0x8, detail::readGlobal<u32>(0x10549dd8u));
+    }
+
+    for (s32 off = 0x120; off < 0x130; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x130));
+    botw::abi::call<void>(0x02b614e0u, detail::addOffset(self, 0x13c));
+    return self;
+}
 
 bool StalEnemyBlownOff::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -42,6 +91,7 @@ void StalEnemyBlownOff::loadParams_() {
     getStaticParam(&mHeadRotateOffset_s, "HeadRotateOffset");
 }
 
+BOTW_EXPORT(0x023ee1a8, &StalEnemyBlownOff::construct);
 BOTW_EXPORT(0x023f2894, &StalEnemyBlownOff::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023f2950, &StalEnemyBlownOff::isChangeable);
 BOTW_EXPORT(0x023f2968, &StalEnemyBlownOff::handleMessage_);

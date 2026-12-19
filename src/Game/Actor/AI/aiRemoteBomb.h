@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class RemoteBomb : public ksys::act::ai::Ai {
   public:
+    static RemoteBomb* construct(RemoteBomb* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);

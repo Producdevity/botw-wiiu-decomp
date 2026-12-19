@@ -7,6 +7,8 @@ namespace uking::action {
 
 class ItemAmiiboSelectDropTable : public ksys::act::ai::Action {
   public:
+    static ItemAmiiboSelectDropTable* construct(ItemAmiiboSelectDropTable* self,
+                                                const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();
@@ -42,6 +44,8 @@ class ItemAmiiboSelectDropTable : public ksys::act::ai::Action {
     sead::SafeString mTableKing30th_Link_Dot_s{};
     gptr<const be<s32>> mAmiiboCharacterId_m{};
     gptr<const be<s32>> mAmiiboNumberingId_m{};
+    be<u32> mFieldF0{};
+    be<u32> mFieldF4{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(ItemAmiiboSelectDropTable, mTableCommon_s, 0x10);
@@ -73,8 +77,10 @@ class ItemAmiiboSelectDropTable : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(ItemAmiiboSelectDropTable, mTableKing30th_Link_Dot_s, 0xe0);
         BOTW_CHECK_OFFSET(ItemAmiiboSelectDropTable, mAmiiboCharacterId_m, 0xe8);
         BOTW_CHECK_OFFSET(ItemAmiiboSelectDropTable, mAmiiboNumberingId_m, 0xec);
+        BOTW_CHECK_OFFSET(ItemAmiiboSelectDropTable, mFieldF0, 0xf0);
+        BOTW_CHECK_OFFSET(ItemAmiiboSelectDropTable, mFieldF4, 0xf4);
     }
 };
-BOTW_CHECK_SIZE(ItemAmiiboSelectDropTable, 0xf0);
+BOTW_CHECK_SIZE(ItemAmiiboSelectDropTable, 0xf8);
 
 } // namespace uking::action

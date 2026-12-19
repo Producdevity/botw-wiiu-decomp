@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class PriestBossCloneBulletRoot : public ksys::act::ai::Ai {
   public:
+    static PriestBossCloneBulletRoot* construct(PriestBossCloneBulletRoot* self,
+                                                const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();

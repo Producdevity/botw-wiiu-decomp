@@ -1,9 +1,83 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
-#include "Game/Actor/AI/aiActorView.h"
-#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiWolfLinkNormalRoot.h"
 
+#include "Game/Actor/AI/aiActorView.h"
+#include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
+
 namespace uking::ai {
+
+namespace {
+
+#if BOTW_GUEST_LAYOUT
+void initVec3(void* base, u32 offset, f32 x, f32 y, f32 z) {
+    fieldAt<be<f32>>(base, offset) = x;
+    fieldAt<be<f32>>(base, offset + 4u) = y;
+    fieldAt<be<f32>>(base, offset + 8u) = z;
+}
+
+void initLinkSlot(void* base, u32 offset, u32 derived_vtable) {
+    u8* slot = static_cast<u8*>(base) + offset;
+    fieldAt<be<u32>>(slot, 0x20u) = 0x10175f80u;
+    botw::abi::call<void>(0x0378dca0u, slot);
+    fieldAt<be<u32>>(slot, 0x0cu) = 0xffffffffu;
+    fieldAt<be<u32>>(slot, 0x10u) = 0xffffffffu;
+    fieldAt<be<u32>>(slot, 0x14u) = 0u;
+    fieldAt<be<u32>>(slot, 0x18u) = 0u;
+    fieldAt<u8>(slot, 0x1cu) = 0u;
+    fieldAt<be<u32>>(slot, 0x20u) = derived_vtable;
+}
+#endif
+
+} // namespace
+
+WolfLinkNormalRoot* WolfLinkNormalRoot::construct(WolfLinkNormalRoot* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<WolfLinkNormalRoot*>(kOperatorNew, 0x140u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x101762b8u);
+
+    for (u32 off = 0x20u; off <= 0x44u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    initLinkSlot(self, 0x48u, 0x101ad020u);
+    fieldAt<be<u32>>(self, 0x6cu) = 0x01800025u;
+    fieldAt<u8>(self, 0x70u) = 0u;
+
+    initLinkSlot(self, 0x74u, 0x101ad020u);
+    fieldAt<be<u32>>(self, 0x98u) = 0x01800024u;
+    fieldAt<u8>(self, 0x9cu) = 0u;
+
+    initLinkSlot(self, 0xa0u, 0x101ad7e8u);
+    fieldAt<be<u32>>(self, 0xc4u) = 0u;
+
+    initLinkSlot(self, 0xc8u, 0x10175fe0u);
+
+    initVec3(self, 0xecu, 0.0f, 0.0f, 0.0f);
+    initVec3(self, 0xf8u, 0.0f, 0.0f, 0.0f);
+    initVec3(self, 0x104u, 0.0f, 0.0f, 0.0f);
+    initVec3(self, 0x110u, 0.0f, 0.0f, 0.0f);
+
+    fieldAt<be<u32>>(self, 0x11cu) = 0u;
+    fieldAt<be<u32>>(self, 0x120u) = 4u;
+    fieldAt<be<u32>>(self, 0x124u) = 0u;
+    fieldAt<be<u32>>(self, 0x128u) = 0u;
+    fieldAt<u8>(self, 0x12cu) = 0u;
+    fieldAt<u8>(self, 0x12du) = 0u;
+
+    botw::abi::call<void>(0x04211384u, reinterpret_cast<u8*>(self) + 0x130u, 0xcu);
+    initVec3(self, 0x130u, 0.0f, 0.0f, 0.0f);
+    fieldAt<be<u32>>(self, 0x13cu) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 bool WolfLinkNormalRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -47,6 +121,7 @@ void WolfLinkNormalRoot::loadParams_() {
     getStaticParam(&mWarpToPlayerDistance_s, "WarpToPlayerDistance");
 }
 
+BOTW_EXPORT(0x029944f8, &WolfLinkNormalRoot::construct);
 BOTW_EXPORT(0x02994aa4, &WolfLinkNormalRoot::init_);
 BOTW_EXPORT(0x0299a7ac, &WolfLinkNormalRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02999d94, &WolfLinkNormalRoot::loadParams_);

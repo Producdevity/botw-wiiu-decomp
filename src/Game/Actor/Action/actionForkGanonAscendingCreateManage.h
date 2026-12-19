@@ -7,6 +7,8 @@ namespace uking::action {
 
 class ForkGanonAscendingCreateManage : public ksys::act::ai::Action {
   public:
+    static ForkGanonAscendingCreateManage* construct(ForkGanonAscendingCreateManage* self,
+                                                     const InitArg* arg);
     bool init_(sead::Heap* heap);
     void calc_();
     bool hasUpdateForPreDeleteCb();

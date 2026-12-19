@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class PreyNormal : public ksys::act::ai::Ai {
   public:
+    static PreyNormal* construct(PreyNormal* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
@@ -32,6 +33,7 @@ class PreyNormal : public ksys::act::ai::Ai {
     gptr<const be<bool>> mIsCheckSandStorm_s{};
     gptr<const be<bool>> mIsLocatorCreate_m{};
     gptr<const be<bool>> mEnableNoEntryAreaCheck_m{};
+    BOTW_PAD(0x6c, 0x1f4);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PreyNormal, mChangeBattleStateRadius_s, 0x20);
@@ -55,6 +57,6 @@ class PreyNormal : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PreyNormal, mEnableNoEntryAreaCheck_m, 0x68);
     }
 };
-BOTW_CHECK_SIZE(PreyNormal, 0x6c);
+BOTW_CHECK_SIZE(PreyNormal, 0x260);
 
 } // namespace uking::ai

@@ -7,6 +7,7 @@ namespace uking::action {
 
 class CameraTail : public ksys::act::ai::Action {
   public:
+    static CameraTail* construct(CameraTail* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

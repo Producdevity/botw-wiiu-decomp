@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class SandwormRRoot : public ksys::act::ai::Ai {
   public:
+    static SandwormRRoot* construct(SandwormRRoot* self, const InitArg* arg);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -16,6 +17,7 @@ class SandwormRRoot : public ksys::act::ai::Ai {
     gptr<const be<f32>> mSandOffset_s{};
     gptr<const be<f32>> mWeakPointDamageRate_s{};
     gptr<const be<f32>> mWeakChimicalDamageRate_s{};
+    BOTW_PAD(0x13c, 0x6c);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SandwormRRoot, mSandOffset_s, 0x130);
@@ -23,6 +25,6 @@ class SandwormRRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(SandwormRRoot, mWeakChimicalDamageRate_s, 0x138);
     }
 };
-BOTW_CHECK_SIZE(SandwormRRoot, 0x13c);
+BOTW_CHECK_SIZE(SandwormRRoot, 0x1a8);
 
 } // namespace uking::ai

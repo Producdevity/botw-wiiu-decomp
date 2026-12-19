@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WeakPointRoot : public ksys::act::ai::Ai {
   public:
+    static WeakPointRoot* construct(WeakPointRoot* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();

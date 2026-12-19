@@ -1,8 +1,11 @@
 #include "Game/Actor/AI/aiPullOutTree.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -25,6 +28,45 @@ struct ActorLinkView {
 BOTW_CHECK_SIZE(ActorLinkView, 0x0c);
 
 } // namespace
+
+PullOutTree* PullOutTree::construct(PullOutTree* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<PullOutTree*>(detail::allocObject(0x6cu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x101440a0u);
+
+    const u32 actor_addr = detail::readField<u32>(self, 0x0);
+    detail::writeField<u32>(self, 0x20, 0u);
+    detail::writeField<u32>(self, 0x24, 0u);
+
+    void* slot = detail::addOffset(self, 0x28);
+    detail::writeField<u32>(slot, 0x00, actor_addr + 0x3d4u);
+    detail::writeField<u32>(slot, 0x04, 0x08000018u);
+    detail::writeField<u8>(slot, 0x08, 0u);
+    detail::writeGuestPtr(slot, 0x0c, 0x10143f80u);
+    detail::writeGuestPtr(slot, 0x0c, 0x10143fb8u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(slot, 0x10));
+    detail::writeField<u32>(slot, 0x1c, 0u);
+    detail::writeField<u32>(slot, 0x1c, 1u);
+    botw::abi::call<void>(0x0378dce8u, detail::addOffset(slot, 0x10), detail::globalPtr(actor_addr),
+                          0u);
+    botw::abi::call<void>(0x04005140u);
+    detail::writeField<u32>(slot, 0x1c, 0u);
+
+    void* link = detail::addOffset(self, 0x48);
+    detail::writeGuestPtr(link, 0x20, 0x10143f98u);
+    botw::abi::call<void>(0x0378dca0u, link);
+    detail::writeField<u32>(link, 0x0c, 0xffffffffu);
+    detail::writeField<u32>(link, 0x10, 0xffffffffu);
+    detail::writeField<u32>(link, 0x14, 0u);
+    detail::writeField<u32>(link, 0x18, 0u);
+    detail::writeField<u8>(link, 0x1c, 0u);
+    detail::writeGuestPtr(link, 0x20, 0x10143fd0u);
+    return self;
+}
 
 void PullOutTree::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -83,6 +125,7 @@ bool PullOutTree::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10143f40u>>(type);
 }
 
+BOTW_EXPORT(0x028448b0, &PullOutTree::construct);
 BOTW_EXPORT(0x02844e48, &PullOutTree::enter_);
 BOTW_EXPORT(0x0284553c, &PullOutTree::leave_);
 BOTW_EXPORT(0x028456d8, &PullOutTree::loadParams_);

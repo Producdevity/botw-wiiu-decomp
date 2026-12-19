@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WolfLinkRoot : public ksys::act::ai::Ai {
   public:
+    static WolfLinkRoot* construct(WolfLinkRoot* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();

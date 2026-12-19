@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GoronHeroDescendentRoot : public ksys::act::ai::Ai {
   public:
+    static GoronHeroDescendentRoot* construct(GoronHeroDescendentRoot* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
@@ -45,6 +46,7 @@ class GoronHeroDescendentRoot : public ksys::act::ai::Ai {
     u8 mFlag198{};
     BOTW_PAD(0x199, 0x03);
     u8 mSub19C[0x04]{};
+    BOTW_PAD(0x1a0, 0x0c);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GoronHeroDescendentRoot, mGuardEndDelayTime_s, 0x20);
@@ -65,6 +67,6 @@ class GoronHeroDescendentRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GoronHeroDescendentRoot, mSub19C, 0x19c);
     }
 };
-BOTW_CHECK_SIZE(GoronHeroDescendentRoot, 0x1a0);
+BOTW_CHECK_SIZE(GoronHeroDescendentRoot, 0x1ac);
 
 } // namespace uking::ai

@@ -7,6 +7,7 @@ namespace uking::action {
 
 class GolemRepairParts : public ksys::act::ai::Action {
   public:
+    static GolemRepairParts* construct(GolemRepairParts* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool isFinished() const;

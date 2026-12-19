@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GerudoQueenBattle : public ksys::act::ai::Ai {
   public:
+    static GerudoQueenBattle* construct(GerudoQueenBattle* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();

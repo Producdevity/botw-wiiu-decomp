@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class PriestBossGiantStageRotRoot : public ksys::act::ai::Ai {
   public:
+    static PriestBossGiantStageRotRoot* construct(PriestBossGiantStageRotRoot* self,
+                                                  const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 

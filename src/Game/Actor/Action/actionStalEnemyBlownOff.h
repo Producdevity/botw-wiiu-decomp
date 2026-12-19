@@ -7,6 +7,8 @@ namespace uking::action {
 
 class StalEnemyBlownOff : public ksys::act::ai::Action {
   public:
+    static StalEnemyBlownOff* construct(StalEnemyBlownOff* self, const InitArg* arg);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool handleMessage_(const ksys::Message& message);
     bool isChangeable() const;

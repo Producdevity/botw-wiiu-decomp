@@ -1,9 +1,44 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionStalPartCatch.h"
 
-#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+StalPartCatch* StalPartCatch::construct(StalPartCatch* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<StalPartCatch*>(detail::allocObject(0xa0u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0xc, 0x100a8d5cu);
+
+    detail::writeField<u32>(self, 0x10, 0u);
+    detail::writeField<u32>(self, 0x14, 0u);
+    detail::writeField<u32>(self, 0x18, 0u);
+    for (s32 off = 0x1c; off < 0x54; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+    for (s32 off = 0x54; off < 0x70; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    const u32 val_8bf4 = detail::readGlobal<u32>(0x100a8bf4u);
+    detail::writeField<u32>(self, 0x70, val_8bf4);
+    detail::writeField<u32>(self, 0x74, val_8bf4);
+    detail::writeField<u32>(self, 0x78, val_8bf4);
+
+    detail::writeField<u32>(self, 0x7c, 0u);
+    detail::writeField<u32>(self, 0x80, 0u);
+    for (s32 off = 0x84; off < 0x94; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeGuestPtr(self, 0x94, 0x100a8b8cu);
+    detail::writeField<u8>(self, 0x98, 0u);
+    detail::writeGuestPtr(self, 0x94, 0x101b21bcu);
+    detail::writeField<u32>(self, 0x9c, 0u);
+    return self;
+}
 
 bool StalPartCatch::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -82,6 +117,7 @@ bool StalPartCatch::isFailed() const {
     return ((0u & 0xffu)) != 0;
 }
 
+BOTW_EXPORT(0x023f533c, &StalPartCatch::construct);
 BOTW_EXPORT(0x028fc34c, &StalPartCatch::calc_);
 BOTW_EXPORT(0x028fc78c, &StalPartCatch::isFinished);
 BOTW_EXPORT(0x028fc7f0, &StalPartCatch::isFailed);

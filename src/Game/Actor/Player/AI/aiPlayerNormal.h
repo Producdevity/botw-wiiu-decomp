@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class PlayerNormal : public ksys::act::ai::Ai {
   public:
+    static PlayerNormal* construct(PlayerNormal* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();
@@ -34,6 +35,7 @@ class PlayerNormal : public ksys::act::ai::Ai {
     gptr<const be<f32>> mDoClimbForbidAngVel_s{};
     gptr<const be<f32>> mInWaterTimeForRagdoll_s{};
     gptr<const be<f32>> mToFallHeightForJustRush_s{};
+    BOTW_PAD(0x9c, 0xbc);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PlayerNormal, mEquipNoiseValue_s, 0x48);
@@ -59,6 +61,6 @@ class PlayerNormal : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PlayerNormal, mToFallHeightForJustRush_s, 0x98);
     }
 };
-BOTW_CHECK_SIZE(PlayerNormal, 0x9c);
+BOTW_CHECK_SIZE(PlayerNormal, 0x158);
 
 } // namespace uking::ai

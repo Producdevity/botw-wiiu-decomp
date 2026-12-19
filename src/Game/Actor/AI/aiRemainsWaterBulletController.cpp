@@ -2,6 +2,7 @@
 #include "Game/Actor/AI/aiRemainsWaterBulletController.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -96,6 +97,74 @@ void parseBulletCounts(const sead::SafeString& src_param, be<s32> (&dst)[4]) {
 
 } // namespace
 
+RemainsWaterBulletController*
+RemainsWaterBulletController::construct(RemainsWaterBulletController* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<RemainsWaterBulletController*>(kOperatorNew, 0x224u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x101494bcu);
+
+    const u32 f_zero = static_cast<u32>(botw::global_at<be<u32>, 0x101492ccu>());
+    fieldAt<be<u32>>(self, 0x20u) = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    fieldAt<be<u32>>(self, 0x24u) = f_zero;
+    fieldAt<be<u32>>(self, 0x28u) = f_zero;
+    fieldAt<be<u32>>(self, 0x2cu) = f_zero;
+
+    for (u32 off = 0x30u; off <= 0x40u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    for (u32 off = 0x44u; off <= 0x5cu; off += 8u) {
+        fieldAt<be<u32>>(self, off) = 0x10263a00u;
+        fieldAt<be<u32>>(self, off + 4u) = 0x10263910u;
+    }
+    fieldAt<be<u32>>(self, 0x64u) = 0u;
+    fieldAt<be<u32>>(self, 0x68u) = 0u;
+    fieldAt<be<u32>>(self, 0x6cu) = 0u;
+
+    botw::abi::call<void>(0x0420cbd8u, reinterpret_cast<u8*>(self) + 0x90u, 5u, 0x1cu, 0x02868240u);
+    botw::abi::call<void>(0x0420cbd8u, reinterpret_cast<u8*>(self) + 0x11cu, 5u, 0x1cu,
+                          0x02868240u);
+
+    auto* arr1a8 = reinterpret_cast<u8*>(self) + 0x1a8u;
+    fieldAt<be<u32>>(arr1a8, 0x0u) = 0u;
+    fieldAt<be<u32>>(arr1a8, 0x4u) = 0u;
+    fieldAt<be<u32>>(arr1a8, 0x8u) = 0u;
+    botw::abi::call<void>(0x0308ea24u, arr1a8, 10u, arr1a8 + 0x0cu);
+
+    auto* arr1dc = reinterpret_cast<u8*>(self) + 0x1dcu;
+    fieldAt<be<u32>>(arr1dc, 0x0u) = 0u;
+    fieldAt<be<u32>>(arr1dc, 0x4u) = 0u;
+    fieldAt<be<u32>>(arr1dc, 0x8u) = 0u;
+    botw::abi::call<void>(0x0308ea24u, arr1dc, 1u, arr1dc + 0x0cu);
+
+    fieldAt<be<u32>>(self, 0x1ecu) = f_zero;
+    fieldAt<be<u32>>(self, 0x1f0u) = f_zero;
+    fieldAt<be<u32>>(self, 0x1f4u) = f_zero;
+
+    const u32 f_min = static_cast<u32>(botw::global_at<be<u32>, 0x101492d0u>());
+    const u32 f_max = static_cast<u32>(botw::global_at<be<u32>, 0x101492d4u>());
+    fieldAt<be<u32>>(self, 0x1f8u) = f_min;
+    fieldAt<be<u32>>(self, 0x1fcu) = f_min;
+    fieldAt<be<u32>>(self, 0x200u) = f_min;
+    fieldAt<be<u32>>(self, 0x204u) = f_max;
+    fieldAt<be<u32>>(self, 0x208u) = f_max;
+    fieldAt<be<u32>>(self, 0x20cu) = f_max;
+
+    fieldAt<be<u32>>(self, 0x210u) = 0u;
+    fieldAt<be<u32>>(self, 0x214u) = 0u;
+    fieldAt<be<u32>>(self, 0x218u) = f_zero;
+    fieldAt<be<u32>>(self, 0x21cu) = f_zero;
+    fieldAt<be<u32>>(self, 0x220u) = static_cast<u32>(botw::global_at<be<u32>, 0x101492d8u>());
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 bool RemainsWaterBulletController::init_(sead::Heap* heap) {
     (void)heap;
     for (u32 i = 0; i < 4u; ++i)
@@ -165,6 +234,7 @@ void RemainsWaterBulletController::loadParams_() {
     getAITreeVariable(&mRemainsWaterBattleInfo_a, "RemainsWaterBattleInfo");
 }
 
+BOTW_EXPORT(0x02864cec, &RemainsWaterBulletController::construct);
 BOTW_EXPORT(0x02865268, &RemainsWaterBulletController::init_);
 BOTW_EXPORT(0x02865b60, &RemainsWaterBulletController::enter_);
 BOTW_EXPORT(0x02867a8c, &RemainsWaterBulletController::leave_);

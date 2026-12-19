@@ -2,8 +2,37 @@
 #include "Game/Actor/Action/actionSideStep.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+SideStep* SideStep::construct(SideStep* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<SideStep*>(detail::allocObject(0xa0u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1009ede0u);
+
+    for (s32 off = 0x10; off <= 0x24; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    const u32 f_val = detail::readGlobal<u32>(0x1009ed54u);
+    botw::GuestLocal<be<u32>> init_val(f_val);
+    botw::abi::call<void>(0x03793f74u, detail::addOffset(self, 0x28), init_val.ptr());
+
+    for (s32 off = 0x58; off <= 0x64; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeGuestPtr(self, 0x68, 0x1009ed1cu);
+    detail::writeField<u8>(self, 0x6c, 0u);
+    detail::writeGuestPtr(self, 0x68, 0x101b21bcu);
+
+    for (s32 off = 0x70; off <= 0x98; off += 4)
+        detail::writeField<u32>(self, off, f_val);
+    detail::writeField<u8>(self, 0x9c, 0xffu);
+    return self;
+}
 
 void SideStep::loadParams_() {
     getStaticParam(&mRotSpeedRatio_s, "RotSpeedRatio");
@@ -41,6 +70,7 @@ void SideStep::leave_() {
     botw::abi::call<void>(0x0294f828u, detail::ptrOf(mActor), detail::fieldPtr(this, 0x58));
 }
 
+BOTW_EXPORT(0x023b68e4, &SideStep::construct);
 BOTW_EXPORT(0x023b6eb4, &SideStep::enter_);
 BOTW_EXPORT(0x023b7664, &SideStep::leave_);
 BOTW_EXPORT(0x023b76ac, &SideStep::loadParams_);

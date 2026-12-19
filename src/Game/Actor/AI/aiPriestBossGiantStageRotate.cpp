@@ -43,6 +43,75 @@ BOTW_CHECK_SIZE(StageRotateParamPackBuf, 0x684);
 
 } // namespace
 
+PriestBossGiantStageRotate* PriestBossGiantStageRotate::construct(PriestBossGiantStageRotate* self,
+                                                                  const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<PriestBossGiantStageRotate*>(kOperatorNew, 0xe8u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x027fe7bcu, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1013ef8cu);
+
+    fieldAt<be<f32>>(self, 0x24u) = 0.0f;
+    fieldAt<be<f32>>(self, 0x28u) = 0.0f;
+    fieldAt<be<f32>>(self, 0x2cu) = 0.0f;
+
+    const u32 actor_raw = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+
+    fieldAt<be<u32>>(self, 0x30u) = actor_raw + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x34u) = 0x080000d7u;
+    fieldAt<u8>(self, 0x38u) = 0u;
+    fieldAt<be<u32>>(self, 0x3cu) = 0x1013ee9cu;
+    fieldAt<be<f32>>(self, 0x40u) = 0.0f;
+    fieldAt<be<f32>>(self, 0x44u) = 0.0f;
+    fieldAt<be<u32>>(self, 0x48u) = 0u;
+    fieldAt<u8>(self, 0x4cu) = 0u;
+    fieldAt<be<u32>>(self, 0x50u) = 0u;
+
+    fieldAt<be<u32>>(self, 0x74u) = 0x1013ee64u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x54u);
+    fieldAt<be<u32>>(self, 0x60u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x64u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x68u) = 0u;
+    fieldAt<be<u32>>(self, 0x6cu) = 0u;
+    fieldAt<u8>(self, 0x70u) = 0u;
+    fieldAt<be<u32>>(self, 0x74u) = 0x101ad5b8u;
+    fieldAt<be<f32>>(self, 0x78u) = 0.0f;
+    fieldAt<be<f32>>(self, 0x7cu) = 0.0f;
+    fieldAt<be<u32>>(self, 0x80u) = 0u;
+    fieldAt<u8>(self, 0x84u) = 0u;
+    fieldAt<be<u32>>(self, 0x88u) = 0u;
+
+    fieldAt<be<f32>>(self, 0x8cu) = 0.0f;
+    fieldAt<be<f32>>(self, 0x90u) = 0.0f;
+
+    fieldAt<be<u32>>(self, 0x94u) = actor_raw + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x98u) = 0x080000dau;
+    fieldAt<u8>(self, 0x9cu) = 0u;
+    fieldAt<be<u32>>(self, 0xa0u) = 0x1013eeb4u;
+    fieldAt<be<u32>>(self, 0xa4u) = 0u;
+    fieldAt<be<u32>>(self, 0xb4u) = 0u;
+    fieldAt<be<u32>>(self, 0xb8u) = 0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0xbcu);
+
+    fieldAt<be<u32>>(self, 0xc8u) = actor_raw + 0x3d4u;
+    fieldAt<be<u32>>(self, 0xccu) = 0x080000deu;
+    fieldAt<u8>(self, 0xd0u) = 0u;
+    fieldAt<be<u32>>(self, 0xd4u) = 0x1013eeccu;
+    fieldAt<be<u32>>(self, 0xd8u) = 0u;
+    fieldAt<be<u32>>(self, 0xdcu) = 1u;
+    fieldAt<be<u32>>(self, 0xe0u) = 0xffffffffu;
+
+    fieldAt<u8>(self, 0xe4u) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 void PriestBossGiantStageRotate::calc_() {
     botw::abi::call<void>(0x027fea34u, this);
 
@@ -136,6 +205,7 @@ bool PriestBossGiantStageRotate::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1013ee34u>>(type);
 }
 
+BOTW_EXPORT(0x028211cc, &PriestBossGiantStageRotate::construct);
 BOTW_EXPORT(0x02822374, &PriestBossGiantStageRotate::loadParams_);
 
 BOTW_EXPORT(0x02821e14, &PriestBossGiantStageRotate::init_);

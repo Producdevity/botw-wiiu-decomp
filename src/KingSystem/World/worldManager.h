@@ -3,6 +3,7 @@
 
 #include "botw/abi.h"
 #include "botw/types.h"
+#include "utility/aglParameterIO.h"
 
 namespace sead {
 class WorkerMgr;
@@ -41,6 +42,27 @@ BOTW_CHECK_OFFSET(WorldInfo, mResourceVtable, 0x18c);
 BOTW_CHECK_OFFSET(WorldInfo, mHandle, 0x1a0);
 BOTW_CHECK_OFFSET(WorldInfo, mBufferSize, 0x1d0);
 BOTW_CHECK_OFFSET(WorldInfo, mBufferData, 0x1d4);
+
+class DungeonEnv {
+  public:
+    static DungeonEnv* construct(DungeonEnv* self);
+
+    agl::utl::IParameterIO mParamIO;
+    gptr<const void> mResourceVtable;
+    BOTW_PAD(0x190, 0x10);
+    u8 mHandle[0x30];
+    agl::utl::Parameter<s32> mParam1d0;
+    agl::utl::Parameter<sead::FixedSafeString<32>> mParam1e0;
+    agl::utl::Parameter<sead::FixedSafeString<32>> mParam218;
+    agl::utl::IParameterObj mParamObj;
+};
+BOTW_CHECK_SIZE(DungeonEnv, 0x26c);
+BOTW_CHECK_OFFSET(DungeonEnv, mResourceVtable, 0x18c);
+BOTW_CHECK_OFFSET(DungeonEnv, mHandle, 0x1a0);
+BOTW_CHECK_OFFSET(DungeonEnv, mParam1d0, 0x1d0);
+BOTW_CHECK_OFFSET(DungeonEnv, mParam1e0, 0x1e0);
+BOTW_CHECK_OFFSET(DungeonEnv, mParam218, 0x218);
+BOTW_CHECK_OFFSET(DungeonEnv, mParamObj, 0x250);
 
 class Manager {
   public:

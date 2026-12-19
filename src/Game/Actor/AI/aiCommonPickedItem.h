@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class CommonPickedItem : public ksys::act::ai::Ai {
   public:
+    static CommonPickedItem* construct(CommonPickedItem* self, const InitArg* arg);
     static void destroy(CommonPickedItem* self, u32 flags);
     void loadParams_();
 

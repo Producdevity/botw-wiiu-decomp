@@ -7,6 +7,8 @@ namespace uking::action {
 
 class AirOctaMgr : public ksys::act::ai::Action {
   public:
+    static AirOctaMgr* construct(AirOctaMgr* self, const InitArg* arg);
+
     bool init_(sead::Heap* heap);
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

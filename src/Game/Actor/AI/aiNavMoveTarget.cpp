@@ -20,6 +20,57 @@ namespace {
 
 } // namespace
 
+NavMoveTarget* NavMoveTarget::construct(NavMoveTarget* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<NavMoveTarget*>(kOperatorNew, 0x26cu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1012bbfcu);
+
+    fieldAt<be<u32>>(self, 0x20u) = 0u;
+    fieldAt<be<u32>>(self, 0x24u) = 0u;
+    fieldAt<be<u32>>(self, 0x28u) = 0u;
+
+    u8* list_base = reinterpret_cast<u8*>(self) + 0x2cu;
+    fieldAt<gptr<void>>(list_base, 0x0u) = list_base;
+    fieldAt<gptr<void>>(list_base, 0x4u) = list_base;
+    fieldAt<be<u32>>(list_base, 0x8u) = 0u;
+    fieldAt<gptr<void>>(list_base, 0xcu) = list_base + 0x18u;
+    for (u32 i = 0; i < 19u; ++i)
+        fieldAt<gptr<void>>(list_base, 0x18u + i * 0x18u) = list_base + 0x18u + (i + 1u) * 0x18u;
+    fieldAt<be<u32>>(list_base, 0x18u + 19u * 0x18u) = 0u;
+    fieldAt<gptr<void>>(list_base, 0x10u) = list_base + 0x18u;
+    fieldAt<be<u32>>(list_base, 0x14u) = 20u;
+
+    const u32 val_ba1c = static_cast<u32>(botw::global_at<be<u32>, 0x1012ba1cu>());
+    const u32 val_ba20 = static_cast<u32>(botw::global_at<be<u32>, 0x1012ba20u>());
+    fieldAt<be<u32>>(self, 0x224u) = val_ba1c;
+    fieldAt<be<u32>>(self, 0x228u) = val_ba1c;
+    fieldAt<be<u32>>(self, 0x22cu) = val_ba1c;
+    for (u32 off = 0x230u; off <= 0x25cu; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    fieldAt<be<u32>>(self, 0x260u) = val_ba1c;
+    fieldAt<be<u32>>(self, 0x264u) = val_ba1c;
+    fieldAt<be<u32>>(self, 0x268u) = val_ba20;
+
+    for (u8* node = rawPtr(fieldAt<gptr<u8>>(list_base, 0x4u)); node != list_base;) {
+        u8* next = rawPtr(fieldAt<gptr<u8>>(node, 0x4u));
+        botw::abi::call<void>(0x0308e808u, node);
+        fieldAt<be<s32>>(list_base, 0x8u) = static_cast<s32>(fieldAt<be<s32>>(list_base, 0x8u)) - 1;
+        fieldAt<gptr<void>>(node - 0x10u, 0x0u) = rawPtr(fieldAt<gptr<void>>(list_base, 0xcu));
+        fieldAt<gptr<void>>(list_base, 0xcu) = node - 0x10u;
+        node = next;
+    }
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 void NavMoveTarget::leave_() {
     void* holder = rawPtr(fieldAt<gptr<void>>(this, 0x25cu));
     if (holder == nullptr)
@@ -72,6 +123,7 @@ bool NavMoveTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1012b93cu>>(type);
 }
 
+BOTW_EXPORT(0x02780660, &NavMoveTarget::construct);
 BOTW_EXPORT(0x02780ac4, &NavMoveTarget::loadParams_);
 BOTW_EXPORT(0x02783620, &NavMoveTarget::leave_);
 

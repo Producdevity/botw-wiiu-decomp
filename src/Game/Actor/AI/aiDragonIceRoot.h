@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class DragonIceRoot : public ksys::act::ai::Ai {
   public:
+    static DragonIceRoot* construct(DragonIceRoot* self, const InitArg* arg);
     bool reenter_(ksys::act::ai::ActionBase* other);
     void loadParams_();
 

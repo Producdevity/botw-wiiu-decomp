@@ -1,8 +1,11 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiNPCConfrontEnemy.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -37,6 +40,36 @@ struct InlineParamPackStorage {
 BOTW_CHECK_SIZE(InlineParamPackStorage, 0x684);
 
 } // namespace
+
+NPCConfrontEnemy* NPCConfrontEnemy::construct(NPCConfrontEnemy* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<NPCConfrontEnemy*>(detail::allocObject(0x160u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1012e948u);
+
+    for (s32 off = 0x20; off < 0x4c; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    for (s32 off = 0x4c; off <= 0x50; ++off)
+        detail::writeField<u8>(self, off, 0u);
+
+    const u32 f_600 = detail::readGlobal<u32>(0x1012e600u);
+    for (s32 off = 0x54; off <= 0x84; off += 12) {
+        detail::writeField<u32>(self, off, f_600);
+        detail::writeField<u32>(self, off + 4, f_600);
+        detail::writeField<u32>(self, off + 8, f_600);
+    }
+
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x90));
+    botw::abi::call<void>(0x04211384u, detail::addOffset(self, 0x9c), 0x78u);
+    botw::abi::call<void>(0x0420cbd8u, detail::addOffset(self, 0x9c), 10u, 0x0cu, 0x0279ef30u);
+    botw::abi::call<void>(0x030bb49cu, detail::addOffset(self, 0x114));
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x150));
+    detail::writeField<u32>(self, 0x15c, f_600);
+    return self;
+}
 
 void NPCConfrontEnemy::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -120,6 +153,7 @@ void NPCConfrontEnemy::loadParams_() {
     getMapUnitParam(&mTerritoryArea_m, "TerritoryArea");
 }
 
+BOTW_EXPORT(0x0279a3dc, &NPCConfrontEnemy::construct);
 BOTW_EXPORT(0x0279b3a0, &NPCConfrontEnemy::enter_);
 BOTW_EXPORT(0x0279fb48, &NPCConfrontEnemy::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0279e4e0, &NPCConfrontEnemy::loadParams_);

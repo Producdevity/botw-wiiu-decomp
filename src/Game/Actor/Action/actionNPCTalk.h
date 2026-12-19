@@ -7,6 +7,7 @@ namespace uking::action {
 
 class NPCTalk : public ksys::act::ai::Action {
   public:
+    static NPCTalk* construct(NPCTalk* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
@@ -21,6 +22,7 @@ class NPCTalk : public ksys::act::ai::Action {
     gptr<be<bool>> mIsOverWriteLabelActorName_d{};
     sead::SafeString mMessageId_d{};
     sead::SafeString mASName_d{};
+    BOTW_PAD(0x34, 0x58);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCTalk, mIsRemainOpeningDialog_s, 0x10);
@@ -32,6 +34,6 @@ class NPCTalk : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(NPCTalk, mASName_d, 0x2c);
     }
 };
-BOTW_CHECK_SIZE(NPCTalk, 0x34);
+BOTW_CHECK_SIZE(NPCTalk, 0x8c);
 
 } // namespace uking::action

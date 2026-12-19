@@ -1,9 +1,12 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiPriestBossGiantStageRotRoot.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 #include "botw/globals.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -46,6 +49,43 @@ void* globalRandom() { return static_cast<void*>(botw::global_at<gptr<void>, 0x1
 f32 quietCopyF32(f32 v) { return static_cast<f32>(static_cast<f64>(v)); }
 
 } // namespace
+
+PriestBossGiantStageRotRoot*
+PriestBossGiantStageRotRoot::construct(PriestBossGiantStageRotRoot* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<PriestBossGiantStageRotRoot*>(detail::allocObject(0x370u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x027fe7bcu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1013f2fcu);
+
+    for (s32 off = 0x24; off <= 0x54; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    botw::abi::call<void>(0x04211384u, detail::addOffset(self, 0x58), 0x2e0u);
+    botw::abi::call<void>(0x0420cbd8u, detail::addOffset(self, 0x58), 8u, 0x5cu, 0x02823db4u);
+
+    const u32 actor_addr = detail::readField<u32>(self, 0x0);
+    void* slot = detail::addOffset(self, 0x338);
+    detail::writeField<u32>(slot, 0x00, actor_addr + 0x3d4u);
+    detail::writeField<u32>(slot, 0x04, 0x08000008u);
+    detail::writeField<u8>(slot, 0x08, 0u);
+    detail::writeGuestPtr(slot, 0x0c, 0x1013f0f8u);
+    detail::writeGuestPtr(slot, 0x0c, 0x1013f128u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(slot, 0x10));
+    detail::writeField<u32>(slot, 0x1c, 0u);
+
+    const u32 vec_xy = detail::readGlobal<u32>(0x1013f190u);
+    const u32 vec_z = detail::readGlobal<u32>(0x1013f194u);
+    detail::writeField<u32>(self, 0x358, vec_xy);
+    detail::writeField<u32>(self, 0x35c, vec_xy);
+    detail::writeField<u32>(self, 0x360, vec_z);
+    detail::writeField<u32>(self, 0x364, 0u);
+    detail::writeField<u8>(self, 0x368, 0u);
+    detail::writeField<u32>(self, 0x36c, 0u);
+    return self;
+}
 
 void PriestBossGiantStageRotRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x027fea30u, this, params);
@@ -108,6 +148,7 @@ bool PriestBossGiantStageRotRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1013f0b8u>>(type);
 }
 
+BOTW_EXPORT(0x0282297c, &PriestBossGiantStageRotRoot::construct);
 BOTW_EXPORT(0x02823444, &PriestBossGiantStageRotRoot::enter_);
 BOTW_EXPORT(0x028238fc, &PriestBossGiantStageRotRoot::loadParams_);
 

@@ -1,7 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNPCTalk.h"
 
-#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -24,6 +24,49 @@ BOTW_CHECK_SIZE(NpcTalkSlotParam, 0x08);
 }
 
 } // namespace
+
+NPCTalk* NPCTalk::construct(NPCTalk* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<NPCTalk*>(detail::allocObject(0x8cu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0xc, 0x100868dcu);
+
+    for (s32 off = 0x10; off < 0x24; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    for (s32 off = 0x24; off < 0x34; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+
+    for (s32 off = 0x34; off < 0x3c; ++off)
+        detail::writeField<u8>(self, off, 0u);
+    detail::writeField<u32>(self, 0x3c, 0u);
+
+    for (s32 off = 0x40; off < 0x50; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+
+    detail::writeGuestPtr(self, 0x50, detail::guestAddrOf(self) + 0x5cu);
+    detail::writeGuestPtr(self, 0x54, 0x10263910u);
+    detail::writeField<u32>(self, 0x58, 0x20u);
+    detail::writeGuestPtr(self, 0x54, 0x10263950u);
+    botw::abi::call<void>(0x030b0fbcu, detail::addOffset(self, 0x50));
+    detail::writeGuestPtr(self, 0x54, 0x10086668u);
+    if (auto* buf = detail::readPtr<u8>(self, 0x50))
+        *buf = detail::readGlobal<u8>(0x10263a00u);
+    detail::writeGuestPtr(self, 0x54, 0x10086698u);
+
+    const u32 val_67a0 = detail::readGlobal<u32>(0x100867a0u);
+    detail::writeField<u32>(self, 0x7c, val_67a0);
+    detail::writeField<u32>(self, 0x80, val_67a0);
+    detail::writeField<u32>(self, 0x84, val_67a0);
+    detail::writeField<u32>(self, 0x88, 0u);
+    return self;
+}
 
 void NPCTalk::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -243,6 +286,7 @@ void NPCTalk::leave_() {
     detail::writeField<u32>(ptr_4, 0xb34, static_cast<u32>((val_5 & 0xbfffffffu)));
 }
 
+BOTW_EXPORT(0x02327f14, &NPCTalk::construct);
 BOTW_EXPORT(0x02328184, &NPCTalk::init_);
 BOTW_EXPORT(0x02328978, &NPCTalk::enter_);
 BOTW_EXPORT(0x0232af80, &NPCTalk::leave_);

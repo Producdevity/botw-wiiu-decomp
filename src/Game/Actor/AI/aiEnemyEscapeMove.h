@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class EnemyEscapeMove : public ksys::act::ai::Ai {
   public:
+    static EnemyEscapeMove* construct(EnemyEscapeMove* self, const InitArg* arg);
     bool isChangeable() const;
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

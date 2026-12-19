@@ -7,6 +7,7 @@ namespace uking::action {
 
 class StalPartCatch : public ksys::act::ai::Action {
   public:
+    static StalPartCatch* construct(StalPartCatch* self, const InitArg* arg);
     void calc_();
     bool isFinished() const;
     bool isFailed() const;
@@ -31,6 +32,7 @@ class StalPartCatch : public ksys::act::ai::Action {
     gptr<const sead::Vector3f> mSecondUniteRotOffset_s{};
     gptr<const sead::Vector3f> mThirdUnitePosOffset_s{};
     gptr<const sead::Vector3f> mThirdUniteRotOffset_s{};
+    BOTW_PAD(0x6c, 0x34);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(StalPartCatch, mPartIndex_s, 0x10);
@@ -51,6 +53,6 @@ class StalPartCatch : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(StalPartCatch, mThirdUniteRotOffset_s, 0x68);
     }
 };
-BOTW_CHECK_SIZE(StalPartCatch, 0x6c);
+BOTW_CHECK_SIZE(StalPartCatch, 0xa0);
 
 } // namespace uking::action

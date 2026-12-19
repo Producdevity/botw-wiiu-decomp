@@ -16,6 +16,56 @@ BOTW_CHECK_OFFSET(CloneBulletActorView, mFlags364, 0x364);
 
 } // namespace
 
+PriestBossCloneBulletRoot* PriestBossCloneBulletRoot::construct(PriestBossCloneBulletRoot* self,
+                                                                const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<PriestBossCloneBulletRoot*>(kOperatorNew, 0xc0u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x027fe7bcu, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1013ce38u);
+
+    fieldAt<be<u32>>(self, 0x24u) = 0u;
+    const u32 val_cdd4 = static_cast<u32>(botw::global_at<be<u32>, 0x1013cdd4u>());
+    fieldAt<be<u32>>(self, 0x28u) = val_cdd4;
+    fieldAt<be<u32>>(self, 0x2cu) = val_cdd4;
+    fieldAt<be<u32>>(self, 0x30u) = val_cdd4;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x34u);
+
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x40u);
+    fieldAt<be<u32>>(self, 0x4cu) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x50u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x54u) = 0u;
+    fieldAt<be<u32>>(self, 0x58u) = 0u;
+    fieldAt<u8>(self, 0x5cu) = 0u;
+    fieldAt<be<u32>>(self, 0x60u) = 0x101ad590u;
+
+    fieldAt<be<u32>>(self, 0x64u) = 0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x68u);
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x74u);
+    fieldAt<be<u32>>(self, 0x8cu) = 0u;
+    fieldAt<be<u32>>(self, 0x90u) = 0u;
+
+    const u32 actor_raw = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    fieldAt<be<u32>>(self, 0x94u) = actor_raw + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x98u) = 0x080000d5u;
+    fieldAt<u8>(self, 0x9cu) = 0u;
+    fieldAt<be<u32>>(self, 0xa0u) = 0x1013cd9cu;
+    fieldAt<be<u32>>(self, 0xa4u) = 0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0xa8u);
+    fieldAt<u8>(self, 0xb4u) = 0u;
+    fieldAt<be<u32>>(self, 0xb8u) = 0u;
+
+    fieldAt<u8>(self, 0xbcu) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 bool PriestBossCloneBulletRoot::init_(sead::Heap* heap) {
     return botw::abi::call<bool>(0x027fea28u, this, heap);
 }
@@ -61,6 +111,7 @@ bool PriestBossCloneBulletRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1013cd24u>>(type);
 }
 
+BOTW_EXPORT(0x0281326c, &PriestBossCloneBulletRoot::construct);
 BOTW_EXPORT(0x028135bc, &PriestBossCloneBulletRoot::init_);
 BOTW_EXPORT(0x028135c0, &PriestBossCloneBulletRoot::enter_);
 BOTW_EXPORT(0x028145a4, &PriestBossCloneBulletRoot::leave_);

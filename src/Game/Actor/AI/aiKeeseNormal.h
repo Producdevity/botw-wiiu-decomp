@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class KeeseNormal : public ksys::act::ai::Ai {
   public:
+    static KeeseNormal* construct(KeeseNormal* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
@@ -26,6 +27,7 @@ class KeeseNormal : public ksys::act::ai::Ai {
     be<f32> mSpeedScale{};
     u8 mStatePad2[0x4]{};
     u8 mGlowSensor[0x4]{};
+    BOTW_PAD(0x310, 0x20);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(KeeseNormal, mRoamHeightFromGlowObj_s, 0x2a4);
@@ -39,6 +41,6 @@ class KeeseNormal : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(KeeseNormal, mGlowSensor, 0x30c);
     }
 };
-BOTW_CHECK_SIZE(KeeseNormal, 0x310);
+BOTW_CHECK_SIZE(KeeseNormal, 0x330);
 
 } // namespace uking::ai

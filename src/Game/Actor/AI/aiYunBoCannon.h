@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class YunBoCannon : public ksys::act::ai::Ai {
   public:
+    static YunBoCannon* construct(YunBoCannon* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 

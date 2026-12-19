@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class RemainsWaterBulletController : public ksys::act::ai::Ai {
   public:
+    static RemainsWaterBulletController* construct(RemainsWaterBulletController* self,
+                                                   const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
@@ -29,6 +31,7 @@ class RemainsWaterBulletController : public ksys::act::ai::Ai {
     gptr<void> mRemainsWaterBattleInfo_a{};
     be<s32> mChaseBulletCounts[4]{};
     be<s32> mExplodeBulletCounts[4]{};
+    BOTW_PAD(0x90, 0x194);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(RemainsWaterBulletController, mInsideAreaRadius_s, 0x30);
@@ -47,6 +50,6 @@ class RemainsWaterBulletController : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(RemainsWaterBulletController, mExplodeBulletCounts, 0x80);
     }
 };
-BOTW_CHECK_SIZE(RemainsWaterBulletController, 0x90);
+BOTW_CHECK_SIZE(RemainsWaterBulletController, 0x224);
 
 } // namespace uking::ai

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WolfLinkNormalRoot : public ksys::act::ai::Ai {
   public:
+    static WolfLinkNormalRoot* construct(WolfLinkNormalRoot* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();
@@ -25,6 +26,7 @@ class WolfLinkNormalRoot : public ksys::act::ai::Ai {
     BOTW_PAD(0x48, 0xe4);
     u8 mField12c{};
     u8 mField12d{};
+    BOTW_PAD(0x12e, 0x12);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WolfLinkNormalRoot, mShiekSensorLeadDistance_s, 0x20);
@@ -41,6 +43,6 @@ class WolfLinkNormalRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(WolfLinkNormalRoot, mField12d, 0x12d);
     }
 };
-BOTW_CHECK_SIZE(WolfLinkNormalRoot, 0x130);
+BOTW_CHECK_SIZE(WolfLinkNormalRoot, 0x140);
 
 } // namespace uking::ai

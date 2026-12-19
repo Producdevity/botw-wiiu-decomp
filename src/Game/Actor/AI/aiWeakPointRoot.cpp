@@ -12,7 +12,54 @@ using EnemyTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 
 using DamageMgrTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10486510u, 0x10486254u, 0x101709acu>;
 using DamageSubTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104864acu, 0x1048624cu, 0x1017099cu>;
 
+#if BOTW_GUEST_LAYOUT
+void initWeakPointSlot(void* base, u32 offset, u32 vtbl) {
+    u8* slot = static_cast<u8*>(base) + offset;
+    fieldAt<be<u32>>(slot, 0x20u) = 0x1017096cu;
+    botw::abi::call<void>(0x0378dca0u, slot);
+    fieldAt<be<u32>>(slot, 0x0cu) = 0xffffffffu;
+    fieldAt<be<u32>>(slot, 0x10u) = 0xffffffffu;
+    fieldAt<be<u32>>(slot, 0x14u) = 0u;
+    fieldAt<be<u32>>(slot, 0x18u) = 0u;
+    fieldAt<u8>(slot, 0x1cu) = 0u;
+    fieldAt<be<u32>>(slot, 0x20u) = vtbl;
+}
+#endif
+
 } // namespace
+
+WeakPointRoot* WeakPointRoot::construct(WeakPointRoot* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<WeakPointRoot*>(kOperatorNew, 0xecu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x10170b30u);
+
+    for (u32 off = 0x20u; off <= 0x30u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x34u);
+
+    for (u32 off = 0x40u; off <= 0x4cu; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    fieldAt<be<u32>>(self, 0x50u) = 0x10170b08u;
+    fieldAt<u8>(self, 0x54u) = 0u;
+    fieldAt<u8>(self, 0x55u) = 0u;
+    fieldAt<u8>(self, 0x58u) = 0u;
+    fieldAt<u8>(self, 0x59u) = 0u;
+
+    initWeakPointSlot(self, 0x5cu, 0x101709ecu);
+    initWeakPointSlot(self, 0x80u, 0x10170a0cu);
+    initWeakPointSlot(self, 0xa4u, 0x10170a2cu);
+    initWeakPointSlot(self, 0xc8u, 0x10170a4cu);
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 bool WeakPointRoot::init_(sead::Heap* heap) {
     (void)heap;
@@ -46,6 +93,7 @@ bool WeakPointRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10170904u>>(type);
 }
 
+BOTW_EXPORT(0x0296da68, &WeakPointRoot::construct);
 BOTW_EXPORT(0x0296df0c, &WeakPointRoot::init_);
 BOTW_EXPORT(0x0296ed68, &WeakPointRoot::leave_);
 BOTW_EXPORT(0x0296edc0, &WeakPointRoot::loadParams_);

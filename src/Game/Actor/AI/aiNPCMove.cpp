@@ -2,6 +2,7 @@
 #include "Game/Actor/AI/aiNPCMove.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -63,7 +64,83 @@ bool safeStrEq(sead::SafeString* a, sead::SafeString* b) {
     return false;
 }
 
+#if BOTW_GUEST_LAYOUT
+void initSafeString(void* base, u32 offset) {
+    fieldAt<gptr<const void>>(base, offset) = gptr<const void>::from_raw(0x10263a00u);
+    fieldAt<gptr<const void>>(base, offset + 4u) = gptr<const void>::from_raw(0x10263910u);
+}
+
+void initVec3(void* base, u32 offset, f32 x, f32 y, f32 z) {
+    fieldAt<be<f32>>(base, offset) = x;
+    fieldAt<be<f32>>(base, offset + 4u) = y;
+    fieldAt<be<f32>>(base, offset + 8u) = z;
+}
+
+void initLinkRecord(void* base, u32 offset) {
+    fieldAt<be<u32>>(base, offset) = 0xffffffffu;
+    fieldAt<be<u32>>(base, offset + 4u) = 0xffffffffu;
+    fieldAt<be<u32>>(base, offset + 8u) = 0u;
+    fieldAt<be<u32>>(base, offset + 12u) = 0u;
+}
+#endif
+
 } // namespace
+
+NPCMove* NPCMove::construct(NPCMove* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<NPCMove*>(kOperatorNew, 0x1f0u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1012fd70u);
+
+    fieldAt<be<u32>>(self, 0x20u) = 0u;
+    initSafeString(self, 0x24u);
+    initSafeString(self, 0x2cu);
+    for (u32 off = 0x34u; off <= 0x3bu; ++off)
+        fieldAt<u8>(self, off) = 0u;
+
+    fieldAt<be<f32>>(self, 0x3cu) = 0.0f;
+    initVec3(self, 0x40u, 0.0f, 0.0f, -1.0f);
+    initVec3(self, 0x4cu, 0.0f, 0.0f, -1.0f);
+
+    for (u32 off = 0x58u; off <= 0x80u; off += 8u)
+        initSafeString(self, off);
+    for (u32 off = 0x88u; off <= 0xacu; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    fieldAt<be<u32>>(self, 0xb0u) = 0x3cu;
+    fieldAt<be<u32>>(self, 0xb4u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0xb8u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0xbcu) = 5u;
+    for (u32 off = 0xc0u; off <= 0x168u; off += 8u)
+        initSafeString(self, off);
+
+    fieldAt<be<u32>>(self, 0x194u) = 0u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x198u);
+
+    const u32 actor_raw = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    fieldAt<be<u32>>(self, 0x1a4u) = actor_raw + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x1a8u) = 0x08000009u;
+    fieldAt<u8>(self, 0x1acu) = 0u;
+    fieldAt<be<u32>>(self, 0x1b0u) = 0x1012f808u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x1b4u);
+    fieldAt<be<u32>>(self, 0x1c0u) = 0u;
+
+    fieldAt<be<u32>>(self, 0x1e4u) = 0x1012f7d8u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x1c4u);
+    initLinkRecord(self, 0x1d0u);
+    fieldAt<u8>(self, 0x1e0u) = 0u;
+    fieldAt<be<u32>>(self, 0x1e8u) = 0x01800003u;
+    fieldAt<u8>(self, 0x1ecu) = 0u;
+    fieldAt<be<u32>>(self, 0x1e4u) = 0x1012f820u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 void NPCMove::leave_() {
     auto* av = reinterpret_cast<NamedActorView*>(rawPtr(mActor));
@@ -189,6 +266,7 @@ void NPCMove::loadParams_() {
     getStaticParam(&mMoveEndASName_s, "MoveEndASName");
 }
 
+BOTW_EXPORT(0x027a6a3c, &NPCMove::construct);
 BOTW_EXPORT(0x027a71e8, &NPCMove::init_);
 BOTW_EXPORT(0x027afd18, &NPCMove::leave_);
 BOTW_EXPORT(0x027b0910, &NPCMove::checkDerivedRuntimeTypeInfo);

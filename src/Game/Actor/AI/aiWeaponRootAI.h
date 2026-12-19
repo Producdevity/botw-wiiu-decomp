@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WeaponRootAI : public ksys::act::ai::Ai {
   public:
+    static WeaponRootAI* construct(WeaponRootAI* self, const InitArg* arg);
     void calc_();
     void loadParams_();
 
@@ -24,6 +25,7 @@ class WeaponRootAI : public ksys::act::ai::Ai {
     u8 mStatePad78[0x1c]{};
     u8 mFlag94{};
     u8 mPad95[3]{};
+    BOTW_PAD(0x98, 0x10);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WeaponRootAI, mBlinkFrame_s, 0x64);
@@ -34,6 +36,6 @@ class WeaponRootAI : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(WeaponRootAI, mFlag94, 0x94);
     }
 };
-BOTW_CHECK_SIZE(WeaponRootAI, 0x98);
+BOTW_CHECK_SIZE(WeaponRootAI, 0xa8);
 
 } // namespace uking::ai

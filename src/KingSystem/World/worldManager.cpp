@@ -21,6 +21,19 @@ static constexpr u32 kWorkerMgrPushJobQueue = 0x030cb7dcu;
 struct ResLoadRequestBuf {
     u8 data[0x48];
 };
+
+void initDungeonEnvStrParam(agl::utl::Parameter<sead::FixedSafeString<32>>& param) {
+    botw::abi::call<void>(agl::utl::kParameterBaseCtor, &param);
+    param.mVtable = gptr<const void>::from_raw(0x103030d0u);
+    auto& s = param.mValue;
+    s.mStringTop = s.mBuffer;
+    s.mVtable = gptr<const void>::from_raw(0x10263950u);
+    s.mBufferSize = 32;
+    botw::abi::call<void>(0x030b0fbcu, &s);
+    s.mVtable = gptr<const void>::from_raw(0x10302b50u);
+    *botw::guest_to_host<u8>(s.mStringTop.raw()) = *botw::guest_to_host<const u8>(0x10263a00u);
+    s.mVtable = gptr<const void>::from_raw(0x10302b80u);
+}
 #endif
 } // namespace
 
@@ -42,6 +55,35 @@ WorldInfo* WorldInfo::construct(WorldInfo* self) {
     botw::abi::call<void>(kResHandleCtor, self->mHandle);
     self->mBufferSize = 0;
     self->mBufferData = nullptr;
+    return self;
+#else
+    return self;
+#endif
+}
+
+DungeonEnv* DungeonEnv::construct(DungeonEnv* self) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<DungeonEnv*>(kOperatorNew, static_cast<u32>(sizeof(DungeonEnv)));
+        if (!self)
+            return nullptr;
+    }
+    {
+        botw::GuestLocal<sead::SafeString> ext(botw::guest_rodata_cstr("dgnenv"));
+        botw::abi::call<void>(kParamIOCtor, &self->mParamIO, ext.ptr(), 0u);
+    }
+    self->mParamIO.mVtable = gptr<const void>::from_raw(0x10303210u);
+    self->mResourceVtable = gptr<const void>::from_raw(0x10302cb8u);
+    botw::abi::call<void>(kResHandleCtor, self->mHandle);
+
+    botw::abi::call<void>(agl::utl::kParameterBaseCtor, &self->mParam1d0);
+    self->mParam1d0.mVtable = gptr<const void>::from_raw(0x10302fb0u);
+
+    initDungeonEnvStrParam(self->mParam1e0);
+    initDungeonEnvStrParam(self->mParam218);
+
+    botw::abi::call<void>(agl::utl::kIParameterObjCtor, &self->mParamObj);
+    self->mParamObj.mVtable = gptr<const void>::from_raw(0x10303160u);
     return self;
 #else
     return self;
@@ -98,6 +140,7 @@ void Manager::calcManagers(sead::WorkerMgr* worker_mgr) {
 }
 
 BOTW_EXPORT(0x03671b7c, &WorldInfo::construct);
+BOTW_EXPORT(0x03671c28, &DungeonEnv::construct);
 BOTW_EXPORT(0x03677574, &Manager::loadWorldInfoRes);
 BOTW_EXPORT(0x03677d58, &Manager::calcManagers);
 

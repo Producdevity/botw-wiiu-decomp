@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NPCRunaway : public ksys::act::ai::Ai {
   public:
+    static NPCRunaway* construct(NPCRunaway* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
@@ -30,6 +31,7 @@ class NPCRunaway : public ksys::act::ai::Ai {
     u8 mStatePad4E[0x4a]{};
     u8 mField98[0x84]{};
     u8 mField11C[0x04]{};
+    BOTW_PAD(0x120, 0x48);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCRunaway, mReleaseDistance_s, 0x20);
@@ -48,6 +50,6 @@ class NPCRunaway : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NPCRunaway, mField11C, 0x11c);
     }
 };
-BOTW_CHECK_SIZE(NPCRunaway, 0x120);
+BOTW_CHECK_SIZE(NPCRunaway, 0x168);
 
 } // namespace uking::ai

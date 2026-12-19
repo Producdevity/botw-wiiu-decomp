@@ -5,6 +5,55 @@
 
 namespace uking::ai {
 
+UnarmedEnemyNoiseTarget* UnarmedEnemyNoiseTarget::construct(UnarmedEnemyNoiseTarget* self,
+                                                            const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<UnarmedEnemyNoiseTarget*>(kOperatorNew, 0x5fcu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0277e77cu, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1016ccb8u);
+
+    for (u32 off = 0x3cu; off < 0x6cu; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+
+    const be<u32> val_cb28 = botw::global_at<be<u32>, 0x1016cb28u>();
+    fieldAt<be<u32>>(self, 0x6cu) = val_cb28;
+    fieldAt<be<u32>>(self, 0x70u) = val_cb28;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x74u);
+
+    fieldAt<be<u32>>(self, 0x80u) = val_cb28;
+    fieldAt<be<u32>>(self, 0x84u) = val_cb28;
+    fieldAt<be<u32>>(self, 0x88u) = val_cb28;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x8cu);
+
+    const u32 self_addr = botw::host_to_guest(self);
+    const u32 list_head = self_addr + 0x98u;
+    fieldAt<be<u32>>(self, 0x98u) = list_head;
+    fieldAt<be<u32>>(self, 0x9cu) = list_head;
+    fieldAt<be<u32>>(self, 0xa0u) = 0u;
+
+    const u32 pool_base = self_addr + 0xb0u;
+    fieldAt<be<u32>>(self, 0xa4u) = pool_base;
+    for (u32 i = 0; i < 7u; ++i)
+        fieldAt<be<u32>>(self, 0xb0u + i * 0xa8u) = pool_base + (i + 1u) * 0xa8u;
+    fieldAt<be<u32>>(self, 0xb0u + 7u * 0xa8u) = 0u;
+    fieldAt<be<u32>>(self, 0xa8u) = pool_base;
+    fieldAt<be<u32>>(self, 0xacu) = 8u;
+
+    const be<u32> val_cb2c = botw::global_at<be<u32>, 0x1016cb2cu>();
+    fieldAt<be<u32>>(self, 0x5f0u) = val_cb28;
+    fieldAt<be<u32>>(self, 0x5f4u) = val_cb28;
+    fieldAt<be<u32>>(self, 0x5f8u) = val_cb2c;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 void UnarmedEnemyNoiseTarget::loadParams_() {
     botw::abi::call<void>(0x0277eed4u, this); // base::loadParams_
     getStaticParam(&mLostTime_s, "LostTime");
@@ -58,6 +107,7 @@ bool UnarmedEnemyNoiseTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1016ca98u>>(type);
 }
 
+BOTW_EXPORT(0x029465a8, &UnarmedEnemyNoiseTarget::construct);
 BOTW_EXPORT(0x02948d98, &UnarmedEnemyNoiseTarget::leave_);
 BOTW_EXPORT(0x02948ebc, &UnarmedEnemyNoiseTarget::loadParams_);
 

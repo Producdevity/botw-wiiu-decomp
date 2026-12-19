@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class BossBattleRoomRoot : public ksys::act::ai::Ai {
   public:
+    static BossBattleRoomRoot* construct(BossBattleRoomRoot* self, const InitArg* arg);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

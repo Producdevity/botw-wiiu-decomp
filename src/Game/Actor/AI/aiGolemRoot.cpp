@@ -5,9 +5,12 @@
 
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 #include "botw/globals.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -58,6 +61,49 @@ using GolemEnemyTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867
 }
 
 } // namespace
+
+GolemRoot* GolemRoot::construct(GolemRoot* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GolemRoot*>(detail::allocObject(0x234u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02661fe0u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x101034a0u);
+
+    detail::writeField<u32>(self, 0x1cc, 0u);
+    detail::writeField<u32>(self, 0x1d0, 0u);
+    detail::writeField<u32>(self, 0x1d4, 0u);
+    for (s32 off = 0x1d8; off <= 0x1e8; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+
+    detail::writeField<u32>(self, 0x1f0, 0u);
+    detail::writeField<u32>(self, 0x1f4, 0u);
+    detail::writeField<u32>(self, 0x1f8, detail::readGlobal<u32>(0x101033c0u));
+    detail::writeField<u32>(self, 0x1fc, 0u);
+    detail::writeField<u32>(self, 0x200, 0u);
+    detail::writeField<u32>(self, 0x204, 0u);
+
+    const u32 actor_raw = detail::readField<u32>(self, 0x0);
+    detail::writeField<u32>(self, 0x208, actor_raw + 0x3d4u);
+    detail::writeField<u32>(self, 0x20c, 0x080000aau);
+    detail::writeField<u8>(self, 0x210, 0u);
+    detail::writeGuestPtr(self, 0x214, 0x101032d8u);
+    detail::writeGuestPtr(self, 0x214, 0x10103388u);
+
+    detail::writeGuestPtr(self, 0x218, 0x101af4e8u);
+    detail::writeField<u32>(self, 0x21c, detail::readGlobal<u32>(0x101033d0u));
+
+    detail::writeField<u32>(self, 0x220, 0u);
+    detail::writeField<u32>(self, 0x224, 0u);
+    detail::writeField<u32>(self, 0x228, 0u);
+    detail::writeField<u32>(self, 0x22c, 0u);
+    detail::writeGuestPtr(self, 0x230, 0x10103300u);
+    detail::writeGuestPtr(self, 0x230, 0x10103478u);
+    return self;
+}
 
 bool GolemRoot::init_(sead::Heap* heap) {
     if (!botw::abi::call<bool>(0x02662d40u, this, heap))
@@ -166,6 +212,7 @@ void GolemRoot::loadParams_() {
     getAITreeVariable(&mGolemClimbedTime_a, "GolemClimbedTime");
 }
 
+BOTW_EXPORT(0x0266068c, &GolemRoot::construct);
 BOTW_EXPORT(0x02660ea0, &GolemRoot::init_);
 BOTW_EXPORT(0x02661424, &GolemRoot::calc_);
 BOTW_EXPORT(0x02661618, &GolemRoot::leave_);

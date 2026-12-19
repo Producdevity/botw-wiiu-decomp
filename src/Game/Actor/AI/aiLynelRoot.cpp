@@ -1,10 +1,25 @@
 #include "Game/Actor/AI/aiLynelRoot.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
 
+namespace detail = uking::action::detail;
+
 namespace {
+
+void initEmptySafeString(void* base, s32 offset) {
+    detail::writeGuestPtr(base, offset, 0x10263a00u);
+    detail::writeGuestPtr(base, offset + 4, 0x10263910u);
+}
+
+void copyMatrix34f(void* dst, u32 src_guest_addr) {
+    for (u32 i = 0; i < 12u; ++i) {
+        detail::writeField<u32>(dst, static_cast<s32>(i * 4u),
+                                detail::readGlobal<u32>(src_guest_addr + i * 4u));
+    }
+}
 
 using SpawnedActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104864c8u, 0x104864ccu, 0x10124158u>;
 
@@ -47,6 +62,58 @@ struct LynelSubView {
 BOTW_CHECK_OFFSET(LynelSubView, state100, 0x100);
 
 } // namespace
+
+LynelRoot* LynelRoot::construct(LynelRoot* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<LynelRoot*>(detail::allocObject(0x2f4u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x025e6eb4u, self, arg);
+    detail::writeGuestPtr(self, 0xc, 0x101242d4u);
+
+    detail::writeField<u32>(self, 0x130, 0u);
+    detail::writeField<u32>(self, 0x134, 0u);
+    initEmptySafeString(self, 0x138);
+    initEmptySafeString(self, 0x140);
+    initEmptySafeString(self, 0x148);
+    botw::abi::call<void>(0x0420cbd8u, detail::addOffset(self, 0x150), 3u, 8u, 0x02752d74u);
+    initEmptySafeString(self, 0x168);
+
+    for (s32 off = 0x170; off < 0x180; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    detail::writeGuestPtr(self, 0x180, 0x101adad0u);
+    for (s32 off = 0x184; off < 0x1a8; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    detail::writeGuestPtr(self, 0x1a8, 0x101240e8u);
+    detail::writeField<u8>(self, 0x1ac, 0u);
+    const u32 val_17c = detail::readGlobal<u32>(0x1012417cu);
+    const u32 val_180 = detail::readGlobal<u32>(0x10124180u);
+    detail::writeField<u32>(self, 0x1b0, val_17c);
+    detail::writeField<u32>(self, 0x1b4, val_180);
+
+    botw::abi::call<void>(0x03124ee4u, detail::addOffset(self, 0x1b8));
+    detail::writeGuestPtr(self, 0x1c4, 0x101adb04u);
+    botw::abi::call<void>(0x039886b4u, detail::addOffset(self, 0x1c8));
+    initEmptySafeString(self, 0x1e8);
+    detail::writeField<u32>(self, 0x1f0, val_17c);
+    detail::writeField<u32>(self, 0x1f4, 0u);
+    copyMatrix34f(detail::addOffset(self, 0x1f8), 0x10549864u);
+    copyMatrix34f(detail::addOffset(self, 0x228), 0x10549864u);
+
+    detail::writeField<u32>(self, 0x258, val_17c);
+    detail::writeField<u32>(self, 0x25c, detail::readGlobal<u32>(0x10124184u));
+    detail::writeField<u32>(self, 0x260, val_17c);
+    botw::abi::call<void>(0x0312496cu, detail::addOffset(self, 0x264));
+    detail::writeField<u32>(self, 0x2d8, detail::readGlobal<u32>(0x10124188u));
+
+    for (s32 off = 0x2dc; off < 0x2ec; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeGuestPtr(self, 0x2ec, 0x1012443cu);
+    return self;
+}
 
 bool LynelRoot::init_(sead::Heap* heap) {
     if (botw::abi::call<u32>(0x025e7548u, this, heap) == 0u)
@@ -205,6 +272,7 @@ bool LynelRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10124080u>>(type);
 }
 
+BOTW_EXPORT(0x02751848, &LynelRoot::construct);
 BOTW_EXPORT(0x02751f40, &LynelRoot::init_);
 BOTW_EXPORT(0x02752748, &LynelRoot::calc_);
 BOTW_EXPORT(0x02752e04, &aiHandlePendingChildChange);

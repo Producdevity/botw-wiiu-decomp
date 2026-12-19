@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionBoomerangMove.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -29,6 +30,40 @@ struct BoomerangAabb {
 BOTW_CHECK_SIZE(BoomerangAabb, 0x18);
 
 } // namespace
+
+BoomerangMove* BoomerangMove::construct(BoomerangMove* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<BoomerangMove*>(detail::allocObject(0xacu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x10027068u);
+
+    for (s32 off = 0x10; off < 0x34; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeGuestPtr(self, 0x34, 0x10263a00u);
+    detail::writeGuestPtr(self, 0x38, 0x10263910u);
+    detail::writeField<u32>(self, 0x3c, 0u);
+    detail::writeField<u32>(self, 0x40, 0u);
+    detail::writeField<u32>(self, 0x44, 0u);
+
+    const u32 f_3c = detail::readGlobal<u32>(0x10026f3cu);
+    const u32 f_40 = detail::readGlobal<u32>(0x10026f40u);
+    detail::writeField<u32>(self, 0x48, f_3c);
+    detail::writeField<u32>(self, 0x4c, f_40);
+    for (s32 off = 0x50; off < 0x8c; off += 4)
+        detail::writeField<u32>(self, off, f_40);
+
+    botw::abi::call<void>(0x03793f2cu, detail::addOffset(self, 0x8c));
+    for (u32 i = 0; i < 3u; ++i) {
+        detail::writeField<u32>(self, 0x98 + static_cast<s32>(i * 4u),
+                                detail::readGlobal<u32>(0x10549dd0u + i * 4u));
+    }
+    detail::writeField<u32>(self, 0xa4, f_40);
+    detail::writeField<u32>(self, 0xa8, f_3c);
+    return self;
+}
 
 void BoomerangMove::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -188,6 +223,7 @@ bool BoomerangMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10026eccu>>(type);
 }
 
+BOTW_EXPORT(0x0211de20, &BoomerangMove::construct);
 BOTW_EXPORT(0x021208c4, &BoomerangMove::leave_);
 BOTW_EXPORT(0x0212094c, &BoomerangMove::loadParams_);
 

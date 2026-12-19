@@ -7,6 +7,109 @@ namespace ksys::phys {
 
 namespace {
 
+#if BOTW_GUEST_LAYOUT
+static constexpr u32 kBufferedSafeStringInit = 0x030b0fbcu;
+static constexpr u32 kOSBlockMove = 0x04004fd0u;
+
+static constexpr u32 kEmptyCharAddr = 0x10263a00u;
+static constexpr u32 kEmptySafeStringAddr = 0x10549fecu;
+static constexpr u32 kZeroVec3Addr = 0x10549dd0u;
+static constexpr u32 kBufferedSafeStringVtable = 0x10263950u;
+static constexpr u32 kParamObjVtable = 0x1032f484u;
+static constexpr u32 kFixedStr32BaseVtable = 0x1032f014u;
+static constexpr u32 kFixedStr32Vtable = 0x1032f044u;
+static constexpr u32 kParamStr32Vtable = 0x1032f2f4u;
+static constexpr u32 kParamF32Vtable = 0x1032f1d4u;
+static constexpr u32 kParamS32Vtable = 0x1032f144u;
+static constexpr u32 kParamBoolVtable = 0x1032f0b4u;
+static constexpr u32 kMetaBoolAddr = 0x1032f00cu;
+static constexpr u32 kMetaS32Addr = 0x1032f00du;
+static constexpr u32 kMetaF32Addr = 0x1032f00eu;
+static constexpr u32 kMetaVec3Addr = 0x1032f00fu;
+static constexpr u32 kMetaStr32Addr = 0x1032f011u;
+static constexpr u32 kDefaultCodeNameAddr = 0x1032f39cu;
+
+inline void copySafeStringToFixed(sead::FixedSafeString<32>& dst, const sead::SafeString& src) {
+    const u32 dst_raw = dst.mStringTop.raw();
+    src.callAssureTermination();
+    const u32 src_raw = src.mStringTop.raw();
+    if (dst_raw == src_raw)
+        return;
+
+    src.callAssureTermination();
+    const u32 scan_raw = src.mStringTop.raw();
+    const u8 nul = *botw::guest_to_host<const u8>(kEmptyCharAddr);
+    s32 len = 0;
+    if (*botw::guest_to_host<const u8>(scan_raw) != nul) {
+        while (true) {
+            ++len;
+            if (len > 0x80000) {
+                len = 0;
+                break;
+            }
+            if (*botw::guest_to_host<const u8>(scan_raw + static_cast<u32>(len)) == nul)
+                break;
+        }
+    }
+    const s32 buf_size = static_cast<s32>(dst.mBufferSize);
+    if (len >= buf_size)
+        len = buf_size - 1;
+    botw::abi::call<void>(kOSBlockMove, dst_raw, src_raw, static_cast<u32>(len), 0u);
+    *botw::guest_to_host<u8>(dst_raw + static_cast<u32>(len)) = nul;
+}
+
+inline void initFixedString32(sead::FixedSafeString<32>& str, u32 final_vtable) {
+    str.mStringTop = str.mBuffer;
+    str.mVtable = gptr<const void>::from_raw(kBufferedSafeStringVtable);
+    str.mBufferSize = 32;
+    botw::abi::call<void>(kBufferedSafeStringInit, &str);
+    str.mVtable = gptr<const void>::from_raw(final_vtable);
+}
+
+void initStrParam(ShapeParamObj* obj, agl::utl::Parameter<sead::FixedSafeString<32>>& param,
+                  u32 name_addr, const sead::SafeString& default_src) {
+    botw::GuestLocal<sead::FixedSafeString<32>> default_val(sead::SafeString::NoInitTag{});
+    initFixedString32(*default_val, kFixedStr32BaseVtable);
+    copySafeStringToFixed(*default_val, default_src);
+    default_val->mVtable = gptr<const void>::from_raw(kFixedStr32Vtable);
+
+    botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(name_addr));
+    botw::abi::call<void>(agl::utl::kParameterBaseCtor, &param);
+    param.mVtable = gptr<const void>::from_raw(kParamStr32Vtable);
+    initFixedString32(param.mValue, kFixedStr32BaseVtable);
+    *botw::guest_to_host<u8>(param.mValue.mStringTop.raw()) =
+        *botw::guest_to_host<const u8>(kEmptyCharAddr);
+    param.mValue.mVtable = gptr<const void>::from_raw(kFixedStr32Vtable);
+
+    botw::GuestLocal<sead::SafeString> meta(sead::SafeString::fromGuestAddr(kMetaStr32Addr));
+    botw::abi::call<void>(agl::utl::kParameterBaseInitListNode, &param, name.ptr(), name.ptr(),
+                          meta.ptr(), obj);
+    copySafeStringToFixed(param.mValue, *default_val);
+}
+
+void initF32Param(ShapeParamObj* obj, agl::utl::Parameter<f32>& param, u32 name_addr,
+                  u32 default_addr) {
+    botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(name_addr));
+    botw::abi::call<void>(agl::utl::kParameterBaseCtor, &param);
+    param.mVtable = gptr<const void>::from_raw(kParamF32Vtable);
+    botw::GuestLocal<sead::SafeString> meta(sead::SafeString::fromGuestAddr(kMetaF32Addr));
+    botw::abi::call<void>(agl::utl::kParameterBaseInitListNode, &param, name.ptr(), name.ptr(),
+                          meta.ptr(), obj);
+    std::memcpy(&param.mValue, botw::guest_to_host<const void>(default_addr), sizeof(be<f32>));
+}
+
+void initVec3Param(ShapeParamObj* obj, agl::utl::Parameter<sead::Vector3f>& param, u32 name_addr) {
+    botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(name_addr));
+    botw::abi::call<void>(agl::utl::kParameterBaseCtor, &param);
+    param.mVtable = gptr<const void>::from_raw(ShapeParamObj::kParamVec3Vtable);
+    botw::GuestLocal<sead::SafeString> meta(sead::SafeString::fromGuestAddr(kMetaVec3Addr));
+    botw::abi::call<void>(agl::utl::kParameterBaseInitListNode, &param, name.ptr(), name.ptr(),
+                          meta.ptr(), obj);
+    std::memcpy(&param.mValue, botw::guest_to_host<const void>(kZeroVec3Addr),
+                sizeof(sead::Vector3f));
+}
+#endif
+
 inline void copyRawF32(be<f32>& dst, const be<f32>& src) {
     dst = static_cast<f32>(static_cast<f64>(static_cast<f32>(src)));
 }
@@ -18,6 +121,67 @@ inline void copyRawVec3(sead::Vector3f& dst, const sead::Vector3f& src) {
 }
 
 } // namespace
+
+ShapeParamObj* ShapeParamObj::construct(ShapeParamObj* self) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<ShapeParamObj*>(agl::utl::kOperatorNew, 0x1c4u);
+        if (!self)
+            return nullptr;
+    }
+
+    botw::abi::call<void>(agl::utl::kIParameterObjCtor, self);
+    self->mVtable = gptr<const void>::from_raw(kParamObjVtable);
+
+    const auto& empty_str = *botw::guest_to_host<const sead::SafeString>(kEmptySafeStringAddr);
+    initStrParam(self, self->shape_type, 0x1032f3f0u, empty_str);
+    initF32Param(self, self->radius, 0x1032f38cu, 0x1032f384u);
+    initF32Param(self, self->convex_radius, 0x1032f3d4u, 0x1032f388u);
+    initVec3Param(self, self->translate_0, 0x1032f3bcu);
+    initVec3Param(self, self->translate_1, 0x1032f3c8u);
+    initVec3Param(self, self->rotate, 0x1032f394u);
+
+    {
+        botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(0x1032f3fcu));
+        botw::abi::call<void>(agl::utl::kParameterBaseCtor, &self->vertex_num);
+        self->vertex_num.mVtable = gptr<const void>::from_raw(kParamS32Vtable);
+        botw::GuestLocal<sead::SafeString> meta(sead::SafeString::fromGuestAddr(kMetaS32Addr));
+        botw::abi::call<void>(agl::utl::kParameterBaseInitListNode, &self->vertex_num, name.ptr(),
+                              name.ptr(), meta.ptr(), self);
+        self->vertex_num.mValue = 0;
+    }
+
+    self->vertices.mSize = 0;
+    self->vertices.mBuffer = nullptr;
+
+    initStrParam(self, self->material, 0x1032f408u, empty_str);
+    initStrParam(self, self->sub_material, 0x1032f414u, empty_str);
+    {
+        botw::GuestLocal<sead::SafeString> default_code(
+            sead::SafeString::fromGuestAddr(kDefaultCodeNameAddr));
+        initStrParam(self, self->wall_code, 0x1032f3e4u, *default_code);
+    }
+    {
+        botw::GuestLocal<sead::SafeString> default_code(
+            sead::SafeString::fromGuestAddr(kDefaultCodeNameAddr));
+        initStrParam(self, self->floor_code, 0x1032f424u, *default_code);
+    }
+
+    {
+        botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(0x1032f3a4u));
+        botw::abi::call<void>(agl::utl::kParameterBaseCtor, &self->item_code_disable_stick);
+        self->item_code_disable_stick.mVtable = gptr<const void>::from_raw(kParamBoolVtable);
+        botw::GuestLocal<sead::SafeString> meta(sead::SafeString::fromGuestAddr(kMetaBoolAddr));
+        botw::abi::call<void>(agl::utl::kParameterBaseInitListNode, &self->item_code_disable_stick,
+                              name.ptr(), name.ptr(), meta.ptr(), self);
+        self->item_code_disable_stick.mValue = false;
+    }
+
+    return self;
+#else
+    return self;
+#endif
+}
 
 bool ShapeParamObj::parse(const agl::utl::ResParameterObj& res_obj, sead::Heap* heap) {
 #if BOTW_GUEST_LAYOUT
@@ -188,6 +352,7 @@ void ShapeParamObj::getCharacterPrism(CharacterPrismShapeParam* param) const {
     botw::abi::tail_call<void>(kGetCommonFn, this, &param->common);
 }
 
+BOTW_EXPORT(0x0389aa8c, &ShapeParamObj::construct);
 BOTW_EXPORT(0x0389ba44, &ShapeParamObj::parse);
 BOTW_EXPORT(0x0389bce0, &ShapeParamObj::getShapeType);
 BOTW_EXPORT(0x0389c180, &ShapeParamObj::getSphere);

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NPCMove : public ksys::act::ai::Ai {
   public:
+    static NPCMove* construct(NPCMove* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();
@@ -25,6 +26,7 @@ class NPCMove : public ksys::act::ai::Ai {
     be<f32> mFloat4C{};
     BOTW_PAD(0x50, 0x144);
     gptr<void> mNpc{};
+    BOTW_PAD(0x198, 0x58);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCMove, mTerritoryRange_s, 0x20);
@@ -37,6 +39,6 @@ class NPCMove : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NPCMove, mNpc, 0x194);
     }
 };
-BOTW_CHECK_SIZE(NPCMove, 0x198);
+BOTW_CHECK_SIZE(NPCMove, 0x1f0);
 
 } // namespace uking::ai

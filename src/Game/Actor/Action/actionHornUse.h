@@ -7,6 +7,7 @@ namespace uking::action {
 
 class HornUse : public ksys::act::ai::Action {
   public:
+    static HornUse* construct(HornUse* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
