@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class NPCAvoid : public ksys::act::ai::Ai {
   public:
+    static NPCAvoid* construct(NPCAvoid* self, const InitArg* arg);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

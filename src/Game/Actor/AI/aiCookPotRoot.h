@@ -8,6 +8,7 @@ namespace uking::ai {
 class CookPotRoot : public ksys::act::ai::Ai {
   public:
     static CookPotRoot* construct(CookPotRoot* self, const InitArg* arg);
+    static void destroy(CookPotRoot* self, u32 flags);
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };

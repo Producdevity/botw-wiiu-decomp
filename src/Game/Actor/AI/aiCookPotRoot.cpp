@@ -95,6 +95,34 @@ CookPotRoot* CookPotRoot::construct(CookPotRoot* self, const InitArg* arg) {
     return self;
 }
 
+void CookPotRoot::destroy(CookPotRoot* self, u32 flags) {
+    if (!self)
+        return;
+    detail::setVtable(self, 0xc, 0x100ddda8u);
+
+    if (detail::readPtr(self, 0x1c0) != nullptr) {
+        const s32 count = detail::readField<s32>(self, 0x1bc);
+        for (s32 i = 0; i < count; ++i) {
+            void* elem = detail::addOffset(detail::readPtr(self, 0x1c0), i * 0x4c);
+            detail::vcallSlot<void>(elem, 0x4, 0u, 2u);
+        }
+        void* heap = botw::abi::call<void*>(0x030a9eb8u, detail::readGlobalPtr(0x1046c8b0u),
+                                            detail::readPtr(self, 0x1c0));
+        detail::vcallSlot<void>(heap, 0xc, 6u, detail::readPtr(self, 0x1c0));
+        detail::writeField<u32>(self, 0x1bc, 0u);
+        detail::writeField<u32>(self, 0x1c0, 0u);
+    }
+
+    botw::abi::call<void>(0x0420cd64u, detail::addOffset(self, 0x240), 5u, 0x4cu, 0x02557108u, 0u,
+                          0u);
+    botw::abi::call<void>(0x0378da14u, detail::addOffset(self, 0x1e0));
+    botw::abi::call<void>(0x0420cd64u, detail::addOffset(self, 0x2c), 5u, 0x50u, 0x0255762cu, 0u,
+                          0u);
+    botw::abi::call<void>(0x037b7d90u, self, 0u);
+    if ((flags & 1u) != 0u)
+        detail::freeObject(self);
+}
+
 bool CookPotRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048b8e4u, 0x1048b8e0u, 0x100dda9cu>,
@@ -103,6 +131,7 @@ bool CookPotRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 }
 
 BOTW_EXPORT(0x025554e4, &CookPotRoot::construct);
+BOTW_EXPORT(0x02555844, &CookPotRoot::destroy);
 BOTW_EXPORT(0x02557160, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0255719c, &aiPostLeave);
 BOTW_EXPORT(0x02557648, &CookPotRoot::checkDerivedRuntimeTypeInfo);
