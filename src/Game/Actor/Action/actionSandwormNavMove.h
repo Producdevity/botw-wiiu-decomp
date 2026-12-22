@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SandwormNavMove : public ksys::act::ai::Action {
   public:
+    static void destroy(SandwormNavMove* self, u32 flags);
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

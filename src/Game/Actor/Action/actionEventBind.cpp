@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionEventBind.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -23,6 +24,27 @@ BOTW_CHECK_OFFSET(BindUnitView, mOffsetMtx, 0x3c);
 inline f32 quietF32(be<f32> v) { return static_cast<f32>(static_cast<f64>(static_cast<f32>(v))); }
 
 } // namespace
+
+EventBind* EventBind::construct(EventBind* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<EventBind*>(detail::allocObject(0xc0u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x10, 0u);
+    detail::writeField<u32>(self, 0x0c, 0x1003c604u);
+    for (s32 off = 0x14; off < 0x30; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    for (s32 off = 0x30; off < 0x48; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    botw::abi::call<void>(0x0312534cu, detail::addOffset(self, 0x48));
+    detail::writeField<u32>(self, 0xb8, 0x1003c334u);
+    detail::writeField<u32>(self, 0xbc, 0u);
+    return self;
+}
 
 void EventBind::loadParams_() {
     getDynamicParam(&mRotOffsetX_d, "RotOffsetX");
@@ -100,6 +122,7 @@ void EventBind::leave_() {
     botw::abi::call<void>(0x0379884cu, detail::ptrOf(mActor));
 }
 
+BOTW_EXPORT(0x0219a9f0, &EventBind::construct);
 BOTW_EXPORT(0x0219ab9c, &EventBind::init_);
 BOTW_EXPORT(0x0219abb0, &EventBind::enter_);
 BOTW_EXPORT(0x0219ace4, &EventBind::leave_);

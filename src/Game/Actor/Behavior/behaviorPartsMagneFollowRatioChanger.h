@@ -8,6 +8,8 @@ namespace uking::behavior {
 
 class PartsMagneFollowRatioChanger : public ksys::act::ai::Behavior {
   public:
+    static PartsMagneFollowRatioChanger* construct(PartsMagneFollowRatioChanger* self,
+                                                   const InitArg* arg);
     void calc();
     void leave();
 

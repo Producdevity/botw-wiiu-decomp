@@ -5,6 +5,35 @@
 
 namespace uking::action {
 
+PriestBossClonesSpawn* PriestBossClonesSpawn::construct(PriestBossClonesSpawn* self,
+                                                        const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<PriestBossClonesSpawn*>(0x0308e578u, 0x98u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0208bfd8u, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1008feacu);
+    detail::writeField<u32>(self, 0x60, 0x10263a00u);
+    detail::writeField<u32>(self, 0x64, 0x10263910u);
+    detail::writeField<u32>(self, 0x68, 0u);
+
+    const u32 actor_addr = detail::readField<u32>(self, 0x00);
+    detail::writeField<u8>(self, 0x74, 0u);
+    detail::writeField<u32>(self, 0x6c, actor_addr + 0x3d4u);
+    detail::writeField<u32>(self, 0x78, 0x1008fe20u);
+    detail::writeField<u32>(self, 0x70, 0x080000d5u);
+
+    detail::writeField<u32>(self, 0x78, 0x1008fe48u);
+    detail::writeField<u32>(self, 0x7c, 0u);
+    botw::abi::call<void>(0x0378dca0u, detail::fieldPtr(self, 0x80));
+    detail::writeField<u8>(self, 0x8c, 0u);
+    detail::writeField<u32>(self, 0x90, 0u);
+    detail::writeField<u8>(self, 0x95, 0u);
+    detail::writeField<u8>(self, 0x94, 0u);
+    return self;
+}
+
 void PriestBossClonesSpawn::loadParams_() {
     botw::abi::call<void>(0x0208d074u, this); // base::loadParams_
     getStaticParam(&mASNameForAITree_s, "ASNameForAITree");
@@ -65,6 +94,7 @@ void PriestBossClonesSpawn::leave_() {
     botw::abi::call<void>(0x0236370cu, this);
 }
 
+BOTW_EXPORT(0x023632c4, &PriestBossClonesSpawn::construct);
 BOTW_EXPORT(0x0236381c, &PriestBossClonesSpawn::calc_);
 BOTW_EXPORT(0x0236389c, &PriestBossClonesSpawn::leave_);
 BOTW_EXPORT(0x02363490, &PriestBossClonesSpawn::init_);

@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionFreeze.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -19,6 +20,37 @@ namespace {
 }
 
 } // namespace
+
+void Freeze::destroy(Freeze* self, u32 flags) {
+    if (!self)
+        return;
+
+    detail::writeField<u32>(self, 0x0c, 0x1005d23cu);
+    void* holder = detail::readPtr(self, 0x38);
+    if (holder != nullptr) {
+        void* obj = detail::readPtr(holder, 0x00);
+        using TargetTypeNode =
+            sead::RuntimeTypeInfo::TypeNode<0x10487b54u, 0x10488774u, 0x1005d1ccu>;
+        const auto* target_type = TargetTypeNode::get();
+        if (obj != nullptr && detail::vcallAt<u32>(obj, 0x00, 0x0c, target_type) != 0u) {
+            s32 ref_count = detail::readField<s32>(obj, 0x80);
+            if (ref_count > 0) {
+                --ref_count;
+                detail::writeField<s32>(obj, 0x80, ref_count);
+                if (ref_count <= 0) {
+                    detail::writeField<u32>(holder, 0x00, 0u);
+                    detail::vcallAt<void>(obj, 0x00, 0x1c, 3u);
+                }
+            }
+        }
+        detail::writeField<u32>(self, 0x38, 0u);
+    }
+
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x1c), 2u);
+    botw::abi::call<void>(0x030eb73cu, &self->mParams, 2u);
+    if ((flags & 1u) != 0u)
+        detail::freeObject(self);
+}
 
 bool Freeze::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -169,6 +201,7 @@ void Freeze::loadParams_() {
     getAITreeVariable(&mCRBOffsetUnit_a, "CRBOffsetUnit");
 }
 
+BOTW_EXPORT(0x022319d8, &Freeze::destroy);
 BOTW_EXPORT(0x02231d20, &Freeze::enter_);
 BOTW_EXPORT(0x022321ec, &Freeze::leave_);
 BOTW_EXPORT(0x02232a28, &Freeze::checkDerivedRuntimeTypeInfo);

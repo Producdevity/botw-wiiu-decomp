@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionSetGetFlagByActorName.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -46,6 +47,28 @@ namespace {
 }
 
 } // namespace
+
+SetGetFlagByActorName* SetGetFlagByActorName::construct(SetGetFlagByActorName* self,
+                                                        const InitArg* arg) {
+    if (!self) {
+        self = static_cast<SetGetFlagByActorName*>(detail::allocObject(0xa4u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x023a3bb0u, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1009b348u);
+    detail::writeField<u32>(self, 0x10, 0x10263a00u);
+    detail::writeField<u32>(self, 0x14, 0x10263910u);
+
+    detail::writeField<u32>(self, 0x18, detail::guestAddrOf(detail::addOffset(self, 0x24)));
+    detail::writeField<u32>(self, 0x1c, 0x10263950u);
+    detail::writeField<s32>(self, 0x20, 0x80);
+    botw::abi::call<void>(0x030b0fbcu, detail::addOffset(self, 0x18));
+    detail::writeField<u32>(self, 0x1c, 0x1009b1ecu);
+    detail::writeField<u8>(self, 0x24, detail::readGlobal<u8>(0x10263a00u));
+    detail::writeField<u32>(self, 0x1c, 0x1009b21cu);
+    return self;
+}
 
 bool SetGetFlagByActorName::oneShot_() {
 #if BOTW_GUEST_LAYOUT
@@ -162,6 +185,7 @@ void SetGetFlagByActorName::loadParams_() {
     getDynamicParam(&mActorName_d, "ActorName");
 }
 
+BOTW_EXPORT(0x023a5020, &SetGetFlagByActorName::construct);
 BOTW_EXPORT(0x023a51ac, &SetGetFlagByActorName::oneShot_);
 BOTW_EXPORT(0x023a57b4, &SetGetFlagByActorName::loadParams_);
 BOTW_EXPORT(0x023a57b0, &SetGetFlagByActorName::init_);

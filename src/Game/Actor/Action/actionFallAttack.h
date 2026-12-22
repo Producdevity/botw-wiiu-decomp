@@ -7,6 +7,7 @@ namespace uking::action {
 
 class FallAttack : public ksys::act::ai::Action {
   public:
+    static FallAttack* construct(FallAttack* self, const InitArg* arg);
     bool isFinished() const;
     void calc_();
     void loadParams_();

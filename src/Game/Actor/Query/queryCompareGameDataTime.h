@@ -8,6 +8,7 @@ namespace uking::query {
 
 class CompareGameDataTime : public ksys::act::ai::Query {
   public:
+    static CompareGameDataTime* construct(CompareGameDataTime* self, const InitArg* arg);
     s32 doQuery();
     void loadParams();
     void loadParams(const evfl::QueryArg& arg);

@@ -2,8 +2,32 @@
 #include "Game/Actor/Action/actionStalEnemyDie.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+StalEnemyDie* StalEnemyDie::construct(StalEnemyDie* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<StalEnemyDie*>(detail::allocObject(0x54u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x100a85a8u);
+    for (s32 off = 0x10; off < 0x20; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    for (s32 off = 0x20; off < 0x40; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    detail::writeField<u8>(self, 0x40, 0u);
+    const u32 init_val = detail::readGlobal<u32>(0x100a84f8u);
+    detail::writeField<u32>(self, 0x44, init_val);
+    detail::writeField<u32>(self, 0x48, init_val);
+    detail::writeField<u32>(self, 0x4c, init_val);
+    detail::writeField<u8>(self, 0x50, 0u);
+    return self;
+}
 
 bool StalEnemyDie::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -59,6 +83,7 @@ void StalEnemyDie::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+BOTW_EXPORT(0x023f29d8, &StalEnemyDie::construct);
 BOTW_EXPORT(0x023f2e58, &StalEnemyDie::enter_);
 BOTW_EXPORT(0x023f3a7c, &StalEnemyDie::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023f2b24, &ksys::act::ai::ActionBase::destroyActionDefault);

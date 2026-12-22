@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class ReuseBulletPartsRoot : public ksys::act::ai::Ai {
   public:
+    static ReuseBulletPartsRoot* construct(ReuseBulletPartsRoot* self, const InitArg* arg);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

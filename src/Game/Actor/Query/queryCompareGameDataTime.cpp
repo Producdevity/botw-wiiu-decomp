@@ -1,7 +1,11 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Query/queryCompareGameDataTime.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::query {
+
+namespace detail = uking::action::detail;
 
 namespace {
 #if BOTW_GUEST_LAYOUT
@@ -14,6 +18,21 @@ BOTW_CHECK_OFFSET(GameDataMgrIntView, mIntFlagMgrHolder, 0x700);
 BOTW_CHECK_OFFSET(GameDataMgrIntView, mFlagByte, 0x704);
 #endif
 } // namespace
+
+CompareGameDataTime* CompareGameDataTime::construct(CompareGameDataTime* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<CompareGameDataTime*>(detail::allocObject(0x40u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kQueryCtor, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1019813cu);
+    for (s32 off = 0x10; off < 0x40; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    return self;
+}
 
 s32 CompareGameDataTime::doQuery() {
 #if BOTW_GUEST_LAYOUT
@@ -70,6 +89,7 @@ void CompareGameDataTime::loadParams(const evfl::QueryArg& arg) {
     loadString(arg.param_accessor, "GameDataIntMilliB");
 }
 
+BOTW_EXPORT(0x02a82d18, &CompareGameDataTime::construct);
 BOTW_EXPORT(0x02a82ec8, &CompareGameDataTime::doQuery);
 BOTW_EXPORT_OVERLOAD(0x02a83068, void (CompareGameDataTime::*)(const evfl::QueryArg&),
                      &CompareGameDataTime::loadParams);

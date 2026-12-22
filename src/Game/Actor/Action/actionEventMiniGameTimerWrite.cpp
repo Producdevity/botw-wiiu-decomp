@@ -5,6 +5,28 @@
 
 namespace uking::action {
 
+EventMiniGameTimerWrite* EventMiniGameTimerWrite::construct(EventMiniGameTimerWrite* self,
+                                                            const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<EventMiniGameTimerWrite*>(
+            0x0308e578u, static_cast<u32>(sizeof(EventMiniGameTimerWrite)));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1003f078u);
+    for (s32 off = 0x10; off <= 0x20; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+#if !BOTW_GUEST_LAYOUT
+    self->mGameDataIntNameMintues_d.mStringTop = "";
+    self->mGameDataIntNameSeconds_d.mStringTop = "";
+    self->mGameDataIntNameMiliseconds_d.mStringTop = "";
+#endif
+    return self;
+}
+
 void EventMiniGameTimerWrite::loadParams_() {
     getDynamicParam(&mGameDataIntNameMintues_d, "GameDataIntNameMintues");
     getDynamicParam(&mGameDataIntNameSeconds_d, "GameDataIntNameSeconds");
@@ -46,6 +68,7 @@ bool EventMiniGameTimerWrite::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1003efe8u>>(type);
 }
 
+BOTW_EXPORT(0x021a9f64, &EventMiniGameTimerWrite::construct);
 BOTW_EXPORT(0x021aa218, &EventMiniGameTimerWrite::loadParams_);
 
 BOTW_EXPORT(0x021aa060, &ksys::act::ai::ActionBase::destroyActionDefault);

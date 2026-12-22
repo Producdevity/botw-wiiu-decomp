@@ -7,6 +7,7 @@ namespace uking::action {
 
 class EventMiniGameTimerWrite : public ksys::act::ai::Action {
   public:
+    static EventMiniGameTimerWrite* construct(EventMiniGameTimerWrite* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     bool oneShot_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

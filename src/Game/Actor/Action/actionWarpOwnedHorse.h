@@ -7,6 +7,8 @@ namespace uking::action {
 
 class WarpOwnedHorse : public ksys::act::ai::Action {
   public:
+    static WarpOwnedHorse* construct(WarpOwnedHorse* self, const InitArg* arg);
+    bool oneShot_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(WarpOwnedHorse, 0x10);

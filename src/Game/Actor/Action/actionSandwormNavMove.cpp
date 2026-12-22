@@ -2,8 +2,44 @@
 #include "Game/Actor/Action/actionSandwormNavMove.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "botw/globals.h"
 
 namespace uking::action {
+
+void SandwormNavMove::destroy(SandwormNavMove* self, u32 flags) {
+    if (!self)
+        return;
+
+    detail::writeField<u32>(self, 0x0c, 0x10098154u);
+    if (u8* holder = detail::readPtr<u8>(self, 0x98); holder != nullptr) {
+        u8* obj = detail::readPtr<u8>(holder, 0x0);
+        if (detail::readGlobal<u32>(0x104877e8u) == 0u) {
+            detail::writeGlobal<u32>(0x104877e8u, 1u);
+            detail::writeGlobal<u32>(0x104877e4u, 0x100980b0u);
+        }
+        if (obj != nullptr &&
+            detail::vcallAt<u32>(obj, 0x0, 0x0c, botw::global_ptr_at<u8, 0x104877e4u>()) == 0u) {
+            obj = nullptr;
+        }
+        if (obj != nullptr) {
+            s32 ref = detail::readField<s32>(obj, 0xac);
+            if (ref > 0) {
+                --ref;
+                detail::writeField<s32>(obj, 0xac, ref);
+                if (ref <= 0) {
+                    u8* holder2 = detail::readPtr<u8>(self, 0x98);
+                    detail::writeField<u32>(holder2, 0x0, 0u);
+                    detail::vcallAt<void>(obj, 0x0, 0x1c, 3u);
+                }
+            }
+        }
+        detail::writeField<u32>(self, 0x98, 0u);
+    }
+
+    botw::abi::call<void>(0x02307e58u, self, 0u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(0x0308e6d0u, self);
+}
 
 bool SandwormNavMove::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -390,6 +426,7 @@ bool SandwormNavMove::init_(sead::Heap* heap) {
     }
 }
 
+BOTW_EXPORT(0x02396b2c, &SandwormNavMove::destroy);
 BOTW_EXPORT(0x02396c48, &SandwormNavMove::init_);
 BOTW_EXPORT(0x023972d8, &SandwormNavMove::loadParams_);
 BOTW_EXPORT(0x023972d4, &SandwormNavMove::leave_);

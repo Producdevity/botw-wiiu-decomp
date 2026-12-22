@@ -1,7 +1,11 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Behavior/behaviorPartsMagneFollowRatioChanger.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::behavior {
+
+namespace detail = uking::action::detail;
 
 namespace {
 #if BOTW_GUEST_LAYOUT
@@ -88,6 +92,28 @@ void sendRatioChange(PartsMagneFollowRatioChanger* self, ksys::act::Actor* actor
 #endif
 } // namespace
 
+PartsMagneFollowRatioChanger*
+PartsMagneFollowRatioChanger::construct(PartsMagneFollowRatioChanger* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<PartsMagneFollowRatioChanger*>(detail::allocObject(0x34u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x030ff6a0u, self, arg);
+    detail::writeField<u32>(self, 0x10, 0x1017f11cu);
+    detail::writeField<u32>(self, 0x14, 0u);
+    detail::writeField<u32>(self, 0x18, 0x10263a00u);
+    detail::writeField<u32>(self, 0x1c, 0x10263910u);
+
+    const u32 actor_addr = detail::readField<u32>(self, 0x00);
+    detail::writeField<u32>(self, 0x20, actor_addr + 0x3d4u);
+    detail::writeField<u32>(self, 0x24, 0x080000b1u);
+    detail::writeField<u8>(self, 0x28, 0u);
+    detail::writeField<u32>(self, 0x2c, 0x1017f0acu);
+    detail::writeField<u32>(self, 0x30, detail::readGlobal<u32>(0x1017f0f4u));
+    return self;
+}
+
 void PartsMagneFollowRatioChanger::calc() {
 #if BOTW_GUEST_LAYOUT
     sendRatioChange(this, mActor.get(), &mPartsName, reinterpret_cast<u8*>(this) + 0x20u,
@@ -102,6 +128,7 @@ void PartsMagneFollowRatioChanger::leave() {
 #endif
 }
 
+BOTW_EXPORT(0x029cd178, &PartsMagneFollowRatioChanger::construct);
 BOTW_EXPORT(0x029cd2d0, &PartsMagneFollowRatioChanger::calc);
 BOTW_EXPORT(0x029cd488, &PartsMagneFollowRatioChanger::leave);
 

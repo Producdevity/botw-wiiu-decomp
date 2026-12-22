@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionAssassinBossIronBallAttack.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -34,6 +35,24 @@ void initFixedString32(FixedString32* str) {
 }
 
 } // namespace
+
+AssassinBossIronBallAttack* AssassinBossIronBallAttack::construct(AssassinBossIronBallAttack* self,
+                                                                  const InitArg* arg) {
+    if (!self) {
+        self = static_cast<AssassinBossIronBallAttack*>(detail::allocObject(0x34u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1001e1b0u);
+    detail::writeField<u32>(self, 0x10, 0u);
+    detail::writeField<u32>(self, 0x14, 0u);
+    detail::writeField<u32>(self, 0x18, 0x10263a00u);
+    detail::writeField<u32>(self, 0x1c, 0x10263910u);
+    for (s32 off = 0x20; off < 0x34; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    return self;
+}
 
 void AssassinBossIronBallAttack::destroy(AssassinBossIronBallAttack* self, u32 flags) {
     if (self == nullptr)
@@ -103,6 +122,7 @@ void AssassinBossIronBallAttack::enter_(ksys::act::ai::InlineParamPack* params) 
     botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x100ce764u), params);
 }
 
+BOTW_EXPORT(0x020ef940, &AssassinBossIronBallAttack::construct);
 BOTW_EXPORT(0x020efa3c, &AssassinBossIronBallAttack::destroy);
 BOTW_EXPORT(0x024f1cb0, &AssassinBossIronBallAttack::enter_);
 BOTW_EXPORT(0x020f0540, &AssassinBossIronBallAttack::loadParams_);

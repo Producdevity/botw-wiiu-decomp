@@ -23,6 +23,28 @@ f32 quietCopyF32(be<f32> src) { return static_cast<f32>(static_cast<f64>(static_
 
 } // namespace
 
+AssassinRoot* AssassinRoot::construct(AssassinRoot* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<AssassinRoot*>(kOperatorNew, 0x7e0u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x027b80bcu, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x100d14e8u);
+    fieldAt<be<u32>>(self, 0x1a0u) = 0u;
+    for (u32 off = 0x1a4u; off <= 0x1c4u; off += 8u) {
+        fieldAt<be<u32>>(self, off) = 0x10263a00u;
+        fieldAt<be<u32>>(self, off + 4u) = 0x10263910u;
+    }
+    botw::abi::call<void>(0x033a7b98u, reinterpret_cast<u8*>(self) + 0x1ccu);
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 void AssassinRoot::calc_() {
     botw::abi::call<void>(0x027ba8d0u, this);
     auto* actor = reinterpret_cast<const AssassinActorPosView*>(rawPtr(mActor));
@@ -60,6 +82,7 @@ bool AssassinRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 
 bool AssassinRoot::hasPreDeleteCb() { return true; }
 
+BOTW_EXPORT(0x0250162c, &AssassinRoot::construct);
 BOTW_EXPORT(0x025018d4, &AssassinRoot::calc_);
 BOTW_EXPORT(0x02501994, &AssassinRoot::loadParams_);
 

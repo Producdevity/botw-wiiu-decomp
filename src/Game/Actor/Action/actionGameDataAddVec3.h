@@ -7,6 +7,7 @@ namespace uking::action {
 
 class GameDataAddVec3 : public ksys::act::ai::Action {
   public:
+    static GameDataAddVec3* construct(GameDataAddVec3* self, const InitArg* arg);
     bool oneShot_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

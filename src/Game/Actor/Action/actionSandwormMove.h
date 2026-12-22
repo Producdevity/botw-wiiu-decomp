@@ -7,6 +7,8 @@ namespace uking::action {
 
 class SandwormMove : public ksys::act::ai::Action {
   public:
+    static void destroy(SandwormMove* self, u32 flags);
+
     bool init_(sead::Heap* heap);
     bool isChangeable() const;
     void leave_();

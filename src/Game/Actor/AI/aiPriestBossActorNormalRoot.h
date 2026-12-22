@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class PriestBossActorNormalRoot : public ksys::act::ai::Ai {
   public:
+    static PriestBossActorNormalRoot* construct(PriestBossActorNormalRoot* self,
+                                                const InitArg* arg);
     void leave_();
 };
 

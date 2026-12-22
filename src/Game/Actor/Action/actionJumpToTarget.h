@@ -7,6 +7,7 @@ namespace uking::action {
 
 class JumpToTarget : public ksys::act::ai::Action {
   public:
+    static JumpToTarget* construct(JumpToTarget* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();

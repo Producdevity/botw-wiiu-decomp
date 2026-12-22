@@ -8,6 +8,7 @@ namespace uking::query {
 
 class CountFlag4 : public ksys::act::ai::Query {
   public:
+    static CountFlag4* construct(CountFlag4* self, const InitArg* arg);
     s32 doQuery();
     void loadParams();
     void loadParams(const evfl::QueryArg& arg);

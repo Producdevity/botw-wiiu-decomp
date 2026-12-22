@@ -7,6 +7,8 @@ namespace uking::action {
 
 class GameDataSubInt : public ksys::act::ai::Action {
   public:
+    static GameDataSubInt* construct(GameDataSubInt* self, const InitArg* arg);
+    bool oneShot_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

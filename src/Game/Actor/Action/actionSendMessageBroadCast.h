@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SendMessageBroadCast : public ksys::act::ai::Action {
   public:
+    static SendMessageBroadCast* construct(SendMessageBroadCast* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void calc_();
     void leave_();

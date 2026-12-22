@@ -7,8 +7,10 @@ namespace uking::action {
 
 class DamageField : public ksys::act::ai::Action {
   public:
+    static DamageField* construct(DamageField* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void leave_();
     void loadParams_();
 
   protected:
@@ -18,6 +20,7 @@ class DamageField : public ksys::act::ai::Action {
     gptr<const be<bool>> mIsUseCollisionInfo_s{};
     sead::SafeString mRigidBodyName_s{};
     sead::SafeString mCollisionInfoName_s{};
+    BOTW_PAD(0x30, 0x14);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DamageField, mFieldType_s, 0x10);
@@ -28,6 +31,6 @@ class DamageField : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(DamageField, mCollisionInfoName_s, 0x28);
     }
 };
-BOTW_CHECK_SIZE(DamageField, 0x30);
+BOTW_CHECK_SIZE(DamageField, 0x44);
 
 } // namespace uking::action

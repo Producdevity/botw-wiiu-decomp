@@ -7,6 +7,8 @@ namespace uking::action {
 
 class Freeze : public ksys::act::ai::Action {
   public:
+    static void destroy(Freeze* self, u32 flags);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();

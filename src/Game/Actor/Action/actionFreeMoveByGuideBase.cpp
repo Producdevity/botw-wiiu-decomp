@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 #include "math/seadVector.h"
 
 namespace uking::action {
@@ -36,6 +37,26 @@ namespace {
 }
 
 } // namespace
+
+FreeMoveByGuideBase* FreeMoveByGuideBase::construct(FreeMoveByGuideBase* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<FreeMoveByGuideBase*>(detail::allocObject(0xa8u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1005c448u);
+    for (s32 off = 0x10; off <= 0x20; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    for (s32 off = 0x24; off <= 0x2c; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    detail::writeField<u32>(self, 0x34, 0u);
+    detail::writeField<u32>(self, 0x38, 0u);
+    botw::abi::call<void>(0x03793f2cu, detail::addOffset(self, 0x6c));
+    return self;
+}
 
 void FreeMoveByGuideBase::calc_() {
     void* sub_f4 = detail::readPtr(detail::ptrOf(mActor), 0xf4);
@@ -185,6 +206,7 @@ void FreeMoveByGuideBase::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+BOTW_EXPORT(0x0222b600, &FreeMoveByGuideBase::construct);
 BOTW_EXPORT(0x0222b778, &FreeMoveByGuideBase::enter_);
 BOTW_EXPORT(0x0222c210, &FreeMoveByGuideBase::calc_);
 BOTW_EXPORT(0x0222ce34, &FreeMoveByGuideBase::checkDerivedRuntimeTypeInfo);

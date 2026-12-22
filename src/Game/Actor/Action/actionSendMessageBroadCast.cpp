@@ -2,8 +2,33 @@
 #include "Game/Actor/Action/actionSendMessageBroadCast.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+SendMessageBroadCast* SendMessageBroadCast::construct(SendMessageBroadCast* self,
+                                                      const InitArg* arg) {
+    if (!self) {
+        self = static_cast<SendMessageBroadCast*>(detail::allocObject(0x44u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0239a0ecu, self, arg);
+    detail::writeField<u32>(self, 0x14, 0u);
+    detail::writeField<u32>(self, 0x0c, 0x10098de8u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x18));
+
+    void* actor = detail::readPtr(self, 0x0);
+    detail::writeField<u8>(self, 0x2c, 0u);
+    detail::writeField<u32>(self, 0x24, detail::guestAddrOf(actor) + 0x3d4u);
+    detail::writeField<u32>(self, 0x30, 0x10098d98u);
+    detail::writeField<u32>(self, 0x28, 0x08000040u);
+    detail::writeField<u32>(self, 0x30, 0x10098db0u);
+
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x34));
+    detail::writeField<u32>(self, 0x40, 0u);
+    return self;
+}
 
 bool SendMessageBroadCast::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -33,6 +58,7 @@ void SendMessageBroadCast::loadParams_() {
     getStaticParam(&mMsgType_s, "MsgType");
 }
 
+BOTW_EXPORT(0x0239aa8c, &SendMessageBroadCast::construct);
 BOTW_EXPORT(0x0239ad6c, &SendMessageBroadCast::loadParams_);
 BOTW_EXPORT(0x0239ac3c, &SendMessageBroadCast::init_);
 BOTW_EXPORT(0x0239ad00, &SendMessageBroadCast::calc_);

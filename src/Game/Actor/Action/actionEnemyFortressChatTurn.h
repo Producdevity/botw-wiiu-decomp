@@ -7,6 +7,7 @@ namespace uking::action {
 
 class EnemyFortressChatTurn : public ksys::act::ai::Action {
   public:
+    static EnemyFortressChatTurn* construct(EnemyFortressChatTurn* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

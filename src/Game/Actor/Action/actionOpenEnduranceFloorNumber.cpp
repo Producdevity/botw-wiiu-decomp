@@ -2,8 +2,25 @@
 #include "Game/Actor/Action/actionOpenEnduranceFloorNumber.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+OpenEnduranceFloorNumber* OpenEnduranceFloorNumber::construct(OpenEnduranceFloorNumber* self,
+                                                              const InitArg* arg) {
+    if (!self) {
+        self = static_cast<OpenEnduranceFloorNumber*>(detail::allocObject(0x30u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1008bdf0u);
+    for (s32 off = 0x10; off < 0x30; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    return self;
+}
 
 void OpenEnduranceFloorNumber::loadParams_() {
     getStaticParam(&mMstxt_s, "Mstxt");
@@ -45,6 +62,7 @@ void OpenEnduranceFloorNumber::calc_() {
     detail::setFinished(this);
 }
 
+BOTW_EXPORT(0x0234aab4, &OpenEnduranceFloorNumber::construct);
 BOTW_EXPORT(0x0234aef0, &OpenEnduranceFloorNumber::calc_);
 BOTW_EXPORT(0x0234af90, &OpenEnduranceFloorNumber::loadParams_);
 

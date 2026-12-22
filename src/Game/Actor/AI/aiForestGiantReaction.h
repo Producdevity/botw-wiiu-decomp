@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class ForestGiantReaction : public ksys::act::ai::Ai {
   public:
+    static ForestGiantReaction* construct(ForestGiantReaction* self, const InitArg* arg);
+
     void loadParams_();
 
     bool init_(sead::Heap* heap);

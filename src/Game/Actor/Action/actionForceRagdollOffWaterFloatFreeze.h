@@ -7,6 +7,8 @@ namespace uking::action {
 
 class ForceRagdollOffWaterFloatFreeze : public ksys::act::ai::Action {
   public:
+    static void destroy(ForceRagdollOffWaterFloatFreeze* self, u32 flags);
+
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

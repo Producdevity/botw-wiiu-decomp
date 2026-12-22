@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PulleyChainASControl : public ksys::act::ai::Action {
   public:
+    static PulleyChainASControl* construct(PulleyChainASControl* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void loadParams_();

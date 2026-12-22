@@ -7,6 +7,7 @@ namespace uking::action {
 
 class BackseatKorokWait : public ksys::act::ai::Action {
   public:
+    static BackseatKorokWait* construct(BackseatKorokWait* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
@@ -19,6 +20,7 @@ class BackseatKorokWait : public ksys::act::ai::Action {
     sead::SafeString mAppearASName_s{};
     sead::SafeString mDisappearASName_s{};
     sead::SafeString mPlacementType_m{};
+    BOTW_PAD(0x38, 0x04);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(BackseatKorokWait, mAppearDist_s, 0x10);
@@ -29,6 +31,6 @@ class BackseatKorokWait : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(BackseatKorokWait, mPlacementType_m, 0x30);
     }
 };
-BOTW_CHECK_SIZE(BackseatKorokWait, 0x38);
+BOTW_CHECK_SIZE(BackseatKorokWait, 0x3c);
 
 } // namespace uking::action

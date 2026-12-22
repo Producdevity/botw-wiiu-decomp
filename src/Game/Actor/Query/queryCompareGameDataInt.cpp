@@ -1,7 +1,11 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Query/queryCompareGameDataInt.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::query {
+
+namespace detail = uking::action::detail;
 
 namespace {
 #if BOTW_GUEST_LAYOUT
@@ -35,6 +39,21 @@ bool safeStringEquals(const sead::SafeString& lhs, const sead::SafeString& rhs, 
 }
 #endif
 } // namespace
+
+CompareGameDataInt* CompareGameDataInt::construct(CompareGameDataInt* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<CompareGameDataInt*>(detail::allocObject(0x28u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0314b124u, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x10197e08u);
+    for (s32 off = 0x10; off <= 0x20; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    return self;
+}
 
 s32 CompareGameDataInt::doQuery() {
 #if BOTW_GUEST_LAYOUT
@@ -134,6 +153,7 @@ void CompareGameDataInt::loadParams(const evfl::QueryArg& arg) {
     loadString(arg.param_accessor, "GameDataIntName_B");
 }
 
+BOTW_EXPORT(0x02a81c08, &CompareGameDataInt::construct);
 BOTW_EXPORT(0x02a81d58, &CompareGameDataInt::doQuery);
 BOTW_EXPORT_OVERLOAD(0x02a822c4, void (CompareGameDataInt::*)(const evfl::QueryArg&),
                      &CompareGameDataInt::loadParams);

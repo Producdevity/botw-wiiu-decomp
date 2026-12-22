@@ -1,7 +1,24 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionJumpToTarget.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::action {
+
+JumpToTarget* JumpToTarget::construct(JumpToTarget* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<JumpToTarget*>(detail::allocObject(0x88u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x022c0478u, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x100745b8u);
+    for (s32 off = 0x70; off <= 0x80; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    return self;
+}
 
 void JumpToTarget::loadParams_() {
     botw::abi::call<void>(0x022c0f2cu, this); // base::loadParams_
@@ -27,6 +44,7 @@ void JumpToTarget::enter_(ksys::act::ai::InlineParamPack* params) {
 void JumpToTarget::calc_() { botw::abi::tail_call<void>(0x022c0b94u, this); }
 void JumpToTarget::leave_() { botw::abi::tail_call<void>(0x022c0f24u, this); }
 
+BOTW_EXPORT(0x022bff5c, &JumpToTarget::construct);
 BOTW_EXPORT(0x022c00ac, &JumpToTarget::init_);
 BOTW_EXPORT(0x022c00b0, &JumpToTarget::enter_);
 BOTW_EXPORT(0x022c00b4, &JumpToTarget::calc_);

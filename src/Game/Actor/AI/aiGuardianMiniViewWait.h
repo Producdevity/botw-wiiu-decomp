@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GuardianMiniViewWait : public ksys::act::ai::Ai {
   public:
+    static GuardianMiniViewWait* construct(GuardianMiniViewWait* self, const InitArg* arg);
     void loadParams_();
 
     void leave_();

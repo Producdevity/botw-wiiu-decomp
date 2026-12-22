@@ -2,8 +2,11 @@
 #include "Game/Actor/AI/aiNpcMoveToAnchor.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -13,6 +16,23 @@ struct AnchorParamPack {
 };
 
 } // namespace
+
+NpcMoveToAnchor* NpcMoveToAnchor::construct(NpcMoveToAnchor* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<NpcMoveToAnchor*>(detail::allocObject(0x58u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1012ff80u);
+    detail::writeField<u32>(self, 0x20, 0u);
+    detail::writeField<u32>(self, 0x24, 0u);
+    for (s32 off = 0x28; off <= 0x38; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    return self;
+}
 
 void NpcMoveToAnchor::loadParams_() {
     getDynamicParam(&mIsTurnToAnchorDir_d, "IsTurnToAnchorDir");
@@ -71,6 +91,7 @@ bool NpcMoveToAnchor::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1012fe80u>>(type);
 }
 
+BOTW_EXPORT(0x027b0b4c, &NpcMoveToAnchor::construct);
 BOTW_EXPORT(0x027b13f4, &NpcMoveToAnchor::loadParams_);
 
 BOTW_EXPORT(0x027b0c74, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);

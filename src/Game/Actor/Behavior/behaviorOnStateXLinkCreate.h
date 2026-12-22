@@ -8,6 +8,8 @@ namespace uking::behavior {
 
 class OnStateXLinkCreate : public ksys::act::ai::Behavior {
   public:
+    static OnStateXLinkCreate* construct(OnStateXLinkCreate* self, const InitArg* arg);
+
     void enter();
 
   protected:

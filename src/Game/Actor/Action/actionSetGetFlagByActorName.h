@@ -7,6 +7,8 @@ namespace uking::action {
 
 class SetGetFlagByActorName : public ksys::act::ai::Action {
   public:
+    static SetGetFlagByActorName* construct(SetGetFlagByActorName* self, const InitArg* arg);
+
     bool init_(sead::Heap* heap);
     bool oneShot_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class LinkageEnemyNormal : public ksys::act::ai::Ai {
   public:
+    static LinkageEnemyNormal* construct(LinkageEnemyNormal* self, const InitArg* arg);
     void loadParams_();
     bool init_(sead::Heap* heap);
     void leave_();

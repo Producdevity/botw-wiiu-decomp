@@ -1,8 +1,11 @@
 #include "Game/Actor/AI/aiSleepBedRoot.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -13,6 +16,29 @@ struct MsgMgrView {
 BOTW_CHECK_OFFSET(MsgMgrView, receiver20, 0x20);
 
 } // namespace
+
+SleepBedRoot* SleepBedRoot::construct(SleepBedRoot* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<SleepBedRoot*>(detail::allocObject(0x1b8u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1015bc08u);
+    detail::writeField<u32>(self, 0x40, 0x1015b9b4u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x20));
+    detail::writeField<u32>(self, 0x2c, 0xffffffffu);
+    detail::writeField<u32>(self, 0x30, 0xffffffffu);
+    detail::writeField<u32>(self, 0x34, 0u);
+    detail::writeField<u32>(self, 0x38, 0u);
+    detail::writeField<u8>(self, 0x3c, 0u);
+    detail::writeField<u8>(self, 0x48, 0u);
+    detail::writeField<u32>(self, 0x44, 0x0180000bu);
+    detail::writeField<u32>(self, 0x40, 0x101ad020u);
+    detail::writeField<u32>(self, 0x40, 0x1015b9d4u);
+    botw::abi::call<void>(0x031e004cu, detail::addOffset(self, 0x4c));
+    return self;
+}
 
 void SleepBedRoot::calc_() {
     auto* actor = rawPtr(mActor);
@@ -46,6 +72,7 @@ bool SleepBedRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1015b984u>>(type);
 }
 
+BOTW_EXPORT(0x028e7220, &SleepBedRoot::construct);
 BOTW_EXPORT(0x028e7458, &SleepBedRoot::calc_);
 BOTW_EXPORT(0x028e7574, &SleepBedRoot::leave_);
 BOTW_EXPORT(0x028e7d6c, &aiHandlePendingChildChange);

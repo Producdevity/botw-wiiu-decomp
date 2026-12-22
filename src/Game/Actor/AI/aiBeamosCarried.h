@@ -16,6 +16,7 @@ class BeamosCarried : public ksys::act::ai::Ai {
     BOTW_CHECK_OFFSET(SharedCarryData, mSubData, 0x4);
     BOTW_CHECK_OFFSET(SharedCarryData, mRefCount, 0x10);
 
+    static void destroy(BeamosCarried* self, u32 flags);
     bool init_(void* heap);
     bool updateForPreDelete();
     void leave_();

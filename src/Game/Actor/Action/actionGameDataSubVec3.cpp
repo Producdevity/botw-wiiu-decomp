@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionGameDataSubVec3.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -23,6 +24,21 @@ BOTW_CHECK_OFFSET(Vec3Pair, mSrc, 0x00);
 BOTW_CHECK_OFFSET(Vec3Pair, mDst, 0x0c);
 
 } // namespace
+
+GameDataSubVec3* GameDataSubVec3::construct(GameDataSubVec3* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GameDataSubVec3*>(detail::allocObject(0x28u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1005e474u);
+    for (s32 off = 0x10; off <= 0x20; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    return self;
+}
 
 bool GameDataSubVec3::oneShot_() {
     auto* gdMgr = detail::readGlobalPtr<GameDataMgrView>(0x1046d5b0u);
@@ -66,6 +82,7 @@ bool GameDataSubVec3::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005e400u>>(type);
 }
 
+BOTW_EXPORT(0x02238370, &GameDataSubVec3::construct);
 BOTW_EXPORT(0x0223846c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022384c0, &GameDataSubVec3::oneShot_);
 BOTW_EXPORT(0x022385e0, &GameDataSubVec3::loadParams_);

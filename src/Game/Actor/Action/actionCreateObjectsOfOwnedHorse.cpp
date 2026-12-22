@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionCreateObjectsOfOwnedHorse.h"
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -18,6 +19,22 @@ u32 readSpawnInfo() {
 }
 
 } // namespace
+
+CreateObjectsOfOwnedHorse* CreateObjectsOfOwnedHorse::construct(CreateObjectsOfOwnedHorse* self,
+                                                                const InitArg* arg) {
+    if (!self) {
+        self = static_cast<CreateObjectsOfOwnedHorse*>(detail::allocObject(0x28u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1002e260u);
+    for (s32 off = 0x10; off <= 0x20; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    return self;
+}
 
 void CreateObjectsOfOwnedHorse::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -57,6 +74,7 @@ bool CreateObjectsOfOwnedHorse::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002e1d8u>>(type);
 }
 
+BOTW_EXPORT(0x0214d744, &CreateObjectsOfOwnedHorse::construct);
 BOTW_EXPORT(0x0214d89c, &CreateObjectsOfOwnedHorse::enter_);
 BOTW_EXPORT(0x0214dbcc, &CreateObjectsOfOwnedHorse::loadParams_);
 

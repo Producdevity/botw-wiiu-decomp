@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Query/queryCompareGameDataFloat.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::query {
 
 namespace {
@@ -35,6 +37,28 @@ bool safeStringEquals(const sead::SafeString& lhs, const sead::SafeString& rhs, 
 }
 #endif
 } // namespace
+
+CompareGameDataFloat* CompareGameDataFloat::construct(CompareGameDataFloat* self,
+                                                      const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<CompareGameDataFloat*>(
+            0x0308e578u, static_cast<u32>(sizeof(CompareGameDataFloat)));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0314b124u, self, arg);
+    action::detail::writeField<u32>(self, 0x0c, 0x10197a7cu);
+    for (s32 off = 0x10; off <= 0x20; off += 8) {
+        action::detail::writeField<u32>(self, off, 0x10263a00u);
+        action::detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+#if !BOTW_GUEST_LAYOUT
+    self->mGameDataFloatName_A.mStringTop = "";
+    self->mOperator.mStringTop = "";
+    self->mGameDataFloatName_B.mStringTop = "";
+#endif
+    return self;
+}
 
 s32 CompareGameDataFloat::doQuery() {
 #if BOTW_GUEST_LAYOUT
@@ -135,6 +159,7 @@ void CompareGameDataFloat::loadParams(const evfl::QueryArg& arg) {
     loadString(arg.param_accessor, "GameDataFloatName_B");
 }
 
+BOTW_EXPORT(0x02a80aec, &CompareGameDataFloat::construct);
 BOTW_EXPORT(0x02a80c3c, &CompareGameDataFloat::doQuery);
 BOTW_EXPORT_OVERLOAD(0x02a811b4, void (CompareGameDataFloat::*)(const evfl::QueryArg&),
                      &CompareGameDataFloat::loadParams);

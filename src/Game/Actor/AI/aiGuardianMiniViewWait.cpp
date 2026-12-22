@@ -1,8 +1,31 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianMiniViewWait.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
+
+GuardianMiniViewWait* GuardianMiniViewWait::construct(GuardianMiniViewWait* self,
+                                                      const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GuardianMiniViewWait*>(detail::allocObject(0x6cu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0295f56cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1010c5b8u);
+    detail::writeField<u32>(self, 0x3c, 0u);
+    detail::writeField<u32>(self, 0x40, 0u);
+    detail::writeField<u32>(self, 0x44, 0u);
+    for (s32 off = 0x48; off <= 0x60; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    detail::writeField<u32>(self, 0x68, 0u);
+    return self;
+}
 
 void GuardianMiniViewWait::loadParams_() {
     botw::abi::call<void>(0x0295f99cu, this); // base::loadParams_
@@ -27,6 +50,7 @@ bool GuardianMiniViewWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1010c4a0u>>(type);
 }
 
+BOTW_EXPORT(0x0269fb18, &GuardianMiniViewWait::construct);
 BOTW_EXPORT(0x0269fc90, &GuardianMiniViewWait::loadParams_);
 
 BOTW_EXPORT(0x0269fc30, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);

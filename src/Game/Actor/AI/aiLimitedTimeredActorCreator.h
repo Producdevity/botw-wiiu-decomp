@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class LimitedTimeredActorCreator : public ksys::act::ai::Ai {
   public:
+    static void destroy(LimitedTimeredActorCreator* self, u32 flags);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
     void loadParams_();
