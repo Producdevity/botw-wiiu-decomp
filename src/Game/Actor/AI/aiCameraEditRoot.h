@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class CameraEditRoot : public ksys::act::ai::Ai {
   public:
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(CameraEditRoot, 0x20);

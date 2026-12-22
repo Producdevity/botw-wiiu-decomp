@@ -9,6 +9,7 @@ class SwitchElectricOn : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     void loadParams_();
 

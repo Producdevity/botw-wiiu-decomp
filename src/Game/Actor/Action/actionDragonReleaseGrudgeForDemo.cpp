@@ -1,9 +1,23 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionDragonReleaseGrudgeForDemo.h"
 
+#include <cstring>
+
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actorCastView.h"
 
 namespace uking::action {
+
+namespace {
+
+f32 u32ToFloat(u32 val, f64 bias) {
+    const u64 bits = (0x43300000ULL << 32) | static_cast<u64>(val ^ 0x80000000u);
+    f64 d{};
+    std::memcpy(&d, &bits, sizeof(d));
+    return static_cast<f32>(d - bias);
+}
+
+} // namespace
 
 void DragonReleaseGrudgeForDemo::loadParams_() {
     botw::abi::call<void>(0x0216ec64u, this); // base::loadParams_
@@ -71,6 +85,57 @@ void DragonReleaseGrudgeForDemo::enter_(ksys::act::ai::InlineParamPack* params) 
     }
 }
 
+void DragonReleaseGrudgeForDemo::calc_() {
+    botw::abi::call<void>(0x0216eb9cu, this);
+    auto* dragon = dynamicCastActor<ksys::act::Actor, 0x104867c4u, 0x104867c0u, 0x10034ac8u>(
+        detail::ptrOf(mActor));
+    if (!dragon)
+        return;
+
+    void* as_list = detail::readPtr(dragon, 0x394);
+    const s32 state = botw::abi::call<s32>(0x02013a90u, dragon);
+    u32 flags = detail::readField<u32>(dragon, 0x364);
+    if (state != 0) {
+        flags |= 0x01000000u;
+    } else {
+        flags &= ~0x01000000u;
+    }
+    detail::writeField<u32>(dragon, 0x364, flags);
+    if (as_list != nullptr) {
+        botw::abi::call<void>(0x03713120u, as_list, 0x42, 1, state, 0);
+    }
+
+    const f32 prev_time = detail::readField<f32>(this, 0x94);
+    const f32 step = detail::readGlobal<f32>(0x10034af4u);
+    botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x94), step);
+    const f32 cur_time = detail::readField<f32>(this, 0x94);
+
+    const f64 bias = detail::readGlobal<f64>(0x10034af8u);
+    const f32 release_time = u32ToFloat(static_cast<u32>(*detail::ptrOf(mReleaseTime_s)), bias);
+    if (prev_time < release_time && !(cur_time < release_time)) {
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x10034b00u));
+        botw::abi::call<void>(0x020140f0u, dragon, key.ptr());
+        if (void* mgr = botw::abi::call<void*>(0x03519d08u)) {
+            botw::abi::call<void>(0x0351db50u, mgr, 0);
+        }
+    }
+
+    const f32 start_frame =
+        u32ToFloat(static_cast<u32>(*detail::ptrOf(mHeadTransSmoothStartFrame_s)), bias);
+    if (prev_time < start_frame && !(cur_time < start_frame)) {
+        botw::abi::call<void>(0x02b2440cu, detail::fieldPtr(dragon, 0xe8c),
+                              static_cast<f32>(*detail::ptrOf(mHeadTransSmoothRate_s)),
+                              static_cast<f32>(*detail::ptrOf(mHeadTransSmoothSklRootRate_s)));
+    }
+
+    const f32 end_frame =
+        u32ToFloat(static_cast<u32>(*detail::ptrOf(mHeadTransSmoothEndFrame_s)), bias);
+    if (prev_time < end_frame && !(cur_time < end_frame)) {
+        const f32 reset_rate = detail::readGlobal<f32>(0x10034adcu);
+        botw::abi::call<void>(0x02b2440cu, detail::fieldPtr(dragon, 0xe8c), reset_rate, reset_rate);
+    }
+}
+
 void DragonReleaseGrudgeForDemo::leave_() {
     botw::abi::call<void>(0x0216ebd0u, this);
     auto* gval_1 = detail::readGlobalPtr(0x104867c4u);
@@ -114,6 +179,7 @@ void DragonReleaseGrudgeForDemo::leave_() {
 }
 
 BOTW_EXPORT(0x0216f1a4, &DragonReleaseGrudgeForDemo::enter_);
+BOTW_EXPORT(0x0216f270, &DragonReleaseGrudgeForDemo::calc_);
 BOTW_EXPORT(0x0216f4a8, &DragonReleaseGrudgeForDemo::leave_);
 BOTW_EXPORT(0x0216f1a0, &DragonReleaseGrudgeForDemo::init_);
 BOTW_EXPORT(0x0216f550, &DragonReleaseGrudgeForDemo::loadParams_);

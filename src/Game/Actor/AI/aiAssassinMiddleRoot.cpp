@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiAssassinMiddleRoot.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
@@ -58,6 +59,46 @@ bool AssassinMiddleRoot::init_(sead::Heap* heap) {
     return botw::abi::call<bool>(0x025e7548u, this, heap);
 }
 
+void AssassinMiddleRoot::calc_() {
+    u8* self_bytes = reinterpret_cast<u8*>(this);
+    if (fieldAt<u8>(this, 0x198u) == 0u) {
+        botw::abi::call<void>(0x03124a4cu, self_bytes + 0x198u, &mPodNodeName_s);
+        botw::abi::call<void>(0x02000afcu, self_bytes + 0x1d0u,
+                              botw::global_ptr_at<u8, 0x10549dd0u>(), rawPtr(mSheathOffset_s));
+        botw::abi::call<void>(0x0379888cu, rawPtr(mActor), self_bytes + 0x198u, 0u);
+    }
+
+    if (fieldAt<u8>(this, 0x148u) == 0u) {
+        botw::abi::call<void>(0x025008d8u, self_bytes + 0x148u,
+                              static_cast<s32>(*rawPtr(mPodModelUnitIdx_s)));
+        using EnemyActorType =
+            sead::RuntimeTypeInfo::TypeNode<0x10486330u, 0x10486334u, 0x100d11dcu>;
+        void* enemy_actor = dynamicCast<EnemyActorType>(rawPtr(mActor), 0xe8u);
+        if (enemy_actor != nullptr) {
+            const u32 mgr_arg = virtualCall<u32>(enemy_actor, 0xe8u, 97u);
+            void* sub_actor = botw::abi::call<void*>(0x033bccd8u, mgr_arg, 0u);
+            using SubActorType =
+                sead::RuntimeTypeInfo::TypeNode<0x10486440u, 0x104864a4u, 0x100d11ccu>;
+            if (void* casted_sub = dynamicCast<SubActorType>(sub_actor, 0xe8u);
+                casted_sub != nullptr) {
+                void* comp_39c = rawPtr(fieldAt<gptr<void>>(casted_sub, 0x39cu));
+                void* comp_78 = rawPtr(fieldAt<gptr<void>>(comp_39c, 0x78u));
+                const u32 count = static_cast<u32>(fieldAt<be<u32>>(comp_78, 0x240u));
+                const u32 elem_idx = (count > 9u) ? 9u : 0u;
+                void* elem_arr = rawPtr(fieldAt<gptr<void>>(comp_78, 0x244u));
+                void* elem = rawPtr(reinterpret_cast<gptr<void>*>(elem_arr)[elem_idx]);
+                const u32 val_bits = static_cast<u32>(fieldAt<be<u32>>(elem, 0x3cu));
+                fieldAt<be<u32>>(this, 0x194u) = val_bits;
+                fieldAt<be<u32>>(this, 0x18cu) = val_bits;
+                fieldAt<be<u32>>(this, 0x190u) = val_bits;
+                botw::abi::call<void>(0x0379888cu, rawPtr(mActor), self_bytes + 0x148u, 0u);
+            }
+        }
+    }
+
+    botw::abi::call<void>(0x025e7950u, this);
+}
+
 void AssassinMiddleRoot::leave_() { botw::abi::call<void>(0x025e83d8u, this); }
 
 bool AssassinMiddleRoot::checkDerivedRuntimeTypeInfo(
@@ -73,6 +114,7 @@ BOTW_EXPORT(0x02500600, &AssassinMiddleRoot::construct);
 BOTW_EXPORT(0x02500a94, &AssassinMiddleRoot::loadParams_);
 
 BOTW_EXPORT(0x025008d0, &AssassinMiddleRoot::init_);
+BOTW_EXPORT(0x025008e8, &AssassinMiddleRoot::calc_);
 BOTW_EXPORT(0x02500a90, &AssassinMiddleRoot::leave_);
 BOTW_EXPORT(0x02501348, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02501500, &AssassinMiddleRoot::checkDerivedRuntimeTypeInfo);

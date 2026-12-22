@@ -9,6 +9,7 @@ class LynelSpinAttack : public ksys::act::ai::Action {
   public:
     static LynelSpinAttack* construct(LynelSpinAttack* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class IceEnemyFeintBattle : public ksys::act::ai::Ai {
   public:
+    void calc_();
     bool isChangeable() const;
 
     void loadParams_();
