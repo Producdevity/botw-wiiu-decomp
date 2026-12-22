@@ -5,6 +5,7 @@
 
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
 
@@ -17,6 +18,29 @@ struct SwarmParamPackStorage {
 };
 
 } // namespace
+
+AddSwarmMove* AddSwarmMove::construct(AddSwarmMove* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<AddSwarmMove*>(action::detail::allocObject(0x68u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    action::detail::setVtable(self, 0xc, 0x100c7838u);
+    for (s32 off = 0x20; off <= 0x30; off += 4)
+        action::detail::writeField<u32>(self, off, 0u);
+    action::detail::writeGuestPtr(self, 0x34, 0x10263a00u);
+    action::detail::writeGuestPtr(self, 0x38, 0x10263910u);
+    action::detail::writeField<u32>(self, 0x3c, 0u);
+    action::detail::writeField<u8>(self, 0x40, 0u);
+
+    const u32 f_zero = action::detail::readGlobal<u32>(0x100c7798u);
+    for (s32 off = 0x44; off <= 0x5c; off += 4)
+        action::detail::writeField<u32>(self, off, f_zero);
+    action::detail::writeField<u32>(self, 0x60, 0u);
+    action::detail::writeField<u32>(self, 0x64, 0u);
+    return self;
+}
 
 bool AddSwarmMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -88,6 +112,7 @@ void AddSwarmMove::loadParams_() {
 
 bool AddSwarmMove::isFinished() const { return forwardOrFlagBool<0x01u, 0x2cu>(this); }
 
+BOTW_EXPORT(0x024c1da8, &AddSwarmMove::construct);
 BOTW_EXPORT(0x024c2bc0, &AddSwarmMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024c1f20, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x024c1f74, &AddSwarmMove::init_);

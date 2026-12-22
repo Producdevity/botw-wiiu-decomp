@@ -20,6 +20,32 @@ BOTW_CHECK_OFFSET(GrabWeaponView, mVtable, 0xe8);
 #endif
 } // namespace
 
+GiantWeaponGrabAS* GiantWeaponGrabAS::construct(GiantWeaponGrabAS* self, const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<GiantWeaponGrabAS*>(kOperatorNew, 0x74u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kBehaviorCtor, self, arg);
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x1017ca84u);
+    auto* base = reinterpret_cast<u8*>(self);
+    for (u32 off = 0x14u; off <= 0x2cu; off += 4u)
+        *reinterpret_cast<be<u32>*>(base + off) = 0u;
+    for (u32 off = 0x30u; off <= 0x60u; off += 8u) {
+        *reinterpret_cast<be<u32>*>(base + off) = 0x10263a00u;
+        *reinterpret_cast<be<u32>*>(base + off + 4u) = 0x10263910u;
+    }
+    *reinterpret_cast<be<u32>*>(base + 0x68u) = 0u;
+    self->mIsGrabbing = 0u;
+    self->mFlag6d = 0u;
+    self->mUnitHolder = nullptr;
+#else
+    (void)arg;
+#endif
+    return self;
+}
+
 void GiantWeaponGrabAS::destroy(GiantWeaponGrabAS* self, u32 flags) {
 #if BOTW_GUEST_LAYOUT
     if (!self)
@@ -102,6 +128,7 @@ void GiantWeaponGrabAS::leave() {
 #endif
 }
 
+BOTW_EXPORT(0x029bed68, &GiantWeaponGrabAS::construct);
 BOTW_EXPORT(0x029bef14, &GiantWeaponGrabAS::destroy);
 BOTW_EXPORT(0x029bf3b0, &GiantWeaponGrabAS::enter);
 BOTW_EXPORT(0x029bf908, &GiantWeaponGrabAS::calc);

@@ -7,6 +7,7 @@ namespace uking::action {
 
 class BeltConveyor : public ksys::act::ai::Action {
   public:
+    static BeltConveyor* construct(BeltConveyor* self, const InitArg* arg);
     void leave_();
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

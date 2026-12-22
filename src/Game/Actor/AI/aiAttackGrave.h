@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class AttackGrave : public ksys::act::ai::Ai {
   public:
+    static AttackGrave* construct(AttackGrave* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

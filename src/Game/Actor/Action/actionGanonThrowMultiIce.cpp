@@ -1,7 +1,29 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGanonThrowMultiIce.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::action {
+
+GanonThrowMultiIce* GanonThrowMultiIce::construct(GanonThrowMultiIce* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GanonThrowMultiIce*>(detail::allocObject(0xd8u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02246f5cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x10060914u);
+
+    detail::writeField<u32>(self, 0x88, 0u);
+    for (s32 off = 0x8c; off < 0xcc; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+    detail::writeField<u32>(self, 0xd0, 0u);
+    detail::writeField<u32>(self, 0xcc, 0u);
+    detail::writeField<u8>(self, 0xd4, 0u);
+    return self;
+}
 
 bool GanonThrowMultiIce::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -36,6 +58,7 @@ void GanonThrowMultiIce::loadParams_() {
     getDynamicParam(&mThrowPartsName8_d, "ThrowPartsName8");
 }
 
+BOTW_EXPORT(0x02248718, &GanonThrowMultiIce::construct);
 BOTW_EXPORT(0x02248904, &GanonThrowMultiIce::init_);
 BOTW_EXPORT(0x02248908, &GanonThrowMultiIce::enter_);
 BOTW_EXPORT(0x02248a50, &GanonThrowMultiIce::leave_);

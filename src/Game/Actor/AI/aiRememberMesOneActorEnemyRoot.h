@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class RememberMesOneActorEnemyRoot : public ksys::act::ai::Ai {
   public:
+    static RememberMesOneActorEnemyRoot* construct(RememberMesOneActorEnemyRoot* self,
+                                                   const InitArg* arg);
     void loadParams_();
 
     void leave_();

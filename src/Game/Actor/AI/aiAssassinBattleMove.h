@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class AssassinBattleMove : public ksys::act::ai::Ai {
   public:
+    static void destroy(AssassinBattleMove* self, u32 flags);
+
     bool init_(sead::Heap* heap);
     void leave_();
     bool isChangeable() const;

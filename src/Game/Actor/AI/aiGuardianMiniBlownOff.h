@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GuardianMiniBlownOff : public ksys::act::ai::Ai {
   public:
+    static GuardianMiniBlownOff* construct(GuardianMiniBlownOff* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();

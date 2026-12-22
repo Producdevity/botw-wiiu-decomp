@@ -55,6 +55,48 @@ struct LynelSpawnPack {
 BOTW_CHECK_OFFSET(LynelSpawnPack, inner, 0x4);
 BOTW_CHECK_OFFSET(LynelSpawnPack, tailStr, 0xc8);
 
+struct LocalActorHandle {
+    u8 flag0{0};
+    u8 pad1[3]{};
+    be<u32> ptr4{0};
+    u8 flag8{0};
+    u8 pad9[3]{};
+};
+BOTW_CHECK_SIZE(LocalActorHandle, 0x0c);
+BOTW_CHECK_OFFSET(LocalActorHandle, ptr4, 0x04);
+BOTW_CHECK_OFFSET(LocalActorHandle, flag8, 0x08);
+
+using SlotActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x101240b0u>;
+
+void releaseEquippedSlot(void* equip, sead::SafeString* slot_name) {
+    auto* entry = botw::abi::call<be<u32>*>(0x031271f0u, equip, slot_name);
+    if (botw::abi::call<u32>(0x0378da88u, entry) != 0u) {
+        botw::GuestLocal<LocalActorHandle> handle;
+        handle->flag0 = 0u;
+        handle->ptr4 = 0u;
+        handle->flag8 = 0u;
+        if (static_cast<s32>(entry[1]) == -1) {
+            botw::abi::call<void>(0x031f9dc0u, handle.ptr(), 0u);
+        } else {
+            const u32 slot_id = static_cast<u32>(entry[0]);
+            const u32 slot_idx = static_cast<u32>(entry[1]);
+            const u8 slot_flag = *reinterpret_cast<const u8*>(entry + 2);
+            void* obj_a = botw::abi::call<void*>(0x0378d87cu, slot_id);
+            void* obj_b = botw::abi::call<void*>(0x0378d8dcu, slot_id, slot_idx, slot_flag);
+            if (obj_b != nullptr) {
+                void* cast_b = dynamicCast<SlotActorTypeNode>(obj_b, 0xe8u);
+                botw::abi::call<void>(0x031f9dc0u, handle.ptr(), cast_b);
+            }
+            if (obj_a != nullptr) {
+                botw::abi::call<void>(0x030bb69cu, obj_a);
+            }
+        }
+        botw::abi::call<void>(0x030e0984u, handle.ptr(), 0u);
+        botw::abi::call<void>(0x031f9d70u, handle.ptr(), 2u);
+    }
+    botw::abi::call<void>(0x03126cb0u, equip, slot_name);
+}
+
 struct LynelSubView {
     BOTW_PAD(0x0, 0x100);
     be<u32> state100;
@@ -113,6 +155,44 @@ LynelRoot* LynelRoot::construct(LynelRoot* self, const InitArg* arg) {
         detail::writeField<u32>(self, off, 0u);
     detail::writeGuestPtr(self, 0x2ec, 0x1012443cu);
     return self;
+}
+
+void LynelRoot::destroy(LynelRoot* self, u32 flags) {
+    if (!self)
+        return;
+    detail::setVtable(self, 0xc, 0x101242d4u);
+    void* equip = virtualCall<void*>(rawPtr(self->mActor), 0xe8u, 100);
+    const u8 empty_ch = detail::readGlobal<u8>(0x10263a00u);
+    if (equip != nullptr) {
+        if (static_cast<u8>(self->mActorName148.cstr()[0]) != empty_ch) {
+            for (u32 i = 0; i < 3u; ++i)
+                releaseEquippedSlot(equip, &self->mSlotNames150[i]);
+        }
+        if (static_cast<u8>(self->mExtraActor138.cstr()[0]) != empty_ch) {
+            releaseEquippedSlot(equip, &self->mExtraSlot140);
+        }
+    }
+    if (void* sub2dc = detail::addOffset(self, 0x2dc)) {
+        void* cb = detail::readPtr(self, 0x2e4);
+        detail::setVtable(self, 0x2ec, 0x101240c0u);
+        if (cb != nullptr) {
+            detail::vcallAt<void>(cb, 0x1c, 0x64, sub2dc);
+        }
+    }
+    if (void* sub1a8 = detail::addOffset(self, 0x1a8)) {
+        if (detail::addOffset(sub1a8, 0xbc) != nullptr) {
+            botw::abi::call<void>(0x039883bcu, detail::addOffset(self, 0x27c), 2u);
+        }
+        botw::abi::call<void>(0x02b3c35cu, detail::addOffset(self, 0x1b8), 2u);
+    }
+    botw::abi::call<void>(0x02b3b824u, detail::addOffset(self, 0x180), 2u);
+    if (detail::addOffset(self, 0x130) != nullptr) {
+        botw::abi::call<void>(0x0420cd64u, detail::addOffset(self, 0x150), 3u, 8u, 0x02752d60u, 0u,
+                              0u);
+    }
+    botw::abi::call<void>(0x025e7324u, self, 0u);
+    if ((flags & 1u) != 0u)
+        detail::freeObject(self);
 }
 
 bool LynelRoot::init_(sead::Heap* heap) {
@@ -273,6 +353,7 @@ bool LynelRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
 }
 
 BOTW_EXPORT(0x02751848, &LynelRoot::construct);
+BOTW_EXPORT(0x02751bb4, &LynelRoot::destroy);
 BOTW_EXPORT(0x02751f40, &LynelRoot::init_);
 BOTW_EXPORT(0x02752748, &LynelRoot::calc_);
 BOTW_EXPORT(0x02752e04, &aiHandlePendingChildChange);

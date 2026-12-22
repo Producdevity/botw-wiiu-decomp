@@ -7,6 +7,9 @@ namespace uking::action {
 
 class BackStepToTargetPos : public ksys::act::ai::Action {
   public:
+    static BackStepToTargetPos* construct(BackStepToTargetPos* self, const InitArg* arg);
+    static void destroy(BackStepToTargetPos* self, u32 flags);
+
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();

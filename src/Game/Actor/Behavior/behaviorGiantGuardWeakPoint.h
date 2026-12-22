@@ -7,6 +7,7 @@ namespace uking::behavior {
 
 class GiantGuardWeakPoint : public ksys::act::ai::Behavior {
   public:
+    static GiantGuardWeakPoint* construct(GiantGuardWeakPoint* self, const InitArg* arg);
     static void destroy(GiantGuardWeakPoint* self, u32 flags);
     bool init_(void* heap);
     void enter();

@@ -2,8 +2,46 @@
 #include "Game/Actor/AI/aiGuardianMiniFinalBattle.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
+
+GuardianMiniFinalBattle* GuardianMiniFinalBattle::construct(GuardianMiniFinalBattle* self,
+                                                            const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GuardianMiniFinalBattle*>(detail::allocObject(0xacu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02596418u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x10109c40u);
+
+    for (s32 off = 0x4c; off <= 0x64; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    const u32 f_val = detail::readGlobal<u32>(0x10109a7cu);
+    detail::writeField<u32>(self, 0x68, f_val);
+    detail::writeField<u32>(self, 0x70, f_val);
+    detail::writeField<u32>(self, 0x6c, f_val);
+    detail::writeField<u8>(self, 0x78, 0u);
+    detail::writeField<u32>(self, 0x74, 0u);
+
+    const u32 self_addr = detail::guestAddrOf(self);
+    for (s32 off = 0x7c; off <= 0x88; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeGuestPtr(self, 0x8c, 0x10109a44u);
+    detail::writeField<u32>(self, 0x90, self_addr);
+    detail::writeGuestPtr(self, 0x8c, 0x10109da0u);
+
+    for (s32 off = 0x94; off <= 0xa0; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeGuestPtr(self, 0xa4, 0x10109a44u);
+    detail::writeField<u32>(self, 0xa8, self_addr);
+    detail::writeGuestPtr(self, 0xa4, 0x10109dc8u);
+    return self;
+}
 
 void helperStack_GuardianMiniChangeWeapon_0268a3b8(void* self);
 
@@ -50,6 +88,7 @@ bool GuardianMiniFinalBattle::checkDerivedRuntimeTypeInfo(
 
 bool GuardianMiniFinalBattle::isChangeable() const { return false; }
 
+BOTW_EXPORT(0x02689f3c, &GuardianMiniFinalBattle::construct);
 BOTW_EXPORT(0x0268a47c, &GuardianMiniFinalBattle::enter_);
 BOTW_EXPORT(0x0268ab98, &GuardianMiniFinalBattle::leave_);
 BOTW_EXPORT(0x0268abd4, &GuardianMiniFinalBattle::loadParams_);

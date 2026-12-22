@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class BeeSwarmNormal : public ksys::act::ai::Ai {
   public:
+    static BeeSwarmNormal* construct(BeeSwarmNormal* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     bool handleMessage_(const ksys::Message& msg);
     void loadParams_();

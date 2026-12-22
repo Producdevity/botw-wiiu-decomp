@@ -3,6 +3,33 @@
 
 namespace uking::query {
 
+RandomChoiceExceptOnFlag* RandomChoiceExceptOnFlag::construct(RandomChoiceExceptOnFlag* self,
+                                                              const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<RandomChoiceExceptOnFlag*>(
+            kOperatorNew, static_cast<u32>(sizeof(RandomChoiceExceptOnFlag)));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kQueryCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x101a0d4cu);
+    sead::SafeString* flags[10] = {
+        &self->mCheckFlag0, &self->mCheckFlag1, &self->mCheckFlag2, &self->mCheckFlag3,
+        &self->mCheckFlag4, &self->mCheckFlag5, &self->mCheckFlag6, &self->mCheckFlag7,
+        &self->mCheckFlag8, &self->mCheckFlag9,
+    };
+    for (sead::SafeString* flag : flags) {
+        flag->mStringTop = gptr<const char>::from_raw(0x10263a00u);
+        flag->mVtable = gptr<const void>::from_raw(0x10263910u);
+    }
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 s32 RandomChoiceExceptOnFlag::doQuery() {
 #if BOTW_GUEST_LAYOUT
     auto* mgr = static_cast<void*>(*botw::guest_to_host<const gptr<void>>(0x1046d5b0u));
@@ -63,6 +90,7 @@ void RandomChoiceExceptOnFlag::loadParams(const evfl::QueryArg& arg) {
     loadString(arg.param_accessor, "CheckFlag9");
 }
 
+BOTW_EXPORT(0x02aa5f04, &RandomChoiceExceptOnFlag::construct);
 BOTW_EXPORT(0x02aa6230, &RandomChoiceExceptOnFlag::doQuery);
 BOTW_EXPORT_OVERLOAD(0x02aa63ac, void (RandomChoiceExceptOnFlag::*)(const evfl::QueryArg&),
                      &RandomChoiceExceptOnFlag::loadParams);

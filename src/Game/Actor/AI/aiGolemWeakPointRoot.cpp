@@ -1,8 +1,39 @@
 #include "Game/Actor/AI/aiActorView.h"
 #include "Game/Actor/AI/aiGolemWeakPointRoot.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
+
+GolemWeakPointRoot* GolemWeakPointRoot::construct(GolemWeakPointRoot* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GolemWeakPointRoot*>(detail::allocObject(0x158u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0296da68u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x10104144u);
+    botw::abi::call<void>(0x0420cbd8u, detail::addOffset(self, 0xec), 3u, 0xcu, 0x02667028u);
+
+    detail::writeGuestPtr(self, 0x130, 0x101040ccu);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x110));
+    detail::writeField<u32>(self, 0x11c, 0xffffffffu);
+    detail::writeField<u32>(self, 0x120, 0xffffffffu);
+    detail::writeField<u32>(self, 0x124, 0u);
+    detail::writeField<u32>(self, 0x128, 0u);
+    detail::writeField<u8>(self, 0x12c, 0u);
+    detail::writeGuestPtr(self, 0x130, 0x101040fcu);
+
+    detail::writeField<u32>(self, 0x140, 0u);
+    detail::writeField<u32>(self, 0x144, 0u);
+    detail::writeField<u32>(self, 0x148, 0u);
+    detail::writeField<u32>(self, 0x14c, detail::guestAddrOf(detail::addOffset(self, 0x144)));
+    detail::writeField<u32>(self, 0x150, 0u);
+    detail::writeGuestPtr(self, 0x154, 0x10104134u);
+    return self;
+}
 
 void GolemWeakPointRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x0296df70u, this, params);
@@ -31,6 +62,7 @@ bool GolemWeakPointRoot::checkDerivedRuntimeTypeInfo(
 
 void GolemWeakPointRoot::loadParams_() { botw::abi::call<void>(0x0296edc0u, this); }
 
+BOTW_EXPORT(0x0266615c, &GolemWeakPointRoot::construct);
 BOTW_EXPORT(0x02666568, &GolemWeakPointRoot::enter_);
 BOTW_EXPORT(0x02667104, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02667140, &aiPostLeave);

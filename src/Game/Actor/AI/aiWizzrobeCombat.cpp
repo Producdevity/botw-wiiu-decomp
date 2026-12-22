@@ -2,8 +2,51 @@
 #include "Game/Actor/AI/aiWizzrobeCombat.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
+#include "botw/globals.h"
 
 namespace uking::ai {
+
+void WizzrobeCombat::destroy(WizzrobeCombat* self, u32 flags) {
+    if (!self)
+        return;
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x10173eb8u);
+    if (botw::global_at<be<u32>, 0x104867bcu>() == 0u) {
+        botw::global_at<be<u32>, 0x104867bcu>() = 1u;
+        botw::global_at<be<u32>, 0x104867b8u>() = 0x10173d00u;
+    }
+
+    auto* actor = rawPtr(self->mActor);
+    if (actor != nullptr &&
+        virtualCall<u32>(actor, 0xe8u, 0u, botw::global_ptr_at<u8, 0x104867b8u>()) != 0u &&
+        rawPtr(self->mSummonBufferSize_s) != nullptr) {
+        botw::GuestLocal<sead::FixedSafeString<64>> buf;
+        buf->mStringTop = buf->mBuffer;
+        buf->mVtable = gptr<const void>::from_raw(0x10263950u);
+        buf->mBufferSize = 0x40;
+        botw::abi::call<void>(0x030b0fbcu, buf.ptr());
+        buf->mBuffer[0] = static_cast<char>(botw::global_at<u8, 0x10263a00u>());
+        buf->mVtable = gptr<const void>::from_raw(0x10173c88u);
+
+        for (s32 i = 0; i < static_cast<s32>(*rawPtr(self->mSummonBufferSize_s)); ++i) {
+            self->mSummonBufferKey_s.callAssureTermination();
+            botw::abi::call<void>(0x030b0e10u, buf.ptr(),
+                                  botw::global_ptr_at<const char, 0x10173d10u>(),
+                                  rawPtr(self->mSummonBufferKey_s.mStringTop), i);
+            botw::abi::call<void>(0x03126cb0u, &fieldAt<u8>(actor, 0xbf0u), buf.ptr());
+        }
+    }
+
+    botw::abi::call<void>(0x0420cd64u, &fieldAt<u8>(self, 0x5cu), 2u, 0x158u, 0x029839fcu, 0u, 0u);
+    botw::abi::call<void>(0x0378c734u, &self->mSub50);
+    botw::abi::call<void>(kAiDtor, self, 0u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(kOperatorDelete, self);
+#else
+    (void)flags;
+#endif
+}
 
 void WizzrobeCombat::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -53,6 +96,7 @@ void WizzrobeCombat::loadParams_() {
     getAITreeVariable(&mIsWizzrobeInBattleAreaFlag_a, "IsWizzrobeInBattleAreaFlag");
 }
 
+BOTW_EXPORT(0x029805f4, &WizzrobeCombat::destroy);
 BOTW_EXPORT(0x029818c4, &WizzrobeCombat::enter_);
 BOTW_EXPORT(0x029837e0, &WizzrobeCombat::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02982dec, &WizzrobeCombat::loadParams_);

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class MessageReceiveCheck : public ksys::act::ai::Ai {
   public:
+    static MessageReceiveCheck* construct(MessageReceiveCheck* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

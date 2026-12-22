@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class EquipStand : public ksys::act::ai::Ai {
   public:
+    static EquipStand* construct(EquipStand* self, const InitArg* arg);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);

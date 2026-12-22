@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ForkAITreeVariableMove : public ksys::act::ai::Action {
   public:
+    static ForkAITreeVariableMove* construct(ForkAITreeVariableMove* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();

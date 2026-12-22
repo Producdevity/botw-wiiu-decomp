@@ -7,12 +7,14 @@ namespace uking::action {
 
 class ShelterFromRain : public ksys::act::ai::Action {
   public:
+    static void destroy(ShelterFromRain* self, u32 flags);
     void calc_();
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
     bool handleMessage_(const ksys::Message* message);
+    bool handleAck_(const ksys::MessageAck* ack);
 
   protected:
     u8 mStatePad[0xc]{};

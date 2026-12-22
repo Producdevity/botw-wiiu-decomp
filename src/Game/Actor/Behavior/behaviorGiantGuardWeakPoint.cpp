@@ -1,7 +1,11 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Behavior/behaviorGiantGuardWeakPoint.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::behavior {
+
+namespace detail = uking::action::detail;
 
 namespace {
 #if BOTW_GUEST_LAYOUT
@@ -32,6 +36,36 @@ BOTW_CHECK_OFFSET(GiantRefUnitView, mRefCount, 0x58);
 BOTW_CHECK_SIZE(GiantRefUnitView, 0x5c);
 #endif
 } // namespace
+
+GiantGuardWeakPoint* GiantGuardWeakPoint::construct(GiantGuardWeakPoint* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GiantGuardWeakPoint*>(detail::allocObject(0xb4u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kBehaviorCtor, self, arg);
+    detail::writeGuestPtr(self, 0x10, 0x1017c884u);
+
+    for (s32 off = 0x14; off <= 0x24; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    for (s32 off = 0x28; off <= 0x48; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+    detail::writeField<u32>(self, 0x50, 0u);
+    botw::abi::call<void>(0x020237ecu, &self->mGuardState,
+                          detail::globalPtr(detail::readField<u32>(self, 0x00)));
+
+    const f32 timer_init = static_cast<f32>(*botw::global_ptr_at<const be<f32>, 0x1017c7b8u>());
+    const f32 timer_c_init = static_cast<f32>(*botw::global_ptr_at<const be<f32>, 0x1017c7bcu>());
+    self->mTimerA = timer_init;
+    self->mTimerB = timer_init;
+    self->mTimerC = timer_c_init;
+    self->mFlagAC = 0u;
+    self->mFlagAD = 0u;
+    detail::writeField<u32>(self, 0xb0, 0u);
+    return self;
+}
 
 bool GiantGuardWeakPoint::init_(void* heap) {
 #if BOTW_GUEST_LAYOUT
@@ -218,6 +252,7 @@ void GiantGuardWeakPoint::leave() {
 #endif
 }
 
+BOTW_EXPORT(0x029bdb7c, &GiantGuardWeakPoint::construct);
 BOTW_EXPORT(0x029bdd20, &GiantGuardWeakPoint::destroy);
 BOTW_EXPORT(0x029bde3c, &GiantGuardWeakPoint::init_);
 BOTW_EXPORT(0x029be0cc, &GiantGuardWeakPoint::enter);

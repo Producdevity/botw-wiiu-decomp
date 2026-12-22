@@ -5,6 +5,40 @@
 
 namespace uking::ai {
 
+GuardianMiniReaction* GuardianMiniReaction::construct(GuardianMiniReaction* self,
+                                                      const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<GuardianMiniReaction*>(kOperatorNew, 0x98u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x025a0360u, self, arg);
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x1010b000u);
+    auto initStr = [self](u32 off) {
+        fieldAt<be<u32>>(self, off) = 0x10263a00u;
+        fieldAt<be<u32>>(self, off + 4u) = 0x10263910u;
+    };
+    initStr(0x3cu);
+    initStr(0x44u);
+    initStr(0x4cu);
+    initStr(0x54u);
+    self->mASSlotRight_s = nullptr;
+    self->mASSlotLeft_s = nullptr;
+    self->mASSlotBack_s = nullptr;
+    initStr(0x68u);
+    initStr(0x70u);
+    self->mJustGuardNumForBreak_s = nullptr;
+    self->mIsChangeWeapon_s = nullptr;
+    self->mGuardianMiniChanceTimeState_a = nullptr;
+    fieldAt<be<u32>>(self, 0x88u) = 0u;
+    botw::abi::call<void>(0x0378dca0u, self->mSub8C);
+#else
+    (void)arg;
+#endif
+    return self;
+}
+
 void GuardianMiniReaction::leave_() {
     struct MiniActorView {
         BOTW_PAD(0x0, 0x394);
@@ -89,6 +123,7 @@ bool GuardianMiniReaction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1010aaa4u>>(type);
 }
 
+BOTW_EXPORT(0x0268f89c, &GuardianMiniReaction::construct);
 BOTW_EXPORT(0x02690b80, &GuardianMiniReaction::leave_);
 BOTW_EXPORT(0x02690cd4, &GuardianMiniReaction::loadParams_);
 

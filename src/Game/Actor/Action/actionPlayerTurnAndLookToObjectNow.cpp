@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionPlayerTurnAndLookToObjectNow.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -12,6 +13,50 @@ struct TurnProcLink {
 };
 
 } // namespace
+
+PlayerTurnAndLookToObjectNow*
+PlayerTurnAndLookToObjectNow::construct(PlayerTurnAndLookToObjectNow* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<PlayerTurnAndLookToObjectNow*>(detail::allocObject(0xd0u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0235e100u, self, arg);
+    self->mTurnReady = 0u;
+    detail::writeGuestPtr(self, 0x0c, 0x1008f044u);
+
+    void* str_obj = detail::fieldPtr(self, 0x84);
+    detail::writeGuestPtr(str_obj, 0x00, detail::guestAddrOf(detail::fieldPtr(str_obj, 0x0c)));
+    detail::writeField<s32>(str_obj, 0x08, 0x40);
+    detail::writeGuestPtr(str_obj, 0x04, 0x10263950u);
+    botw::abi::call<void>(0x030b0fbcu, str_obj);
+    detail::writeGuestPtr(str_obj, 0x04, 0x1008ef4cu);
+
+    botw::GuestLocal<sead::SafeString> default_str(sead::SafeString::fromGuestAddr(0x1008f004u));
+    default_str->callAssureTermination();
+    void* dst = detail::readPtr(str_obj, 0x00);
+    const void* src = default_str->cstr();
+    if (dst != nullptr && dst != src) {
+        default_str->callAssureTermination();
+        src = default_str->cstr();
+        const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+        s32 len = 0;
+        while (detail::readField<u8>(src, len) != nul) {
+            ++len;
+            if (len > 0x80000) {
+                len = 0;
+                break;
+            }
+        }
+        const s32 buf_size = detail::readField<s32>(str_obj, 0x08);
+        if (len >= buf_size)
+            len = buf_size - 1;
+        botw::abi::call<void>(0x04004fd0u, dst, src, static_cast<u32>(len), 0u);
+        detail::writeField<u8>(dst, len, nul);
+    }
+    detail::writeGuestPtr(str_obj, 0x04, 0x1008ef7cu);
+    return self;
+}
 
 bool PlayerTurnAndLookToObjectNow::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -110,6 +155,7 @@ void PlayerTurnAndLookToObjectNow::leave_() {
     detail::writeField<u8>(detail::ptrOf(mActor), 0x2434, static_cast<u8>(1u));
 }
 
+BOTW_EXPORT(0x0235ed04, &PlayerTurnAndLookToObjectNow::construct);
 BOTW_EXPORT(0x0235ef1c, &PlayerTurnAndLookToObjectNow::enter_);
 BOTW_EXPORT(0x0235f090, &PlayerTurnAndLookToObjectNow::calc_);
 BOTW_EXPORT(0x0235f158, &PlayerTurnAndLookToObjectNow::leave_);

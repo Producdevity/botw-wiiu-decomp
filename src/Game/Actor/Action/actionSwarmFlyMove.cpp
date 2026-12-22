@@ -5,6 +5,40 @@
 
 namespace uking::action {
 
+SwarmFlyMove* SwarmFlyMove::construct(SwarmFlyMove* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<SwarmFlyMove*>(0x0308e578u, 0xe8u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x021da4f4u, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x100ac064u);
+    self->mIgnoreSensorTime_s = nullptr;
+    self->mSubAccRateMin_s = nullptr;
+    self->mSubAccRateMax_s = nullptr;
+    self->mMaterialAnimFrame_s = nullptr;
+    self->mMaterialAnimName_s.mStringTop = gptr<const char>::from_raw(0x10263a00u);
+    self->mMaterialAnimName_s.mVtable = gptr<const void>::from_raw(0x10263910u);
+
+    detail::writeField<f32>(self, 0xbc, 0.0f);
+    detail::writeField<f32>(self, 0xc0, 0.0f);
+    detail::writeField<f32>(self, 0xc4, 0.0f);
+    detail::writeField<f32>(self, 0xc8, 0.0f);
+    detail::writeField<u8>(self, 0xcc, 1u);
+    detail::writeField<f32>(self, 0xd0, 0.0f);
+    detail::writeField<f32>(self, 0xd4, 0.0f);
+    detail::writeField<f32>(self, 0xd8, 0.0f);
+    detail::writeField<f32>(self, 0xdc, 0.0f);
+    detail::writeField<u32>(self, 0xe0, 0u);
+    detail::writeField<u32>(self, 0xe4, 0u);
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 bool SwarmFlyMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048aa48u, 0x1048aa4cu, 0x100abf70u>,
@@ -36,6 +70,7 @@ void SwarmFlyMove::calc_() {
     detail::setFailed(this);
 }
 
+BOTW_EXPORT(0x02409810, &SwarmFlyMove::construct);
 BOTW_EXPORT(0x0240a0c8, &SwarmFlyMove::calc_);
 BOTW_EXPORT(0x0240a110, &SwarmFlyMove::loadParams_);
 BOTW_EXPORT(0x02409a08, &SwarmFlyMove::init_);

@@ -7,6 +7,8 @@ namespace uking::action {
 
 class BasicSignalEnemyForceNotice : public ksys::act::ai::Action {
   public:
+    static BasicSignalEnemyForceNotice* construct(BasicSignalEnemyForceNotice* self,
+                                                  const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool init_(sead::Heap* heap);
     void calc_();

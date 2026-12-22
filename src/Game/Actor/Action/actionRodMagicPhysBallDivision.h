@@ -7,6 +7,7 @@ namespace uking::action {
 
 class RodMagicPhysBallDivision : public ksys::act::ai::Action {
   public:
+    static void destroy(RodMagicPhysBallDivision* self, u32 flags);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

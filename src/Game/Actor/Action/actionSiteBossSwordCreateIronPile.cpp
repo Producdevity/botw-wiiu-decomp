@@ -76,6 +76,59 @@ struct IronPileScalarSlot {
 
 } // namespace
 
+void SiteBossSwordCreateIronPile::destroy(SiteBossSwordCreateIronPile* self, u32 flags) {
+    if (!self)
+        return;
+
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x100a526cu);
+#endif
+
+    void* actor = detail::ptrOf(self->mActor);
+    if (checkIronPileDynamicCast(actor, 0x104867bcu, 0x104867b8u, 0x100a4facu) &&
+        detail::ptrOf(self->mCreateNum_s) != nullptr) {
+        for (s32 i = 0; i < static_cast<s32>(*detail::ptrOf(self->mCreateNum_s)) + 1; ++i) {
+            botw::GuestLocal<IronPileNameBuf> name_buf{};
+            botw::abi::call<void>(0x023ded4cu, name_buf.ptr(), detail::globalPtr(0x100a5008u), i);
+            void* part_mgr = detail::fieldPtr(actor, 0xbf0);
+            void* link_check = botw::abi::call<void*>(0x031271f0u, part_mgr, name_buf.ptr());
+            if (botw::abi::call<u32>(0x0378da88u, link_check) != 0u) {
+                botw::GuestLocal<IronPileProcLink> link{};
+                link->mFlag0 = 0u;
+                link->mWord4 = 0u;
+                link->mFlag8 = 0u;
+                void* ref = botw::abi::call<void*>(0x031271f0u, part_mgr, name_buf.ptr());
+                const s32 proc_id = detail::readField<s32>(ref, 4);
+                if (proc_id == -1) {
+                    botw::abi::call<void>(0x031f9dc0u, link.ptr(), nullptr);
+                } else {
+                    void* link_obj = detail::readPtr(ref, 0);
+                    void* lock = botw::abi::call<void*>(0x0378d87cu, link_obj);
+                    const u8 link_flag = detail::readField<u8>(ref, 8);
+                    void* proc = botw::abi::call<void*>(0x0378d8dcu, link_obj, proc_id,
+                                                        static_cast<u32>(link_flag));
+                    if (proc != nullptr) {
+                        void* target =
+                            checkIronPileDynamicCast(proc, 0x10485cd8u, 0x10485cdcu, 0x100a4f6cu)
+                                ? proc
+                                : nullptr;
+                        botw::abi::call<void>(0x031f9dc0u, link.ptr(), target);
+                    }
+                    if (lock != nullptr)
+                        botw::abi::call<void>(0x030bb69cu, lock);
+                }
+                botw::abi::call<void>(0x030e0984u, link.ptr(), 0u);
+                botw::abi::call<void>(0x031f9d70u, link.ptr(), 2u);
+            }
+            botw::abi::call<void>(0x03126cb0u, part_mgr, name_buf.ptr());
+        }
+    }
+
+    botw::abi::call<void>(kParamPackDtor, &self->mParams, 2u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(kOperatorDelete, self);
+}
+
 bool SiteBossSwordCreateIronPile::init_(sead::Heap* heap) {
     if (botw::abi::call<u32>(0x0294ba8cu) != 0u)
         return true;
@@ -243,6 +296,7 @@ void SiteBossSwordCreateIronPile::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+BOTW_EXPORT(0x023dcdc0, &SiteBossSwordCreateIronPile::destroy);
 BOTW_EXPORT(0x023dcfe0, &SiteBossSwordCreateIronPile::init_);
 BOTW_EXPORT(0x023dd420, &SiteBossSwordCreateIronPile::enter_);
 BOTW_EXPORT(0x023df314, &SiteBossSwordCreateIronPile::checkDerivedRuntimeTypeInfo);

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class LastBossShootNormalArrowRoot : public ksys::act::ai::Ai {
   public:
+    static void destroy(LastBossShootNormalArrowRoot* self, u32 flags);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

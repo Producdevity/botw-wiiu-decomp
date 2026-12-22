@@ -7,6 +7,8 @@ namespace uking::action {
 
 class PlayerTurnAndLookToObjectNow : public ksys::act::ai::Action {
   public:
+    static PlayerTurnAndLookToObjectNow* construct(PlayerTurnAndLookToObjectNow* self,
+                                                   const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();

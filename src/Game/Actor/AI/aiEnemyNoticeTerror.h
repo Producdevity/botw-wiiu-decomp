@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class EnemyNoticeTerror : public ksys::act::ai::Ai {
   public:
+    static EnemyNoticeTerror* construct(EnemyNoticeTerror* self, const InitArg* arg);
     void loadParams_();
 
     bool init_(sead::Heap* heap);

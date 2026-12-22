@@ -7,6 +7,8 @@ namespace uking::action {
 
 class NPCTebaApproachPlayer : public ksys::act::ai::Action {
   public:
+    static NPCTebaApproachPlayer* construct(NPCTebaApproachPlayer* self, const InitArg* arg);
+
     bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);

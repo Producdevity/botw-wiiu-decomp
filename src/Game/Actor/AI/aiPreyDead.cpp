@@ -2,8 +2,11 @@
 #include "Game/Actor/AI/aiActorView.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiPreyDead.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -14,6 +17,33 @@ struct PreyDeadFlagView {
 BOTW_CHECK_OFFSET(PreyDeadFlagView, mFlags, 0x100);
 
 } // namespace
+
+PreyDead* PreyDead::construct(PreyDead* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<PreyDead*>(detail::allocObject(0x78u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeField<u32>(self, 0x24, 0u);
+    detail::writeGuestPtr(self, 0x0c, 0x10138364u);
+    const u32 actor_addr = detail::readField<u32>(self, 0x00);
+    detail::writeField<u32>(self, 0x20, 0u);
+
+    detail::writeField<u8>(self, 0x30, 0u);
+    detail::writeField<u32>(self, 0x28, actor_addr + 0x3d4u);
+    detail::writeGuestPtr(self, 0x34, 0x1013827cu);
+    detail::writeField<u32>(self, 0x2c, 0x080000a4u);
+    detail::writeGuestPtr(self, 0x34, 0x10138294u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x38));
+    detail::writeField<u32>(self, 0x5c, 0u);
+
+    const f32 f_val = static_cast<f32>(*botw::global_ptr_at<const be<f32>, 0x101382dcu>());
+    self->mField60 = f_val;
+    self->mField64 = f_val;
+    self->mField68 = f_val;
+    return self;
+}
 
 bool PreyDead::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -80,6 +110,7 @@ void PreyDead::loadParams_() {
     getStaticParam(&mIsEmitForceEscapeSignal_s, "IsEmitForceEscapeSignal");
 }
 
+BOTW_EXPORT(0x027ed4a8, &PreyDead::construct);
 BOTW_EXPORT(0x027ee150, &PreyDead::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x027ed638, &PreyDead::init_);
 BOTW_EXPORT(0x027ed640, &PreyDead::enter_);

@@ -7,6 +7,7 @@ namespace uking::action {
 
 class EquipDisplayCreate : public ksys::act::ai::Action {
   public:
+    static EquipDisplayCreate* construct(EquipDisplayCreate* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

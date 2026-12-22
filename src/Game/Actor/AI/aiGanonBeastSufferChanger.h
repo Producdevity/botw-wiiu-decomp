@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class GanonBeastSufferChanger : public ksys::act::ai::Ai {
   public:
+    static GanonBeastSufferChanger* construct(GanonBeastSufferChanger* self, const InitArg* arg);
+    static void destroy(GanonBeastSufferChanger* self, u32 flags);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
     void loadParams_();

@@ -8,6 +8,8 @@ namespace uking::query {
 
 class RandomChoiceExceptOnFlag : public ksys::act::ai::Query {
   public:
+    static RandomChoiceExceptOnFlag* construct(RandomChoiceExceptOnFlag* self, const InitArg* arg);
+
     s32 doQuery();
     void loadParams();
     void loadParams(const evfl::QueryArg& arg);

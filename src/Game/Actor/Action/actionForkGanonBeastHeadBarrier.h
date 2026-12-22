@@ -7,6 +7,8 @@ namespace uking::action {
 
 class ForkGanonBeastHeadBarrier : public ksys::act::ai::Action {
   public:
+    static ForkGanonBeastHeadBarrier* construct(ForkGanonBeastHeadBarrier* self,
+                                                const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);

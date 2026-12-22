@@ -8,6 +8,7 @@ namespace uking::ai {
 class LynelRoot : public ksys::act::ai::Ai {
   public:
     static LynelRoot* construct(LynelRoot* self, const InitArg* arg);
+    static void destroy(LynelRoot* self, u32 flags);
 
     bool init_(sead::Heap* heap);
     void calc_();

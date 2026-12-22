@@ -3,6 +3,39 @@
 
 namespace uking::ai {
 
+namespace {
+#if BOTW_GUEST_LAYOUT
+void initBeamLink(SimpleLineBeam::BeamActorLink& link, u32 vtable) {
+    link.mVtable = 0x10153f44u;
+    botw::abi::call<void>(0x0378dca0u, &link);
+    link.mSenderId[0] = 0xffffffffu;
+    link.mSenderId[1] = 0xffffffffu;
+    link.mSenderId[2] = 0u;
+    link.mSenderId[3] = 0u;
+    link.mFlag1C = 0u;
+    link.mVtable = vtable;
+}
+#endif
+} // namespace
+
+SimpleLineBeam* SimpleLineBeam::construct(SimpleLineBeam* self, const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<SimpleLineBeam*>(kOperatorNew, 0x6cu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x10153fc4u);
+    initBeamLink(self->mLinkA, 0x10153f64u);
+    initBeamLink(self->mLinkB, 0x10153f84u);
+    self->mFlags68 = 0u;
+#else
+    (void)arg;
+#endif
+    return self;
+}
+
 bool SimpleLineBeam::handleMessage_(const ksys::Message& message) {
     if (msgType(message) == 0x08000039u) {
         mLinkB.mFlag1C = 1u;
@@ -41,6 +74,7 @@ bool SimpleLineBeam::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10153f14u>>(type);
 }
 
+BOTW_EXPORT(0x028a60e4, &SimpleLineBeam::construct);
 BOTW_EXPORT(0x028a6464, &SimpleLineBeam::handleMessage_);
 BOTW_EXPORT(0x028a6690, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x028a66cc, &aiPostLeave);

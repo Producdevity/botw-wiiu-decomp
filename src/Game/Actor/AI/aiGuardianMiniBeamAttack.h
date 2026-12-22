@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class GuardianMiniBeamAttack : public ksys::act::ai::Ai {
   public:
+    static GuardianMiniBeamAttack* construct(GuardianMiniBeamAttack* self, const InitArg* arg);
+
     void loadParams_();
 
   protected:

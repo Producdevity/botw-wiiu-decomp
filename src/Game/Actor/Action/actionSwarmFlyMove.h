@@ -7,6 +7,8 @@ namespace uking::action {
 
 class SwarmFlyMove : public ksys::act::ai::Action {
   public:
+    static SwarmFlyMove* construct(SwarmFlyMove* self, const InitArg* arg);
+
     void calc_();
     bool init_(sead::Heap* heap);
     void leave_();

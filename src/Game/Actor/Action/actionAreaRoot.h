@@ -7,6 +7,8 @@ namespace uking::action {
 
 class AreaRoot : public ksys::act::ai::Action {
   public:
+    static AreaRoot* construct(AreaRoot* self, const InitArg* arg);
+
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

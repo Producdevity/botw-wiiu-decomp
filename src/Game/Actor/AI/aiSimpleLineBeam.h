@@ -7,10 +7,6 @@ namespace uking::ai {
 
 class SimpleLineBeam : public ksys::act::ai::Ai {
   public:
-    bool handleMessage_(const ksys::Message& message);
-    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
-
-  protected:
     struct BeamActorLink {
         u8 mPad00[0x0c]{};
         be<u32> mSenderId[4]{};
@@ -20,6 +16,11 @@ class SimpleLineBeam : public ksys::act::ai::Ai {
     };
     BOTW_CHECK_SIZE(BeamActorLink, 0x24);
 
+    static SimpleLineBeam* construct(SimpleLineBeam* self, const InitArg* arg);
+    bool handleMessage_(const ksys::Message& message);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+  protected:
     BeamActorLink mLinkA{};
     BeamActorLink mLinkB{};
     be<u16> mFlags68{};

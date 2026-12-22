@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class NPCWander : public ksys::act::ai::Ai {
   public:
+    static NPCWander* construct(NPCWander* self, const InitArg* arg);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
     void loadParams_();

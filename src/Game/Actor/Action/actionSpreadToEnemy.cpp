@@ -1,9 +1,37 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSpreadToEnemy.h"
 
-#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+SpreadToEnemy* SpreadToEnemy::construct(SpreadToEnemy* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<SpreadToEnemy*>(detail::allocObject(0x6cu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02344874u, self, arg);
+#if BOTW_GUEST_LAYOUT
+    detail::writeGuestPtr(self, 0xc, 0x100a7ef0u);
+    self->mSpreadDist_s = nullptr;
+
+    const u32 actor = detail::readField<u32>(self, 0x0);
+    detail::writeField<u32>(self, 0x28, actor + 0x3d4u);
+    detail::writeField<u32>(self, 0x2c, 0x08000006u);
+    detail::writeField<u8>(self, 0x30, 0u);
+    detail::writeGuestPtr(self, 0x34, 0x100a7eb4u);
+
+    botw::abi::call<void>(0x0378dca0u, detail::fieldPtr(self, 0x38));
+    botw::abi::call<void>(0x0378dca0u, detail::fieldPtr(self, 0x44));
+    detail::writeField<u32>(self, 0x50, 0x7fffffffu);
+    detail::writeField<u32>(self, 0x54, 0u);
+    *detail::fieldPtr<sead::Vector3f>(self, 0x58) = sead::Vector3f::zero();
+    detail::writeField<u8>(self, 0x64, 0u);
+    detail::writeField<u32>(self, 0x68, 0u);
+#endif
+    return self;
+}
 
 bool SpreadToEnemy::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -40,6 +68,7 @@ bool SpreadToEnemy::isFinished() const {
     return ((0u & 0xffu)) != 0;
 }
 
+BOTW_EXPORT(0x023edc34, &SpreadToEnemy::construct);
 BOTW_EXPORT(0x023edf94, &SpreadToEnemy::isFinished);
 BOTW_EXPORT(0x023ede50, &SpreadToEnemy::loadParams_);
 BOTW_EXPORT(0x023ede44, &SpreadToEnemy::enter_);

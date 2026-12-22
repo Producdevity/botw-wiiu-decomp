@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GuardianMiniRangeKeepMove : public ksys::act::ai::Ai {
   public:
+    static void destroy(GuardianMiniRangeKeepMove* self, u32 flags);
     void loadParams_();
     void leave_();
     bool isChangeable() const;

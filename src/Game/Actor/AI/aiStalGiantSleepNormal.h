@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class StalGiantSleepNormal : public ksys::act::ai::Ai {
   public:
+    static StalGiantSleepNormal* construct(StalGiantSleepNormal* self, const InitArg* arg);
+
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

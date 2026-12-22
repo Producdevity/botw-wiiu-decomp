@@ -2,8 +2,43 @@
 #include "Game/Actor/Action/actionBackStepToTargetPos.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+BackStepToTargetPos* BackStepToTargetPos::construct(BackStepToTargetPos* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<BackStepToTargetPos*>(detail::allocObject(0xb4u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x020fb6f8u, self, arg);
+    detail::setVtable(self, 0xc, 0x1002084cu);
+    detail::writeField<u32>(self, 0x84, 0u);
+    for (s32 off = 0x88; off <= 0xa0; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+    const u32 f_zero = detail::readGlobal<u32>(0x100207f0u);
+    detail::writeField<u32>(self, 0xa8, f_zero);
+    detail::writeField<u32>(self, 0xac, f_zero);
+    detail::writeField<u32>(self, 0xb0, f_zero);
+    return self;
+}
+
+void BackStepToTargetPos::destroy(BackStepToTargetPos* self, u32 flags) {
+    if (!self)
+        return;
+    if (void* sub = detail::addOffset(self, 0x54)) {
+        void* cb = detail::readPtr(self, 0x5c);
+        detail::setVtable(self, 0x64, 0x100207a8u);
+        if (cb != nullptr)
+            detail::vcallAt<void>(cb, 0x1c, 0x64, sub);
+    }
+    botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x04), 2u);
+    if ((flags & 1u) != 0u)
+        detail::freeObject(self);
+}
 
 void BackStepToTargetPos::loadParams_() {
     botw::abi::call<void>(0x020fb878u, this); // uking::action::BackStepToTarget::loadParams_
@@ -40,6 +75,8 @@ void BackStepToTargetPos::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::tail_call<void>(0x020fbb88u, this);
 }
 
+BOTW_EXPORT(0x020fd034, &BackStepToTargetPos::construct);
+BOTW_EXPORT(0x020fd19c, &BackStepToTargetPos::destroy);
 BOTW_EXPORT(0x020fd234, &BackStepToTargetPos::enter_);
 BOTW_EXPORT(0x020fd254, &BackStepToTargetPos::calc_);
 BOTW_EXPORT(0x020fd258, &BackStepToTargetPos::leave_);
