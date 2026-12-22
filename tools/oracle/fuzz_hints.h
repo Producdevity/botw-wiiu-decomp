@@ -53,9 +53,28 @@ inline bool read_bounded_cstr(const GuestArena& arena, uint32_t addr, std::strin
 inline void compute_mock_return(uint64_t iter_seed, uint32_t iter, uint32_t seq, uint32_t target,
                                 const std::vector<uint32_t>* const_hints,
                                 const std::vector<uint32_t>* str_hints, uint32_t& out_r3,
-                                uint32_t& out_r4, double& out_f1) {
+                                uint32_t& out_r4, double& out_f1,
+                                const std::vector<uint32_t>* switch_hints = nullptr) {
     SplitMix64 rng(iter_seed ^ (uint64_t(seq) * 0x9e3779b97f4a7c15ull) ^ (uint64_t(target) << 17));
     uint32_t pick = rng.u32();
+    if (switch_hints && !switch_hints->empty() && ((iter & 7u) == 3u) && iter > 0) {
+        switch (pick & 7u) {
+        case 0:
+            out_r3 = 0u;
+            break;
+        case 1:
+        case 2:
+        case 3:
+            out_r3 = (*switch_hints)[((iter >> 3) + (rng.u32() & 3u)) % switch_hints->size()];
+            break;
+        default:
+            out_r3 = GuestArena::HEAP_BASE + ((rng.u32() & 0x3FFu) << 4);
+            break;
+        }
+        out_r4 = rng.u32();
+        out_f1 = static_cast<double>(rng.f32_nice());
+        return;
+    }
     // On msg_const_iter (iter % 31), mix valid heap pointers (for reference-returning calls like
     // Message::getType()) with harvested scalar constants (for value-returning enum/ID getters).
     if (const_hints && !const_hints->empty() && (iter % 31u) == 0 && iter > 0) {
@@ -132,7 +151,8 @@ inline void compute_mock_return(uint64_t iter_seed, uint32_t iter, uint32_t seq,
 
 inline void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t iter,
                            const std::vector<uint32_t>& const_hints,
-                           const std::vector<uint32_t>& str_hints) {
+                           const std::vector<uint32_t>& str_hints,
+                           const std::vector<uint32_t>* switch_hints = nullptr) {
     if (iter == 0) {
         std::fill(buf.begin(), buf.end(), 0);
         return;
@@ -151,6 +171,11 @@ inline void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t 
     const bool const_hint_iter = (!const_hints.empty() && (iter % 29 == 0));
     const bool ptr_const_iter = (!const_hints.empty() && (iter % 13 == 0));
     const bool msg_const_iter = (!const_hints.empty() && (iter % 31 == 0));
+    const bool switch_hint_iter =
+        (switch_hints && !switch_hints->empty() && (((iter & 7u) == 3u) || ((iter & 7u) == 7u)));
+    const uint32_t switch_sweep_val =
+        switch_hint_iter ? (*switch_hints)[(iter >> 2) % switch_hints->size()] : 0u;
+    const bool switch_ptr_even = ((iter >> 2) & 1u) == 0u;
     const size_t str_base_idx =
         str_hint_iter
             ? ((large_str_table ? (iter / 7u + iter / 23u) : (iter / 23u)) % str_hints.size())
@@ -235,6 +260,25 @@ inline void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t 
                 size_t cidx = ((iter / 31u) + (r >> 2)) % const_hints.size();
                 v = ((r & 3u) == 0u) ? 0xFFFFFFFFu : const_hints[cidx];
             }
+        } else if (switch_hint_iter) {
+            uint32_t r = rng.u32();
+            const bool is_even_word = ((i >> 2) & 1u) == 0u;
+            if (i % 16 == 0) {
+                size_t cur_slot = i / 16;
+                if ((r & 1u) == 0u && cur_slot + 1 < ptr_slots) {
+                    size_t step = 1u + ((r >> 1) % std::min<size_t>(8u, ptr_slots - cur_slot - 1));
+                    v = GuestArena::HEAP_BASE + static_cast<uint32_t>((cur_slot + step) * 16);
+                } else {
+                    v = ((r & 3u) == 1u) ? switch_sweep_val
+                                         : (*switch_hints)[(r >> 2) % switch_hints->size()];
+                }
+            } else if (is_even_word == switch_ptr_even && (r & 3u) != 0u) {
+                v = GuestArena::HEAP_BASE + ((r >> 2) % ptr_slots) * 16u;
+            } else if ((r & 3u) == 0u) {
+                v = (*switch_hints)[(r >> 2) % switch_hints->size()];
+            } else {
+                v = switch_sweep_val;
+            }
         } else if (all_ptr_iter) {
             uint32_t r = rng.u32();
             if (i % 16 == 0) {
@@ -291,18 +335,42 @@ inline void fill_heap_seed(std::vector<uint8_t>& buf, SplitMix64& rng, uint32_t 
 struct FunctionHints {
     std::vector<uint32_t> consts;
     std::vector<uint32_t> rodata_strs;
+    std::vector<uint32_t> switch_vals;
 };
 
-// Statically harvest immediate comparison constants (cmpwi/cmplwi/lis+ori) and .rodata C-string
-// addresses referenced by the target function so switches, message IDs, magic bytes, and
-// string-literal comparisons are exercised during fuzzing.
+// Statically harvest immediate comparison constants (cmpwi/cmplwi/lis+ori), switch-table bounds
+// (cmplwi rX, N before bctr), and .rodata C-string addresses referenced by the target function so
+// switches, message IDs, magic bytes, and string-literal comparisons are exercised during fuzzing.
 inline FunctionHints collect_func_hints(const GuestArena& arena, uint32_t entry,
                                         uint32_t span_end) {
     FunctionHints out;
-    std::unordered_set<uint32_t> seen_c, seen_s;
+    std::unordered_set<uint32_t> seen_c, seen_s, seen_sw;
     uint32_t hi_val[32] = {};
     bool hi_valid[32] = {};
     uint8_t rshift[32] = {};
+    int32_t add_offset[32] = {};
+    bool add_offset_valid[32] = {};
+
+    auto add_switch_val = [&](uint32_t v) {
+        if (out.switch_vals.size() >= 192u)
+            return;
+        if (seen_sw.insert(v).second)
+            out.switch_vals.push_back(v);
+    };
+    auto has_nearby_bctr = [&](uint32_t start_pc) {
+        for (uint32_t look = start_pc + 4u, n = 0u; look + 4u <= span_end && n < 16u;
+             look += 4u, ++n) {
+            if (!arena.is_mapped(look))
+                break;
+            uint32_t lw = arena.r32(look);
+            if (lw == 0x4E800020u) // blr
+                break;
+            // bcctr (op=19, xo=528, LK=0) — includes unconditional bctr (0x4E800420)
+            if ((lw >> 26) == 19u && ((lw >> 1) & 0x3FFu) == 528u && (lw & 1u) == 0u)
+                return true;
+        }
+        return false;
+    };
 
     auto add_const_unchecked = [&](uint32_t v) {
         if (out.consts.size() >= 96u)
@@ -354,6 +422,14 @@ inline FunctionHints collect_func_hints(const GuestArena& arena, uint32_t entry,
         }
         if (op == 10u) { // cmplwi
             uint8_t sh = rshift[ra];
+            const bool is_switch = (uimm > 0u && uimm <= 128u && has_nearby_bctr(pc));
+            if (is_switch) {
+                int32_t base = add_offset_valid[ra] ? -add_offset[ra] : 0;
+                for (uint32_t k = 0u; k <= uimm; ++k) {
+                    uint32_t v = static_cast<uint32_t>(base + static_cast<int32_t>(k));
+                    add_switch_val(sh > 0u ? (v << sh) : v);
+                }
+            }
             if (uimm > 0u && uimm <= 32u) {
                 for (uint32_t k = 0u; k <= uimm; ++k) {
                     if (sh > 0u)
@@ -380,12 +456,24 @@ inline FunctionHints collect_func_hints(const GuestArena& arena, uint32_t entry,
         if (op == 15u && ra == 0u) { // lis rD, simm
             hi_val[rd] = static_cast<uint32_t>(simm) << 16;
             hi_valid[rd] = true;
+            add_offset_valid[rd] = false;
             continue;
         }
         if (op == 14u && ra != 0u && hi_valid[ra]) { // addi rD, rA, simm
             uint32_t v = hi_val[ra] + static_cast<uint32_t>(static_cast<int32_t>(simm));
             try_add_str(v);
             add_const(v);
+            hi_valid[rd] = false;
+            add_offset_valid[rd] = false;
+            continue;
+        }
+        if (op == 14u && ra != 0u && !hi_valid[ra]) { // addi rD, rA, simm (e.g. switch base adjust)
+            if (simm >= -128 && simm <= 128) {
+                add_offset[rd] = simm;
+                add_offset_valid[rd] = true;
+            } else {
+                add_offset_valid[rd] = false;
+            }
             hi_valid[rd] = false;
             continue;
         }
@@ -405,10 +493,14 @@ inline FunctionHints collect_func_hints(const GuestArena& arena, uint32_t entry,
             continue;
         }
         if (op == 18u && (w & 1u)) {
-            for (int r = 3; r <= 12; ++r)
+            for (int r = 3; r <= 12; ++r) {
                 hi_valid[r] = false;
-        } else if (op == 14u || op == 15u || op == 31u) {
+                add_offset_valid[r] = false;
+            }
+        } else if (op == 14u || op == 15u || op == 31u || op == 32u || op == 34u || op == 40u ||
+                   op == 42u) {
             hi_valid[rd] = false;
+            add_offset_valid[rd] = false;
         }
     }
     return out;

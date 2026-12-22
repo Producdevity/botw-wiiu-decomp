@@ -769,6 +769,70 @@ void test_recursive_collect_bss_refs() {
     CHECK(shallow.empty(), "collect_bss_refs with null follow_spans must not recurse");
 }
 
+void test_switch_table_hints_and_seeding() {
+    // Synthetic PPC32 switch with 46 cases (0..45, > 32) followed by bctr:
+    //   cmplwi r3, 45
+    //   bgt +24
+    //   rlwinm r3, r3, 2, 0, 29
+    //   mtctr r3
+    //   bctr
+    //   blr
+    std::vector<uint8_t> sw_code;
+    append_be32(sw_code, (10u << 26) | (3u << 16) | 45u); // cmplwi r3, 45
+    append_be32(sw_code, 0x41810018u);                    // bgt +24
+    append_be32(sw_code, 0x5463103Au);                    // slwi r3, r3, 2
+    append_be32(sw_code, 0x7C6903A6u);                    // mtctr r3
+    append_be32(sw_code, 0x4E800420u);                    // bctr
+    append_be32(sw_code, 0x4E800020u);                    // blr
+
+    // Non-switch cmplwi (no bctr nearby) must NOT populate switch_vals.
+    std::vector<uint8_t> nosw_code;
+    append_be32(nosw_code, (10u << 26) | (3u << 16) | 20u); // cmplwi r3, 20
+    append_be32(nosw_code, 0x4E800020u);                    // blr
+
+    GuestArena a;
+    std::string err;
+    CHECK(a.init(nullptr, err), "arena init: " + err);
+    a.map_extra_region(0x0200A000u, sw_code.data(), static_cast<uint32_t>(sw_code.size()), false);
+    a.map_extra_region(0x0200A100u, nosw_code.data(), static_cast<uint32_t>(nosw_code.size()),
+                       false);
+
+    FunctionHints sw_hints =
+        collect_func_hints(a, 0x0200A000u, 0x0200A000u + static_cast<uint32_t>(sw_code.size()));
+    CHECK(sw_hints.switch_vals.size() == 46u,
+          "expected cmplwi r3, 45 before bctr to harvest 46 switch values (0..45)");
+    for (uint32_t k = 0u; k <= 45u; ++k) {
+        CHECK(std::find(sw_hints.switch_vals.begin(), sw_hints.switch_vals.end(), k) !=
+                  sw_hints.switch_vals.end(),
+              "missing switch value in 0..45");
+    }
+
+    FunctionHints nosw_hints =
+        collect_func_hints(a, 0x0200A100u, 0x0200A100u + static_cast<uint32_t>(nosw_code.size()));
+    CHECK(nosw_hints.switch_vals.empty(),
+          "cmplwi without nearby bctr must not populate switch_vals");
+
+    // Verify fill_heap_seed sweeps all 46 switch values while retaining valid heap pointers.
+    std::unordered_set<uint32_t> seen_vals;
+    bool saw_ptr = false;
+    std::vector<uint8_t> buf(1024);
+    for (uint32_t it = 3u; it < 400u; it += 4u) {
+        SplitMix64 rng(0xB070208ull ^ (uint64_t(it) * 0x517cc1b727220a95ull));
+        fill_heap_seed(buf, rng, it, sw_hints.consts, sw_hints.rodata_strs, &sw_hints.switch_vals);
+        for (size_t off = 0; off < 64; off += 4) {
+            uint32_t raw;
+            std::memcpy(&raw, buf.data() + off, 4);
+            uint32_t v = __builtin_bswap32(raw);
+            if (v <= 45u)
+                seen_vals.insert(v);
+            if (v >= GuestArena::HEAP_BASE && v < GuestArena::HEAP_BASE + buf.size())
+                saw_ptr = true;
+        }
+    }
+    CHECK(seen_vals.size() == 46u, "switch_hint_iter must cover all 0..45 values in heap seed");
+    CHECK(saw_ptr, "switch_hint_iter must retain valid heap pointers alongside switch values");
+}
+
 } // namespace
 
 int main() {
@@ -783,6 +847,7 @@ int main() {
     test_ppc_lswi_stswi_mftb_tw();
     test_trace_format_and_replay();
     test_recursive_collect_bss_refs();
+    test_switch_table_hints_and_seeding();
     if (g_failures == 0) {
         std::cout << "test_oracle: ALL PASSED\n";
         return 0;

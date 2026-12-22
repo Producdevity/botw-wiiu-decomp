@@ -92,6 +92,7 @@ struct MockContext {
     const std::unordered_map<uint32_t, BotwThunkFn>* follow_thunks = nullptr;
     const std::vector<uint32_t>* const_hints = nullptr;
     const std::vector<uint32_t>* str_hints = nullptr;
+    const std::vector<uint32_t>* switch_hints = nullptr;
     const TraceCase* trace_case = nullptr;
     std::vector<CandCallEvent> cand_calls;
 };
@@ -160,7 +161,8 @@ void cand_external_handler(uint32_t target, BotwCallArgs* args, bool is_tail) {
         }
     }
     compute_mock_return(g_mock->iter_seed, g_mock->iter, call_idx, target, g_mock->const_hints,
-                        g_mock->str_hints, args->ret_r3, args->ret_r4, args->ret_f1);
+                        g_mock->str_hints, args->ret_r3, args->ret_r4, args->ret_f1,
+                        g_mock->switch_hints);
 }
 
 std::string json_escape(const std::string& s) {
@@ -213,7 +215,8 @@ bool double_eq(double a, double b, uint32_t allow_ulp) {
 
 void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCallArgs& io,
                   uint32_t heap_seed_bytes, const std::vector<uint32_t>& const_hints,
-                  const std::vector<uint32_t>& str_hints) {
+                  const std::vector<uint32_t>& str_hints,
+                  const std::vector<uint32_t>& switch_hints) {
     static constexpr uint32_t EDGE_INTS[] = {0u,
                                              1u,
                                              2u,
@@ -272,6 +275,8 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
             uint32_t v;
             if (iter < 18) {
                 v = EDGE_INTS[(iter + idx) % 18];
+            } else if (!switch_hints.empty() && ((iter & 7u) == 3u || (iter & 7u) == 7u)) {
+                v = switch_hints[((iter >> 2) + idx) % switch_hints.size()];
             } else if (!const_hints.empty() &&
                        ((iter % 7) == 0 || (iter % 29) == 0 || (iter % 31) == 0)) {
                 v = const_hints[(iter + rng.u32()) % const_hints.size()];
@@ -552,9 +557,10 @@ int main(int argc, char** argv) {
                     in_args.fpr[k] = active_trace->fpr[k];
                 }
             } else {
-                fill_heap_seed(heap_seed, rng, fuzz_it, hints.consts, hints.rodata_strs);
+                fill_heap_seed(heap_seed, rng, fuzz_it, hints.consts, hints.rodata_strs,
+                               &hints.switch_vals);
                 build_inputs(sig, fuzz_it, rng, in_args, HEAP_SEED_BYTES, hints.consts,
-                             hints.rodata_strs);
+                             hints.rodata_strs, hints.switch_vals);
 
                 arena_ppc.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
                 arena_cand.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
@@ -612,7 +618,7 @@ int main(int argc, char** argv) {
                     uint32_t r3 = 0, r4 = 0;
                     double f1 = 0.0;
                     compute_mock_return(iter_seed, fuzz_it, call_idx, target, &hints.consts,
-                                        &hints.rodata_strs, r3, r4, f1);
+                                        &hints.rodata_strs, r3, r4, f1, &hints.switch_vals);
                     st.r[3] = r3;
                     st.r[4] = r4;
                     st.f[1] = f1;
@@ -639,6 +645,7 @@ int main(int argc, char** argv) {
             mctx.follow_thunks = &follow_thunks;
             mctx.const_hints = &hints.consts;
             mctx.str_hints = &hints.rodata_strs;
+            mctx.switch_hints = &hints.switch_vals;
             mctx.trace_case = active_trace;
             g_mock = &mctx;
             bind_fn(arena_cand.base(), GuestArena::STACK_INIT_SP, &cand_external_handler);
