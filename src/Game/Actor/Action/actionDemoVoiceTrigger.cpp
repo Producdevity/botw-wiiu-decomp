@@ -2,8 +2,44 @@
 #include "Game/Actor/Action/actionDemoVoiceTrigger.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+DemoVoiceTrigger* DemoVoiceTrigger::construct(DemoVoiceTrigger* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<DemoVoiceTrigger*>(detail::allocObject(0xc4u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1029a71cu);
+
+    detail::writeField<u32>(self, 0x10, 0u);
+    detail::writeGuestPtr(self, 0x14, 0x10263a00u);
+    detail::writeGuestPtr(self, 0x18, 0x10263910u);
+    detail::writeGuestPtr(self, 0x1c, 0x10263a00u);
+    detail::writeGuestPtr(self, 0x20, 0x10263910u);
+
+    detail::writeField<u8>(self, 0x2a, 0u);
+    detail::writeField<u8>(self, 0x28, 0u);
+    detail::writeField<u8>(self, 0x29, 0u);
+    detail::writeField<u32>(self, 0x24, 0u);
+
+    detail::writeGuestPtr(self, 0x2c, 0x1029a81cu);
+    detail::writeGuestPtr(self, 0x34, 0x10263910u);
+    detail::writeField<u32>(self, 0x30, detail::guestAddrOf(self) + 0x3cu);
+    detail::writeField<u32>(self, 0x38, 0x80u);
+    detail::writeGuestPtr(self, 0x34, 0x10263950u);
+    botw::abi::call<void>(0x030b0fbcu, detail::addOffset(self, 0x30));
+    detail::writeGuestPtr(self, 0x34, 0x1029a39cu);
+    if (void* str_buf = detail::readPtr(self, 0x30); str_buf != nullptr)
+        detail::writeField<u8>(str_buf, 0x0, detail::readGlobal<u8>(0x10263a00u));
+    detail::writeGuestPtr(self, 0x34, 0x1029a3ccu);
+
+    botw::abi::call<void>(0x03ba9bc4u, detail::addOffset(self, 0xbc));
+    return self;
+}
 
 void DemoVoiceTrigger::loadParams_() {
     getDynamicParam(&mIsHideCaption_d, "IsHideCaption");
@@ -127,6 +163,7 @@ void DemoVoiceTrigger::leave_() {
     botw::abi::tail_call<void>(0x035fee94u, gval_2);
 }
 
+BOTW_EXPORT(0x03264bc8, &DemoVoiceTrigger::construct);
 BOTW_EXPORT(0x03265854, &DemoVoiceTrigger::init_);
 BOTW_EXPORT(0x03265878, &DemoVoiceTrigger::enter_);
 BOTW_EXPORT(0x03265d3c, &DemoVoiceTrigger::calc_);

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class HorseRideTurn : public ksys::act::ai::Ai {
   public:
+    static HorseRideTurn* construct(HorseRideTurn* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();

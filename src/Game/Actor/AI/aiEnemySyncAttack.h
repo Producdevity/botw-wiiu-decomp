@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class EnemySyncAttack : public ksys::act::ai::Ai {
   public:
+    static EnemySyncAttack* construct(EnemySyncAttack* self, const InitArg* arg);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GuardianMiniReaction : public ksys::act::ai::Ai {
   public:
+    static GuardianMiniReaction* construct(GuardianMiniReaction* self, const InitArg* arg);
     void leave_();
     void loadParams_();
 
@@ -27,7 +28,7 @@ class GuardianMiniReaction : public ksys::act::ai::Ai {
     gptr<const be<bool>> mIsChangeWeapon_s{};
     gptr<be<s32>> mGuardianMiniChanceTimeState_a{};
     BOTW_PAD(0x84, 0x08);
-    u8 mSub8C[0x4]{};
+    u8 mSub8C[0xc]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GuardianMiniReaction, mRootNodeName_s, 0x3c);
@@ -45,6 +46,6 @@ class GuardianMiniReaction : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GuardianMiniReaction, mSub8C, 0x8c);
     }
 };
-BOTW_CHECK_SIZE(GuardianMiniReaction, 0x90);
+BOTW_CHECK_SIZE(GuardianMiniReaction, 0x98);
 
 } // namespace uking::ai

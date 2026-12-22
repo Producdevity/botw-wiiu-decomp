@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ForkEmitExpandFieldWithCreate : public ksys::act::ai::Action {
   public:
+    static void destroy(ForkEmitExpandFieldWithCreate* self, u32 flags);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();

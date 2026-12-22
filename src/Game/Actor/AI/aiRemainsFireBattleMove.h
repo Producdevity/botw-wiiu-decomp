@@ -7,7 +7,9 @@ namespace uking::ai {
 
 class RemainsFireBattleMove : public ksys::act::ai::Ai {
   public:
+    static RemainsFireBattleMove* construct(RemainsFireBattleMove* self, const InitArg* arg);
     bool reenter_(ksys::act::ai::ActionBase* other);
+    bool handleAck_(const ksys::MessageAck& ack);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

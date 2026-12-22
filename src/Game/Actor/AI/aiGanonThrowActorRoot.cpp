@@ -27,6 +27,24 @@ BOTW_CHECK_OFFSET(GanonThrowActorView, mSub390, 0x390);
 BOTW_CHECK_OFFSET(GanonThrowActorView, mPartsMgr, 0xbf0);
 BOTW_CHECK_OFFSET(GanonThrowActorView, mFlagsEC8, 0xec8);
 
+struct GanonThrowLinkData {
+    gptr<void> mBase{};
+    be<s32> mIndex{};
+    u8 mFlag8{};
+};
+BOTW_CHECK_OFFSET(GanonThrowLinkData, mBase, 0x0);
+BOTW_CHECK_OFFSET(GanonThrowLinkData, mIndex, 0x4);
+BOTW_CHECK_OFFSET(GanonThrowLinkData, mFlag8, 0x8);
+
+struct GanonThrowActorRefLocal {
+    u8 mFlag0{};
+    u8 mPad1[3]{};
+    be<u32> mVal4{};
+    u8 mFlag8{};
+    u8 mPad9[3]{};
+};
+BOTW_CHECK_SIZE(GanonThrowActorRefLocal, 0xc);
+
 u8 readRawBool(const be<bool>* ptr) {
     u8 v = 0u;
     std::memcpy(&v, ptr, sizeof(v));
@@ -34,6 +52,51 @@ u8 readRawBool(const be<bool>* ptr) {
 }
 
 } // namespace
+
+void GanonThrowActorRoot::destroy(GanonThrowActorRoot* self, u32 flags) {
+    if (self == nullptr)
+        return;
+
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x100ff268u);
+#endif
+
+    using GanonActorType = sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x100ff060u>;
+    using ChildActorType = sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x100ff020u>;
+
+    auto* ganon = reinterpret_cast<GanonThrowActorView*>(
+        dynamicCast<GanonActorType>(rawPtr(self->mActor), 0xe8u));
+    if (ganon != nullptr) {
+        botw::GuestLocal<GanonThrowActorRefLocal> ref;
+        ref->mFlag0 = 0u;
+        ref->mVal4 = 0u;
+        ref->mFlag8 = 0u;
+
+        auto* link = botw::abi::call<GanonThrowLinkData*>(0x031271f0u, ganon->mPartsMgr,
+                                                          &self->mRegisterPartsName_s);
+        if (static_cast<s32>(link->mIndex) != -1) {
+            void* mgr = botw::abi::call<void*>(0x0378d87cu, rawPtr(link->mBase));
+            void* target = botw::abi::call<void*>(0x0378d8dcu, rawPtr(link->mBase),
+                                                  static_cast<s32>(link->mIndex), link->mFlag8);
+            if (target != nullptr) {
+                target = dynamicCast<ChildActorType>(target, 0xe8u);
+                botw::abi::call<void>(0x031f9dc0u, ref.ptr(), target);
+            }
+            if (mgr != nullptr)
+                botw::abi::call<void>(0x030bb69cu, mgr);
+        } else {
+            botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+        }
+        if (static_cast<u32>(ref->mVal4) != 0u)
+            botw::abi::call<void>(0x030e0984u, ref.ptr(), 0u);
+        botw::abi::call<void>(0x03126cb0u, ganon->mPartsMgr, &self->mRegisterPartsName_s);
+        botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+    }
+
+    botw::abi::call<void>(kAiDtor, self, 0u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(ksys::act::ai::ActionBase::kOperatorDelete, self);
+}
 
 void GanonThrowActorRoot::leave_() {
     auto* actor = reinterpret_cast<GanonThrowActorView*>(rawPtr(mActor));
@@ -92,6 +155,7 @@ bool GanonThrowActorRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100feff0u>>(type);
 }
 
+BOTW_EXPORT(0x02647460, &GanonThrowActorRoot::destroy);
 BOTW_EXPORT(0x02647c58, &GanonThrowActorRoot::init_);
 BOTW_EXPORT(0x026484a8, &GanonThrowActorRoot::leave_);
 BOTW_EXPORT(0x026485a4, &GanonThrowActorRoot::loadParams_);

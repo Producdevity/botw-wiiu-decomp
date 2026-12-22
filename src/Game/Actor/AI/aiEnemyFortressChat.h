@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class EnemyFortressChat : public ksys::act::ai::Ai {
   public:
+    static EnemyFortressChat* construct(EnemyFortressChat* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();

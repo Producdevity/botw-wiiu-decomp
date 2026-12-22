@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionGanonAttackWithEmitChemical.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -29,6 +30,40 @@ struct CreateDataBuf {
 BOTW_CHECK_SIZE(CreateDataBuf, 0xcc);
 
 } // namespace
+
+GanonAttackWithEmitChemical*
+GanonAttackWithEmitChemical::construct(GanonAttackWithEmitChemical* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GanonAttackWithEmitChemical*>(detail::allocObject(0x108u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0224c5c0u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1005e8b4u);
+
+    for (s32 off = 0x54; off <= 0x88; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    for (s32 off = 0x8c; off <= 0xa4; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+    detail::writeField<u32>(self, 0xac, 0u);
+    detail::writeField<u32>(self, 0xb0, 0u);
+
+    const u32 f_val = detail::readGlobal<u32>(0x1005e6dcu);
+    detail::writeField<u32>(self, 0xb4, f_val);
+    detail::writeField<u32>(self, 0xb8, f_val);
+    detail::writeField<u32>(self, 0xbc, f_val);
+    self->mPadC6[0] = 0u;
+    self->mIsEmitting = 0u;
+    self->mHasPlayedSE = 0u;
+    self->mEmitCount = 0;
+
+    botw::abi::call<void>(0x04211384u, detail::fieldPtr(self, 0xf8), 0x10u);
+    for (s32 off = 0xf8; off <= 0x104; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    return self;
+}
 
 void GanonAttackWithEmitChemical::destroy(GanonAttackWithEmitChemical* self, u32 flags) {
     if (!self)
@@ -263,6 +298,7 @@ bool GanonAttackWithEmitChemical::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1005e59cu>>(type);
 }
 
+BOTW_EXPORT(0x02238ccc, &GanonAttackWithEmitChemical::construct);
 BOTW_EXPORT(0x02238e94, &GanonAttackWithEmitChemical::destroy);
 BOTW_EXPORT(0x022390cc, &GanonAttackWithEmitChemical::init_);
 BOTW_EXPORT(0x02239fbc, &GanonAttackWithEmitChemical::calc_);

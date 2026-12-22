@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class AssassinBossFirstRangeKeepMove : public ksys::act::ai::Ai {
   public:
+    static void destroy(AssassinBossFirstRangeKeepMove* self, u32 flags);
     void loadParams_();
 
     void leave_();

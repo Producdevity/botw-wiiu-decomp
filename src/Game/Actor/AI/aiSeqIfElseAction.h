@@ -11,6 +11,7 @@ class SeqIfElseAction : public ksys::act::ai::Ai {
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
+    bool isFinished() const;
 
   protected:
     gptr<const be<s32>> mFailType_s{};

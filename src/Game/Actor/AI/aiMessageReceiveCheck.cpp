@@ -1,6 +1,40 @@
 #include "Game/Actor/AI/aiMessageReceiveCheck.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
+
+MessageReceiveCheck* MessageReceiveCheck::construct(MessageReceiveCheck* self, const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<MessageReceiveCheck*>(kOperatorNew, 0x6cu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02761d18u, self, arg);
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x101272a8u);
+    fieldAt<be<u32>>(self, 0x24u) = 0u;
+
+    fieldAt<be<u32>>(self, 0x48u) = 0x10127248u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x28u);
+    fieldAt<be<s32>>(self, 0x34u) = -1;
+    fieldAt<be<s32>>(self, 0x38u) = -1;
+    fieldAt<be<u32>>(self, 0x3cu) = 0u;
+    fieldAt<be<u32>>(self, 0x40u) = 0u;
+    fieldAt<u8>(self, 0x44u) = 0u;
+    fieldAt<be<u32>>(self, 0x48u) = 0x10127278u;
+
+    const u32 actor = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
+    fieldAt<be<u32>>(self, 0x4cu) = actor + 0x3d4u;
+    fieldAt<be<u32>>(self, 0x50u) = 0x08000040u;
+    fieldAt<u8>(self, 0x54u) = 0u;
+    fieldAt<be<u32>>(self, 0x58u) = 0x10127230u;
+    botw::abi::call<void>(0x0378dca0u, reinterpret_cast<u8*>(self) + 0x5cu);
+    fieldAt<be<u32>>(self, 0x68u) = 0u;
+#else
+    (void)arg;
+#endif
+    return self;
+}
 
 bool MessageReceiveCheck::init_(sead::Heap* heap) {
     return botw::abi::call<bool>(0x02761dd8u, this, heap);
@@ -17,6 +51,7 @@ bool MessageReceiveCheck::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101271e8u>>(type);
 }
 
+BOTW_EXPORT(0x02761574, &MessageReceiveCheck::construct);
 BOTW_EXPORT(0x027617cc, &MessageReceiveCheck::init_);
 BOTW_EXPORT(0x027618cc, &MessageReceiveCheck::leave_);
 BOTW_EXPORT(0x02761a54, &aiHandlePendingChildChange);

@@ -2,8 +2,39 @@
 #include "Game/Actor/Action/actionEquipDisplayCreate.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+EquipDisplayCreate* EquipDisplayCreate::construct(EquipDisplayCreate* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<EquipDisplayCreate*>(detail::allocObject(0x70u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1003a4ccu);
+
+    detail::writeField<u32>(self, 0x10, 0u);
+    for (s32 off = 0x14; off < 0x44; off += 8) {
+        detail::writeGuestPtr(self, off, 0x10263a00u);
+        detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+    detail::writeField<u32>(self, 0x44, 0u);
+    detail::writeGuestPtr(self, 0x48, 0x10263a00u);
+    detail::writeGuestPtr(self, 0x4c, 0x10263910u);
+    detail::writeField<u32>(self, 0x50, 0u);
+    detail::writeField<u32>(self, 0x54, 2u);
+    botw::abi::call<void>(0x0378c550u, detail::addOffset(self, 0x58));
+
+    const u32 actor_raw = detail::readField<u32>(self, 0x0);
+    const u32 f_val = detail::readGlobal<u32>(0x1003a408u);
+    detail::writeField<u32>(self, 0x60, actor_raw);
+    detail::writeField<u32>(self, 0x64, f_val);
+    detail::writeField<u32>(self, 0x6c, f_val);
+    detail::writeField<u32>(self, 0x68, f_val);
+    return self;
+}
 
 void EquipDisplayCreate::loadParams_() {
     getStaticParam(&mDelayTimer_s, "DelayTimer");
@@ -70,6 +101,7 @@ void EquipDisplayCreate::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+BOTW_EXPORT(0x0218c928, &EquipDisplayCreate::construct);
 BOTW_EXPORT(0x0218cb48, &EquipDisplayCreate::enter_);
 BOTW_EXPORT(0x0218d2ec, &EquipDisplayCreate::loadParams_);
 BOTW_EXPORT(0x0218d728, &EquipDisplayCreate::checkDerivedRuntimeTypeInfo);

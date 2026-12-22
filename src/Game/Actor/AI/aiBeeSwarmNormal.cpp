@@ -22,6 +22,38 @@ constexpr u32 kActorMtxOffset = 0x1F8;
 
 } // namespace
 
+BeeSwarmNormal* BeeSwarmNormal::construct(BeeSwarmNormal* self, const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<BeeSwarmNormal*>(kOperatorNew, 0x30cu);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x025c19fcu, self, arg);
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x100d3d20u);
+    self->mSwarm = nullptr;
+
+    fieldAt<be<u32>>(self, 0x2c8u) = 0x100d3c28u;
+    botw::abi::call<void>(0x0378dca0u, self->mMessageHandler);
+    fieldAt<be<s32>>(self, 0x2b4u) = -1;
+    fieldAt<be<s32>>(self, 0x2b8u) = -1;
+    fieldAt<be<u32>>(self, 0x2bcu) = 0u;
+    fieldAt<be<u32>>(self, 0x2c0u) = 0u;
+    self->mIsActive = 0u;
+    fieldAt<be<u32>>(self, 0x2c8u) = 0x101acea0u;
+
+    botw::abi::call<void>(0x0378dca0u, self->mEffectParam);
+    botw::abi::call<void>(0x0378dca0u, self->mEffectParam + 0x0cu);
+    const auto& zero_vec = botw::global_at<sead::Vector3f, 0x10549dd0u>();
+    fieldAt<sead::Vector3f>(self, 0x2e4u) = zero_vec;
+    self->mReceivedPos = zero_vec;
+    fieldAt<be<u32>>(self, 0x2fcu) = 0u;
+#else
+    (void)arg;
+#endif
+    return self;
+}
+
 bool BeeSwarmNormal::init_(sead::Heap* heap) {
     if (!botw::abi::call<bool>(kEnemyNormalInit, this, heap))
         return false;
@@ -57,6 +89,7 @@ BOTW_EXPORT(0x0250efe4, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0250f020, &aiPostLeave);
 BOTW_EXPORT(0x0250f04c, &BeeSwarmNormal::checkDerivedRuntimeTypeInfo);
 
+BOTW_EXPORT(0x0250e260, &BeeSwarmNormal::construct);
 BOTW_EXPORT(0x0250e4c0, &BeeSwarmNormal::init_);
 BOTW_EXPORT(0x0250e8c8, &BeeSwarmNormal::loadParams_);
 BOTW_EXPORT(0x0250e8cc, &BeeSwarmNormal::handleMessage_);

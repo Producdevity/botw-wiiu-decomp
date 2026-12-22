@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class GerudoHeroSoulGiftRoot : public ksys::act::ai::Ai {
   public:
+    static GerudoHeroSoulGiftRoot* construct(GerudoHeroSoulGiftRoot* self, const InitArg* arg);
+
     void loadParams_();
 
     bool init_(sead::Heap* heap);

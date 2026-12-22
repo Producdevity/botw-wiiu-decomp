@@ -1,8 +1,12 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianMiniBlownOff.h"
+#include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 #include "botw/globals.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -30,6 +34,37 @@ struct DefaultVec3Raw {
 };
 
 } // namespace
+
+GuardianMiniBlownOff* GuardianMiniBlownOff::construct(GuardianMiniBlownOff* self,
+                                                      const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GuardianMiniBlownOff*>(detail::allocObject(0x68u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    detail::writeField<u32>(self, 0x28, 0u);
+    detail::writeField<u32>(self, 0x24, 0u);
+    detail::writeGuestPtr(self, 0x0c, 0x1010963cu);
+    detail::writeField<u32>(self, 0x20, 0u);
+
+    detail::writeGuestPtr(self, 0x4c, 0x101095a0u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x2c));
+    detail::writeField<u32>(self, 0x40, 0u);
+    detail::writeField<u32>(self, 0x44, 0u);
+    detail::writeField<s32>(self, 0x3c, -1);
+    detail::writeField<s32>(self, 0x38, -1);
+    detail::writeField<u8>(self, 0x48, 0u);
+    detail::writeGuestPtr(self, 0x4c, 0x101ace58u);
+
+    detail::writeField<u32>(self, 0x50, detail::readGlobal<u32>(0x10549dd0u));
+    detail::writeField<u32>(self, 0x54, detail::readGlobal<u32>(0x10549dd4u));
+    detail::writeField<u8>(self, 0x60, 0u);
+    detail::writeField<u32>(self, 0x58, detail::readGlobal<u32>(0x10549dd8u));
+    detail::writeField<u32>(self, 0x5c, detail::readGlobal<u32>(0x101095f0u));
+    detail::writeField<u32>(self, 0x64, 0u);
+    return self;
+}
 
 bool GuardianMiniBlownOff::init_(sead::Heap* heap) {
     auto* task = botw::abi::call<GuardianMiniNeckRotTask*>(0x0308e5a0u, 40u, heap, 4u);
@@ -69,6 +104,7 @@ void GuardianMiniBlownOff::loadParams_() {
     getStaticParam(&mRotNeckSpeed_s, "RotNeckSpeed");
 }
 
+BOTW_EXPORT(0x02688150, &GuardianMiniBlownOff::construct);
 BOTW_EXPORT(0x02688380, &GuardianMiniBlownOff::init_);
 BOTW_EXPORT(0x026889c8, &GuardianMiniBlownOff::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026887c8, &GuardianMiniBlownOff::leave_);

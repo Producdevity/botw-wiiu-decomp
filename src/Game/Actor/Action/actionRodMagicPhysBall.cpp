@@ -2,8 +2,39 @@
 #include "Game/Actor/Action/actionRodMagicPhysBall.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+RodMagicPhysBall* RodMagicPhysBall::construct(RodMagicPhysBall* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<RodMagicPhysBall*>(detail::allocObject(0x128u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02140350u, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x10096a14u);
+
+    detail::writeGuestPtr(self, 0x7c, 0x10263a00u);
+    detail::writeGuestPtr(self, 0x80, 0x10263910u);
+    detail::writeField<u32>(self, 0x84, 0u);
+    detail::writeField<u32>(self, 0x88, 0u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x8c));
+    botw::abi::call<void>(0x02b048e4u, detail::addOffset(self, 0x98));
+    detail::writeField<u8>(self, 0xf4, 0u);
+    detail::writeField<u8>(self, 0xf5, 0u);
+    for (s32 off = 0xf8; off < 0x118; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    const u32 f_val = detail::readGlobal<u32>(0x10096970u);
+    detail::writeField<u32>(self, 0x118, f_val);
+    detail::writeField<u32>(self, 0x11c, f_val);
+    detail::writeField<u32>(self, 0x120, f_val);
+    detail::writeField<u8>(self, 0x124, 0u);
+    for (s32 i = 0; i < 3; ++i)
+        detail::writeField<u8>(self, 0x125 + i, 0u);
+    return self;
+}
 
 void RodMagicPhysBall::loadParams_() {
     botw::abi::call<void>(0x021405e4u, this); // base::loadParams_
@@ -33,6 +64,7 @@ void RodMagicPhysBall::leave_() {
     botw::abi::call<void>(0x021405e0u, this);
 }
 
+BOTW_EXPORT(0x0238dbd4, &RodMagicPhysBall::construct);
 BOTW_EXPORT(0x0238f574, &RodMagicPhysBall::leave_);
 BOTW_EXPORT(0x0238f5bc, &RodMagicPhysBall::loadParams_);
 

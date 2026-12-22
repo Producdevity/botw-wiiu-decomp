@@ -34,6 +34,47 @@ BOTW_CHECK_OFFSET(StalGiantActorView, stateCtrl, 0x390);
 
 } // namespace
 
+StalGiantSleepNormal* StalGiantSleepNormal::construct(StalGiantSleepNormal* self,
+                                                      const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<StalGiantSleepNormal*>(kOperatorNew, 0x84u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1015e528u);
+    self->mWakeRadius_s = nullptr;
+    fieldAt<be<u32>>(self, 0x24u) = 0u;
+    fieldAt<be<u32>>(self, 0x28u) = 0u;
+    fieldAt<sead::Vector3f>(self, 0x2cu) = botw::global_at<sead::Vector3f, 0x10549dd0u>();
+
+    fieldAt<be<u32>>(self, 0x58u) = 0x1015e3ecu;
+    botw::abi::call<void>(0x0378dca0u, &fieldAt<u8>(self, 0x38u));
+    fieldAt<be<u32>>(self, 0x44u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x48u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x4cu) = 0u;
+    fieldAt<be<u32>>(self, 0x50u) = 0u;
+    fieldAt<u8>(self, 0x54u) = 0u;
+    fieldAt<be<u32>>(self, 0x58u) = 0x1015e43cu;
+
+    botw::abi::call<void>(0x0378dca0u, &fieldAt<u8>(self, 0x5cu));
+    fieldAt<be<u32>>(self, 0x68u) = 0u;
+    fieldAt<be<u32>>(self, 0x6cu) = 0u;
+    self->mSavedFlag70 = 0u;
+    self->mSavedFlag71 = 0u;
+    self->mFlag72 = 0u;
+    fieldAt<gptr<ksys::act::Actor>>(self, 0x74u) = self->mActor;
+    self->mField78 = 0.0f;
+    self->mField7c = 0.0f;
+    self->mField80 = 0.0f;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
+
 void StalGiantSleepNormal::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
     botw::abi::call<void>(0x028f9bc4u, this);
@@ -70,6 +111,7 @@ bool StalGiantSleepNormal::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1015e39cu>>(type);
 }
 
+BOTW_EXPORT(0x028f98b8, &StalGiantSleepNormal::construct);
 BOTW_EXPORT(0x028f9df4, &StalGiantSleepNormal::enter_);
 BOTW_EXPORT(0x028faee4, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x028faf20, &aiPostLeave);

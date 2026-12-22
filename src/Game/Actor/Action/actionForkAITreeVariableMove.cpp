@@ -1,7 +1,32 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkAITreeVariableMove.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::action {
+
+ForkAITreeVariableMove* ForkAITreeVariableMove::construct(ForkAITreeVariableMove* self,
+                                                          const InitArg* arg) {
+    if (!self) {
+        self = static_cast<ForkAITreeVariableMove*>(detail::allocObject(0x70u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0x0c, 0x1000e288u);
+
+    for (s32 off = 0x10; off <= 0x40; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+
+    const u32 f_val = detail::readGlobal<u32>(0x1000e194u);
+    for (s32 off = 0x44; off <= 0x64; off += 4)
+        detail::writeField<u32>(self, off, f_val);
+
+    detail::writeField<u8>(self, 0x6c, 0u);
+    detail::writeField<u32>(self, 0x68, 0u);
+    detail::writeField<u8>(self, 0x6d, 0u);
+    return self;
+}
 
 bool ForkAITreeVariableMove::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -31,6 +56,7 @@ void ForkAITreeVariableMove::loadParams_() {
     getAITreeVariable(&mFacePos_a, "FacePos");
 }
 
+BOTW_EXPORT(0x0207bfa0, &ForkAITreeVariableMove::construct);
 BOTW_EXPORT(0x0207d668, &ForkAITreeVariableMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0207c14c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0207d0e8, &ForkAITreeVariableMove::init_);

@@ -7,6 +7,8 @@ namespace uking::action {
 
 class DragonMoveTo : public ksys::act::ai::Action {
   public:
+    static DragonMoveTo* construct(DragonMoveTo* self, const InitArg* arg);
+    static void destroy(DragonMoveTo* self, u32 flags);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
@@ -29,6 +31,12 @@ class DragonMoveTo : public ksys::act::ai::Action {
     gptr<sead::Vector3f> mFrontDir_d{};
     gptr<sead::Vector3f> mTargetPos_d{};
     TargetItem mTargetItems[3]{};
+    be<s32> mSub88Count{};
+    gptr<u8> mSub88Buffer{};
+    be<u32> mMtx90[12]{};
+    sead::Vector3f mVecC0{};
+    be<f32> mFloatCC{};
+    be<f32> mFloatD0{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DragonMoveTo, mRollMax_s, 0x10);
@@ -43,8 +51,14 @@ class DragonMoveTo : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(DragonMoveTo, mFrontDir_d, 0x38);
         BOTW_CHECK_OFFSET(DragonMoveTo, mTargetPos_d, 0x3c);
         BOTW_CHECK_OFFSET(DragonMoveTo, mTargetItems, 0x40);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mSub88Count, 0x88);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mSub88Buffer, 0x8c);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mMtx90, 0x90);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mVecC0, 0xc0);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mFloatCC, 0xcc);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mFloatD0, 0xd0);
     }
 };
-BOTW_CHECK_SIZE(DragonMoveTo, 0x88);
+BOTW_CHECK_SIZE(DragonMoveTo, 0xd4);
 
 } // namespace uking::action

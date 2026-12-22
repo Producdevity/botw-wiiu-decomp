@@ -69,6 +69,57 @@ struct GanonPillarNameBuf {
 
 } // namespace
 
+void GanonChemicalPillarAttack::destroy(GanonChemicalPillarAttack* self, u32 flags) {
+    if (!self)
+        return;
+
+    detail::writeField<u32>(self, 0x0c, 0x1005fc94u);
+    void* actor = detail::ptrOf(self->mActor);
+    if (checkGanonDynamicCast(actor, 0x104867bcu, 0x104867b8u, 0x1005fa44u) && actor != nullptr &&
+        detail::ptrOf(self->mPillarNum_s) != nullptr) {
+        void* part_mgr = detail::fieldPtr(actor, 0xbf0);
+        for (s32 i = 0; i < static_cast<s32>(*detail::ptrOf(self->mPillarNum_s)) + 1; ++i) {
+            botw::GuestLocal<GanonPillarNameBuf> name_buf{};
+            botw::abi::call<void>(0x02242708u, name_buf.ptr(),
+                                  botw::global_ptr_at<u8, 0x1005fa90u>(), i);
+            void* ref_check = botw::abi::call<void*>(0x031271f0u, part_mgr, name_buf.ptr());
+            if (botw::abi::call<u32>(0x0378da88u, ref_check) != 0u) {
+                botw::GuestLocal<GanonPillarProcLink> proc_link{};
+                proc_link->mFlag0 = 0u;
+                proc_link->mWord4 = 0u;
+                proc_link->mFlag8 = 0u;
+                void* ref = botw::abi::call<void*>(0x031271f0u, part_mgr, name_buf.ptr());
+                const s32 proc_id = detail::readField<s32>(ref, 4);
+                if (proc_id == -1) {
+                    botw::abi::call<void>(0x031f9dc0u, proc_link.ptr(), nullptr);
+                } else {
+                    void* link_obj = detail::readPtr(ref, 0);
+                    void* lock = botw::abi::call<void*>(0x0378d87cu, link_obj);
+                    void* proc =
+                        botw::abi::call<void*>(0x0378d8dcu, link_obj, proc_id,
+                                               static_cast<u32>(detail::readField<u8>(ref, 8)));
+                    if (proc != nullptr) {
+                        void* target =
+                            checkGanonDynamicCast(proc, 0x10485cd8u, 0x10485cdcu, 0x1005f9f4u)
+                                ? proc
+                                : nullptr;
+                        botw::abi::call<void>(0x031f9dc0u, proc_link.ptr(), target);
+                    }
+                    if (lock != nullptr)
+                        botw::abi::call<void>(0x030bb69cu, lock);
+                }
+                botw::abi::call<void>(0x030e0984u, proc_link.ptr(), 0u);
+                botw::abi::call<void>(0x031f9d70u, proc_link.ptr(), 2u);
+            }
+            botw::abi::call<void>(0x03126cb0u, part_mgr, name_buf.ptr());
+        }
+    }
+
+    botw::abi::call<void>(ksys::act::ai::ActionBase::kParamPackDtor, &self->mParams, 2u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(ksys::act::ai::ActionBase::kOperatorDelete, self);
+}
+
 bool GanonChemicalPillarAttack::init_(sead::Heap* heap) {
     if (botw::abi::call<u32>(0x0294ba8cu) != 0u)
         return true;
@@ -235,6 +286,7 @@ void GanonChemicalPillarAttack::leave_() {
     botw::abi::tail_call<void>(0x0294c588u, detail::ptrOf(mActor));
 }
 
+BOTW_EXPORT(0x022405e4, &GanonChemicalPillarAttack::destroy);
 BOTW_EXPORT(0x02240804, &GanonChemicalPillarAttack::init_);
 BOTW_EXPORT(0x02240bec, &GanonChemicalPillarAttack::enter_);
 BOTW_EXPORT(0x022421b4, &GanonChemicalPillarAttack::leave_);

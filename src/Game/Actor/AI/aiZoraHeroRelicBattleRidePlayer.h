@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class ZoraHeroRelicBattleRidePlayer : public ksys::act::ai::Ai {
   public:
+    static ZoraHeroRelicBattleRidePlayer* construct(ZoraHeroRelicBattleRidePlayer* self,
+                                                    const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class WizzrobeCombat : public ksys::act::ai::Ai {
   public:
+    static void destroy(WizzrobeCombat* self, u32 flags);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();

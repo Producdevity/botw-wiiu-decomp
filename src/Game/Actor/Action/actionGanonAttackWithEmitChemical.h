@@ -7,6 +7,8 @@ namespace uking::action {
 
 class GanonAttackWithEmitChemical : public ksys::act::ai::Action {
   public:
+    static GanonAttackWithEmitChemical* construct(GanonAttackWithEmitChemical* self,
+                                                  const InitArg* arg);
     static void destroy(GanonAttackWithEmitChemical* self, u32 flags);
     bool init_(sead::Heap* heap);
     void calc_();

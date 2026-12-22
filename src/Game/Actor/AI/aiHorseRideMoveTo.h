@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class HorseRideMoveTo : public ksys::act::ai::Ai {
   public:
+    static HorseRideMoveTo* construct(HorseRideMoveTo* self, const InitArg* arg);
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

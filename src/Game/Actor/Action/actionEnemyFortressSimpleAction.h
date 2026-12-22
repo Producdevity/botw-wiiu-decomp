@@ -7,6 +7,8 @@ namespace uking::action {
 
 class EnemyFortressSimpleAction : public ksys::act::ai::Action {
   public:
+    static EnemyFortressSimpleAction* construct(EnemyFortressSimpleAction* self,
+                                                const InitArg* arg);
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

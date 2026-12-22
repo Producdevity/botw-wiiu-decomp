@@ -7,6 +7,7 @@ namespace uking::behavior {
 
 class GiantWeaponGrabAS : public ksys::act::ai::Behavior {
   public:
+    static GiantWeaponGrabAS* construct(GiantWeaponGrabAS* self, const InitArg* arg);
     static void destroy(GiantWeaponGrabAS* self, u32 flags);
     void enter();
     void calc();

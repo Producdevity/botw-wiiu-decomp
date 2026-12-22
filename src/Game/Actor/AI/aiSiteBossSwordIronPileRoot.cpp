@@ -4,6 +4,7 @@
 #include <bit>
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -56,6 +57,46 @@ void addIntParam(void* pack, s32 value, const char* key_str) {
 }
 
 } // namespace
+
+SiteBossSwordIronPileRoot* SiteBossSwordIronPileRoot::construct(SiteBossSwordIronPileRoot* self,
+                                                                const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<SiteBossSwordIronPileRoot*>(kOperatorNew, 0x90u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x1015add4u);
+    self->mFallWaitCount_s = nullptr;
+    self->mFallSpeed_s = nullptr;
+    self->mSlopeRate_s = nullptr;
+    self->mAddAtkPower_m = nullptr;
+    self->mAttackPower_m = nullptr;
+    self->mAttackPowerForPlayer_m = nullptr;
+    self->mAtMinDamage_m = nullptr;
+    self->mActorName_m.mStringTop = gptr<const char>::from_raw(0x10263a00u);
+    self->mActorName_m.mVtable = gptr<const void>::from_raw(0x10263910u);
+    self->mFlag45 = 0u;
+    self->mFlag44 = 0u;
+    self->mFlag46 = 0u;
+    self->mField48 = 0.0f;
+    self->mAngle = 0.0f;
+    self->mWaitTimer0 = 0.0f;
+    self->mWaitTimer1 = 0.0f;
+    self->mField58 = 0.0f;
+    for (u32 off = 0x50u; off <= 0x70u; off += 4u)
+        fieldAt<be<f32>>(self, off) = 0.0f;
+    botw::abi::call<void>(0x0378dca0u, &fieldAt<u8>(self, 0x74u));
+    botw::abi::call<void>(0x04211384u, &fieldAt<u8>(self, 0x80u), 0x10u);
+    for (u32 off = 0x80u; off < 0x90u; off += 4u)
+        fieldAt<be<u32>>(self, off) = 0u;
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 bool SiteBossSwordIronPileRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -144,6 +185,7 @@ void SiteBossSwordIronPileRoot::loadParams_() {
     getMapUnitParam(&mActorName_m, "ActorName");
 }
 
+BOTW_EXPORT(0x028e11d0, &SiteBossSwordIronPileRoot::construct);
 BOTW_EXPORT(0x028e1560, &SiteBossSwordIronPileRoot::init_);
 BOTW_EXPORT(0x028e16bc, &SiteBossSwordIronPileRoot::enter_);
 BOTW_EXPORT(0x028e24a4, &SiteBossSwordIronPileRoot::leave_);

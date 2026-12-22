@@ -7,6 +7,7 @@ namespace uking::action {
 
 class RodMagicPhysBall : public ksys::act::ai::Action {
   public:
+    static RodMagicPhysBall* construct(RodMagicPhysBall* self, const InitArg* arg);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

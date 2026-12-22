@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GanonThrowActorRoot : public ksys::act::ai::Ai {
   public:
+    static void destroy(GanonThrowActorRoot* self, u32 flags);
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();

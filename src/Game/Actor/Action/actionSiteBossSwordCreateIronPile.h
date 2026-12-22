@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SiteBossSwordCreateIronPile : public ksys::act::ai::Action {
   public:
+    static void destroy(SiteBossSwordCreateIronPile* self, u32 flags);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

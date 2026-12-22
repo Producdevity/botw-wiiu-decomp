@@ -2,6 +2,7 @@
 #include "Game/Actor/AI/aiNPCRoam.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
@@ -39,6 +40,39 @@ using NpcActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104868f4u, 0x104868f8
 }
 
 } // namespace
+
+NPCRoam* NPCRoam::construct(NPCRoam* self, const InitArg* arg) {
+#if BOTW_GUEST_LAYOUT
+    if (!self) {
+        self = botw::abi::call<NPCRoam*>(kOperatorNew, 0x78u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+    self->mVtable = gptr<const void>::from_raw(0x10130a9cu);
+    self->mWaitFrame_s = nullptr;
+    self->mWaitFrameRand_s = nullptr;
+    self->mRadius_s = nullptr;
+    self->mWalkDistMin_s = nullptr;
+    self->mWalkDistMax_s = nullptr;
+    self->mWaitASName_d.mStringTop = gptr<const char>::from_raw(0x10263a00u);
+    self->mWaitASName_d.mVtable = gptr<const void>::from_raw(0x10263910u);
+    self->mBasisPos_d = nullptr;
+
+    auto* walk_as = &fieldAt<sead::FixedSafeString<32>>(self, 0x4cu);
+    walk_as->mStringTop = walk_as->mBuffer;
+    walk_as->mVtable = gptr<const void>::from_raw(0x10263950u);
+    walk_as->mBufferSize = 32;
+    botw::abi::call<void>(0x030b0fbcu, walk_as);
+    walk_as->mVtable = gptr<const void>::from_raw(0x101308f8u);
+    walk_as->mBuffer[0] = static_cast<char>(botw::global_at<u8, 0x10263a00u>());
+    walk_as->mVtable = gptr<const void>::from_raw(0x10130928u);
+    return self;
+#else
+    (void)arg;
+    return self;
+#endif
+}
 
 bool NPCRoam::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -100,6 +134,7 @@ void NPCRoam::loadParams_() {
     getDynamicParam(&mBasisPos_d, "BasisPos");
 }
 
+BOTW_EXPORT(0x027b6588, &NPCRoam::construct);
 BOTW_EXPORT(0x027b7e30, &NPCRoam::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x027b6708, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x027b675c, &NPCRoam::init_);

@@ -7,6 +7,9 @@ namespace uking::action {
 
 class AwarenessShareOnePartsASPlay : public ksys::act::ai::Action {
   public:
+    static AwarenessShareOnePartsASPlay* construct(AwarenessShareOnePartsASPlay* self,
+                                                   const InitArg* arg);
+
     bool isFinished() const;
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();

@@ -7,6 +7,8 @@ namespace uking::behavior {
 
 class BeastGanonWPPrincessShout : public ksys::act::ai::Behavior {
   public:
+    static BeastGanonWPPrincessShout* construct(BeastGanonWPPrincessShout* self,
+                                                const InitArg* arg);
     static void destroy(BeastGanonWPPrincessShout* self, u32 flags);
     bool updateForPreDelete();
 

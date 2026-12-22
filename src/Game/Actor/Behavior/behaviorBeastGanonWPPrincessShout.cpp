@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Behavior/behaviorBeastGanonWPPrincessShout.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::behavior {
 
 namespace {
@@ -14,6 +16,26 @@ BOTW_CHECK_OFFSET(RefObjView, mVtable, 0x00);
 BOTW_CHECK_OFFSET(RefObjView, mRefCount, 0x14);
 #endif
 } // namespace
+
+BeastGanonWPPrincessShout* BeastGanonWPPrincessShout::construct(BeastGanonWPPrincessShout* self,
+                                                                const InitArg* arg) {
+    if (!self) {
+        self = static_cast<BeastGanonWPPrincessShout*>(action::detail::allocObject(0xa0u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x029dce50u, self, arg);
+    action::detail::writeField<u32>(self, 0x48, 0u);
+    action::detail::setVtable(self, 0x10, 0x10179658u);
+    action::detail::writeField<u16>(self, 0x4c, 0u);
+    action::detail::writeField<u32>(self, 0x50, 0u);
+    for (s32 off = 0x54; off <= 0x94; off += 8) {
+        action::detail::writeGuestPtr(self, off, 0x10263a00u);
+        action::detail::writeGuestPtr(self, off + 4, 0x10263910u);
+    }
+    action::detail::writeField<u32>(self, 0x9c, 0u);
+    return self;
+}
 
 void BeastGanonWPPrincessShout::destroy(BeastGanonWPPrincessShout* self, u32 flags) {
 #if BOTW_GUEST_LAYOUT
@@ -61,6 +83,7 @@ bool BeastGanonWPPrincessShout::updateForPreDelete() {
     return true;
 }
 
+BOTW_EXPORT(0x029b153c, &BeastGanonWPPrincessShout::construct);
 BOTW_EXPORT(0x029b170c, &BeastGanonWPPrincessShout::destroy);
 BOTW_EXPORT(0x029b1c04, &BeastGanonWPPrincessShout::updateForPreDelete);
 

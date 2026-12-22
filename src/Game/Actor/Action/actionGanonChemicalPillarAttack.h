@@ -7,6 +7,7 @@ namespace uking::action {
 
 class GanonChemicalPillarAttack : public ksys::act::ai::Action {
   public:
+    static void destroy(GanonChemicalPillarAttack* self, u32 flags);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();

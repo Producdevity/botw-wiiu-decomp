@@ -7,6 +7,7 @@ namespace uking::behavior {
 
 class TargetFindSpreadToTag : public ksys::act::ai::Behavior {
   public:
+    static TargetFindSpreadToTag* construct(TargetFindSpreadToTag* self, const InitArg* arg);
     static void destroy(TargetFindSpreadToTag* self, u32 flags);
 
   protected:
