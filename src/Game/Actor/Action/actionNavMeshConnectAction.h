@@ -7,6 +7,7 @@ namespace uking::action {
 
 class NavMeshConnectAction : public ksys::act::ai::Action {
   public:
+    static NavMeshConnectAction* construct(NavMeshConnectAction* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

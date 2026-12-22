@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SwarmGullMove : public ksys::act::ai::Action {
   public:
+    static void destroy(SwarmGullMove* self, u32 flags);
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

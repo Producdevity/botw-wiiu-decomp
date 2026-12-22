@@ -1,6 +1,14 @@
 #include "Game/Actor/Action/actionSceneSoundStopDuckingAction.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+bool SceneSoundStopDuckingAction::oneShot_() {
+    void* mgr = detail::readGlobalPtr(0x1047c390u);
+    botw::abi::call<void>(0x0357aa14u, detail::readPtr(mgr, 0x40), &mDuckerType_d, 0u);
+    return true;
+}
 
 bool SceneSoundStopDuckingAction::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -12,6 +20,7 @@ bool SceneSoundStopDuckingAction::checkDerivedRuntimeTypeInfo(
 
 void SceneSoundStopDuckingAction::loadParams_() { getDynamicParam(&mDuckerType_d, "DuckerType"); }
 
+BOTW_EXPORT(0x0350a57c, &SceneSoundStopDuckingAction::oneShot_);
 BOTW_EXPORT(0x0350a5bc, &SceneSoundStopDuckingAction::loadParams_);
 BOTW_EXPORT(0x0350a528, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0350aa00, &SceneSoundStopDuckingAction::checkDerivedRuntimeTypeInfo);

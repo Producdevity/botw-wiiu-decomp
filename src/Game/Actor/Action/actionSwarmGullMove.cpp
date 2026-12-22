@@ -2,8 +2,38 @@
 #include "Game/Actor/Action/actionSwarmGullMove.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+void SwarmGullMove::destroy(SwarmGullMove* self, u32 flags) {
+    if (!self)
+        return;
+    detail::writeField<u32>(self, 0x0c, 0x100ac37cu);
+    if (void* pool = detail::readPtr(self, 0xe8)) {
+        const u32 list_head = detail::guestAddrOf(detail::fieldPtr(self, 0xd8));
+        u32 node = detail::readField<u32>(self, 0xdc);
+        while (node != list_head) {
+            const u32 next = detail::readField<u32>(detail::globalPtr(node), 0x04);
+            botw::abi::call<void>(0x0308e808u, detail::globalPtr(node));
+            detail::writeField<s32>(self, 0xe0, detail::readField<s32>(self, 0xe0) - 1);
+            const u32 free_node = node - 0x10u;
+            detail::writeField<u32>(detail::globalPtr(free_node), 0x00,
+                                    detail::readField<u32>(self, 0xe4));
+            detail::writeField<u32>(self, 0xe4, free_node);
+            node = next;
+        }
+        botw::abi::call<void>(0x0308e6d4u, pool);
+        detail::writeField<u32>(self, 0xec, 0u);
+        detail::writeField<u32>(self, 0xe8, 0u);
+        detail::writeField<u32>(self, 0xe4, 0u);
+    }
+    botw::abi::call<void>(0x0420cd64u, detail::fieldPtr(self, 0x38), 10u, 0x10u, 0x0240c6c8u, 0u,
+                          0u);
+    botw::abi::call<void>(kParamPackDtor, &self->mParams, 2u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(kOperatorDelete, self);
+}
 
 bool SwarmGullMove::init_(sead::Heap* heap) {
     auto* nodes =
@@ -44,6 +74,7 @@ void SwarmGullMove::leave_() {
     botw::abi::call<void>(0x0240c03cu, this);
 }
 
+BOTW_EXPORT(0x0240a74c, &SwarmGullMove::destroy);
 BOTW_EXPORT(0x0240a82c, &SwarmGullMove::init_);
 BOTW_EXPORT(0x0240c164, &SwarmGullMove::leave_);
 BOTW_EXPORT(0x0240c5b4, &SwarmGullMove::checkDerivedRuntimeTypeInfo);

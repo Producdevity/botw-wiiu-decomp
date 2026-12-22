@@ -43,6 +43,26 @@ void fadeAndKillHandle(XLinkHandleView* handle) {
 
 } // namespace
 
+void DungeonRotateBase::destroy(DungeonRotateBase* self, u32 flags) {
+    if (!self)
+        return;
+
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x10036318u);
+#endif
+    if (void* handle = detail::ptrOf(self->mSoundHandleA); handle != nullptr) {
+        botw::abi::call<void>(ksys::act::ai::ActionBase::kOperatorDelete, handle);
+        self->mSoundHandleA = nullptr;
+    }
+    if (void* handle = detail::ptrOf(self->mSoundHandleB); handle != nullptr) {
+        botw::abi::call<void>(ksys::act::ai::ActionBase::kOperatorDelete, handle);
+        self->mSoundHandleB = nullptr;
+    }
+    botw::abi::call<void>(ksys::act::ai::ActionBase::kParamPackDtor, &self->mParams, 2u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(ksys::act::ai::ActionBase::kOperatorDelete, self);
+}
+
 void DungeonRotateBase::leave_() {
     fadeAndKillHandle(reinterpret_cast<XLinkHandleView*>(detail::ptrOf(mSoundHandleA)));
     fadeAndKillHandle(reinterpret_cast<XLinkHandleView*>(detail::ptrOf(mSoundHandleB)));
@@ -69,6 +89,7 @@ bool DungeonRotateBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10036158u>>(type);
 }
 
+BOTW_EXPORT(0x02175efc, &DungeonRotateBase::destroy);
 BOTW_EXPORT(0x02176c28, &DungeonRotateBase::leave_);
 BOTW_EXPORT(0x02176d44, &DungeonRotateBase::loadParams_);
 

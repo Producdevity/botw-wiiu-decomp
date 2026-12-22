@@ -1,9 +1,24 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBlowOffAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+void BlowOffAttack::destroy(BlowOffAttack* self, u32 flags) {
+    if (!self)
+        return;
+
+    void* cb = detail::readPtr(self, 0x58);
+    detail::writeField<u32>(self, 0x60, 0x10026914u);
+    if (cb != nullptr)
+        detail::vcallAt<void>(cb, 0x1c, 0x64, detail::fieldPtr(self, 0x50));
+
+    botw::abi::call<void>(0x024020ccu, self, 0u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(kOperatorDelete, self);
+}
 
 bool BlowOffAttack::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -27,6 +42,7 @@ void BlowOffAttack::calc_() { botw::abi::tail_call<void>(0x020f2a8cu, this); }
 void BlowOffAttack::leave_() { botw::abi::tail_call<void>(0x020f2adcu, this); }
 void BlowOffAttack::loadParams_() { botw::abi::tail_call<void>(0x020f2b3cu, this); }
 
+BOTW_EXPORT(0x0211c980, &BlowOffAttack::destroy);
 BOTW_EXPORT(0x0211ca14, &BlowOffAttack::init_);
 BOTW_EXPORT(0x0211ca18, &BlowOffAttack::enter_);
 BOTW_EXPORT(0x0211ca1c, &BlowOffAttack::calc_);

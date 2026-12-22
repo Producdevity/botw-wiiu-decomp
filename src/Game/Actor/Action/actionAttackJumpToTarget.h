@@ -7,6 +7,7 @@ namespace uking::action {
 
 class AttackJumpToTarget : public ksys::act::ai::Action {
   public:
+    static void destroy(AttackJumpToTarget* self, u32 flags);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

@@ -3,8 +3,11 @@
 
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionCommon.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -59,6 +62,25 @@ struct SpawnParamPack {
 BOTW_CHECK_SIZE(SpawnParamPack, 0xcc);
 
 } // namespace
+
+GolemPartRoot* GolemPartRoot::construct(GolemPartRoot* self, const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<GolemPartRoot*>(kOperatorNew, 0x80u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02874a64u, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x10102bbcu);
+    detail::writeField<u32>(self, 0x58, 0u);
+    detail::writeField<u32>(self, 0x5c, 0x10263a00u);
+    detail::writeField<u32>(self, 0x60, 0x10263910u);
+    detail::writeField<u32>(self, 0x64, 0x10263a00u);
+    detail::writeField<u32>(self, 0x68, 0x10263910u);
+    detail::writeField<u32>(self, 0x6c, 0u);
+    detail::writeField<u32>(self, 0x70, 0u);
+    botw::abi::call<void>(0x0378dca0u, &self->mSub74);
+    return self;
+}
 
 bool GolemPartRoot::init_(sead::Heap* heap) {
     if (botw::abi::call<u32>(0x02874c60u, this, heap) == 0u)
@@ -147,6 +169,7 @@ bool GolemPartRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10102aa0u>>(type);
 }
 
+BOTW_EXPORT(0x0265d0dc, &GolemPartRoot::construct);
 BOTW_EXPORT(0x0265d33c, &GolemPartRoot::init_);
 BOTW_EXPORT(0x0265d7e8, &GolemPartRoot::loadParams_);
 

@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionNavMeshConnectAction.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -37,6 +38,25 @@ BOTW_CHECK_OFFSET(NavActorView, mSub3a0, 0x3a0);
 BOTW_CHECK_OFFSET(NavActorView, mSub4fc, 0x4fc);
 
 } // namespace
+
+NavMeshConnectAction* NavMeshConnectAction::construct(NavMeshConnectAction* self,
+                                                      const InitArg* arg) {
+    if (!self) {
+        self = static_cast<NavMeshConnectAction*>(detail::allocObject(0x48u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1029b150u);
+    for (s32 i = 0; i < 12; ++i) {
+        detail::writeField<u32>(self, 0x10 + i * 4,
+                                detail::readGlobal<u32>(0x10549864u + static_cast<u32>(i) * 4u));
+    }
+    self->mFlag44 = 0u;
+    self->mField40 = detail::readGlobal<f32>(0x1029b118u);
+    self->mFlag45 = 0u;
+    return self;
+}
 
 void NavMeshConnectAction::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -87,6 +107,7 @@ bool NavMeshConnectAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1029b0e8u>>(type);
 }
 
+BOTW_EXPORT(0x0326a708, &NavMeshConnectAction::construct);
 BOTW_EXPORT(0x0326a7bc, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0326a818, &NavMeshConnectAction::enter_);
 BOTW_EXPORT(0x0326ab30, &NavMeshConnectAction::checkDerivedRuntimeTypeInfo);

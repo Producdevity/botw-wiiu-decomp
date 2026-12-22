@@ -5,6 +5,24 @@
 
 namespace uking::action {
 
+TimeSpecControllerRumble* TimeSpecControllerRumble::construct(TimeSpecControllerRumble* self,
+                                                              const InitArg* arg) {
+    if (!self) {
+        self = static_cast<TimeSpecControllerRumble*>(botw::abi::call<void*>(0x0308e578u, 0x28u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x100b2d24u);
+    self->mPattern_s = nullptr;
+    self->mIsWait_d = nullptr;
+    self->mSeconds_d = nullptr;
+    const u64 now = botw::abi::call<u64>(0x040050a8u);
+    self->mStartTimeHi = static_cast<u32>(now >> 32);
+    self->mStartTimeLo = static_cast<u32>(now);
+    return self;
+}
+
 bool TimeSpecControllerRumble::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -60,6 +78,7 @@ void TimeSpecControllerRumble::loadParams_() {
     getDynamicParam(&mIsWait_d, "IsWait");
 }
 
+BOTW_EXPORT(0x0242b798, &TimeSpecControllerRumble::construct);
 BOTW_EXPORT(0x0242c0e4, &TimeSpecControllerRumble::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0242b830, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0242b884, &TimeSpecControllerRumble::init_);

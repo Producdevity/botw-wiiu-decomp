@@ -1,9 +1,20 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventAutoSaveAction.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+bool EventAutoSaveAction::oneShot_() {
+    void* mgr = detail::readGlobalPtr(0x1046d618u);
+    if (!mgr)
+        return false;
+    void* sub = detail::readPtr(mgr, 0xac8);
+    if (!sub)
+        return false;
+    return detail::vcallAt<bool>(sub, 0x00, 0x0c, 1u, 0u);
+}
 
 bool EventAutoSaveAction::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -15,6 +26,7 @@ bool EventAutoSaveAction::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x032b127c, &constructAction<EventAutoSaveAction, 0x102a4900u>);
 BOTW_EXPORT(0x032b12e0, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x032b1334, &EventAutoSaveAction::oneShot_);
 BOTW_EXPORT(0x032b145c, &EventAutoSaveAction::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

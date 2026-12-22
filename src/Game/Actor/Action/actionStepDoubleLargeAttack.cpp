@@ -1,9 +1,23 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionStepDoubleLargeAttack.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 
 namespace uking::action {
+
+void StepDoubleLargeAttack::destroy(StepDoubleLargeAttack* self, u32 flags) {
+    if (!self)
+        return;
+
+    detail::writeField<u32>(self, 0x40, 0x100a9838u);
+    if (void* obj = detail::readPtr<void>(self, 0x38); obj != nullptr)
+        detail::vcallAt<void>(obj, 0x1c, 0x64, detail::fieldPtr(self, 0x30));
+
+    botw::abi::call<void>(ksys::act::ai::ActionBase::kParamPackDtor, &self->mParams, 2u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(ksys::act::ai::ActionBase::kOperatorDelete, self);
+}
 
 bool StepDoubleLargeAttack::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -15,6 +29,7 @@ bool StepDoubleLargeAttack::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x023fafd0, &StepDoubleLargeAttack::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x023fb0cc, &StepDoubleLargeAttack::destroy);
 
 BOTW_EXPORT(0x023faec8,
             &constructActionWithPad<StepDoubleLargeAttack, 0x100a9880u, 0x023f9d34u, 0x7cu>);

@@ -7,6 +7,7 @@ namespace uking::action {
 
 class NPCRegisterHorse : public ksys::act::ai::Action {
   public:
+    bool oneShot_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(NPCRegisterHorse, 0x10);

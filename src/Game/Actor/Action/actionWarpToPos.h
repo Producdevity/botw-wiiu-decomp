@@ -7,6 +7,7 @@ namespace uking::action {
 
 class WarpToPos : public ksys::act::ai::Action {
   public:
+    static WarpToPos* construct(WarpToPos* self, const InitArg* arg);
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

@@ -5,6 +5,17 @@
 
 namespace uking::action {
 
+void BackStepAttack::destroy(BackStepAttack* self, u32 flags) {
+    if (!self)
+        return;
+    detail::writeField<u32>(self, 0xa4, 0x100200d8u);
+    if (void* sub = detail::readPtr(self, 0x9c))
+        detail::vcallAt<void>(sub, 0x1c, 0x64, detail::fieldPtr(self, 0x94));
+    botw::abi::call<void>(0x020fca24u, self, 0u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(kOperatorDelete, self);
+}
+
 bool BackStepAttack::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -32,6 +43,7 @@ void BackStepAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x0294f720u, detail::ptrOf(mActor), 4u, detail::fieldPtr(this, 0x94));
 }
 
+BOTW_EXPORT(0x020fb670, &BackStepAttack::destroy);
 BOTW_EXPORT(0x020fadcc, &BackStepAttack::enter_);
 BOTW_EXPORT(0x020fb240, &BackStepAttack::loadParams_);
 BOTW_EXPORT(0x020fb4f0, &BackStepAttack::checkDerivedRuntimeTypeInfo);

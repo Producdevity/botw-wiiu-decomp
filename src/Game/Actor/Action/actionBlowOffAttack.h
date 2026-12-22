@@ -7,6 +7,7 @@ namespace uking::action {
 
 class BlowOffAttack : public ksys::act::ai::Action {
   public:
+    static void destroy(BlowOffAttack* self, u32 flags);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();

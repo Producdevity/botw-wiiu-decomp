@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class GolemPartRoot : public ksys::act::ai::Ai {
   public:
+    static GolemPartRoot* construct(GolemPartRoot* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void loadParams_();
 
@@ -20,7 +21,7 @@ class GolemPartRoot : public ksys::act::ai::Ai {
     sead::SafeString mActiveAS_s{};
     gptr<be<bool>> mGolemPartInitialIceMagic_a{};
     gptr<be<bool>> mGolemPartInitialBurn_a{};
-    be<u32> mSub74{};
+    be<u32> mSub74[3]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GolemPartRoot, mChemFieldScale_s, 0x58);
@@ -31,6 +32,6 @@ class GolemPartRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GolemPartRoot, mSub74, 0x74);
     }
 };
-BOTW_CHECK_SIZE(GolemPartRoot, 0x78);
+BOTW_CHECK_SIZE(GolemPartRoot, 0x80);
 
 } // namespace uking::ai
