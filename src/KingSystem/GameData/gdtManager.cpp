@@ -35,7 +35,45 @@ static constexpr u32 kByamlIterGetSize = 0x0396ce3cu;
 static constexpr u32 kByamlArrayIterCtor = 0x0396d0ecu;
 static constexpr u32 kByamlArrayIterGetDataTable = 0x0396d14cu;
 
+static constexpr u32 kSetBool = 0x032002d4u;
+static constexpr u32 kSafeStringCtorLocal = 0x03205188u;
+static constexpr u32 kSafeStringDtorLocal = 0x032051d8u;
+static constexpr u32 kFlagBufGetArg = 0x032052a8u;
+static constexpr u32 kFlagBufSetBool = 0x032052b0u;
+static constexpr u32 kSafeStringArray9At = 0x0320587cu;
+static constexpr u32 kBoolArray9At = 0x03205890u;
+static constexpr u32 kTriggerParamGetBool = 0x0320fa14u;
+static constexpr u32 kTriggerParamSetBool = 0x032163ccu;
+static constexpr u32 kVecDelete = 0x0420cd64u;
+
 static constexpr u32 kTriggerParamSize = 0x2fcu;
+
+template <u32 N> struct SafeStringArray {
+    sead::SafeString items[N];
+};
+
+template <u32 N> struct BoolArray {
+    u8 items[N];
+};
+
+bool getParam1Bool(const Manager* mgr, u8* out, const sead::SafeString* name) {
+    return botw::abi::call<bool>(kTriggerParamGetBool,
+                                 static_cast<TriggerParam*>(*mgr->mParamBufferPtr), out, name,
+                                 mgr->mParam1Flag, 1u);
+}
+
+void setParam2BoolDirect(Manager* mgr, bool value, const sead::SafeString* name) {
+    if (mgr->mParam2ReadOnly != 0u)
+        return;
+    if (botw::abi::call<bool>(kTriggerParamSetBool,
+                              static_cast<TriggerParam*>(*mgr->mParamBufferPtr2), value ? 1u : 0u,
+                              name, mgr->mParam2Flag, 1u, 1u) &&
+        mgr->mParam2HasCopy != 0u) {
+        botw::abi::call<bool>(kTriggerParamSetBool,
+                              static_cast<TriggerParam*>(*mgr->mFlagBufferPtr2), value ? 1u : 0u,
+                              name, mgr->mParam2Flag, 1u, 1u);
+    }
+}
 
 struct ResLoadRequestBuf {
     u8 data[0x48];
@@ -476,7 +514,199 @@ void Manager::allocParam1() {
 #endif
 }
 
+void Manager::fixQuestFlags() {
+#if BOTW_GUEST_LAYOUT
+    {
+        botw::GuestLocal<SafeStringArray<2>> flags;
+        flags->items[0] = sead::SafeString::fromGuestAddr(0x102970f4u); // DarkWoods_Giant_Clear
+        flags->items[1] = sead::SafeString::fromGuestAddr(0x1029725cu); // DarkWoods_Finish
+        botw::GuestLocal<BoolArray<2>> values;
+        if (getParam1Bool(this, &values->items[0], &flags->items[0]) &&
+            getParam1Bool(this, &values->items[1], &flags->items[1]) && values->items[0] != 0u &&
+            values->items[1] == 0u) {
+            setParam2BoolDirect(this, false, &flags->items[0]);
+        }
+        botw::abi::call<void>(kVecDelete, flags.ptr(), 2u, 8u, kSafeStringDtorLocal, 0u, 0u);
+    }
+
+    {
+        botw::GuestLocal<SafeStringArray<7>> flags;
+        flags->items[0] = sead::SafeString::fromGuestAddr(0x10297090u); // giant_ball1
+        flags->items[1] = sead::SafeString::fromGuestAddr(0x1029709cu); // giant_ball2
+        flags->items[2] = sead::SafeString::fromGuestAddr(0x102970a8u); // giant_ball3
+        flags->items[3] = sead::SafeString::fromGuestAddr(0x1029710cu); // giant_dungeon
+        flags->items[4] = sead::SafeString::fromGuestAddr(
+            0x1029711cu); // MainField_DgnObj_RemainsLithogragh_A_02_789666109
+        flags->items[5] = sead::SafeString::fromGuestAddr(
+            0x10297270u); // MainField_DgnObj_RemainsLithogragh_A_02_2456751716
+        flags->items[6] = sead::SafeString::fromGuestAddr(
+            0x102972a4u); // MainField_DgnObj_RemainsLithogragh_A_02_1822262999
+        botw::GuestLocal<BoolArray<7>> values;
+        if (getParam1Bool(this, &values->items[0], &flags->items[0]) &&
+            getParam1Bool(this, &values->items[1], &flags->items[1]) &&
+            getParam1Bool(this, &values->items[2], &flags->items[2]) &&
+            getParam1Bool(this, &values->items[3], &flags->items[3]) &&
+            getParam1Bool(this, &values->items[4], &flags->items[4]) &&
+            getParam1Bool(this, &values->items[5], &flags->items[5]) &&
+            getParam1Bool(this, &values->items[6], &flags->items[6])) {
+            if (values->items[0] != 0u && values->items[4] == 0u)
+                botw::abi::call<bool>(kSetBool, this, 1u, &flags->items[4]);
+            if (values->items[1] != 0u && values->items[5] == 0u)
+                botw::abi::call<bool>(kSetBool, this, 1u, &flags->items[5]);
+            if (values->items[2] != 0u && values->items[6] == 0u)
+                botw::abi::call<bool>(kSetBool, this, 1u, &flags->items[6]);
+            if (values->items[0] != 0u && values->items[1] != 0u && values->items[2] != 0u &&
+                values->items[3] == 0u) {
+                setParam2BoolDirect(this, true, &flags->items[3]);
+            }
+        }
+        botw::abi::call<void>(kVecDelete, flags.ptr(), 7u, 8u, kSafeStringDtorLocal, 0u, 0u);
+    }
+
+    {
+        botw::GuestLocal<sead::SafeString> bow_flag(
+            sead::SafeString::fromGuestAddr(0x102970b4u)); // MainField_Weapon_Bow_071_2178255681
+        botw::GuestLocal<u8> bow_val;
+        if (getParam1Bool(this, bow_val.ptr(), bow_flag.ptr()) && *bow_val != 0u)
+            botw::abi::call<bool>(kSetBool, this, 0u, bow_flag.ptr());
+    }
+
+    {
+        botw::GuestLocal<SafeStringArray<14>> flags;
+        flags->items[0] = sead::SafeString::fromGuestAddr(0x10297150u); // BalladOfHeroes_Step02
+        flags->items[1] = sead::SafeString::fromGuestAddr(0x10297168u); // BalladOfHeroes_Step03
+        flags->items[2] = sead::SafeString::fromGuestAddr(0x10296f90u); // Defeat_OneHitDungeon001
+        flags->items[3] = sead::SafeString::fromGuestAddr(0x10296fa8u); // Defeat_OneHitDungeon002
+        flags->items[4] = sead::SafeString::fromGuestAddr(0x10296fc0u); // Defeat_OneHitDungeon003
+        flags->items[5] = sead::SafeString::fromGuestAddr(0x10296fd8u); // Defeat_OneHitDungeon004
+        flags->items[6] = sead::SafeString::fromGuestAddr(0x10297180u); // Lock_OneHitDungeon001
+        flags->items[7] = sead::SafeString::fromGuestAddr(0x10297198u); // Lock_OneHitDungeon002
+        flags->items[8] = sead::SafeString::fromGuestAddr(0x102971b0u); // Lock_OneHitDungeon003
+        flags->items[9] = sead::SafeString::fromGuestAddr(0x102971c8u); // Lock_OneHitDungeon004
+        flags->items[10] =
+            sead::SafeString::fromGuestAddr(0x10296ff0u); // BalladOfHeroes_Step02_Dungeon01
+        flags->items[11] =
+            sead::SafeString::fromGuestAddr(0x10297010u); // BalladOfHeroes_Step02_Dungeon02
+        flags->items[12] =
+            sead::SafeString::fromGuestAddr(0x10297030u); // BalladOfHeroes_Step02_Dungeon03
+        flags->items[13] =
+            sead::SafeString::fromGuestAddr(0x102971e0u); // BalladOfHeroes_Step2_Dungeon4
+        botw::GuestLocal<BoolArray<14>> values;
+        bool all_ok = true;
+        for (u32 i = 0; i < 14u; ++i) {
+            if (!getParam1Bool(this, &values->items[i], &flags->items[i])) {
+                all_ok = false;
+                break;
+            }
+        }
+        if (all_ok && values->items[0] != 0u && values->items[1] == 0u) {
+            s8 cleared_count = 0;
+            bool has_unlocked_cleared = false;
+            for (u32 i = 0; i < 4u; ++i) {
+                if (values->items[2u + i] != 0u) {
+                    ++cleared_count;
+                    if (values->items[6u + i] == 0u)
+                        has_unlocked_cleared = true;
+                }
+            }
+            if (has_unlocked_cleared && cleared_count > 0) {
+                for (s8 i = 0; i < cleared_count; ++i) {
+                    const u32 flag_idx = 10u + static_cast<u32>(i);
+                    if (values->items[flag_idx] == 0u)
+                        botw::abi::call<bool>(kSetBool, this, 1u, &flags->items[flag_idx]);
+                }
+            }
+        }
+        botw::abi::call<void>(kVecDelete, flags.ptr(), 14u, 8u, kSafeStringDtorLocal, 0u, 0u);
+    }
+
+    {
+        botw::GuestLocal<SafeStringArray<4>> flags;
+        flags->items[0] = sead::SafeString::fromGuestAddr(0x102972d8u); // IsGet_Armor_005_Head
+        flags->items[1] = sead::SafeString::fromGuestAddr(0x10297200u); // IsGet_Armor_005_Upper
+        flags->items[2] = sead::SafeString::fromGuestAddr(0x10297218u); // IsGet_Armor_005_Lower
+        flags->items[3] = sead::SafeString::fromGuestAddr(0x102972f0u); // CompleteDungeon_Finish
+        botw::GuestLocal<BoolArray<4>> values;
+        if (getParam1Bool(this, &values->items[0], &flags->items[0]) &&
+            getParam1Bool(this, &values->items[1], &flags->items[1]) &&
+            getParam1Bool(this, &values->items[2], &flags->items[2]) &&
+            getParam1Bool(this, &values->items[3], &flags->items[3]) && values->items[0] != 0u &&
+            values->items[1] != 0u && values->items[2] != 0u && values->items[3] == 0u) {
+            botw::abi::call<bool>(kSetBool, this, 1u, &flags->items[3]);
+        }
+        botw::abi::call<void>(kVecDelete, flags.ptr(), 4u, 8u, kSafeStringDtorLocal, 0u, 0u);
+    }
+
+    {
+        botw::GuestLocal<SafeStringArray<2>> flags;
+        flags->items[0] = sead::SafeString::fromGuestAddr(0x10297050u); // NightStoneBreak
+        flags->items[1] = sead::SafeString::fromGuestAddr(0x10297060u); // NightStoneDungeonAppear
+        botw::GuestLocal<BoolArray<2>> values;
+        if (getParam1Bool(this, &values->items[0], &flags->items[0]) &&
+            getParam1Bool(this, &values->items[1], &flags->items[1]) && values->items[0] != 0u &&
+            values->items[1] == 0u) {
+            setParam2BoolDirect(this, false, &flags->items[0]);
+        }
+        botw::abi::call<void>(kVecDelete, flags.ptr(), 2u, 8u, kSafeStringDtorLocal, 0u, 0u);
+    }
+
+    {
+        botw::GuestLocal<SafeStringArray<9>> flags;
+        flags->items[0] = sead::SafeString::fromGuestAddr(0x10297308u); // Animal_Forest_Finish
+        flags->items[1] =
+            sead::SafeString::fromGuestAddr(0x102970d8u); // HateeluMini_Treasure_Finish
+        flags->items[2] = sead::SafeString::fromGuestAddr(0x10297320u); // Thunder_Sword_Finish
+        flags->items[3] = sead::SafeString::fromGuestAddr(0x10297230u); // Relief_Landing_Finish
+        flags->items[4] = sead::SafeString::fromGuestAddr(0x10297338u); // Shadow_Sign_Finish
+        flags->items[5] = sead::SafeString::fromGuestAddr(0x1029734cu); // MouthofDragon_Finish
+        flags->items[6] = sead::SafeString::fromGuestAddr(0x10297364u); // TwoWheels_Finish
+        flags->items[7] = sead::SafeString::fromGuestAddr(0x10297078u); // BloodyMoonRelief_Finish
+        flags->items[8] = sead::SafeString::fromGuestAddr(0x10297378u); // Rito_BrosRock_Finish
+        botw::GuestLocal<BoolArray<9>> values;
+        bool all_ok = getParam1Bool(this, &values->items[0], &flags->items[0]) &&
+                      getParam1Bool(this, &values->items[1], &flags->items[1]) &&
+                      getParam1Bool(this, &values->items[2], &flags->items[2]) &&
+                      getParam1Bool(this, &values->items[3], &flags->items[3]);
+        if (all_ok) {
+            for (u32 i = 4u; i < 9u; ++i) {
+                u8* val_ptr = botw::abi::call<u8*>(kBoolArray9At, values.ptr(), i);
+                sead::SafeString* flag_ptr =
+                    botw::abi::call<sead::SafeString*>(kSafeStringArray9At, flags.ptr(), i);
+                const u8 flag_arg = botw::abi::call<u8>(kFlagBufGetArg, &mParamBufferPtr);
+                if (!botw::abi::call<bool>(kTriggerParamGetBool,
+                                           static_cast<TriggerParam*>(*mParamBufferPtr), val_ptr,
+                                           flag_ptr, flag_arg, 1u)) {
+                    all_ok = false;
+                    break;
+                }
+            }
+        }
+        if (all_ok) {
+            bool all_complete = true;
+            for (u32 i = 0u; i < 9u; ++i) {
+                const u8* val_ptr = botw::abi::call<const u8*>(kBoolArray9At, values.ptr(), i);
+                if (*val_ptr == 0u) {
+                    all_complete = false;
+                    break;
+                }
+            }
+            if (all_complete) {
+                botw::GuestLocal<sead::SafeString> tmp_str(sead::SafeString::NoInitTag{});
+                auto* musician_flag = botw::abi::call<sead::SafeString*>(
+                    kSafeStringCtorLocal, tmp_str.ptr(),
+                    botw::guest_to_host<const char>(0x10297248u), 0u); // Npc_Musician_Come
+                botw::abi::call<bool>(kFlagBufSetBool, &mParamBufferPtr2, 1u, musician_flag, 1u,
+                                      1u);
+                botw::abi::call<void>(kSafeStringDtorLocal, tmp_str.ptr(), 2);
+            }
+        }
+        botw::abi::call<void>(kVecDelete, flags.ptr(), 9u, 8u, kSafeStringDtorLocal, 0u, 0u);
+    }
+#endif
+}
+
 BOTW_EXPORT(0x03200c5c, &Manager::allocParam1);
+BOTW_EXPORT(0x032023a0, &Manager::fixQuestFlags);
 BOTW_EXPORT(0x03204e14, &Manager::startSyncOnLoadEnd);
 
 } // namespace ksys::gdt
