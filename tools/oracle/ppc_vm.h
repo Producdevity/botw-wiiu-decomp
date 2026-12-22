@@ -63,7 +63,7 @@ class PPCVM {
 
     VMResult run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t span_end,
                  const CallInterceptor& on_call, CoverageTracker* cov = nullptr,
-                 uint64_t max_steps = 200000,
+                 uint64_t max_steps = 500000,
                  const std::unordered_map<uint32_t, uint32_t>* follow_spans = nullptr);
 
     // Count reachable instruction PCs inside [entry, span_end) for coverage denominator.
