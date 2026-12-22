@@ -294,73 +294,6 @@ bool is_stack_local_ptr(uint32_t addr) {
     return addr >= GuestArena::STACK_BASE && addr < GuestArena::STACK_INIT_SP;
 }
 
-// Statically scan a PPC32 function for lis+(addi/ori/load/store) references into writable .bss
-// so the fuzzer can seed singleton pointers and static globals on a subset of iterations.
-std::vector<uint32_t> collect_bss_refs(const GuestArena& arena, uint32_t entry, uint32_t span_end) {
-    std::vector<uint32_t> refs;
-    std::unordered_set<uint32_t> seen;
-    uint32_t hi_val[32] = {};
-    bool hi_valid[32] = {};
-
-    auto add_ref = [&](uint32_t addr, bool expand_obj) {
-        uint32_t waddr = addr & ~3u;
-        uint32_t count = expand_obj ? 3u : 1u;
-        for (uint32_t k = 0; k < count; ++k) {
-            uint32_t a = waddr + k * 4u;
-            if (refs.size() >= 64u)
-                return;
-            if (arena.is_zero_writable_global(a) && seen.insert(a).second) {
-                refs.push_back(a);
-            }
-        }
-    };
-
-    for (uint32_t pc = entry; pc + 4u <= span_end; pc += 4u) {
-        if (!arena.is_mapped(pc))
-            break;
-        uint32_t w = arena.r32(pc);
-        uint32_t op = w >> 26;
-        uint32_t rd = (w >> 21) & 31u;
-        uint32_t ra = (w >> 16) & 31u;
-        int16_t simm = static_cast<int16_t>(w & 0xFFFFu);
-        uint32_t uimm = w & 0xFFFFu;
-
-        if (op == 15u && ra == 0u) { // lis rD, simm
-            hi_val[rd] = static_cast<uint32_t>(simm) << 16;
-            hi_valid[rd] = true;
-            continue;
-        }
-        if (op == 14u && ra != 0u && hi_valid[ra]) { // addi rD, rA, simm
-            uint32_t addr = hi_val[ra] + static_cast<uint32_t>(static_cast<int32_t>(simm));
-            add_ref(addr, true);
-            hi_valid[rd] = false;
-            continue;
-        }
-        if (op == 24u && hi_valid[rd]) { // ori rA, rS, uimm (rd field is rS, ra field is rA)
-            uint32_t addr = hi_val[rd] | uimm;
-            add_ref(addr, true);
-            hi_valid[ra] = false;
-            continue;
-        }
-        if ((op == 32u || op == 33u || op == 34u || op == 40u || op == 42u || op == 48u ||
-             op == 50u || op == 36u || op == 38u || op == 44u || op == 52u || op == 54u) &&
-            ra != 0u && hi_valid[ra]) {
-            uint32_t addr = hi_val[ra] + static_cast<uint32_t>(static_cast<int32_t>(simm));
-            add_ref(addr, false);
-            if (op == 32u || op == 33u || op == 34u || op == 40u || op == 42u)
-                hi_valid[rd] = false;
-            continue;
-        }
-        if (op == 18u && (w & 1u)) { // bl clobbers volatile regs r3..r12
-            for (int r = 3; r <= 12; ++r)
-                hi_valid[r] = false;
-        } else if (op == 14u || op == 15u || op == 31u) {
-            hi_valid[rd] = false;
-        }
-    }
-    return refs;
-}
-
 } // namespace
 
 int main(int argc, char** argv) {
@@ -570,7 +503,7 @@ int main(int argc, char** argv) {
         uint32_t total_insns =
             PPCVM::count_reachable_insns(arena_ppc, exp.address, exp.address + fn_size);
         std::vector<uint32_t> bss_refs =
-            collect_bss_refs(arena_ppc, exp.address, exp.address + fn_size);
+            collect_bss_refs(arena_ppc, exp.address, exp.address + fn_size, &follow_spans, 3u);
         FunctionHints hints = collect_func_hints(arena_ppc, exp.address, exp.address + fn_size);
         std::vector<std::pair<uint32_t, uint32_t>> bss_writes;
         bss_writes.reserve(bss_refs.size());

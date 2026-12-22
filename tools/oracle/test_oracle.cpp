@@ -705,6 +705,70 @@ void test_trace_format_and_replay() {
     CHECK(!a.is_mapped(0x20004000u), "end_iteration must unmap temporary MEM2 trace pages");
 }
 
+void test_recursive_collect_bss_refs() {
+    // Chain of 5 functions:
+    //   f0 (0x02009000) -> bl f1 (depth 1)
+    //   f1 (0x02009100) -> bl f2 (depth 2) + lwz from BSS+0x10
+    //   f2 (0x02009200) -> b  f3 (depth 3, tail call) + lwz from BSS+0x20
+    //   f3 (0x02009300) -> bl f4 (depth 4, beyond max_depth=3) + lwz from BSS+0x30
+    //   f4 (0x02009400) -> lwz from BSS+0x40 (must NOT be collected at max_depth=3)
+    constexpr uint32_t BSS_BASE = 0x10410000u;
+    uint8_t bss_zeros[0x100] = {};
+
+    auto make_bss_load_and_call = [](uint32_t bss_off, uint32_t call_delta, bool is_bl) {
+        std::vector<uint8_t> code;
+        if (bss_off != 0u) {
+            // lis r9, 0x1041 ; lwz r9, bss_off(r9)
+            append_be32(code, (15u << 26) | (9u << 21) | 0x1041u);
+            append_be32(code, (32u << 26) | (9u << 21) | (9u << 16) | (bss_off & 0xFFFFu));
+        }
+        if (call_delta != 0u) {
+            uint32_t rel = call_delta - static_cast<uint32_t>(code.size());
+            append_be32(code, (18u << 26) | (rel & 0x03FFFFFCu) | (is_bl ? 1u : 0u));
+        }
+        append_be32(code, 0x4E800020u); // blr
+        return code;
+    };
+
+    auto f0 = make_bss_load_and_call(0u, 0x100u, true);
+    auto f1 = make_bss_load_and_call(0x10u, 0x100u, true);
+    auto f2 = make_bss_load_and_call(0x20u, 0x100u, false);
+    auto f3 = make_bss_load_and_call(0x30u, 0x100u, true);
+    auto f4 = make_bss_load_and_call(0x40u, 0u, false);
+
+    GuestArena a;
+    std::string err;
+    CHECK(a.init(nullptr, err), "arena init: " + err);
+    a.map_extra_region(BSS_BASE, bss_zeros, sizeof(bss_zeros), true);
+    a.register_bss_range(BSS_BASE, sizeof(bss_zeros));
+    a.map_extra_region(0x02009000u, f0.data(), static_cast<uint32_t>(f0.size()), false);
+    a.map_extra_region(0x02009100u, f1.data(), static_cast<uint32_t>(f1.size()), false);
+    a.map_extra_region(0x02009200u, f2.data(), static_cast<uint32_t>(f2.size()), false);
+    a.map_extra_region(0x02009300u, f3.data(), static_cast<uint32_t>(f3.size()), false);
+    a.map_extra_region(0x02009400u, f4.data(), static_cast<uint32_t>(f4.size()), false);
+
+    std::unordered_map<uint32_t, uint32_t> follow_spans = {
+        {0x02009100u, static_cast<uint32_t>(f1.size())},
+        {0x02009200u, static_cast<uint32_t>(f2.size())},
+        {0x02009300u, static_cast<uint32_t>(f3.size())},
+        {0x02009400u, static_cast<uint32_t>(f4.size())},
+    };
+
+    auto refs = collect_bss_refs(a, 0x02009000u, 0x02009000u + static_cast<uint32_t>(f0.size()),
+                                 &follow_spans, 3u);
+    auto has_ref = [&](uint32_t addr) {
+        return std::find(refs.begin(), refs.end(), addr) != refs.end();
+    };
+    CHECK(has_ref(BSS_BASE + 0x10u), "expected depth-1 .bss ref");
+    CHECK(has_ref(BSS_BASE + 0x20u), "expected depth-2 .bss ref");
+    CHECK(has_ref(BSS_BASE + 0x30u), "expected depth-3 tail-call .bss ref");
+    CHECK(!has_ref(BSS_BASE + 0x40u), "depth-4 .bss ref must not be collected with max_depth=3");
+
+    auto shallow = collect_bss_refs(a, 0x02009000u, 0x02009000u + static_cast<uint32_t>(f0.size()),
+                                    nullptr, 3u);
+    CHECK(shallow.empty(), "collect_bss_refs with null follow_spans must not recurse");
+}
+
 } // namespace
 
 int main() {
@@ -718,6 +782,7 @@ int main() {
     test_large_rodata_str_hints();
     test_ppc_lswi_stswi_mftb_tw();
     test_trace_format_and_replay();
+    test_recursive_collect_bss_refs();
     if (g_failures == 0) {
         std::cout << "test_oracle: ALL PASSED\n";
         return 0;

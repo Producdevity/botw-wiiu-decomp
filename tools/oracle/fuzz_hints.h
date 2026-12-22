@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <deque>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -410,6 +412,108 @@ inline FunctionHints collect_func_hints(const GuestArena& arena, uint32_t entry,
         }
     }
     return out;
+}
+
+// Statically scan a PPC32 function (and up to max_depth levels of followed exported callees) for
+// lis+(addi/ori/load/store) references into zero-initialized writable .bss so the fuzzer can seed
+// singleton pointers and static globals on a subset of iterations.
+inline std::vector<uint32_t>
+collect_bss_refs(const GuestArena& arena, uint32_t entry, uint32_t span_end,
+                 const std::unordered_map<uint32_t, uint32_t>* follow_spans = nullptr,
+                 uint32_t max_depth = 3u) {
+    std::vector<uint32_t> refs;
+    std::unordered_set<uint32_t> seen;
+    std::unordered_set<uint32_t> visited_fns;
+
+    auto add_ref = [&](uint32_t addr, bool expand_obj) {
+        uint32_t waddr = addr & ~3u;
+        uint32_t count = expand_obj ? 3u : 1u;
+        for (uint32_t k = 0; k < count; ++k) {
+            uint32_t a = waddr + k * 4u;
+            if (refs.size() >= 128u)
+                return;
+            if (arena.is_zero_writable_global(a) && seen.insert(a).second) {
+                refs.push_back(a);
+            }
+        }
+    };
+
+    struct ScanItem {
+        uint32_t entry;
+        uint32_t end;
+        uint32_t depth;
+    };
+    std::deque<ScanItem> worklist;
+    visited_fns.insert(entry);
+    worklist.push_back({entry, span_end, 0u});
+
+    while (!worklist.empty() && refs.size() < 128u) {
+        ScanItem item = worklist.front();
+        worklist.pop_front();
+
+        uint32_t hi_val[32] = {};
+        bool hi_valid[32] = {};
+
+        for (uint32_t pc = item.entry; pc + 4u <= item.end; pc += 4u) {
+            if (!arena.is_mapped(pc))
+                break;
+            uint32_t w = arena.r32(pc);
+            uint32_t op = w >> 26;
+            uint32_t rd = (w >> 21) & 31u;
+            uint32_t ra = (w >> 16) & 31u;
+            int16_t simm = static_cast<int16_t>(w & 0xFFFFu);
+            uint32_t uimm = w & 0xFFFFu;
+
+            if (op == 15u && ra == 0u) { // lis rD, simm
+                hi_val[rd] = static_cast<uint32_t>(simm) << 16;
+                hi_valid[rd] = true;
+                continue;
+            }
+            if (op == 14u && ra != 0u && hi_valid[ra]) { // addi rD, rA, simm
+                uint32_t addr = hi_val[ra] + static_cast<uint32_t>(static_cast<int32_t>(simm));
+                add_ref(addr, true);
+                hi_valid[rd] = false;
+                continue;
+            }
+            if (op == 24u && hi_valid[rd]) { // ori rA, rS, uimm (rd field is rS, ra field is rA)
+                uint32_t addr = hi_val[rd] | uimm;
+                add_ref(addr, true);
+                hi_valid[ra] = false;
+                continue;
+            }
+            if ((op == 32u || op == 33u || op == 34u || op == 40u || op == 42u || op == 48u ||
+                 op == 50u || op == 36u || op == 38u || op == 44u || op == 52u || op == 54u) &&
+                ra != 0u && hi_valid[ra]) {
+                uint32_t addr = hi_val[ra] + static_cast<uint32_t>(static_cast<int32_t>(simm));
+                add_ref(addr, false);
+                if (op == 32u || op == 33u || op == 34u || op == 40u || op == 42u)
+                    hi_valid[rd] = false;
+                continue;
+            }
+            if (op == 18u) { // b / bl / ba / bla
+                int32_t li = static_cast<int32_t>(w & 0x03FFFFFCu);
+                if (li & 0x02000000)
+                    li |= static_cast<int32_t>(0xFC000000u);
+                uint32_t target =
+                    (w & 2u) ? static_cast<uint32_t>(li) : (pc + static_cast<uint32_t>(li));
+                if (follow_spans && item.depth < max_depth &&
+                    ((w & 1u) != 0u || target < item.entry || target >= item.end)) {
+                    auto it = follow_spans->find(target);
+                    if (it != follow_spans->end() && it->second > 0u &&
+                        visited_fns.insert(target).second) {
+                        worklist.push_back({target, target + it->second, item.depth + 1u});
+                    }
+                }
+                if (w & 1u) { // bl clobbers volatile regs r3..r12
+                    for (int r = 3; r <= 12; ++r)
+                        hi_valid[r] = false;
+                }
+            } else if (op == 14u || op == 15u || op == 31u) {
+                hi_valid[rd] = false;
+            }
+        }
+    }
+    return refs;
 }
 
 } // namespace botw::oracle
