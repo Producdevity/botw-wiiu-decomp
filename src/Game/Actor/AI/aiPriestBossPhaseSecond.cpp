@@ -23,6 +23,15 @@ struct PoolEntry {
 };
 BOTW_CHECK_SIZE(PoolEntry, 0x10);
 
+struct ActorRefBuf {
+    be<u8> flag0{};
+    u8 pad1[3]{};
+    gptr<void> ptr4{};
+    be<u8> flag8{};
+    u8 pad9[3]{};
+};
+BOTW_CHECK_SIZE(ActorRefBuf, 0x0c);
+
 } // namespace
 
 PriestBossPhaseSecond* PriestBossPhaseSecond::construct(PriestBossPhaseSecond* self,
@@ -68,6 +77,45 @@ PriestBossPhaseSecond* PriestBossPhaseSecond::construct(PriestBossPhaseSecond* s
     (void)arg;
     return self;
 #endif
+}
+
+void PriestBossPhaseSecond::destroy(PriestBossPhaseSecond* self, u32 flags) {
+    if (!self)
+        return;
+
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x101424d8u);
+#endif
+
+    if (rawPtr(self->mPoolArray) != nullptr) {
+        const s32 count = static_cast<s32>(self->mPoolCount);
+        for (s32 i = 0; i < count; ++i) {
+            auto* node = reinterpret_cast<PoolNode*>(rawPtr(rawPtr(self->mPoolArray)[i]));
+            node->next = reinterpret_cast<PoolNode*>(rawPtr(self->mPoolFreeHead));
+            self->mPoolFreeHead = node;
+        }
+        self->mPoolCount = 0;
+        botw::abi::call<void>(0x0308e6d4u, rawPtr(self->mPoolBuf));
+        self->mPoolArray = nullptr;
+        self->mPoolBuf = nullptr;
+        self->mPoolCapacity = 0;
+        self->mPoolFreeHead = nullptr;
+    }
+
+    botw::abi::call<void>(0x0378da14u, reinterpret_cast<u8*>(self) + 0x89cu);
+    fieldAt<be<u32>>(self, 0x888u) = 0u;
+    fieldAt<be<u32>>(self, 0x88cu) = 0u;
+    fieldAt<be<u32>>(self, 0x884u) = 0xffffffffu;
+    fieldAt<be<u32>>(self, 0x880u) = 0xffffffffu;
+    botw::abi::call<void>(0x0378da14u, reinterpret_cast<u8*>(self) + 0x874u);
+
+    botw::abi::call<void>(0x02b47010u, self->mSub6fc, 2u);
+    botw::abi::call<void>(0x02b462c8u, self->mSub4ec, 2u);
+    botw::abi::call<void>(0x02b4db88u, reinterpret_cast<u8*>(self) + 0x370u, 2u);
+    botw::abi::call<void>(0x02b4ec78u, reinterpret_cast<u8*>(self) + 0xd4u, 2u);
+    botw::abi::call<void>(0x02834298u, self, 0u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(0x0308e6d0u, self);
 }
 
 bool PriestBossPhaseSecond::init_(sead::Heap* heap) {
@@ -136,6 +184,7 @@ void PriestBossPhaseSecond::loadParams_() {
 }
 
 BOTW_EXPORT(0x02838b54, &PriestBossPhaseSecond::construct);
+BOTW_EXPORT(0x02838dd8, &PriestBossPhaseSecond::destroy);
 BOTW_EXPORT(0x02839168, &PriestBossPhaseSecond::init_);
 BOTW_EXPORT(0x0283a558, &PriestBossPhaseSecond::loadParams_);
 

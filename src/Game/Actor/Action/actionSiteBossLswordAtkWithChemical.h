@@ -7,6 +7,9 @@ namespace uking::action {
 
 class SiteBossLswordAtkWithChemical : public ksys::act::ai::Action {
   public:
+    static SiteBossLswordAtkWithChemical* construct(SiteBossLswordAtkWithChemical* self,
+                                                    const InitArg* arg);
+    static void destroy(SiteBossLswordAtkWithChemical* self, u32 flags);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
@@ -29,6 +32,18 @@ class SiteBossLswordAtkWithChemical : public ksys::act::ai::Action {
     sead::SafeString mEmitPartsName_s{};
     sead::SafeString mCallSEKeyAtAtOn_s{};
     gptr<const sead::Vector3f> mEmitActorSpeed_s{};
+    be<u8> mIsEmitting{};
+    be<u8> mHasPlayedSE{};
+    be<u8> mFlagDE{};
+    u8 mPadDF{};
+    be<f32> mEmitTimerCurrent{};
+    be<f32> mEmitTimerDuration{};
+    be<f32> mEmitTimerRate{};
+    be<s32> mEmitCount{};
+    gptr<void> mBoneHandle{};
+    sead::Buffer<be<u8>> mEmitActiveFlags{};
+    sead::Buffer<sead::Vector3f> mEmitPositions{};
+    u8 mSub104[0x10]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mEmitNum_s, 0x8c);
@@ -48,8 +63,19 @@ class SiteBossLswordAtkWithChemical : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mEmitPartsName_s, 0xc8);
         BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mCallSEKeyAtAtOn_s, 0xd0);
         BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mEmitActorSpeed_s, 0xd8);
+        BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mIsEmitting, 0xdc);
+        BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mHasPlayedSE, 0xdd);
+        BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mFlagDE, 0xde);
+        BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mEmitTimerCurrent, 0xe0);
+        BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mEmitTimerDuration, 0xe4);
+        BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mEmitTimerRate, 0xe8);
+        BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mEmitCount, 0xec);
+        BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mBoneHandle, 0xf0);
+        BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mEmitActiveFlags, 0xf4);
+        BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mEmitPositions, 0xfc);
+        BOTW_CHECK_OFFSET(SiteBossLswordAtkWithChemical, mSub104, 0x104);
     }
 };
-BOTW_CHECK_SIZE(SiteBossLswordAtkWithChemical, 0xdc);
+BOTW_CHECK_SIZE(SiteBossLswordAtkWithChemical, 0x114);
 
 } // namespace uking::action

@@ -1,7 +1,42 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAnchorSummon.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::action {
+
+namespace {
+
+void initSafeStringEmpty(sead::SafeString& str) {
+#if BOTW_GUEST_LAYOUT
+    str.mStringTop = gptr<const char>::from_raw(0x10263a00u);
+    str.mVtable = gptr<const void>::from_raw(0x10263910u);
+#else
+    str.mStringTop = "";
+#endif
+}
+
+} // namespace
+
+AnchorSummon* AnchorSummon::construct(AnchorSummon* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<AnchorSummon*>(detail::allocObject(sizeof(AnchorSummon)));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x023fe8ecu, self, arg);
+    detail::setVtable(self, 0x0c, 0x10016b60u);
+    initSafeStringEmpty(self->mASName_s);
+    initSafeStringEmpty(self->mSummonActor_d);
+    initSafeStringEmpty(self->mSummonActorEquip1_d);
+    initSafeStringEmpty(self->mSummonActorEquip2_d);
+    self->mEntries.mSize = 0;
+    self->mEntries.mBuffer = nullptr;
+    self->mLinks.mSize = 0;
+    self->mLinks.mBuffer = nullptr;
+    self->mFlag48 = 0u;
+    return self;
+}
 
 void AnchorSummon::loadParams_() {
     botw::abi::call<void>(0x023fea2cu, this); // base::loadParams_
@@ -22,6 +57,7 @@ bool AnchorSummon::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 
 void AnchorSummon::leave_() { botw::abi::tail_call<void>(0x023fec98u, this); }
 
+BOTW_EXPORT(0x020bf90c, &AnchorSummon::construct);
 BOTW_EXPORT(0x020c07b0, &AnchorSummon::leave_);
 BOTW_EXPORT(0x020c07b4, &AnchorSummon::loadParams_);
 

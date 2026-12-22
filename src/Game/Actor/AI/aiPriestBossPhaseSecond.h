@@ -8,6 +8,7 @@ namespace uking::ai {
 class PriestBossPhaseSecond : public ksys::act::ai::Ai {
   public:
     static PriestBossPhaseSecond* construct(PriestBossPhaseSecond* self, const InitArg* arg);
+    static void destroy(PriestBossPhaseSecond* self, u32 flags);
     bool init_(sead::Heap* heap);
     void loadParams_();
 

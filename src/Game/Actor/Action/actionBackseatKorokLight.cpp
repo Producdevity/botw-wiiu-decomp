@@ -3,9 +3,45 @@
 
 #include <cmath>
 
-#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+namespace {
+
+void initDefaultSafeString(sead::SafeString* str) {
+#if BOTW_GUEST_LAYOUT
+    str->mStringTop = gptr<const char>::from_raw(0x10263a00u);
+    str->mVtable = gptr<const void>::from_raw(sead::SafeString::kWiiUVtable);
+#else
+    str->mStringTop = "";
+#endif
+}
+
+} // namespace
+
+BackseatKorokLight* BackseatKorokLight::construct(BackseatKorokLight* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<BackseatKorokLight*>(detail::allocObject(0x60u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0xc, 0x1001fbdcu);
+    self->mAppearDist_s = nullptr;
+    self->mDisappearDist_s = nullptr;
+    initDefaultSafeString(&self->mGroundWaitASName_s);
+    initDefaultSafeString(&self->mGroundAppearASName_s);
+    initDefaultSafeString(&self->mGroundDisappearASName_s);
+    initDefaultSafeString(&self->mFlyWaitASName_s);
+    initDefaultSafeString(&self->mFlyAppearASName_s);
+    initDefaultSafeString(&self->mFlyDisappearASName_s);
+    initDefaultSafeString(&self->mPlacementType_m);
+    self->mFlag52 = 0u;
+    self->mIsVisible = 1u;
+    self->mIsGround = 1u;
+    return self;
+}
 
 void BackseatKorokLight::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -69,10 +105,11 @@ void BackseatKorokLight::loadParams_() {
     getMapUnitParam(&mPlacementType_m, "PlacementType");
 }
 
-BOTW_EXPORT(0x020f9050, &BackseatKorokLight::enter_);
-BOTW_EXPORT(0x020f9a04, &BackseatKorokLight::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x020f89a4, &BackseatKorokLight::construct);
 BOTW_EXPORT(0x020f8b34, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x020f9050, &BackseatKorokLight::enter_);
 BOTW_EXPORT(0x020f97b8, &BackseatKorokLight::leave_);
 BOTW_EXPORT(0x020f97bc, &BackseatKorokLight::loadParams_);
+BOTW_EXPORT(0x020f9a04, &BackseatKorokLight::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

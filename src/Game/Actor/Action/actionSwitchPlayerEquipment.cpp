@@ -1,11 +1,54 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSwitchPlayerEquipment.h"
 
-#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
-bool SwitchPlayerEquipment::init_(sead::Heap* heap) { return true; }
+namespace {
+
+void initDefaultSafeString(sead::SafeString* str) {
+#if BOTW_GUEST_LAYOUT
+    str->mStringTop = gptr<const char>::from_raw(0x10263a00u);
+    str->mVtable = gptr<const void>::from_raw(sead::SafeString::kWiiUVtable);
+#else
+    str->mStringTop = "";
+#endif
+}
+
+} // namespace
+
+SwitchPlayerEquipment* SwitchPlayerEquipment::construct(SwitchPlayerEquipment* self,
+                                                        const InitArg* arg) {
+    if (!self) {
+        self = static_cast<SwitchPlayerEquipment*>(detail::allocObject(0x64u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeGuestPtr(self, 0xc, 0x100ae5bcu);
+    self->mUnequipWeapon_d = nullptr;
+    self->mUnequipArmorHead_d = nullptr;
+    self->mUnequipBow_d = nullptr;
+    self->mUnequipArmorUpper_d = nullptr;
+    self->mUnequipArmorLower_d = nullptr;
+    self->mUnequipShield_d = nullptr;
+    initDefaultSafeString(&self->mPorchItemName_Weapon_d);
+    initDefaultSafeString(&self->mPorchItemName_Shield_d);
+    initDefaultSafeString(&self->mPorchItemName_Bow_d);
+    initDefaultSafeString(&self->mPorchItemName_ArmorHead_d);
+    initDefaultSafeString(&self->mPorchItemName_ArmorUpper_d);
+    initDefaultSafeString(&self->mPorchItemName_ArmorLower_d);
+    initDefaultSafeString(&self->mPorchItemName_Arrow_d);
+    self->mFlag61 = 0u;
+    self->mFlag60 = 0u;
+    return self;
+}
+
+bool SwitchPlayerEquipment::init_(sead::Heap* heap) {
+    (void)heap;
+    return true;
+}
 
 void SwitchPlayerEquipment::leave_() {}
 
@@ -76,9 +119,10 @@ void SwitchPlayerEquipment::calc_() {
     }
 }
 
-BOTW_EXPORT(0x02416004, &SwitchPlayerEquipment::calc_);
+BOTW_EXPORT(0x02415408, &SwitchPlayerEquipment::construct);
 BOTW_EXPORT(0x02415590, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x024155e4, &SwitchPlayerEquipment::init_);
+BOTW_EXPORT(0x02416004, &SwitchPlayerEquipment::calc_);
 BOTW_EXPORT(0x024160f8, &SwitchPlayerEquipment::leave_);
 BOTW_EXPORT(0x024160fc, &SwitchPlayerEquipment::loadParams_);
 BOTW_EXPORT(0x02417670, &SwitchPlayerEquipment::checkDerivedRuntimeTypeInfo);

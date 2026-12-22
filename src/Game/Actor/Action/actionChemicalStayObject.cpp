@@ -49,6 +49,81 @@ ChemicalStayObject* ChemicalStayObject::construct(ChemicalStayObject* self, cons
     return self;
 }
 
+void ChemicalStayObject::destroy(ChemicalStayObject* self, u32 flags) {
+    if (!self)
+        return;
+
+    detail::writeGuestPtr(self, 0x0c, 0x1002bd04u);
+    u32 buf_ea = detail::readField<u32>(self, 0x124);
+    if (buf_ea != 0u) {
+        s32 count = detail::readField<s32>(self, 0x120);
+        for (s32 i = 0; i < count; ++i) {
+            const u32 idx = static_cast<u32>(i);
+            const u32 elem_ea = buf_ea + (idx < static_cast<u32>(count) ? idx * 0xcu : 0u);
+            if (botw::abi::call<u32>(0x0378da88u, detail::globalPtr(elem_ea)) != 0u) {
+                botw::GuestLocal<detail::LocalStorage<0xc>> acc{};
+                const u32 cur_buf = detail::readField<u32>(self, 0x124);
+                const u32 cur_cnt = detail::readField<u32>(self, 0x120);
+                const u32 cur_elem = cur_buf + (idx < cur_cnt ? idx * 0xcu : 0u);
+                const s32 actor_id = detail::readGuest<s32>(cur_elem + 4u);
+                u32 acc_res = 0u;
+                if (actor_id == -1) {
+                    botw::abi::call<void>(0x031f9dc0u, acc.ptr(), static_cast<void*>(nullptr));
+                    acc_res = botw::abi::call<u32>(0x030e1054u, acc.ptr());
+                } else {
+                    const u32 holder = detail::readGuest<u32>(cur_elem);
+                    const u8 flag_byte = detail::readGuest<u8>(cur_elem + 8u);
+                    void* lock_obj = botw::abi::call<void*>(0x0378d87cu, holder);
+                    void* raw_actor =
+                        botw::abi::call<void*>(0x0378d8dcu, holder, actor_id, flag_byte);
+                    if (raw_actor != nullptr) {
+                        if (detail::readGlobal<u32>(0x10485cd8u) == 0u) {
+                            detail::writeGlobal<u32>(0x10485cd8u, 1u);
+                            detail::writeGlobal<u32>(0x10485cdcu, 0x1002bb68u);
+                        }
+                        if (detail::vcallAt<u32>(raw_actor, 0xe8, 0xc,
+                                                 detail::globalPtr(0x10485cdcu)) == 0u) {
+                            raw_actor = nullptr;
+                        }
+                        botw::abi::call<void>(0x031f9dc0u, acc.ptr(), raw_actor);
+                    }
+                    if (lock_obj != nullptr)
+                        botw::abi::call<void>(0x030bb69cu, lock_obj);
+                    acc_res = botw::abi::call<u32>(0x030e1054u, acc.ptr());
+                }
+                if (acc_res == 0u)
+                    botw::abi::call<void>(0x030e0984u, acc.ptr(), 0u);
+                botw::abi::call<void>(0x031f9d70u, acc.ptr(), 2u);
+            }
+            count = detail::readField<s32>(self, 0x120);
+            buf_ea = detail::readField<u32>(self, 0x124);
+        }
+
+        if (buf_ea != 0u) {
+            for (s32 i = 0; i < count; ++i) {
+                const u32 elem_ea = buf_ea + static_cast<u32>(i) * 0xcu;
+                if (elem_ea != 0u) {
+                    botw::abi::call<void>(0x0378da14u, detail::globalPtr(elem_ea));
+                    count = detail::readField<s32>(self, 0x120);
+                    buf_ea = detail::readField<u32>(self, 0x124);
+                }
+            }
+            void* heap_mgr =
+                botw::abi::call<void*>(0x030a9eb8u, detail::readGlobal<u32>(0x1046c8b0u));
+            detail::vcallAt<void>(heap_mgr, 0xc, 0x3c, detail::readPtr(self, 0x124));
+            detail::writeField<u32>(self, 0x120, 0u);
+            detail::writeField<u32>(self, 0x124, 0u);
+        }
+    }
+
+    botw::abi::call<void>(0x0378da14u, detail::fieldPtr(self, 0x114));
+    botw::abi::call<void>(0x039883bcu, detail::fieldPtr(self, 0xc0), 2u);
+    botw::abi::call<void>(0x0378da14u, detail::fieldPtr(self, 0xa4));
+    botw::abi::call<void>(0x030eb73cu, &self->mParams, 2u);
+    if ((flags & 1u) != 0u)
+        detail::freeObject(self);
+}
+
 bool ChemicalStayObject::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -150,6 +225,7 @@ void ChemicalStayObject::leave_() {
 }
 
 BOTW_EXPORT(0x02140d7c, &ChemicalStayObject::construct);
+BOTW_EXPORT(0x02140f90, &ChemicalStayObject::destroy);
 BOTW_EXPORT(0x0214237c, &ChemicalStayObject::leave_);
 BOTW_EXPORT(0x02142760, &ChemicalStayObject::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02142438, &ChemicalStayObject::loadParams_);

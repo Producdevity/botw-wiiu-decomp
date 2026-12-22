@@ -7,6 +7,15 @@ namespace uking::ai {
 
 class EnemyRangeKeepMove : public ksys::act::ai::Ai {
   public:
+    struct RangeTimer {
+        be<f32> value{};
+        be<s32> min{};
+        be<s32> max{};
+    };
+    BOTW_CHECK_SIZE(RangeTimer, 0x0c);
+
+    static void destroy(EnemyRangeKeepMove* self, u32 flags);
+
     void loadParams_();
 
     void leave_();
@@ -32,6 +41,15 @@ class EnemyRangeKeepMove : public ksys::act::ai::Ai {
     gptr<const be<bool>> mIsCheckBack_s{};
     gptr<const be<bool>> mIsCheckReachable_s{};
     gptr<const be<f32>> mNoMoveDist_s{};
+    RangeTimer mBackTimer{};
+    RangeTimer mLeaveTimer{};
+    RangeTimer mSideTimer{};
+    gptr<gptr<void>> mPosVibrateChecker{};
+    gptr<gptr<void>> mVelRotVibrateChecker{};
+    sead::Vector3f mVec94{};
+    be<u8> mFlagA0{};
+    be<u8> mFlagA1{};
+    u8 mPadA2[2]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mRefPosVibrateCheckerForAI_a, 0x20);
@@ -52,8 +70,16 @@ class EnemyRangeKeepMove : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mIsCheckBack_s, 0x5c);
         BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mIsCheckReachable_s, 0x60);
         BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mNoMoveDist_s, 0x64);
+        BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mBackTimer, 0x68);
+        BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mLeaveTimer, 0x74);
+        BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mSideTimer, 0x80);
+        BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mPosVibrateChecker, 0x8c);
+        BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mVelRotVibrateChecker, 0x90);
+        BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mVec94, 0x94);
+        BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mFlagA0, 0xa0);
+        BOTW_CHECK_OFFSET(EnemyRangeKeepMove, mFlagA1, 0xa1);
     }
 };
-BOTW_CHECK_SIZE(EnemyRangeKeepMove, 0x68);
+BOTW_CHECK_SIZE(EnemyRangeKeepMove, 0xa4);
 
 } // namespace uking::ai

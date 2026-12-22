@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionMagneGearEmbeded.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -64,10 +65,25 @@ BOTW_CHECK_SIZE(PairData, 0x08);
 struct ActorView {
     BOTW_PAD(0x00, 0xf4);
     gptr<void> mBody{};
-    BOTW_PAD(0xf8, 0x2c0);
+    BOTW_PAD(0xf8, 0x108);
+    be<f32> mFrontX{};
+    be<f32> mPosX{};
+    BOTW_PAD(0x208, 0x08);
+    be<f32> mFrontY{};
+    be<f32> mPosY{};
+    BOTW_PAD(0x218, 0x08);
+    be<f32> mFrontZ{};
+    be<f32> mPosZ{};
+    BOTW_PAD(0x228, 0x190);
     gptr<void> mUserData{};
 };
 BOTW_CHECK_OFFSET(ActorView, mBody, 0xf4);
+BOTW_CHECK_OFFSET(ActorView, mFrontX, 0x200);
+BOTW_CHECK_OFFSET(ActorView, mPosX, 0x204);
+BOTW_CHECK_OFFSET(ActorView, mFrontY, 0x210);
+BOTW_CHECK_OFFSET(ActorView, mPosY, 0x214);
+BOTW_CHECK_OFFSET(ActorView, mFrontZ, 0x220);
+BOTW_CHECK_OFFSET(ActorView, mPosZ, 0x224);
 BOTW_CHECK_OFFSET(ActorView, mUserData, 0x3b8);
 
 struct MagneEffectNode {
@@ -87,6 +103,36 @@ struct MagneExtraView {
 BOTW_CHECK_SIZE(MagneExtraView, 0x08);
 
 } // namespace
+
+void MagneGearEmbeded::destroy(MagneGearEmbeded* self, u32 flags) {
+    if (!self)
+        return;
+
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x1007ba10u);
+#endif
+
+    if (void* hinge = detail::ptrOf(self->mHingeConstraint); hinge != nullptr) {
+        botw::abi::call<void>(0x03458948u, hinge);
+        self->mHingeConstraint = nullptr;
+    }
+
+    for (u32 i = 0; i < 4u; ++i) {
+        if (void* slider = detail::ptrOf(self->mSliderConstraints[i]); slider != nullptr) {
+            botw::abi::call<void>(0x03458948u, slider);
+            self->mSliderConstraints[i] = nullptr;
+        }
+    }
+
+    if (void* extra = detail::ptrOf(self->mExtraData); extra != nullptr) {
+        botw::abi::call<void>(0x0308e6d0u, extra);
+        self->mExtraData = nullptr;
+    }
+
+    botw::abi::call<void>(0x030eb73cu, &self->mParams, 2u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(0x0308e6d0u, self);
+}
 
 bool MagneGearEmbeded::init_(sead::Heap* heap) {
     auto* actor = reinterpret_cast<ActorView*>(detail::ptrOf(mActor));
@@ -175,6 +221,7 @@ bool MagneGearEmbeded::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1007b96cu>>(type);
 }
 
+BOTW_EXPORT(0x022f1f18, &MagneGearEmbeded::destroy);
 BOTW_EXPORT(0x022f201c, &MagneGearEmbeded::init_);
 BOTW_EXPORT(0x022f2b7c, &MagneGearEmbeded::leave_);
 BOTW_EXPORT(0x022f2d74, &MagneGearEmbeded::checkDerivedRuntimeTypeInfo);

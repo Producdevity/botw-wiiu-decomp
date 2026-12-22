@@ -7,6 +7,8 @@ namespace uking::action {
 
 class BackseatKorokLight : public ksys::act::ai::Action {
   public:
+    static BackseatKorokLight* construct(BackseatKorokLight* self, const InitArg* arg);
+
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
@@ -22,6 +24,11 @@ class BackseatKorokLight : public ksys::act::ai::Action {
     sead::SafeString mFlyAppearASName_s{};
     sead::SafeString mFlyDisappearASName_s{};
     sead::SafeString mPlacementType_m{};
+    be<u8> mIsGround{};
+    be<u8> mIsVisible{};
+    be<u8> mFlag52{};
+    u8 mPad53{};
+    sead::Vector3f mPos{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(BackseatKorokLight, mAppearDist_s, 0x10);
@@ -33,8 +40,12 @@ class BackseatKorokLight : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(BackseatKorokLight, mFlyAppearASName_s, 0x38);
         BOTW_CHECK_OFFSET(BackseatKorokLight, mFlyDisappearASName_s, 0x40);
         BOTW_CHECK_OFFSET(BackseatKorokLight, mPlacementType_m, 0x48);
+        BOTW_CHECK_OFFSET(BackseatKorokLight, mIsGround, 0x50);
+        BOTW_CHECK_OFFSET(BackseatKorokLight, mIsVisible, 0x51);
+        BOTW_CHECK_OFFSET(BackseatKorokLight, mFlag52, 0x52);
+        BOTW_CHECK_OFFSET(BackseatKorokLight, mPos, 0x54);
     }
 };
-BOTW_CHECK_SIZE(BackseatKorokLight, 0x50);
+BOTW_CHECK_SIZE(BackseatKorokLight, 0x60);
 
 } // namespace uking::action
