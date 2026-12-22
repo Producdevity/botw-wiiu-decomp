@@ -45,6 +45,44 @@ bool ForestGiantRoot::init_(sead::Heap* heap) {
     return true;
 }
 
+void ForestGiantRoot::calc_() {
+    botw::abi::call<void>(0x02b2fd24u, mSubobject);
+    botw::abi::call<void>(0x02626508u, this);
+
+    if (botw::abi::call<u32>(0x029534d8u, rawPtr(mActor), 19u, 0u, 0u, 0u) == 0u) {
+        if (void* dbg = rawPtr(botw::global_at<gptr<u8>, 0x1047bf14u>())) {
+            botw::GuestLocal<be<f32>> radius(
+                static_cast<f32>(botw::global_at<be<f32>, 0x100f9eecu>()));
+            if (void* mgr = botw::abi::call<void*>(0x037966a8u, rawPtr(mActor))) {
+                botw::abi::call<void>(0x0344ec58u, mgr, radius.ptr(), 0u);
+            }
+            const auto* actor_bytes = reinterpret_cast<const u8*>(rawPtr(mActor));
+            botw::GuestLocal<sead::Vector3f> pos;
+            pos->x = fieldAt<be<f32>>(actor_bytes, 0x204u);
+            pos->y = fieldAt<be<f32>>(actor_bytes, 0x214u);
+            pos->z = fieldAt<be<f32>>(actor_bytes, 0x224u);
+            void* drawer = botw::abi::call<void*>(0x036f3c04u, dbg);
+            botw::abi::call<void>(0x037009d8u, drawer, pos.ptr(), static_cast<f32>(*radius));
+        }
+    }
+
+    s32 count = botw::abi::call<s32>(0x0294ca64u, rawPtr(mActor));
+    for (s32 i = 0; i < count; ++i) {
+        const u8 bit = static_cast<u8>(1u << (static_cast<u32>(i) & 0x3fu));
+        u8& flags = fieldAt<u8>(this, 0x328u);
+        if ((flags & bit) != 0u && botw::abi::call<u32>(0x0294d734u, rawPtr(mActor), i) == 0u) {
+            flags &= static_cast<u8>(~bit);
+            if (void* giant = dynamicCast<ForestGiantActorTypeNode>(rawPtr(mActor), 0xe8u)) {
+                botw::abi::call<void>(0x02037840u, giant, i);
+            }
+        }
+        count = botw::abi::call<s32>(0x0294ca64u, rawPtr(mActor));
+    }
+
+    botw::abi::call<void>(0x025e7950u, this);
+    botw::abi::call<void>(0x0295975cu, rawPtr(mActor));
+}
+
 bool ForestGiantRoot::handleAck_(const ksys::MessageAck& ack) {
     return callSubobject<0x15cu, 0x02b30730u, bool>(this, &ack);
 }
@@ -59,6 +97,7 @@ bool ForestGiantRoot::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x02625bb8, &ForestGiantRoot::init_);
+BOTW_EXPORT(0x02626714, &ForestGiantRoot::calc_);
 BOTW_EXPORT(0x0262766c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0262781c, &ForestGiantRoot::checkDerivedRuntimeTypeInfo);
 

@@ -1,9 +1,12 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerLadderToClimb.h"
 
-#include "Game/Actor/Action/actionCommon.h"
+#include <cmath>
 
+#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionMath.h"
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "math/seadVector.h"
 
 namespace uking::action {
 
@@ -44,6 +47,44 @@ void PlayerLadderToClimb::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x02d4ad40u, p, detail::globalPtr(0x101d2a58u), 1u, -1.0f);
 }
 
+void PlayerLadderToClimb::calc_() {
+    void* actor = detail::ptrOf(mActor);
+    f32 fx = detail::readField<f32>(actor, 0x1570);
+    const f32 fy = detail::readField<f32>(actor, 0x1580);
+    f32 fz = detail::readField<f32>(actor, 0x1590);
+    const f32 sq = std::fmaf(fz, fz, std::fmaf(fx, fx, fy * fy));
+    if (sq > detail::readGlobal<f32>(0x101d2a68u)) {
+        const f32 inv = detail::invSqrt(sq);
+        fx *= inv;
+        fz *= inv;
+    }
+    const f32 angle = botw::abi::call<f32>(0x04210e90u, fx, fz);
+
+    const auto* raw_vel =
+        botw::abi::call<const sead::Vector3f*>(0x0370eda4u, detail::readPtr(actor, 0x394));
+    botw::GuestLocal<sead::Vector3f> vel;
+    vel->x = raw_vel->x;
+    vel->y = raw_vel->y;
+    vel->z = raw_vel->z;
+    botw::abi::call<void>(0x037ce568u, vel.ptr(), angle);
+
+    if (void* phys = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor)); phys != nullptr) {
+        const f32 vel_scale = detail::readGlobal<f32>(0x101d2a74u);
+        botw::GuestLocal<sead::Vector3f> scaled_vel;
+        scaled_vel->x = static_cast<f32>(vel->x) * vel_scale;
+        scaled_vel->y = static_cast<f32>(vel->y) * vel_scale;
+        scaled_vel->z = static_cast<f32>(vel->z) * vel_scale;
+        botw::abi::call<void>(0x0344ae90u, phys, scaled_vel.ptr());
+    }
+
+    const f32 dt = detail::getWorldDelta();
+    auto* pos = detail::fieldPtr<sead::Vector3f>(detail::ptrOf(mActor), 0x12d4);
+    pos->x = static_cast<f32>(pos->x) + static_cast<f32>(vel->x) * dt;
+    pos->y = static_cast<f32>(pos->y) + static_cast<f32>(vel->y) * dt;
+    pos->z = static_cast<f32>(pos->z) + static_cast<f32>(vel->z) * dt;
+    detail::vcallAt<void>(this, 0x0c, 0x104);
+}
+
 bool PlayerLadderToClimb::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -60,6 +101,7 @@ bool PlayerLadderToClimb::isChangeable() const {
 }
 
 BOTW_EXPORT(0x02ca6adc, &PlayerLadderToClimb::enter_);
+BOTW_EXPORT(0x02ca6c04, &PlayerLadderToClimb::calc_);
 BOTW_EXPORT(0x02ca725c, &PlayerLadderToClimb::isChangeable);
 BOTW_EXPORT(0x02ca70c8, &PlayerLadderToClimb::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ca7208, &ksys::act::ai::ActionBase::destroyActionDefault);

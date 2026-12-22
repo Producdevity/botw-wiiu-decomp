@@ -107,7 +107,43 @@ void PlayerSubjectWait::enter_(ksys::act::ai::InlineParamPack* params) {
                           detail::readGlobal<f32>(0x101d9c3cu));
 }
 
+void PlayerSubjectWait::calc_() {
+    botw::GuestLocal<be<u32>> input_state;
+    botw::abi::call<void>(0x02e65d74u, input_state.ptr());
+    botw::abi::call<void>(0x02d66930u, detail::ptrOf(mActor), input_state.ptr());
+
+    auto* player = reinterpret_cast<SubjectWaitPlayerView*>(detail::ptrOf(mActor));
+    if ((static_cast<u32>(player->mFlags83c) & 2u) != 0u &&
+        static_cast<f32>(player->mField1ae4) != detail::readGlobal<f32>(0x101d9c38u)) {
+        detail::setFinished(this);
+        player = reinterpret_cast<SubjectWaitPlayerView*>(detail::ptrOf(mActor));
+    }
+
+    botw::abi::call<void>(0x02da0208u, player);
+    botw::abi::call<void>(0x02d6add8u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02d7ae1cu, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02d96720u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02d97270u, detail::ptrOf(mActor), 0u);
+    if (botw::abi::call<bool>(0x02d95d38u, detail::ptrOf(mActor)))
+        return;
+
+    player = reinterpret_cast<SubjectWaitPlayerView*>(detail::ptrOf(mActor));
+    const auto* first_as = botw::abi::call<const sead::SafeString*>(0x02d331b4u, player, 0u);
+    if (!safeStringsEqual(&player->mStr91c, first_as)) {
+        detail::setFinished(this);
+        return;
+    }
+
+    player = reinterpret_cast<SubjectWaitPlayerView*>(detail::ptrOf(mActor));
+    const auto* second_as = botw::abi::call<const sead::SafeString*>(0x02d331b4u, player, 0u);
+    if (!safeStringsEqual(&player->mStr948, second_as)) {
+        detail::setFinished(this);
+    }
+}
+
 BOTW_EXPORT(0x02cdecb0, &PlayerSubjectWait::enter_);
+BOTW_EXPORT(0x02cdefc0, &PlayerSubjectWait::calc_);
 BOTW_EXPORT(0x02cdf500, &PlayerSubjectWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cdf640, &ksys::act::ai::ActionBase::destroyActionDefault);
 

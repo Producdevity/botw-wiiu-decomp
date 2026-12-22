@@ -8,6 +8,7 @@ namespace uking::ai {
 class ForestGiantRoot : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
+    void calc_();
     bool handleAck_(const ksys::MessageAck& ack);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

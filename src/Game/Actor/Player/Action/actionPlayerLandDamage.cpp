@@ -1,7 +1,55 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerLandDamage.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
+
+namespace {
+
+bool isModelASNameEqual(void* model, u32 expected_addr) {
+    botw::GuestLocal<sead::SafeString> expected(sead::SafeString::fromGuestAddr(expected_addr));
+    auto* cur = botw::abi::call<sead::SafeString*>(0x0370e458u, model, 0u, 0u);
+    detail::vcallAt<void>(cur, 0x04, 0x1c);
+    detail::vcallAt<void>(cur, 0x04, 0x1c);
+    const char* lhs = cur->cstr();
+    detail::vcallAt<void>(expected.ptr(), 0x04, 0x1c);
+    const char* rhs = expected->cstr();
+    if (lhs == rhs)
+        return true;
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    for (u32 i = 0; i < 0x80001u; ++i) {
+        const u8 a = static_cast<u8>(lhs[i]);
+        const u8 b = static_cast<u8>(rhs[i]);
+        if (a != b)
+            return false;
+        if (a == nul)
+            return true;
+    }
+    return false;
+}
+
+} // namespace
+
+void PlayerLandDamage::calc_() {
+    void* model = detail::readPtr(detail::ptrOf(mActor), 0x394);
+    if (isModelASNameEqual(model, 0x101d30e4u)) {
+        detail::vcallAt<void>(this, 0x0c, 0x104);
+        return;
+    }
+    if (botw::abi::call<u32>(0x0370e3bcu, detail::readPtr(detail::ptrOf(mActor), 0x394), 0u, 0u) !=
+        0u) {
+        void* actor = detail::ptrOf(mActor);
+        const f32 timer = detail::readField<f32>(actor, 0x12fc);
+        const f32 limit = detail::readGlobal<f32>(0x101d30e0u);
+        if (!(timer > limit)) {
+            botw::abi::call<void>(0x02d4ad40u, actor, detail::globalPtr(0x101d30e4u), 1u,
+                                  detail::readGlobal<f32>(0x101d30ccu));
+            return;
+        }
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(actor, 0x12fc));
+    }
+}
 
 void PlayerLandDamage::loadParams_() {
     getStaticParam(&mWaitTimeMin_s, "WaitTimeMin");
@@ -24,6 +72,7 @@ bool PlayerLandDamage::isChangeable() const { return true; }
 
 void PlayerLandDamage::leave_() {}
 
+BOTW_EXPORT(0x02ca930c, &PlayerLandDamage::calc_);
 BOTW_EXPORT(0x02ca94ac, &PlayerLandDamage::loadParams_);
 
 BOTW_EXPORT(0x02ca9824, &PlayerLandDamage::checkDerivedRuntimeTypeInfo);

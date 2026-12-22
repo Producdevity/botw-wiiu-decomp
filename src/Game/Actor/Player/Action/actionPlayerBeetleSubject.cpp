@@ -1,7 +1,10 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerBeetleSubject.h"
 
+#include <cmath>
+
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionMath.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
 
@@ -42,12 +45,53 @@ void PlayerBeetleSubject::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::writeField<u8>(detail::ptrOf(mActor), 0x12a8, static_cast<u8>(0u));
 }
 
+void PlayerBeetleSubject::calc_() {
+    void* actor = detail::ptrOf(mActor);
+    if (detail::readField<u8>(actor, 0x12a8) == 0u) {
+        f32 vx = detail::readField<f32>(actor, 0x1570);
+        const f32 vy = detail::readField<f32>(actor, 0x1580);
+        f32 vz = detail::readField<f32>(actor, 0x1590);
+        const f32 len_sq = std::fmaf(vz, vz, std::fmaf(vx, vx, vy * vy));
+        if (len_sq > detail::readGlobal<f32>(0x101c8db0u)) {
+            const f32 inv = detail::rsqrtFast(len_sq);
+            vx *= inv;
+            vz *= inv;
+        }
+        const f32 target_yaw = botw::abi::call<f32>(0x04210e90u, vx, vz);
+        const auto* v1 = detail::vcallAt<const sead::Vector3f*>(detail::ptrOf(mActor), 0xe8, 0x7a4);
+        const f32 cur_x = static_cast<f32>(v1->x);
+        const auto* v2 = detail::vcallAt<const sead::Vector3f*>(detail::ptrOf(mActor), 0xe8, 0x7a4);
+        const f32 cur_z = static_cast<f32>(v2->z);
+        const f32 cur_yaw = botw::abi::call<f32>(0x04210e90u, cur_x, cur_z);
+
+        const f32 diff = static_cast<f32>(std::fabs(static_cast<f64>(cur_yaw - target_yaw)));
+        if (diff < detail::readGlobal<f32>(0x101c8dd0u)) {
+            actor = detail::ptrOf(mActor);
+            const u32 flags = detail::readField<u32>(actor, 0x83c);
+            if (((flags >> 28) & 1u) == 0u) {
+                detail::writeField<u32>(actor, 0x83c, flags | 0x10000000u);
+                botw::abi::call<void>(0x0378b19cu, detail::ptrOf(mActor), 0u);
+            }
+            detail::setFinished(this);
+            return;
+        }
+
+        void* sub = detail::readPtr(detail::ptrOf(mActor), 0x1298);
+        if (botw::abi::call<u32>(0x02de42bcu, sub, 9u) != 0u) {
+            botw::abi::call<void>(0x02d9a348u, detail::ptrOf(mActor));
+            detail::writeField<u8>(detail::ptrOf(mActor), 0x12a8, static_cast<u8>(1u));
+        }
+    }
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+}
+
 void PlayerBeetleSubject::leave_() {
     u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x83c);
     detail::writeField<u32>(detail::ptrOf(mActor), 0x83c, static_cast<u32>((val_1 & 0xfffff7ffu)));
 }
 
 BOTW_EXPORT(0x02c649b4, &PlayerBeetleSubject::enter_);
+BOTW_EXPORT(0x02c64a74, &PlayerBeetleSubject::calc_);
 BOTW_EXPORT(0x02c64c2c, &PlayerBeetleSubject::leave_);
 BOTW_EXPORT(0x02c64c40, &PlayerBeetleSubject::loadParams_);
 

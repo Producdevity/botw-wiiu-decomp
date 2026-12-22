@@ -10,6 +10,7 @@ class PriestBossBeamExplode : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     bool handleMessage_(const ksys::Message& message);
 

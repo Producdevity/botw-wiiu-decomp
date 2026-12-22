@@ -102,6 +102,52 @@ void GanonStunRecover::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+void GanonStunRecover::calc_() {
+    if (botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor)) == 0u) {
+        detail::setFailed(this);
+        return;
+    }
+
+    if (detail::readGlobal<u32>(0x10488f34u) == 0u) {
+        detail::writeGlobal<u32>(0x10488f34u, 1u);
+        detail::writeGlobal<u32>(0x10488f38u, 0x10060464u);
+    }
+
+    void* actor = detail::ptrOf(mActor);
+    if (actor == nullptr ||
+        detail::vcallAt<u32>(actor, 0xe8, 0xc, detail::globalPtr(0x10488f38u)) == 0u ||
+        actor == nullptr) {
+        detail::setFailed(this);
+        return;
+    }
+
+    const be<s32>* state_ptr = detail::vcallAt<const be<s32>*>(detail::ptrOf(mActor), 0xe8, 0x2bc);
+    if (state_ptr != nullptr && static_cast<s32>(*state_ptr) == 0) {
+        detail::setFinished(this);
+        return;
+    }
+
+    const f32 blend = detail::readGlobal<f32>(0x10060474u);
+    if (((detail::readField<u32>(actor, 0xea4) >> 1) & 1u) != 0u) {
+        if (detail::readField<u8>(this, 0x10) != 0u) {
+            botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x10060484u), 0u, 1u, 0u,
+                                  blend);
+        }
+        const u8 res = botw::abi::call<u8>(0x03794838u, this, 1u, 0u);
+        detail::writeField<u8>(this, 0x10, res);
+    }
+
+    if (botw::abi::call<u32>(0x03794838u, this, 0u, 0u) != 0u) {
+        botw::abi::call<void>(0x030e9a40u, this, 0u);
+        const u16 val_ec8 = detail::readField<u16>(actor, 0xec8);
+        detail::writeField<u16>(actor, 0xec8, static_cast<u16>(val_ec8 & 0xffefu));
+        const u32 val_ea4 = detail::readField<u32>(actor, 0xea4);
+        detail::writeField<u32>(actor, 0xea4, val_ea4 & 0xfffffff7u);
+        botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x10060498u), 0u, 1u, 0u, blend);
+        detail::setFinished(this);
+    }
+}
+
 void GanonStunRecover::leave_() {
     auto* gval_1 = detail::readGlobalPtr(0x10488f34u);
     if (gval_1 != nullptr) {
@@ -144,6 +190,7 @@ void GanonStunRecover::leave_() {
 }
 
 BOTW_EXPORT(0x02246850, &GanonStunRecover::enter_);
+BOTW_EXPORT(0x02246954, &GanonStunRecover::calc_);
 BOTW_EXPORT(0x02246b40, &GanonStunRecover::leave_);
 BOTW_EXPORT(0x022467f4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02246ea0, &GanonStunRecover::checkDerivedRuntimeTypeInfo);

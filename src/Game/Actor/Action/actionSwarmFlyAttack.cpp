@@ -26,6 +26,45 @@ bool SwarmFlyAttack::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x02409a08u, this, heap);
 }
 
+void SwarmFlyAttack::calc_() {
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u)
+        return;
+    if (detail::vcallAt<u32>(this, 0x0c, 0x24) != 0u)
+        return;
+
+    botw::abi::call<void>(0x02408dfcu, this);
+    const u32 has_target = botw::abi::call<u32>(0x021da810u, this);
+    if (has_target == 0u && detail::readField<u8>(this, 0x100) != 0u) {
+        detail::setFinished(this);
+        return;
+    }
+
+    detail::writeField<u8>(this, 0x100, static_cast<u8>(has_target));
+    if (has_target == 0u) {
+        const f32 timer_init = detail::readGlobal<f32>(0x100abdc0u);
+        const f32 state_init = detail::readGlobal<f32>(0x100abdd0u);
+        detail::writeField<f32>(this, 0xf4, timer_init);
+        detail::writeField<f32>(this, 0xf8, timer_init);
+        detail::writeField<f32>(this, 0xfc, state_init);
+    } else {
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0xf4));
+        mFlags.reset(Flag_Changeable);
+    }
+
+    const f32 fail_time = static_cast<f32>(static_cast<s32>(*detail::ptrOf(mFailTimeInClosePos_s)));
+    if (detail::readField<f32>(this, 0xf4) > fail_time) {
+        detail::setFailed(this);
+        return;
+    }
+
+    if (has_target == 0u && botw::abi::call<u32>(0x021dac64u, this) == 0u) {
+        detail::setFailed(this);
+    }
+    if (botw::abi::call<u32>(0x02409c8cu, this) == 0u) {
+        detail::setFailed(this);
+    }
+}
+
 void SwarmFlyAttack::leave_() {
     auto* gval_1 = detail::readGlobalPtr(0x104879bcu);
     if (gval_1 != nullptr) {
@@ -69,6 +108,7 @@ void SwarmFlyAttack::leave_() {
     }
 }
 
+BOTW_EXPORT(0x02409144, &SwarmFlyAttack::calc_);
 BOTW_EXPORT(0x024092d4, &SwarmFlyAttack::leave_);
 BOTW_EXPORT(0x02408df8, &SwarmFlyAttack::init_);
 BOTW_EXPORT(0x0240936c, &SwarmFlyAttack::loadParams_);
