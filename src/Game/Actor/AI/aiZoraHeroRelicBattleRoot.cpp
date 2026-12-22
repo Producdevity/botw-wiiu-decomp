@@ -93,9 +93,25 @@ void ZoraHeroRelicBattleRoot::calc_() {
     (void)aiIsChildChangeable(child);
 }
 
+bool ZoraHeroRelicBattleRoot::handleMessage_(const ksys::Message& msg) {
+    bool should_reset = false;
+    if (msgType(msg) == 0x0180001au) {
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x101781f4u));
+        if (botw::abi::call<s32>(0x037b82e8u, this, key.ptr()) != 0)
+            should_reset = true;
+    }
+    if (should_reset) {
+        fieldAt<u8>(this, 0x25u) = 1u;
+        botw::abi::call<void>(0x02b855c8u, reinterpret_cast<u8*>(this) + 0x30u, 3u, 0u);
+        return true;
+    }
+    return false;
+}
+
 BOTW_EXPORT(0x029ab2b0, &ZoraHeroRelicBattleRoot::init_);
 BOTW_EXPORT(0x029ab6ac, &ZoraHeroRelicBattleRoot::enter_);
 BOTW_EXPORT(0x029ab9d4, &ZoraHeroRelicBattleRoot::calc_);
+BOTW_EXPORT(0x029abcbc, &ZoraHeroRelicBattleRoot::handleMessage_);
 BOTW_EXPORT(0x029abffc, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x029ac038, &aiPostLeave);
 BOTW_EXPORT(0x029ac058, &ZoraHeroRelicBattleRoot::checkDerivedRuntimeTypeInfo);

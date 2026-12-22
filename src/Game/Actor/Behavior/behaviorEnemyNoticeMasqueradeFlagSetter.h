@@ -8,6 +8,7 @@ namespace uking::behavior {
 class EnemyNoticeMasqueradeFlagSetter : public ksys::act::ai::Behavior {
   public:
     void enter();
+    void leave();
 
   protected:
     gptr<const be<s32>> mTiming;

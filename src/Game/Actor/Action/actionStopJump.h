@@ -11,6 +11,7 @@ class StopJump : public ksys::act::ai::Action {
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
+    bool isFinished() const;
 
   protected:
     u8 mStatePad[0x8]{};

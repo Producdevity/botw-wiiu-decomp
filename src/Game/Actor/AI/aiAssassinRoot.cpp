@@ -72,6 +72,16 @@ void AssassinRoot::loadParams_() {
 
 void AssassinRoot::leave_() { botw::abi::call<void>(0x027bd778u, this); }
 
+void AssassinRoot::onPreDelete() {
+    using AssassinActorType =
+        sead::RuntimeTypeInfo::TypeNode<0x10486a90u, 0x10486a94u, 0x100d1470u>;
+    if (auto* actor = dynamicCast<AssassinActorType>(rawPtr(mActor), 0xe8u)) {
+        auto* target_addr = reinterpret_cast<u8*>(this) + 0x1ccu;
+        if (rawPtr(fieldAt<gptr<void>>(actor, 0x53cu)) == target_addr)
+            fieldAt<gptr<void>>(actor, 0x53cu) = nullptr;
+    }
+}
+
 bool AssassinRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048b500u, 0x1048b504u, 0x100d1480u>,
@@ -87,6 +97,7 @@ BOTW_EXPORT(0x025018d4, &AssassinRoot::calc_);
 BOTW_EXPORT(0x02501994, &AssassinRoot::loadParams_);
 
 BOTW_EXPORT(0x02501990, &AssassinRoot::leave_);
+BOTW_EXPORT(0x02501a90, &AssassinRoot::onPreDelete);
 BOTW_EXPORT(0x02501bd4, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02501c1c, &AssassinRoot::checkDerivedRuntimeTypeInfo);
 

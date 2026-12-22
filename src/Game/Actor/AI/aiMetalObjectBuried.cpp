@@ -30,9 +30,21 @@ void MetalObjectBuried::loadParams_() {
     getMapUnitParam(&mEnableRevival_m, "EnableRevival");
 }
 
+bool MetalObjectBuried::handleMessage_(const ksys::Message& message) {
+    if (msgType(message) != 0x03000007u)
+        return false;
+    if (static_cast<bool>(*rawPtr(mEnableRevival_m))) {
+        botw::abi::call<void>(0x0379f010u, rawPtr(mActor), 1u, 0u);
+    } else {
+        botw::abi::call<void>(0x0378a24cu, rawPtr(mActor), 0u);
+    }
+    return true;
+}
+
 BOTW_EXPORT(0x02763a00, &MetalObjectBuried::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02762748, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0276279c, &MetalObjectBuried::init_);
 BOTW_EXPORT(0x0276373c, &MetalObjectBuried::leave_);
 BOTW_EXPORT(0x02763740, &MetalObjectBuried::loadParams_);
+BOTW_EXPORT(0x02763854, &MetalObjectBuried::handleMessage_);
 } // namespace uking::ai

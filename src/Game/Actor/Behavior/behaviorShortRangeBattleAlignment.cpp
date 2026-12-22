@@ -28,6 +28,22 @@ BOTW_CHECK_SIZE(Vec3fGuest, 0x0c);
 #endif
 } // namespace
 
+void ShortRangeBattleAlignment::enter() {
+#if BOTW_GUEST_LAYOUT
+    auto* ctrl = botw::abi::call<NeckCtrlAlignmentView*>(0x037a4ed8u, static_cast<void*>(mActor));
+    if (ctrl == nullptr)
+        return;
+    ctrl->mAlignFlags = static_cast<u32>(ctrl->mAlignFlags) | 2u;
+    ctrl->mFlags = static_cast<u16>(static_cast<u16>(ctrl->mFlags) | 0x10u);
+    const u32 mode = static_cast<u32>(*mMode_s);
+    if (mode == 1u) {
+        ctrl->mAlignFlags = static_cast<u32>(ctrl->mAlignFlags) | 0x80u;
+    } else if (mode == 2u) {
+        ctrl->mAlignFlags = (static_cast<u32>(ctrl->mAlignFlags) | 0x40u) & 0xfffff3ffu;
+    }
+#endif
+}
+
 void ShortRangeBattleAlignment::calc() {
 #if BOTW_GUEST_LAYOUT
     botw::GuestLocal<Vec3fGuest> target_pos;
@@ -52,6 +68,7 @@ void ShortRangeBattleAlignment::leave() {
 #endif
 }
 
+BOTW_EXPORT(0x029da6f4, &ShortRangeBattleAlignment::enter);
 BOTW_EXPORT(0x029da898, &ShortRangeBattleAlignment::calc);
 BOTW_EXPORT(0x029da7a0, &ShortRangeBattleAlignment::leave);
 

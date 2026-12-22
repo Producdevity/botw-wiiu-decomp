@@ -10,6 +10,7 @@ class TreasureBoxRoot : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message& msg);
 
   protected:
     gptr<const be<f32>> mInGroundOffsetY_s{};

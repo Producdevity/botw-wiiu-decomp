@@ -13,6 +13,7 @@ class AssassinRoot : public ksys::act::ai::Ai {
     void loadParams_();
 
     void leave_();
+    void onPreDelete();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
     bool hasPreDeleteCb();

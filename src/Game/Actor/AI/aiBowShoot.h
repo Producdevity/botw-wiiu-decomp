@@ -11,6 +11,7 @@ class BowShoot : public ksys::act::ai::Ai {
     bool isChangeable() const;
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
+    bool handleMessage_(const ksys::Message& msg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

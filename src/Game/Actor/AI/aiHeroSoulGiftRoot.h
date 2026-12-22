@@ -12,6 +12,7 @@ class HeroSoulGiftRoot : public ksys::act::ai::Ai {
 
     bool init_(sead::Heap* heap);
     void calc_();
+    bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

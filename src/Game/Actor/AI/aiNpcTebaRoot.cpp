@@ -99,9 +99,17 @@ void NpcTebaRoot::loadParams_() {
     getStaticParam(&mShowMessageDoDist_s, "ShowMessageDoDist");
 }
 
+bool NpcTebaRoot::handleMessage_(const ksys::Message* message) {
+    if (message == nullptr || msgType(*message) != 0x0800000eu)
+        return false;
+    fieldAt<u8>(this, 0x2cu) = 1u;
+    return true;
+}
+
 BOTW_EXPORT(0x027cbad4, &NpcTebaRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x027cafa8, &NpcTebaRoot::init_);
 BOTW_EXPORT(0x027cb0d8, &NpcTebaRoot::enter_);
 BOTW_EXPORT(0x027cb684, &NpcTebaRoot::leave_);
 BOTW_EXPORT(0x027cb718, &NpcTebaRoot::loadParams_);
+BOTW_EXPORT(0x027cb7ac, &NpcTebaRoot::handleMessage_);
 } // namespace uking::ai

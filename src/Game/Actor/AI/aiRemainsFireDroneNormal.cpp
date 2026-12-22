@@ -346,6 +346,14 @@ void RemainsFireDroneNormal::loadParams_() {
     getAITreeVariable(&mTargetSpeed_a, "TargetSpeed");
 }
 
+bool RemainsFireDroneNormal::handleAck_(const ksys::MessageAck& ack) {
+    if (botw::abi::call<u32>(0x02b38decu, reinterpret_cast<u8*>(this) + 0x84, &ack) == 0u)
+        return false;
+    if (fieldAt<u8>(this, 0x8cu) != 0u)
+        mFlag164 = 1u;
+    return true;
+}
+
 bool RemainsFireDroneNormal::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -360,6 +368,7 @@ BOTW_EXPORT(0x0285efac, &RemainsFireDroneNormal::init_);
 BOTW_EXPORT(0x0285f424, &RemainsFireDroneNormal::enter_);
 BOTW_EXPORT(0x02860bd8, &RemainsFireDroneNormal::leave_);
 BOTW_EXPORT(0x02860d50, &RemainsFireDroneNormal::loadParams_);
+BOTW_EXPORT(0x02860f44, &RemainsFireDroneNormal::handleAck_);
 
 BOTW_EXPORT(0x02861474, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x028615c4, &RemainsFireDroneNormal::checkDerivedRuntimeTypeInfo);

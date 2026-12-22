@@ -12,6 +12,7 @@ class DragonItemRoot : public ksys::act::ai::Ai {
 
     bool init_(sead::Heap* heap);
     void leave_();
+    bool handleMessage_(const ksys::Message& msg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

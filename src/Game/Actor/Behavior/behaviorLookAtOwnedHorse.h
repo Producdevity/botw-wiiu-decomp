@@ -8,6 +8,7 @@ namespace uking::behavior {
 class LookAtOwnedHorse : public ksys::act::ai::Behavior {
   public:
     static void destroy(LookAtOwnedHorse* self, u32 flags);
+    bool init_(sead::Heap* heap);
     void calc();
     void loadParams();
 

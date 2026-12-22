@@ -273,6 +273,21 @@ bool StoneStickRoot::init_(sead::Heap* heap) {
 
 void StoneStickRoot::loadParams_() { getStaticParam(&mFixPoint_s, "FixPoint"); }
 
+bool StoneStickRoot::handleMessage_(const ksys::Message* msg) {
+    void* mgr = rawPtr(botw::global_at<gptr<void>, 0x10463748u>());
+    if (msg != nullptr && rawPtr(fieldAt<gptr<void>>(this, 0x28u)) != nullptr && mgr != nullptr) {
+        if (msgType(*msg) == 0x03000003u) {
+            botw::abi::call<void>(0x02a19eacu, mgr, 1u);
+            return false;
+        }
+        if (msgType(*msg) == 0x03000004u) {
+            botw::abi::call<void>(0x02a19eacu, mgr, 0u);
+            return true;
+        }
+    }
+    return false;
+}
+
 bool StoneStickRoot::hasUpdateForPreDeleteCb() { return true; }
 
 BOTW_EXPORT(0x029036dc, &StoneStickRoot::checkDerivedRuntimeTypeInfo);
@@ -281,6 +296,7 @@ BOTW_EXPORT(0x02903068, &StoneStickRoot::enter_);
 BOTW_EXPORT(0x029031bc, &StoneStickRoot::calc_);
 BOTW_EXPORT(0x02903444, &StoneStickRoot::leave_);
 BOTW_EXPORT(0x029034a4, &StoneStickRoot::loadParams_);
+BOTW_EXPORT(0x0290350c, &StoneStickRoot::handleMessage_);
 BOTW_EXPORT(0x02903798, &StoneStickRoot::hasUpdateForPreDeleteCb);
 
 } // namespace uking::ai

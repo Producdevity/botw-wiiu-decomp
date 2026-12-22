@@ -25,6 +25,22 @@ void ForestGiantNormal::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void ForestGiantNormal::leave_() { botw::abi::call<void>(0x025c6c00u, this); }
 
+bool ForestGiantNormal::handleMessage_(const ksys::Message& msg) {
+    if (msgType(msg) == 0x03000015u) {
+#if BOTW_GUEST_LAYOUT
+        fieldAt<u8>(this, 0x2A8u) = 0u;
+#endif
+        return false;
+    }
+    if (msgType(msg) == 0x03000016u) {
+#if BOTW_GUEST_LAYOUT
+        fieldAt<u8>(this, 0x2A8u) = 1u;
+#endif
+        return false;
+    }
+    return botw::abi::call<bool>(0x025c6f80u, this, &msg);
+}
+
 bool ForestGiantNormal::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -40,6 +56,7 @@ BOTW_EXPORT(0x0262071c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x025c21d
 BOTW_EXPORT(0x02620770, &ForestGiantNormal::init_);
 BOTW_EXPORT(0x02620774, &ForestGiantNormal::enter_);
 BOTW_EXPORT(0x02620d8c, &ForestGiantNormal::leave_);
+BOTW_EXPORT(0x02620f48, &ForestGiantNormal::handleMessage_);
 BOTW_EXPORT(0x0262161c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02621680, &ForestGiantNormal::checkDerivedRuntimeTypeInfo);
 

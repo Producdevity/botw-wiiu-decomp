@@ -118,6 +118,20 @@ void PullOutTree::loadParams_() {
     getDynamicParam(&mTargetActor_d, "TargetActor");
 }
 
+bool PullOutTree::handleMessage_(const ksys::Message* message) {
+    if (mTreeLink.mFlag == 0u && msgType(*message) == 0x0800001au) {
+        mTreeLink.mFlag = 1u;
+        const auto* sender = static_cast<const be<u32>*>(msgSender(*message));
+        auto* dst = reinterpret_cast<be<u32>*>(mTreeLink.mData + 0x0c);
+        dst[0] = sender[0];
+        dst[1] = sender[1];
+        dst[2] = sender[2];
+        dst[3] = sender[3];
+        return true;
+    }
+    return false;
+}
+
 bool PullOutTree::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048d5e0u, 0x1048d5e4u, 0x10143f60u>,
@@ -129,6 +143,7 @@ BOTW_EXPORT(0x028448b0, &PullOutTree::construct);
 BOTW_EXPORT(0x02844e48, &PullOutTree::enter_);
 BOTW_EXPORT(0x0284553c, &PullOutTree::leave_);
 BOTW_EXPORT(0x028456d8, &PullOutTree::loadParams_);
+BOTW_EXPORT(0x0284585c, &PullOutTree::handleMessage_);
 BOTW_EXPORT(0x02845ca4, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02845ce0, &aiPostLeave);
 BOTW_EXPORT(0x02845cf0, &PullOutTree::checkDerivedRuntimeTypeInfo);

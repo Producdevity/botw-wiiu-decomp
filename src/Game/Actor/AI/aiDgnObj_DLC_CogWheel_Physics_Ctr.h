@@ -11,6 +11,7 @@ class DgnObj_DLC_CogWheel_Physics_Ctr : public ksys::act::ai::Ai {
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message* message);
 
   protected:
     gptr<const be<bool>> mStateRot_s{};

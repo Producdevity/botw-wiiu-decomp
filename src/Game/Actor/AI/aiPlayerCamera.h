@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class PlayerCamera : public ksys::act::ai::Ai {
   public:
+    bool isFinished() const;
     bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };

@@ -65,6 +65,14 @@ bool DragonItemRoot::init_(sead::Heap* heap) {
 
 void DragonItemRoot::leave_() { botw::abi::call<void>(0x026dc8d4u, this); }
 
+bool DragonItemRoot::handleMessage_(const ksys::Message& msg) {
+    if (msgType(msg) == 0x03000009u) {
+        *rawPtr(mIsInsideObserverArea_a) = true;
+        return true;
+    }
+    return false;
+}
+
 bool DragonItemRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -80,6 +88,7 @@ BOTW_EXPORT(0x02576a08, &DragonItemRoot::loadParams_);
 BOTW_EXPORT(0x0257566c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x026dc51cu>);
 BOTW_EXPORT(0x025756c0, &DragonItemRoot::init_);
 BOTW_EXPORT(0x02576a04, &DragonItemRoot::leave_);
+BOTW_EXPORT(0x02576c64, &DragonItemRoot::handleMessage_);
 BOTW_EXPORT(0x02577058, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x025770a0, &DragonItemRoot::checkDerivedRuntimeTypeInfo);
 

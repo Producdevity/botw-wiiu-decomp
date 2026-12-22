@@ -95,6 +95,22 @@ void GerudoQueenWakeBoardReady::calc_() {
     detail::setFinished(this);
 }
 
+void GerudoQueenWakeBoardReady::leave_() {
+    auto* emitter = detail::globalPtr<WakeBoardEmitterView>(static_cast<u32>(mEffectHandleHi));
+    if (emitter != nullptr &&
+        static_cast<u32>(emitter->mGeneration) == static_cast<u32>(mEffectHandleLo)) {
+        void* mgr = detail::ptrOf(emitter->mMgr);
+        void* tag = detail::globalPtr(0x10062018u);
+        const u32 slot_val = static_cast<u32>(*detail::ptrOf(emitter->mSlot));
+        botw::abi::call<void>(0x03b9f470u, mgr, tag, slot_val);
+        emitter = detail::globalPtr<WakeBoardEmitterView>(static_cast<u32>(mEffectHandleHi));
+        const u32 slot_val_2 = static_cast<u32>(*detail::ptrOf(emitter->mSlot));
+        botw::abi::call<void>(0x03ba12a8u, mgr, emitter, tag, slot_val_2);
+        emitter = detail::globalPtr<WakeBoardEmitterView>(static_cast<u32>(mEffectHandleHi));
+        botw::abi::call<void>(0x03b95ad8u, emitter, -1);
+    }
+}
+
 bool GerudoQueenWakeBoardReady::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -106,6 +122,7 @@ bool GerudoQueenWakeBoardReady::checkDerivedRuntimeTypeInfo(
 BOTW_EXPORT(0x0225226c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022522c8, &GerudoQueenWakeBoardReady::enter_);
 BOTW_EXPORT(0x0225233c, &GerudoQueenWakeBoardReady::calc_);
+BOTW_EXPORT(0x02252434, &GerudoQueenWakeBoardReady::leave_);
 BOTW_EXPORT(0x022525b4, &GerudoQueenWakeBoardReady::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

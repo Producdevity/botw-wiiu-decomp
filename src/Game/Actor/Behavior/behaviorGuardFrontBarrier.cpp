@@ -75,6 +75,21 @@ void GuardFrontBarrier::enter() { updateBarrier(0x029e4830u); }
 
 void GuardFrontBarrier::calc() { updateBarrier(0x029e4834u); }
 
+void GuardFrontBarrier::leave() {
+    botw::abi::call<void>(0x029e48e8u, this);
+    const auto* default_name = botw::abi::call<const sead::SafeString*>(0x033a430cu);
+    default_name->callAssureTermination();
+    mTgtName.callAssureTermination();
+    void* node =
+        botw::abi::call<void*>(0x037a7f44u, rawPtr(mActor), default_name->cstr(), mTgtName.cstr());
+    if (node != nullptr && botw::abi::call<s32>(0x03485c18u, node) != 0) {
+        const f32 blend = static_cast<f32>(*botw::global_ptr_at<const be<f32>, 0x1017cb9cu>());
+        auto* zero_vec = botw::global_ptr_at<const sead::Vector3f, 0x10549dd0u>();
+        botw::abi::call<void>(0x03489708u, node, zero_vec, blend);
+        botw::abi::call<void>(0x03489868u, node, zero_vec, blend);
+    }
+}
+
 void GuardFrontBarrier::loadParams() {
 #if BOTW_GUEST_LAYOUT
     botw::abi::call<void>(0x029e48ecu, this);
@@ -85,6 +100,7 @@ void GuardFrontBarrier::loadParams() {
 BOTW_EXPORT(0x029c03e4, &GuardFrontBarrier::destroy);
 BOTW_EXPORT(0x029c043c, &GuardFrontBarrier::enter);
 BOTW_EXPORT(0x029c0580, &GuardFrontBarrier::calc);
+BOTW_EXPORT(0x029c06c4, &GuardFrontBarrier::leave);
 BOTW_EXPORT(0x029c07a0, &GuardFrontBarrier::loadParams);
 
 } // namespace uking::behavior

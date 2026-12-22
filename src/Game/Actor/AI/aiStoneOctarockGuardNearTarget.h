@@ -9,6 +9,7 @@ class StoneOctarockGuardNearTarget : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
     void leave_();
+    bool handleMessage_(const ksys::Message& message);
 
   protected:
     u8 mStatePad[0x4c]{};

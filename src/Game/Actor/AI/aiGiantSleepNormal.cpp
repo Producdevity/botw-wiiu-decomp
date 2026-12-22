@@ -30,6 +30,19 @@ BOTW_CHECK_OFFSET(GiantSleepActorView, mFlagsEEC, 0xeec);
 
 } // namespace
 
+bool GiantSleepNormal::init_(sead::Heap* heap) {
+    if (!botw::abi::call<bool>(0x028e7fd8u, this, heap))
+        return false;
+
+    const auto* default_name = botw::abi::call<const sead::SafeString*>(0x033a4318u);
+    default_name->callAssureTermination();
+    mAwakeRbName_s.callAssureTermination();
+    void* rb = botw::abi::call<void*>(0x037a7f44u, rawPtr(mActor), default_name->cstr(),
+                                      mAwakeRbName_s.cstr());
+    fieldAt<gptr<void>>(this, 0x48u) = rb;
+    return true;
+}
+
 void GiantSleepNormal::leave_() {
     if (auto* p = botw::abi::call<GiantSleepSubE8View*>(0x037966a8u, rawPtr(mActor)); p != nullptr)
         p->mFlagsE8 = static_cast<u32>(p->mFlagsE8) & ~0xc00u;
@@ -97,6 +110,7 @@ bool GiantSleepNormal::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101014d0u>>(type);
 }
 
+BOTW_EXPORT(0x02657330, &GiantSleepNormal::init_);
 BOTW_EXPORT(0x026573e0, &GiantSleepNormal::enter_);
 BOTW_EXPORT(0x026578a0, &GiantSleepNormal::leave_);
 BOTW_EXPORT(0x02657a70, &GiantSleepNormal::loadParams_);

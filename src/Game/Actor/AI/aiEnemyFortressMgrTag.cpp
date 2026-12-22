@@ -4,6 +4,16 @@
 
 namespace uking::ai {
 
+bool EnemyFortressMgrTag::handleMessage_(const ksys::Message& msg) {
+    const u32 type = msgType(msg);
+    if (type == 0x08000006u || type == 0x08000017u || type == 0x080000c0u) {
+        const void* type_ptr = virtualCall<const void*>(&msg, 0u, 3u);
+        void* data = msgData(msg);
+        callSubobject<0x30u, 0x02b0fd0cu, void>(this, type_ptr, data);
+    }
+    return callSubobject<0x30u, 0x02b0f8b8u, bool>(this, &msg);
+}
+
 bool EnemyFortressMgrTag::handleAck_(const ksys::MessageAck& ack) {
     return callSubobject<0x30u, 0x02b0faf8u, bool>(this, &ack);
 }
@@ -28,6 +38,7 @@ BOTW_EXPORT(0x025ae08c, &EnemyFortressMgrTag::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025ade34, &EnemyFortressMgrTag::leave_);
 BOTW_EXPORT(0x025ade38, &EnemyFortressMgrTag::loadParams_);
 
+BOTW_EXPORT(0x025adecc, &EnemyFortressMgrTag::handleMessage_);
 BOTW_EXPORT(0x025adfa0, &EnemyFortressMgrTag::handleAck_);
 
 } // namespace uking::ai

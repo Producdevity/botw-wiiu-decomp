@@ -24,9 +24,26 @@ void PlayerBeamMove::enter_(ksys::act::ai::InlineParamPack* params) {
     mBeamHandleLo = static_cast<u32>(handle);
 }
 
+void PlayerBeamMove::leave_() {
+    botw::abi::call<void>(0x024691c4u, this);
+    void* handle = detail::readPtr(this, 0x74);
+    if (handle != nullptr &&
+        detail::readField<u32>(handle, 0x0c) == static_cast<u32>(mBeamHandleLo)) {
+        void* mgr = detail::readPtr(handle, 0x10);
+        void* arg_obj = detail::readPtr(detail::readPtr(handle, 0x14), 0);
+        botw::abi::call<void>(0x03b9f470u, mgr, detail::globalPtr(0x1008e82cu), arg_obj);
+        void* cur_handle = detail::readPtr(this, 0x74);
+        void* cur_arg_obj = detail::readPtr(detail::readPtr(cur_handle, 0x14), 0);
+        botw::abi::call<void>(0x03ba12a8u, mgr, cur_handle, detail::globalPtr(0x1008e82cu),
+                              cur_arg_obj);
+        botw::abi::call<void>(0x03b95ad8u, detail::readPtr(this, 0x74), -1);
+    }
+}
+
 void PlayerBeamMove::loadParams_() { botw::abi::tail_call<void>(0x02469258u, this); }
 
 BOTW_EXPORT(0x0235cecc, &PlayerBeamMove::enter_);
+BOTW_EXPORT(0x0235cf24, &PlayerBeamMove::leave_);
 BOTW_EXPORT(0x0235cfc4, &PlayerBeamMove::loadParams_);
 BOTW_EXPORT(0x0235ce78, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02468d28u>);
 BOTW_EXPORT(0x0235d8b8, &PlayerBeamMove::checkDerivedRuntimeTypeInfo);

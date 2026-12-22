@@ -260,10 +260,29 @@ bool NPCMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1012f6f8u>>(type);
 }
 
+struct MoveVecBuf {
+    u8 data[16]{};
+};
+BOTW_CHECK_SIZE(MoveVecBuf, 16);
+
 void NPCMove::loadParams_() {
     getStaticParam(&mTerritoryRange_s, "TerritoryRange");
     getStaticParam(&mDestination_s, "Destination");
     getStaticParam(&mMoveEndASName_s, "MoveEndASName");
+}
+
+bool NPCMove::handleMessage_(const ksys::Message& msg) {
+    if (msgType(msg) == 0x08000078u) {
+        mFlag36 = 1u;
+        if (const auto* speed = static_cast<const be<f32>*>(msgData(msg)))
+            mFloat3C = static_cast<f32>(*speed);
+        botw::GuestLocal<MoveVecBuf> buf;
+        botw::abi::call<void>(0x027a9ce8u, buf.ptr(), this);
+        botw::abi::call<void>(0x027a9b3cu, this, buf.ptr());
+    }
+    if (fieldAt<u8>(this, 0x1e0u) == 0u)
+        return botw::abi::call<bool>(0x02b343fcu, reinterpret_cast<u8*>(this) + 0x1c4u, &msg);
+    return false;
 }
 
 BOTW_EXPORT(0x027a6a3c, &NPCMove::construct);
@@ -271,5 +290,6 @@ BOTW_EXPORT(0x027a71e8, &NPCMove::init_);
 BOTW_EXPORT(0x027afd18, &NPCMove::leave_);
 BOTW_EXPORT(0x027b0910, &NPCMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x027b00a4, &NPCMove::loadParams_);
+BOTW_EXPORT(0x027b0138, &NPCMove::handleMessage_);
 
 } // namespace uking::ai
