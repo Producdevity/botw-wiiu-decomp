@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionStopJump.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::action {
 
 bool StopJump::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -23,10 +25,22 @@ void StopJump::loadParams_() {
     getStaticParam(&mLandingAS_s, "LandingAS");
 }
 
+bool StopJump::isFinished() const {
+    if (mFlags.isOn(Flag_Finished))
+        return true;
+    if (detail::readField<s32>(this, 0x2c) != 1)
+        return false;
+    if (static_cast<u8>(*mLandingAS_s.cstr()) != detail::readGlobal<u8>(0x10263a00u))
+        return false;
+    return botw::abi::call<bool>(0x02c1b6c0u, detail::ptrOf(mActor), 0u) ||
+           botw::abi::call<bool>(0x029586f0u, detail::ptrOf(mActor));
+}
+
 BOTW_EXPORT(0x0240121c, &StopJump::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02400d50, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02400da4, &StopJump::init_);
 BOTW_EXPORT(0x02401004, &StopJump::leave_);
 BOTW_EXPORT(0x02401008, &StopJump::loadParams_);
+BOTW_EXPORT(0x024010a4, &StopJump::isFinished);
 
 } // namespace uking::action

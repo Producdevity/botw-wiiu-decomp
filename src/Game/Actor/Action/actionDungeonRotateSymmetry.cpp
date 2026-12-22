@@ -42,6 +42,22 @@ struct DungeonEntryView {
 };
 BOTW_CHECK_OFFSET(DungeonEntryView, mFlag5a4, 0x5a4);
 
+struct DungeonSymmetryEmitterView {
+    BOTW_PAD(0x00, 0x0c);
+    be<u32> mGeneration{};
+    gptr<void> mMgr{};
+    gptr<be<u32>> mSlot{};
+};
+BOTW_CHECK_OFFSET(DungeonSymmetryEmitterView, mGeneration, 0x0c);
+BOTW_CHECK_OFFSET(DungeonSymmetryEmitterView, mMgr, 0x10);
+BOTW_CHECK_OFFSET(DungeonSymmetryEmitterView, mSlot, 0x14);
+
+struct DungeonSymmetryHandleView {
+    gptr<DungeonSymmetryEmitterView> mEmitter{};
+    be<u32> mGen{};
+};
+BOTW_CHECK_SIZE(DungeonSymmetryHandleView, 0x08);
+
 } // namespace
 
 void DungeonRotateSymmetry::enter_(ksys::act::ai::InlineParamPack* params) {
@@ -84,6 +100,26 @@ void DungeonRotateSymmetry::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+void DungeonRotateSymmetry::leave_() {
+    auto* handle = static_cast<DungeonSymmetryHandleView*>(detail::ptrOf(mObj54));
+    if (handle == nullptr)
+        return;
+    auto* emitter = detail::ptrOf(handle->mEmitter);
+    if (emitter == nullptr ||
+        static_cast<u32>(emitter->mGeneration) != static_cast<u32>(handle->mGen)) {
+        return;
+    }
+    void* mgr = detail::ptrOf(emitter->mMgr);
+    void* tag = detail::globalPtr(0x10036b28u);
+    const u32 slot_val = static_cast<u32>(*detail::ptrOf(emitter->mSlot));
+    botw::abi::call<void>(0x03b9f470u, mgr, tag, slot_val);
+    emitter = detail::ptrOf(handle->mEmitter);
+    const u32 slot_val_2 = static_cast<u32>(*detail::ptrOf(emitter->mSlot));
+    botw::abi::call<void>(0x03ba12a8u, mgr, emitter, tag, slot_val_2);
+    emitter = detail::ptrOf(handle->mEmitter);
+    botw::abi::call<void>(0x03b95ad8u, emitter, -1);
+}
+
 void DungeonRotateSymmetry::loadParams_() {
     getMapUnitParam(&mInitDgnPriority_m, "InitDgnPriority");
     getMapUnitParam(&mCameraPattern_m, "CameraPattern");
@@ -117,6 +153,7 @@ bool DungeonRotateSymmetry::init_(sead::Heap* heap) {
 
 BOTW_EXPORT(0x0217a890, &DungeonRotateSymmetry::init_);
 BOTW_EXPORT(0x0217ab30, &DungeonRotateSymmetry::enter_);
+BOTW_EXPORT(0x0217b25c, &DungeonRotateSymmetry::leave_);
 BOTW_EXPORT(0x0217b300, &DungeonRotateSymmetry::loadParams_);
 BOTW_EXPORT(0x0217b568, &DungeonRotateSymmetry::checkDerivedRuntimeTypeInfo);
 

@@ -9,6 +9,7 @@ class LumberjackFallenTree : public ksys::act::ai::Ai {
   public:
     static LumberjackFallenTree* construct(LumberjackFallenTree* self, const InitArg* arg);
 
+    bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

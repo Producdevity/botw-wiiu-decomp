@@ -10,6 +10,7 @@ class GuardFrontBarrier : public ksys::act::ai::Behavior {
     static void destroy(GuardFrontBarrier* self, u32 flags);
     void enter();
     void calc();
+    void leave();
     void loadParams();
 
   protected:

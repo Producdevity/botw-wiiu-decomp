@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class DgnObj_DLC_SliderBlock : public ksys::act::ai::Ai {
   public:
+    bool handleMessage_(const ksys::Message* message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

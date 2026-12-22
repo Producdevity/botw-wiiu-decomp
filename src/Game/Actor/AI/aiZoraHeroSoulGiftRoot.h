@@ -12,6 +12,7 @@ class ZoraHeroSoulGiftRoot : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
     void loadParams_();
+    bool handleMessage_(const ksys::Message& message);
 
   protected:
     BOTW_PAD(0x20, 0x44);

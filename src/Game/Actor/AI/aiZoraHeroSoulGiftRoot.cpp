@@ -1,4 +1,5 @@
 #include "Game/Actor/AI/aiZoraHeroSoulGiftRoot.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
 
@@ -28,6 +29,14 @@ bool ZoraHeroSoulGiftRoot::checkDerivedRuntimeTypeInfo(
 
 void ZoraHeroSoulGiftRoot::loadParams_() { botw::abi::call<void>(0x026a82ccu, this); }
 
+bool ZoraHeroSoulGiftRoot::handleMessage_(const ksys::Message& message) {
+    if (msgType(message) == 0x0800007bu) {
+        mIsGiftReady = true;
+        return true;
+    }
+    return botw::abi::call<bool>(0x026a8898u, this, &message);
+}
+
 BOTW_EXPORT(0x029ac200, &ksys::act::ai::ActionBase::destroyBaseDefault<0x026a7f3cu>);
 BOTW_EXPORT(0x029ac254, &ZoraHeroSoulGiftRoot::init_);
 BOTW_EXPORT(0x029ac2a8, &ZoraHeroSoulGiftRoot::calc_);
@@ -36,5 +45,6 @@ BOTW_EXPORT(0x029ac668, &aiPostLeave);
 BOTW_EXPORT(0x029ac674, &ZoraHeroSoulGiftRoot::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x029ac344, &ZoraHeroSoulGiftRoot::loadParams_);
+BOTW_EXPORT(0x029ac348, &ZoraHeroSoulGiftRoot::handleMessage_);
 
 } // namespace uking::ai

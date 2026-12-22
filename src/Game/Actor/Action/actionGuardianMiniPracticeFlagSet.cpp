@@ -37,6 +37,26 @@ void GuardianMiniPracticeFlagSet::enter_(ksys::act::ai::InlineParamPack* params)
     }
 }
 
+void GuardianMiniPracticeFlagSet::leave_() {
+    const auto* state_ptr = detail::ptrOf(mGuardianMiniPracticeState_a);
+    switch (static_cast<u32>(*state_ptr)) {
+    case 0:
+        botw::abi::tail_call<void>(0x02e178b4u, 1u, 0u);
+        break;
+    case 1:
+        botw::abi::tail_call<void>(0x02e17894u, 1u, 0u);
+        break;
+    case 2:
+        botw::abi::tail_call<void>(0x02e17884u, 1u, 0u);
+        break;
+    case 3:
+        botw::abi::tail_call<void>(0x02e178a4u, 1u, 0u);
+        break;
+    default:
+        break;
+    }
+}
+
 void GuardianMiniPracticeFlagSet::loadParams_() {
     getAITreeVariable(&mGuardianMiniPracticeState_a, "GuardianMiniPracticeState");
 }
@@ -52,6 +72,7 @@ bool GuardianMiniPracticeFlagSet::checkDerivedRuntimeTypeInfo(
 BOTW_EXPORT(0x02274310, &constructAction<GuardianMiniPracticeFlagSet, 0x10069748u>);
 BOTW_EXPORT(0x0227437c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022743e4, &GuardianMiniPracticeFlagSet::enter_);
+BOTW_EXPORT(0x022744c0, &GuardianMiniPracticeFlagSet::leave_);
 BOTW_EXPORT(0x02274510, &GuardianMiniPracticeFlagSet::loadParams_);
 BOTW_EXPORT(0x02274630, &GuardianMiniPracticeFlagSet::checkDerivedRuntimeTypeInfo);
 

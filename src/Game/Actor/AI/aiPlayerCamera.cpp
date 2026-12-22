@@ -1,6 +1,20 @@
 #include "Game/Actor/AI/aiPlayerCamera.h"
 
+#include "Game/Actor/AI/aiGuest.h"
+
 namespace uking::ai {
+
+bool PlayerCamera::isFinished() const {
+    auto* actor = rawPtr(mActor);
+    if (!botw::abi::call<bool>(0x02d33bccu, actor) && !botw::abi::call<bool>(0x030801d0u))
+        return true;
+    if (botw::abi::call<bool>(0x02d33190u, actor))
+        return true;
+    if (botw::abi::call<bool>(0x02d94010u, actor))
+        return true;
+    const auto* child = vcallGetCurrentChild();
+    return aiIsChildFinished(child) || aiIsChildFailed(child);
+}
 
 bool PlayerCamera::isChangeable() const { return forwardChildBool<0x34u>(this); }
 
@@ -12,6 +26,7 @@ bool PlayerCamera::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 }
 
 BOTW_EXPORT(0x02d00e70, (&constructAiZero<PlayerCamera, kAiCtor, 0x101de864u>));
+BOTW_EXPORT(0x02d00ed4, &PlayerCamera::isFinished);
 BOTW_EXPORT(0x02d00fa0, &PlayerCamera::isChangeable);
 BOTW_EXPORT(0x02d013a4, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02d013e0, &aiPostLeave);

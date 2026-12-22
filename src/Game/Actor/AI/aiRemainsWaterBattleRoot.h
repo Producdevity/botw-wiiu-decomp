@@ -10,6 +10,7 @@ class RemainsWaterBattleRoot : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();
+    bool handleMessage_(const ksys::Message& message);
 
   protected:
     gptr<const be<f32>> mCallClearDemoTimer_s{};

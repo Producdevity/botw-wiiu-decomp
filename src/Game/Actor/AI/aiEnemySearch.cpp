@@ -4,6 +4,30 @@
 
 namespace uking::ai {
 
+namespace {
+
+template <typename Pool> void clearNodePool(Pool& pool) {
+    auto* head = &pool.mHead;
+    for (auto* node = rawPtr(head->mNext); node != head;) {
+        auto* next = rawPtr(node->mNext);
+        botw::abi::call<void>(0x0308e808u, node);
+        pool.mCount = static_cast<s32>(pool.mCount) - 1;
+        auto* elem = reinterpret_cast<gptr<void>*>(reinterpret_cast<u8*>(node) - 0xa0u);
+        if (elem != nullptr)
+            botw::abi::call<void>(0x03176280u, elem, 2u);
+        *elem = pool.mFreeHead;
+        pool.mFreeHead = elem;
+        node = next;
+    }
+}
+
+} // namespace
+
+void EnemySearch::enter_(ksys::act::ai::InlineParamPack* params) {
+    clearNodePool(mPool48);
+    botw::abi::call<void>(0x0277e918u, this, params);
+}
+
 void EnemySearch::loadParams_() {
     botw::abi::call<void>(0x0277eed4u, this); // base::loadParams_
     getStaticParam(&mEquipItemSearchIdx_s, "EquipItemSearchIdx");
@@ -27,18 +51,7 @@ void EnemySearch::leave_() {
         botw::abi::call<void>(0x020196d0u, enemy, slot);
     }
 
-    auto* head = &mPool48.mHead;
-    for (auto* node = rawPtr(head->mNext); node != head;) {
-        auto* next = rawPtr(node->mNext);
-        botw::abi::call<void>(0x0308e808u, node);
-        mPool48.mCount = static_cast<s32>(mPool48.mCount) - 1;
-        auto* elem = reinterpret_cast<gptr<void>*>(reinterpret_cast<u8*>(node) - 0xa0u);
-        if (elem != nullptr)
-            botw::abi::call<void>(0x03176280u, elem, 2u);
-        *elem = mPool48.mFreeHead;
-        mPool48.mFreeHead = elem;
-        node = next;
-    }
+    clearNodePool(mPool48);
 }
 
 bool EnemySearch::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -49,6 +62,7 @@ bool EnemySearch::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100f1858u>>(type);
 }
 
+BOTW_EXPORT(0x025e97c0, &EnemySearch::enter_);
 BOTW_EXPORT(0x025ebc4c, &EnemySearch::leave_);
 BOTW_EXPORT(0x025ebd64, &EnemySearch::loadParams_);
 

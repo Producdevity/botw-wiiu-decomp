@@ -77,6 +77,26 @@ void LandHumEnemyUnarmedBattle::loadParams_() {
     getStaticParam(&mOnCoHitAllowGrabAngle_s, "OnCoHitAllowGrabAngle");
 }
 
+void LandHumEnemyUnarmedBattle::enter_(ksys::act::ai::InlineParamPack* params) {
+    auto* head = &mPoolC0.mHead;
+    for (auto* node = rawPtr(head->mNext); node != head;) {
+        auto* next = rawPtr(node->mNext);
+        botw::abi::call<void>(0x0308e808u, node);
+        mPoolC0.mCount = static_cast<s32>(mPoolC0.mCount) - 1;
+        auto* elem = reinterpret_cast<gptr<void>*>(reinterpret_cast<u8*>(node) - 0xa0u);
+        if (elem != nullptr)
+            botw::abi::call<void>(0x03176280u, elem, 2u);
+        *elem = mPoolC0.mFreeHead;
+        mPoolC0.mFreeHead = elem;
+        node = next;
+    }
+    fieldAt<be<s32>>(this, 0xbcu) = -1;
+    const u8 flag = botw::abi::call<u8>(0x02b5d770u, rawPtr(mActor));
+    fieldAt<u8>(this, 0x630u) = flag;
+    fieldAt<u8>(this, 0x631u) = 1u;
+    botw::abi::call<void>(0x0277e918u, this, params);
+}
+
 void LandHumEnemyUnarmedBattle::leave_() {
     using LandHumEnemyTypeNode =
         sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x1011ae08u>;
@@ -118,6 +138,7 @@ bool LandHumEnemyUnarmedBattle::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x027092e4, &LandHumEnemyUnarmedBattle::construct);
+BOTW_EXPORT(0x027095c4, &LandHumEnemyUnarmedBattle::enter_);
 BOTW_EXPORT(0x0270eb48, &LandHumEnemyUnarmedBattle::leave_);
 BOTW_EXPORT(0x0270ec80, &LandHumEnemyUnarmedBattle::loadParams_);
 

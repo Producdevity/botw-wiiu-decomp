@@ -9,6 +9,7 @@ class BreathEnemyRangeKeepMove : public ksys::act::ai::Ai {
   public:
     static void destroy(BreathEnemyRangeKeepMove* self, u32 flags);
     void loadParams_();
+    bool handleMessage_(const ksys::Message& msg);
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

@@ -139,6 +139,14 @@ void BowShoot::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void BowShoot::leave_() { botw::abi::call<void>(0x0252af5cu, this); }
 
+bool BowShoot::handleMessage_(const ksys::Message& msg) {
+    if (msgType(msg) == 0x080000c4u &&
+        (botw::abi::call<bool>(0x02529a48u, this) || botw::abi::call<bool>(0x0252b12cu, this))) {
+        botw::abi::call<void>(0x03072524u, 0u);
+    }
+    return false;
+}
+
 bool BowShoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048b6d0u, 0x1048b6ccu, 0x100d6a98u>,
@@ -150,6 +158,7 @@ BOTW_EXPORT(0x02526438, &BowShoot::construct);
 BOTW_EXPORT(0x025267d0, &BowShoot::isChangeable);
 BOTW_EXPORT(0x02527094, &BowShoot::enter_);
 BOTW_EXPORT(0x0252b128, &BowShoot::leave_);
+BOTW_EXPORT(0x0252b1c4, &BowShoot::handleMessage_);
 BOTW_EXPORT(0x0252b97c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0252b9b8, &aiPostLeave);
 BOTW_EXPORT(0x0252b9c4, &BowShoot::checkDerivedRuntimeTypeInfo);

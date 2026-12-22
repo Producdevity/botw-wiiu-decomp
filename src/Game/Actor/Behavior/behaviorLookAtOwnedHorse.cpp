@@ -77,8 +77,36 @@ BOTW_CHECK_SIZE(ActorLinkConstDataAccessView, 0x0c);
 constexpr u32 kActorTypeInfoFlagAddr = 0x10485cd8u;
 constexpr u32 kActorTypeInfoAddr = 0x10485cdcu;
 constexpr u32 kActorTypeInfoInitVal = 0x1017d5c4u;
+constexpr u32 kHorseOwnerTypeInfoFlagAddr = 0x104868f4u;
+constexpr u32 kHorseOwnerTypeInfoAddr = 0x104868f8u;
+constexpr u32 kHorseOwnerTypeInfoInitVal = 0x1017d5e4u;
 #endif
 } // namespace
+
+bool LookAtOwnedHorse::init_(sead::Heap* heap) {
+#if BOTW_GUEST_LAYOUT
+    if (!botw::abi::call<bool>(0x029c2fd8u, this, heap))
+        return false;
+    auto* init_flag = botw::guest_to_host<be<u32>>(kHorseOwnerTypeInfoFlagAddr);
+    auto* type_info = botw::guest_to_host<be<u32>>(kHorseOwnerTypeInfoAddr);
+    if (static_cast<u32>(*init_flag) == 0u) {
+        *init_flag = 1u;
+        *type_info = kHorseOwnerTypeInfoInitVal;
+    }
+    auto* actor = reinterpret_cast<ActorProcView*>(mActor.get());
+    if (actor != nullptr) {
+        auto* vtable = actor->mVtable.get();
+        const u32 fn = static_cast<u32>(vtable[3]);
+        if (botw::abi::call<u32>(fn, actor, type_info) == 0u)
+            actor = nullptr;
+    }
+    mHorseOwner = actor;
+    return true;
+#else
+    (void)heap;
+    return true;
+#endif
+}
 
 void LookAtOwnedHorse::destroy(LookAtOwnedHorse* self, u32 flags) {
 #if BOTW_GUEST_LAYOUT
@@ -174,6 +202,7 @@ void LookAtOwnedHorse::loadParams() {
 }
 
 BOTW_EXPORT(0x029c4624, &LookAtOwnedHorse::destroy);
+BOTW_EXPORT(0x029c4678, &LookAtOwnedHorse::init_);
 BOTW_EXPORT(0x029c4734, &LookAtOwnedHorse::calc);
 BOTW_EXPORT(0x029c491c, &LookAtOwnedHorse::loadParams);
 

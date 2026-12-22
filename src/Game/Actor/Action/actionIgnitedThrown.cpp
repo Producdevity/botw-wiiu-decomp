@@ -144,6 +144,29 @@ void IgnitedThrown::enter_(ksys::act::ai::InlineParamPack* params) {
     mFlag5d = 1;
 }
 
+void IgnitedThrown::leave_() {
+    void* actor = detail::ptrOf(mActor);
+    botw::abi::call<void>(0x0295163cu, actor);
+    if (void* atk = detail::vcallAt<void*>(actor, 0xe8, 0x30c)) {
+        botw::abi::call<void>(0x031983c8u, atk, static_cast<u32>(mFlag3a));
+    }
+    if (mFlag39 != 0u) {
+        botw::abi::call<void>(0x02b74ac8u, actor);
+    }
+    void* handle = detail::readPtr(this, 0x48);
+    if (handle != nullptr &&
+        detail::readField<u32>(handle, 0x0c) == detail::readField<u32>(this, 0x4c)) {
+        void* mgr = detail::readPtr(handle, 0x10);
+        void* arg_obj = detail::readPtr(detail::readPtr(handle, 0x14), 0);
+        botw::abi::call<void>(0x03b9f470u, mgr, detail::globalPtr(0x10070cc0u), arg_obj);
+        void* cur_handle = detail::readPtr(this, 0x48);
+        void* cur_arg_obj = detail::readPtr(detail::readPtr(cur_handle, 0x14), 0);
+        botw::abi::call<void>(0x03ba12a8u, mgr, cur_handle, detail::globalPtr(0x10070cc0u),
+                              cur_arg_obj);
+        botw::abi::call<void>(0x03b95ad8u, detail::readPtr(this, 0x48), -1);
+    }
+}
+
 void IgnitedThrown::loadParams_() {
     getStaticParam(&mReactionLevel_s, "ReactionLevel");
     getStaticParam(&mDamageScale_s, "DamageScale");
@@ -186,6 +209,7 @@ BOTW_EXPORT(0x022a3258, &IgnitedThrown::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022a2524, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022a2704, &IgnitedThrown::init_);
 BOTW_EXPORT(0x022a27fc, &IgnitedThrown::enter_);
+BOTW_EXPORT(0x022a2f3c, &IgnitedThrown::leave_);
 BOTW_EXPORT(0x022a301c, &IgnitedThrown::loadParams_);
 
 } // namespace uking::action

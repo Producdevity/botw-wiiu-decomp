@@ -201,6 +201,38 @@ bool GanonAttackWithEmitChemical::init_(sead::Heap* heap) {
     return true;
 }
 
+void GanonAttackWithEmitChemical::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x0224c71cu, this, params);
+    detail::writeField<u32>(this, 0xbc, detail::readGlobal<u32>(0x1005e6dcu));
+    mEmitCount = 0;
+    const f32 start_frame = static_cast<f32>(*detail::ptrOf(mEmitStartFrame_s));
+    mEmitTimerDuration = start_frame;
+    mEmitTimerCurrent = start_frame;
+    mIsEmitting = 0u;
+    mPadC6[0] = 0u;
+    mHasPlayedSE = 0u;
+
+    const u32 c0_lo = detail::readGlobal<u32>(0x1005e584u);
+    const u32 c0_hi = detail::readGlobal<u32>(0x1005e588u);
+    const u32 c1_lo = detail::readGlobal<u32>(0x1005e58cu);
+    const u32 c1_hi = detail::readGlobal<u32>(0x1005e590u);
+    const u32 c2_lo = detail::readGlobal<u32>(0x1005e594u);
+    const u32 c2_hi = detail::readGlobal<u32>(0x1005e598u);
+
+    detail::writeField<u32>(this, 0xc8, c1_lo);
+    detail::writeField<u32>(this, 0xcc, c1_hi);
+    detail::writeField<u32>(this, 0xd0, c0_lo);
+    detail::writeField<u32>(this, 0xd4, c0_hi);
+    detail::writeField<u32>(this, 0xf0, c1_lo);
+    detail::writeField<u32>(this, 0xf4, c1_hi);
+    detail::writeField<u32>(this, 0xd8, c2_lo);
+    detail::writeField<u32>(this, 0xdc, c2_hi);
+    detail::writeField<u32>(this, 0xe0, c0_lo);
+    detail::writeField<u32>(this, 0xe4, c0_hi);
+    detail::writeField<u32>(this, 0xe8, c0_lo);
+    detail::writeField<u32>(this, 0xec, c0_hi);
+}
+
 void GanonAttackWithEmitChemical::calc_() {
     botw::abi::call<void>(0x0224cc90u, this);
 
@@ -301,6 +333,7 @@ bool GanonAttackWithEmitChemical::checkDerivedRuntimeTypeInfo(
 BOTW_EXPORT(0x02238ccc, &GanonAttackWithEmitChemical::construct);
 BOTW_EXPORT(0x02238e94, &GanonAttackWithEmitChemical::destroy);
 BOTW_EXPORT(0x022390cc, &GanonAttackWithEmitChemical::init_);
+BOTW_EXPORT(0x0223938c, &GanonAttackWithEmitChemical::enter_);
 BOTW_EXPORT(0x02239fbc, &GanonAttackWithEmitChemical::calc_);
 BOTW_EXPORT(0x0223a304, &GanonAttackWithEmitChemical::loadParams_);
 

@@ -62,6 +62,17 @@ bool GolemWeakPointRoot::checkDerivedRuntimeTypeInfo(
 
 void GolemWeakPointRoot::loadParams_() { botw::abi::call<void>(0x0296edc0u, this); }
 
+bool GolemWeakPointRoot::handleMessage_(const ksys::Message& msg) {
+    if (msgType(msg) == 0x080000aau) {
+        fieldAt<u8>(this, 0x12cu) = 1u;
+        const auto* sender = static_cast<const be<u32>*>(msgSender(msg));
+        for (u32 i = 0; i < 4u; ++i)
+            fieldAt<be<u32>>(this, 0x11cu + i * 4u) = sender[i];
+        return true;
+    }
+    return botw::abi::call<bool>(0x0296ee94u, this, &msg);
+}
+
 BOTW_EXPORT(0x0266615c, &GolemWeakPointRoot::construct);
 BOTW_EXPORT(0x02666568, &GolemWeakPointRoot::enter_);
 BOTW_EXPORT(0x02667104, &aiHandlePendingChildChange);
@@ -69,5 +80,6 @@ BOTW_EXPORT(0x02667140, &aiPostLeave);
 BOTW_EXPORT(0x02667150, &GolemWeakPointRoot::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x026669e4, &GolemWeakPointRoot::loadParams_);
+BOTW_EXPORT(0x026669e8, &GolemWeakPointRoot::handleMessage_);
 
 } // namespace uking::ai

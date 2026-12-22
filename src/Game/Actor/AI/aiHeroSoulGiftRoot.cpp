@@ -82,6 +82,14 @@ void HeroSoulGiftRoot::calc_() {
         botw::abi::call<void>(0x030ea2ccu, this);
 }
 
+bool HeroSoulGiftRoot::handleMessage_(const ksys::Message& message) {
+    if (msgType(message) == 0x08000036u) {
+        mFlag60 = 1u;
+        return true;
+    }
+    return false;
+}
+
 bool HeroSoulGiftRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -96,6 +104,7 @@ BOTW_EXPORT(0x026a82cc, &HeroSoulGiftRoot::loadParams_);
 BOTW_EXPORT(0x026a7f3c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x026a7f90, &HeroSoulGiftRoot::init_);
 BOTW_EXPORT(0x026a80e8, &HeroSoulGiftRoot::calc_);
+BOTW_EXPORT(0x026a8898, &HeroSoulGiftRoot::handleMessage_);
 BOTW_EXPORT(0x026a8be0, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026a8c28, &HeroSoulGiftRoot::checkDerivedRuntimeTypeInfo);
 

@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiLumberjackFallenTree.h"
 
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
@@ -76,6 +77,22 @@ LumberjackFallenTree* LumberjackFallenTree::construct(LumberjackFallenTree* self
     return self;
 }
 
+bool LumberjackFallenTree::init_(sead::Heap* heap) {
+    u32 ok = 1u;
+    if (static_cast<s32>(*rawPtr(mLumberjackType_a)) == 1) {
+        void* mem = botw::abi::call<void*>(0x0308e5a0u, 0x14u, heap, 4u);
+        void* helper = mem ? botw::abi::call<void*>(0x02afbd18u, mem) : nullptr;
+#if BOTW_GUEST_LAYOUT
+        fieldAt<gptr<void>>(this, 0x80u) = helper;
+#endif
+        if (helper != nullptr) {
+            ok = virtualCall<u32>(helper, 0x10u, 1u, heap, rawPtr(mActor)) & 1u;
+        }
+    }
+    const u32 base_ok = botw::abi::call<u32>(0x027327b8u, this, heap);
+    return (ok & base_ok) != 0u;
+}
+
 bool LumberjackFallenTree::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -102,6 +119,7 @@ void LumberjackFallenTree::loadParams_() {
 bool LumberjackFallenTree::hasUpdateForPreDeleteCb() { return true; }
 
 BOTW_EXPORT(0x027322d4, &LumberjackFallenTree::construct);
+BOTW_EXPORT(0x02732810, &LumberjackFallenTree::init_);
 BOTW_EXPORT(0x0273457c, &LumberjackFallenTree::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02733ae4, &LumberjackFallenTree::loadParams_);
 

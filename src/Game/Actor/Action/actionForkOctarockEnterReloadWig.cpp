@@ -1,7 +1,25 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkOctarockEnterReloadWig.h"
+#include "Game/Actor/Action/actionCommon.h"
 
 namespace uking::action {
+
+void ForkOctarockEnterReloadWig::leave_() {
+    if (detail::readField<u8>(this, 0x1c) == 0u && detail::readField<s32>(this, 0x34) == 3) {
+        void* target = detail::readPtr(detail::readPtr(this, 0x18), 0);
+        if (detail::readGlobal<u32>(0x10488cc8u) == 0u) {
+            detail::writeGlobal<u32>(0x10488cc8u, 1u);
+            detail::writeGlobal<u32>(0x10488cccu, 0x10057788u);
+        }
+        if (target != nullptr &&
+            detail::vcallAt<u32>(target, 0x00, 0x0c, detail::globalPtr(0x10488cccu)) != 0u) {
+            botw::abi::call<void>(0x02b444e4u, target);
+        }
+        detail::writeField<u8>(this, 0x1c, 1u);
+    }
+    detail::vcallAt<void>(detail::fieldPtr(this, 0x20), 0x08, 0x54);
+    botw::abi::call<void>(0x0221da18u, this);
+}
 
 bool ForkOctarockEnterReloadWig::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -12,6 +30,7 @@ bool ForkOctarockEnterReloadWig::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10057758u>>(type);
 }
 
+BOTW_EXPORT(0x02219120, &ForkOctarockEnterReloadWig::leave_);
 BOTW_EXPORT(0x02219374, &ForkOctarockEnterReloadWig::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::action

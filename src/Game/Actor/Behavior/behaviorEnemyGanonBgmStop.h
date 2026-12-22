@@ -8,6 +8,7 @@ namespace uking::behavior {
 class EnemyGanonBgmStop : public ksys::act::ai::Behavior {
   public:
     void enter();
+    void calc();
 
   protected:
     u8 mStopped;

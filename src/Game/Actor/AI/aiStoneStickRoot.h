@@ -13,6 +13,7 @@ class StoneStickRoot : public ksys::act::ai::Ai {
     void calc_();
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message* msg);
     bool hasUpdateForPreDeleteCb();
 
   protected:

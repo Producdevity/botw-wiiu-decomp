@@ -12,6 +12,7 @@ class NPCMove : public ksys::act::ai::Ai {
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message& msg);
 
   protected:
     gptr<const be<f32>> mTerritoryRange_s{};

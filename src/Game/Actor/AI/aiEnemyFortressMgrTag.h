@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class EnemyFortressMgrTag : public ksys::act::ai::Ai {
   public:
+    bool handleMessage_(const ksys::Message& msg);
     bool handleAck_(const ksys::MessageAck& ack);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();

@@ -13,6 +13,7 @@ class RemainsFireDroneNormal : public ksys::act::ai::Ai {
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
+    bool handleAck_(const ksys::MessageAck& ack);
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

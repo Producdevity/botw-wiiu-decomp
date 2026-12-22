@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiHiddenKorokRoot.h"
 
+#include "Game/Actor/AI/aiGuest.h"
+
 namespace uking::ai {
 
 bool HiddenKorokRoot::checkDerivedRuntimeTypeInfo(
@@ -21,7 +23,19 @@ void HiddenKorokRoot::loadParams_() {
     getMapUnitParam(&mIsInvisibleKorok_m, "IsInvisibleKorok");
 }
 
+bool HiddenKorokRoot::handleMessage_(const ksys::Message& msg) {
+    if (msgType(msg) != 0x01800010u)
+        return false;
+    void* actor = rawPtr(mActor);
+    if (void* sub = rawPtr(fieldAt<gptr<u8>>(actor, 0x404u)); sub != nullptr)
+        fieldAt<u8>(sub, 0xaeu) = 0u;
+    botw::abi::call<void>(0x0383ec68u, actor, 0x1au, 0u, 0u);
+    botw::abi::call<void>(0x026a9158u, this);
+    return true;
+}
+
 BOTW_EXPORT(0x026ab4f4, &HiddenKorokRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026aa618, &HiddenKorokRoot::loadParams_);
+BOTW_EXPORT(0x026aa72c, &HiddenKorokRoot::handleMessage_);
 
 } // namespace uking::ai

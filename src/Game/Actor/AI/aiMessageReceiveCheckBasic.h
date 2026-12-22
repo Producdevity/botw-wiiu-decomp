@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class MessageReceiveCheckBasic : public ksys::act::ai::Ai {
   public:
+    bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiNearCreateAppearTypeSelect.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
@@ -14,6 +15,14 @@ bool NearCreateAppearTypeSelect::checkDerivedRuntimeTypeInfo(
 
 bool NearCreateAppearTypeSelect::init_(sead::Heap* heap) { return true; }
 
+void NearCreateAppearTypeSelect::enter_(ksys::act::ai::InlineParamPack* params) {
+    if (static_cast<u32>(static_cast<s32>(*rawPtr(mNearCreateAppearType_m))) == 1u) {
+        aiChangeChildRaw(this, rodataStr<0x1012c2f4u>("Fade"), params);
+    } else {
+        aiChangeChildRaw(this, rodataStr<0x1012c2ecu>("Default"), params);
+    }
+}
+
 void NearCreateAppearTypeSelect::leave_() {}
 
 void NearCreateAppearTypeSelect::loadParams_() {
@@ -23,6 +32,7 @@ void NearCreateAppearTypeSelect::loadParams_() {
 BOTW_EXPORT(0x02787070, &NearCreateAppearTypeSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02786e1c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02786e70, &NearCreateAppearTypeSelect::init_);
+BOTW_EXPORT(0x02786e78, &NearCreateAppearTypeSelect::enter_);
 BOTW_EXPORT(0x02786ea8, &NearCreateAppearTypeSelect::leave_);
 BOTW_EXPORT(0x02786eac, &NearCreateAppearTypeSelect::loadParams_);
 

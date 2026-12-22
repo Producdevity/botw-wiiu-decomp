@@ -144,6 +144,20 @@ void CarryBox::leave_() {
         botw::abi::call<void>(0x02a0f7d0u, mgr, 5u, mSubObj54);
 }
 
+bool CarryBox::handleMessage_(const ksys::Message* message) {
+    auto* actor = reinterpret_cast<CarryActorView*>(rawPtr(mActor));
+    if (!aiIsCurrentChildRaw(this, rodataStr<0x100d8574u>("")))
+        return false;
+    if (((static_cast<u32>(actor->mFlags364) >> 30) & 1u) != 0u)
+        return false;
+    if (mFlag3C != 0u)
+        return false;
+    if (botw::abi::call<s32>(0x02b35f3cu, mSubObj20, message) == 0)
+        return false;
+    botw::abi::call<void>(0x02b36050u, mSubObj20, actor);
+    return true;
+}
+
 bool CarryBox::updateForPreDelete() { return callSubobject<0x54u, 0x02a0989cu, bool>(this); }
 
 bool CarryBox::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -161,5 +175,6 @@ BOTW_EXPORT(0x025364f8, &CarryBox::enter_);
 BOTW_EXPORT(0x02537438, &CarryBox::calc_);
 BOTW_EXPORT(0x025375a4, &CarryBox::leave_);
 BOTW_EXPORT(0x025375c8, &CarryBox::updateForPreDelete);
+BOTW_EXPORT(0x025375d0, &CarryBox::handleMessage_);
 
 } // namespace uking::ai

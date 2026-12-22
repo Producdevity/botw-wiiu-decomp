@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiItemOnTree.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
@@ -31,6 +32,17 @@ void ItemOnTree::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void ItemOnTree::leave_() { botw::abi::call<void>(0x026dc8d4u, this); }
 
+bool ItemOnTree::handleMessage_(const ksys::Message& message) {
+    if (aiIsCurrentChildRaw(this, rodataStr<0x101154d0u>("")) && msgType(message) == 0x0800001cu) {
+        if (msgData(message) != nullptr) {
+            const auto* data = static_cast<const be<u32>*>(msgData(message));
+            fieldAt<be<u32>>(this, 0x58u) = *data;
+        }
+        mPad64 = 1u;
+    }
+    return false;
+}
+
 bool ItemOnTree::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048b21cu, 0x1048b220u, 0x10115428u>,
@@ -44,6 +56,7 @@ BOTW_EXPORT(0x026dbf40, &ItemOnTree::loadParams_);
 BOTW_EXPORT(0x026dbba4, &ItemOnTree::init_);
 BOTW_EXPORT(0x026dbbb8, &ItemOnTree::enter_);
 BOTW_EXPORT(0x026dbf3c, &ItemOnTree::leave_);
+BOTW_EXPORT(0x026dc07c, &ItemOnTree::handleMessage_);
 BOTW_EXPORT(0x026dc310, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026dc358, &ItemOnTree::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026dc454, &ksys::act::ai::ActionBase::destroyBaseDefault<0x026dc51cu>);

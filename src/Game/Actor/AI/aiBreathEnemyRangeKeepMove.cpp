@@ -68,6 +68,14 @@ void BreathEnemyRangeKeepMove::loadParams_() {
     getStaticParam(&mBreathMinTime_s, "BreathMinTime");
 }
 
+bool BreathEnemyRangeKeepMove::handleMessage_(const ksys::Message& msg) {
+    if (msgType(msg) == 0x03000003u && botw::abi::call<s32>(0x02530c8cu, this) != 0) {
+        botw::abi::call<void>(0x025306a0u, this);
+        fieldAt<u8>(this, 0xd8u) = 1u;
+    }
+    return false;
+}
+
 bool BreathEnemyRangeKeepMove::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -79,6 +87,7 @@ bool BreathEnemyRangeKeepMove::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x0252fa7c, &BreathEnemyRangeKeepMove::destroy);
 BOTW_EXPORT(0x02530b50, &BreathEnemyRangeKeepMove::loadParams_);
+BOTW_EXPORT(0x02530e80, &BreathEnemyRangeKeepMove::handleMessage_);
 
 BOTW_EXPORT(0x02531160, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02531210, &BreathEnemyRangeKeepMove::checkDerivedRuntimeTypeInfo);
