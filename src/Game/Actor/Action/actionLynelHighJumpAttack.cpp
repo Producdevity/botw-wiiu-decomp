@@ -28,6 +28,20 @@ BOTW_CHECK_OFFSET(LynelJumpActorView, mPhysC28, 0xc28);
 
 } // namespace
 
+void LynelHighJumpAttack::destroy(LynelHighJumpAttack* self, u32 flags) {
+    if (!self)
+        return;
+
+    void* cb = detail::readPtr(self, 0x38);
+    detail::writeField<u32>(self, 0x40, 0x1007ae48u);
+    if (cb != nullptr)
+        detail::vcallAt<void>(cb, 0x1c, 0x64, detail::fieldPtr(self, 0x30));
+
+    botw::abi::call<void>(kParamPackDtor, &self->mParams, 2u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(kOperatorDelete, self);
+}
+
 void LynelHighJumpAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     mSavedGravity68 = 1.0f;
     if (auto* lynel = dynamicCastActor<LynelJumpActorView, 0x104867bcu, 0x104867b8u, 0x1007aec0u>(
@@ -75,6 +89,7 @@ bool LynelHighJumpAttack::checkDerivedRuntimeTypeInfo(
 void LynelHighJumpAttack::calc_() { botw::abi::tail_call<void>(0x022bb624u, this); }
 void LynelHighJumpAttack::loadParams_() { botw::abi::tail_call<void>(0x022bbd78u, this); }
 
+BOTW_EXPORT(0x022ecd0c, &LynelHighJumpAttack::destroy);
 BOTW_EXPORT(0x022ecda4, &LynelHighJumpAttack::enter_);
 BOTW_EXPORT(0x022eceb4, &LynelHighJumpAttack::calc_);
 BOTW_EXPORT(0x022eceb8, &LynelHighJumpAttack::leave_);

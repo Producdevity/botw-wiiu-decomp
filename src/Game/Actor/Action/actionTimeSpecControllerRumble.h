@@ -7,6 +7,7 @@ namespace uking::action {
 
 class TimeSpecControllerRumble : public ksys::act::ai::Action {
   public:
+    static TimeSpecControllerRumble* construct(TimeSpecControllerRumble* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);

@@ -7,6 +7,7 @@ namespace uking::action {
 
 class BlownOff : public ksys::act::ai::Action {
   public:
+    static void destroy(BlownOff* self, u32 flags);
     void leave_();
     bool isChangeable() const;
     bool init_(sead::Heap* heap);

@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiHeroSoulGiftRoot.h"
 
+#include <cstring>
+
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
@@ -22,6 +24,30 @@ template <u32 Addr> bool isCurrentChild(void* self, const char* fallback) {
 }
 
 } // namespace
+
+HeroSoulGiftRoot* HeroSoulGiftRoot::construct(HeroSoulGiftRoot* self, const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<HeroSoulGiftRoot*>(kOperatorNew,
+                                                  static_cast<u32>(sizeof(HeroSoulGiftRoot)));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(kAiCtor, self, arg);
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x1010dd84u);
+#endif
+    self->mUseInitMtxForBasePos_s = nullptr;
+    self->mUseInitMtxForBaseRot_s = nullptr;
+    self->mPosOffset_s = nullptr;
+    self->mRotOffset_s = nullptr;
+#if BOTW_GUEST_LAYOUT
+    std::memcpy(self->mPad30, botw::guest_to_host<const void>(0x10549864u), sizeof(self->mPad30));
+#else
+    std::memset(self->mPad30, 0, sizeof(self->mPad30));
+#endif
+    self->mFlag60 = 0;
+    return self;
+}
 
 void HeroSoulGiftRoot::loadParams_() {
     getStaticParam(&mUseInitMtxForBasePos_s, "UseInitMtxForBasePos");
@@ -64,6 +90,7 @@ bool HeroSoulGiftRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1010dcc0u>>(type);
 }
 
+BOTW_EXPORT(0x026a7e70, &HeroSoulGiftRoot::construct);
 BOTW_EXPORT(0x026a82cc, &HeroSoulGiftRoot::loadParams_);
 
 BOTW_EXPORT(0x026a7f3c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);

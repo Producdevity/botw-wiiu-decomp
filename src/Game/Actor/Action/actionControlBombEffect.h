@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ControlBombEffect : public ksys::act::ai::Action {
   public:
+    static void destroy(ControlBombEffect* self, u32 flags);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

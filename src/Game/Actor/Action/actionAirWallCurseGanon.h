@@ -7,6 +7,7 @@ namespace uking::action {
 
 class AirWallCurseGanon : public ksys::act::ai::Action {
   public:
+    static void destroy(AirWallCurseGanon* self, u32 delete_flags);
     bool init_(sead::Heap* heap);
     void calc_();
     void leave_();

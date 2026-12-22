@@ -2,8 +2,23 @@
 #include "Game/Actor/Action/actionGelJumpTackle.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+void GelJumpTackle::destroy(GelJumpTackle* self, u32 flags) {
+    if (!self)
+        return;
+    if (void* sub = detail::addOffset(self, 0x28)) {
+        void* owner = detail::readPtr(self, 0x30);
+        detail::writeField<u32>(self, 0x38, 0x10061dc4u);
+        if (owner)
+            detail::vcallAt<void>(owner, 0x1c, 0x64, sub);
+    }
+    botw::abi::call<void>(0x030eb73cu, &self->mParams, 2u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(0x0308e6d0u, self);
+}
 
 void GelJumpTackle::loadParams_() {
     botw::abi::call<void>(0x022bf6d8u, this); // uking::action::JumpTackle::loadParams_
@@ -399,6 +414,7 @@ void GelJumpTackle::leave_() {
     }
 }
 
+BOTW_EXPORT(0x02251830, &GelJumpTackle::destroy);
 BOTW_EXPORT(0x022518c4, &GelJumpTackle::enter_);
 BOTW_EXPORT(0x02251c50, &GelJumpTackle::leave_);
 BOTW_EXPORT(0x022518c0, &GelJumpTackle::init_);

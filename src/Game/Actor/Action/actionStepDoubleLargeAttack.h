@@ -7,6 +7,7 @@ namespace uking::action {
 
 class StepDoubleLargeAttack : public ksys::act::ai::Action {
   public:
+    static void destroy(StepDoubleLargeAttack* self, u32 flags);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

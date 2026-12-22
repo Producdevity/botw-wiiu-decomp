@@ -7,6 +7,7 @@ namespace uking::action {
 
 class BackStepAttack : public ksys::act::ai::Action {
   public:
+    static void destroy(BackStepAttack* self, u32 flags);
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

@@ -7,6 +7,7 @@ namespace uking::action {
 
 class GelJumpTackle : public ksys::act::ai::Action {
   public:
+    static void destroy(GelJumpTackle* self, u32 flags);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool init_(sead::Heap* heap);

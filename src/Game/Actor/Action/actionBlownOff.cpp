@@ -5,6 +5,20 @@
 
 namespace uking::action {
 
+void BlownOff::destroy(BlownOff* self, u32 flags) {
+    if (!self)
+        return;
+
+    void* cb = detail::readPtr(self, 0xc0);
+    detail::writeField<u32>(self, 0xc8, 0x100265f0u);
+    if (cb != nullptr)
+        detail::vcallAt<void>(cb, 0x1c, 0x64, detail::fieldPtr(self, 0xb8));
+
+    botw::abi::call<void>(0x0236ac44u, self, 0u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(kOperatorDelete, self);
+}
+
 void BlownOff::loadParams_() {
     getStaticParam(&mAddTime_s, "AddTime");
     getStaticParam(&mLifeReflexRatio_s, "LifeReflexRatio");
@@ -34,6 +48,7 @@ bool BlownOff::isChangeable() const {
     return (((val_1 ^ 1u) == 0 ? 1u : 0u)) != 0;
 }
 
+BOTW_EXPORT(0x0211bb00, &BlownOff::destroy);
 BOTW_EXPORT(0x0211bedc, &BlownOff::leave_);
 BOTW_EXPORT(0x0211c510, &BlownOff::isChangeable);
 BOTW_EXPORT(0x0211bb9c, &BlownOff::init_);
