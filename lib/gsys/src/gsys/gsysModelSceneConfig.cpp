@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "gsys/gsysModelSceneConfig.h"
+#include "botw/globals.h"
 
 namespace gsys {
 
@@ -10,6 +11,14 @@ static constexpr u32 kSafeStringVtable = 0x10263910u;
 static constexpr u32 kBufferedSafeStringVtable = 0x10263950u;
 static constexpr u32 kBufferedSafeStringCtor = 0x030b0fbcu;
 static constexpr u32 kMemcpy = 0x04004fd0u;
+static constexpr u32 kEnvObjSetTemplateListCtor = 0x039b9558u;
+static constexpr u32 kVecCtor = 0x0420cbd8u;
+static constexpr u32 kModelSceneConfigCtor = 0x039b4a64u;
+static constexpr u32 kParamFixedStr32Ctor = 0x039bba78u;
+static constexpr u32 kEnvObjSetTemplateCtor = 0x039b8f60u;
+static constexpr u32 kHostIORegister = 0x03a1bd38u;
+static constexpr u32 kFormatFixedStr32 = 0x039bb268u;
+static constexpr u32 kSystemInstancePtr = 0x1047ed30u;
 
 void initFixedStr32(sead::FixedSafeString<32>* dst) {
     dst->mStringTop = gptr<const char>::from_raw(botw::host_to_guest(dst->mBuffer));
@@ -147,5 +156,101 @@ ModelSceneConfig::EnvObjSetTemplate* ModelSceneConfig::EnvObjSetTemplate::constr
 }
 
 BOTW_EXPORT(0x039b8f60, &ModelSceneConfig::EnvObjSetTemplate::construct);
+
+ModelSceneConfigList* ModelSceneConfigList::construct() {
+#if BOTW_GUEST_LAYOUT
+    ModelSceneConfigList* self = this;
+    if (!self) {
+        self = botw::abi::call<ModelSceneConfigList*>(
+            agl::utl::kOperatorNew, static_cast<u32>(sizeof(ModelSceneConfigList)));
+        if (!self)
+            return nullptr;
+    }
+
+    self->mHostIONodeVtable = gptr<const void>::from_raw(kHostIONodeBaseVtable);
+    {
+        botw::GuestLocal<sead::SafeString> ss_type(botw::guest_rodata_cstr("gmsconf"));
+        self->mParamIO.constructIO(*ss_type, 0u);
+    }
+    self->mHostIONodeVtable = gptr<const void>::from_raw(kHostIONodeVtable);
+    self->mParamIO.mVtable = gptr<const void>::from_raw(kParamIOVtable);
+
+    self->mNameArrayObj.constructBase();
+    botw::abi::call<void>(kEnvObjSetTemplateListCtor, &self->mEnvObjSetTemplateList);
+    botw::abi::call<void>(kVecCtor, &self->mConfigs[0], 32u,
+                          static_cast<u32>(sizeof(ModelSceneConfig)), kModelSceneConfigCtor);
+    botw::abi::call<void>(kVecCtor, &self->mConfigNames[0], 32u,
+                          static_cast<u32>(sizeof(agl::utl::Parameter<sead::FixedSafeString<32>>)),
+                          kParamFixedStr32Ctor);
+    botw::abi::call<void>(kVecCtor, &self->mEnvObjSetTemplates[0], 8u,
+                          static_cast<u32>(sizeof(ModelSceneConfig::EnvObjSetTemplate)),
+                          kEnvObjSetTemplateCtor);
+
+    self->mCurrentConfigIndex = -1;
+    self->mResource = nullptr;
+    self->mNeedReload = true;
+
+    const gptr<const u8> sys_inst = botw::global_at<gptr<const u8>, kSystemInstancePtr>();
+    const u32 sys_param = static_cast<u32>(
+        *reinterpret_cast<const be<u32>*>(static_cast<const u8*>(sys_inst) + 0x3cu));
+    botw::abi::call<void>(kHostIORegister, self, 0u, 2u, sys_param);
+
+    {
+        botw::GuestLocal<sead::SafeString> ss_name_array(botw::guest_rodata_cstr("name_array"));
+        self->mParamIO.addObj(&self->mNameArrayObj, *ss_name_array);
+    }
+    {
+        botw::GuestLocal<sead::SafeString> ss_tpl_list(
+            botw::guest_rodata_cstr("env_obj_set_template"));
+        self->mParamIO.addList(&self->mEnvObjSetTemplateList, *ss_tpl_list);
+    }
+
+    for (u32 i = 0; i < 8u; ++i) {
+        botw::GuestLocal<sead::FixedSafeString<32>> tpl_name(sead::SafeString::NoInitTag{});
+        botw::abi::call<void>(kFormatFixedStr32, tpl_name.ptr(),
+                              botw::guest_rodata_cstr("env_obj_set_template_%02d"), i);
+        self->mEnvObjSetTemplateList.addObj(&self->mEnvObjSetTemplates[i], *tpl_name);
+    }
+
+    self->mEnvObjSetTemplates[0].enable.mValue = true;
+
+    for (u32 i = 0; i < static_cast<u32>(ModelSceneConfig::cConfig_Max); ++i) {
+        botw::GuestLocal<sead::FixedSafeString<32>> cfg_name(sead::SafeString::NoInitTag{});
+        botw::abi::call<void>(kFormatFixedStr32, cfg_name.ptr(),
+                              botw::guest_rodata_cstr("config_%02d"), i);
+
+        botw::GuestLocal<sead::SafeString> default_src(botw::guest_rodata_cstr(""));
+        botw::GuestLocal<sead::FixedSafeString<32>> default_val;
+        default_val->mStringTop = default_val->mBuffer;
+        default_val->mVtable = gptr<const void>::from_raw(kBufferedSafeStringVtable);
+        default_val->mBufferSize = 32;
+        botw::abi::call<void>(kBufferedSafeStringCtor, default_val.ptr());
+        default_val->mVtable =
+            gptr<const void>::from_raw(ModelSceneConfig::EnvObjSetTemplate::kFixedStr32BaseVtable);
+        copySafeStringToFixed32(default_val.ptr(), default_src.ptr());
+        default_val->mVtable =
+            gptr<const void>::from_raw(ModelSceneConfig::EnvObjSetTemplate::kFixedStr32Vtable);
+
+        botw::GuestLocal<sead::SafeString> ss_label(sead::SafeString::fromGuestAddr(0x10350080u));
+        botw::GuestLocal<sead::SafeString> ss_meta(botw::guest_rodata_cstr(""));
+        self->mConfigNames[i].initializeListNode(*cfg_name, *ss_label, *ss_meta,
+                                                 &self->mNameArrayObj);
+        copySafeStringToFixed32(&self->mConfigNames[i].mValue, default_val.ptr());
+        self->mConfigs[i].mpConfigList = self;
+    }
+
+    return self;
+#else
+    mCurrentConfigIndex = -1;
+    mResource = nullptr;
+    mNeedReload = true;
+    mEnvObjSetTemplates[0].enable.mValue = true;
+    for (u32 i = 0; i < static_cast<u32>(ModelSceneConfig::cConfig_Max); ++i)
+        mConfigs[i].mpConfigList = this;
+    return this;
+#endif
+}
+
+BOTW_EXPORT(0x039b95b4, &ModelSceneConfigList::construct);
 
 } // namespace gsys
