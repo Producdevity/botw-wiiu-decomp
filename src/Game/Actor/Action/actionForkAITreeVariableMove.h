@@ -10,6 +10,7 @@ class ForkAITreeVariableMove : public ksys::act::ai::Action {
     static ForkAITreeVariableMove* construct(ForkAITreeVariableMove* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     void loadParams_();
 

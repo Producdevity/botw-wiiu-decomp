@@ -2,8 +2,38 @@
 #include "Game/Actor/Action/actionShockWave.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "botw/globals.h"
 
 namespace uking::action {
+
+void ShockWave::calc_() {
+    auto* actor = detail::ptrOf(mActor);
+    const f32 scale_x = detail::readField<f32>(actor, 0x274);
+    const f32 max_scale = detail::readField<f32>(this, 0x28);
+    if (scale_x < max_scale) {
+        f32 new_scale = scale_x + detail::readField<f32>(this, 0x24);
+        if (new_scale > max_scale)
+            new_scale = max_scale;
+        const auto& ones = botw::global_at<sead::Vector3f, 0x10549e00u>();
+        detail::writeField<f32>(actor, 0x274, static_cast<f32>(ones.x) * new_scale);
+        detail::writeField<f32>(actor, 0x278, static_cast<f32>(ones.y) * new_scale);
+        detail::writeField<f32>(actor, 0x27c, static_cast<f32>(ones.z) * new_scale);
+    } else {
+        botw::abi::call<void>(0x023af16cu, this);
+    }
+
+    u8* dbg = detail::readGlobalPtr<u8>(0x1047bf14u);
+    if (!dbg || (detail::readField<u32>(dbg, 0x944) & 2u) == 0u)
+        return;
+
+    botw::GuestLocal<sead::Vector3f> pos;
+    pos->x = detail::readField<f32>(actor, 0x204);
+    pos->y = detail::readField<f32>(actor, 0x214);
+    pos->z = detail::readField<f32>(actor, 0x224);
+    void* drawer = botw::abi::call<void*>(0x036f3c04u, dbg);
+    botw::abi::call<void>(0x036ff498u, drawer, pos.ptr(), detail::readField<f32>(actor, 0x274),
+                          detail::readGlobal<f32>(0x1009d864u));
+}
 
 void ShockWave::loadParams_() {
     getMapUnitParam(&mAttackPower_m, "AttackPower");
@@ -63,6 +93,7 @@ void ShockWave::leave_() {
     }
 }
 
+BOTW_EXPORT(0x023af358, &ShockWave::calc_);
 BOTW_EXPORT(0x023af470, &ShockWave::leave_);
 BOTW_EXPORT(0x023aef18, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023af530, &ShockWave::loadParams_);

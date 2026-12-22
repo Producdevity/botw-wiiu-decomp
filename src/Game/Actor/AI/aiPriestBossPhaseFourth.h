@@ -10,6 +10,7 @@ class PriestBossPhaseFourth : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool init_(sead::Heap* heap);
+    void calc_();
 
   protected:
     u8 mStatePad[0x30]{};

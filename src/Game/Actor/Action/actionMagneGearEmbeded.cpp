@@ -187,6 +187,42 @@ bool MagneGearEmbeded::init_(sead::Heap* heap) {
     return true;
 }
 
+void MagneGearEmbeded::calc_() {
+    mFlags.set(Flag_Changeable);
+
+    auto* actor = reinterpret_cast<ActorView*>(detail::ptrOf(mActor));
+    void* body = detail::ptrOf(actor->mBody);
+    if (body == nullptr)
+        return;
+
+    botw::GuestLocal<Vec3Words> vel;
+    botw::abi::call<void>(0x03488b8cu, body, vel.ptr());
+    const f32 speed = botw::abi::call<f32>(0x03c6fcf0u, vel.ptr());
+
+    auto* extra = reinterpret_cast<MagneExtraView*>(detail::ptrOf(mExtraData));
+    if (extra == nullptr)
+        return;
+
+    auto* eff = reinterpret_cast<MagneEffectNode*>(detail::ptrOf(extra->mEffectHandle));
+    if (speed > 0.0f) {
+        if (eff == nullptr || static_cast<u32>(eff->mGen) != static_cast<u32>(extra->mEffectGen)) {
+            botw::abi::call<void>(0x0359bb54u, actor, detail::globalPtr(0x1007ba04u));
+        }
+        return;
+    }
+
+    if (eff != nullptr && static_cast<u32>(eff->mGen) == static_cast<u32>(extra->mEffectGen)) {
+        void* emitter = detail::ptrOf(eff->mEmitter);
+        const void* fmt = detail::globalPtr(0x1007b9bcu);
+        botw::abi::call<void>(0x03b9f470u, emitter, fmt,
+                              static_cast<u32>(*detail::ptrOf(eff->mIndexPtr)));
+        auto* eff2 = reinterpret_cast<MagneEffectNode*>(detail::ptrOf(extra->mEffectHandle));
+        botw::abi::call<void>(0x03ba12a8u, emitter, eff2, fmt,
+                              static_cast<u32>(*detail::ptrOf(eff2->mIndexPtr)));
+        botw::abi::call<void>(0x03b95ad8u, detail::ptrOf(extra->mEffectHandle), -1);
+    }
+}
+
 void MagneGearEmbeded::leave_() {
     botw::abi::call<void>(0x0339a0c4u, detail::ptrOf(mActor));
     if (void* hinge = detail::ptrOf(mHingeConstraint); hinge != nullptr)
@@ -223,6 +259,7 @@ bool MagneGearEmbeded::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x022f1f18, &MagneGearEmbeded::destroy);
 BOTW_EXPORT(0x022f201c, &MagneGearEmbeded::init_);
+BOTW_EXPORT(0x022f2a4c, &MagneGearEmbeded::calc_);
 BOTW_EXPORT(0x022f2b7c, &MagneGearEmbeded::leave_);
 BOTW_EXPORT(0x022f2d74, &MagneGearEmbeded::checkDerivedRuntimeTypeInfo);
 

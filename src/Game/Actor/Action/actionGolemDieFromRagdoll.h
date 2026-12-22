@@ -10,6 +10,7 @@ class GolemDieFromRagdoll : public ksys::act::ai::Action {
     static GolemDieFromRagdoll* construct(GolemDieFromRagdoll* self, const InitArg* arg);
 
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

@@ -9,6 +9,7 @@ class MagneGearEmbeded : public ksys::act::ai::Action {
   public:
     static void destroy(MagneGearEmbeded* self, u32 flags);
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

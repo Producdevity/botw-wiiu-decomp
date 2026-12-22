@@ -159,6 +159,31 @@ void ForkJumpToTargetOnDownEnd::enter_(ksys::act::ai::InlineParamPack* params) {
     mFlag4d = 0;
 }
 
+void ForkJumpToTargetOnDownEnd::calc_() {
+    if (mFlag4c != 0) {
+        mFlag4c = 0;
+        return;
+    }
+
+    auto* actor = detail::ptrOf(mActor);
+    void* mover = botw::abi::call<void*>(0x037966a8u, actor);
+    if (mover) {
+        const f32 speed_scale = detail::readGlobal<f32>(0x10054facu);
+        botw::abi::call<void>(0x03448b44u, mover, static_cast<f32>(mJumpSpeed) * speed_scale);
+        botw::abi::call<void>(0x02b63230u, mover, &mJumpDir);
+    }
+
+    const f32 end_speed = static_cast<f32>(*detail::ptrOf(mEndGrSpeed_s));
+    if (detail::readField<f32>(actor, 0x260) > end_speed)
+        mFlag4d = 1;
+    if (mFlag4d != 0 && !(detail::readField<f32>(actor, 0x260) > end_speed)) {
+        detail::setFinished(this);
+        return;
+    }
+    if (botw::abi::call<bool>(0x02c1b6c0u, actor, 0u))
+        detail::setFinished(this);
+}
+
 void ForkJumpToTargetOnDownEnd::leave_() {}
 
 void ForkJumpToTargetOnDownEnd::loadParams_() {
@@ -177,6 +202,7 @@ BOTW_EXPORT(0x0220ffd0, &ForkJumpToTargetOnDownEnd::checkDerivedRuntimeTypeInfo)
 BOTW_EXPORT(0x0220f3e0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0220f434, &ForkJumpToTargetOnDownEnd::init_);
 BOTW_EXPORT(0x0220f43c, &ForkJumpToTargetOnDownEnd::enter_);
+BOTW_EXPORT(0x0220f974, &ForkJumpToTargetOnDownEnd::calc_);
 BOTW_EXPORT(0x0220fa80, &ForkJumpToTargetOnDownEnd::leave_);
 BOTW_EXPORT(0x0220fa84, &ForkJumpToTargetOnDownEnd::loadParams_);
 
