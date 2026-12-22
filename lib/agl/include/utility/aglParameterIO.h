@@ -15,6 +15,8 @@ BOTW_CHECK_SIZE(ResParameterArchive, 4);
 
 class IParameterIO : public IParameterList {
   public:
+    static constexpr u32 kVtable = 0x1036c9d4u;
+
     IParameterIO() : IParameterList(NoInitTag{}) {}
 
     void constructIO(const sead::SafeString& name, u32 version) {
@@ -47,5 +49,11 @@ class IParameterIO : public IParameterList {
     };
 };
 BOTW_CHECK_SIZE(IParameterIO, 0x18c);
+BOTW_CHECK_OFFSET(IParameterIO, mType, 0x24);
+BOTW_CHECK_OFFSET(IParameterIO, mVersion, 0x70);
+BOTW_CHECK_OFFSET(IParameterIO, mDelegate, 0x74);
+BOTW_CHECK_OFFSET(IParameterIO, mPath, 0x78);
+BOTW_CHECK_OFFSET(IParameterIO, mResFileSize, 0x184);
+BOTW_CHECK_OFFSET(IParameterIO, mFlags, 0x188);
 
 } // namespace agl::utl
