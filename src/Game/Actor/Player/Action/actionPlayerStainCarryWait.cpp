@@ -15,6 +15,54 @@ bool PlayerStainCarryWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d9204u>>(type);
 }
 
+void PlayerStainCarryWait::calc_() {
+    void* carry_mgr = detail::readGlobalPtr(0x104636b0u);
+    if (carry_mgr) {
+        if (botw::abi::call<u32>(0x02a10218u, carry_mgr) == 0u) {
+            botw::abi::call<void>(0x02d4b3d4u, detail::ptrOf(mActor), 1u);
+        } else {
+            botw::GuestLocal<sead::SafeString> expected_anim(
+                sead::SafeString::fromGuestAddr(0x101d9288u));
+            void* as_ctrl = detail::readPtr(detail::ptrOf(mActor), 0x394);
+            auto* cur_anim = botw::abi::call<sead::SafeString*>(0x0370e458u, as_ctrl, 1u, 1u);
+            cur_anim->callAssureTermination();
+            cur_anim->callAssureTermination();
+            const char* cur_str = cur_anim->cstr();
+            expected_anim->callAssureTermination();
+            const char* exp_str = expected_anim->cstr();
+            bool equal = (cur_str == exp_str);
+            if (!equal) {
+                const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+                for (s32 i = 0; i < 0x80001; ++i) {
+                    if (cur_str[i] != exp_str[i]) {
+                        break;
+                    }
+                    if (static_cast<u8>(cur_str[i]) == nul) {
+                        equal = true;
+                        break;
+                    }
+                }
+            }
+            if (!equal) {
+                botw::GuestLocal<sead::SafeString> slot_name(
+                    sead::SafeString::fromGuestAddr(0x101d9264u));
+                botw::abi::call<void>(0x0370ee34u, detail::readPtr(detail::ptrOf(mActor), 0x394),
+                                      0x31u, slot_name.ptr(), 0u);
+                botw::abi::call<void>(0x02d4b14cu, detail::ptrOf(mActor),
+                                      detail::globalPtr(0x101d9288u), 0u,
+                                      detail::readGlobal<f32>(0x101d9254u));
+            }
+            if (static_cast<u8>(mReceivedReleaseMsg) != 0u) {
+                botw::abi::call<void>(0x02d4b8bcu, detail::ptrOf(mActor),
+                                      detail::globalPtr(0x101d926cu));
+                mReceivedReleaseMsg = 0;
+            }
+        }
+    }
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+    detail::setFinished(this);
+}
+
 void PlayerStainCarryWait::leave_() {
     auto* gval_1 = detail::readGlobalPtr(0x10469978u);
     if (gval_1 == nullptr) {
@@ -31,6 +79,7 @@ bool PlayerStainCarryWait::handleMessage_(const ksys::Message& message) {
     return true;
 }
 
+BOTW_EXPORT(0x02cdadd4, &PlayerStainCarryWait::calc_);
 BOTW_EXPORT(0x02cdaf60, &PlayerStainCarryWait::leave_);
 BOTW_EXPORT(0x02cdaf74, &PlayerStainCarryWait::handleMessage_);
 BOTW_EXPORT(0x02cdb2a8, &PlayerStainCarryWait::checkDerivedRuntimeTypeInfo);

@@ -33,6 +33,30 @@ GolemDieFromRagdoll* GolemDieFromRagdoll::construct(GolemDieFromRagdoll* self, c
 
 bool GolemDieFromRagdoll::init_(sead::Heap* heap) { return true; }
 
+void GolemDieFromRagdoll::calc_() {
+    const f32 timer = detail::readField<f32>(this, 0x88);
+    const f32 limit = detail::readGlobal<f32>(0x10065894u);
+    if (timer > limit) {
+        const s32 next_count = detail::readField<s32>(this, 0x98) + 1;
+        detail::writeField<s32>(this, 0x98, next_count);
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x88));
+        botw::abi::call<void>(0x02261ca0u, this);
+    } else {
+        detail::setFinished(this);
+        botw::abi::call<void>(0x02261ca0u, this);
+    }
+
+    if (detail::readField<s32>(this, 0x98) == 2) {
+        const f32 zero = detail::readGlobal<f32>(0x10065880u);
+        if (static_cast<f32>(*detail::ptrOf(mBlownHeight_s)) > zero ||
+            static_cast<f32>(*detail::ptrOf(mBlownSpeed_s)) > zero) {
+            botw::abi::call<void>(0x02261db0u, this);
+            return;
+        }
+    }
+    botw::abi::call<void>(0x02262048u, this);
+}
+
 void GolemDieFromRagdoll::leave_() {}
 
 bool GolemDieFromRagdoll::checkDerivedRuntimeTypeInfo(
@@ -45,6 +69,7 @@ bool GolemDieFromRagdoll::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x02261780, &GolemDieFromRagdoll::construct);
 BOTW_EXPORT(0x0226196c, &GolemDieFromRagdoll::init_);
+BOTW_EXPORT(0x022623a0, &GolemDieFromRagdoll::calc_);
 BOTW_EXPORT(0x0226246c, &GolemDieFromRagdoll::leave_);
 BOTW_EXPORT(0x02262b28, &GolemDieFromRagdoll::checkDerivedRuntimeTypeInfo);
 

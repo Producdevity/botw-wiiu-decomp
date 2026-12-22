@@ -10,6 +10,7 @@ class CookPotRoot : public ksys::act::ai::Ai {
     static CookPotRoot* construct(CookPotRoot* self, const InitArg* arg);
     static void destroy(CookPotRoot* self, u32 flags);
 
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

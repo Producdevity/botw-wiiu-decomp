@@ -1,4 +1,5 @@
 #include "Game/Actor/AI/aiCookPotRoot.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
@@ -123,6 +124,36 @@ void CookPotRoot::destroy(CookPotRoot* self, u32 flags) {
         detail::freeObject(self);
 }
 
+void CookPotRoot::calc_() {
+    if (fieldAt<u8>(this, 0x29u) != 0u) {
+        return;
+    }
+    if (fieldAt<u8>(this, 0x28u) != 0u) {
+        fieldAt<u8>(this, 0x29u) =
+            botw::abi::call<u8>(0x02de0238u, rawPtr(mActor), reinterpret_cast<u8*>(this) + 0x1f4u,
+                                reinterpret_cast<u8*>(this) + 0x1f4u);
+        return;
+    }
+
+    botw::abi::call<void>(0x025560a8u, this);
+    vcallGetCurrentChild();
+    const bool has_pending = botw::abi::call<u32>(0x02555c64u, this) != 0u;
+    if (has_pending) {
+        botw::GuestLocal<sead::SafeString> child_a(sead::SafeString::fromGuestAddr(0x100ddd60u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, child_a.ptr()) != 0u) {
+            botw::abi::call<void>(0x02555cb4u, this);
+            botw::abi::call<void>(0x02555e78u, this);
+            return;
+        }
+    } else {
+        botw::GuestLocal<sead::SafeString> child_b(sead::SafeString::fromGuestAddr(0x100ddd68u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, child_b.ptr()) != 0u) {
+            botw::abi::call<void>(0x02555f2cu, this);
+        }
+    }
+    botw::abi::call<void>(0x02555e78u, this);
+}
+
 bool CookPotRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048b8e4u, 0x1048b8e0u, 0x100dda9cu>,
@@ -132,6 +163,7 @@ bool CookPotRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 
 BOTW_EXPORT(0x025554e4, &CookPotRoot::construct);
 BOTW_EXPORT(0x02555844, &CookPotRoot::destroy);
+BOTW_EXPORT(0x0255610c, &CookPotRoot::calc_);
 BOTW_EXPORT(0x02557160, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0255719c, &aiPostLeave);
 BOTW_EXPORT(0x02557648, &CookPotRoot::checkDerivedRuntimeTypeInfo);

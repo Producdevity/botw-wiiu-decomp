@@ -1,9 +1,20 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkAITreeVariableMove.h"
 
+#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+namespace {
+
+void copyVec3Words(void* base, s32 offset, const void* src) {
+    detail::writeField<u32>(base, offset + 0, detail::readField<u32>(src, 0));
+    detail::writeField<u32>(base, offset + 4, detail::readField<u32>(src, 4));
+    detail::writeField<u32>(base, offset + 8, detail::readField<u32>(src, 8));
+}
+
+} // namespace
 
 ForkAITreeVariableMove* ForkAITreeVariableMove::construct(ForkAITreeVariableMove* self,
                                                           const InitArg* arg) {
@@ -38,6 +49,46 @@ bool ForkAITreeVariableMove::checkDerivedRuntimeTypeInfo(
 
 bool ForkAITreeVariableMove::init_(sead::Heap* heap) { return true; }
 
+void ForkAITreeVariableMove::calc_() {
+    if (!detail::readBool(*detail::ptrOf(mIsActive_a)))
+        return;
+
+    detail::writeField<u8>(this, 0x6d, detail::readField<u8>(this, 0x6c));
+    detail::writeField<u8>(this, 0x6c, 0u);
+
+    const f32 sentinel = detail::readGlobal<f32>(0x1000e194u);
+    const auto* face_pos = detail::ptrOf(mFacePos_a);
+    auto* dest_pos = detail::ptrOf(mDestinationPos_a);
+
+    if (static_cast<f32>(face_pos->x) == sentinel && static_cast<f32>(face_pos->y) == sentinel &&
+        static_cast<f32>(face_pos->z) == sentinel) {
+        copyVec3Words(this, 0x50, dest_pos);
+    } else {
+        copyVec3Words(this, 0x50, face_pos);
+    }
+
+    botw::abi::call<void>(0x0207c1a0u, this);
+    const f32 dist = botw::abi::call<f32>(0x03c6fcc8u, detail::fieldPtr(this, 0x44), dest_pos);
+    if (dist > detail::readGlobal<f32>(0x1000e1b8u)) {
+        detail::writeField<u8>(this, 0x6c, 1u);
+        copyVec3Words(this, 0x44, dest_pos);
+    }
+
+    if (botw::abi::call<u32>(0x0207cffcu, this) == 0u) {
+        *detail::ptrOf(mIsArrivedAtDestination_a) = false;
+    } else {
+        *detail::ptrOf(mIsArrivedAtDestination_a) = true;
+        if (detail::readBool(*detail::ptrOf(mIsSuccessEndOnArrive_s))) {
+            detail::setFinished(this);
+        }
+    }
+
+    botw::abi::call<void>(0x0207c2d8u, this);
+    if (detail::readField<s32>(this, 0x68) == 1) {
+        botw::abi::call<void>(0x0207c568u, this);
+    }
+}
+
 void ForkAITreeVariableMove::leave_() {}
 
 void ForkAITreeVariableMove::loadParams_() {
@@ -60,6 +111,7 @@ BOTW_EXPORT(0x0207bfa0, &ForkAITreeVariableMove::construct);
 BOTW_EXPORT(0x0207d668, &ForkAITreeVariableMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0207c14c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0207d0e8, &ForkAITreeVariableMove::init_);
+BOTW_EXPORT(0x0207d1f0, &ForkAITreeVariableMove::calc_);
 BOTW_EXPORT(0x0207d724, &ForkAITreeVariableMove::leave_);
 BOTW_EXPORT(0x0207d380, &ForkAITreeVariableMove::loadParams_);
 

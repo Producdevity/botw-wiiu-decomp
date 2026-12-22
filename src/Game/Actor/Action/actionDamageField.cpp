@@ -59,6 +59,36 @@ void DamageField::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::writeField<s32>(this, 0x40, field_type);
 }
 
+void DamageField::calc_() {
+    void* actor = detail::ptrOf(mActor);
+    if (!detail::readBool(*detail::ptrOf(mIsUseCollisionInfo_s))) {
+        auto* rigid_name = botw::abi::call<sead::SafeString*>(0x0214f4e0u, this);
+        rigid_name->callAssureTermination();
+        const char* rigid_cstr = rigid_name->cstr();
+        mRigidBodyName_s.callAssureTermination();
+        void* body =
+            botw::abi::call<void*>(0x037a7f44u, actor, rigid_cstr, mRigidBodyName_s.cstr());
+        if (body != nullptr) {
+            botw::abi::call<void>(0x0214f5ccu, this, detail::readPtr(body, 0x68));
+        }
+        return;
+    }
+
+    void* collision_info = detail::readPtr(actor, 0x3a0);
+    if (collision_info == nullptr)
+        return;
+
+    mCollisionInfoName_s.callAssureTermination();
+    botw::GuestLocal<sead::SafeString> key(mCollisionInfoName_s.cstr());
+    const s32 idx = botw::abi::call<s32>(0x034bc978u, collision_info, key.ptr());
+    void* entry = nullptr;
+    if (idx >= 0 && static_cast<u32>(idx) < detail::readField<u32>(collision_info, 0x30)) {
+        void* entries = detail::readPtr(collision_info, 0x38);
+        entry = detail::readPtr(entries, idx * 4);
+    }
+    botw::abi::call<void>(0x0214f5ccu, this, entry);
+}
+
 void DamageField::leave_() {
     if (detail::readBool(*detail::ptrOf(mIsUseCollisionInfo_s)))
         return;
@@ -89,6 +119,7 @@ BOTW_EXPORT(0x0214fa78, &DamageField::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0214f484, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0214f4d8, &DamageField::init_);
 BOTW_EXPORT(0x0214f508, &DamageField::enter_);
+BOTW_EXPORT(0x0214f6d4, &DamageField::calc_);
 BOTW_EXPORT(0x0214f7f0, &DamageField::leave_);
 BOTW_EXPORT(0x0214f89c, &DamageField::loadParams_);
 

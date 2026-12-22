@@ -1,7 +1,10 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBattleHover.h"
 
+#include <cmath>
+
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionMath.h"
 
 namespace uking::action {
 
@@ -29,10 +32,43 @@ void BattleHover::loadParams_() {
 void BattleHover::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
     botw::abi::call<void>(0x0229fce0u, this);
-    botw::abi::call<void>(0x02b7f998u, detail::fieldPtr(this, 0x4c), detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02b7f998u, mTurnCtrl, detail::ptrOf(mActor));
+}
+
+void BattleHover::calc_() {
+    botw::abi::call<void>(0x0229fe08u, this);
+
+    void* actor = detail::ptrOf(mActor);
+    const f32 ax = detail::readField<f32>(actor, 0x204);
+    const f32 ay = detail::readField<f32>(actor, 0x214);
+    const f32 az = detail::readField<f32>(actor, 0x224);
+
+    const sead::Vector3f* target = detail::ptrOf(mTargetPos_d);
+    botw::GuestLocal<sead::Vector3f> dir;
+    dir->x = static_cast<f32>(target->x) - ax;
+    dir->y = static_cast<f32>(target->y) - ay;
+    dir->z = static_cast<f32>(target->z) - az;
+
+    const f32 dx = static_cast<f32>(dir->x);
+    const f32 dy = static_cast<f32>(dir->y);
+    const f32 dz = static_cast<f32>(dir->z);
+    const f32 len_sq = std::fmaf(dz, dz, std::fmaf(dx, dx, dy * dy));
+    if (len_sq > 0.0f) {
+        const f32 inv = detail::rsqrtFast(len_sq);
+        dir->x = dx * inv;
+        dir->y = dy * inv;
+        dir->z = dz * inv;
+    }
+
+    botw::abi::call<void>(0x02b7f8a0u, mTurnCtrl, actor);
+    const f32 rot_speed = static_cast<f32>(*detail::ptrOf(mRotSpeed_s));
+    botw::abi::call<void>(0x02b80f50u, mTurnCtrl, dir.ptr(), detail::globalPtr(0x10549de8u), 1u,
+                          rot_speed);
+    botw::abi::call<void>(0x02b81574u, mTurnCtrl, actor);
 }
 
 BOTW_EXPORT(0x0210e944, &BattleHover::enter_);
+BOTW_EXPORT(0x0210e97c, &BattleHover::calc_);
 BOTW_EXPORT(0x0210eaa4, &BattleHover::loadParams_);
 BOTW_EXPORT(0x0210e940, &BattleHover::init_);
 BOTW_EXPORT(0x0210eaa0, &BattleHover::leave_);
