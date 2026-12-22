@@ -2,8 +2,25 @@
 #include "Game/Actor/Action/actionOpenDungeonSmallTitleSetLabel.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+OpenDungeonSmallTitleSetLabel*
+OpenDungeonSmallTitleSetLabel::construct(OpenDungeonSmallTitleSetLabel* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<OpenDungeonSmallTitleSetLabel*>(detail::allocObject(0x28u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1008b878u);
+    for (s32 off = 0x10; off < 0x28; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    return self;
+}
 
 void OpenDungeonSmallTitleSetLabel::calc_() {
     if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0)
@@ -34,6 +51,7 @@ bool OpenDungeonSmallTitleSetLabel::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1008b7acu>>(type);
 }
 
+BOTW_EXPORT(0x023482c8, &OpenDungeonSmallTitleSetLabel::construct);
 BOTW_EXPORT(0x023483c4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0234863c, &OpenDungeonSmallTitleSetLabel::calc_);
 BOTW_EXPORT(0x023486dc, &OpenDungeonSmallTitleSetLabel::loadParams_);

@@ -2,8 +2,37 @@
 #include "Game/Actor/AI/aiLifted.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
+
+Lifted* Lifted::construct(Lifted* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<Lifted*>(detail::allocObject(0x60u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1011f504u);
+    detail::writeField<u32>(self, 0x20, 0u);
+    detail::writeField<u32>(self, 0x24, 0u);
+    detail::writeField<u8>(self, 0x28, 0u);
+
+    detail::writeField<u32>(self, 0x4c, 0x1011f3ccu);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x2c));
+    detail::writeField<u32>(self, 0x38, 0xffffffffu);
+    detail::writeField<u32>(self, 0x3c, 0xffffffffu);
+    detail::writeField<u32>(self, 0x40, 0u);
+    detail::writeField<u32>(self, 0x44, 0u);
+    detail::writeField<u8>(self, 0x48, 0u);
+
+    detail::writeField<u32>(self, 0x4c, 0x1011f3ecu);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x50));
+    detail::writeField<u32>(self, 0x5c, 0u);
+    return self;
+}
 
 bool Lifted::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -36,6 +65,7 @@ void Lifted::enter_(ksys::act::ai::InlineParamPack*) {
 
 void Lifted::loadParams_() { getStaticParam(&mIsGetItem_s, "IsGetItem"); }
 
+BOTW_EXPORT(0x0272d584, &Lifted::construct);
 BOTW_EXPORT(0x0272e630, &Lifted::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0272d724, &Lifted::enter_);
 BOTW_EXPORT(0x0272e224, &Lifted::loadParams_);

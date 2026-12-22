@@ -7,6 +7,7 @@ namespace uking::action {
 
 class PriestBossClonesSpawn : public ksys::act::ai::Action {
   public:
+    static PriestBossClonesSpawn* construct(PriestBossClonesSpawn* self, const InitArg* arg);
     void calc_();
     void leave_();
     bool init_(sead::Heap* heap);

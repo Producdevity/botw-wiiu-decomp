@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class KakarikoKokkoTimeline : public ksys::act::ai::Ai {
   public:
+    static KakarikoKokkoTimeline* construct(KakarikoKokkoTimeline* self, const InitArg* arg);
+
     void loadParams_();
 
     void leave_();

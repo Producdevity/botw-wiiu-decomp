@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 #include "Game/Actor/Action/actionMath.h"
 
 namespace uking::action {
@@ -29,6 +30,23 @@ void normalizeVec3(sead::Vector3f& v) {
 }
 
 } // namespace
+
+SiteBossSwordMove* SiteBossSwordMove::construct(SiteBossSwordMove* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<SiteBossSwordMove*>(detail::allocObject(0x90u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x100a5990u);
+    for (s32 off = 0x10; off <= 0x34; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    const u32 init_val = detail::readGlobal<u32>(0x100a58c4u);
+    for (s32 off = 0x38; off <= 0x58; off += 4)
+        detail::writeField<u32>(self, off, init_val);
+    detail::writeField<u8>(self, 0x5c, 0u);
+    return self;
+}
 
 void SiteBossSwordMove::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -296,6 +314,7 @@ void SiteBossSwordMove::leave_() {
     }
 }
 
+BOTW_EXPORT(0x023e07ec, &SiteBossSwordMove::construct);
 BOTW_EXPORT(0x023e09b0, &SiteBossSwordMove::isFinished);
 BOTW_EXPORT(0x023e0bf4, &SiteBossSwordMove::enter_);
 BOTW_EXPORT(0x023e10d4, &SiteBossSwordMove::calc_);

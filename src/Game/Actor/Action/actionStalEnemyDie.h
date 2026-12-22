@@ -7,6 +7,7 @@ namespace uking::action {
 
 class StalEnemyDie : public ksys::act::ai::Action {
   public:
+    static StalEnemyDie* construct(StalEnemyDie* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
@@ -21,6 +22,7 @@ class StalEnemyDie : public ksys::act::ai::Action {
     sead::SafeString mASName_s{};
     sead::SafeString mPosBaseRagdollName_s{};
     sead::SafeString mEnableConstraintName_s{};
+    BOTW_PAD(0x40, 0x14);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(StalEnemyDie, mTime_s, 0x10);
@@ -33,6 +35,6 @@ class StalEnemyDie : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(StalEnemyDie, mEnableConstraintName_s, 0x38);
     }
 };
-BOTW_CHECK_SIZE(StalEnemyDie, 0x40);
+BOTW_CHECK_SIZE(StalEnemyDie, 0x54);
 
 } // namespace uking::action

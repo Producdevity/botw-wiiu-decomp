@@ -7,6 +7,9 @@ namespace uking::action {
 
 class WizzrobeSummon : public ksys::act::ai::Action {
   public:
+    static WizzrobeSummon* construct(WizzrobeSummon* self, const InitArg* arg);
+    static void destroy(WizzrobeSummon* self, u32 flags);
+
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();

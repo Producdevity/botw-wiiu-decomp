@@ -2,8 +2,44 @@
 #include "Game/Actor/Action/actionForceRagdollOffFreeze.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+void ForceRagdollOffFreeze::destroy(ForceRagdollOffFreeze* self, u32 flags) {
+    if (!self)
+        return;
+
+    detail::writeField<u32>(self, 0x0c, 0x1004a0b0u);
+    void* slot = detail::readPtr(self, 0x44);
+    if (slot != nullptr) {
+        void* unit = detail::readPtr(slot, 0x00);
+        if (detail::readGlobal<u32>(0x10487b54u) == 0u) {
+            detail::writeGlobal<u32>(0x10487b54u, 1u);
+            detail::writeGlobal<u32>(0x10488774u, 0x1004a078u);
+        }
+        if (unit != nullptr &&
+            detail::vcallAt<u32>(unit, 0x00, 0x0c, detail::globalPtr<u8>(0x10488774u)) == 0u) {
+            unit = nullptr;
+        }
+        if (unit != nullptr) {
+            s32 ref_count = detail::readField<s32>(unit, 0x80);
+            if (ref_count > 0) {
+                --ref_count;
+                detail::writeField<s32>(unit, 0x80, ref_count);
+                if (ref_count <= 0) {
+                    detail::writeField<u32>(slot, 0x00, 0u);
+                    detail::vcallAt<void>(unit, 0x00, 0x1c, 3u);
+                }
+            }
+        }
+        detail::writeField<u32>(self, 0x44, 0u);
+    }
+
+    botw::abi::call<void>(0x022319d8u, self, 0u);
+    if ((flags & 1u) != 0u)
+        detail::freeObject(self);
+}
 
 bool ForceRagdollOffFreeze::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -1379,6 +1415,7 @@ void ForceRagdollOffFreeze::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+BOTW_EXPORT(0x021df270, &ForceRagdollOffFreeze::destroy);
 BOTW_EXPORT(0x021df5d8, &ForceRagdollOffFreeze::enter_);
 BOTW_EXPORT(0x021df720, &ForceRagdollOffFreeze::loadParams_);
 BOTW_EXPORT(0x021df718, &ForceRagdollOffFreeze::calc_);

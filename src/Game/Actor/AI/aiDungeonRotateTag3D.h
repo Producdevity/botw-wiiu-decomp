@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class DungeonRotateTag3D : public ksys::act::ai::Ai {
   public:
+    static DungeonRotateTag3D* construct(DungeonRotateTag3D* self, const InitArg* arg);
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

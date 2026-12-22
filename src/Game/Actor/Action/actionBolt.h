@@ -7,6 +7,7 @@ namespace uking::action {
 
 class Bolt : public ksys::act::ai::Action {
   public:
+    static Bolt* construct(Bolt* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();

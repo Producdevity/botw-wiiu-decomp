@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class HorseRideChargeAttack : public ksys::act::ai::Ai {
   public:
+    static HorseRideChargeAttack* construct(HorseRideChargeAttack* self, const InitArg* arg);
+
     void loadParams_();
 
     bool init_(sead::Heap* heap);

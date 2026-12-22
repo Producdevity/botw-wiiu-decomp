@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NpcMoveToAnchor : public ksys::act::ai::Ai {
   public:
+    static NpcMoveToAnchor* construct(NpcMoveToAnchor* self, const InitArg* arg);
     void loadParams_();
 
     bool init_(sead::Heap* heap);

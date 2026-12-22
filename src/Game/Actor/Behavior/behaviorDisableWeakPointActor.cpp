@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Behavior/behaviorDisableWeakPointActor.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::behavior {
 
 namespace {
@@ -15,6 +17,34 @@ BOTW_CHECK_OFFSET(EnemyPartsView, mVtable, 0xe8);
 BOTW_CHECK_OFFSET(EnemyPartsView, mPartsHolder, 0xbf0);
 #endif
 } // namespace
+
+DisableWeakPointActor* DisableWeakPointActor::construct(DisableWeakPointActor* self,
+                                                        const InitArg* arg) {
+    if (!self) {
+        self = static_cast<DisableWeakPointActor*>(action::detail::allocObject(0x3cu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x030ff6a0u, self, arg);
+    action::detail::writeField<u32>(self, 0x10, 0x1017b1d0u);
+    action::detail::writeField<u32>(self, 0x14, 0x10263a00u);
+    action::detail::writeField<u32>(self, 0x18, 0x10263910u);
+
+    const u32 actor_raw = action::detail::readField<u32>(self, 0x00);
+    action::detail::writeField<u32>(self, 0x28, 0x1017b134u);
+    action::detail::writeField<u8>(self, 0x24, 0u);
+    action::detail::writeField<u32>(self, 0x20, 0x0800002fu);
+    action::detail::writeField<u32>(self, 0x1c, actor_raw + 0x3d4u);
+    action::detail::writeField<u32>(self, 0x28, 0x1017b17cu);
+
+    const u32 actor_raw_second = action::detail::readField<u32>(self, 0x00);
+    action::detail::writeField<u32>(self, 0x38, 0x1017b134u);
+    action::detail::writeField<u8>(self, 0x34, 0u);
+    action::detail::writeField<u32>(self, 0x30, 0x08000030u);
+    action::detail::writeField<u32>(self, 0x2c, actor_raw_second + 0x3d4u);
+    action::detail::writeField<u32>(self, 0x38, 0x1017b194u);
+    return self;
+}
 
 void DisableWeakPointActor::enter() {
 #if BOTW_GUEST_LAYOUT
@@ -56,6 +86,7 @@ void DisableWeakPointActor::leave() {
 #endif
 }
 
+BOTW_EXPORT(0x029b7120, &DisableWeakPointActor::construct);
 BOTW_EXPORT(0x029b728c, &DisableWeakPointActor::enter);
 BOTW_EXPORT(0x029b7348, &DisableWeakPointActor::leave);
 

@@ -2,8 +2,27 @@
 #include "Game/Actor/Action/actionBackseatKorokWait.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+BackseatKorokWait* BackseatKorokWait::construct(BackseatKorokWait* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<BackseatKorokWait*>(detail::allocObject(0x3cu));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1001fdacu);
+    detail::writeField<u32>(self, 0x10, 0u);
+    detail::writeField<u32>(self, 0x14, 0u);
+    for (s32 off = 0x18; off < 0x38; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    detail::writeField<u8>(self, 0x38, 0u);
+    return self;
+}
 
 bool BackseatKorokWait::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -60,6 +79,7 @@ bool BackseatKorokWait::init_(sead::Heap* heap) {
     }
 }
 
+BOTW_EXPORT(0x020f9ac0, &BackseatKorokWait::construct);
 BOTW_EXPORT(0x020f9c28, &BackseatKorokWait::init_);
 BOTW_EXPORT(0x020fa800, &BackseatKorokWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020f9bd4, &ksys::act::ai::ActionBase::destroyActionDefault);

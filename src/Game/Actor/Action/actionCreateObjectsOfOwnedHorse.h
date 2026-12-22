@@ -7,6 +7,9 @@ namespace uking::action {
 
 class CreateObjectsOfOwnedHorse : public ksys::act::ai::Action {
   public:
+    static CreateObjectsOfOwnedHorse* construct(CreateObjectsOfOwnedHorse* self,
+                                                const InitArg* arg);
+
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

@@ -5,9 +5,39 @@
 #include <cstring>
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 #include "Game/Actor/Action/actionMath.h"
 
 namespace uking::action {
+
+SwarmLevelFlyMove* SwarmLevelFlyMove::construct(SwarmLevelFlyMove* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<SwarmLevelFlyMove*>(detail::allocObject(0x114u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x022e15e8u, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x100ac640u);
+    detail::writeField<u32>(self, 0xd4, 0u);
+    detail::writeField<u32>(self, 0xd8, 0u);
+    detail::writeField<u32>(self, 0xdc, 0u);
+    detail::writeField<u32>(self, 0xe0, 0u);
+    detail::writeField<u32>(self, 0xe4, 0x10263a00u);
+    detail::writeField<u32>(self, 0xe8, 0x10263910u);
+
+    const u32 init_val = detail::readGlobal<u32>(0x100ac5b0u);
+    detail::writeField<u32>(self, 0xec, init_val);
+    detail::writeField<u32>(self, 0xf0, init_val);
+    detail::writeField<u32>(self, 0xf4, init_val);
+    detail::writeField<u8>(self, 0xf8, 1u);
+    detail::writeField<u32>(self, 0xfc, init_val);
+    detail::writeField<u32>(self, 0x100, init_val);
+    detail::writeField<u32>(self, 0x104, init_val);
+    detail::writeField<u32>(self, 0x108, init_val);
+    detail::writeField<u32>(self, 0x10c, 0u);
+    detail::writeField<u32>(self, 0x110, 0u);
+    return self;
+}
 
 void SwarmLevelFlyMove::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x022e1ae0u, this, params);
@@ -218,6 +248,7 @@ void SwarmLevelFlyMove::loadParams_() {
     getStaticParam(&mMaterialAnimName_s, "MaterialAnimName");
 }
 
+BOTW_EXPORT(0x0240c968, &SwarmLevelFlyMove::construct);
 BOTW_EXPORT(0x0240cb2c, &SwarmLevelFlyMove::enter_);
 BOTW_EXPORT(0x0240cd78, &SwarmLevelFlyMove::calc_);
 BOTW_EXPORT(0x0240d254, &SwarmLevelFlyMove::loadParams_);

@@ -7,6 +7,8 @@ namespace uking::action {
 
 class SwarmLevelFlyMove : public ksys::act::ai::Action {
   public:
+    static SwarmLevelFlyMove* construct(SwarmLevelFlyMove* self, const InitArg* arg);
+
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();

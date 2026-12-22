@@ -7,6 +7,7 @@ namespace uking::action {
 
 class EventBind : public ksys::act::ai::Action {
   public:
+    static EventBind* construct(EventBind* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();

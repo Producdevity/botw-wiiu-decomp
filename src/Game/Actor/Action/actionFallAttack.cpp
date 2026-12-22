@@ -2,8 +2,32 @@
 #include "Game/Actor/Action/actionFallAttack.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+FallAttack* FallAttack::construct(FallAttack* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<FallAttack*>(detail::allocObject(0x48u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x10045e8cu);
+    detail::writeField<u32>(self, 0x10, 0u);
+    detail::writeField<u32>(self, 0x14, 0u);
+    detail::writeField<u32>(self, 0x18, 0u);
+    for (s32 off = 0x1c; off <= 0x24; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    detail::writeField<u32>(self, 0x2c, detail::readGlobal<u32>(0x10045e30u));
+    for (s32 off = 0x30; off <= 0x3c; off += 4)
+        detail::writeField<u32>(self, off, 0u);
+    detail::writeField<u32>(self, 0x40, 0x101b21bcu);
+    detail::writeField<u8>(self, 0x44, 0u);
+    return self;
+}
 
 namespace {
 
@@ -147,6 +171,7 @@ void FallAttack::calc_() {
     }
 }
 
+BOTW_EXPORT(0x021cf6f8, &FallAttack::construct);
 BOTW_EXPORT(0x021cf8bc, &FallAttack::isFinished);
 BOTW_EXPORT(0x021cfaf0, &FallAttack::calc_);
 BOTW_EXPORT(0x021cffb4, &FallAttack::loadParams_);

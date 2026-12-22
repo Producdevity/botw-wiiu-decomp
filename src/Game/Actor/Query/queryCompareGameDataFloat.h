@@ -8,6 +8,7 @@ namespace uking::query {
 
 class CompareGameDataFloat : public ksys::act::ai::Query {
   public:
+    static CompareGameDataFloat* construct(CompareGameDataFloat* self, const InitArg* arg);
     s32 doQuery();
     void loadParams();
     void loadParams(const evfl::QueryArg& arg);

@@ -2,8 +2,25 @@
 #include "Game/Actor/Action/actionOpenDungeonTitleSetLabel.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+OpenDungeonTitleSetLabel* OpenDungeonTitleSetLabel::construct(OpenDungeonTitleSetLabel* self,
+                                                              const InitArg* arg) {
+    if (!self) {
+        self = static_cast<OpenDungeonTitleSetLabel*>(detail::allocObject(0x28u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1008bc04u);
+    for (s32 off = 0x10; off <= 0x20; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+    return self;
+}
 
 void OpenDungeonTitleSetLabel::loadParams_() {
     getStaticParam(&mMstxt_s, "Mstxt");
@@ -40,6 +57,7 @@ void OpenDungeonTitleSetLabel::calc_() {
     detail::setFinished(this);
 }
 
+BOTW_EXPORT(0x02349cec, &OpenDungeonTitleSetLabel::construct);
 BOTW_EXPORT(0x0234a064, &OpenDungeonTitleSetLabel::calc_);
 BOTW_EXPORT(0x02349de8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0234a104, &OpenDungeonTitleSetLabel::loadParams_);

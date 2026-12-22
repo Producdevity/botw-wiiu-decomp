@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NewMannequinRoot : public ksys::act::ai::Ai {
   public:
+    static NewMannequinRoot* construct(NewMannequinRoot* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

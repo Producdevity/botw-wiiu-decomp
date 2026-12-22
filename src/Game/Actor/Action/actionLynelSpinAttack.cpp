@@ -5,6 +5,36 @@
 
 namespace uking::action {
 
+LynelSpinAttack* LynelSpinAttack::construct(LynelSpinAttack* self, const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<LynelSpinAttack*>(0x0308e578u, 0x74u);
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x022285c4u, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1007b554u);
+    self->mMinLoopTime_s = nullptr;
+    self->mLoopEndAngle_s = nullptr;
+    for (s32 off = 0x44; off <= 0x54; off += 8) {
+        detail::writeField<u32>(self, off, 0x10263a00u);
+        detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+#if !BOTW_GUEST_LAYOUT
+    self->mStartASName_s.mStringTop = "";
+    self->mLoopASName_s.mStringTop = "";
+    self->mEndASName_s.mStringTop = "";
+#endif
+    self->mTargetPos_d = nullptr;
+
+    const u32 f_val = detail::readGlobal<u32>(0x1007b4e0u);
+    detail::writeField<u32>(self, 0x60, f_val);
+    detail::writeField<u32>(self, 0x64, f_val);
+    detail::writeField<u32>(self, 0x68, f_val);
+    detail::writeField<u32>(self, 0x70, 0u);
+    detail::writeField<u32>(self, 0x6c, 0u);
+    return self;
+}
+
 void LynelSpinAttack::loadParams_() {
     botw::abi::call<void>(0x02228684u, this); // base::loadParams_
     getStaticParam(&mMinLoopTime_s, "MinLoopTime");
@@ -41,6 +71,7 @@ void LynelSpinAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::writeField<u32>(this, 0x6c, static_cast<u32>(0u));
 }
 
+BOTW_EXPORT(0x022eea10, &LynelSpinAttack::construct);
 BOTW_EXPORT(0x022eec28, &LynelSpinAttack::enter_);
 BOTW_EXPORT(0x022eeb8c, &LynelSpinAttack::init_);
 BOTW_EXPORT(0x022ef18c, &LynelSpinAttack::leave_);

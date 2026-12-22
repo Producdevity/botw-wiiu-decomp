@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class SandwormNoticeSound : public ksys::act::ai::Ai {
   public:
+    static SandwormNoticeSound* construct(SandwormNoticeSound* self, const InitArg* arg);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();

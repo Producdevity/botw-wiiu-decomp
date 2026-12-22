@@ -8,6 +8,8 @@ namespace uking::behavior {
 
 class DisableWeakPointActor : public ksys::act::ai::Behavior {
   public:
+    static DisableWeakPointActor* construct(DisableWeakPointActor* self, const InitArg* arg);
+
     void enter();
     void leave();
 

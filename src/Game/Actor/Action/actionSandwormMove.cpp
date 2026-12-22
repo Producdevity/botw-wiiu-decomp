@@ -2,8 +2,39 @@
 #include "Game/Actor/Action/actionSandwormMove.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+void SandwormMove::destroy(SandwormMove* self, u32 flags) {
+    if (!self)
+        return;
+
+    detail::writeField<u32>(self, 0x0c, 0x10097e90u);
+    void* holder = detail::readPtr(self, 0xb4);
+    if (holder != nullptr) {
+        void* obj = detail::readPtr(holder, 0x00);
+        using TargetTypeNode =
+            sead::RuntimeTypeInfo::TypeNode<0x104877e8u, 0x104877e4u, 0x10097dd4u>;
+        const auto* target_type = TargetTypeNode::get();
+        if (obj != nullptr && detail::vcallAt<u32>(obj, 0x00, 0x0c, target_type) != 0u) {
+            s32 ref_count = detail::readField<s32>(obj, 0xac);
+            if (ref_count > 0) {
+                --ref_count;
+                detail::writeField<s32>(obj, 0xac, ref_count);
+                if (ref_count <= 0) {
+                    detail::writeField<u32>(holder, 0x00, 0u);
+                    detail::vcallAt<void>(obj, 0x00, 0x1c, 3u);
+                }
+            }
+        }
+        detail::writeField<u32>(self, 0xb4, 0u);
+    }
+
+    botw::abi::call<void>(0x0230078cu, self, 0u);
+    if ((flags & 1u) != 0u)
+        detail::freeObject(self);
+}
 
 bool SandwormMove::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -399,6 +430,7 @@ bool SandwormMove::isChangeable() const {
     return (((val_2 >> 2u) & 1u)) != 0;
 }
 
+BOTW_EXPORT(0x02395bc0, &SandwormMove::destroy);
 BOTW_EXPORT(0x02395cdc, &SandwormMove::init_);
 BOTW_EXPORT(0x02396488, &SandwormMove::isChangeable);
 BOTW_EXPORT(0x0239636c, &SandwormMove::loadParams_);

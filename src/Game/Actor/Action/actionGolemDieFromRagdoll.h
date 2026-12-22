@@ -7,6 +7,8 @@ namespace uking::action {
 
 class GolemDieFromRagdoll : public ksys::act::ai::Action {
   public:
+    static GolemDieFromRagdoll* construct(GolemDieFromRagdoll* self, const InitArg* arg);
+
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

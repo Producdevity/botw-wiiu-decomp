@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class PriestBossBlowoffReadyReaction : public ksys::act::ai::Ai {
   public:
+    static PriestBossBlowoffReadyReaction* construct(PriestBossBlowoffReadyReaction* self,
+                                                     const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

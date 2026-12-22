@@ -7,6 +7,9 @@ namespace uking::ai {
 
 class EscapeOppositeToTargetInWater : public ksys::act::ai::Ai {
   public:
+    static EscapeOppositeToTargetInWater* construct(EscapeOppositeToTargetInWater* self,
+                                                    const InitArg* arg);
+
     void loadParams_();
 
     bool init_(sead::Heap* heap);

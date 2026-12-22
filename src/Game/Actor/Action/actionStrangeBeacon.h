@@ -7,6 +7,7 @@ namespace uking::action {
 
 class StrangeBeacon : public ksys::act::ai::Action {
   public:
+    static StrangeBeacon* construct(StrangeBeacon* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();

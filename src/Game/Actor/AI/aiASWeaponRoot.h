@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class ASWeaponRoot : public ksys::act::ai::Ai {
   public:
+    static ASWeaponRoot* construct(ASWeaponRoot* self, const InitArg* arg);
+
     void loadParams_();
 
     bool init_(sead::Heap* heap);

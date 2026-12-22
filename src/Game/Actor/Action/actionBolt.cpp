@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionBolt.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -13,6 +14,26 @@ struct BoltMsgPayload {
 BOTW_CHECK_SIZE(BoltMsgPayload, 0x10);
 
 } // namespace
+
+Bolt* Bolt::construct(Bolt* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<Bolt*>(detail::allocObject(0x44u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x10026b1cu);
+    detail::writeField<u32>(self, 0x10, 0u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x14));
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x20));
+    detail::writeField<u32>(self, 0x2c, 0xffffffffu);
+    detail::writeField<u32>(self, 0x30, 0xffffffffu);
+    detail::writeField<u32>(self, 0x34, 0u);
+    detail::writeField<u32>(self, 0x38, 0u);
+    detail::writeField<u8>(self, 0x3c, 0u);
+    detail::writeField<u32>(self, 0x40, 0x10026adcu);
+    return self;
+}
 
 bool Bolt::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -41,6 +62,7 @@ bool Bolt::handleMessage_(const ksys::Message& message) {
     return true;
 }
 
+BOTW_EXPORT(0x0211cca8, &Bolt::construct);
 BOTW_EXPORT(0x0211d2d8, &Bolt::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0211ce64, &Bolt::init_);
 BOTW_EXPORT(0x0211d0e8, &Bolt::leave_);

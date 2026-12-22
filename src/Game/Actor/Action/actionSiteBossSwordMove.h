@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SiteBossSwordMove : public ksys::act::ai::Action {
   public:
+    static SiteBossSwordMove* construct(SiteBossSwordMove* self, const InitArg* arg);
     bool isFinished() const;
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();

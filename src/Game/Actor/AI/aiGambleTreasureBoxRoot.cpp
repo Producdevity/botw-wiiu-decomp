@@ -1,8 +1,11 @@
 #include "Game/Actor/AI/aiGambleTreasureBoxRoot.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -16,6 +19,32 @@ BOTW_CHECK_OFFSET(FlagMgrView, sub710, 0x710);
 BOTW_CHECK_OFFSET(FlagMgrView, flag714, 0x714);
 
 } // namespace
+
+GambleTreasureBoxRoot* GambleTreasureBoxRoot::construct(GambleTreasureBoxRoot* self,
+                                                        const InitArg* arg) {
+    if (!self) {
+        self = static_cast<GambleTreasureBoxRoot*>(detail::allocObject(0x54u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x037b7cf0u, self, arg);
+    detail::writeField<u32>(self, 0x20, 0u);
+    detail::writeField<u32>(self, 0x24, 0u);
+    detail::writeField<u32>(self, 0x0c, 0x100fb1f8u);
+
+    detail::writeField<u32>(self, 0x48, 0x100faef8u);
+    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x28));
+    detail::writeField<u32>(self, 0x3c, 0u);
+    detail::writeField<u32>(self, 0x40, 0u);
+    detail::writeField<u32>(self, 0x38, 0xffffffffu);
+    detail::writeField<u32>(self, 0x34, 0xffffffffu);
+    detail::writeField<u8>(self, 0x44, 0u);
+    detail::writeField<u8>(self, 0x50, 0u);
+    detail::writeField<u32>(self, 0x4c, 0x01800005u);
+    detail::writeField<u32>(self, 0x48, 0x101ad020u);
+    detail::writeField<u32>(self, 0x48, 0x101ad478u);
+    return self;
+}
 
 void GambleTreasureBoxRoot::calc_() {
     auto* actor = rawPtr(mActor);
@@ -71,6 +100,7 @@ bool GambleTreasureBoxRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100faec8u>>(type);
 }
 
+BOTW_EXPORT(0x0262b000, &GambleTreasureBoxRoot::construct);
 BOTW_EXPORT(0x0262b2cc, &GambleTreasureBoxRoot::calc_);
 BOTW_EXPORT(0x0262bd38, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0262bd74, &aiPostLeave);

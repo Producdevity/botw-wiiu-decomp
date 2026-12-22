@@ -2,8 +2,31 @@
 #include "Game/Actor/Action/actionDamagedTurn.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+DamagedTurn* DamagedTurn::construct(DamagedTurn* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<DamagedTurn*>(detail::allocObject(0x54u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x0379468cu, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x1002e5acu);
+    detail::writeField<u32>(self, 0x10, 0u);
+    detail::writeField<u32>(self, 0x14, 0u);
+    detail::writeField<u32>(self, 0x18, 0u);
+    detail::writeField<u32>(self, 0x1c, 0x10263a00u);
+    detail::writeField<u32>(self, 0x20, 0x10263910u);
+
+    const f32 xy_val = detail::readGlobal<f32>(0x1002e558u);
+    const f32 z_val = detail::readGlobal<f32>(0x1002e55cu);
+    detail::writeField<f32>(self, 0x24, xy_val);
+    detail::writeField<f32>(self, 0x28, xy_val);
+    detail::writeField<f32>(self, 0x2c, z_val);
+    return self;
+}
 
 void DamagedTurn::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -45,6 +68,7 @@ bool DamagedTurn::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002e508u>>(type);
 }
 
+BOTW_EXPORT(0x0214ec00, &DamagedTurn::construct);
 BOTW_EXPORT(0x0214ed18, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0214ed74, &DamagedTurn::enter_);
 BOTW_EXPORT(0x0214f0c4, &DamagedTurn::loadParams_);

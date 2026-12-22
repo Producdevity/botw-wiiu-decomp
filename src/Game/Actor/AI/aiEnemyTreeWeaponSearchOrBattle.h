@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class EnemyTreeWeaponSearchOrBattle : public ksys::act::ai::Ai {
   public:
+    static EnemyTreeWeaponSearchOrBattle* construct(EnemyTreeWeaponSearchOrBattle* self,
+                                                    const InitArg* arg);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

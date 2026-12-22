@@ -7,6 +7,8 @@ namespace uking::ai {
 
 class Lifted : public ksys::act::ai::Ai {
   public:
+    static Lifted* construct(Lifted* self, const InitArg* arg);
+
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();

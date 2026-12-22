@@ -7,6 +7,8 @@ namespace uking::action {
 
 class OpenDungeonTitleSetLabel : public ksys::act::ai::Action {
   public:
+    static OpenDungeonTitleSetLabel* construct(OpenDungeonTitleSetLabel* self, const InitArg* arg);
+
     void calc_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

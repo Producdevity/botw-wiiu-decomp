@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class KeyLockedShutter : public ksys::act::ai::Ai {
   public:
+    static KeyLockedShutter* construct(KeyLockedShutter* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

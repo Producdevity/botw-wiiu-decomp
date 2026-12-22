@@ -1,6 +1,9 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Behavior/behaviorGanonBeastFirstMessage.h"
 
+#include "Game/Actor/Action/actionCommon.h"
+#include "botw/globals.h"
+
 namespace uking::behavior {
 
 namespace {
@@ -19,6 +22,38 @@ BOTW_CHECK_OFFSET(RefObjView, mRefCount, 0x14);
 BOTW_CHECK_SIZE(RefObjView, 0x18);
 #endif
 } // namespace
+
+GanonBeastFirstMessage* GanonBeastFirstMessage::construct(GanonBeastFirstMessage* self,
+                                                          const InitArg* arg) {
+    if (!self) {
+        self = botw::abi::call<GanonBeastFirstMessage*>(
+            0x0308e578u, static_cast<u32>(sizeof(GanonBeastFirstMessage)));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x030ff6a0u, self, arg);
+    action::detail::writeField<u32>(self, 0x10, 0x1017c39cu);
+    for (s32 i = 0; i < 4; ++i)
+        self->mParams[i] = nullptr;
+    self->mResetOnLeaveParam = nullptr;
+    for (s32 off = 0x28; off <= 0x40; off += 8) {
+        action::detail::writeField<u32>(self, off, 0x10263a00u);
+        action::detail::writeField<u32>(self, off + 4, 0x10263910u);
+    }
+#if !BOTW_GUEST_LAYOUT
+    for (s32 i = 0; i < 4; ++i)
+        self->mStrings[i].mStringTop = "";
+#endif
+    self->mMessageCounter = nullptr;
+    self->mParam4c = nullptr;
+    self->mAtvUnitHolder = nullptr;
+    self->mIsActive = 0u;
+    self->mState = 0;
+    self->mInt58 = 0u;
+    action::detail::writeField<u32>(
+        self, 0x54, static_cast<u32>(*botw::global_ptr_at<const be<u32>, 0x1017c2f0u>()));
+    return self;
+}
 
 bool GanonBeastFirstMessage::init_(void* heap) {
 #if BOTW_GUEST_LAYOUT
@@ -191,6 +226,7 @@ void GanonBeastFirstMessage::leave() {
     mIsActive = 0;
 }
 
+BOTW_EXPORT(0x029bc210, &GanonBeastFirstMessage::construct);
 BOTW_EXPORT(0x029bc368, &GanonBeastFirstMessage::destroy);
 BOTW_EXPORT(0x029bc474, &GanonBeastFirstMessage::init_);
 BOTW_EXPORT(0x029bc814, &GanonBeastFirstMessage::enter);

@@ -7,6 +7,7 @@ namespace uking::behavior {
 
 class PlayASWithBurnState : public ksys::act::ai::Behavior {
   public:
+    static PlayASWithBurnState* construct(PlayASWithBurnState* self, const InitArg* arg);
     void enter();
     void calc();
 };

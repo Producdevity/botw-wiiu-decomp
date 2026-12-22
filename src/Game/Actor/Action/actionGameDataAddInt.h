@@ -7,6 +7,8 @@ namespace uking::action {
 
 class GameDataAddInt : public ksys::act::ai::Action {
   public:
+    static GameDataAddInt* construct(GameDataAddInt* self, const InitArg* arg);
+    bool oneShot_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

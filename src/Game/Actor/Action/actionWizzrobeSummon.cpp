@@ -1,7 +1,65 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWizzrobeSummon.h"
 
+#include "Game/Actor/Action/actionGuestHelpers.h"
+
 namespace uking::action {
+
+WizzrobeSummon* WizzrobeSummon::construct(WizzrobeSummon* self, const InitArg* arg) {
+    if (!self) {
+        self = static_cast<WizzrobeSummon*>(detail::allocObject(0xc8u));
+        if (!self)
+            return nullptr;
+    }
+    botw::abi::call<void>(0x02439cd0u, self, arg);
+    detail::writeField<u32>(self, 0x0c, 0x100bdd50u);
+    detail::writeField<u32>(self, 0x84, 0u);
+    detail::writeField<u32>(self, 0x88, 0u);
+    detail::writeField<u32>(self, 0x8c, 0x10263a00u);
+    detail::writeField<u32>(self, 0x90, 0x10263910u);
+    detail::writeField<u32>(self, 0x94, 0u);
+    for (u32 i = 0; i < 12; ++i) {
+        detail::writeField<u32>(self, 0x98 + static_cast<s32>(i * 4u),
+                                detail::readGlobal<u32>(0x10549864u + i * 4u));
+    }
+    return self;
+}
+
+void WizzrobeSummon::destroy(WizzrobeSummon* self, u32 flags) {
+    if (!self)
+        return;
+
+    detail::writeField<u32>(self, 0x0c, 0x100bdd50u);
+    if (detail::readGlobal<u32>(0x104867bcu) == 0u) {
+        detail::writeGlobal<u32>(0x104867bcu, 1u);
+        detail::writeGlobal<u32>(0x104867b8u, 0x100bdcd0u);
+    }
+
+    void* actor = detail::ptrOf(self->mActor);
+    if (actor != nullptr &&
+        detail::vcallAt<u32>(actor, 0xe8, 0x0c, detail::globalPtr<u8>(0x104867b8u)) != 0u) {
+        botw::GuestLocal<sead::FixedSafeString<64>> key_buf{};
+        key_buf->mStringTop = key_buf->mBuffer;
+        detail::writeField<u32>(key_buf.ptr(), 0x04, 0x10263950u);
+        key_buf->mBufferSize = 64;
+        botw::abi::call<void>(0x030b0fbcu, key_buf.ptr());
+        key_buf->mBuffer[0] = static_cast<char>(detail::readGlobal<u8>(0x10263a00u));
+        detail::writeField<u32>(key_buf.ptr(), 0x04, 0x100bdc68u);
+
+        s32 count = static_cast<s32>(*detail::ptrOf(self->mSummonBufferSize_s));
+        for (s32 i = 0; i < count; ++i) {
+            self->mSummonBufferKey_s.callAssureTermination();
+            botw::abi::call<void>(0x030b0e10u, key_buf.ptr(), detail::globalPtr<u8>(0x100bdce0u),
+                                  detail::ptrOf(self->mSummonBufferKey_s.mStringTop), i);
+            botw::abi::call<void>(0x03126cb0u, detail::addOffset(actor, 0xbf0), key_buf.ptr());
+            count = static_cast<s32>(*detail::ptrOf(self->mSummonBufferSize_s));
+        }
+    }
+
+    botw::abi::call<void>(0x030eb73cu, &self->mParams, 2u);
+    if ((flags & 1u) != 0u)
+        detail::freeObject(self);
+}
 
 void WizzrobeSummon::loadParams_() {
     botw::abi::call<void>(0x0243a438u, this); // base::loadParams_
@@ -31,6 +89,8 @@ void WizzrobeSummon::enter_(ksys::act::ai::InlineParamPack* params) {
 void WizzrobeSummon::calc_() { botw::abi::tail_call<void>(0x0243a148u, this); }
 void WizzrobeSummon::leave_() { botw::abi::tail_call<void>(0x0243a434u, this); }
 
+BOTW_EXPORT(0x0246af1c, &WizzrobeSummon::construct);
+BOTW_EXPORT(0x0246b010, &WizzrobeSummon::destroy);
 BOTW_EXPORT(0x0246b2d8, &WizzrobeSummon::enter_);
 BOTW_EXPORT(0x0246b2dc, &WizzrobeSummon::calc_);
 BOTW_EXPORT(0x0246b2e0, &WizzrobeSummon::leave_);
