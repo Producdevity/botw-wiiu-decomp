@@ -247,6 +247,7 @@ class ActionBase {
 #endif
     }
 
+    // Calls a ParamPack member function that takes (value, key), i.e. a parameter getter or setter.
     static bool invokeParamPackGetter(const ParamPack* pack, void* value,
                                       const sead::SafeString* key, s16 delta, s16 idx,
                                       u32 fn_word) {
@@ -308,6 +309,33 @@ class ActionBase {
             *static_cast<be<u32>*>(value) = *static_cast<const be<u32>*>(default_value);
         }
         return false;
+    }
+
+    // Shared implementation for all Wii U ActionBase::setDynamicParamImpl<T> instantiations.
+    // Sets the parameter on this action and on every active child; true if any of them has it.
+    template <u32 SelfAddr>
+    bool setDynamicParamImpl(void* value, const sead::SafeString* key, const GhsPmf* setter) const {
+        const s16 idx = setter->index;
+        const u32 fn_word = setter->fn_or_vptr_off;
+        const s16 delta = setter->delta;
+        bool found = false;
+        const ActionBase* action = this;
+        do {
+            if (action->mFlags.isOn(Flag_80)) {
+                const s32 count = action->vcallGetNumChildren();
+                for (s32 i = 0; i < count; ++i) {
+                    ActionBase* child = action->vcallGetChild(i);
+                    botw::GuestLocal<GhsPmf> pmf_copy(*setter);
+                    found |= botw::abi::call<bool>(SelfAddr, child, value, key, pmf_copy.ptr());
+                }
+                break;
+            }
+            found |= invokeParamPackGetter(&action->mParams, value, key, delta, idx, fn_word);
+            if (action->mFlags.isOff(Flag_DynamicParamChild))
+                break;
+            action = action->vcallGetCurrentChild();
+        } while (action);
+        return found;
     }
 
     template <AIDefParamType Type, typename T>
