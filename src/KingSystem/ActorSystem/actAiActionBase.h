@@ -1,8 +1,11 @@
 // Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
 #pragma once
 
+#include <type_traits>
+
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
+#include "botw/globals.h"
 #include "container/seadBuffer.h"
 #include "math/seadVector.h"
 #include "prim/seadBitFlag.h"
@@ -215,6 +218,61 @@ class ActionBase {
         if ((flags & 1u) != 0u)
             botw::abi::call<void>(kOperatorDelete, self);
     }
+
+    // Calls the virtual function whose pointer is at the given byte offset in the vtable.
+    template <typename R, typename... Args>
+    R callVirtual(u32 vtable_offset, const Args&... args) const {
+#if BOTW_GUEST_LAYOUT
+        const u32 fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + vtable_offset);
+        return botw::abi::call<R>(fn, this, args...);
+#else
+        (void)vtable_offset;
+        ((void)args, ...);
+        if constexpr (!std::is_void_v<R>)
+            return R{};
+#endif
+    }
+
+    static ActionBase* construct(ActionBase* self, const InitArg& arg);
+
+    bool init(sead::Heap* heap, bool skip_loading_map_or_tree_params);
+    void enter(InlineParamPack* params, const sead::SafeString& context);
+    void leave();
+    // Continues from another instance of the same action.
+    bool takeOver(ActionBase* src, const sead::SafeString& context);
+    bool oneShot(InlineParamPack* params);
+    void applyInlineParams(InlineParamPack* params);
+    void copyParams(InlineParamPack* dest, bool skip_unique) const;
+
+    void updateBehaviorsOnEnter();
+    void updateBehaviorsOnLeave();
+
+    bool handleMessage(const Message& message);
+    bool handleAck(const MessageAck& ack);
+    void sendMessageToBroker(const MesTransceiverId& dest, const MessageType& type,
+                             void* user_data);
+
+    void setFinished();
+    void setFailed();
+
+    ActionType getActionType() const;
+    const char* getName() const;
+    const char* getClassName() const;
+    const char* getDefaultName() const;
+    Action* getCurrentAction();
+    res::GParamList* getGParamList() const;
+
+    void setRootAiFlag(u32 flag) const;
+    void resetRootAiFlag(u32 flag) const;
+    bool isActorDeletedOrDeleting() const;
+
+    template <typename OutPtr>
+    bool getMapUnitParam(OutPtr* value, const sead::SafeString& key) const;
+    template <typename OutPtr>
+    bool getAITreeVariable(OutPtr* value, const sead::SafeString& key) const;
+
+    // Null if the action has no behaviors.
+    const sead::Buffer<u8>* getBehaviorIndices() const;
 
     void logMissingParam(const sead::SafeString& key) const {
         botw::abi::call<void>(kLogMissingParam, this, &key);
