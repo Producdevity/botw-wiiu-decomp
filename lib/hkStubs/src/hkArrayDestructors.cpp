@@ -20,11 +20,10 @@ struct HkArrayBase {
         const u32 cap = mCapacityAndFlags;
         if ((cap & 0x80000000u) == 0u) {
 #if BOTW_GUEST_LAYOUT
-            auto* router_slot = botw::guest_to_host<be<u32>>(kHkMemoryRouterPtrAddr);
-            const u32 router = *router_slot;
-            const u32 vtbl = *botw::guest_to_host<be<u32>>(router);
+            const u32 vtbl = *botw::guest_to_host<be<u32>>(kHkMemoryRouterPtrAddr);
             const u32 free_fn = *botw::guest_to_host<be<u32>>(vtbl + 0x2cu);
-            botw::abi::call<void>(free_fn, kHkMemoryRouterPtrAddr, mData.raw(), cap * elem_size);
+            botw::abi::call<void>(free_fn, kHkMemoryRouterPtrAddr, mData.raw(),
+                                  (cap & 0x3fffffffu) * elem_size);
 #else
             (void)elem_size;
 #endif
@@ -115,11 +114,10 @@ void destroyHkArrayRouter(HkArrayBase* self, u32 flags) {
     const u32 cap = self->mCapacityAndFlags;
     if ((cap & 0x80000000u) == 0u) {
 #if BOTW_GUEST_LAYOUT
-        auto* router_slot = botw::guest_to_host<be<u32>>(RouterAddr);
-        const u32 router = *router_slot;
-        const u32 vtbl = *botw::guest_to_host<be<u32>>(router);
+        const u32 vtbl = *botw::guest_to_host<be<u32>>(RouterAddr);
         const u32 free_fn = *botw::guest_to_host<be<u32>>(vtbl + 0x2cu);
-        botw::abi::call<void>(free_fn, RouterAddr, self->mData.raw(), cap * ElemSize);
+        botw::abi::call<void>(free_fn, RouterAddr, self->mData.raw(),
+                              (cap & 0x3fffffffu) * ElemSize);
 #endif
     }
     self->mData = nullptr;
@@ -148,9 +146,7 @@ void destroyHkObject1ArrayMasked(u8* self, u32 flags) {
         const u32 cap = arr->mCapacityAndFlags;
         if ((cap & 0x80000000u) == 0u) {
 #if BOTW_GUEST_LAYOUT
-            auto* router_slot = botw::guest_to_host<be<u32>>(kHkMemoryRouterPtrAddr);
-            const u32 router = *router_slot;
-            const u32 vtbl = *botw::guest_to_host<be<u32>>(router);
+            const u32 vtbl = *botw::guest_to_host<be<u32>>(kHkMemoryRouterPtrAddr);
             const u32 free_fn = *botw::guest_to_host<be<u32>>(vtbl + 0x2cu);
             botw::abi::call<void>(free_fn, kHkMemoryRouterPtrAddr, arr->mData.raw(),
                                   (cap & 0x3fffffffu) * ElemSize);
@@ -240,9 +236,7 @@ void destroyHkArrayMaskedRouter(u8* self, u32 flags) {
     const u32 cap = arr->mCapacityAndFlags;
     if ((cap & 0x80000000u) == 0u) {
 #if BOTW_GUEST_LAYOUT
-        auto* router_slot = botw::guest_to_host<be<u32>>(RouterPtrAddr);
-        const u32 router = *router_slot;
-        const u32 vtbl = *botw::guest_to_host<be<u32>>(router);
+        const u32 vtbl = *botw::guest_to_host<be<u32>>(RouterPtrAddr);
         const u32 free_fn = *botw::guest_to_host<be<u32>>(vtbl + 0x2cu);
         botw::abi::call<void>(free_fn, RouterPtrAddr, arr->mData.raw(),
                               (cap & 0x3fffffffu) * ElemSize);
@@ -296,9 +290,7 @@ void destroyHkObject2ArrayMasked(u8* self, u32 flags) {
         const u32 cap = arr1->mCapacityAndFlags;
         if ((cap & 0x80000000u) == 0u) {
 #if BOTW_GUEST_LAYOUT
-            auto* router_slot = botw::guest_to_host<be<u32>>(kHkMemoryRouterPtrAddr);
-            const u32 router = *router_slot;
-            const u32 vtbl = *botw::guest_to_host<be<u32>>(router);
+            const u32 vtbl = *botw::guest_to_host<be<u32>>(kHkMemoryRouterPtrAddr);
             const u32 free_fn = *botw::guest_to_host<be<u32>>(vtbl + 0x2cu);
             botw::abi::call<void>(free_fn, kHkMemoryRouterPtrAddr, arr1->mData.raw(),
                                   (cap & 0x3fffffffu) * ElemSize1);
@@ -455,7 +447,7 @@ BOTW_EXPORT(0x03eb0470, &destroyHkArray<4u, 12u>);
 BOTW_EXPORT(0x03ecec94, &destroyHkArray<4u, 12u>);
 BOTW_EXPORT(0x03edabb4, &destroyHkArray<4u, 16u>);
 BOTW_EXPORT(0x03fc2cfc, &destroyHkArray<16u, 12u>);
-BOTW_EXPORT(0x03fc3740, &destroyHkArray<4u, 12u>);
+BOTW_EXPORT(0x03fc3740, &destroyHkArrayRouter<0x105baf50u, 4u, 12u>);
 BOTW_EXPORT(0x03fc9030, &destroyHkArray<4u, 12u>);
 BOTW_EXPORT(0x03fd1fb4, &destroyHkArray<16u, 12u>);
 BOTW_EXPORT(0x03fec37c, &destroyHkArray<16u, 12u>);

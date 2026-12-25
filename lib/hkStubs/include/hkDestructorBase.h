@@ -22,9 +22,7 @@ struct HkArrayBase {
         const u32 cap = mCapacityAndFlags;
         if ((cap & 0x80000000u) == 0u) {
 #if BOTW_GUEST_LAYOUT
-            auto* router_slot = botw::guest_to_host<be<u32>>(kMemoryRouterPtrAddr);
-            const u32 router = *router_slot;
-            const u32 vtbl = *botw::guest_to_host<be<u32>>(router);
+            const u32 vtbl = *botw::guest_to_host<be<u32>>(kMemoryRouterPtrAddr);
             const u32 free_fn = *botw::guest_to_host<be<u32>>(vtbl + 0x2cu);
             const u32 count = mask_cap ? (cap & 0x3fffffffu) : cap;
             botw::abi::call<void>(free_fn, kMemoryRouterPtrAddr, mData.raw(), count * elem_size);
