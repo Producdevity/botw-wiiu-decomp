@@ -12,6 +12,7 @@ class SafeString {
   public:
     struct NoInitTag {};
     static constexpr u32 kWiiUVtable = 0x10263910u;
+    static constexpr s32 kMaxLength = 0x80000;
 
     explicit SafeString(NoInitTag) {}
 
@@ -51,6 +52,24 @@ class SafeString {
 #else
         assureTerminationImpl_();
 #endif
+    }
+
+    // Compares at most kMaxLength + 1 characters, like the original.
+    bool isEqual(const SafeString& other) const {
+        callAssureTermination();
+        callAssureTermination();
+        const char* const lhs = mStringTop;
+        other.callAssureTermination();
+        const char* const rhs = other.mStringTop;
+        if (lhs == rhs)
+            return true;
+        for (s32 i = 0; i <= kMaxLength; ++i) {
+            if (lhs[i] != rhs[i])
+                return false;
+            if (lhs[i] == '\0')
+                return true;
+        }
+        return false;
     }
 
     void assignVirtual(const SafeString& other) {
