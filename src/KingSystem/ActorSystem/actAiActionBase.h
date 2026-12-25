@@ -13,18 +13,28 @@ namespace ksys {
 
 class Message;
 class MessageAck;
+class MessageType;
 class Rail;
+struct AIDef;
 struct AIDefSet;
 struct MesTransceiverId;
+enum class AIDefInstParamKind : s32;
+
+namespace res {
+class AIProgram;
+class GParamList;
+} // namespace res
 
 namespace act {
 
 class Actor;
+class BaseProc;
 class BaseProcHandle;
 class BaseProcLink;
 
 namespace ai {
 
+class Action;
 class InlineParamPack;
 class ParamNameTypePairs;
 struct Param;
@@ -63,6 +73,7 @@ class ParamPack {
     static constexpr u32 kCalcStringHash = 0x030eb970u;
     static constexpr u32 kGetAITreeVarPtr = 0x030ec10cu;
     static constexpr u32 kGetString = 0x030ec1b8u;
+    static constexpr u32 kLoad = 0x030eb974u;
 
     struct Node {
         gptr<Node> next;
@@ -93,6 +104,40 @@ class ParamPack {
     bool getString(sead::SafeString* value, const sead::SafeString& key) const {
         return botw::abi::call<bool>(kGetString, this, value, &key);
     }
+
+    static ParamPack* construct(ParamPack* self);
+
+    bool load(Actor* actor, const AIDef& def, sead::Heap* heap, AIDefInstParamKind kind) {
+        return botw::abi::call<bool>(kLoad, this, actor, &def, heap, kind);
+    }
+
+    void copy(InlineParamPack* dest, bool skip_unique) const;
+
+    bool getStringImpl(sead::SafeString* value, const sead::SafeString& key) const;
+    bool setString(const sead::SafeString& value, const sead::SafeString& key) const;
+    bool setActor(const BaseProcLink& link, const sead::SafeString& key) const;
+    bool acquireActor(BaseProc* proc, const sead::SafeString& key) const;
+    bool setBaseProcHandle(BaseProcHandle* handle, const sead::SafeString& key) const;
+
+    template <typename T, AIDefParamType Type>
+    bool setAITreeVariable(const T& value, const sead::SafeString& key) const {
+        auto* variable = static_cast<T*>(getAITreeVariablePointer(key, Type, true));
+        if (!variable)
+            return false;
+        copyVariable(variable, value);
+        return true;
+    }
+
+    // lfs/stfs copies go through a double register, which quiets signalling NaNs.
+    static void copyVariable(be<f32>* dst, const be<f32>& src) {
+        *dst = static_cast<f32>(static_cast<f64>(static_cast<f32>(src)));
+    }
+    static void copyVariable(sead::Vector3f* dst, const sead::Vector3f& src) {
+        copyVariable(&dst->x, src.x);
+        copyVariable(&dst->y, src.y);
+        copyVariable(&dst->z, src.z);
+    }
+    static void copyVariable(be<bool>* dst, const be<bool>& src) { std::memcpy(dst, &src, 1); }
 
     gptr<Node> mParams;
 };
@@ -202,6 +247,7 @@ class ActionBase {
 #endif
     }
 
+    // Calls a ParamPack member function that takes (value, key), i.e. a parameter getter or setter.
     static bool invokeParamPackGetter(const ParamPack* pack, void* value,
                                       const sead::SafeString* key, s16 delta, s16 idx,
                                       u32 fn_word) {
@@ -263,6 +309,33 @@ class ActionBase {
             *static_cast<be<u32>*>(value) = *static_cast<const be<u32>*>(default_value);
         }
         return false;
+    }
+
+    // Shared implementation for all Wii U ActionBase::setDynamicParamImpl<T> instantiations.
+    // Sets the parameter on this action and on every active child; true if any of them has it.
+    template <u32 SelfAddr>
+    bool setDynamicParamImpl(void* value, const sead::SafeString* key, const GhsPmf* setter) const {
+        const s16 idx = setter->index;
+        const u32 fn_word = setter->fn_or_vptr_off;
+        const s16 delta = setter->delta;
+        bool found = false;
+        const ActionBase* action = this;
+        do {
+            if (action->mFlags.isOn(Flag_80)) {
+                const s32 count = action->vcallGetNumChildren();
+                for (s32 i = 0; i < count; ++i) {
+                    ActionBase* child = action->vcallGetChild(i);
+                    botw::GuestLocal<GhsPmf> pmf_copy(*setter);
+                    found |= botw::abi::call<bool>(SelfAddr, child, value, key, pmf_copy.ptr());
+                }
+                break;
+            }
+            found |= invokeParamPackGetter(&action->mParams, value, key, delta, idx, fn_word);
+            if (action->mFlags.isOff(Flag_DynamicParamChild))
+                break;
+            action = action->vcallGetCurrentChild();
+        } while (action);
+        return found;
     }
 
     template <AIDefParamType Type, typename T>
