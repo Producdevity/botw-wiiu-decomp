@@ -42,8 +42,8 @@ class ParamIOResource : public agl::utl::IParameterIO {
         botw::abi::call<void>(kResourceBaseCtor, mResourceBase);
         mVtable = gptr<const void>::from_raw(vt.derived_io_vtbl);
         mHostIONodeVtable = gptr<const void>::from_raw(vt.derived_hostio_vtbl);
-        mResourceVtable = gptr<const void>::from_raw(vt.derived_res_vtbl);
-        mResourceSubVtable = gptr<const void>::from_raw(vt.derived_res_sub_vtbl);
+        mResourceVtables.base = gptr<const void>::from_raw(vt.derived_res_vtbl);
+        mResourceVtables.sub = gptr<const void>::from_raw(vt.derived_res_sub_vtbl);
 #else
         (void)vt;
         mIdx = 0x1cu;
@@ -53,13 +53,14 @@ class ParamIOResource : public agl::utl::IParameterIO {
     gptr<const void> mHostIONodeVtable;
     be<u32> mIdx;
     sead::FixedSafeString<128> mPath;
+    struct ResourceVtables {
+        gptr<const void> base;
+        BOTW_PAD(0x224, 0x14);
+        gptr<const void> sub;
+        BOTW_PAD(0x23c, 0x04);
+    };
     union {
-        struct {
-            gptr<const void> mResourceVtable;
-            BOTW_PAD(0x224, 0x14);
-            gptr<const void> mResourceSubVtable;
-            BOTW_PAD(0x23c, 0x04);
-        };
+        ResourceVtables mResourceVtables;
         u8 mResourceBase[0x20];
     };
 };

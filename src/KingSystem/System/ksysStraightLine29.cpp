@@ -532,7 +532,7 @@ u32 evalClampedRate_02784dc4(u8* self, u8* outVal, u8* arg) {
         const f32 val = callF32(0x02784cdcu, readF32(readPtr(self + 0x270u)), self, arg);
         const f32 threshold = readGuestF32(0x1012bf38u);
         writeF32(outVal, val);
-        return static_cast<u32>(!(threshold < std::fabsf(val)));
+        return static_cast<u32>(!(threshold < std::fabs(val)));
     }
     return callU32(0x02784c34u, self, outVal, arg);
 }
