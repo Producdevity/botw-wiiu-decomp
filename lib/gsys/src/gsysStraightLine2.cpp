@@ -10,6 +10,8 @@
 #include <cstdint>
 #include <utility>
 
+#include "hkClass.h"
+
 namespace {
 
 template <typename T> [[maybe_unused]] inline T readBe(const u8* base, u32 offset = 0u) {
@@ -322,8 +324,8 @@ void initHkTypeInfo_0432b780() {
     initHkMemberFlags(0x10485008u, 1u, 1u, 0u, 0u, 0u, 0u);
     initHkMemberFlags(0x1048501cu, 1u, 1u, 0u, 1u, 0u, 0u);
 
-    callVoid(0x03f78708u, 0x105d992cu, 0x10454824u, 0x105d7da0u, 0x60u, 0u, 0u, 0u, 0u, 0x10454aa4u,
-             8u, 0x104548e4u, 0u, 0u, 0u);
+    hk::registerHkClass(0x105d992cu, 0x10454824u, 0x105d7da0u, 0x60u, 0u, 0u, 0u, 0u, 0x10454aa4u,
+                        8u, 0x104548e4u, 0u, 0u, 0u);
     const u32 classObj = callU32(0x0420ce94u, 0x10455754u);
     writeGuestU32(0x105d995cu, 0x10454824u);
     writeGuestU32(0x105d9960u, 0x10454834u);

@@ -1,6 +1,7 @@
 // Verified against Wii U v208.
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
+#include "hkClass.h"
 
 namespace {
 
@@ -305,13 +306,8 @@ namespace {
     writeGuestU32(0x105d96d4u, 0x00000000u);
     writeGuestU32(0x105d96ccu, 0x00000000u);
     writeGuestU8(0x10484e2au, static_cast<u8>(0x00000000u));
-#if BOTW_GUEST_LAYOUT
-    [[maybe_unused]] const u32 c2 =
-        botw::abi::call<u32>(0x03f78708u, 0x105d9684u, 0x10453f20u, 0x105d932cu, 0x00000040u,
-                             0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u);
-#else
-    [[maybe_unused]] const u32 c2 = 0u;
-#endif
+    hk::registerHkClass(0x105d9684u, 0x10453f20u, 0x105d932cu, 0x40u, 0u, 0u, 0u, 0u, 0x1045404cu,
+                        6u, 0x10453fa4u, 0u, 0u, 0u);
 #if BOTW_GUEST_LAYOUT
     [[maybe_unused]] const u32 c3 = botw::abi::call<u32>(0x0420ce94u, 0x10455568u);
 #else

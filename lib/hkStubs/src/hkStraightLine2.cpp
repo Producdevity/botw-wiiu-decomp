@@ -7,6 +7,8 @@
 #include <cstring>
 #include <utility>
 
+#include "hkClass.h"
+
 namespace {
 
 [[maybe_unused]] inline u32 readGuestU32(u32 addr) {
@@ -299,8 +301,8 @@ void initReflectedClassTypeInfo043292a8() {
         writeMemberFlags(0x10484d88u + i * 0x14u, 1u, 1u, 0u, 0u, 0u, flag18);
     }
 
-    callVoid(0x03f78708u, 0x105d9374u, 0x104534c4u, 0x105d932cu, 0x60u, 0u, 0u, 0u, 0u, 0x10453770u,
-             8u, 0x10453830u, 0u, 0u, 0u);
+    hk::registerHkClass(0x105d9374u, 0x104534c4u, 0x105d932cu, 0x60u, 0u, 0u, 0u, 0u, 0x10453770u,
+                        8u, 0x10453830u, 0u, 0u, 0u);
     const u32 classObj = callU32(0x0420ce94u, 0x1045528cu);
 
     writeGuestU32(0x105d93a4u, 0x104534c4u);
@@ -333,8 +335,8 @@ void initReflectedClassTypeInfo04327700() {
     writeVec4U32(0x105d915cu, val0, val2, val0, val2);
     writeVec4U32(0x105d916cu, val0, val2, val0, val2);
 
-    callVoid(0x03f78708u, 0x105d90a4u, 0x10452228u, 0x105d8f54u, 0x70u, 0u, 0u, 0u, 0u, 0x104526e8u,
-             0x10u, 0x10452868u, 0u, 0u, 0u);
+    hk::registerHkClass(0x105d90a4u, 0x10452228u, 0x105d8f54u, 0x70u, 0u, 0u, 0u, 0u, 0x104526e8u,
+                        0x10u, 0x10452868u, 0u, 0u, 0u);
     const u32 classObj = callU32(0x0420ce94u, 0x10452460u);
 
     writeGuestU32(0x105d90d4u, 0x10452228u);
