@@ -14,9 +14,38 @@ class ActorLink : public ParamIOResource {
     static constexpr u32 kUserStrParamCtor = 0x0371b588u;
 
     struct Users {
+        struct Params {
+            agl::utl::Parameter<sead::SafeString> profile;
+            agl::utl::Parameter<sead::SafeString> actor_capture;
+            agl::utl::Parameter<sead::SafeString> as;
+            agl::utl::Parameter<sead::SafeString> model;
+            agl::utl::Parameter<sead::SafeString> anim;
+            agl::utl::Parameter<sead::SafeString> ai_program;
+            agl::utl::Parameter<sead::SafeString> gparam;
+            agl::utl::Parameter<sead::SafeString> damage_param;
+            agl::utl::Parameter<sead::SafeString> rg_config_list;
+            agl::utl::Parameter<sead::SafeString> rg_blend_weight;
+            agl::utl::Parameter<sead::SafeString> awareness;
+            agl::utl::Parameter<sead::SafeString> physics;
+            agl::utl::Parameter<sead::SafeString> chemical;
+            agl::utl::Parameter<sead::SafeString> attention;
+            agl::utl::Parameter<sead::SafeString> elink;
+            agl::utl::Parameter<sead::SafeString> slink;
+            agl::utl::Parameter<sead::SafeString> xlink;
+            agl::utl::Parameter<sead::SafeString> drop_table;
+            agl::utl::Parameter<sead::SafeString> shop_data;
+            agl::utl::Parameter<sead::SafeString> recipe;
+            agl::utl::Parameter<sead::SafeString> lod;
+            agl::utl::Parameter<sead::SafeString> bone_control;
+            agl::utl::Parameter<sead::SafeString> ai_schedule;
+            agl::utl::Parameter<sead::SafeString> life_condition;
+            agl::utl::Parameter<sead::SafeString> umii;
+            agl::utl::Parameter<sead::SafeString> animation_info;
+        };
+
         Users() {
 #if BOTW_GUEST_LAYOUT
-            botw::abi::call<void>(kVecCtor, &profile, 26u,
+            botw::abi::call<void>(kVecCtor, &params, 26u,
                                   static_cast<u32>(sizeof(agl::utl::Parameter<sead::SafeString>)),
                                   kUserStrParamCtor);
             botw::abi::call<void>(agl::utl::kIParameterObjCtor, &obj);
@@ -24,36 +53,9 @@ class ActorLink : public ParamIOResource {
 #endif
         }
 
+        // Left unconstructed: the guest vector constructor above initializes every parameter.
         union {
-            struct {
-                agl::utl::Parameter<sead::SafeString> profile;
-                agl::utl::Parameter<sead::SafeString> actor_capture;
-                agl::utl::Parameter<sead::SafeString> as;
-                agl::utl::Parameter<sead::SafeString> model;
-                agl::utl::Parameter<sead::SafeString> anim;
-                agl::utl::Parameter<sead::SafeString> ai_program;
-                agl::utl::Parameter<sead::SafeString> gparam;
-                agl::utl::Parameter<sead::SafeString> damage_param;
-                agl::utl::Parameter<sead::SafeString> rg_config_list;
-                agl::utl::Parameter<sead::SafeString> rg_blend_weight;
-                agl::utl::Parameter<sead::SafeString> awareness;
-                agl::utl::Parameter<sead::SafeString> physics;
-                agl::utl::Parameter<sead::SafeString> chemical;
-                agl::utl::Parameter<sead::SafeString> attention;
-                agl::utl::Parameter<sead::SafeString> elink;
-                agl::utl::Parameter<sead::SafeString> slink;
-                agl::utl::Parameter<sead::SafeString> xlink;
-                agl::utl::Parameter<sead::SafeString> drop_table;
-                agl::utl::Parameter<sead::SafeString> shop_data;
-                agl::utl::Parameter<sead::SafeString> recipe;
-                agl::utl::Parameter<sead::SafeString> lod;
-                agl::utl::Parameter<sead::SafeString> bone_control;
-                agl::utl::Parameter<sead::SafeString> ai_schedule;
-                agl::utl::Parameter<sead::SafeString> life_condition;
-                agl::utl::Parameter<sead::SafeString> umii;
-                agl::utl::Parameter<sead::SafeString> animation_info;
-            };
-            u8 raw_params[26 * 0x14];
+            Params params;
         };
         agl::utl::IParameterObj obj;
     };

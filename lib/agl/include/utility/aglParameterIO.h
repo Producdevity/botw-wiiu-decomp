@@ -37,15 +37,25 @@ class IParameterIO : public IParameterList {
 #endif
     }
 
+    // Each field sits in its own anonymous union so that constructing the object never writes to
+    // guest memory: the guest constructors initialize these fields.
     union {
-        struct {
-            sead::FixedSafeString<64> mType;
-            be<u32> mVersion;
-            gptr<void> mDelegate;
-            sead::FixedSafeString<256> mPath;
-            be<u32> mResFileSize;
-            be<u32> mFlags;
-        };
+        sead::FixedSafeString<64> mType;
+    };
+    union {
+        be<u32> mVersion;
+    };
+    union {
+        gptr<void> mDelegate;
+    };
+    union {
+        sead::FixedSafeString<256> mPath;
+    };
+    union {
+        be<u32> mResFileSize;
+    };
+    union {
+        be<u32> mFlags;
     };
 };
 BOTW_CHECK_SIZE(IParameterIO, 0x18c);

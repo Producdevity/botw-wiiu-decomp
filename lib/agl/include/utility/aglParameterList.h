@@ -36,21 +36,37 @@ class IParameterList {
     void applyResParameterListB_(bool interpolate, const ResParameterList* res, f32 t);
     void applyResParameterList(const ResParameterList* list);
 
+    // Each field sits in its own anonymous union so that constructing the object never writes to
+    // guest memory: the guest constructors initialize these fields.
     union {
-        struct {
-            gptr<IParameterObj> mpChildObjHead;
-            gptr<IParameterObj> mpChildObjTail;
-            gptr<IParameterList> mpChildListHead;
-            gptr<IParameterList> mpChildListTail;
-            be<u32> mNameHash;
-            gptr<IParameterList> mNext;
-            gptr<IParameterList> mParent;
-            gptr<const char> mName;
-#if BOTW_GUEST_LAYOUT
-            gptr<const void> mVtable;
-#endif
-        };
+        gptr<IParameterObj> mpChildObjHead;
     };
+    union {
+        gptr<IParameterObj> mpChildObjTail;
+    };
+    union {
+        gptr<IParameterList> mpChildListHead;
+    };
+    union {
+        gptr<IParameterList> mpChildListTail;
+    };
+    union {
+        be<u32> mNameHash;
+    };
+    union {
+        gptr<IParameterList> mNext;
+    };
+    union {
+        gptr<IParameterList> mParent;
+    };
+    union {
+        gptr<const char> mName;
+    };
+#if BOTW_GUEST_LAYOUT
+    union {
+        gptr<const void> mVtable;
+    };
+#endif
 };
 BOTW_CHECK_SIZE(IParameterList, 0x24);
 
