@@ -1,8 +1,11 @@
 // Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
 #pragma once
 
+#include <type_traits>
+
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
+#include "botw/globals.h"
 #include "container/seadBuffer.h"
 #include "math/seadVector.h"
 #include "prim/seadBitFlag.h"
@@ -13,18 +16,28 @@ namespace ksys {
 
 class Message;
 class MessageAck;
+class MessageType;
 class Rail;
+struct AIDef;
 struct AIDefSet;
 struct MesTransceiverId;
+enum class AIDefInstParamKind : s32;
+
+namespace res {
+class AIProgram;
+class GParamList;
+} // namespace res
 
 namespace act {
 
 class Actor;
+class BaseProc;
 class BaseProcHandle;
 class BaseProcLink;
 
 namespace ai {
 
+class Action;
 class InlineParamPack;
 class ParamNameTypePairs;
 struct Param;
@@ -63,6 +76,7 @@ class ParamPack {
     static constexpr u32 kCalcStringHash = 0x030eb970u;
     static constexpr u32 kGetAITreeVarPtr = 0x030ec10cu;
     static constexpr u32 kGetString = 0x030ec1b8u;
+    static constexpr u32 kLoad = 0x030eb974u;
 
     struct Node {
         gptr<Node> next;
@@ -93,6 +107,40 @@ class ParamPack {
     bool getString(sead::SafeString* value, const sead::SafeString& key) const {
         return botw::abi::call<bool>(kGetString, this, value, &key);
     }
+
+    static ParamPack* construct(ParamPack* self);
+
+    bool load(Actor* actor, const AIDef& def, sead::Heap* heap, AIDefInstParamKind kind) {
+        return botw::abi::call<bool>(kLoad, this, actor, &def, heap, kind);
+    }
+
+    void copy(InlineParamPack* dest, bool skip_unique) const;
+
+    bool getStringImpl(sead::SafeString* value, const sead::SafeString& key) const;
+    bool setString(const sead::SafeString& value, const sead::SafeString& key) const;
+    bool setActor(const BaseProcLink& link, const sead::SafeString& key) const;
+    bool acquireActor(BaseProc* proc, const sead::SafeString& key) const;
+    bool setBaseProcHandle(BaseProcHandle* handle, const sead::SafeString& key) const;
+
+    template <typename T, AIDefParamType Type>
+    bool setAITreeVariable(const T& value, const sead::SafeString& key) const {
+        auto* variable = static_cast<T*>(getAITreeVariablePointer(key, Type, true));
+        if (!variable)
+            return false;
+        copyVariable(variable, value);
+        return true;
+    }
+
+    // lfs/stfs copies go through a double register, which quiets signalling NaNs.
+    static void copyVariable(be<f32>* dst, const be<f32>& src) {
+        *dst = static_cast<f32>(static_cast<f64>(static_cast<f32>(src)));
+    }
+    static void copyVariable(sead::Vector3f* dst, const sead::Vector3f& src) {
+        copyVariable(&dst->x, src.x);
+        copyVariable(&dst->y, src.y);
+        copyVariable(&dst->z, src.z);
+    }
+    static void copyVariable(be<bool>* dst, const be<bool>& src) { std::memcpy(dst, &src, 1); }
 
     gptr<Node> mParams;
 };
@@ -170,6 +218,61 @@ class ActionBase {
         if ((flags & 1u) != 0u)
             botw::abi::call<void>(kOperatorDelete, self);
     }
+
+    // Calls the virtual function whose pointer is at the given byte offset in the vtable.
+    template <typename R, typename... Args>
+    R callVirtual(u32 vtable_offset, const Args&... args) const {
+#if BOTW_GUEST_LAYOUT
+        const u32 fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + vtable_offset);
+        return botw::abi::call<R>(fn, this, args...);
+#else
+        (void)vtable_offset;
+        ((void)args, ...);
+        if constexpr (!std::is_void_v<R>)
+            return R{};
+#endif
+    }
+
+    static ActionBase* construct(ActionBase* self, const InitArg& arg);
+
+    bool init(sead::Heap* heap, bool skip_loading_map_or_tree_params);
+    void enter(InlineParamPack* params, const sead::SafeString& context);
+    void leave();
+    // Continues from another instance of the same action.
+    bool takeOver(ActionBase* src, const sead::SafeString& context);
+    bool oneShot(InlineParamPack* params);
+    void applyInlineParams(InlineParamPack* params);
+    void copyParams(InlineParamPack* dest, bool skip_unique) const;
+
+    void updateBehaviorsOnEnter();
+    void updateBehaviorsOnLeave();
+
+    bool handleMessage(const Message& message);
+    bool handleAck(const MessageAck& ack);
+    void sendMessageToBroker(const MesTransceiverId& dest, const MessageType& type,
+                             void* user_data);
+
+    void setFinished();
+    void setFailed();
+
+    ActionType getActionType() const;
+    const char* getName() const;
+    const char* getClassName() const;
+    const char* getDefaultName() const;
+    Action* getCurrentAction();
+    res::GParamList* getGParamList() const;
+
+    void setRootAiFlag(u32 flag) const;
+    void resetRootAiFlag(u32 flag) const;
+    bool isActorDeletedOrDeleting() const;
+
+    template <typename OutPtr>
+    bool getMapUnitParam(OutPtr* value, const sead::SafeString& key) const;
+    template <typename OutPtr>
+    bool getAITreeVariable(OutPtr* value, const sead::SafeString& key) const;
+
+    // Null if the action has no behaviors.
+    const sead::Buffer<u8>* getBehaviorIndices() const;
 
     void logMissingParam(const sead::SafeString& key) const {
         botw::abi::call<void>(kLogMissingParam, this, &key);

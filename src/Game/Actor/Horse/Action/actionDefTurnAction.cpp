@@ -47,7 +47,7 @@ void DefTurnAction::calc_() {
     using namespace uking::action::detail;
     void* rb = botw::abi::call<void*>(0x037966a8u, ptrOf(mActor));
     if (!rb) {
-        setFailed(this);
+        detail::setFailed(this);
         return;
     }
 
@@ -168,7 +168,7 @@ void DefTurnAction::calc_() {
         const f32 cross_len2 = botw::abi::call<f32>(0x03c6fcf0u, cross_vec2.ptr());
         const f32 angle2 = botw::abi::call<f32>(0x04210e90u, cross_len2, dot2);
         if (!(angle2 > kFinishAngle))
-            setFinished(this);
+            detail::setFinished(this);
     }
 #endif
 }

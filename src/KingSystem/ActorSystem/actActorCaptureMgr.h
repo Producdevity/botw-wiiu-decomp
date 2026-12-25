@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #pragma once
 
+#include "KingSystem/ActorSystem/actActor.h"
 #include "KingSystem/Physics/System/physSystemData.h"
 #include "botw/abi.h"
 #include "utility/aglParameter.h"
@@ -10,13 +11,6 @@ class Heap;
 }
 
 namespace ksys::act {
-
-class Actor {
-  public:
-    BOTW_PAD(0x00, 0x39c);
-    gptr<void> mParam;
-};
-BOTW_CHECK_OFFSET(Actor, mParam, 0x39c);
 
 class ActorCaptureMgr {
   public:

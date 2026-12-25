@@ -1,18 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
-#include "basis/seadTypes.h"
-#include "botw/abi.h"
-#include "prim/seadSafeString.h"
+#include "KingSystem/ActorSystem/actActorParam.h"
 
 namespace ksys::act {
-
-class ActorParam {
-  public:
-    bool setPriority(const sead::SafeString& priority_name);
-
-    BOTW_PAD(0x00, 0x60);
-    be<s32> mPriority;
-};
-BOTW_CHECK_OFFSET(ActorParam, mPriority, 0x60);
 
 bool ActorParam::setPriority(const sead::SafeString& priority_name) {
 #if BOTW_GUEST_LAYOUT
