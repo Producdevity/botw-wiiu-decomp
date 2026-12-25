@@ -21,37 +21,56 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def extract_wua(wua_path: Path, dest: Path) -> Path:
+def build_wua_reader() -> Path:
     reader_bin = ROOT / ".local/bin/wua_reader"
+    if reader_bin.is_file():
+        return reader_bin
+    cxx = shutil.which("clang++") or shutil.which("g++")
+    cc = shutil.which("clang") or shutil.which("gcc")
+    if not cxx or not cc:
+        raise RuntimeError("C and C++ compilers required to build wua_reader")
     reader_bin.parent.mkdir(parents=True, exist_ok=True)
-    if not reader_bin.is_file():
-        cxx = shutil.which("clang++") or shutil.which("g++")
-        if not cxx:
-            raise RuntimeError("C++ compiler required to build wua_reader")
-        zarch_dir = ROOT / "third_party/zarchive"
-        cmd = [
-            cxx, "-std=c++20", "-O2",
-            f"-I{zarch_dir / 'include'}",
-            str(ROOT / "tools/wua_reader.cpp"),
-            str(zarch_dir / "src/zarchivereader.cpp"),
-            str(zarch_dir / "src/sha_256.cpp"),
-            "-lzstd", "-o", str(reader_bin),
-        ]
-        subprocess.run(cmd, check=True)
+    zarch_dir = ROOT / "third_party/zarchive"
+    # sha_256.c relies on implicit void* conversions, so it has to be compiled as C.
+    sha_obj = reader_bin.parent / "sha_256.o"
+    subprocess.run([cc, "-O2", "-c", str(zarch_dir / "src/sha_256.c"), "-o", str(sha_obj)], check=True)
+    cmd = [
+        cxx, "-std=c++20", "-O2",
+        f"-I{zarch_dir / 'include'}",
+        str(ROOT / "tools/wua_reader.cpp"),
+        str(zarch_dir / "src/zarchivereader.cpp"),
+        str(sha_obj),
+        "-lzstd", "-o", str(reader_bin),
+    ]
+    subprocess.run(cmd, check=True)
+    return reader_bin
+
+
+def extract_wua(wua_path: Path, dest: Path, expected_sha: str) -> Path:
+    """Extract the U-King.rpx matching expected_sha; an archive can hold the base game next to the update."""
+    reader_bin = build_wua_reader()
+    listing = subprocess.run(
+        [str(reader_bin), "list", str(wua_path)], check=True, capture_output=True, text=True
+    ).stdout
     dest.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([str(reader_bin), str(wua_path), str(dest)], check=True)
-    return dest
+    partial = dest.with_suffix(".rpx.partial")
+    try:
+        for entry in json.loads(listing):
+            with partial.open("wb") as out:
+                subprocess.run([str(reader_bin), "read", str(wua_path), entry["path"]], check=True, stdout=out)
+            if sha256_file(partial) == expected_sha:
+                partial.replace(dest)
+                return dest
+    finally:
+        partial.unlink(missing_ok=True)
+    raise RuntimeError(f"No U-King.rpx in {wua_path.name} matches USA v208")
 
 
 def find_matching_rpx(game_path: Path, expected_sha: str) -> Path:
     game_path = game_path.expanduser().resolve()
     if game_path.is_file():
         if game_path.suffix.lower() == ".wua":
-            out = ROOT / ".local/game/U-King.rpx"
-            extract_wua(game_path, out)
-            if sha256_file(out) != expected_sha:
-                raise RuntimeError("Extracted U-King.rpx SHA-256 does not match USA v208")
-            return out
+            return extract_wua(game_path, ROOT / ".local/game/U-King.rpx", expected_sha)
         if sha256_file(game_path) != expected_sha:
             raise RuntimeError("Supplied RPX SHA-256 does not match USA v208")
         return game_path
