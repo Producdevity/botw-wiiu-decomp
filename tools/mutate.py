@@ -74,10 +74,11 @@ def candidate_mutants(source: str, max_mutants: int) -> list[tuple[str, int, str
                 if mutated_line != line:
                     new_src = "".join(lines[:idx] + [mutated_line] + lines[idx + 1 :])
                     mutants.append((mname, idx + 1, new_src))
-                    if len(mutants) >= max_mutants:
-                        return mutants
                     break  # At most 1 mutant per source line to spread coverage evenly.
         in_body += line.count("{") - line.count("}")
+    if len(mutants) > max_mutants:
+        step = len(mutants) / max_mutants
+        mutants = [mutants[int(i * step)] for i in range(max_mutants)]
     return mutants
 
 
@@ -127,60 +128,104 @@ def main(argv: list[str] | None = None) -> int:
     killed = 0
     survived = []
     skipped = 0
+    runner_errors = []
+
+    def run_isolated(mlib: Path) -> tuple[str, str]:
+        cmd = [
+            str(runner),
+            "--rpx", cfg["rpx"],
+            "--sha256", target["rpx_sha256"],
+            "--lib", str(mlib),
+            "--func-table", str(ROOT / "config/functions.tsv"),
+            "--iters", str(args.iters),
+        ]
+        if args.addr:
+            cmd.extend(["--addr", args.addr])
+        if args.trace:
+            cmd.extend(["--trace", str(args.trace.resolve())])
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        out = p.stdout.strip()
+        if not out:
+            return "error", (p.stderr.strip() or f"diff_runner exited with code {p.returncode}")
+        try:
+            data = json.loads(out)
+        except json.JSONDecodeError:
+            return "error", f"invalid diff_runner JSON (rc={p.returncode})"
+        if not data.get("ok"):
+            return "error", str(data.get("error", "runner error"))
+        results = data.get("results", [])
+        if not results:
+            return "error", "runner returned 0 results"
+        if any(not r.get("passed", False) for r in results):
+            return "killed", ""
+        return "survived", ""
 
     with tempfile.TemporaryDirectory(prefix="botw-mutate-") as tmp:
         tmp_dir = Path(tmp)
-        for fpath in args.file:
+        for fidx, fpath in enumerate(args.file):
             fpath = fpath.resolve()
+            rel = fpath.relative_to(ROOT).as_posix()
             src = fpath.read_text(encoding="utf-8")
+            base_cpp = tmp_dir / f"base_{fidx}.cpp"
+            base_lib = tmp_dir / f"base_{fidx}{lib_ext()}"
+            base_cpp.write_text(src, encoding="utf-8")
+            if not compile_single_lib(base_cpp, base_lib):
+                runner_errors.append({"file": rel, "stage": "baseline_compile"})
+                continue
+            bstatus, berr = run_isolated(base_lib)
+            if bstatus != "survived":
+                runner_errors.append({"file": rel, "stage": "baseline_run", "detail": berr or bstatus})
+                continue
+
             mutants = candidate_mutants(src, args.max_mutants)
             for idx, (mname, line_no, msrc) in enumerate(mutants):
-                mcpp = tmp_dir / f"mut_{idx}.cpp"
-                mlib = tmp_dir / f"mut_{idx}{lib_ext()}"
+                mcpp = tmp_dir / f"mut_{fidx}_{idx}.cpp"
+                mlib = tmp_dir / f"mut_{fidx}_{idx}{lib_ext()}"
                 mcpp.write_text(msrc, encoding="utf-8")
                 if not compile_single_lib(mcpp, mlib):
                     skipped += 1
                     continue
-                cmd = [
-                    str(runner),
-                    "--rpx", cfg["rpx"],
-                    "--sha256", target["rpx_sha256"],
-                    "--lib", str(mlib),
-                    "--func-table", str(ROOT / "config/functions.tsv"),
-                    "--iters", str(args.iters),
-                ]
-                if args.addr:
-                    cmd.extend(["--addr", args.addr])
-                if args.trace:
-                    cmd.extend(["--trace", str(args.trace.resolve())])
-                p = subprocess.run(cmd, capture_output=True, text=True)
-                if p.returncode != 0:
+                mstatus, merr = run_isolated(mlib)
+                if mstatus == "killed":
                     killed += 1
+                elif mstatus == "survived":
+                    survived.append({"file": rel, "line": line_no, "kind": mname})
                 else:
-                    survived.append({"file": fpath.relative_to(ROOT).as_posix(), "line": line_no, "kind": mname})
+                    runner_errors.append({"file": rel, "line": line_no, "kind": mname, "detail": merr})
 
     total = killed + len(survived)
-    if total == 0 and skipped > 0:
-        kill_rate = 0.0
+    if runner_errors:
+        kill_rate = round(killed / total, 4) if total > 0 else None
         ok = False
+    elif total == 0:
+        kill_rate = None
+        ok = skipped == 0
     else:
-        kill_rate = (killed / total) if total > 0 else 1.0
-        ok = kill_rate >= args.min_kill_rate
+        kill_rate = round(killed / total, 4)
+        ok = (killed / total) >= args.min_kill_rate
     report = {
         "ok": ok,
         "killed": killed,
         "survived": len(survived),
         "skipped_uncompilable": skipped,
+        "runner_errors": len(runner_errors),
         "total": total,
-        "kill_rate": round(kill_rate, 4),
+        "kill_rate": kill_rate,
         "survivors": survived,
+        "errors": runner_errors,
     }
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print(f"Mutation score: {killed}/{total} killed ({kill_rate*100:.1f}%), {skipped} skipped")
+        kr_str = f"{kill_rate*100:.1f}%" if kill_rate is not None else "N/A"
+        print(
+            f"Mutation score: {killed}/{total} killed ({kr_str}), "
+            f"{skipped} skipped, {len(runner_errors)} runner errors"
+        )
         for s in survived:
             print(f"  SURVIVED: {s['file']}:{s['line']} ({s['kind']})")
+        for e in runner_errors:
+            print(f"  ERROR: {e}")
     return 0 if ok else 1
 
 

@@ -1,29 +1,30 @@
 # Breath of the Wild — Wii U (USA v208) Decompilation
 
 [![CI](https://github.com/Producdevity/botw-wiiu-decomp/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Producdevity/botw-wiiu-decomp/actions/workflows/ci.yml)
-[![Decompilation Progress](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/progress.svg)](https://github.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
-[![Decompilation Progress (functions)](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/fn-progress.svg)](https://github.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
+[![Decompilation Progress](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/progress.svg)](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
+[![Decompilation Progress (functions)](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/fn-progress.svg)](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
 
-[![Decompilation coverage map](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/progress-map.svg)](https://github.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
+[![Decompilation coverage map](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/progress/progress-map.svg)](https://raw.githubusercontent.com/Producdevity/botw-wiiu-decomp/blob/progress/progress.json)
 
 C++20 decompilation of **The Legend of Zelda: Breath of the Wild** for **Wii U (USA v208)**.
 
-The map tiles the `.text` section of `U-King.rpx` (37.0 MB) into 1 MiB regions split by inferred source unit. Green is decompiled and verified, blue is named, and dark gray is everything remaining.
+Progress is tracked primarily by `.text` bytes registered in `src/` and `lib/` (out of 37.0 MB in `U-King.rpx`), since function counts alone are skewed by tiny wrappers. In the map above, green is registered in source, blue is named, and dark gray is remaining.
 
 ## How it works
 
-This is **not** a Green Hills byte-matching decomp. The earlier GHS 5.3.22 matching attempt is kept on [`legacy-ghs-matching`](https://github.com/Producdevity/botw-wiiu-decomp/tree/legacy-ghs-matching) if you want to look at it, but fighting GHS register allocation does not scale on a 37 MB binary.
+This is **not** a Green Hills byte-matching decomp (the earlier GHS 5.3.22 attempt is preserved on [`legacy-ghs-matching`](https://github.com/Producdevity/botw-wiiu-decomp/tree/legacy-ghs-matching)). Correctness is checked by **differential execution** against a local `U-King.rpx` via `tools/oracle/` and `tools/verify.py` (see [docs/verification.md](docs/verification.md)):
 
-Instead, every function is verified by **differential execution** against the original PowerPC code in your local `U-King.rpx` (`tools/oracle/` + `tools/verify.py`). The runner feeds thousands of edge-case and random inputs to both the PPC32 VM and the compiled C++ code side-by-side and checks return values, external call traces, fault parity, dirty guest memory byte-for-byte, instruction coverage, and mutation kill rate (`tools/mutate.py`).
+- **Public CI** builds both layouts, runs oracle unit tests, and checks `style_lint.py` / `progress.py --check` with zero game files.
+- **Differential verification & mutation testing** run locally against the contributor's own `U-King.rpx` (or via opt-in self-hosted runners; fork PRs do not run automatic self-hosted RPX verification).
 
-The codebase follows the [zeldaret/botw](https://github.com/zeldaret/botw) layout (`lib/sead/`, `lib/agl/`, `lib/gsys/`, `src/KingSystem/`, `src/Game/`); see [CREDITS.md](CREDITS.md). Every struct and function builds in two modes (`include/botw/mem.h`):
+The codebase mirrors [zeldaret/botw](https://github.com/zeldaret/botw) (`lib/sead/`, `lib/agl/`, `lib/gsys/`, `src/KingSystem/`, `src/Game/`; see [CREDITS.md](CREDITS.md)) and builds in two modes (`include/botw/mem.h`):
 
-- `BOTW_GUEST_LAYOUT` (`BOTW_NATIVE_LAYOUT=OFF`): 32-bit big-endian Wii U layout using `be<T>` and `gptr<T>`, used for differential verification and drop-in use inside static-recompilation hosts.
-- `BOTW_NATIVE_LAYOUT=ON`: plain 64-bit little-endian C++20 where `be<T>` is `T` and `gptr<T>` is `T*`.
+- `BOTW_GUEST_LAYOUT` (`BOTW_NATIVE_LAYOUT=OFF`): 32-bit big-endian Wii U layout (`be<T>`, `gptr<T>`), exercised by the differential runner and compatible with static-recompilation hosts.
+- `BOTW_NATIVE_LAYOUT=ON`: 64-bit little-endian C++20 compilation target (`be<T>` → `T`, `gptr<T>` → `T*`).
 
 ## Building and verifying locally
 
-Needs CMake 3.22+, Ninja, Clang (or GCC) with C++20, `zlib`, `clang-format`, and Python 3.10+.
+Needs CMake 3.22+, Ninja, Clang (or GCC) with C++20, `zlib`, `clang-format`, and Python 3.10+. Optional inspection helpers: `llvm-mc` / `llvm-objdump` and Ghidra (`analyzeHeadless` on `PATH`).
 
 ```sh
 # Build both layouts and run oracle unit tests (no game files needed)
@@ -34,6 +35,9 @@ cmake -B build/native -G Ninja -DBOTW_NATIVE_LAYOUT=ON && cmake --build build/na
 # Point setup at your USA v208 dump folder, .wua, or U-King.rpx
 python3 tools/setup.py --game /path/to/dump-or-U-King.rpx
 
+# Inspect a function or batch (optionally caching Ghidra C pseudocode)
+python3 tools/inspect_fn.py --ghidra 0x030c48dc
+
 # Run differential verification (+ mutation tests on a file)
 python3 tools/verify.py --file lib/sead/src/random/seadRandom.cpp --mutate --check-native
 
@@ -42,11 +46,9 @@ python3 tools/progress.py
 python3 tools/queue.py --named-only --group-by-file --limit 25
 ```
 
-## Contributing with an agent
+## Contributing
 
-Point your coding agent at [AGENTS.md](AGENTS.md):
-
-> Read `AGENTS.md` and decompile a verified class or subsystem in `botw-wiiu-decomp`. Ask for my USA v208 dump path if `.local/config.json` is not set up.
+See [AGENTS.md](AGENTS.md) for the contributor and coding-agent workflow.
 
 ## Docs
 

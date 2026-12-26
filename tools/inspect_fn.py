@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Private local inspection helper: writes disassembly, callees, strings and Switch reference into .local/work/."""
+"""Private local inspection helper: writes disassembly, export-annotated callees, Switch reference, and optional Ghidra C into .local/work/."""
 from __future__ import annotations
 
 import argparse
@@ -133,10 +133,17 @@ def disassemble_words(words: list[int], base_addr: int) -> list[str]:
     return [f"0x{base_addr + i*4:08x}:  {w:08x}" for i, w in enumerate(words)]
 
 
-def annotate_decomp_symbols(c_text: str, catalog: dict[int, dict]) -> str:
+def annotate_decomp_symbols(
+    c_text: str,
+    catalog: dict[int, dict],
+    export_details: dict[int, tuple[str, str]],
+) -> str:
     def repl(match: re.Match[str]) -> str:
         raw_addr = int(match.group(1), 16)
+        exp = export_details.get(raw_addr)
         info = catalog.get(raw_addr)
+        if exp:
+            return f"{match.group(0)} /* {exp[1]} @ {exp[0]} */"
         if info and info.get("name"):
             return f"{match.group(0)} /* {info['name']} */"
         return match.group(0)
@@ -144,7 +151,11 @@ def annotate_decomp_symbols(c_text: str, catalog: dict[int, dict]) -> str:
     return re.sub(r"\b(?:FUN_|func_0x)([0-9a-fA-F]{8})\b", repl, c_text)
 
 
-def run_ghidra_batch(jobs: list[tuple[int, bytes, Path]], catalog: dict[int, dict]) -> None:
+def run_ghidra_batch(
+    jobs: list[tuple[int, bytes, Path]],
+    catalog: dict[int, dict],
+    export_details: dict[int, tuple[str, str]],
+) -> None:
     if not jobs:
         return
     headless = shutil.which("analyzeHeadless")
@@ -161,10 +172,13 @@ def run_ghidra_batch(jobs: list[tuple[int, bytes, Path]], catalog: dict[int, dic
         dummy_bin = tmp_dir / "dummy.bin"
         dummy_bin.write_bytes(b"\x60\x00\x00\x00")
         manifest_lines = []
+        staged_outputs: list[tuple[Path, Path]] = []
         for addr, raw_bytes, out_path in jobs:
             bin_path = tmp_dir / f"fn_{addr:08x}.bin"
             bin_path.write_bytes(raw_bytes)
-            manifest_lines.append(f"{addr:08x}\t{bin_path}\t{out_path}")
+            staged_path = tmp_dir / f"fn_{addr:08x}.c"
+            staged_outputs.append((staged_path, out_path))
+            manifest_lines.append(f"{addr:08x}\t{bin_path}\t{staged_path}")
         manifest = tmp_dir / "manifest.tsv"
         manifest.write_text("\n".join(manifest_lines) + "\n")
         cmd = [
@@ -192,9 +206,12 @@ def run_ghidra_batch(jobs: list[tuple[int, bytes, Path]], catalog: dict[int, dic
             print(f"Warning: analyzeHeadless exited with {p.returncode}", file=sys.stderr)
             if p.stderr:
                 print(p.stderr[-800:], file=sys.stderr)
-    for _, _, out_path in jobs:
-        if out_path.is_file():
-            out_path.write_text(annotate_decomp_symbols(out_path.read_text(), catalog))
+        for staged_path, out_path in staged_outputs:
+            if staged_path.is_file():
+                annotated = annotate_decomp_symbols(staged_path.read_text(), catalog, export_details)
+                tmp_final = out_path.with_suffix(".c.tmp")
+                tmp_final.write_text(annotated)
+                tmp_final.replace(out_path)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -214,6 +231,7 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = json.loads((ROOT / ".local/config.json").read_text())
     catalog = progress.load_catalog(ROOT)
+    export_details = progress.scan_export_details(ROOT)
 
     rows = []
     for target in args.targets:
@@ -222,7 +240,15 @@ def main(argv: list[str] | None = None) -> int:
             row = catalog.get(addr)
         else:
             q = target.lower()
-            row = next((r for r in catalog.values() if q in r["name"].lower()), None)
+            exact = [r for r in catalog.values() if r["name"].lower() == q]
+            matches = exact if exact else [r for r in catalog.values() if q in r["name"].lower()]
+            if len(matches) > 1:
+                sample = ", ".join(f"0x{r['address']:08x} ({r['name']})" for r in matches[:5])
+                print(
+                    f"Warning: {len(matches)} matches for '{target}'; using first: {sample}",
+                    file=sys.stderr,
+                )
+            row = matches[0] if matches else None
         if not row:
             print(f"Function not found: {target}", file=sys.stderr)
             return 1
@@ -243,16 +269,34 @@ def main(argv: list[str] | None = None) -> int:
         words = list(struct.unpack_from(f">{size // 4}I", text["data"], off))
 
         callees = []
+        indirect_calls = []
+        fn_end = addr + size
         for i, w in enumerate(words):
             pc = addr + i * 4
-            if (w >> 26) == 18 and (w & 1):
+            if (w >> 26) == 18:
+                lk = w & 1
+                aa = (w >> 1) & 1
                 li = w & 0x03FFFFFC
                 if li & 0x02000000:
                     li -= 0x04000000
-                t = (pc + li) & 0xFFFFFFFF
-                if t != pc + 4:
+                t = (li if aa else (pc + li)) & 0xFFFFFFFF
+                if (lk and t != pc + 4) or (not lk and not (addr <= t < fn_end)):
                     info = catalog.get(t)
-                    callees.append({"pc": f"0x{pc:08x}", "target": f"0x{t:08x}", "name": info["name"] if info else ""})
+                    entry = {
+                        "pc": f"0x{pc:08x}",
+                        "target": f"0x{t:08x}",
+                        "kind": "bl" if lk else "tail",
+                        "name": info["name"] if info else "",
+                    }
+                    exp = export_details.get(t)
+                    if exp:
+                        entry["exported_in"] = exp[0]
+                        entry["symbol"] = exp[1]
+                    callees.append(entry)
+            elif w == 0x4E800421:
+                indirect_calls.append({"pc": f"0x{pc:08x}", "kind": "bctrl"})
+            elif w == 0x4E800420:
+                indirect_calls.append({"pc": f"0x{pc:08x}", "kind": "bctr"})
 
         asm_lines = disassemble_words(words, addr)
         work_dir = ROOT / f".local/work/fn_{addr:08x}"
@@ -272,6 +316,8 @@ def main(argv: list[str] | None = None) -> int:
             "switch_file": row["switch_file"],
             "callees": callees,
         }
+        if indirect_calls:
+            meta["indirect_calls"] = indirect_calls
         sw_repo = cfg.get("switch_repo")
         if sw_repo and row["switch_file"]:
             sw_path = Path(sw_repo) / row["switch_file"]
@@ -280,7 +326,7 @@ def main(argv: list[str] | None = None) -> int:
         pending_meta.append((work_dir, meta))
 
     if ghidra_jobs:
-        run_ghidra_batch(ghidra_jobs, catalog)
+        run_ghidra_batch(ghidra_jobs, catalog, export_details)
 
     for work_dir, meta in pending_meta:
         decomp_path = work_dir / "decomp.c"

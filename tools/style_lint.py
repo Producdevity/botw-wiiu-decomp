@@ -19,7 +19,45 @@ FORBIDDEN_CODE_RE = re.compile(
 )
 PLACEHOLDER_RE = re.compile(r"\b(?:var_r[0-9]{1,2}|arg[0-9]+|ObjectFields)\b")
 DISASM_COMMENT_RE = re.compile(r"//\s*0x0[234][0-9a-fA-F]{6}:\s+[0-9a-fA-F]{8}\b")
+ABI_CALL_ADDR_RE = re.compile(r"\bbotw::abi::(?:tail_)?call\s*<[^>]+>\s*\(\s*(0x[0-9a-fA-F]+)u?")
 FORBIDDEN_EXTS = {".rpx", ".rpl", ".nso", ".wua", ".wud", ".wux", ".sav"}
+
+
+def warn_newly_added_exported_abi_calls(base: str, cpp_files: list[Path]) -> None:
+    if not cpp_files:
+        return
+    export_details = progress.scan_export_details(ROOT)
+    rel_paths = [p.relative_to(ROOT).as_posix() for p in cpp_files]
+    diff = subprocess.check_output(
+        ["git", "-C", str(ROOT), "diff", "--unified=0", base, "--", *rel_paths],
+        text=True,
+    )
+    cur_file = ""
+    warnings = 0
+    for line in diff.splitlines():
+        if line.startswith("+++ b/"):
+            cur_file = line[6:]
+            continue
+        if not line.startswith("+") or line.startswith("+++"):
+            continue
+        code = line[1:].split("//", 1)[0]
+        for m in ABI_CALL_ADDR_RE.finditer(code):
+            addr = int(m.group(1), 16)
+            exp = export_details.get(addr)
+            if not exp:
+                continue
+            exp_file, sym = exp
+            if "::" not in sym or "fn_" in sym:
+                continue
+            warnings += 1
+            if warnings <= 20:
+                print(
+                    f"STYLE NOTE: {cur_file} adds botw::abi::call(0x{addr:08x}) "
+                    f"for already-exported {sym} ({exp_file}); prefer direct C++ call if accessible.",
+                    file=sys.stderr,
+                )
+    if warnings > 20:
+        print(f"STYLE NOTE: ... and {warnings - 20} more exported abi::call additions.", file=sys.stderr)
 
 
 def candidate_files(base: str | None) -> list[Path]:
@@ -90,6 +128,9 @@ def main(argv: list[str] | None = None) -> int:
         for e in errors:
             print(f"STYLE ERROR: {e}", file=sys.stderr)
         return 1
+
+    if args.base and cpp_files:
+        warn_newly_added_exported_abi_calls(args.base, cpp_files)
 
     print(f"style_lint: OK ({len(cpp_files)} C++ files checked)")
     return 0

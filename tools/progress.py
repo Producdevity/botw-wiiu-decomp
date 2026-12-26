@@ -34,6 +34,46 @@ def load_catalog(root: Path = ROOT) -> dict[int, dict]:
     return catalog
 
 
+def _extract_export_symbol(cleaned: str, start_idx: int) -> str:
+    """Extract the final argument (symbol expression) of BOTW_EXPORT*(addr, ..., expr)."""
+    depth = 1
+    i = start_idx
+    n = len(cleaned)
+    last_comma = start_idx - 1
+    while i < n and depth > 0:
+        ch = cleaned[i]
+        if ch in "([<":
+            depth += 1
+        elif ch in ")]>":
+            depth -= 1
+            if depth == 0:
+                break
+        elif ch == "," and depth == 1:
+            last_comma = i
+        i += 1
+    expr = cleaned[last_comma + 1 : i]
+    return " ".join(expr.split())
+
+
+def scan_export_details(root: Path = ROOT) -> dict[int, tuple[str, str]]:
+    """Map exported Wii U address -> (relative .cpp path, registered symbol expression)."""
+    details: dict[int, tuple[str, str]] = {}
+    for base in (root / "lib", root / "src"):
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob("*.cpp")):
+            rel = path.relative_to(root).as_posix()
+            if rel.startswith("src/runtime/"):
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            cleaned = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", " ", text)
+            for m in EXPORT_RE.finditer(cleaned):
+                addr = int(m.group(1), 16)
+                if addr not in details:
+                    details[addr] = (rel, _extract_export_symbol(cleaned, m.end()))
+    return details
+
+
 def scan_exports(root: Path = ROOT) -> tuple[dict[int, list[str]], list[str]]:
     exports: dict[int, list[str]] = defaultdict(list)
     errors: list[str] = []

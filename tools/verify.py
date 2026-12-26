@@ -39,17 +39,23 @@ def exports_in_file(path: Path) -> list[str]:
     return [m.group(1).lower() for m in EXPORT_RE.finditer(cleaned)]
 
 
-def changed_cpp_files(base: str) -> list[Path]:
+def changed_files(base: str) -> tuple[list[Path], list[Path]]:
     out = subprocess.check_output(
         ["git", "-C", str(ROOT), "diff", "--name-only", "--diff-filter=AM", base],
         text=True,
     )
-    files = []
+    cpps: list[Path] = []
+    headers: list[Path] = []
     for line in out.splitlines():
-        p = ROOT / line.strip()
-        if p.suffix == ".cpp" and (line.startswith("lib/") or line.startswith("src/")) and not line.startswith("src/runtime/"):
-            files.append(p)
-    return files
+        rel = line.strip()
+        p = ROOT / rel
+        if not (rel.startswith("lib/") or rel.startswith("src/")) or rel.startswith("src/runtime/"):
+            continue
+        if p.suffix == ".cpp":
+            cpps.append(p)
+        elif p.suffix in (".h", ".hpp"):
+            headers.append(p)
+    return cpps, headers
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -84,14 +90,33 @@ def main(argv: list[str] | None = None) -> int:
             ensure_built(ROOT / "build/native", native=True)
 
     target_files: list[Path] = [p.resolve() for p in args.file]
+    changed_headers: list[Path] = []
     if args.changed:
-        target_files.extend(changed_cpp_files(args.changed))
+        changed_cpps, changed_headers = changed_files(args.changed)
+        target_files.extend(changed_cpps)
+
+    explicit_selection = bool(args.addr or args.file or args.changed)
+    if args.mutate and args.addr and not target_files:
+        print("ERROR: --mutate requires --file (or --changed with .cpp files); cannot mutate from --addr alone.", file=sys.stderr)
+        return 2
 
     filter_addrs: list[str] = []
     if args.addr:
         filter_addrs.append(args.addr.lower())
     for fpath in target_files:
         filter_addrs.extend(exports_in_file(fpath))
+
+    if explicit_selection and not filter_addrs:
+        if changed_headers:
+            hdrs = ", ".join(h.relative_to(ROOT).as_posix() for h in changed_headers[:5])
+            print(
+                f"ERROR: --changed {args.changed} matched only header files ({hdrs}) and 0 .cpp exports; "
+                "pass affected --file or --addr explicitly.",
+                file=sys.stderr,
+            )
+        else:
+            print("ERROR: target selection matched 0 BOTW_EXPORT addresses.", file=sys.stderr)
+        return 2
 
     runner = guest_build / "tools/oracle/diff_runner"
     lib_path = guest_build / f"libbotw_decomp{lib_ext()}"
@@ -168,13 +193,41 @@ def main(argv: list[str] | None = None) -> int:
     passed = 0
     failed = 0
     low_cov = 0
+    returned_addrs = {r["address"].lower() for r in all_results if "address" in r}
+    missing_addrs = [a for a in dedup_addrs if a not in returned_addrs]
+    for ma in missing_addrs:
+        failed += 1
+        all_results.append(
+            {
+                "address": ma,
+                "name": "<missing>",
+                "signature": "",
+                "size": 0,
+                "passed": False,
+                "iters_passed": 0,
+                "iters_total": args.iters,
+                "insns_covered": 0,
+                "insns_total": 0,
+                "coverage": 0.0,
+                "elapsed_ms": 0.0,
+                "reason": "requested address missing from compiled guest library exports",
+            }
+        )
+
     for r in all_results:
+        if r.get("name") == "<missing>":
+            continue
         cov_ok = r["coverage"] >= args.min_coverage
-        if r["passed"] and cov_ok:
+        completed_ok = r.get("iters_completed", 1) > 0
+        if r["passed"] and cov_ok and completed_ok:
             passed += 1
         else:
             if not r["passed"]:
                 failed += 1
+            elif not completed_ok:
+                failed += 1
+                r["passed"] = False
+                r["reason"] = f"all {r['iters_total']} iterations faulted (0 completed)"
             else:
                 low_cov += 1
                 r["passed"] = False
@@ -229,9 +282,11 @@ def main(argv: list[str] | None = None) -> int:
                 f"{r['elapsed_ms']:.1f} ms{extra}"
             )
         if mutate_report is not None:
+            kr = mutate_report.get("kill_rate")
+            kr_str = f"{kr*100:.1f}%" if kr is not None else "N/A"
             print(
                 f"Mutation testing: {mutate_report['killed']}/{mutate_report['total']} killed "
-                f"({mutate_report['kill_rate']*100:.1f}%)"
+                f"({kr_str})"
             )
         print(f"Summary: {passed}/{len(all_results)} passed, {failed} failed, {low_cov} low-coverage")
 

@@ -5,8 +5,8 @@
 1. **RPX validation:** `diff_runner` loads the contributor's local `U-King.rpx`, verifies its SHA-256 against `config/target.json`, decompresses `SHF_RPL_ZLIB` sections, and applies Cafe OS relocations.
 2. **4 GiB Sparse Copy-on-Write Guest Arena:** Both the PPC32 oracle (`Arena A`) and the compiled candidate C++ shared library (`Arena B`) run on independent 4 GiB `mmap(PROT_NONE)` virtual arenas with RPX `.rodata`/`.data`/`.bss`, guest stack, and fuzzed pointer-rich heap pages mapped. First write to any writable host page traps into an async-signal-safe COW handler; invalid accesses trap cleanly as faults.
 3. **Side-by-side execution:** For each exported function, `diff_runner` runs N iterations (default 2,000, covering edge cases like `0`, `1`, `-1`, `INT32_MIN/MAX`, `NULL`, zeroed/0xFF structs, NaN/Inf, and pointer-rich random object graphs) and requires exact agreement on:
-   - Fault parity (both succeed or both fault);
-   - External call log (exact sequence of callee targets and all GPR/FPR arguments);
+   - Fault parity (both succeed or both fault; functions with 0 completed non-faulting iterations are rejected);
+   - External call log (exact sequence of callee targets, candidate-supplied GPR/FPR arguments, and minimum GPR/FPR counts against known exported signatures);
    - Return value (`r3`, `r3:r4`, or `f1`);
    - Every modified byte across all dirty writable guest pages (excluding callee-local stack below initial SP).
 4. **Instruction coverage gate:** The PPC VM tracks every executed instruction PC of the target function; `verify.py` rejects functions with low coverage (default `<75%`) so untested branches cannot silently pass.
