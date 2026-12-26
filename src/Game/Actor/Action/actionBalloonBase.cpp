@@ -34,18 +34,17 @@ void BalloonBase::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x02101a28u, this, 0u);
     auto* actor = reinterpret_cast<BalloonActorView*>(detail::ptrOf(mActor));
     const f32 s = static_cast<f32>(actor->mScale278);
-    mScale60 = static_cast<f32>(static_cast<f64>(s));
+    mScale60 = s;
     mScaleAdj64 = std::fmaf(s - 1.0f, 0.30000001192092896f, 1.0f);
     mUpSpeed5c = static_cast<f32>(*detail::ptrOf(mUpLimitSpeed_s)) * 30.0f;
     if (auto* rigid = detail::ptrOf(actor->mRigidF4)) {
         mMass54 = botw::abi::call<f32>(0x0348cd20u, rigid);
     }
-    mStartPos88.x = static_cast<f32>(static_cast<f64>(static_cast<f32>(actor->mMtxColX)));
-    mStartPos88.y = static_cast<f32>(static_cast<f64>(static_cast<f32>(actor->mMtxColY)));
-    mStartPos88.z = static_cast<f32>(static_cast<f64>(static_cast<f32>(actor->mMtxColZ)));
+    mStartPos88.x = actor->mMtxColX;
+    mStartPos88.y = actor->mMtxColY;
+    mStartPos88.z = actor->mMtxColZ;
     mState84 = -1.0f;
-    const f32 bt =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(*detail::ptrOf(mBreakTimer_s))));
+    const f32 bt = *detail::ptrOf(mBreakTimer_s);
     mBreakTimer7c = bt;
     mBreakTimerInit80 = bt;
     botw::abi::call<void>(0x02101b3cu, this, 1u);

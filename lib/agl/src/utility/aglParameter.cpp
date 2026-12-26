@@ -53,8 +53,6 @@ template <typename T> Parameter<T>* parameterCtor(Parameter<T>* self) {
     return self;
 }
 
-inline f32 quietFloat(f32 v) { return static_cast<f32>(static_cast<f64>(v)); }
-
 template <typename T>
 void parameterInitScalar(Parameter<T>* self, const be<T>* value, const sead::SafeString* name,
                          const sead::SafeString* label, IParameterObj* obj) {
@@ -64,8 +62,6 @@ void parameterInitScalar(Parameter<T>* self, const be<T>* value, const sead::Saf
         u8 raw{};
         std::memcpy(&raw, value, 1);
         std::memcpy(&self->mValue, &raw, 1);
-    } else if constexpr (std::is_same_v<T, f32>) {
-        self->mValue = quietFloat(static_cast<f32>(*value));
     } else {
         self->mValue = static_cast<T>(*value);
     }
@@ -76,9 +72,9 @@ void parameterInitScalar(Parameter<T>* self, const be<T>* value, const sead::Saf
                                         const sead::SafeString* label, IParameterObj* obj) {
     botw::GuestLocal<sead::SafeString> meta(botw::guest_rodata_cstr(""));
     self->initializeListNode(*name, *label, *meta, obj);
-    self->mValue.x = quietFloat(static_cast<f32>(value->x));
-    self->mValue.y = quietFloat(static_cast<f32>(value->y));
-    self->mValue.z = quietFloat(static_cast<f32>(value->z));
+    self->mValue.x = value->x;
+    self->mValue.y = value->y;
+    self->mValue.z = value->z;
 }
 
 [[maybe_unused]] void parameterInitString(Parameter<sead::SafeString>* self,

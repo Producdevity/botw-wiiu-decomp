@@ -20,9 +20,9 @@ bool RailMoveRemains::reenter_(ksys::act::ai::ActionBase* other) {
         void* rail = vcallSelf<void*, 0x16cu>(this);
         mRail34 = rail;
         botw::abi::call<void>(0x033a6300u, rail, rawPtr(prev->mRail34));
-        mField38 = static_cast<f32>(static_cast<f64>(static_cast<f32>(prev->mField38)));
-        mField3c = static_cast<f32>(static_cast<f64>(static_cast<f32>(prev->mField3c)));
-        mField40 = static_cast<f32>(static_cast<f64>(static_cast<f32>(prev->mField40)));
+        mField38 = prev->mField38;
+        mField3c = prev->mField3c;
+        mField40 = prev->mField40;
         mField44 = -1.0f;
         mField48 = -1.0f;
         mField4c = -1.0f;

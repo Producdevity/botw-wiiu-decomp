@@ -24,9 +24,9 @@ BOTW_CHECK_OFFSET(LadderJumpPlayerView, mDstX, 0x12d4);
 
 void PlayerLadderJumpLand::leave_() {
     auto* player = reinterpret_cast<LadderJumpPlayerView*>(detail::ptrOf(mActor));
-    player->mDstX = static_cast<f32>(static_cast<f64>(static_cast<f32>(player->mSrcX)));
-    player->mDstY = static_cast<f32>(static_cast<f64>(static_cast<f32>(player->mSrcY)));
-    player->mDstZ = static_cast<f32>(static_cast<f64>(static_cast<f32>(player->mSrcZ)));
+    player->mDstX = player->mSrcX;
+    player->mDstY = player->mSrcY;
+    player->mDstZ = player->mSrcZ;
     void* obj = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
     if (obj != nullptr) {
         botw::GuestLocal<be<u32>> flag_a;

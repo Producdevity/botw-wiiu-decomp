@@ -20,9 +20,9 @@ bool RemainsFireRoot::reenter_(ksys::act::ai::ActionBase* other) {
         return false;
     if (auto* prev =
             reinterpret_cast<RemainsFireRoot*>(dynamicCast<RemainsFireRootTypeNode>(other, 0xcu))) {
-        mField34 = static_cast<f32>(static_cast<f64>(static_cast<f32>(prev->mField34)));
-        mField38 = static_cast<f32>(static_cast<f64>(static_cast<f32>(prev->mField38)));
-        mField3c = static_cast<f32>(static_cast<f64>(static_cast<f32>(prev->mField3c)));
+        mField34 = prev->mField34;
+        mField38 = prev->mField38;
+        mField3c = prev->mField3c;
         mField40 = 0u;
         const u32 val = botw::abi::call<u32>(0x02861904u, this);
         botw::abi::call<void>(0x02861890u, this, val);

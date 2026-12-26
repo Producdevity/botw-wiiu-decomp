@@ -50,9 +50,9 @@ void readNormalizedActorAxis(const void* actor, s32 x_off, sead::Vector3f& out) 
 bool LandOnCeil::init_(sead::Heap* heap) {
     (void)heap;
     const auto* src = detail::readGlobalPtr<LandOnCeilGlobalView>(0x1047c3d8u);
-    mInitPosX = static_cast<f32>(static_cast<f64>(static_cast<f32>(src->mVecX)));
-    mInitPosY = static_cast<f32>(static_cast<f64>(static_cast<f32>(src->mVecY)));
-    mInitPosZ = static_cast<f32>(static_cast<f64>(static_cast<f32>(src->mVecZ)));
+    mInitPosX = src->mVecX;
+    mInitPosY = src->mVecY;
+    mInitPosZ = src->mVecZ;
     return true;
 }
 

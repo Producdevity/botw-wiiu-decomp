@@ -8,19 +8,9 @@ namespace uking::action {
 void DgnObjDLCSpurGearB01::calc_() {
     botw::abi::call<void>(0x0224e0b4u, this);
     if (botw::abi::call<u32>(0x037ffec8u, detail::readGlobalPtr(0x1047c3d8u)) != 0) {
-        const f32 z = static_cast<f32>(static_cast<f64>(static_cast<f32>(mSavedPos.z)));
-        const f32 y = static_cast<f32>(static_cast<f64>(static_cast<f32>(mSavedPos.y)));
-        const f32 x = static_cast<f32>(static_cast<f64>(static_cast<f32>(mSavedPos.x)));
-        mStartPos.z = z;
-        mStartPos.y = y;
-        mStartPos.x = x;
+        mStartPos = mSavedPos;
     }
-    const f32 sz = static_cast<f32>(static_cast<f64>(static_cast<f32>(mStartPos.z)));
-    const f32 sy = static_cast<f32>(static_cast<f64>(static_cast<f32>(mStartPos.y)));
-    const f32 sx = static_cast<f32>(static_cast<f64>(static_cast<f32>(mStartPos.x)));
-    mSavedPos.z = sz;
-    mSavedPos.y = sy;
-    mSavedPos.x = sx;
+    mSavedPos = mStartPos;
 }
 
 bool DgnObjDLCSpurGearB01::checkDerivedRuntimeTypeInfo(
@@ -37,12 +27,7 @@ bool DgnObjDLCSpurGearB01::init_(sead::Heap* heap) {
 }
 void DgnObjDLCSpurGearB01::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x0224dde0u, this, params);
-    const f64 z = static_cast<f32>(mStartPos.z);
-    const f64 y = static_cast<f32>(mStartPos.y);
-    mSavedPos.z = static_cast<f32>(z);
-    const f64 x = static_cast<f32>(mStartPos.x);
-    mSavedPos.y = static_cast<f32>(y);
-    mSavedPos.x = static_cast<f32>(x);
+    mSavedPos = mStartPos;
 }
 void DgnObjDLCSpurGearB01::leave_() { botw::abi::tail_call<void>(0x0224e464u, this); }
 void DgnObjDLCSpurGearB01::loadParams_() { botw::abi::tail_call<void>(0x0224e508u, this); }

@@ -70,13 +70,7 @@ void BeeSwarmNormal::loadParams_() { botw::abi::call<void>(0x025c6c6cu, this); }
 bool BeeSwarmNormal::handleMessage_(const ksys::Message& msg) {
     const u8 active_flag = mIsActive;
     if (botw::abi::call<bool>(0x02b3361cu, mMessageHandler, &msg)) {
-        auto copyF32 = [](f32 v) { return static_cast<f32>(static_cast<f64>(v)); };
-        const f32 z = copyF32(mReceivedPos.z);
-        const f32 x = copyF32(mReceivedPos.x);
-        const f32 y = copyF32(mReceivedPos.y);
-        mInitPos.x = x;
-        mInitPos.y = y;
-        mInitPos.z = z;
+        mInitPos = mReceivedPos;
         if (active_flag != 1u) {
             botw::abi::call<void>(0x0294e1d0u, rawPtr(mActor), mEffectParam, 0u, 0u);
         }
