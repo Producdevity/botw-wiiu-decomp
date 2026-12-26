@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkOctarockEnterReloadWig.h"
+#include "Game/Actor/actorHelpers.h"
 #include "Game/Actor/Action/actionCommon.h"
 
 namespace uking::action {
@@ -30,7 +31,29 @@ bool ForkOctarockEnterReloadWig::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10057758u>>(type);
 }
 
+void ForkOctarockEnterReloadWig::calc_() {
+    enum LoadState : u32 { LoadState_Done = 3, LoadState_Failed = 4 };
+    constexpr actor::RuntimeType kWigType{0x10488cc8u, 0x10488cccu, 0x10057788u};
+    constexpr s32 kUpdate = 0x4c;
+    botw::abi::call<void>(0x0221da14u, this);
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u ||
+        detail::vcallAt<u32>(this, 0x0c, 0x24) != 0u)
+        return;
+    auto* loader = detail::fieldPtr(this, 0x20);
+    detail::vcallAt<void>(loader, 0x08, kUpdate);
+    botw::abi::call<void>(0x02443b38u, loader);
+    if (mIsReloaded == 0u && mLoadState == LoadState_Done) {
+        if (auto* wig = actor::dynamicCast<void, kWigType, 0x00>(detail::ptrOf(*mWig_a)))
+            botw::abi::call<void>(0x02b444e4u, wig);
+        mIsReloaded = 1;
+        botw::abi::call<void>(0x0221da90u, this);
+    } else if (mLoadState == LoadState_Failed) {
+        detail::setFailed(this);
+    }
+}
+
 BOTW_EXPORT(0x02219120, &ForkOctarockEnterReloadWig::leave_);
 BOTW_EXPORT(0x02219374, &ForkOctarockEnterReloadWig::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02218fe0, &ForkOctarockEnterReloadWig::calc_);
 
 } // namespace uking::action

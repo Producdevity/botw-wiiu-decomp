@@ -1,11 +1,19 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEquipedDeadlyBlowWeapon.h"
+#include "Game/Actor/messageHelpers.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
 #include "Game/Actor/Action/actorCastView.h"
 
 namespace uking::action {
+
+namespace {
+
+constexpr actor::RuntimeType kWeaponType{0x10486440u, 0x104864a4u, 0x1000d540u};
+
+} // namespace
 
 namespace {
 
@@ -75,6 +83,20 @@ void EquipedDeadlyBlowWeapon::enter_(ksys::act::ai::InlineParamPack* params) {
 void EquipedDeadlyBlowWeapon::leave_() { botw::abi::tail_call<void>(0x03267a58u, this); }
 void EquipedDeadlyBlowWeapon::loadParams_() { botw::abi::tail_call<void>(0x03267a68u, this); }
 
+bool EquipedDeadlyBlowWeapon::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kDeadlyBlowHit = 0x080000e0u;
+    if (message == nullptr || detail::vcallAt<s32>(message, 0x00, 0x34) != -1 ||
+        actor::getMessageType(message) != kDeadlyBlowHit) {
+        return false;
+    }
+    auto* weapon = actor::dynamicCast<actor::ActorView, kWeaponType>(detail::ptrOf(mActor));
+    if (weapon == nullptr)
+        return false;
+    if (auto* durability = detail::readPtr(weapon, 0x970))
+        botw::abi::call<void>(0x024aa09cu, durability);
+    return true;
+}
+
 BOTW_EXPORT(0x02077fcc, &EquipedDeadlyBlowWeapon::enter_);
 BOTW_EXPORT(0x02077fd0, &EquipedDeadlyBlowWeapon::calc_);
 BOTW_EXPORT(0x020780ec, &EquipedDeadlyBlowWeapon::leave_);
@@ -83,5 +105,6 @@ BOTW_EXPORT(0x020784bc, &EquipedDeadlyBlowWeapon::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x02077f04,
             &constructActionWithPad<EquipedDeadlyBlowWeapon, 0x1000d564u, 0x032676b0u, 0x10u>);
+BOTW_EXPORT(0x020780f0, &EquipedDeadlyBlowWeapon::handleMessage_);
 
 } // namespace uking::action

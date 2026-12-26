@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionMoveMainRidigBody.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -377,10 +378,23 @@ void MoveMainRidigBody::leave_() {
     botw::abi::tail_call<void>(0x0348e0e0u, val_1, val_2);
 }
 
+bool MoveMainRidigBody::isFinished() const {
+    constexpr u32 kGetDistance = 0x03c6fd44u;
+    if (mFlags.isOn(Flag_Finished))
+        return true;
+    const sead::Vector3f& target = *mTargetPos_d;
+    const sead::Vector3f& offset = *mTargetPosOffset_s;
+    botw::GuestLocal<sead::Vector3f> goal(
+        sead::Vector3f{target.x + offset.x, target.y + offset.y, target.z + offset.z});
+    botw::GuestLocal<sead::Vector3f> pos(actor::actorView(mActor)->getPosition());
+    return botw::abi::call<f32>(kGetDistance, pos.ptr(), goal.ptr()) < *mFinLength_s;
+}
+
 BOTW_EXPORT(0x022fdd04, &MoveMainRidigBody::init_);
 BOTW_EXPORT(0x022fe9dc, &MoveMainRidigBody::leave_);
 BOTW_EXPORT(0x022fe9f8, &MoveMainRidigBody::loadParams_);
 
 BOTW_EXPORT(0x022ff134, &MoveMainRidigBody::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x022fec24, &MoveMainRidigBody::isFinished);
 
 } // namespace uking::action

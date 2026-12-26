@@ -109,6 +109,33 @@ bool SafeString::isEqual(const SafeString& other, s32 n) const {
     return true;
 }
 
+void BufferedSafeString::removeSuffix(const SafeString& suffix) {
+    const s32 length = calcLength();
+    const s32 suffix_length = suffix.calcLength();
+    if (length < suffix_length)
+        return;
+    const s32 start = length - suffix_length;
+    const botw::GuestLocal<SafeString> end(SafeString(cstr() + start));
+    if (end->isEqual(suffix, suffix_length))
+        const_cast<char*>(cstr())[start] = '\0';
+}
+
+bool SafeString::endsWith(const SafeString& suffix) const {
+    const s32 suffix_length = suffix.calcLength();
+    if (suffix_length == 0)
+        return true;
+    const char* const str = mStringTop;
+    const s32 length = calcLength();
+    if (length < suffix_length)
+        return false;
+    const char* const suffix_str = suffix.mStringTop;
+    for (s32 i = 0; i < suffix_length; ++i) {
+        if (str[length - suffix_length + i] != suffix_str[i])
+            return false;
+    }
+    return true;
+}
+
 s32 SafeString::findIndex(const SafeString& str) const {
     const s32 length = calcLength();
     const s32 str_length = str.calcLength();

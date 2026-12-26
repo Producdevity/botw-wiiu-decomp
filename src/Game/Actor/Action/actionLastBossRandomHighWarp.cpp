@@ -22,10 +22,19 @@ bool LastBossRandomHighWarp::checkDerivedRuntimeTypeInfo(
 
 void LastBossRandomHighWarp::calc_() { botw::abi::tail_call<void>(0x022d57e8u, this); }
 
+bool LastBossRandomHighWarp::init_(sead::Heap* heap) {
+    constexpr u32 kLastBossNormalWarpInit = 0x022d2fccu;
+    if (!botw::abi::call<bool>(kLastBossNormalWarpInit, this, heap))
+        return false;
+    mWarpNum = 0;
+    return true;
+}
+
 BOTW_EXPORT(0x022ddab8, &LastBossRandomHighWarp::calc_);
 BOTW_EXPORT(0x022ddb28, &LastBossRandomHighWarp::loadParams_);
 
 BOTW_EXPORT(0x022dd864, &ksys::act::ai::ActionBase::destroyBaseDefault<0x022d2f54u>);
 BOTW_EXPORT(0x022ddef0, &LastBossRandomHighWarp::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x022dd8b8, &LastBossRandomHighWarp::init_);
 
 } // namespace uking::action

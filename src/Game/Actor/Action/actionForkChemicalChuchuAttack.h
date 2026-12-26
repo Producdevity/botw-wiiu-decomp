@@ -2,11 +2,13 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "prim/seadSafeString.h"
 
 namespace uking::action {
 
 class ForkChemicalChuchuAttack : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

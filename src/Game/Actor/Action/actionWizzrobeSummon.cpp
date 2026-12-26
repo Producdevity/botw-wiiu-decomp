@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWizzrobeSummon.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
@@ -89,6 +90,28 @@ void WizzrobeSummon::enter_(ksys::act::ai::InlineParamPack* params) {
 void WizzrobeSummon::calc_() { botw::abi::tail_call<void>(0x0243a148u, this); }
 void WizzrobeSummon::leave_() { botw::abi::tail_call<void>(0x0243a434u, this); }
 
+bool WizzrobeSummon::init_(sead::Heap* heap) {
+    constexpr actor::RuntimeType kEnemyType{0x104867bcu, 0x104867b8u, 0x100bdcd0u};
+    constexpr u32 kFixedSafeStringVtable = 0x100bdc68u;
+    constexpr s32 kSummonBuffers = 0xbf0;
+    if (!botw::abi::call<bool>(0x02439d60u, this, heap))
+        return false;
+    auto* enemy = actor::dynamicCast<void, kEnemyType>(detail::ptrOf(mActor));
+    if (enemy == nullptr)
+        return false;
+    botw::GuestLocal<sead::FixedSafeString<64>> key(kFixedSafeStringVtable);
+    for (s32 i = 0; i < *mSummonBufferSize_s; ++i) {
+        mSummonBufferKey_s.callAssureTermination();
+        botw::abi::call<void>(0x030b0e10u, key.ptr(), detail::globalPtr<const char>(0x100bdce8u),
+                              mSummonBufferKey_s.cstr(), i);
+        if (botw::abi::call<u32>(0x03126af4u, detail::fieldPtr(enemy, kSummonBuffers), key.ptr(),
+                                 heap) == 0u) {
+            return false;
+        }
+    }
+    return true;
+}
+
 BOTW_EXPORT(0x0246af1c, &WizzrobeSummon::construct);
 BOTW_EXPORT(0x0246b010, &WizzrobeSummon::destroy);
 BOTW_EXPORT(0x0246b2d8, &WizzrobeSummon::enter_);
@@ -97,5 +120,6 @@ BOTW_EXPORT(0x0246b2e0, &WizzrobeSummon::leave_);
 BOTW_EXPORT(0x0246b2e4, &WizzrobeSummon::loadParams_);
 
 BOTW_EXPORT(0x0246bea0, &WizzrobeSummon::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0246b178, &WizzrobeSummon::init_);
 
 } // namespace uking::action

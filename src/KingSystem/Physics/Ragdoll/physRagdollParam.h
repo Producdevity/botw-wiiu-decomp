@@ -16,6 +16,7 @@ struct RagdollParam : public PhysParameterObj {
     static constexpr u32 kSafeStringAssign = 0x030b0cb8u;
     static constexpr u32 kBufferedAssureTerm = 0x030b0fbcu;
     static constexpr u32 kPathGetFileName = 0x0309a750u;
+    static constexpr u32 kFileExtension = 0x10321f1cu;
 
     RagdollParam();
     void postRead_();

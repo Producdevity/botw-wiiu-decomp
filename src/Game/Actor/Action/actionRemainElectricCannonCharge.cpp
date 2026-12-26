@@ -49,8 +49,17 @@ bool RemainElectricCannonCharge::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100929d0u>>(type);
 }
 
+void RemainElectricCannonCharge::leave_() {
+    constexpr u32 kFadeLog = 0x10092a00u;
+    constexpr u32 kEndEvent = 0x02b27174u;
+    mEffect.fade(kFadeLog);
+    if (mEventId != 0u)
+        botw::abi::call<void>(kEndEvent, mEvent);
+}
+
 BOTW_EXPORT(0x02375b98, &RemainElectricCannonCharge::calc_);
 BOTW_EXPORT(0x02375d64, &RemainElectricCannonCharge::loadParams_);
 BOTW_EXPORT(0x02375e84, &RemainElectricCannonCharge::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02375cb4, &RemainElectricCannonCharge::leave_);
 
 } // namespace uking::action

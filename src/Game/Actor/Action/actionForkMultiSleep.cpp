@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkMultiSleep.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
@@ -55,11 +56,32 @@ void ForkMultiSleep::loadParams_() {
 
 void ForkMultiSleep::calc_() {}
 
+bool ForkMultiSleep::init_(sead::Heap* heap) {
+    constexpr actor::RuntimeType kEnemyType{0x104867bcu, 0x104867b8u, 0x10056250u};
+    constexpr u32 kPartsNameVtable = 0x100561e8u;
+    constexpr u32 kPartsNameFormat = 0x10056268u;
+    constexpr u32 kFormat = 0x030b0e10u;
+    constexpr u32 kRegisterParts = 0x03126af4u;
+    constexpr s32 kPartsMgr = 0xbf0;
+    auto* enemy = actor::dynamicCast<void, kEnemyType>(detail::ptrOf(mActor));
+    if (enemy == nullptr)
+        return true;
+    botw::GuestLocal<sead::FixedSafeString<32>> name(kPartsNameVtable);
+    for (s32 i = 0; i < *mNum_s; ++i) {
+        mPartsBaseName_s.callAssureTermination();
+        botw::abi::call<void>(kFormat, name.ptr(), detail::globalPtr<const char>(kPartsNameFormat),
+                              mPartsBaseName_s.cstr(), i);
+        botw::abi::call<void>(kRegisterParts, detail::fieldPtr(enemy, kPartsMgr), name.ptr(), heap);
+    }
+    return true;
+}
+
 BOTW_EXPORT(0x02213b1c, &ForkMultiSleep::destroy);
 BOTW_EXPORT(0x02214510, &ForkMultiSleep::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02214000, &ForkMultiSleep::leave_);
 BOTW_EXPORT(0x02214004, &ForkMultiSleep::loadParams_);
 
 BOTW_EXPORT(0x02213ffc, &ForkMultiSleep::calc_);
+BOTW_EXPORT(0x02213c74, &ForkMultiSleep::init_);
 
 } // namespace uking::action

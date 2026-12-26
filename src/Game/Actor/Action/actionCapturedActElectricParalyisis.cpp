@@ -1,9 +1,43 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionCapturedActElectricParalyisis.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
 namespace uking::action {
+
+namespace {
+
+struct ASListView {
+    struct Entry {
+        BOTW_PAD(0x00, 0x18);
+        be<s32> mBankNum;
+    };
+    BOTW_CHECK_OFFSET(Entry, mBankNum, 0x18);
+
+    BOTW_PAD(0x00, 0x94);
+    be<s32> mEntryNum;
+    gptr<Entry> mEntries;
+
+    s32 getBankNum() const { return mEntryNum > 0 ? static_cast<s32>(mEntries->mBankNum) : 0; }
+};
+BOTW_CHECK_OFFSET(ASListView, mEntryNum, 0x94);
+BOTW_CHECK_OFFSET(ASListView, mEntries, 0x98);
+
+void setAnimationRate(const gptr<ksys::act::Actor>& actor, f32 rate) {
+    constexpr u32 kSetRate = 0x0370e720u;
+    constexpr u32 kAnyFrame = 0x10028ee4u;
+    const auto as_list = [&actor] {
+        return static_cast<ASListView*>(detail::ptrOf(actor::actorView(actor)->mASList));
+    };
+    for (s32 bank = 0; bank < as_list()->getBankNum(); ++bank) {
+        botw::GuestLocal<actor::MemberFunction> any_frame(
+            *detail::globalPtr<const actor::MemberFunction>(kAnyFrame));
+        botw::abi::call<void>(kSetRate, as_list(), 0, bank, any_frame.ptr(), rate);
+    }
+}
+
+} // namespace
 
 bool CapturedActElectricParalyisis::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -42,9 +76,30 @@ void CapturedActElectricParalyisis::enter_(ksys::act::ai::InlineParamPack* param
     }
 }
 
+void CapturedActElectricParalyisis::calc_() {
+    constexpr u32 kUpdateTimer = 0x037924b4u;
+    constexpr u32 kElectricParalysisCalc = 0x02181480u;
+    botw::abi::call<void>(kUpdateTimer, &mPauseTime);
+    if (!(mPauseTime > std::numeric_limits<f32>::epsilon())) {
+        setAnimationRate(mActor, 0.0f);
+        mPauseTimeEnd = 0.0f;
+        mPauseTimeStep = 1.0f;
+        mPauseTime = 1.0f;
+    }
+    botw::abi::call<void>(kElectricParalysisCalc, this);
+}
+
+void CapturedActElectricParalyisis::leave_() {
+    constexpr u32 kElectricParalysisLeave = 0x02181534u;
+    setAnimationRate(mActor, 1.0f);
+    botw::abi::call<void>(kElectricParalysisLeave, this);
+}
+
 BOTW_EXPORT(0x02131948, &CapturedActElectricParalyisis::enter_);
 BOTW_EXPORT(0x02131b78, &CapturedActElectricParalyisis::loadParams_);
 BOTW_EXPORT(0x02131944, &CapturedActElectricParalyisis::init_);
 BOTW_EXPORT(0x02131cac, &CapturedActElectricParalyisis::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x021319b8, &CapturedActElectricParalyisis::calc_);
+BOTW_EXPORT(0x02131abc, &CapturedActElectricParalyisis::leave_);
 
 } // namespace uking::action

@@ -2,12 +2,14 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "math/seadVector.h"
 
 namespace uking::action {
 
 class InvisibleKorokMove : public ksys::act::ai::Action {
   public:
     void loadParams_();
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

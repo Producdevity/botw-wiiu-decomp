@@ -91,10 +91,19 @@ bool RodMagicPhysBallDivision::checkDerivedRuntimeTypeInfo(
 
 void RodMagicPhysBallDivision::leave_() { botw::abi::tail_call<void>(0x0238f574u, this); }
 
+bool RodMagicPhysBallDivision::init_(sead::Heap* heap) {
+    constexpr u32 kChemicalPhysBallInit = 0x02140480u;
+    if (!botw::abi::call<bool>(kChemicalPhysBallInit, this, heap))
+        return false;
+    botw::abi::call<void>(0x0238fe94u, this);
+    return true;
+}
+
 BOTW_EXPORT(0x0238fccc, &RodMagicPhysBallDivision::destroy);
 BOTW_EXPORT(0x0239093c, &RodMagicPhysBallDivision::leave_);
 BOTW_EXPORT(0x02390940, &RodMagicPhysBallDivision::loadParams_);
 
 BOTW_EXPORT(0x02390b94, &RodMagicPhysBallDivision::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x023901e8, &RodMagicPhysBallDivision::init_);
 
 } // namespace uking::action

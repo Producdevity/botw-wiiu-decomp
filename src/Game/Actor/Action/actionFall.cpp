@@ -1,5 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFall.h"
+#include "Game/Actor/actorHelpers.h"
+#include "Game/Actor/Action/actionMath.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -97,10 +99,48 @@ void Fall::leave_() {
     }
 }
 
+void Fall::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr actor::RuntimeType kActorType{0x104867bcu, 0x104867b8u, 0x10045c88u};
+    constexpr u32 kPlayAS = 0x037946f0u;
+    constexpr u32 kGetCharacterController = 0x037966a8u;
+    constexpr u32 kSetMoveDir = 0x02b63230u;
+    constexpr s32 kStateFlags = 0xa0c;
+    constexpr u32 kStateFlag_Falling = 0x40000;
+    (void)params;
+    if (*mASName_s.cstr() != '\0') {
+        mASName_s.callAssureTermination();
+        botw::abi::call<void>(kPlayAS, this, mASName_s.cstr(), 0, 0, 0, -1.0f);
+    }
+    const auto* actor = actor::actorView(mActor);
+    mStartAngularVelocity = actor->mAngularVelocity;
+    mAngularVelocity = actor->mAngularVelocity;
+    mMoveDir = actor->mVelocity;
+    mMoveDir.y = 0.0f;
+    const f32 x = mMoveDir.x;
+    const f32 z = mMoveDir.z;
+    f32 speed = std::fma(x, x, z * z);
+    if (speed > 0.0f) {
+        const f32 scale = detail::invSqrt(speed);
+        mMoveDir.x = x * scale;
+        mMoveDir.y = 0.0f * scale;
+        mMoveDir.z = z * scale;
+        speed *= scale;
+    }
+    mTargetSpeed = speed;
+    mSpeed = speed;
+    if (auto* controller = botw::abi::call<void*>(kGetCharacterController, detail::ptrOf(mActor)))
+        botw::abi::call<void>(kSetMoveDir, controller, &mMoveDir);
+    if (auto* chara = actor::dynamicCast<void, kActorType>(detail::ptrOf(mActor))) {
+        detail::writeField<u32>(chara, kStateFlags,
+                                detail::readField<u32>(chara, kStateFlags) | kStateFlag_Falling);
+    }
+}
+
 BOTW_EXPORT(0x021cee08, &Fall::isFinished);
 BOTW_EXPORT(0x021cf1e8, &Fall::leave_);
 BOTW_EXPORT(0x021cf274, &Fall::loadParams_);
 BOTW_EXPORT(0x021cf5a0, &Fall::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021cf6a4, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x021cef5c, &Fall::enter_);
 
 } // namespace uking::action

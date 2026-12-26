@@ -38,7 +38,9 @@ struct ActorView {
     be<f32> mMtx[3][4];
     BOTW_PAD(0x228, 0x34);
     sead::Vector3f mVelocity;
-    BOTW_PAD(0x268, 0xc8);
+    sead::Vector3f mAngularVelocity;
+    sead::Vector3f mScale;
+    BOTW_PAD(0x280, 0xb0);
     gptr<ModelView> mModel;
     BOTW_PAD(0x334, 0x30);
     be<u32> mFlags;
@@ -60,6 +62,8 @@ BOTW_CHECK_OFFSET(ActorView, mVtable, 0xe8);
 BOTW_CHECK_OFFSET(ActorView, mMainBody, 0xf4);
 BOTW_CHECK_OFFSET(ActorView, mMtx, 0x1f8);
 BOTW_CHECK_OFFSET(ActorView, mVelocity, 0x25c);
+BOTW_CHECK_OFFSET(ActorView, mAngularVelocity, 0x268);
+BOTW_CHECK_OFFSET(ActorView, mScale, 0x274);
 BOTW_CHECK_OFFSET(ActorView, mModel, 0x330);
 BOTW_CHECK_OFFSET(ActorView, mFlags, 0x364);
 BOTW_CHECK_OFFSET(ActorView, mAwareness, 0x38c);
@@ -249,13 +253,15 @@ inline s32 divide(s32 dividend, s32 divisor) { return divisor != 0 ? dividend / 
 
 inline sead::Random* globalRandom() { return detail::readGlobalPtr<sead::Random>(0x1046c948u); }
 
-/// Duration of the current frame, as measured for the running core.
-inline f32 getDeltaTime() {
+/// Duration of the current frame, as measured for a core.
+inline f32 getDeltaTime(u32 core) {
     auto* vfr = detail::readGlobalPtr<u8>(0x1047c258u);
-    const u32 core = botw::abi::call<u32>(0x04005070u);
     const u32 slot = detail::readGlobal<u32>(0x1054aba0u + core * 4u);
     const auto* time = detail::readPtr<const be<f32>>(vfr, 0xc0 + (slot < 3u ? slot * 4 : 0));
     return detail::readField<f32>(time, 0);
 }
+
+/// Duration of the current frame, as measured for the running core.
+inline f32 getDeltaTime() { return getDeltaTime(botw::abi::call<u32>(0x04005070u)); }
 
 } // namespace uking::actor

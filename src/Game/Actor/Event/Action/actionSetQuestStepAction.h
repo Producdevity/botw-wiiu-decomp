@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SetQuestStepAction : public ksys::act::ai::Action {
   public:
+    bool oneShot_();
     void loadParams_();
 
   protected:

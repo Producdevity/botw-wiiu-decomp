@@ -1,5 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerPullSwordFirstFail.h"
+#include <limits>
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -42,6 +44,28 @@ void PlayerPullSwordFirstFail::leave_() {
     botw::abi::tail_call<void>(0x0370e02cu, val_1);
 }
 
+void PlayerPullSwordFirstFail::calc_() {
+    constexpr u32 kFailAS = 0x101d5ea8u;
+    constexpr u32 kUpdateTimer = 0x037924b4u;
+    constexpr u32 kGetCurrentASName = 0x0370e458u;
+    constexpr u32 kIsASFinished = 0x0370e3bcu;
+    constexpr f32 kEpsilon = std::numeric_limits<f32>::epsilon();
+    auto* player = actor::actorView(mActor);
+    auto* wait_timer = detail::fieldPtr<be<f32>>(player, 0x12fc);
+    if (*wait_timer > kEpsilon)
+        botw::abi::call<void>(kUpdateTimer, wait_timer);
+
+    botw::GuestLocal<sead::SafeString> fail_as(sead::SafeString::fromGuestAddr(kFailAS));
+    const auto* current_as = botw::abi::call<const sead::SafeString*>(
+        kGetCurrentASName, detail::ptrOf(player->mASList), 0, 0);
+    if (current_as->isEqual(*fail_as)) {
+        if (botw::abi::call<u32>(kIsASFinished, detail::ptrOf(player->mASList), 0, 0) != 0u)
+            detail::setFailed(this);
+    } else if (!(*wait_timer > kEpsilon)) {
+        botw::abi::call<void>(0x0370e148u, detail::ptrOf(player->mASList), fail_as.ptr(), -1.0f);
+    }
+}
+
 BOTW_EXPORT(0x02cbfef8, &PlayerPullSwordFirstFail::enter_);
 BOTW_EXPORT(0x02cc00fc, &PlayerPullSwordFirstFail::leave_);
 BOTW_EXPORT(0x02cc0108, &PlayerPullSwordFirstFail::loadParams_);
@@ -52,5 +76,6 @@ BOTW_EXPORT(0x02cc05a0, &PlayerPullSwordFirstFail::isChangeable);
 
 BOTW_EXPORT(0x02cbfe8c,
             &constructActionWithPad<PlayerPullSwordFirstFail, 0x101d5ee4u, 0x02c6430cu, 0x4u>);
+BOTW_EXPORT(0x02cbff70, &PlayerPullSwordFirstFail::calc_);
 
 } // namespace uking::action

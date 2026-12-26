@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkClothOnOffASPlay.h"
+#include <array>
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -127,6 +128,45 @@ void ForkClothOnOffASPlay::leave_() {
     }
 }
 
+void ForkClothOnOffASPlay::calc_() {
+    enum ChangeableTiming : s32 {
+        ChangeableTiming_CancelFrame = 2,
+        ChangeableTiming_AfterEvent = 3
+    };
+    enum EndState : s32 { EndState_Finish = 1, EndState_Changeable = 2 };
+    constexpr u32 kIsInCancelFrame = 0x03712d8cu;
+    constexpr u32 kIsEventActive = 0x029534d8u;
+    constexpr u32 kIsASFinished = 0x03794838u;
+    constexpr u32 kNoChangeEvent = 0x16;
+    constexpr u32 kAnyFrame = 0x1004fe00u;
+    constexpr s32 kASList = 0x394;
+    const s32 timing = *mChangeableTiming_s;
+    if (timing == ChangeableTiming_CancelFrame) {
+        botw::GuestLocal<std::array<be<u32>, 2>> any_frame(
+            *detail::globalPtr<const std::array<be<u32>, 2>>(kAnyFrame));
+        const bool is_changeable =
+            botw::abi::call<u32>(kIsInCancelFrame, detail::readPtr(detail::ptrOf(mActor), kASList),
+                                 static_cast<s32>(*mTargetBone_s), static_cast<s32>(*mSeqBank_s),
+                                 any_frame.ptr()) != 0u;
+        mFlags.change(Flag_Changeable, is_changeable);
+    } else if (timing == ChangeableTiming_AfterEvent) {
+        const bool is_changeable =
+            botw::abi::call<u32>(kIsEventActive, detail::ptrOf(mActor), kNoChangeEvent, 0,
+                                 static_cast<s32>(*mTargetBone_s),
+                                 static_cast<s32>(*mSeqBank_s)) == 0u;
+        mFlags.change(Flag_Changeable, is_changeable);
+    }
+    if (botw::abi::call<u32>(kIsASFinished, this, static_cast<s32>(*mTargetBone_s),
+                             static_cast<s32>(*mSeqBank_s)) == 0u) {
+        return;
+    }
+    const s32 end_state = *mEndState_s;
+    if (end_state == EndState_Finish)
+        detail::setFinished(this);
+    else if (end_state == EndState_Changeable)
+        mFlags.set(Flag_Changeable);
+}
+
 BOTW_EXPORT(0x021f9f90, &ForkClothOnOffASPlay::enter_);
 BOTW_EXPORT(0x021fa250, &ForkClothOnOffASPlay::leave_);
 BOTW_EXPORT(0x021fa28c, &ForkClothOnOffASPlay::loadParams_);
@@ -134,5 +174,6 @@ BOTW_EXPORT(0x021fa28c, &ForkClothOnOffASPlay::loadParams_);
 BOTW_EXPORT(0x021f9f34, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021f9f88, &ForkClothOnOffASPlay::init_);
 BOTW_EXPORT(0x021fa494, &ForkClothOnOffASPlay::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x021fa0e8, &ForkClothOnOffASPlay::calc_);
 
 } // namespace uking::action

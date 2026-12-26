@@ -2,11 +2,13 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "prim/seadSafeString.h"
 
 namespace uking::action {
 
 class PlayerStainCarryWait : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();
     bool handleMessage_(const ksys::Message& message);

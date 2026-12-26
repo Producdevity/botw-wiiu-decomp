@@ -2,13 +2,16 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "Game/Actor/linkHandle.h"
 
 namespace uking::action {
 
 class UKingEmitEffectLoopAction : public ksys::act::ai::Action {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     void loadParams_();
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
@@ -30,6 +33,7 @@ class UKingEmitEffectLoopAction : public ksys::act::ai::Action {
     sead::SafeString mInstanceName_d{};
     sead::SafeString mELinkKey_d{};
     sead::SafeString mOption_d{};
+    actor::LinkHandle mEffect{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(UKingEmitEffectLoopAction, mScale_d, 0x10);
@@ -50,8 +54,9 @@ class UKingEmitEffectLoopAction : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(UKingEmitEffectLoopAction, mInstanceName_d, 0x50);
         BOTW_CHECK_OFFSET(UKingEmitEffectLoopAction, mELinkKey_d, 0x58);
         BOTW_CHECK_OFFSET(UKingEmitEffectLoopAction, mOption_d, 0x60);
+        BOTW_CHECK_OFFSET(UKingEmitEffectLoopAction, mEffect, 0x68);
     }
 };
-BOTW_CHECK_SIZE(UKingEmitEffectLoopAction, 0x68);
+BOTW_CHECK_SIZE(UKingEmitEffectLoopAction, 0x70);
 
 } // namespace uking::action

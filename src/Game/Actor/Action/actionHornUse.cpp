@@ -78,9 +78,19 @@ bool HornUse::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1006b828u>>(type);
 }
 
+bool HornUse::init_(sead::Heap* heap) {
+    constexpr u32 kEquipHornUseBaseInit = 0x02195640u;
+    constexpr u32 kInitSphere = 0x03177824u;
+    if (botw::abi::call<u32>(kEquipHornUseBaseInit, this, heap) == 0u)
+        return false;
+    botw::abi::call<void>(kInitSphere, mNoticeSphere, heap);
+    return true;
+}
+
 BOTW_EXPORT(0x0227ddac, &HornUse::construct);
 BOTW_EXPORT(0x0227e5f0, &HornUse::loadParams_);
 
 BOTW_EXPORT(0x0227ea70, &HornUse::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0227e0c4, &HornUse::init_);
 
 } // namespace uking::action

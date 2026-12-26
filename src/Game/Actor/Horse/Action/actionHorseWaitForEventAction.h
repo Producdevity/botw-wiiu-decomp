@@ -12,6 +12,7 @@ class HorseWaitForEventAction : public ksys::act::ai::Action {
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
+    void calc_();
 
   protected:
     gptr<be<bool>> mIsAngryEnable_d{};

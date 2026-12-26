@@ -94,6 +94,8 @@ class SafeString {
 
     // Returns whether the first n characters are the same.
     bool isEqual(const SafeString& other, s32 n) const;
+    // Returns whether the string ends with the suffix.
+    bool endsWith(const SafeString& suffix) const;
     // Returns the index of the first occurrence of the string, or -1.
     s32 findIndex(const SafeString& str) const;
     // Returns the index of the last occurrence of the string, or -1.
@@ -116,6 +118,8 @@ class BufferedSafeString : public SafeString {
     BufferedSafeString& assignCopy(const SafeString& other);
     // Copies the first length characters, or as many as fit.
     void copy(const SafeString& src, s32 length);
+    // Cuts the suffix off if the string ends with it.
+    void removeSuffix(const SafeString& suffix);
 
     be<s32> mBufferSize;
 };

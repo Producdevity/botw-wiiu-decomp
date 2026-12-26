@@ -1,10 +1,22 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionObjBoardWoodTriangle01.h"
+#include "Game/Actor/messageHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
+
+namespace {
+
+struct ShowRequest {
+    be<u32> mKind;
+    BOTW_PAD(0x04, 0x04);
+    u8 mIsShown;
+};
+BOTW_CHECK_OFFSET(ShowRequest, mIsShown, 0x08);
+
+} // namespace
 
 namespace {
 
@@ -118,9 +130,31 @@ void ObjBoardWoodTriangle01::leave_() {
     botw::abi::call<void>(0x03485f68u, res_3);
 }
 
+bool ObjBoardWoodTriangle01::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kRequestMessage = 0x080000c8u;
+    constexpr u32 kKind_Show = 1;
+    constexpr s32 kGetRequest = 0x2c;
+    constexpr s32 kChemical = 0x3b0;
+    constexpr s32 kChemicalFlags = 0x10;
+    constexpr u32 kChemicalFlag_Shown = 0x40;
+    if (actor::getMessageType(message) != kRequestMessage)
+        return false;
+    const auto* request = detail::vcallAt<const ShowRequest*>(message, 0x00, kGetRequest);
+    if (request == nullptr || request->mKind != kKind_Show)
+        return true;
+    if (auto* chemical = detail::readPtr(detail::ptrOf(mActor), kChemical)) {
+        const u32 flags = detail::readField<u32>(chemical, kChemicalFlags);
+        detail::writeField<u32>(chemical, kChemicalFlags,
+                                request->mIsShown != 0u ? flags | kChemicalFlag_Shown
+                                                        : flags & ~kChemicalFlag_Shown);
+    }
+    return true;
+}
+
 BOTW_EXPORT(0x0233cb68, &ObjBoardWoodTriangle01::construct);
 BOTW_EXPORT(0x0233d270, &ObjBoardWoodTriangle01::init_);
 BOTW_EXPORT(0x0233e330, &ObjBoardWoodTriangle01::leave_);
 BOTW_EXPORT(0x0233e750, &ObjBoardWoodTriangle01::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0233e39c, &ObjBoardWoodTriangle01::handleMessage_);
 
 } // namespace uking::action

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWarpPlayerToReferenceAnchor.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -77,8 +78,8 @@ void WarpPlayerToReferenceAnchor::enter_(ksys::act::ai::InlineParamPack* params)
     emptyStr->mStringTop = reinterpret_cast<const char*>(detail::globalPtr(0x100b99e4u));
     emptyStr->mVptr = 0x10263910u;
     if (botw::abi::call<u32>(0x02c585b8u, detail::ptrOf(*warpMgrSlot), warpType.ptr(),
-                             warpMode.ptr(), pos.ptr(), rotDeg.ptr(), mWarpParam,
-                             emptyStr.ptr()) != 0) {
+                             warpMode.ptr(), pos.ptr(), rotDeg.ptr(), &mPlayerScale, emptyStr.ptr(),
+                             0x0u) != 0) {
         auto* gameData = detail::ptrOf(
             *reinterpret_cast<const gptr<WarpGameDataView>*>(detail::globalPtr(0x1047c318u)));
         gameData->mHasWarpPos = 1;
@@ -114,9 +115,20 @@ void WarpPlayerToReferenceAnchor::calc_() {
     }
 }
 
+bool WarpPlayerToReferenceAnchor::init_(sead::Heap* heap) {
+    (void)heap;
+    actor::ActorAccess player;
+    botw::abi::call<void>(0x02d41c94u, player.ptr());
+    mPlayerScale = player.hasProc()
+                       ? *botw::abi::call<const sead::Vector3f*>(0x030e85ccu, player.ptr())
+                       : sead::Vector3f{1.0f, 1.0f, 1.0f};
+    return true;
+}
+
 BOTW_EXPORT(0x02453260, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02453358, &WarpPlayerToReferenceAnchor::enter_);
 BOTW_EXPORT(0x024534c4, &WarpPlayerToReferenceAnchor::calc_);
 BOTW_EXPORT(0x02453830, &WarpPlayerToReferenceAnchor::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x024532b4, &WarpPlayerToReferenceAnchor::init_);
 
 } // namespace uking::action

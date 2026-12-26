@@ -54,9 +54,18 @@ bool ChemicalElectricWaterBall::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1002b548u>>(type);
 }
 
+bool ChemicalElectricWaterBall::init_(sead::Heap* heap) {
+    constexpr u32 kChemicalAttackInit = 0x0213ee88u;
+    if (botw::abi::call<u32>(kChemicalAttackInit, this, heap) == 0u)
+        return false;
+    detail::writePtr(detail::ptrOf(mChemicalBulletBindActor_a), 0, mBulletLink);
+    return true;
+}
+
 BOTW_EXPORT(0x0213fb5c, &ChemicalElectricWaterBall::calc_);
 BOTW_EXPORT(0x0213fc84, &ChemicalElectricWaterBall::loadParams_);
 
 BOTW_EXPORT(0x02140084, &ChemicalElectricWaterBall::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0213f520, &ChemicalElectricWaterBall::init_);
 
 } // namespace uking::action

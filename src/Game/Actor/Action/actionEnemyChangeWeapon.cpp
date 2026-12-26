@@ -100,9 +100,32 @@ bool EnemyChangeWeapon::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10038be4u>>(type);
 }
 
+void EnemyChangeWeapon::calc_() {
+    constexpr u32 kUpdateWeapon = 0x021841a8u;
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) == 0u &&
+        detail::vcallAt<u32>(this, 0x0c, 0x24) == 0u) {
+        switch (static_cast<s32>(mState)) {
+        case 1:
+            botw::abi::call<void>(0x02183954u, this);
+            break;
+        case 2:
+            botw::abi::call<void>(0x02183b9cu, this);
+            break;
+        case 3:
+            botw::abi::call<void>(0x02183ee8u, this);
+            break;
+        default:
+            break;
+        }
+    }
+    botw::abi::call<void>(kUpdateWeapon, this, static_cast<s32>(mPrevWeaponSlot));
+    botw::abi::call<void>(kUpdateWeapon, this, static_cast<s32>(mSelectedWeaponSlot));
+}
+
 BOTW_EXPORT(0x021838e0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021844dc, &EnemyChangeWeapon::leave_);
 BOTW_EXPORT(0x021846ac, &EnemyChangeWeapon::loadParams_);
 BOTW_EXPORT(0x021849e8, &EnemyChangeWeapon::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x021843e0, &EnemyChangeWeapon::calc_);
 
 } // namespace uking::action

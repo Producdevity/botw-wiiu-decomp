@@ -201,9 +201,29 @@ void SiteBossLswordAtkWithChemical::loadParams_() {
     getStaticParam(&mEmitActorSpeed_s, "EmitActorSpeed");
 }
 
+void SiteBossLswordAtkWithChemical::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr u32 kSiteBossLswordAttackEnter = 0x023c6a88u;
+    botw::abi::call<void>(kSiteBossLswordAttackEnter, this, params);
+    mFlagDE = 0;
+    mEmitCount = 0;
+    mIsEmitting = 0;
+    mHasPlayedSE = 0;
+    const f32 start_frame = *mEmitStartFrame_s;
+    mEmitTimerDuration = start_frame;
+    mEmitTimerRate = 0.0f;
+    mEmitTimerCurrent = start_frame;
+    const s32 flag_count = mEmitActiveFlags.size();
+    for (s32 i = 0; i < flag_count; ++i)
+        mEmitActiveFlags.mBuffer[i] = 0;
+    const s32 position_count = mEmitPositions.size();
+    for (s32 i = 0; i < position_count; ++i)
+        mEmitPositions.mBuffer[i] = sead::Vector3f::zero();
+}
+
 BOTW_EXPORT(0x023c4520, &SiteBossLswordAtkWithChemical::construct);
 BOTW_EXPORT(0x023c46f4, &SiteBossLswordAtkWithChemical::destroy);
 BOTW_EXPORT(0x023c6814, &SiteBossLswordAtkWithChemical::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023c5f48, &SiteBossLswordAtkWithChemical::loadParams_);
+BOTW_EXPORT(0x023c4e04, &SiteBossLswordAtkWithChemical::enter_);
 
 } // namespace uking::action

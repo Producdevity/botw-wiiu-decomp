@@ -88,10 +88,20 @@ void ForkDrownTimer::calc_() {
     }
 }
 
+bool ForkDrownTimer::init_(sead::Heap* heap) {
+    (void)heap;
+    const s32 time = *mTime_s;
+    mTimerMin = static_cast<u32>(time);
+    mTimerMax = static_cast<u32>(time);
+    mTimerRemaining = static_cast<f32>(time);
+    return true;
+}
+
 BOTW_EXPORT(0x021fdbd8, &ForkDrownTimer::enter_);
 BOTW_EXPORT(0x021fdbe8, &ForkDrownTimer::calc_);
 BOTW_EXPORT(0x021fdaa8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021fdd98, &ForkDrownTimer::loadParams_);
 BOTW_EXPORT(0x021fdf0c, &ForkDrownTimer::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x021fdafc, &ForkDrownTimer::init_);
 
 } // namespace uking::action

@@ -70,6 +70,13 @@ bool PlayerMagnetSubject::checkDerivedRuntimeTypeInfo(
 
 bool PlayerMagnetSubject::isChangeable() const { return false; }
 
+bool PlayerMagnetSubject::isFailed() const {
+    constexpr u32 kMagneCatchMgr = 0x10467be0u;
+    constexpr u32 kIsReleased = 0x02e2a01cu;
+    auto* mgr = detail::readGlobalPtr(kMagneCatchMgr);
+    return mgr != nullptr && botw::abi::call<u32>(kIsReleased, mgr) != 0u;
+}
+
 BOTW_EXPORT(0x02cb07cc, &PlayerMagnetSubject::enter_);
 BOTW_EXPORT(0x02cb1334, &PlayerMagnetSubject::loadParams_);
 
@@ -79,5 +86,6 @@ BOTW_EXPORT(0x02cb17c0, &PlayerMagnetSubject::isChangeable);
 
 BOTW_EXPORT(0x02caffb4,
             &constructActionWithPad<PlayerMagnetSubject, 0x101d4264u, 0x02c6430cu, 0x4u>);
+BOTW_EXPORT(0x02cb0020, &PlayerMagnetSubject::isFailed);
 
 } // namespace uking::action

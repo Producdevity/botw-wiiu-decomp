@@ -11,6 +11,7 @@ class ObjBoardWoodTriangle01 : public ksys::act::ai::Action {
 
     bool init_(sead::Heap* heap);
     void leave_();
+    bool handleMessage_(const ksys::Message* message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(ObjBoardWoodTriangle01, 0x10);

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionHorseDie.h"
+#include "Game/Actor/messageHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actorCastView.h"
@@ -60,10 +61,20 @@ void HorseDie::loadParams_() {
     getStaticParam(&mASName_s, "ASName");
 }
 
+bool HorseDie::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kResurrectMessage = 0x0380001cu;
+    constexpr u32 kResurrect = 0x0227eee4u;
+    if (actor::getMessageType(message) != kResurrectMessage)
+        return false;
+    botw::abi::call<void>(kResurrect, this);
+    return true;
+}
+
 BOTW_EXPORT(0x0227f64c, &HorseDie::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0227f708, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0227ed4c, &HorseDie::init_);
 BOTW_EXPORT(0x0227f328, &HorseDie::leave_);
 BOTW_EXPORT(0x0227f458, &HorseDie::loadParams_);
+BOTW_EXPORT(0x0227f4ec, &HorseDie::handleMessage_);
 
 } // namespace uking::action

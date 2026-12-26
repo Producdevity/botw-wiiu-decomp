@@ -36,11 +36,43 @@ bool StopJump::isFinished() const {
            botw::abi::call<bool>(0x029586f0u, detail::ptrOf(mActor));
 }
 
+void StopJump::calc_() {
+    enum State : u32 { State_Start = 0, State_Jump = 1, State_Landing = 2 };
+    constexpr u32 kIsOnGround = 0x02c1b6c0u;
+    botw::abi::call<void>(0x023fe96cu, this);
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u ||
+        detail::vcallAt<u32>(this, 0x0c, 0x24) != 0u)
+        return;
+    switch (mState) {
+    case State_Start:
+        if (botw::abi::call<u32>(kIsOnGround, detail::ptrOf(mActor), 0) != 0u)
+            botw::abi::call<void>(0x02400de0u, this);
+        break;
+    case State_Jump:
+        if (botw::abi::call<u32>(kIsOnGround, detail::ptrOf(mActor), 0) == 0u &&
+            botw::abi::call<u32>(0x029586f0u, detail::ptrOf(mActor)) == 0u) {
+            break;
+        }
+        if (*mLandingAS_s.cstr() != '\0')
+            botw::abi::call<void>(0x02400e78u, this);
+        else
+            detail::setFinished(this);
+        break;
+    case State_Landing:
+        if (botw::abi::call<u32>(0x03794838u, this, 0, 0) != 0u)
+            detail::setFinished(this);
+        break;
+    default:
+        break;
+    }
+}
+
 BOTW_EXPORT(0x0240121c, &StopJump::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02400d50, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02400da4, &StopJump::init_);
 BOTW_EXPORT(0x02401004, &StopJump::leave_);
 BOTW_EXPORT(0x02401008, &StopJump::loadParams_);
 BOTW_EXPORT(0x024010a4, &StopJump::isFinished);
+BOTW_EXPORT(0x02400edc, &StopJump::calc_);
 
 } // namespace uking::action

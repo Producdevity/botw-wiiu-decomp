@@ -1,5 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWaterFloatWait.h"
+#include <cmath>
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -65,11 +67,30 @@ void WaterFloatWait::calc_() {
     }
 }
 
+void WaterFloatWait::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr u32 kPlayAS = 0x037946f0u;
+    botw::abi::call<void>(0x0245f008u, this, params);
+    const auto time_rand = static_cast<f32>(static_cast<s32>(*mTimeRand_s));
+    const f32 random = actor::globalRandom()->getF32();
+    const f32 time = std::fma(random, time_rand, static_cast<f32>(static_cast<s32>(*mTime_s)));
+    mWaitTime = time;
+    mRemainingTime = time;
+    mBlendTime = -1.0f;
+    if (*mASName_s.cstr() != '\0') {
+        mASName_s.callAssureTermination();
+        botw::abi::call<void>(kPlayAS, this, mASName_s.cstr(),
+                              detail::readField<u8>(detail::ptrOf(mIsIgnoreSameAS_s), 0), 0, 0,
+                              -1.0f);
+    }
+    mFlags.set(Flag_Changeable);
+}
+
 BOTW_EXPORT(0x0245f720, &WaterFloatWait::calc_);
 BOTW_EXPORT(0x0245f5e4, &WaterFloatWait::init_);
 BOTW_EXPORT(0x0245f7c0, &WaterFloatWait::leave_);
 BOTW_EXPORT(0x0245f7c4, &WaterFloatWait::loadParams_);
 
 BOTW_EXPORT(0x0245f980, &WaterFloatWait::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0245f5e8, &WaterFloatWait::enter_);
 
 } // namespace uking::action
