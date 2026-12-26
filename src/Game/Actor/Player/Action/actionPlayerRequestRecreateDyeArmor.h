@@ -2,11 +2,13 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "prim/seadSafeString.h"
 
 namespace uking::action {
 
 class PlayerRequestRecreateDyeArmor : public ksys::act::ai::Action {
   public:
+    bool oneShot_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

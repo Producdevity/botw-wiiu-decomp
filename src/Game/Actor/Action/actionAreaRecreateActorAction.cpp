@@ -32,7 +32,14 @@ bool AreaRecreateActorAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1029f220u>>(type);
 }
 
+bool AreaRecreateActorAction::init_(sead::Heap* heap) {
+    constexpr u32 kActorNameParam = 0x20;
+    constexpr u32 kActorPosParam = 0x21;
+    return initAreaActionParams<2>(mAreaParams, heap, {kActorNameParam, kActorPosParam});
+}
+
 BOTW_EXPORT(0x03280ad4, &AreaRecreateActorAction::destroy);
 BOTW_EXPORT(0x03280e60, &AreaRecreateActorAction::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x03280c7c, &AreaRecreateActorAction::init_);
 
 } // namespace uking::action

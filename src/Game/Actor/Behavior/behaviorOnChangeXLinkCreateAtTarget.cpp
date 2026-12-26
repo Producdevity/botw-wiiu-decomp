@@ -41,6 +41,13 @@ void OnChangeXLinkCreateAtTarget::destroy(OnChangeXLinkCreateAtTarget* self, u32
 #endif
 }
 
+bool OnChangeXLinkCreateAtTarget::init_(sead::Heap* heap) {
+    if (!Behavior::init_(heap))
+        return false;
+    botw::abi::call<void>(0x029cacd4u, this);
+    return true;
+}
+
 void OnChangeXLinkCreateAtTarget::loadParams() {
 #if BOTW_GUEST_LAYOUT
     botw::abi::call<void>(0x029caa70u, this);
@@ -50,6 +57,7 @@ void OnChangeXLinkCreateAtTarget::loadParams() {
 
 BOTW_EXPORT(0x029cabd0, &OnChangeXLinkCreateAtTarget::construct);
 BOTW_EXPORT(0x029cac80, &OnChangeXLinkCreateAtTarget::destroy);
+BOTW_EXPORT(0x029caf88, &OnChangeXLinkCreateAtTarget::init_);
 BOTW_EXPORT(0x029cafec, &OnChangeXLinkCreateAtTarget::loadParams);
 
 } // namespace uking::behavior

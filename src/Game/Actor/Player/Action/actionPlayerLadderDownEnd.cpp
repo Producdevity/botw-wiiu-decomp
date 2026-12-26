@@ -1,5 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerLadderDownEnd.h"
+#include "Game/Actor/actorHelpers.h"
+#include "Game/Actor/Action/actionVector.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -37,6 +39,34 @@ void PlayerLadderDownEnd::enter_(ksys::act::ai::InlineParamPack* params) {
                           -1.0f);
 }
 
+void PlayerLadderDownEnd::calc_() {
+    constexpr u32 kAtan2 = 0x04210e90u;
+    constexpr u32 kGetRootMotion = 0x0370eda4u;
+    constexpr u32 kRotateY = 0x037ce568u;
+    constexpr u32 kSetPosition = 0x02da1fc4u;
+    constexpr s32 kFrontDir = 0x1570;
+    constexpr s32 kMtxRowSize = 0x10;
+    constexpr s32 kPosition = 0x12d4;
+    const auto* actor = actor::actorView(mActor);
+    sead::Vector3f front{detail::readField<f32>(actor, kFrontDir),
+                         detail::readField<f32>(actor, kFrontDir + kMtxRowSize),
+                         detail::readField<f32>(actor, kFrontDir + 2 * kMtxRowSize)};
+    detail::normalize(front);
+    const f32 angle =
+        botw::abi::call<f32>(kAtan2, static_cast<f32>(front.x), static_cast<f32>(front.z));
+    botw::GuestLocal<sead::Vector3f> motion(*botw::abi::call<const sead::Vector3f*>(
+        kGetRootMotion, detail::ptrOf(actor::actorView(mActor)->mASList)));
+    botw::abi::call<void>(kRotateY, motion.ptr(), angle);
+    auto* player = detail::ptrOf(mActor);
+    const f32 delta = actor::getDeltaTime();
+    auto* position = detail::fieldPtr<sead::Vector3f>(player, kPosition);
+    position->x = position->x + motion->x * delta;
+    position->y = position->y + motion->y * delta;
+    position->z = position->z + motion->z * delta;
+    botw::abi::call<void>(kSetPosition, detail::ptrOf(mActor),
+                          detail::fieldPtr(detail::ptrOf(mActor), kPosition));
+}
+
 BOTW_EXPORT(0x02ca323c, &PlayerLadderDownEnd::isFinished);
 BOTW_EXPORT(0x02ca3244, &PlayerLadderDownEnd::enter_);
 BOTW_EXPORT(0x02ca3790, &PlayerLadderDownEnd::checkDerivedRuntimeTypeInfo);
@@ -44,5 +74,6 @@ BOTW_EXPORT(0x02ca38d0, &ksys::act::ai::ActionBase::destroyActionDefault);
 
 BOTW_EXPORT(0x02ca31d8,
             &constructActionWithPad<PlayerLadderDownEnd, 0x101d2214u, 0x02c6430cu, 0x4u>);
+BOTW_EXPORT(0x02ca32d4, &PlayerLadderDownEnd::calc_);
 
 } // namespace uking::action

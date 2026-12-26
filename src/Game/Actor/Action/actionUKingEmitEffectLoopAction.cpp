@@ -1,5 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionUKingEmitEffectLoopAction.h"
+#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/cameraCut.h"
 
 namespace uking::action {
 
@@ -36,9 +38,27 @@ void UKingEmitEffectLoopAction::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::tail_call<void>(0x0243c110u, this, params);
 }
 
+void UKingEmitEffectLoopAction::calc_() {
+    constexpr u32 kKillLog = 0x100b56d0u;
+    constexpr u32 kEmit = 0x0243c110u;
+    if (!detail::readBool(*mCutChangeReset_d) || !actor::isCameraCut())
+        return;
+    mEffect.kill(kKillLog);
+    mEffect.reset();
+    botw::abi::call<void>(kEmit, this);
+}
+
+void UKingEmitEffectLoopAction::leave_() {
+    constexpr u32 kFadeLog = 0x100b56b8u;
+    if (!detail::readBool(*mNoFade_d))
+        mEffect.fade(kFadeLog);
+}
+
 BOTW_EXPORT(0x0243cb74, &UKingEmitEffectLoopAction::enter_);
 BOTW_EXPORT(0x0243c0b4, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x0243ccf8, &UKingEmitEffectLoopAction::loadParams_);
 BOTW_EXPORT(0x0243f190, &UKingEmitEffectLoopAction::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0243cb78, &UKingEmitEffectLoopAction::calc_);
+BOTW_EXPORT(0x0243cc4c, &UKingEmitEffectLoopAction::leave_);
 
 } // namespace uking::action

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerCutFall.h"
+#include "Game/Actor/Player/playerHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -33,10 +34,18 @@ bool PlayerCutFall::isChangeable() const {
     return (val_1) != 0;
 }
 
+void PlayerCutFall::leave_() {
+    constexpr s32 kIsAttacking = 0xfc4;
+    detail::writeField<u8>(detail::ptrOf(mActor), kIsAttacking, 0);
+    player::endWeaponAttack(detail::ptrOf(mActor));
+    player::putRemoteBombAway(mActor);
+}
+
 BOTW_EXPORT(0x02c6e6f4, &PlayerCutFall::isChangeable);
 BOTW_EXPORT(0x02c6e128, &PlayerCutFall::loadParams_);
 
 BOTW_EXPORT(0x02c6e560, &PlayerCutFall::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02c6e6a0, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x02c6dfa0, &PlayerCutFall::leave_);
 
 } // namespace uking::action

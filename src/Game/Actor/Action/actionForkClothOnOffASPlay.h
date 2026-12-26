@@ -12,6 +12,7 @@ class ForkClothOnOffASPlay : public ksys::act::ai::Action {
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
+    void calc_();
 
   protected:
     gptr<const be<s32>> mEndState_s{};

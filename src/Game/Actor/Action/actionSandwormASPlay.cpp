@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSandwormASPlay.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -99,10 +100,42 @@ void SandwormASPlay::loadParams_() {
     getStaticParam(&mTransBoneName_s, "TransBoneName");
 }
 
+void SandwormASPlay::leave_() {
+    constexpr actor::RuntimeType kSandwormType{0x10488d50u, 0x1048a3b0u, 0x10097460u};
+    constexpr u32 kResetAttackBody = 0x02b54174u;
+    constexpr u32 kResetAttackBone = 0x02b542b8u;
+    constexpr u32 kResetAttackEvent = 0x02b54b50u;
+    constexpr u32 kResetTransBone = 0x0370ea10u;
+    constexpr u32 kStopBaseLeave = 0x023fec98u;
+    constexpr s32 kSandOffsetSpeed = 0xf38;
+    constexpr s32 kTargetSandOffset = 0xf3c;
+    constexpr s32 kIsSandOffsetChanged = 0xf90;
+    auto* actor = actor::actorView(mActor);
+    if (detail::readBool(*mIsUseAtEvent_s)) {
+        botw::abi::call<void>(kResetAttackBody, actor);
+        botw::abi::call<void>(kResetAttackBone, actor);
+        botw::abi::call<void>(kResetAttackEvent, actor);
+    }
+    if (*mChangeOffsetDelay_s > 0 && mDelayTimer > std::numeric_limits<f32>::epsilon()) {
+        if (auto* sandworm = actor::dynamicCast<void, kSandwormType>(actor)) {
+            const f32 target_offset = *mTargetSandOffset_s;
+            detail::writeField<u8>(sandworm, kIsSandOffsetChanged, 1);
+            detail::writeField<f32>(sandworm, kTargetSandOffset, target_offset);
+            detail::writeField<f32>(sandworm, kSandOffsetSpeed, *mSandOffsetSpeed_s);
+        }
+    }
+    if (*mTransBoneName_s.cstr() != '\0') {
+        if (auto* as_list = detail::ptrOf(actor->mASList))
+            botw::abi::call<void>(kResetTransBone, as_list);
+    }
+    botw::abi::call<void>(kStopBaseLeave, this);
+}
+
 BOTW_EXPORT(0x02392b84, &SandwormASPlay::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02392034, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02392088, &SandwormASPlay::init_);
 BOTW_EXPORT(0x02392090, &SandwormASPlay::enter_);
 BOTW_EXPORT(0x02392740, &SandwormASPlay::loadParams_);
+BOTW_EXPORT(0x02392618, &SandwormASPlay::leave_);
 
 } // namespace uking::action

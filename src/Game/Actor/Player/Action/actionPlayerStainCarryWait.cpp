@@ -79,10 +79,29 @@ bool PlayerStainCarryWait::handleMessage_(const ksys::Message& message) {
     return true;
 }
 
+void PlayerStainCarryWait::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr s32 kPlayerFlags = 0x8dc;
+    constexpr s32 kASList = 0x394;
+    constexpr u32 kDemoWait = 0x101d9258u;
+    botw::abi::call<void>(0x02c64378u, this, params);
+    auto* player = detail::ptrOf(mActor);
+    detail::writeField<u32>(player, kPlayerFlags,
+                            detail::readField<u32>(player, kPlayerFlags) | 1u);
+    botw::GuestLocal<sead::SafeString> demo_wait(sead::SafeString::fromGuestAddr(kDemoWait));
+    const auto* current_as = botw::abi::call<const sead::SafeString*>(
+        0x0370e458u, detail::readPtr(detail::ptrOf(mActor), kASList), 0, 0);
+    if (!current_as->isEqual(*demo_wait)) {
+        botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor),
+                              detail::globalPtr<const char>(kDemoWait), 1, -1.0f);
+    }
+    mReceivedReleaseMsg = 0;
+}
+
 BOTW_EXPORT(0x02cdadd4, &PlayerStainCarryWait::calc_);
 BOTW_EXPORT(0x02cdaf60, &PlayerStainCarryWait::leave_);
 BOTW_EXPORT(0x02cdaf74, &PlayerStainCarryWait::handleMessage_);
 BOTW_EXPORT(0x02cdb2a8, &PlayerStainCarryWait::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cdb3e8, &ksys::act::ai::ActionBase::destroyActionDefault);
+BOTW_EXPORT(0x02cdaca8, &PlayerStainCarryWait::enter_);
 
 } // namespace uking::action

@@ -8,6 +8,7 @@ namespace uking::action {
 class WolfLinkAmiiboWarp : public ksys::act::ai::Action {
   public:
     void loadParams_();
+    bool handleAck_(const ksys::MessageAck& ack);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

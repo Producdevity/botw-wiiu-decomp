@@ -8,6 +8,7 @@ namespace uking::action {
 class ForkMultiSleep : public ksys::act::ai::Action {
   public:
     static void destroy(ForkMultiSleep* self, u32 flags);
+    bool init_(sead::Heap* heap);
 
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

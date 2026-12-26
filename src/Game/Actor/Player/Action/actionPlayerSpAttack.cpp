@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerSpAttack.h"
+#include "Game/Actor/Player/playerHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -27,11 +28,19 @@ bool PlayerSpAttack::isChangeable() const {
     return (val_1) != 0;
 }
 
+void PlayerSpAttack::leave_() {
+    constexpr s32 kIsAttacking = 0xfc4;
+    detail::writeField<u8>(detail::ptrOf(mActor), kIsAttacking, 0);
+    player::putRemoteBombAway(mActor);
+    player::endWeaponAttack(detail::ptrOf(mActor));
+}
+
 BOTW_EXPORT(0x02cd764c, &PlayerSpAttack::isChangeable);
 BOTW_EXPORT(0x02cd7180, &PlayerSpAttack::loadParams_);
 BOTW_EXPORT(0x02cd74b8, &PlayerSpAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cd75f8, &ksys::act::ai::ActionBase::destroyActionDefault);
 
 BOTW_EXPORT(0x02cd63f4, &constructActionWithPad<PlayerSpAttack, 0x101d8b3cu, 0x02c6430cu, 0x4u>);
+BOTW_EXPORT(0x02cd7024, &PlayerSpAttack::leave_);
 
 } // namespace uking::action

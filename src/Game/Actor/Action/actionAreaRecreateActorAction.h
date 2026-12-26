@@ -2,16 +2,21 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "Game/Actor/Action/areaActionParams.h"
 
 namespace uking::action {
 
 class AreaRecreateActorAction : public ksys::act::ai::Action {
   public:
     static void destroy(AreaRecreateActorAction* self, u32 delete_flags);
+    bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    BOTW_PAD(0x10, 0x14);
+    u8 mPad10[0xc]{};
+    sead::Buffer<AreaActionParam> mAreaParams{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(AreaRecreateActorAction, mAreaParams, 0x1c); }
 };
 BOTW_CHECK_SIZE(AreaRecreateActorAction, 0x24);
 

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionDungeonRotateGyro.h"
+#include "Game/Actor/linkHandle.h"
 
 #include <cmath>
 #include <cstring>
@@ -288,9 +289,16 @@ bool DungeonRotateGyro::init_(sead::Heap* heap) {
     return true;
 }
 
+void DungeonRotateGyro::leave_() {
+    constexpr u32 kFadeLog = 0x10036624u;
+    if (const auto* sound = static_cast<const actor::LinkHandle*>(detail::ptrOf(mSoundHandle)))
+        sound->fade(kFadeLog);
+}
+
 BOTW_EXPORT(0x021781ac, &DungeonRotateGyro::init_);
 BOTW_EXPORT(0x0217852c, &DungeonRotateGyro::calc_);
 BOTW_EXPORT(0x021794bc, &DungeonRotateGyro::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02179114, &DungeonRotateGyro::loadParams_);
+BOTW_EXPORT(0x02179070, &DungeonRotateGyro::leave_);
 
 } // namespace uking::action

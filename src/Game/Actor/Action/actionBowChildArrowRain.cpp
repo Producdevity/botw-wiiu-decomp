@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBowChildArrowRain.h"
+#include "Game/Actor/messageHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 #include <bit>
@@ -86,6 +87,34 @@ bool BowChildArrowRain::isChangeable() const {
     return ((1u & 0xffu)) != 0;
 }
 
+bool BowChildArrowRain::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kRainMessage = 0x08000054u;
+    constexpr s32 kGetData = 0x2c;
+    constexpr s32 kCommand = 0x18;
+    constexpr u32 kCommand_End = 1;
+    constexpr u32 kPlayAS = 0x037946f0u;
+    constexpr u32 kOpen = 0x100278dcu;
+    if (message == nullptr || actor::hasReceiverIndex(message) ||
+        actor::getMessageType(message) != kRainMessage) {
+        return false;
+    }
+    if (detail::vcallAt<const void*>(message, 0x00, kGetData) == nullptr)
+        return true;
+    const auto* data = detail::vcallAt<const void*>(message, 0x00, kGetData);
+    if (data == nullptr)
+        return true;
+    if (detail::readField<u32>(data, kCommand) == kCommand_End) {
+        mFlag75 = 1;
+        return true;
+    }
+    mOpenTimerStep = -1.0f;
+    mState5c = 1;
+    mOpenTimer = 45.0f;
+    mOpenTime = 45.0f;
+    botw::abi::call<void>(kPlayAS, this, detail::globalPtr<const char>(kOpen), 0, 0, 0, -1.0f);
+    return true;
+}
+
 BOTW_EXPORT(0x02122f84, &BowChildArrowRain::isChangeable);
 BOTW_EXPORT(0x02126884, &BowChildArrowRain::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02122f30, &ksys::act::ai::ActionBase::destroyActionDefault);
@@ -93,5 +122,6 @@ BOTW_EXPORT(0x02122fa8, &BowChildArrowRain::init_);
 BOTW_EXPORT(0x02122fb0, &BowChildArrowRain::enter_);
 BOTW_EXPORT(0x02125264, &BowChildArrowRain::leave_);
 BOTW_EXPORT(0x02125268, &BowChildArrowRain::loadParams_);
+BOTW_EXPORT(0x02125ad8, &BowChildArrowRain::handleMessage_);
 
 } // namespace uking::action

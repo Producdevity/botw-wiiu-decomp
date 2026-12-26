@@ -1,5 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBlownOff.h"
+#include <algorithm>
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -48,6 +50,29 @@ bool BlownOff::isChangeable() const {
     return (((val_1 ^ 1u) == 0 ? 1u : 0u)) != 0;
 }
 
+void BlownOff::calc_() {
+    constexpr actor::RuntimeType kActorType{0x10485ce0u, 0x10485ce4u, 0x10026628u};
+    constexpr s32 kGetDamageInfo = 0x44;
+    constexpr u32 kStateBlown = 1;
+    auto* actor = actor::dynamicCast<actor::ActorView, kActorType>(detail::ptrOf(mActor));
+    if (actor == nullptr || botw::abi::call<void*>(0x037966a8u, actor) == nullptr)
+        return;
+    if (mIsStarted != 0u) {
+        mIsStarted = 0;
+    } else if (auto* damage_mgr = botw::abi::call<void*>(0x02b62bc8u, actor)) {
+        const auto* damage = detail::vcallAt<void*>(damage_mgr, 0x1c, kGetDamageInfo);
+        if (botw::abi::call<u32>(0x02b72674u, damage) != 0u) {
+            if (mBlownState == kStateBlown) {
+                mRemainingTime =
+                    actor::toInt(std::min(static_cast<f32>(static_cast<s32>(mRemainingTime)),
+                                          static_cast<f32>(actor::toInt(mElapsedTime))));
+            }
+            botw::abi::call<void>(0x0236b0dcu, this);
+        }
+    }
+    botw::abi::call<void>(0x0236b7f8u, this);
+}
+
 BOTW_EXPORT(0x0211bb00, &BlownOff::destroy);
 BOTW_EXPORT(0x0211bedc, &BlownOff::leave_);
 BOTW_EXPORT(0x0211c510, &BlownOff::isChangeable);
@@ -55,5 +80,6 @@ BOTW_EXPORT(0x0211bb9c, &BlownOff::init_);
 BOTW_EXPORT(0x0211bf18, &BlownOff::loadParams_);
 
 BOTW_EXPORT(0x0211c414, &BlownOff::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0211bd70, &BlownOff::calc_);
 
 } // namespace uking::action

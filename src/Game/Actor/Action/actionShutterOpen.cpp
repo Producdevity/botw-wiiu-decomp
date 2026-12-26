@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionShutterOpen.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -98,11 +99,28 @@ void ShutterOpen::loadParams_() {
     getMapUnitParam(&mMoveSpeed_m, "MoveSpeed");
 }
 
+void ShutterOpen::calc_() {
+    constexpr u32 kChaseVector = 0x020077e4u;
+    constexpr u32 kSetBodyTransform = 0x03489a80u;
+    const f32 speed = *mMoveSpeed_m;
+    auto* actor = actor::actorView(mActor);
+    const f32 step = speed * actor::getDeltaTime();
+    if (botw::abi::call<u32>(kChaseVector, &mCurOffset, &mTargetOffset, step) != 0u)
+        detail::setFinished(this);
+    botw::GuestLocal<actor::Mtx34> mtx;
+    botw::abi::call<void>(0x023b5394u, this, mtx.ptr());
+    if (auto* body = detail::ptrOf(actor->mMainBody)) {
+        botw::abi::call<void>(kSetBodyTransform, body, mtx.ptr(),
+                              std::numeric_limits<f32>::epsilon());
+    }
+}
+
 BOTW_EXPORT(0x023b5ab4, &ShutterOpen::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023b5bb0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023b538c, &ShutterOpen::init_);
 BOTW_EXPORT(0x023b53f8, &ShutterOpen::enter_);
 BOTW_EXPORT(0x023b58dc, &ShutterOpen::leave_);
 BOTW_EXPORT(0x023b58e0, &ShutterOpen::loadParams_);
+BOTW_EXPORT(0x023b57f8, &ShutterOpen::calc_);
 
 } // namespace uking::action

@@ -2,6 +2,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "container/seadBuffer.h"
 
 namespace uking::action {
 
@@ -20,12 +21,20 @@ class ForkGanonAscendingCreateManage : public ksys::act::ai::Action {
   protected:
     gptr<const be<s32>> mMaxNum_s{};
     sead::SafeString mCreateGrudgeName_s{};
+    /// Grudge that the action creates.
+    struct Grudge {
+        u8 mState[0x44];
+    };
+
+    sead::Buffer<Grudge> mGrudges{};
+    u8 mPad24[0x5c]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(ForkGanonAscendingCreateManage, mMaxNum_s, 0x10);
         BOTW_CHECK_OFFSET(ForkGanonAscendingCreateManage, mCreateGrudgeName_s, 0x14);
+        BOTW_CHECK_OFFSET(ForkGanonAscendingCreateManage, mGrudges, 0x1c);
     }
 };
-BOTW_CHECK_SIZE(ForkGanonAscendingCreateManage, 0x1c);
+BOTW_CHECK_SIZE(ForkGanonAscendingCreateManage, 0x80);
 
 } // namespace uking::action

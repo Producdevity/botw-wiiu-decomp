@@ -1,5 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerWakeBoardEnd.h"
+#include "Game/Actor/Action/actionCommon.h"
+#include "math/seadVector.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
 
@@ -17,11 +19,28 @@ bool PlayerWakeBoardEnd::checkDerivedRuntimeTypeInfo(
 
 void PlayerWakeBoardEnd::calc_() { botw::abi::tail_call<void>(0x030ea2ccu, this); }
 
+void PlayerWakeBoardEnd::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr u32 kPlayerActionEnter = 0x02c64378u;
+    botw::abi::call<void>(kPlayerActionEnter, this, params);
+    botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor),
+                          detail::globalPtr<const char>(0x101dc99cu), 1, -1.0f);
+    auto* equipment = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x83c);
+    auto* shield = detail::readPtr(equipment, 0x70);
+    if (shield != nullptr && (detail::readField<u16>(shield, 0x44) & 1u) != 0u) {
+        botw::abi::call<void>(0x03364334u, shield);
+        botw::abi::call<void>(0x0378b19cu, detail::ptrOf(mActor), 0);
+        botw::GuestLocal<sead::Vector3f> up(0.0f, 1.0f, 0.0f);
+        botw::abi::call<void>(0x02d68cecu, detail::ptrOf(mActor), up.ptr(), 2.0f);
+    }
+    botw::abi::call<void>(0x02d976ecu, detail::ptrOf(mActor));
+}
+
 BOTW_EXPORT(0x02cf3b88, &PlayerWakeBoardEnd::calc_);
 BOTW_EXPORT(0x02cf3e50, &PlayerWakeBoardEnd::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cf3f90, &ksys::act::ai::ActionBase::destroyActionDefault);
 
 BOTW_EXPORT(0x02cf3a68,
             &constructActionWithPad<PlayerWakeBoardEnd, 0x101dc9b0u, 0x02c6430cu, 0x4u>);
+BOTW_EXPORT(0x02cf3acc, &PlayerWakeBoardEnd::enter_);
 
 } // namespace uking::action

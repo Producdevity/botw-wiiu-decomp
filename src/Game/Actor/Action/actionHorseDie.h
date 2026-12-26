@@ -11,6 +11,7 @@ class HorseDie : public ksys::act::ai::Action {
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message* message);
 
   protected:
     gptr<const be<s32>> mDyingFrames_s{};

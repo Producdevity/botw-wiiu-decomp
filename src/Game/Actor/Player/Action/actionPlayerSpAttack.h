@@ -8,6 +8,7 @@ namespace uking::action {
 class PlayerSpAttack : public ksys::act::ai::Action {
   public:
     bool isChangeable() const;
+    void leave_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
