@@ -76,6 +76,26 @@ template <u32 Size, u32 VtblAddr> [[maybe_unused]] u8* allocAndSetArgVtbl(u8* se
 
 } // namespace
 
+BOTW_EXPORT(0x0314f230, &allocIfNull<16u>);
+BOTW_EXPORT(0x035c1e34, &allocIfNull<16u>);
+BOTW_EXPORT(0x035d3e00, &allocIfNull<16u>);
+BOTW_EXPORT(0x0361953c, &allocIfNull<16u>);
+BOTW_EXPORT(0x0361c564, &allocIfNull<12u>);
+BOTW_EXPORT(0x036706d0, &allocIfNull<12u>);
+BOTW_EXPORT(0x03693004, &allocIfNull<16u>);
+BOTW_EXPORT(0x036b798c, &allocIfNull<16u>);
+BOTW_EXPORT(0x036bdecc, &allocIfNull<12u>);
+BOTW_EXPORT(0x036bdef8, &allocIfNull<16u>);
+BOTW_EXPORT(0x036cecc4, &allocIfNull<16u>);
+BOTW_EXPORT(0x037c9f74, &allocIfNull<12u>);
+BOTW_EXPORT(0x03809378, &allocIfNull<12u>);
+BOTW_EXPORT(0x038597a4, &allocIfNull<12u>);
+BOTW_EXPORT(0x0388e568, &allocIfNull<12u>);
+BOTW_EXPORT(0x038a64c4, &allocIfNull<12u>);
+BOTW_EXPORT(0x038d979c, &allocIfNull<12u>);
+BOTW_EXPORT(0x038edd2c, &allocIfNull<12u>);
+BOTW_EXPORT(0x0392382c, &allocIfNull<12u>);
+BOTW_EXPORT(0x039814e0, &allocIfNull<16u>);
 BOTW_EXPORT(0x03a64058, &allocIfNull<16u>);
 BOTW_EXPORT(0x03a64084, &allocIfNull<64u>);
 BOTW_EXPORT(0x03a66970, &allocIfNull<16u>);
