@@ -1144,125 +1144,6 @@ namespace {
     return 0xffffffffu;
 }
 
-[[maybe_unused]] u32 fwdHelper5_030b6ff0(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6) {
-    [[maybe_unused]] u32 m11 = a0;
-    if (static_cast<s32>(a0) != static_cast<s32>(0u)) {
-        writeGuestU32((a0 + 76u), 0x1027a5dcu);
-        writeGuestU32((a0 + 28u), 0x1027a614u);
-        [[maybe_unused]] u32 v0 = readGuestU32(0x1046c8f4u);
-        [[maybe_unused]] u32 m5 = a0;
-        if (static_cast<s32>(v0) != static_cast<s32>(0x00000000u)) {
-#if BOTW_GUEST_LAYOUT
-            [[maybe_unused]] const u32 c1 =
-                botw::abi::call<u32>(0x030b810cu, v0, a0, a2, a3, a4, a5, a6, 0x1027a5dcu);
-#else
-            [[maybe_unused]] const u32 c1 = 0u;
-#endif
-            [[maybe_unused]] u32 v2 = readGuestU32((v0 + 44u));
-            [[maybe_unused]] u32 m4 = c1;
-            if (v2 == a0) {
-#if BOTW_GUEST_LAYOUT
-                [[maybe_unused]] const u32 c3 = botw::abi::call<u32>(0x030b815cu, v0, 0x00000000u);
-#else
-                [[maybe_unused]] const u32 c3 = 0u;
-#endif
-                m4 = c3;
-            }
-            m5 = m4;
-        }
-        [[maybe_unused]] u32 v6 = static_cast<u32>(a0 + 16u);
-#if BOTW_GUEST_LAYOUT
-        [[maybe_unused]] const u32 c7 = botw::abi::call<u32>(0x030a5ab4u, v6, 0x00000000u);
-#else
-        [[maybe_unused]] const u32 c7 = 0u;
-#endif
-        [[maybe_unused]] u32 v8 = (a1 & 0x00000001u);
-        [[maybe_unused]] u32 m10 = c7;
-        if (static_cast<s32>(v8) != static_cast<s32>(0u)) {
-#if BOTW_GUEST_LAYOUT
-            [[maybe_unused]] const u32 c9 = botw::abi::call<u32>(0x0308e6d0u, a0);
-#else
-            [[maybe_unused]] const u32 c9 = 0u;
-#endif
-            m10 = c9;
-        }
-        m11 = m10;
-    }
-    return m11;
-}
-
-[[maybe_unused]] u32 fwdHelper5_030b70fc(u32 a0) {
-    [[maybe_unused]] u32 m10 = 0u;
-    [[maybe_unused]] u32 m11 = 0u;
-    if (static_cast<s32>(a0) != static_cast<s32>(0u)) {
-#if BOTW_GUEST_LAYOUT
-        [[maybe_unused]] const u32 c0 = botw::abi::call<u32>(0x030b70a8u, a0);
-#else
-        [[maybe_unused]] const u32 c0 = 0u;
-#endif
-        writeGuestU32((a0 + 12u), 0x00000000u);
-        writeGuestU32((a0 + 8u), 0x00000000u);
-        writeGuestU32(a0, 0x1027a5acu);
-        [[maybe_unused]] u32 v1 = static_cast<u32>(a0 + 0x00000010u);
-        writeGuestU32((a0 + 4u), 0x00000000u);
-        [[maybe_unused]] u32 m3 = 0u;
-        if (static_cast<s32>(v1) != static_cast<s32>(0u)) {
-            writeGuestU32(v1, 0x00000000u);
-            m3 = v1;
-        } else {
-#if BOTW_GUEST_LAYOUT
-            [[maybe_unused]] const u32 c2 = botw::abi::call<u32>(0x0308e578u, 0x00000004u);
-#else
-            [[maybe_unused]] const u32 c2 = 0u;
-#endif
-            if (static_cast<s32>(c2) != static_cast<s32>(0x00000000u)) {
-                writeGuestU32(c2, 0x00000000u);
-            }
-            m3 = c2;
-        }
-        m10 = m3;
-        m11 = a0;
-    } else {
-#if BOTW_GUEST_LAYOUT
-        [[maybe_unused]] const u32 c4 = botw::abi::call<u32>(0x0308e578u, 0x00000014u);
-#else
-        [[maybe_unused]] const u32 c4 = 0u;
-#endif
-        [[maybe_unused]] u32 m9 = c4;
-        if (static_cast<s32>(c4) != static_cast<s32>(0u)) {
-#if BOTW_GUEST_LAYOUT
-            [[maybe_unused]] const u32 c5 = botw::abi::call<u32>(0x030b70a8u, c4);
-#else
-            [[maybe_unused]] const u32 c5 = 0u;
-#endif
-            writeGuestU32((c4 + 12u), 0x00000000u);
-            writeGuestU32((c4 + 8u), 0x00000000u);
-            writeGuestU32(c4, 0x1027a5acu);
-            [[maybe_unused]] u32 v6 = static_cast<u32>(c4 + 0x00000010u);
-            writeGuestU32((c4 + 4u), 0x00000000u);
-            [[maybe_unused]] u32 m8 = 0u;
-            if (static_cast<s32>(v6) != static_cast<s32>(0u)) {
-                writeGuestU32(v6, 0x00000000u);
-                m8 = v6;
-            } else {
-#if BOTW_GUEST_LAYOUT
-                [[maybe_unused]] const u32 c7 = botw::abi::call<u32>(0x0308e578u, 0x00000004u);
-#else
-                [[maybe_unused]] const u32 c7 = 0u;
-#endif
-                if (static_cast<s32>(c7) != static_cast<s32>(0x00000000u)) {
-                    writeGuestU32(c7, 0x00000000u);
-                }
-                m8 = c7;
-            }
-            m9 = m8;
-        }
-        m10 = m9;
-        m11 = c4;
-    }
-    return m11;
-}
-
 [[maybe_unused]] u32 fwdHelper5_030b89ac(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6) {
     [[maybe_unused]] u32 m40 = 0u;
     [[maybe_unused]] u32 m41 = 0u;
@@ -1935,45 +1816,6 @@ namespace {
         m21 = c9;
     }
     return m21;
-}
-
-[[maybe_unused]] u32 fwdHelper5_030c47b4(u32 a0) {
-    [[maybe_unused]] u32 v0 = readGuestU32(0x1046c948u);
-    [[maybe_unused]] u32 m7 = a0;
-    [[maybe_unused]] u32 m8 = v0;
-    if (static_cast<s32>(v0) == static_cast<s32>(0x00000000u)) {
-#if BOTW_GUEST_LAYOUT
-        [[maybe_unused]] const u32 c1 =
-            botw::abi::call<u32>(0x0308e5b4u, 0x00000020u, a0, 0x00000004u);
-#else
-        [[maybe_unused]] const u32 c1 = 0u;
-#endif
-        [[maybe_unused]] u32 v2 = static_cast<u32>(c1 + 0x00000010u);
-        [[maybe_unused]] u32 m4 = c1;
-        if (static_cast<s32>(v2) != static_cast<s32>(0u)) {
-#if BOTW_GUEST_LAYOUT
-            [[maybe_unused]] const u32 c3 = botw::abi::call<u32>(0x030a59d4u, v2, a0, 0x00000003u);
-#else
-            [[maybe_unused]] const u32 c3 = 0u;
-#endif
-            writeGuestU32((v2 + 12u), 0x1027b7a4u);
-            m4 = c3;
-        }
-        writeGuestU32(0x1046c94cu, v2);
-        [[maybe_unused]] u32 m6 = m4;
-        if (static_cast<s32>(c1) != static_cast<s32>(0x00000000u)) {
-#if BOTW_GUEST_LAYOUT
-            [[maybe_unused]] const u32 c5 = botw::abi::call<u32>(0x030c4938u, c1);
-#else
-            [[maybe_unused]] const u32 c5 = 0u;
-#endif
-            m6 = c5;
-        }
-        writeGuestU32(0x1046c948u, c1);
-        m7 = m6;
-        m8 = c1;
-    }
-    return m8;
 }
 
 [[maybe_unused]] u32 fwdHelper5_030c5d60(u32 a0) {
@@ -3480,14 +3322,11 @@ BOTW_EXPORT(0x030afcb0, &fwdHelper5_030afcb0);
 BOTW_EXPORT(0x030afd4c, &fwdHelper5_030afd4c);
 BOTW_EXPORT(0x030b0fd4, &fwdHelper5_030b0fd4);
 BOTW_EXPORT(0x030b3f74, &fwdHelper5_030b3f74);
-BOTW_EXPORT(0x030b6ff0, &fwdHelper5_030b6ff0);
-BOTW_EXPORT(0x030b70fc, &fwdHelper5_030b70fc);
 BOTW_EXPORT(0x030b89ac, &fwdHelper5_030b89ac);
 BOTW_EXPORT(0x030b8a7c, &fwdHelper5_030b8a7c);
 BOTW_EXPORT(0x030bb800, &fwdHelper5_030bb800);
 BOTW_EXPORT(0x030bc2a8, &fwdHelper5_030bc2a8);
 BOTW_EXPORT(0x030bc318, &fwdHelper5_030bc318);
-BOTW_EXPORT(0x030c47b4, &fwdHelper5_030c47b4);
 BOTW_EXPORT(0x030c5d60, &fwdHelper5_030c5d60);
 BOTW_EXPORT(0x030c5e30, &fwdHelper5_030c5e30);
 BOTW_EXPORT(0x030c8b30, &fwdHelper5_030c8b30);

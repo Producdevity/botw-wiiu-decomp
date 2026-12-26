@@ -208,7 +208,6 @@ BOTW_EXPORT(0x03be6f68, &destroyWithVtableNoFlag<40, 0x103cfc40u, 0x03be6ed4u>);
 BOTW_EXPORT(0x030944bc, &destroyWithVtableFlag0<28, 0x1025f3ecu, 0x03096a5cu>);
 BOTW_EXPORT(0x03095ec4, &destroyWithVtableFlag0<28, 0x1025f6acu, 0x03096a5cu>);
 BOTW_EXPORT(0x03096964, &destroyWithVtableFlag0<28, 0x1025f814u, 0x03096a5cu>);
-BOTW_EXPORT(0x030b75a8, &destroyWithVtableFlag0<28, 0x1027a664u, 0x030b6ff0u>);
 BOTW_EXPORT(0x030bc218, &destroyWithVtableFlag0<24, 0x1027ad2cu, 0x030bbd6cu>);
 BOTW_EXPORT(0x030be468, &destroyWithVtableFlag0<320, 0x1027b05cu, 0x030be524u>);
 BOTW_EXPORT(0x030bea80, &destroyWithVtableFlag0<320, 0x1027b19cu, 0x030be524u>);

@@ -956,42 +956,6 @@ u32 getLinkedActorNameAndClear_030e4f2c(u8* query, u8* outPair) {
     return 0u;
 }
 
-u32 dispatchSaveLoadAction_030b7fa0(u8* mgr, u8* request, u8* nameStr, u8* extraArg) {
-    botw::GuestLocal<std::array<u8, 0x38>> stackBuf;
-    u8* const stack = stackBuf.ptr()->data();
-    u8* const targetStr = stack + 0x00u;
-    u8* const resolvedStr = stack + 0x08u;
-
-    initSafeString(targetStr, kNullCharAddr);
-    initBufferedSafeString(resolvedStr, 0x20u, 0x1027a6b4u);
-
-    if (extraArg == nullptr) {
-        if (callS32(0x03099da0u, resolvedStr, request) == 0) {
-            return 0u;
-        }
-        extraArg = callPtr(0x030b7ea8u, mgr, resolvedStr);
-        if (extraArg == nullptr) {
-            nameStr = resolvedStr;
-        }
-    }
-
-    callVoid(0x030b0cb8u, targetStr, nameStr);
-    u8* handler = readPtr(request + 0x24u);
-    if (handler == nullptr) {
-        handler = callPtr(0x030b7cdcu, mgr, targetStr);
-    }
-
-    u8* const outFound = readPtr(request + 0x34u);
-    if (outFound != nullptr) {
-        writeU8(outFound, (extraArg != nullptr) ? 1u : 0u);
-    }
-
-    if (extraArg == nullptr) {
-        return vcallAt<u32>(handler, 0x4cu, 0x2cu, request);
-    }
-    return vcallAt<u32>(handler, 0x4cu, 0x34u, request, extraArg);
-}
-
 void destroyGameSceneBase_02c45604(u8* scene, u32 flags) {
     if (scene == nullptr) {
         return;
@@ -1109,7 +1073,6 @@ BOTW_EXPORT(0x02b50c2c, &uking::ui::findEquippedSlotIndex_02b50c2c);
 BOTW_EXPORT(0x02fb4938, &uking::ui::bindRupeeAndIconTextures_02fb4938);
 BOTW_EXPORT(0x02f85738, &uking::ui::commitKeyboardInput_02f85738);
 BOTW_EXPORT(0x030e4f2c, &uking::ui::getLinkedActorNameAndClear_030e4f2c);
-BOTW_EXPORT(0x030b7fa0, &uking::ui::dispatchSaveLoadAction_030b7fa0);
 BOTW_EXPORT(0x02c45604, &uking::ui::destroyGameSceneBase_02c45604);
 BOTW_EXPORT(0x02db32b0, &uking::ui::getHorseRiderModelFlag_02db32b0);
 BOTW_EXPORT(0x030e959c, &uking::ui::checkActorBitflagOrState_030e959c);

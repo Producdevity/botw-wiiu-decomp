@@ -471,7 +471,7 @@ void loadShaderArchiveResource(u8* outPtr, u32 loadOption, u32 pathCstr, u32 arc
     writeU32(resArgPtr + 20u, 0x10263a00u);
     writeU32(resArgPtr + 24u, 0x10263910u);
     writeU32(resArgPtr + 28u, loadOption);
-    writeU32(resArgPtr + 32u, 4u);
+    writeU32(resArgPtr + 32u, 0x20u);
 
     writeU32(loadArgPtr + 0x1cu, 0x1035defcu);
     writeU32(loadArgPtr + 0x24u, 0x1035de44u);
