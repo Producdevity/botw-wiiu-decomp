@@ -8,6 +8,7 @@ namespace uking::behavior {
 class SwarmPatternCross : public ksys::act::ai::Behavior {
   public:
     static void destroy(SwarmPatternCross* self, u32 flags);
+    void enter();
     void loadParams();
 
   protected:

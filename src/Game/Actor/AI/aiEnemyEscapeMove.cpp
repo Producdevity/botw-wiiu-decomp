@@ -1,4 +1,5 @@
 #include "Game/Actor/AI/aiEnemyEscapeMove.h"
+#include "Game/Actor/actorHelpers.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
@@ -94,6 +95,41 @@ bool EnemyEscapeMove::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ea1f4u>>(type);
 }
 
+void EnemyEscapeMove::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr u32 kGetNavMeshRequest = 0x0295aac0u;
+    constexpr s32 kGetNavMeshCharacter = 0x16c;
+    constexpr s32 kCharacterSystem = 0x0c;
+    constexpr u32 kNavMeshMgr = 0x1046fe50u;
+    constexpr u32 kAddCharacter = 0x03478da0u;
+    constexpr u32 kSetSearchRadius = 0x03467784u;
+    constexpr f32 kSearchRadius = 0.2f;
+    constexpr u32 kStop = 0x025a51c0u;
+    constexpr u32 kChangeToWait = 0x025a59d0u;
+    (void)params;
+    auto* actor = detail::ptrOf(mActor);
+    mNavMeshRequest = botw::abi::call<gptr<void>*>(kGetNavMeshRequest, actor);
+    auto* character =
+        detail::vcallAt<void*>(actor, uking::actor::ActorView::kVtableOffset, kGetNavMeshCharacter);
+    if (character == nullptr) {
+        botw::abi::call<void>(kStop, this);
+        detail::setFailed(this);
+        return;
+    }
+    if (detail::readPtr(character, kCharacterSystem) == nullptr)
+        botw::abi::call<void>(kAddCharacter, detail::readGlobalPtr(kNavMeshMgr), character);
+    if (auto* request = detail::ptrOf(mNavMeshRequest)) {
+        if (auto* path_finder = detail::ptrOf(*request))
+            botw::abi::call<void>(kSetSearchRadius, path_finder, kSearchRadius);
+    }
+    mIsPathFound = 0;
+    mEscapePoints.clear();
+    mEscapePointIdx = -1;
+    mWaitTimer = 0.0f;
+    mWaitTime = 0.0f;
+    mWaitTimerStep = -1.0f;
+    botw::abi::call<void>(kChangeToWait, this);
+}
+
 BOTW_EXPORT(0x025a4d98, &EnemyEscapeMove::construct);
 BOTW_EXPORT(0x025a4fb0, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x025a5004, &EnemyEscapeMove::isChangeable);
@@ -101,5 +137,6 @@ BOTW_EXPORT(0x025a5040, &EnemyEscapeMove::loadParams_);
 BOTW_EXPORT(0x025a744c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x025a7488, &aiPostLeave);
 BOTW_EXPORT(0x025a7494, &EnemyEscapeMove::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x025a5b4c, &EnemyEscapeMove::enter_);
 
 } // namespace uking::ai

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiSiteBossSwordIronPileRoot.h"
+#include "Game/Actor/messageHelpers.h"
 
 #include <bit>
 
@@ -185,11 +186,30 @@ void SiteBossSwordIronPileRoot::loadParams_() {
     getMapUnitParam(&mActorName_m, "ActorName");
 }
 
+bool SiteBossSwordIronPileRoot::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kSimpleMessage = 0x08000004u;
+    constexpr u32 kVanishMessage = 0x03000007u;
+    constexpr u32 kFallMessage = 0x0800005bu;
+    if (message == nullptr || uking::actor::hasReceiverIndex(message))
+        return false;
+    if (uking::actor::getMessageType(message) == kSimpleMessage ||
+        uking::actor::getMessageType(message) == kVanishMessage) {
+        mFlag44 = 1;
+        return true;
+    }
+    if (uking::actor::getMessageType(message) == kFallMessage) {
+        mFlag45 = 1;
+        return true;
+    }
+    return false;
+}
+
 BOTW_EXPORT(0x028e11d0, &SiteBossSwordIronPileRoot::construct);
 BOTW_EXPORT(0x028e1560, &SiteBossSwordIronPileRoot::init_);
 BOTW_EXPORT(0x028e16bc, &SiteBossSwordIronPileRoot::enter_);
 BOTW_EXPORT(0x028e24a4, &SiteBossSwordIronPileRoot::leave_);
 BOTW_EXPORT(0x028e25f0, &SiteBossSwordIronPileRoot::loadParams_);
 BOTW_EXPORT(0x028e291c, &SiteBossSwordIronPileRoot::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x028e2724, &SiteBossSwordIronPileRoot::handleMessage_);
 
 } // namespace uking::ai

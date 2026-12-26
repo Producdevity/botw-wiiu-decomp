@@ -1,9 +1,23 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSiteBossSwordAfterImageMove.h"
+#include "Game/Actor/messageHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
 namespace uking::action {
+
+namespace {
+
+/// Content of the message that starts a move.
+struct AfterImageMove {
+    BOTW_PAD(0x00, 0x04);
+    sead::Vector3f mTargetPos;
+    BOTW_PAD(0x10, 0x04);
+    be<u8> mFlags[4];
+};
+BOTW_CHECK_OFFSET(AfterImageMove, mFlags, 0x14);
+
+} // namespace
 
 namespace {
 
@@ -71,8 +85,35 @@ void SiteBossSwordAfterImageMove::loadParams_() {
     getAITreeVariable(&mSiteBossSwordAfterImageUnit_a, "SiteBossSwordAfterImageUnit");
 }
 
+bool SiteBossSwordAfterImageMove::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kMessageStartMove = 0x0800004du;
+    constexpr s32 kGetUserData = 0x2c;
+    constexpr s32 kGetPriority = 0x34;
+    constexpr f32 kReceiveFrames = 5.0f;
+    if (message == nullptr || detail::vcallAt<s32>(message, 0x00, kGetPriority) != -1 ||
+        actor::getMessageType(message) != kMessageStartMove ||
+        detail::vcallAt<void*>(message, 0x00, kGetUserData) == nullptr) {
+        return false;
+    }
+    const auto* move = detail::vcallAt<const AfterImageMove*>(message, 0x00, kGetUserData);
+    if (move == nullptr)
+        return false;
+    mTargetPos = move->mTargetPos;
+    mElapsedFrame = -1.0f;
+    mIsMoveRequested = 1;
+    mRemainFrame = kReceiveFrames;
+    mTotalFrame = kReceiveFrames;
+    mFlag40 = 1;
+    mFlag41 = move->mFlags[0];
+    mFlag42 = move->mFlags[1];
+    mFlag48 = move->mFlags[2];
+    mFlag49 = move->mFlags[3];
+    return true;
+}
+
 BOTW_EXPORT(0x023da2f8, &SiteBossSwordAfterImageMove::enter_);
 BOTW_EXPORT(0x023da8a4, &SiteBossSwordAfterImageMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023da604, &SiteBossSwordAfterImageMove::loadParams_);
+BOTW_EXPORT(0x023da698, &SiteBossSwordAfterImageMove::handleMessage_);
 
 } // namespace uking::action

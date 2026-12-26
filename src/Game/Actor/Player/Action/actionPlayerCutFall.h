@@ -8,6 +8,7 @@ namespace uking::action {
 class PlayerCutFall : public ksys::act::ai::Action {
   public:
     bool isChangeable() const;
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

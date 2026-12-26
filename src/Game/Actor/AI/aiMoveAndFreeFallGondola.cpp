@@ -1,4 +1,6 @@
 #include "Game/Actor/AI/aiMoveAndFreeFallGondola.h"
+#include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/messageHelpers.h"
 
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
@@ -55,11 +57,22 @@ bool MoveAndFreeFallGondola::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10129ff4u>>(type);
 }
 
+bool MoveAndFreeFallGondola::handleMessage_(const ksys::Message* message) {
+    const u32 type = actor::getMessageType(message);
+    if (type == 0x03000003u || type == 0x03000004u) {
+        botw::GuestLocal<sead::SafeString> stopped(sead::SafeString::fromGuestAddr(0x1012a0a8u));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, stopped.ptr()) != 1u)
+            botw::abi::call<void>(0x027730bcu, this, message);
+    }
+    return false;
+}
+
 BOTW_EXPORT(0x02772cec, &MoveAndFreeFallGondola::construct);
 BOTW_EXPORT(0x02772f00, &MoveAndFreeFallGondola::init_);
 BOTW_EXPORT(0x0277303c, &MoveAndFreeFallGondola::leave_);
 BOTW_EXPORT(0x02773a04, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02773a40, &aiPostLeave);
 BOTW_EXPORT(0x02773a4c, &MoveAndFreeFallGondola::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0277332c, &MoveAndFreeFallGondola::handleMessage_);
 
 } // namespace uking::ai

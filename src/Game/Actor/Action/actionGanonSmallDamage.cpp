@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionGanonSmallDamage.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -37,6 +38,21 @@ void GanonSmallDamage::calc_() {
 
 bool GanonSmallDamage::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
 
+void GanonSmallDamage::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr actor::RuntimeType kGanonType{0x10488f34u, 0x10488f38u, 0x10060290u};
+    constexpr u32 kPlayAS = 0x037946f0u;
+    constexpr s32 kPosture = 0xea0;
+    constexpr u32 kPostureUp = 1;
+    botw::abi::call<void>(0x022c539cu, this, params);
+    mFlags.reset(Flag_Changeable);
+    const auto* ganon = actor::dynamicCast<void, kGanonType>(detail::ptrOf(mActor));
+    if (ganon == nullptr)
+        return;
+    const auto& as_name = detail::readField<u32>(ganon, kPosture) == kPostureUp ? mUpAS_s : mAS_s;
+    as_name.callAssureTermination();
+    botw::abi::call<void>(kPlayAS, this, as_name.cstr(), 0, 0, 0, -1.0f);
+}
+
 BOTW_EXPORT(0x02246260, &GanonSmallDamage::calc_);
 BOTW_EXPORT(0x0224677c, &GanonSmallDamage::isFinished);
 BOTW_EXPORT(0x022462b0, &GanonSmallDamage::loadParams_);
@@ -44,5 +60,6 @@ BOTW_EXPORT(0x022462b0, &GanonSmallDamage::loadParams_);
 BOTW_EXPORT(0x0224610c, &GanonSmallDamage::init_);
 BOTW_EXPORT(0x022462ac, &GanonSmallDamage::leave_);
 BOTW_EXPORT(0x022465fc, &GanonSmallDamage::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02246114, &GanonSmallDamage::enter_);
 
 } // namespace uking::action

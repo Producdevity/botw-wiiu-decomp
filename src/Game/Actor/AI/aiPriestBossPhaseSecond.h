@@ -10,7 +10,9 @@ class PriestBossPhaseSecond : public ksys::act::ai::Ai {
     static PriestBossPhaseSecond* construct(PriestBossPhaseSecond* self, const InitArg* arg);
     static void destroy(PriestBossPhaseSecond* self, u32 flags);
     bool init_(sead::Heap* heap);
+    void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message* message);
 
   protected:
     u8 mStatePad[0x30]{};
@@ -41,11 +43,13 @@ class PriestBossPhaseSecond : public ksys::act::ai::Ai {
     gptr<gptr<void>> mPoolArray{};
     gptr<void> mPoolFreeHead{};
     gptr<void> mPoolBuf{};
-    u8 mPad4e4[0x8]{};
+    u8 mPad4e4[0x4]{};
+    gptr<void> mFormationUnit{};
     u8 mSub4ec[0x210]{};
     u8 mSub6fc[0x4]{};
 
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mFormationUnit, 0x4e8);
         BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mModeChangeLife_s, 0x50);
         BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mSimAtkMax_s, 0x54);
         BOTW_CHECK_OFFSET(PriestBossPhaseSecond, mBowEquipMax_s, 0x58);

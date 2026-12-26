@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiHorseRideChargeAttack.h"
+#include "Game/Actor/messageHelpers.h"
 
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
@@ -56,11 +57,21 @@ bool HorseRideChargeAttack::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10110aa4u>>(type);
 }
 
+bool HorseRideChargeAttack::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kChargeAttackHit = 0x03800022u;
+    if (actor::getMessageType(message) != kChargeAttackHit)
+        return false;
+    mIsHit = 1;
+    mHitTarget = *detail::vcallAt<const HitTarget*>(message, 0x00, 0x14);
+    return true;
+}
+
 BOTW_EXPORT(0x026c0fd4, &HorseRideChargeAttack::construct);
 BOTW_EXPORT(0x026c19ec, &HorseRideChargeAttack::loadParams_);
 
 BOTW_EXPORT(0x026c11c4, &HorseRideChargeAttack::init_);
 BOTW_EXPORT(0x026c19e8, &HorseRideChargeAttack::leave_);
 BOTW_EXPORT(0x026c21f4, &HorseRideChargeAttack::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x026c1bd0, &HorseRideChargeAttack::handleMessage_);
 
 } // namespace uking::ai

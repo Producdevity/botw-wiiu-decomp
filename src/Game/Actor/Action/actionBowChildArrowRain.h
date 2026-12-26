@@ -13,6 +13,7 @@ class BowChildArrowRain : public ksys::act::ai::Action {
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message* message);
 
   protected:
     gptr<const be<s32>> mRainMax_s{};
@@ -47,13 +48,19 @@ class BowChildArrowRain : public ksys::act::ai::Action {
     be<s32> mId7c{};
     BOTW_PAD(0x80, 0x24);
     be<s32> mArrA4[5]{};
-    BOTW_PAD(0xb8, 0x3e4);
+    u8 mPadb8[0x3d8]{};
+    be<f32> mOpenTimer{};
+    be<f32> mOpenTime{};
+    be<f32> mOpenTimerStep{};
     be<f32> mTimer49c{};
     be<f32> mTimer4a0{};
     be<f32> mField4a4{};
     u8 mBytePairs4a8[48]{};
 
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mOpenTimer, 0x490);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mOpenTime, 0x494);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mOpenTimerStep, 0x498);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mRainMax_s, 0x10);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mMoveSpeed_s, 0x14);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mMoveHeight_s, 0x18);

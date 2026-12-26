@@ -1,9 +1,14 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiWillBallRoot.h"
+#include "Game/Actor/messageHelpers.h"
+#include "Game/Actor/actorHelpers.h"
+#include "Game/Actor/AI/aiChildHelpers.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -160,11 +165,44 @@ void WillBallRoot::loadParams_() {
     getMapUnitParam(&mCount_m, "Count");
 }
 
+bool WillBallRoot::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kVanishMessage = 0x03000007u;
+    constexpr u32 kDeleteActor = 0x0378a24cu;
+    constexpr u32 kMagnecatch = 0x10172c9cu;
+    constexpr u32 kReceiveMagnecatch = 0x02b38338u;
+    constexpr u32 kReceiveAttack = 0x02b33e4cu;
+    constexpr s32 kGetChemical = 0x404;
+    constexpr s32 kIsBurning = 0x1c;
+    constexpr u32 kEvent_Catch = 2;
+    constexpr u32 kEvent_Release = 3;
+    if (uking::actor::getMessageType(message) == kVanishMessage) {
+        botw::abi::call<void>(kDeleteActor, detail::ptrOf(mActor), 0);
+        return true;
+    }
+    if (isOtherChild(*this, kMagnecatch))
+        return botw::abi::call<u32>(kReceiveAttack, &mLinkC0, message) != 0u;
+    if (mLink50.mFlag != 0u)
+        return false;
+    const auto* chemical = detail::vcallAt<const void*>(
+        detail::ptrOf(mActor), uking::actor::ActorView::kVtableOffset, kGetChemical);
+    if (chemical != nullptr && detail::vcallAt<u32>(chemical, 0x00, kIsBurning) != 0u)
+        return false;
+    if (botw::abi::call<u32>(kReceiveMagnecatch, &mLink50, message) == 0u)
+        return false;
+    if (mLinkEvent != kEvent_Release && mLinkEvent != kEvent_Catch)
+        return true;
+    mLink50.mFlag = 0u;
+    botw::abi::call<void>(0x0378da14u, &mLink50);
+    virtualCall<void>(&mLink50, 0x20u, 2u);
+    return false;
+}
+
 BOTW_EXPORT(0x02979ac4, &WillBallRoot::construct);
 BOTW_EXPORT(0x0297b368, &WillBallRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02979ea0, &WillBallRoot::init_);
 BOTW_EXPORT(0x0297a0e4, &WillBallRoot::enter_);
 BOTW_EXPORT(0x0297acd0, &WillBallRoot::leave_);
 BOTW_EXPORT(0x0297acd4, &WillBallRoot::loadParams_);
+BOTW_EXPORT(0x0297ae28, &WillBallRoot::handleMessage_);
 
 } // namespace uking::ai

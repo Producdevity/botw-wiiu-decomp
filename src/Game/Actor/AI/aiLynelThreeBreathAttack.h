@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class LynelThreeBreathAttack : public ksys::act::ai::Ai {
   public:
+    bool isFinished() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();

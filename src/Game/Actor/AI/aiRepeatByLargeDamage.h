@@ -10,9 +10,12 @@ class RepeatByLargeDamage : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isFinished() const;
     bool isFailed() const;
+    void calc_();
 
   protected:
-    u8 mStatePad[0x4]{};
+    be<bool> mIsFirstCalc{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(RepeatByLargeDamage, mIsFirstCalc, 0x20); }
 };
 BOTW_CHECK_SIZE(RepeatByLargeDamage, 0x24);
 

@@ -34,7 +34,14 @@ bool AreaHorseSpeedLimitAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1029e99cu>>(type);
 }
 
+bool AreaHorseSpeedLimitAction::init_(sead::Heap* heap) {
+    constexpr u32 kSpeedLimitParam = 0x23;
+    constexpr u32 kHorseParam = 0x25;
+    return initAreaActionParams<2>(mAreaParams, heap, {kSpeedLimitParam, kHorseParam});
+}
+
 BOTW_EXPORT(0x0327f0c0, &AreaHorseSpeedLimitAction::destroy);
 BOTW_EXPORT(0x0327f490, &AreaHorseSpeedLimitAction::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0327f2ac, &AreaHorseSpeedLimitAction::init_);
 
 } // namespace uking::action

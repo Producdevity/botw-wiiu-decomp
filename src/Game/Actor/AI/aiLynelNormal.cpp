@@ -47,10 +47,20 @@ void LynelNormal::calc_() {
 
 void LynelNormal::leave_() { botw::abi::call<void>(0x026fb110u, this); }
 
+bool LynelNormal::init_(sead::Heap* heap) {
+    constexpr u32 kLandHumEnemyNormalInit = 0x026fb104u;
+    if (botw::abi::call<u32>(kLandHumEnemyNormalInit, this, heap) == 0u)
+        return false;
+    mField2fc = 0;
+    mField2f8 = 0;
+    return true;
+}
+
 BOTW_EXPORT(0x02747204, &LynelNormal::construct);
 BOTW_EXPORT(0x02747448, &LynelNormal::calc_);
 BOTW_EXPORT(0x027474d8, &LynelNormal::leave_);
 BOTW_EXPORT(0x02747c88, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02747cc4, &aiPostLeave);
+BOTW_EXPORT(0x027473e8, &LynelNormal::init_);
 
 } // namespace uking::ai

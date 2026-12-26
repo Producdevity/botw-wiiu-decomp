@@ -1,7 +1,60 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/linkHandle.h"
 #include "KingSystem/ActorSystem/actAiActionBase.h"
 
 namespace ksys::snd {
+
+namespace {
+
+namespace detail = uking::action::detail;
+
+/// Part of a piece of music that plays its own sound.
+struct BgmTrack {
+    BOTW_PAD(0x00, 0x04);
+    uking::actor::LinkHandle mSound;
+};
+BOTW_CHECK_OFFSET(BgmTrack, mSound, 0x04);
+
+struct EventBgm {
+    static constexpr u32 kState_Loading = 1;
+
+    BOTW_PAD(0x00, 0x6c);
+    gptr<void> mFirstTrack;
+    be<s32> mTrackNum;
+    be<s32> mTrackListOffset;
+    BOTW_PAD(0x78, 0x6c);
+    be<u32> mState;
+
+    const uking::actor::LinkHandle* getSound() const {
+        if (mTrackNum <= 0 || detail::ptrOf(mFirstTrack) == nullptr)
+            return nullptr;
+        const auto* track =
+            detail::fieldPtr<const BgmTrack>(detail::ptrOf(mFirstTrack), -mTrackListOffset);
+        return track != nullptr ? &track->mSound : nullptr;
+    }
+};
+BOTW_CHECK_OFFSET(EventBgm, mFirstTrack, 0x6c);
+BOTW_CHECK_OFFSET(EventBgm, mTrackNum, 0x70);
+BOTW_CHECK_OFFSET(EventBgm, mTrackListOffset, 0x74);
+BOTW_CHECK_OFFSET(EventBgm, mState, 0xe4);
+
+/// The same check that sead::DynamicCast does for a piece of music.
+const EventBgm* castToEventBgm(void* bgm) {
+    constexpr u32 kGuard = 0x10494004u;
+    constexpr u32 kInfo = 0x10494008u;
+    constexpr u32 kInfoVtable = 0x102d1958u;
+    constexpr s32 kCheckDerivedRuntimeTypeInfo = 0x14;
+    if (detail::readGlobal<u32>(kGuard) == 0u) {
+        detail::writeGlobal<u32>(kGuard, 1u);
+        detail::writeGlobal<u32>(kInfo, kInfoVtable);
+    }
+    if (detail::vcallAt<u32>(bgm, 0, kCheckDerivedRuntimeTypeInfo, detail::globalPtr(kInfo)) == 0u)
+        return nullptr;
+    return static_cast<const EventBgm*>(bgm);
+}
+
+} // namespace
 
 class EventBgmStartAndKeepAction : public act::ai::ActionBase {
   public:
@@ -9,6 +62,7 @@ class EventBgmStartAndKeepAction : public act::ai::ActionBase {
                                                  const void* param);
     static void destroy(EventBgmStartAndKeepAction* self, s32 flags);
     void enter_();
+    void calc_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const void* type_info) const;
 
@@ -60,6 +114,42 @@ void EventBgmStartAndKeepAction::enter_() {
 #endif
 }
 
+void EventBgmStartAndKeepAction::calc_() {
+    constexpr u32 kGetEventBgmMgr = 0x0351958cu;
+    constexpr u32 kFindBgm = 0x0352725cu;
+    constexpr u32 kIsPlaying = 0x03b958dcu;
+    constexpr s32 kVtable = 0x0c;
+    constexpr s32 kIsFailed = 0x24;
+    constexpr s32 kIsFinished = 0x2c;
+    if (detail::vcallAt<u32>(this, kVtable, kIsFinished) != 0u ||
+        detail::vcallAt<u32>(this, kVtable, kIsFailed) != 0u) {
+        return;
+    }
+    auto* found =
+        botw::abi::call<void*>(kFindBgm, botw::abi::call<void*>(kGetEventBgmMgr), &mBgmName);
+    if (found == nullptr) {
+        detail::setFinished(this);
+        return;
+    }
+    const auto* bgm = castToEventBgm(found);
+    if (bgm == nullptr) {
+        detail::setFailed(this);
+        return;
+    }
+    if (bgm->mState == EventBgm::kState_Loading)
+        return;
+    const auto* sound = bgm->getSound();
+    if (sound == nullptr || !sound->isValid()) {
+        detail::setFinished(this);
+        return;
+    }
+    const bool is_playing = botw::abi::call<u32>(kIsPlaying, sound->getEvent()) != 0u;
+    if (is_playing)
+        mStarted = 1;
+    else if (mStarted != 0u)
+        detail::setFinished(this);
+}
+
 void EventBgmStartAndKeepAction::loadParams_() {
 #if BOTW_GUEST_LAYOUT
     botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x102d1968u));
@@ -97,6 +187,7 @@ bool EventBgmStartAndKeepAction::checkDerivedRuntimeTypeInfo(const void* type_in
 BOTW_EXPORT(0x03501084, &EventBgmStartAndKeepAction::construct);
 BOTW_EXPORT(0x03501120, &EventBgmStartAndKeepAction::destroy);
 BOTW_EXPORT(0x0350117c, &EventBgmStartAndKeepAction::enter_);
+BOTW_EXPORT(0x035011b8, &EventBgmStartAndKeepAction::calc_);
 BOTW_EXPORT(0x0350135c, &EventBgmStartAndKeepAction::loadParams_);
 BOTW_EXPORT(0x0350175c, &EventBgmStartAndKeepAction::checkDerivedRuntimeTypeInfo);
 

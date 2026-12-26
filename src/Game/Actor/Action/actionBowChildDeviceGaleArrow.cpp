@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionBowChildDeviceGaleArrow.h"
+#include "Game/Actor/messageHelpers.h"
 
 namespace uking::action {
 
@@ -26,10 +27,27 @@ void BowChildDeviceGaleArrow::loadParams_() {
     getDynamicParam(&mParentActor_d, "ParentActor");
 }
 
+bool BowChildDeviceGaleArrow::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kShootMessage = 0x08000052u;
+    constexpr u32 kEndMessage = 0x08000051u;
+    if (message == nullptr || actor::hasReceiverIndex(message))
+        return false;
+    if (actor::getMessageType(message) == kShootMessage) {
+        mState = 1;
+        return true;
+    }
+    if (actor::getMessageType(message) == kEndMessage) {
+        mIsEnding = 1;
+        return true;
+    }
+    return false;
+}
+
 BOTW_EXPORT(0x02129308, &BowChildDeviceGaleArrow::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02127ab8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02127b0c, &BowChildDeviceGaleArrow::init_);
 BOTW_EXPORT(0x0212879c, &BowChildDeviceGaleArrow::leave_);
 BOTW_EXPORT(0x021287a0, &BowChildDeviceGaleArrow::loadParams_);
+BOTW_EXPORT(0x02128bc4, &BowChildDeviceGaleArrow::handleMessage_);
 
 } // namespace uking::action

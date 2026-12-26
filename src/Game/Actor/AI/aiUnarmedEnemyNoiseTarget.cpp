@@ -84,6 +84,10 @@ void UnarmedEnemyNoiseTarget::leave_() {
         botw::abi::call<void>(0x0201975cu, enemy, mSub74);
     }
 
+    clearTargets_();
+}
+
+void UnarmedEnemyNoiseTarget::clearTargets_() {
     auto* head = &mPool98.mHead;
     for (auto* node = rawPtr(head->mNext); node != head;) {
         auto* next = rawPtr(node->mNext);
@@ -107,11 +111,22 @@ bool UnarmedEnemyNoiseTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1016ca98u>>(type);
 }
 
+void UnarmedEnemyNoiseTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr u32 kGetNoisePos = 0x0294e940u;
+    constexpr u32 kChangeToFirstChild = 0x0277e918u;
+    (void)params;
+    mNoisePos = *botw::abi::call<const sead::Vector3f*>(kGetNoisePos, rawPtr(mActor));
+    clearTargets_();
+    mLostTimer = static_cast<f32>(static_cast<s32>(*mLostTime_s));
+    botw::abi::call<void>(kChangeToFirstChild, this);
+}
+
 BOTW_EXPORT(0x029465a8, &UnarmedEnemyNoiseTarget::construct);
 BOTW_EXPORT(0x02948d98, &UnarmedEnemyNoiseTarget::leave_);
 BOTW_EXPORT(0x02948ebc, &UnarmedEnemyNoiseTarget::loadParams_);
 
 BOTW_EXPORT(0x0294a86c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0294a8b8, &UnarmedEnemyNoiseTarget::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x029467c8, &UnarmedEnemyNoiseTarget::enter_);
 
 } // namespace uking::ai

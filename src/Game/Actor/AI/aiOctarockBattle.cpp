@@ -37,11 +37,20 @@ void OctarockBattle::loadParams_() {
     getStaticParam(&mVacuumPartsKey_s, "VacuumPartsKey");
 }
 
+bool OctarockBattle::init_(sead::Heap* heap) {
+    constexpr u32 kShootingEnemyBattleInit = 0x0289d434u;
+    if (botw::abi::call<u32>(kShootingEnemyBattleInit, this, heap) == 0u)
+        return false;
+    mSavedTimer = 0;
+    return true;
+}
+
 BOTW_EXPORT(0x027d740c, &OctarockBattle::enter_);
 BOTW_EXPORT(0x027d7928, &OctarockBattle::leave_);
 BOTW_EXPORT(0x027d7934, &OctarockBattle::loadParams_);
 
 BOTW_EXPORT(0x027d7360, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0289d3e0u>);
 BOTW_EXPORT(0x027d8694, &aiHandlePendingChildChange);
+BOTW_EXPORT(0x027d73b4, &OctarockBattle::init_);
 
 } // namespace uking::ai

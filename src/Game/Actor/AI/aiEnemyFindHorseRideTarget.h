@@ -9,6 +9,7 @@ class EnemyFindHorseRideTarget : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 
@@ -26,6 +27,11 @@ class EnemyFindHorseRideTarget : public ksys::act::ai::Ai {
     gptr<const be<f32>> mLostRange_s{};
     gptr<const be<f32>> mAttackTargetSpeed_s{};
     gptr<const be<f32>> mReChaseDist_s{};
+    be<f32> mLostTimer{};
+    be<s32> mLostTimeMin{};
+    be<s32> mLostTimeMax{};
+    be<f32> mChaseTimer{};
+    u8 mPad64[0x8]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mSurpriseAttackPer_s, 0x20);
@@ -41,8 +47,12 @@ class EnemyFindHorseRideTarget : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mLostRange_s, 0x48);
         BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mAttackTargetSpeed_s, 0x4c);
         BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mReChaseDist_s, 0x50);
+        BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mLostTimer, 0x54);
+        BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mLostTimeMin, 0x58);
+        BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mLostTimeMax, 0x5c);
+        BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mChaseTimer, 0x60);
     }
 };
-BOTW_CHECK_SIZE(EnemyFindHorseRideTarget, 0x54);
+BOTW_CHECK_SIZE(EnemyFindHorseRideTarget, 0x6c);
 
 } // namespace uking::ai

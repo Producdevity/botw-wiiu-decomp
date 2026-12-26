@@ -1,8 +1,21 @@
 #include "Game/Actor/AI/aiInsectRoam.h"
+#include "Game/Actor/actorHelpers.h"
+#include "Game/Actor/Action/actionVector.h"
 
 #include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
+
+namespace {
+
+sead::Vector3f getFrontDir(const uking::actor::ActorView& actor) {
+    return {static_cast<f32>(actor.mMtx[0][2]), static_cast<f32>(actor.mMtx[1][2]),
+            static_cast<f32>(actor.mMtx[2][2])};
+}
+
+} // namespace
 
 namespace {
 
@@ -68,11 +81,35 @@ void InsectRoam::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+void InsectRoam::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr u32 kStartMove = 0x026d32b8u;
+    (void)params;
+    const f32 radius_rnd = *mTerritoryRadiusRnd_s;
+    const f32 random = uking::actor::globalRandom()->getF32();
+    const f32 radius = *mTerritoryRadius_s;
+    mFlag34 = 0;
+    const auto* actor = uking::actor::actorView(mActor);
+    mTerritoryRadius = std::fma(random, radius_rnd, radius);
+    mMoveDir = getFrontDir(*actor);
+    detail::normalize(mMoveDir);
+    mTerritoryCenter = actor->getPosition();
+    mFrontDir = getFrontDir(*actor);
+    mTargetPos = mTerritoryCenter;
+    mField6c = 0.0f;
+    mField70 = 0.0f;
+    mField74 = 1.0f;
+    mWaitTimer = 0.0f;
+    mField7c = 0.0f;
+    mField80 = -1.0f;
+    botw::abi::call<void>(kStartMove, this);
+}
+
 BOTW_EXPORT(0x026d325c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x026d3aa0, &InsectRoam::calc_);
 BOTW_EXPORT(0x026d3c44, &InsectRoam::loadParams_);
 BOTW_EXPORT(0x026d41a8, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026d41e4, &aiPostLeave);
 BOTW_EXPORT(0x026d41f0, &InsectRoam::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x026d32c8, &InsectRoam::enter_);
 
 } // namespace uking::ai

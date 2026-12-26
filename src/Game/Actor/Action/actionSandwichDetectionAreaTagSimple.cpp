@@ -17,8 +17,13 @@ void SandwichDetectionAreaTagSimple::enter_(ksys::act::ai::InlineParamPack* para
 }
 void SandwichDetectionAreaTagSimple::calc_() { botw::abi::tail_call<void>(0x0327eed4u, this); }
 
+bool SandwichDetectionAreaTagSimple::init_(sead::Heap* heap) {
+    return initAreaActionParams<5>(mAreaParams, heap, {0x20, 0x21, 0x23, 0x29, 0x31});
+}
+
 BOTW_EXPORT(0x0209179c, &SandwichDetectionAreaTagSimple::enter_);
 BOTW_EXPORT(0x020917a0, &SandwichDetectionAreaTagSimple::calc_);
 BOTW_EXPORT(0x0209188c, &SandwichDetectionAreaTagSimple::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02091660, &SandwichDetectionAreaTagSimple::init_);
 
 } // namespace uking::action

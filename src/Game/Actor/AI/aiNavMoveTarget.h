@@ -2,6 +2,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "container/seadObjList.h"
 
 namespace uking::ai {
 
@@ -12,13 +13,15 @@ class NavMoveTarget : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool isChangeable() const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
     u8 mStatePad[0x4]{};
     gptr<void> mRefPosVibrateCheckerForAI_a{};
     gptr<void> mRefVelRotVibrateCheckerforAI_a{};
-    u8 mPad_1[0x20c]{};
+    sead::ObjList<std::array<be<u32>, 4>> mPathPoints{};
+    u8 mPad40[0x1f8]{};
     gptr<const be<s32>> mWeaponIdx_s{};
     gptr<const be<f32>> mReachTargetArea_s{};
     gptr<const be<f32>> mRepathTime_s{};
@@ -28,9 +31,12 @@ class NavMoveTarget : public ksys::act::ai::Ai {
     gptr<const be<s32>> mRotVibrateCheckTime_s{};
     gptr<const be<bool>> mIsLastLineReachCheck_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
-    BOTW_PAD(0x25c, 0x10);
+    gptr<gptr<void>> mNavMeshRequest{};
+    u8 mPad260[0xc]{};
 
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(NavMoveTarget, mNavMeshRequest, 0x25c);
+        BOTW_CHECK_OFFSET(NavMoveTarget, mPathPoints, 0x2c);
         BOTW_CHECK_OFFSET(NavMoveTarget, mRefPosVibrateCheckerForAI_a, 0x24);
         BOTW_CHECK_OFFSET(NavMoveTarget, mRefVelRotVibrateCheckerforAI_a, 0x28);
         BOTW_CHECK_OFFSET(NavMoveTarget, mWeaponIdx_s, 0x238);

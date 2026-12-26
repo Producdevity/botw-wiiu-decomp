@@ -1,10 +1,13 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiNavMoveTarget.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -123,6 +126,47 @@ bool NavMoveTarget::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1012b93cu>>(type);
 }
 
+void NavMoveTarget::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr u32 kReset = 0x02781220u;
+    constexpr u32 kChangeToLookAround = 0x02781470u;
+    constexpr u32 kCanMove = 0x02781548u;
+    constexpr u32 kStartMove = 0x02781d38u;
+    constexpr u32 kGetNavMeshRequest = 0x0295aac0u;
+    constexpr s32 kGetNavMeshCharacter = 0x16c;
+    constexpr s32 kCharacterSystem = 0x0c;
+    constexpr u32 kNavMeshMgr = 0x1046fe50u;
+    constexpr u32 kAddCharacter = 0x03478da0u;
+    constexpr u32 kSetSearchRadius = 0x03467784u;
+    constexpr f32 kSearchRadius = 0.2f;
+    constexpr s32 kCharacterRadius = 0x25c;
+    constexpr s32 kCharacterScale = 0x260;
+    (void)params;
+    botw::abi::call<void>(kReset, this);
+    auto* actor = detail::ptrOf(mActor);
+    auto* character =
+        detail::vcallAt<void*>(actor, uking::actor::ActorView::kVtableOffset, kGetNavMeshCharacter);
+    if (character == nullptr) {
+        botw::abi::call<void>(kChangeToLookAround, this);
+        return;
+    }
+    mNavMeshRequest = botw::abi::call<gptr<void>*>(kGetNavMeshRequest, actor);
+    if (detail::ptrOf(mNavMeshRequest) == nullptr || botw::abi::call<u32>(kCanMove, this) == 0u) {
+        botw::abi::call<void>(kChangeToLookAround, this);
+        return;
+    }
+    mPathPoints.clear();
+    if (detail::readPtr(character, kCharacterSystem) == nullptr)
+        botw::abi::call<void>(kAddCharacter, detail::readGlobalPtr(kNavMeshMgr), character);
+    if (auto* path_finder = detail::ptrOf(*detail::ptrOf(mNavMeshRequest))) {
+        const f32 radius = detail::readBool(*detail::ptrOf(mUseCharacterRadius_s))
+                               ? detail::readField<f32>(path_finder, kCharacterRadius) *
+                                     detail::readField<f32>(path_finder, kCharacterScale)
+                               : kSearchRadius;
+        botw::abi::call<void>(kSetSearchRadius, path_finder, radius);
+    }
+    botw::abi::call<void>(kStartMove, this);
+}
+
 BOTW_EXPORT(0x02780660, &NavMoveTarget::construct);
 BOTW_EXPORT(0x02780ac4, &NavMoveTarget::loadParams_);
 BOTW_EXPORT(0x02783620, &NavMoveTarget::leave_);
@@ -130,5 +174,6 @@ BOTW_EXPORT(0x02783620, &NavMoveTarget::leave_);
 BOTW_EXPORT(0x02780a88, &NavMoveTarget::isChangeable);
 BOTW_EXPORT(0x02784014, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x027842ec, &NavMoveTarget::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02782028, &NavMoveTarget::enter_);
 
 } // namespace uking::ai

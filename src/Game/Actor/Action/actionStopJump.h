@@ -12,19 +12,22 @@ class StopJump : public ksys::act::ai::Action {
     void leave_();
     void loadParams_();
     bool isFinished() const;
+    void calc_();
 
   protected:
     u8 mStatePad[0x8]{};
     gptr<const be<f32>> mJumpHeight_s{};
     sead::SafeString mJumpLoopAS_s{};
     sead::SafeString mLandingAS_s{};
+    be<u32> mState{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(StopJump, mJumpHeight_s, 0x18);
         BOTW_CHECK_OFFSET(StopJump, mJumpLoopAS_s, 0x1c);
         BOTW_CHECK_OFFSET(StopJump, mLandingAS_s, 0x24);
+        BOTW_CHECK_OFFSET(StopJump, mState, 0x2c);
     }
 };
-BOTW_CHECK_SIZE(StopJump, 0x2c);
+BOTW_CHECK_SIZE(StopJump, 0x30);
 
 } // namespace uking::action

@@ -10,6 +10,7 @@ class SiteBossLswordAtkWithChemical : public ksys::act::ai::Action {
     static SiteBossLswordAtkWithChemical* construct(SiteBossLswordAtkWithChemical* self,
                                                     const InitArg* arg);
     static void destroy(SiteBossLswordAtkWithChemical* self, u32 flags);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

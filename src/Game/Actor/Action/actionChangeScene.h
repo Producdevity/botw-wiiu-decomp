@@ -9,6 +9,7 @@ class ChangeScene : public ksys::act::ai::Action {
   public:
     void calc_();
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -18,9 +19,11 @@ class ChangeScene : public ksys::act::ai::Action {
     gptr<be<s32>> mFadeType_d{};
     sead::SafeString mWarpDestMapName_d{};
     sead::SafeString mWarpDestPosName_d{};
-    BOTW_PAD(0x3c, 0x04);
+    u8 mIsWarpRequested{};
+    u8 mPad3d[0x3]{};
 
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(ChangeScene, mIsWarpRequested, 0x3c);
         BOTW_CHECK_OFFSET(ChangeScene, mFadeType_d, 0x28);
         BOTW_CHECK_OFFSET(ChangeScene, mWarpDestMapName_d, 0x2c);
         BOTW_CHECK_OFFSET(ChangeScene, mWarpDestPosName_d, 0x34);

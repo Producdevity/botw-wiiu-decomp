@@ -8,6 +8,7 @@ namespace uking::ai {
 class LynelNormal : public ksys::act::ai::Ai {
   public:
     static LynelNormal* construct(LynelNormal* self, const InitArg* arg);
+    bool init_(sead::Heap* heap);
     void calc_();
     void leave_();
 

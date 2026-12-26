@@ -12,6 +12,8 @@ class ActorWaterDepthSelect : public ksys::act::ai::Ai {
     bool isFailed() const;
     bool isFinished() const;
     bool isChangeable() const;
+    bool isInDeepWater() const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:

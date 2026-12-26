@@ -12,6 +12,7 @@ class FireBurnBase : public ksys::act::ai::Action {
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
+    bool handleMessage_(const ksys::Message* message);
 
   protected:
     gptr<const be<bool>> mChemicalRigidOn_s{};

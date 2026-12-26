@@ -2,6 +2,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "math/seadVector.h"
 
 namespace uking::ai {
 
@@ -11,8 +12,11 @@ class EnemyRandomRepeatSideStep : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool isChangeable() const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
 
   protected:
+    s8 getRandomRepeatNum() const;
+
     gptr<const be<s32>> mMinRepeatNum_s{};
     gptr<const be<s32>> mMaxRepeatNum_s{};
     gptr<const be<f32>> mStepDist_s{};
@@ -21,6 +25,11 @@ class EnemyRandomRepeatSideStep : public ksys::act::ai::Ai {
     gptr<const be<f32>> mBaseDist_s{};
     gptr<const be<f32>> mOutDist_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    s8 mRepeatNum{};
+    u8 mPad41[0x3]{};
+    be<f32> mStepTime{};
+    be<f32> mPrevStepTime{};
+    be<f32> mStepTimeRate{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(EnemyRandomRepeatSideStep, mMinRepeatNum_s, 0x20);
@@ -31,8 +40,12 @@ class EnemyRandomRepeatSideStep : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(EnemyRandomRepeatSideStep, mBaseDist_s, 0x34);
         BOTW_CHECK_OFFSET(EnemyRandomRepeatSideStep, mOutDist_s, 0x38);
         BOTW_CHECK_OFFSET(EnemyRandomRepeatSideStep, mTargetPos_d, 0x3c);
+        BOTW_CHECK_OFFSET(EnemyRandomRepeatSideStep, mRepeatNum, 0x40);
+        BOTW_CHECK_OFFSET(EnemyRandomRepeatSideStep, mStepTime, 0x44);
+        BOTW_CHECK_OFFSET(EnemyRandomRepeatSideStep, mPrevStepTime, 0x48);
+        BOTW_CHECK_OFFSET(EnemyRandomRepeatSideStep, mStepTimeRate, 0x4c);
     }
 };
-BOTW_CHECK_SIZE(EnemyRandomRepeatSideStep, 0x40);
+BOTW_CHECK_SIZE(EnemyRandomRepeatSideStep, 0x50);
 
 } // namespace uking::ai

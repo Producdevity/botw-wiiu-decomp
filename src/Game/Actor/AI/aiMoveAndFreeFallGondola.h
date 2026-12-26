@@ -10,6 +10,7 @@ class MoveAndFreeFallGondola : public ksys::act::ai::Ai {
     static MoveAndFreeFallGondola* construct(MoveAndFreeFallGondola* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void leave_();
+    bool handleMessage_(const ksys::Message* message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

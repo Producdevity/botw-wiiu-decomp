@@ -2,11 +2,13 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "math/seadVector.h"
 
 namespace uking::action {
 
 class MoveMainRidigBody : public ksys::act::ai::Action {
   public:
+    bool isFinished() const;
     bool init_(sead::Heap* heap);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

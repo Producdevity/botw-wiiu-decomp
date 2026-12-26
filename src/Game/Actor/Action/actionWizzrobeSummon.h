@@ -9,6 +9,7 @@ class WizzrobeSummon : public ksys::act::ai::Action {
   public:
     static WizzrobeSummon* construct(WizzrobeSummon* self, const InitArg* arg);
     static void destroy(WizzrobeSummon* self, u32 flags);
+    bool init_(sead::Heap* heap);
 
     void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
@@ -22,6 +23,7 @@ class WizzrobeSummon : public ksys::act::ai::Action {
     gptr<const be<s32>> mWeaponIndex_s{};
     sead::SafeString mSummonBufferKey_s{};
     gptr<be<s32>> mSummonCount_a{};
+    u8 mPad98[0x30]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WizzrobeSummon, mSummonBufferSize_s, 0x84);
@@ -30,6 +32,6 @@ class WizzrobeSummon : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(WizzrobeSummon, mSummonCount_a, 0x94);
     }
 };
-BOTW_CHECK_SIZE(WizzrobeSummon, 0x98);
+BOTW_CHECK_SIZE(WizzrobeSummon, 0xc8);
 
 } // namespace uking::action

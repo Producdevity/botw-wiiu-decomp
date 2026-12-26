@@ -55,10 +55,18 @@ void HorseRideTurn::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool HorseRideTurn::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kStartMessage = 0x03800025u;
+    constexpr u32 kEndMessage = 0x03800026u;
+    return mStartReceiver.receive(message, kStartMessage) ||
+           mEndReceiver.receive(message, kEndMessage);
+}
+
 BOTW_EXPORT(0x026c8cb4, &HorseRideTurn::construct);
 BOTW_EXPORT(0x026c9cb4, &HorseRideTurn::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026c8efc, &HorseRideTurn::init_);
 BOTW_EXPORT(0x026c9480, &HorseRideTurn::leave_);
 BOTW_EXPORT(0x026c9484, &HorseRideTurn::loadParams_);
+BOTW_EXPORT(0x026c9608, &HorseRideTurn::handleMessage_);
 
 } // namespace uking::ai

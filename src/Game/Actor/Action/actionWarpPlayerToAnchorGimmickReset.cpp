@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionWarpPlayerToAnchorGimmickReset.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -59,10 +60,26 @@ void WarpPlayerToAnchorGimmickReset::loadParams_() {
     getMapUnitParam(&mAnchorUniqueName_m, "AnchorUniqueName");
 }
 
+bool WarpPlayerToAnchorGimmickReset::init_(sead::Heap* heap) {
+    constexpr u32 kGetPlayer = 0x02d41c94u;
+    constexpr u32 kGetScale = 0x030e85ccu;
+    (void)heap;
+    actor::ActorAccess player;
+    botw::abi::call<void>(kGetPlayer, player.ptr());
+    if (player.hasProc())
+        mPlayerScale = *botw::abi::call<const sead::Vector3f*>(kGetScale, player.ptr());
+    else
+        mPlayerScale = {1.0f, 1.0f, 1.0f};
+    mIsReset = 0;
+    mWaitTime = 0.0f;
+    return true;
+}
+
 BOTW_EXPORT(0x02451ffc, &WarpPlayerToAnchorGimmickReset::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024515f8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02451b1c, &WarpPlayerToAnchorGimmickReset::calc_);
 BOTW_EXPORT(0x02451c9c, &WarpPlayerToAnchorGimmickReset::leave_);
 BOTW_EXPORT(0x02451ca0, &WarpPlayerToAnchorGimmickReset::loadParams_);
+BOTW_EXPORT(0x0245164c, &WarpPlayerToAnchorGimmickReset::init_);
 
 } // namespace uking::action

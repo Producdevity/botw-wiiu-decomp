@@ -1,9 +1,20 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiActorWaterDepthSelect.h"
+#include "Game/Actor/actorHelpers.h"
+#include "Game/Actor/AI/aiGuest.h"
 
 #include <cstring>
 
 namespace uking::ai {
+
+namespace {
+
+constexpr s32 kIsInWaterOffset = 0x437;
+constexpr s32 kWaterHeightOffset = 0x474;
+
+} // namespace
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -29,7 +40,7 @@ void ActorWaterDepthSelect::calc_() {
     if (readRawBool(mOnEnterOnly_s) != 0u)
         return;
 
-    const bool isDeep = botw::abi::call<bool>(0x024bcf70u, this);
+    const bool isDeep = isInDeepWater();
     if (readRawBool(mForceDeepChange_s) != 0u && isDeep) {
         botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x100c6738u));
         if (botw::abi::call<u32>(0x037b82e8u, this, key.ptr()) != 1u) {
@@ -78,6 +89,25 @@ void ActorWaterDepthSelect::loadParams_() {
     getStaticParam(&mForceDeepChange_s, "ForceDeepChange");
 }
 
+void ActorWaterDepthSelect::enter_(ksys::act::ai::InlineParamPack* params) {
+    const bool is_deep = isInDeepWater();
+    botw::abi::call<void>(
+        kAiChangeChildByName, this,
+        is_deep ? guestCString(0x100c6728u, "深瀬") : guestCString(0x100c6730u, "浅瀬"), params);
+}
+
+bool ActorWaterDepthSelect::isInDeepWater() const {
+    const f32 deep_depth = *mDeepDepth_s;
+    if (!(deep_depth > 0.0f))
+        return false;
+    const void* actor = rawPtr(mActor);
+    if (detail::readField<u8>(actor, kIsInWaterOffset) == 0u)
+        return false;
+    const f32 depth = detail::readField<f32>(actor, kWaterHeightOffset) -
+                      actor::actorView(mActor)->getPosition().y;
+    return depth > deep_depth;
+}
+
 BOTW_EXPORT(0x024bce88, (&constructAiZero<ActorWaterDepthSelect, kAiCtor, 0x100c6778u>));
 BOTW_EXPORT(0x024bcf14, &ksys::act::ai::ActionBase::destroyBaseDefault<kAiDtor>);
 BOTW_EXPORT(0x024bd014, &ActorWaterDepthSelect::calc_);
@@ -88,5 +118,7 @@ BOTW_EXPORT(0x024bd2ac, &ActorWaterDepthSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024bd368, &ActorWaterDepthSelect::isFailed);
 BOTW_EXPORT(0x024bd3a4, &ActorWaterDepthSelect::isFinished);
 BOTW_EXPORT(0x024bd3e0, &ActorWaterDepthSelect::isChangeable);
+BOTW_EXPORT(0x024bcfcc, &ActorWaterDepthSelect::enter_);
+BOTW_EXPORT(0x024bcf70, &ActorWaterDepthSelect::isInDeepWater);
 
 } // namespace uking::ai

@@ -1,8 +1,11 @@
 #include "Game/Actor/AI/aiStoneOctarockWait.h"
+#include "Game/Actor/Action/actionCommon.h"
 
 #include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 void StoneOctarockWait::calc_() {
     const bool is_guard_start = aiIsCurrentChildRaw(this, rodataStr<0x1015faa4u>("ガード開始")) ||
@@ -82,10 +85,28 @@ bool StoneOctarockWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1015f9f0u>>(type);
 }
 
+void StoneOctarockWait::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr s32 kRideInfo = 0x390;
+    constexpr s32 kStateFlags = 0xd2;
+    constexpr u32 kIsVacuumed = 2;
+    const s32 time = *mGuardEndTime_s;
+    mGuardTimeMin = time;
+    mGuardTimeMax = time;
+    mGuardTime = static_cast<f32>(time);
+    const auto* state = detail::readPtr(detail::ptrOf(mActor), kRideInfo);
+    if ((detail::readField<u16>(state, kStateFlags) & kIsVacuumed) != 0u)
+        botw::abi::call<void>(0x0290175cu, this, params);
+    else if (botw::abi::call<u32>(0x029017acu, this) != 0u)
+        botw::abi::call<void>(0x02901870u, this, params);
+    else
+        botw::abi::call<void>(0x029018c0u, this, params);
+}
+
 BOTW_EXPORT(0x02901ab4, &StoneOctarockWait::calc_);
 BOTW_EXPORT(0x02901e8c, &StoneOctarockWait::leave_);
 BOTW_EXPORT(0x0290210c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02902148, &aiPostLeave);
 BOTW_EXPORT(0x02902154, &StoneOctarockWait::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x029018d0, &StoneOctarockWait::enter_);
 
 } // namespace uking::ai

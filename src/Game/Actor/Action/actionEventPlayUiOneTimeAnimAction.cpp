@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEventPlayUiOneTimeAnimAction.h"
+#include "Game/Actor/Action/actorCastView.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -56,9 +57,21 @@ bool EventPlayUiOneTimeAnimAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100402ccu>>(type);
 }
 
+void EventPlayUiOneTimeAnimAction::leave_() {
+    constexpr s32 kStopAnimation = 0x27c;
+    const auto* screen =
+        dynamicCastUiScreen<void, 0x10486700u, 0x10486f80u, 0x10040374u>(mScreenId);
+    auto* animated_screen = detail::ptrOf(mScreen);
+    if (screen != animated_screen)
+        detail::setFailed(this);
+    else if (animated_screen != nullptr)
+        detail::vcallAt<void>(animated_screen, 0x0c, kStopAnimation);
+}
+
 BOTW_EXPORT(0x021b2000, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021b2250, &EventPlayUiOneTimeAnimAction::calc_);
 BOTW_EXPORT(0x021b2488, &EventPlayUiOneTimeAnimAction::loadParams_);
 BOTW_EXPORT(0x021b36ec, &EventPlayUiOneTimeAnimAction::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x021b2398, &EventPlayUiOneTimeAnimAction::leave_);
 
 } // namespace uking::action

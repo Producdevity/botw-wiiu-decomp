@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Horse/Action/actionHorseWaitForEventAction.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionSkeleton.h"
@@ -105,6 +106,15 @@ bool HorseWaitForEventAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x102a97a8u>>(type);
 }
 
+void HorseWaitForEventAction::calc_() {
+    botw::abi::call<void>(0x032d49a0u, this);
+    auto* horse = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x424);
+    auto* actor = actor::actorView(mActor);
+    auto* as_list = detail::ptrOf(actor->mASList);
+    if (auto* controller = botw::abi::call<void*>(0x037966a8u, actor))
+        botw::abi::call<void>(0x03309c1cu, horse, as_list, controller);
+}
+
 BOTW_EXPORT(0x032d4dac, &HorseWaitForEventAction::loadParams_);
 
 BOTW_EXPORT(0x032d48b0, &constructAction<HorseWaitForEventAction, 0x102a982cu>);
@@ -113,5 +123,6 @@ BOTW_EXPORT(0x032d4998, &HorseWaitForEventAction::init_);
 BOTW_EXPORT(0x032d4aa8, &HorseWaitForEventAction::enter_);
 BOTW_EXPORT(0x032d4da8, &HorseWaitForEventAction::leave_);
 BOTW_EXPORT(0x032d5600, &HorseWaitForEventAction::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x032d4d38, &HorseWaitForEventAction::calc_);
 
 } // namespace uking::action

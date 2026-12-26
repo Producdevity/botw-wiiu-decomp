@@ -171,10 +171,33 @@ void ForkGanonBeastWeakPointCheck::leave_() {
     }
 }
 
+bool ForkGanonBeastWeakPointCheck::init_(sead::Heap* heap) {
+    constexpr u32 kKillLog = 0x10053a50u;
+    constexpr u32 kFadeLog = 0x10053a68u;
+    constexpr u32 kAllWeakPoints = 0x23fff;
+    (void)heap;
+    mAliveFlag.mValue = kAllWeakPoints;
+    mActiveFlag.mValue = 0;
+    detail::writePtr(detail::ptrOf(mWeakPointActiveFlag_a), 0, &mActiveFlag);
+    detail::writePtr(detail::ptrOf(mWeakPointAliveFlag_a), 0, &mAliveFlag);
+    detail::writePtr(detail::ptrOf(mGanonBeastWeakPointXLinkHandle_a), 0, &mEffects);
+    for (auto& effect : mEffects.mValue) {
+        if (effect.mWeakPointIdx < 0)
+            continue;
+        effect.mWeakPointIdx = -1;
+        effect.mEffect.kill(kKillLog);
+        effect.mSound.fade(kFadeLog);
+    }
+    detail::writePtr(detail::ptrOf(mWeakPointCounter_a), 0, &mCounter);
+    mCounter.mValue = 0.0f;
+    return true;
+}
+
 BOTW_EXPORT(0x02209934, &ForkGanonBeastWeakPointCheck::construct);
 BOTW_EXPORT(0x02209f94, &ForkGanonBeastWeakPointCheck::enter_);
 BOTW_EXPORT(0x0220afc8, &ForkGanonBeastWeakPointCheck::leave_);
 BOTW_EXPORT(0x0220bccc, &ForkGanonBeastWeakPointCheck::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0220b020, &ForkGanonBeastWeakPointCheck::loadParams_);
+BOTW_EXPORT(0x02209e24, &ForkGanonBeastWeakPointCheck::init_);
 
 } // namespace uking::action

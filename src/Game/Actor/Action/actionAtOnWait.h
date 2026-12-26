@@ -8,6 +8,7 @@ namespace uking::action {
 class AtOnWait : public ksys::act::ai::Action {
   public:
     void loadParams_();
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

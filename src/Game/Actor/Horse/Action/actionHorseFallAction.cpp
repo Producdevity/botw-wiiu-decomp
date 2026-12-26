@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Horse/Action/actionHorseFallAction.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -76,10 +77,28 @@ void HorseFallAction::calc_() {
     detail::setFinished(this);
 }
 
+void HorseFallAction::leave_() {
+    constexpr u32 kStopSequence = 0x0370d910u;
+    constexpr u32 kResetRagdoll = 0x0331e264u;
+    constexpr s32 kGetHorse = 0x41c;
+    constexpr s32 kRagdoll = 0x100;
+    constexpr u32 kRagdollFlag_Falling = 0x200;
+    auto* actor = actor::actorView(mActor);
+    botw::abi::call<void>(kStopSequence, detail::ptrOf(actor->mASList), 0, 0, 1);
+    auto* horse =
+        detail::vcallAt<void*>(detail::ptrOf(mActor), actor::ActorView::kVtableOffset, kGetHorse);
+    if (horse == nullptr)
+        return;
+    auto* ragdoll = detail::fieldPtr(horse, kRagdoll);
+    botw::abi::call<void>(kResetRagdoll, ragdoll);
+    detail::writeField<u32>(ragdoll, 0, detail::readField<u32>(ragdoll, 0) & ~kRagdollFlag_Falling);
+}
+
 BOTW_EXPORT(0x032c811c, &HorseFallAction::enter_);
 BOTW_EXPORT(0x032c8204, &HorseFallAction::calc_);
 BOTW_EXPORT(0x032c805c, &constructAction<HorseFallAction, 0x102a7c20u>);
 BOTW_EXPORT(0x032c80c0, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x032c83b4, &HorseFallAction::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x032c8250, &HorseFallAction::leave_);
 
 } // namespace uking::action

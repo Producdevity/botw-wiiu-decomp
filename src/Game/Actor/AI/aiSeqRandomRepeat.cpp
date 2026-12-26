@@ -33,11 +33,21 @@ bool SeqRandomRepeat::isChangeable() const {
     return virtualCall<u32>(child, 0x0Cu, 4) != 0u || virtualCall<u32>(child, 0x0Cu, 3) != 0u;
 }
 
+bool SeqRandomRepeat::isFinished() const {
+    if (mFlags.isOn(Flag_Finished))
+        return true;
+    if (*mMaxActionNum_s <= 0)
+        return false;
+    auto* child = vcallSelf<ksys::act::ai::ActionBase*, 0xd4u>(this);
+    return vcallSelf<u32, 0x2cu>(child) != 0u && mActionNum - 1 <= 0;
+}
+
 BOTW_EXPORT(0x0289561c, &SeqRandomRepeat::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0289572c, &SeqRandomRepeat::isChangeable);
 BOTW_EXPORT(0x028956d8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0289535c, &SeqRandomRepeat::init_);
 BOTW_EXPORT(0x028954fc, &SeqRandomRepeat::leave_);
 BOTW_EXPORT(0x02895500, &SeqRandomRepeat::loadParams_);
+BOTW_EXPORT(0x028952cc, &SeqRandomRepeat::isFinished);
 
 } // namespace uking::ai

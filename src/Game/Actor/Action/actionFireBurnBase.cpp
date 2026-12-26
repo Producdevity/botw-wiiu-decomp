@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionFireBurnBase.h"
+#include "Game/Actor/messageHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -48,6 +49,25 @@ void FireBurnBase::leave_() {
     detail::vcallAt<void>(this, 0xc, 0x104, res_1);
 }
 
+bool FireBurnBase::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kIgniteMessage = 0x0800002bu;
+    constexpr u32 kExtinguishMessage = 0x0800002cu;
+    constexpr s32 kGetChemical = 0x30c;
+    constexpr s32 kOnBurnStateChanged = 0x104;
+    auto* chemical = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, kGetChemical);
+    if (actor::getMessageType(message) == kIgniteMessage) {
+        botw::abi::call<void>(0x031979fcu, chemical, 0, 2, 0, 1, 0);
+        detail::vcallAt<void>(this, 0x0c, kOnBurnStateChanged, 1);
+        return true;
+    }
+    if (actor::getMessageType(message) == kExtinguishMessage) {
+        botw::abi::call<void>(0x031968e4u, chemical);
+        detail::vcallAt<void>(this, 0x0c, kOnBurnStateChanged, 0);
+        return true;
+    }
+    return false;
+}
+
 BOTW_EXPORT(0x021d052c, &FireBurnBase::init_);
 BOTW_EXPORT(0x021d05e0, &FireBurnBase::enter_);
 BOTW_EXPORT(0x021d06a0, &FireBurnBase::leave_);
@@ -55,5 +75,6 @@ BOTW_EXPORT(0x021d06ec, &FireBurnBase::loadParams_);
 
 BOTW_EXPORT(0x021d04d8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x021d0974, &FireBurnBase::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x021d0760, &FireBurnBase::handleMessage_);
 
 } // namespace uking::action

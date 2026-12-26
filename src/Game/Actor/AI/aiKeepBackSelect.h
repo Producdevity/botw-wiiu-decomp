@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class KeepBackSelect : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
     void loadParams_();
@@ -18,6 +19,10 @@ class KeepBackSelect : public ksys::act::ai::Ai {
     gptr<const be<bool>> mXZOnly_s{};
     sead::SafeString mNodeName_s{};
     gptr<const sead::Vector3f> mLocalOffset_s{};
+    u8 mPad3c[0x20]{};
+    be<f32> mKeepTimer{};
+    be<s32> mKeepTimeMin{};
+    be<s32> mKeepTimeMax{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(KeepBackSelect, mKeepTime_s, 0x20);
@@ -26,8 +31,11 @@ class KeepBackSelect : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(KeepBackSelect, mXZOnly_s, 0x2c);
         BOTW_CHECK_OFFSET(KeepBackSelect, mNodeName_s, 0x30);
         BOTW_CHECK_OFFSET(KeepBackSelect, mLocalOffset_s, 0x38);
+        BOTW_CHECK_OFFSET(KeepBackSelect, mKeepTimer, 0x5c);
+        BOTW_CHECK_OFFSET(KeepBackSelect, mKeepTimeMin, 0x60);
+        BOTW_CHECK_OFFSET(KeepBackSelect, mKeepTimeMax, 0x64);
     }
 };
-BOTW_CHECK_SIZE(KeepBackSelect, 0x3c);
+BOTW_CHECK_SIZE(KeepBackSelect, 0x68);
 
 } // namespace uking::ai

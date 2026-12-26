@@ -48,13 +48,8 @@ bool AssassinBossRootBase::init_(sead::Heap* heap) {
 void AssassinBossRootBase::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x025e754cu, this, params);
     if (botw::abi::call<u32>(0x030ea2f4u, this) != 0) {
-        mActorLinkA.mFlag = 0;
-        botw::abi::call<void>(0x0378da14u, &mActorLinkA);
-        virtualCall<void>(&mActorLinkA, 0x20u, 2);
-
-        mActorLinkB.mFlag = 0;
-        botw::abi::call<void>(0x0378da14u, &mActorLinkB);
-        virtualCall<void>(&mActorLinkB, 0x20u, 2);
+        mStartReceiver.reset();
+        mEndReceiver.reset();
     }
 
     auto* actor = reinterpret_cast<ActorFlagsView*>(rawPtr(mActor));
@@ -75,13 +70,8 @@ void AssassinBossRootBase::enter_(ksys::act::ai::InlineParamPack* params) {
     if (enemy != nullptr)
         reinterpret_cast<ActorFlagsView*>(enemy)->mode = 4;
 
-    mActorLinkA.mFlag = 0;
-    botw::abi::call<void>(0x0378da14u, &mActorLinkA);
-    virtualCall<void>(&mActorLinkA, 0x20u, 2);
-
-    mActorLinkB.mFlag = 0;
-    botw::abi::call<void>(0x0378da14u, &mActorLinkB);
-    virtualCall<void>(&mActorLinkB, 0x20u, 2);
+    mStartReceiver.reset();
+    mEndReceiver.reset();
 
     const u32 guard = mField1a4;
     mTimer = 10.0f;
@@ -106,10 +96,19 @@ bool AssassinBossRootBase::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100cf080u>>(type);
 }
 
+bool AssassinBossRootBase::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kStartMessage = 0x0800007du;
+    constexpr u32 kEndMessage = 0x0800007eu;
+    return botw::abi::call<bool>(0x025e85f0u, this, message) ||
+           mStartReceiver.receive(message, kStartMessage) ||
+           mEndReceiver.receive(message, kEndMessage);
+}
+
 BOTW_EXPORT(0x024f6a10, &AssassinBossRootBase::loadParams_);
 
 BOTW_EXPORT(0x024f5ed4, &AssassinBossRootBase::init_);
 BOTW_EXPORT(0x024f5ed8, &AssassinBossRootBase::enter_);
 BOTW_EXPORT(0x024f7de4, &AssassinBossRootBase::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x024f6a8c, &AssassinBossRootBase::handleMessage_);
 
 } // namespace uking::ai

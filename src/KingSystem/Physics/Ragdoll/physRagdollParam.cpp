@@ -23,22 +23,6 @@ void initStrParam(agl::utl::Parameter<sead::SafeString>& param, const char* name
 #endif
 }
 
-#if BOTW_GUEST_LAYOUT
-s32 calcSafeStringLength(const char* s, u8 nul) {
-    if (static_cast<u8>(*s) == nul)
-        return 0;
-    s32 len = 0;
-    while (true) {
-        ++len;
-        if (len > 0x80000)
-            return 0;
-        ++s;
-        if (static_cast<u8>(*s) == nul)
-            return len;
-    }
-}
-#endif
-
 } // namespace
 
 RagdollParam* constructRagdollParam(RagdollParam* self) {
@@ -78,34 +62,8 @@ void RagdollParam::postRead_() {
 #if BOTW_GUEST_LAYOUT
     botw::abi::call<void>(kPathGetFileName, &ragdoll_setup_file_stem,
                           &ragdoll_setup_file_path.mValue);
-    botw::GuestLocal<sead::SafeString> suffix(botw::guest_rodata_cstr(".hkrg"));
-    ragdoll_setup_file_stem.callAssureTermination();
-    const u8 nul = *botw::guest_to_host<u8>(0x10263a00u);
-    const s32 stem_len = calcSafeStringLength(ragdoll_setup_file_stem.cstr(), nul);
-    suffix->callAssureTermination();
-    const s32 suffix_len = calcSafeStringLength(suffix->cstr(), nul);
-    if (stem_len < suffix_len)
-        return;
-
-    const s32 start = stem_len - suffix_len;
-    botw::GuestLocal<sead::SafeString> tail(ragdoll_setup_file_stem.cstr() + start);
-    tail->callAssureTermination();
-    tail->callAssureTermination();
-    suffix->callAssureTermination();
-    const char* lhs = tail->cstr();
-    const char* rhs = suffix->cstr();
-    if (lhs != rhs) {
-        if (suffix_len <= 0)
-            return;
-        for (s32 i = 0; i < suffix_len; ++i) {
-            const u8 c = static_cast<u8>(lhs[i]);
-            if (c != static_cast<u8>(rhs[i]))
-                return;
-            if (c == nul)
-                break;
-        }
-    }
-    const_cast<char*>(ragdoll_setup_file_stem.cstr())[start] = static_cast<char>(nul);
+    botw::GuestLocal<sead::SafeString> suffix(sead::SafeString::fromGuestAddr(kFileExtension));
+    ragdoll_setup_file_stem.removeSuffix(*suffix);
 #else
     const char* path = ragdoll_setup_file_path.mValue.cstr();
     if (!path)
@@ -114,12 +72,11 @@ void RagdollParam::postRead_() {
     const char* base = slash ? slash + 1 : path;
     std::strncpy(ragdoll_setup_file_stem.mBuffer, base, 31);
     ragdoll_setup_file_stem.mBuffer[31] = '\0';
-    const std::size_t len = std::strlen(ragdoll_setup_file_stem.mBuffer);
-    if (len >= 5 && std::strcmp(ragdoll_setup_file_stem.mBuffer + len - 5, ".hkrg") == 0)
-        ragdoll_setup_file_stem.mBuffer[len - 5] = '\0';
+    ragdoll_setup_file_stem.removeSuffix(sead::SafeString(".hkrg"));
 #endif
 }
 
 BOTW_EXPORT(0x03814620, &constructRagdollParam);
+BOTW_EXPORT(0x03814890, &RagdollParam::postRead_);
 
 } // namespace ksys::phys

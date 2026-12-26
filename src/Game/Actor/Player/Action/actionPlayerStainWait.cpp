@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerStainWait.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
 
@@ -71,7 +72,30 @@ bool PlayerStainWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d93b8u>>(type);
 }
 
+void PlayerStainWait::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr u32 kPlayerActionEnter = 0x02c64378u;
+    constexpr u32 kGetCurrentASName = 0x0370e458u;
+    constexpr u32 kPlayAS = 0x02d4ad40u;
+    constexpr u32 kDemoWait = 0x101d941cu;
+    constexpr u32 kCopyMtx = 0x03c6fe5cu;
+    constexpr s32 kPlayerFlags = 0x8dc;
+    constexpr u32 kPlayerFlag_Demo = 1;
+    botw::abi::call<void>(kPlayerActionEnter, this, params);
+    auto* player = detail::ptrOf(mActor);
+    detail::writeField<u32>(player, kPlayerFlags,
+                            detail::readField<u32>(player, kPlayerFlags) | kPlayerFlag_Demo);
+    const auto* as_list = detail::ptrOf(actor::actorView(mActor)->mASList);
+    botw::GuestLocal<sead::SafeString> demo_wait(sead::SafeString::fromGuestAddr(kDemoWait));
+    const auto* as_name =
+        botw::abi::call<const sead::SafeString*>(kGetCurrentASName, as_list, 0, 0);
+    if (!as_name->isEqual(*demo_wait))
+        botw::abi::call<void>(kPlayAS, detail::ptrOf(mActor), demo_wait->cstr(), 1, -1.0f);
+    botw::abi::call<void>(kCopyMtx, actor::actorView(mActor)->mMtx, mSub44);
+    mState = -1;
+}
+
 BOTW_EXPORT(0x02cdb8a4, &PlayerStainWait::leave_);
 BOTW_EXPORT(0x02cdbd0c, &PlayerStainWait::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02cdb508, &PlayerStainWait::enter_);
 
 } // namespace uking::action

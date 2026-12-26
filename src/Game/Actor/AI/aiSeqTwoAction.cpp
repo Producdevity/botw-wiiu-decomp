@@ -23,7 +23,9 @@ bool SeqTwoAction::isChangeable() const {
 }
 
 BOTW_EXPORT(0x02898410, (&constructAiZero<SeqTwoAction, kAiCtor, 0x10151544u>));
+BOTW_EXPORT(0x0289504c, &SeqTwoAction::isChangeable);
 BOTW_EXPORT(0x02898210, &SeqTwoAction::isChangeable);
+BOTW_EXPORT(0x02898aa8, &SeqTwoAction::isChangeable);
 BOTW_EXPORT(0x0289898c, &aiPostLeave);
 BOTW_EXPORT(0x02898998, &SeqTwoAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02898a54, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);

@@ -44,11 +44,38 @@ void ChangeScene::calc_() {
     detail::writeField<u8>(this, 0x3c, static_cast<u8>(1u));
 }
 
+void ChangeScene::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr u32 kEventMgr = 0x1046d3acu;
+    constexpr u32 kSkipFade = 0x20u;
+    constexpr u32 kIsFadedOut = 0x40u;
+    constexpr u32 kLastFadeType = 2;
+    botw::abi::call<void>(0x021399ccu, this, params);
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u ||
+        detail::vcallAt<u32>(this, 0x0c, 0x24) != 0u)
+        return;
+    const auto* event_mgr = detail::readGlobalPtr(kEventMgr);
+    if ((detail::readField<u32>(event_mgr, 0x175d0) & kSkipFade) != 0u) {
+        detail::setFinished(this);
+        return;
+    }
+    if ((detail::readField<u32>(event_mgr, 0x174fc) & kIsFadedOut) != 0u) {
+        botw::abi::call<void>(0x02c34544u);
+        return;
+    }
+    const auto fade_type = static_cast<u32>(static_cast<s32>(*mFadeType_d));
+    if (fade_type <= kLastFadeType) {
+        botw::GuestLocal<be<u32>> type(fade_type);
+        botw::abi::call<void>(0x02c345acu, type.ptr());
+    }
+    mIsWarpRequested = 0;
+}
+
 BOTW_EXPORT(0x021387cc, &ChangeScene::calc_);
 BOTW_EXPORT(0x02138698, &ChangeScene::init_);
 BOTW_EXPORT(0x02138844, &ChangeScene::leave_);
 BOTW_EXPORT(0x02138848, &ChangeScene::loadParams_);
 BOTW_EXPORT(0x02138644, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02139970u>);
 BOTW_EXPORT(0x02139788, &ChangeScene::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0213869c, &ChangeScene::enter_);
 
 } // namespace uking::action

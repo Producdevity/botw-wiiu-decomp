@@ -33,8 +33,15 @@ bool GearRotate::init_(sead::Heap* heap) {
     return true;
 }
 
+void GearRotate::leave_() {
+    constexpr u32 kFadeLog = 0x100612dcu;
+    if (const auto* sound = detail::ptrOf(mSound))
+        sound->fade(kFadeLog);
+}
+
 BOTW_EXPORT(0x0224dd90, &GearRotate::init_);
 BOTW_EXPORT(0x0224e730, &GearRotate::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0224e508, &GearRotate::loadParams_);
+BOTW_EXPORT(0x0224e464, &GearRotate::leave_);
 
 } // namespace uking::action

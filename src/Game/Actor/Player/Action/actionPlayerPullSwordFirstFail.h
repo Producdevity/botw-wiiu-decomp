@@ -2,6 +2,7 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "prim/seadSafeString.h"
 
 namespace uking::action {
 
@@ -12,6 +13,7 @@ class PlayerPullSwordFirstFail : public ksys::act::ai::Action {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     void loadParams_();
+    void calc_();
 
   protected:
     u8 mStatePad[0x4]{};

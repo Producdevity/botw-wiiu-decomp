@@ -205,6 +205,15 @@ bool PriestBossGiantStageRotate::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1013ee34u>>(type);
 }
 
+bool PriestBossGiantStageRotate::handleAck_(const ksys::MessageAck& ack) {
+    constexpr u32 kHandleAck = 0x02b38decu;
+    constexpr u8 kFlag_Acknowledged = 0x40;
+    if (botw::abi::call<u32>(kHandleAck, mMessageSender, &ack) == 0u)
+        return false;
+    mFlagsE4 = static_cast<u8>(mFlagsE4 | kFlag_Acknowledged);
+    return true;
+}
+
 BOTW_EXPORT(0x028211cc, &PriestBossGiantStageRotate::construct);
 BOTW_EXPORT(0x02822374, &PriestBossGiantStageRotate::loadParams_);
 
@@ -212,5 +221,6 @@ BOTW_EXPORT(0x02821e14, &PriestBossGiantStageRotate::init_);
 BOTW_EXPORT(0x02821f08, &PriestBossGiantStageRotate::calc_);
 BOTW_EXPORT(0x0282281c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02822880, &PriestBossGiantStageRotate::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02822460, &PriestBossGiantStageRotate::handleAck_);
 
 } // namespace uking::ai

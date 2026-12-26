@@ -13,6 +13,7 @@ class WillBallRoot : public ksys::act::ai::Ai {
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message* message);
 
   protected:
     gptr<const be<s32>> mMagneLightningTime_s{};
@@ -34,7 +35,9 @@ class WillBallRoot : public ksys::act::ai::Ai {
     gptr<const be<s32>> mCount_m{};
     u8 mLink44[0x0c]{};
     LinkSlot mLink50{};
-    BOTW_PAD(0x74, 0x4c);
+    u8 mPad74[0x40]{};
+    be<u32> mLinkEvent{};
+    u8 mPadb8[0x8]{};
     LinkSlot mLinkC0{};
     BOTW_PAD(0xe4, 0x10);
     be<f32> mTimerF4{};
@@ -44,6 +47,7 @@ class WillBallRoot : public ksys::act::ai::Ai {
     u8 mPadFb{};
 
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(WillBallRoot, mLinkEvent, 0xb4);
         BOTW_CHECK_OFFSET(WillBallRoot, mMagneLightningTime_s, 0x20);
         BOTW_CHECK_OFFSET(WillBallRoot, mMinimizedTime_s, 0x24);
         BOTW_CHECK_OFFSET(WillBallRoot, mImmidiateLightningXZ_s, 0x28);
