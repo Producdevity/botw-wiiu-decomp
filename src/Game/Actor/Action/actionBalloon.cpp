@@ -31,7 +31,7 @@ bool Balloon::init_(sead::Heap* heap) {
     }
     f32 fval_2 = detail::readField<f32>(detail::ptrOf(mActor), 0x214);
     botw::abi::call<void>(0x021019f4u, this, fval_2);
-    botw::abi::call<void>(0x0210340cu, this);
+    botw::abi::call<void>(0x0210340cu, this, 0.1f);
     u32 res_3 = botw::abi::call<u32>(0x0294ba8cu);
     if (res_3 != 0) {
         return true;

@@ -108,8 +108,8 @@ void ChemicalStayObject::destroy(ChemicalStayObject* self, u32 flags) {
                     buf_ea = detail::readField<u32>(self, 0x124);
                 }
             }
-            void* heap_mgr =
-                botw::abi::call<void*>(0x030a9eb8u, detail::readGlobal<u32>(0x1046c8b0u));
+            void* heap_mgr = botw::abi::call<void*>(
+                0x030a9eb8u, detail::readGlobal<u32>(0x1046c8b0u), detail::readPtr(self, 0x124));
             detail::vcallAt<void>(heap_mgr, 0xc, 0x3c, detail::readPtr(self, 0x124));
             detail::writeField<u32>(self, 0x120, 0u);
             detail::writeField<u32>(self, 0x124, 0u);
@@ -167,7 +167,7 @@ void ChemicalStayObject::leave_() {
             if (res_2 == 0) {
                 return;
             }
-            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor));
+            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
             return;
         } else {
             detail::writeGlobal<u32>(0x10485cd8u, static_cast<u32>(1u));
@@ -183,7 +183,7 @@ void ChemicalStayObject::leave_() {
             if (res_2 == 0) {
                 return;
             }
-            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor));
+            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
             return;
         }
     } else {
@@ -202,7 +202,7 @@ void ChemicalStayObject::leave_() {
             if (res_6 == 0) {
                 return;
             }
-            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor));
+            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
             return;
         } else {
             detail::writeGlobal<u32>(0x10485cd8u, static_cast<u32>(1u));
@@ -218,7 +218,7 @@ void ChemicalStayObject::leave_() {
             if (res_6 == 0) {
                 return;
             }
-            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor));
+            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
             return;
         }
     }

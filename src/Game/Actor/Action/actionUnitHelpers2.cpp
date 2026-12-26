@@ -1,5 +1,10 @@
 // Dual-mode Wii U / native layout.
+#include <array>
+#include <cmath>
+
 #include "Game/Actor/Action/actionGuestHelpers.h"
+#include "Game/Actor/Action/actionMath.h"
+#include "Game/Actor/Action/actionVector.h"
 
 namespace uking::action {
 
@@ -178,7 +183,8 @@ void action_helper_020c1da4(void* arg_p0) {
     detail::writeField<f32>(stack_buf.ptr(), 0xc, fval_30);
     f32 fval_31 = detail::readField<f32>(detail::globalPtr(mval_24), 0x220);
     detail::writeField<f32>(stack_buf.ptr(), 0x10, fval_31);
-    botw::abi::call<void>(0x037cfcc4u, detail::addOffset(stack_buf.ptr(), 0x8));
+    botw::abi::call<void>(0x037cfcc4u, detail::addOffset(stack_buf.ptr(), 0x8),
+                          detail::addOffset(stack_buf.ptr(), 0x8), 0x10549de8u);
     f32 fval_33 = detail::readField<f32>(stack_buf.ptr(), 0xc);
     f32 fval_34 = detail::readField<f32>(stack_buf.ptr(), 0x8);
     f32 fval_35 = detail::readField<f32>(stack_buf.ptr(), 0x10);
@@ -304,15 +310,15 @@ void action_helper_020c1da4(void* arg_p0) {
                           detail::addOffset(stack_buf.ptr(), 0x2c),
                           detail::addOffset(stack_buf.ptr(), 0x8),
                           detail::addOffset(stack_buf.ptr(), 0x14), 0x10549de8u);
-    (void)detail::readField<f32>(stack_buf.ptr(), 0x2c);
-    (void)detail::readField<f32>(stack_buf.ptr(), 0x40);
     u32 val_41 = detail::readField<u32>(arg_p0, 0x0);
     u32 val_42 = detail::readField<u32>(detail::globalPtr(val_41), 0x394);
-    botw::abi::call<void>(0x03713060u, val_42, 0x9u);
+    botw::abi::call<void>(0x03713060u, val_42, 0x9u,
+                          (detail::readField<f32>(stack_buf.ptr(), 0x2c) * 57.295776f) *
+                              detail::readField<f32>(stack_buf.ptr(), 0x40));
 }
 BOTW_EXPORT(0x020c1da4, &action_helper_020c1da4);
 
-void action_helper_022e76a0(void* arg_p0) {
+bool action_helper_022e76a0(void* arg_p0) {
     botw::GuestLocal<detail::LocalStorage<0x40u>> stack_buf{};
     detail::vcallAt<void>(arg_p0, 0xc, 0x10c);
     botw::abi::call<void>(0x0378dca0u, detail::addOffset(stack_buf.ptr(), 0x14));
@@ -397,6 +403,7 @@ void action_helper_022e76a0(void* arg_p0) {
             }
         }
     }
+    return true;
 }
 BOTW_EXPORT(0x022e76a0, &action_helper_022e76a0);
 
@@ -798,7 +805,7 @@ u32 action_helper_023690ec(void* arg_p0, void* arg_p1, u32 arg_u2, void* arg_p3)
         mval_11 = mval_10;
     }
     detail::writeField<u32>(stack_buf.ptr(), 0x8, 0xfu);
-    u32 res_12 = botw::abi::call<u32>(0x02b6768cu, mval_11);
+    u32 res_12 = botw::abi::call<u32>(0x02b6768cu, mval_11, 0x0u);
     botw::abi::call<void>(0x034cc1f8u, detail::addOffset(stack_buf.ptr(), 0x30), res_12,
                           detail::addOffset(stack_buf.ptr(), 0x8));
     detail::writeField<u32>(stack_buf.ptr(), 0xc, 0x8u);
@@ -830,7 +837,7 @@ u32 action_helper_023690ec(void* arg_p0, void* arg_p1, u32 arg_u2, void* arg_p3)
                           detail::addOffset(stack_buf.ptr(), 0x2c));
     botw::abi::call<void>(0x034c9df4u, detail::addOffset(stack_buf.ptr(), 0x30), arg_p1, arg_u2);
     detail::writeField<u32>(stack_buf.ptr(), 0x84, 0x0u);
-    u32 res_24 = botw::abi::call<u32>(0x034cc2ccu, detail::addOffset(stack_buf.ptr(), 0x30));
+    u32 res_24 = botw::abi::call<u32>(0x034cc2ccu, detail::addOffset(stack_buf.ptr(), 0x30), 0x0u);
     if (res_24 == 0x0u) {
         botw::abi::call<void>(0x034cc278u, detail::addOffset(stack_buf.ptr(), 0x30), 0x2u);
         return 0x0u;
@@ -890,8 +897,9 @@ void action_helper_023b8064(void* arg_p0, f32 arg_f0, f32 arg_f1) {
     detail::writeField<f32>(stack_buf.ptr(), 0x1c, static_cast<f32>(fval_17 + fval_21));
     detail::writeField<f32>(stack_buf.ptr(), 0x14, static_cast<f32>(fval_12 + fval_23));
     detail::writeField<f32>(stack_buf.ptr(), 0x18, static_cast<f32>(fval_13 + fval_24));
-    (void)detail::readField<f32>(detail::globalPtr(val_18), 0x0);
-    botw::abi::call<void>(0x02956254u, detail::addOffset(stack_buf.ptr(), 0x8), val_3);
+    botw::abi::call<void>(0x02956254u, detail::addOffset(stack_buf.ptr(), 0x8), val_3,
+                          detail::addOffset(stack_buf.ptr(), 0x14), 0x0u, arg_f1,
+                          detail::readField<f32>(detail::globalPtr(val_18), 0x0) / 900.0f);
     f32 fval_27 = detail::readField<f32>(stack_buf.ptr(), 0xc);
     f32 fval_28 = detail::readField<f32>(stack_buf.ptr(), 0x8);
     f32 fval_29 = detail::readField<f32>(stack_buf.ptr(), 0x10);
@@ -1090,7 +1098,8 @@ void action_helper_0206e368(void* arg_p0) {
         if (!(static_cast<u32>(flag_6) == 0x0u)) {
             u32 val_7 = detail::readField<u32>(arg_p0, 0x0);
             detail::writeField<u8>(arg_p0, 0x86e, static_cast<u8>(0x0u));
-            botw::abi::call<void>(0x0383e968u, val_7);
+            botw::abi::call<void>(0x0383e968u, val_7, 0x1000b7ccu, 0x2u,
+                                  detail::addOffset(arg_p0, 0x7dc));
         }
         return;
     } else {
@@ -1255,8 +1264,8 @@ u32 action_helper_0219253c(void* arg_p0, void* arg_p1, void* arg_p2, void* arg_p
                     detail::writeField<u32>(stack_buf.ptr(), 0x30, 0xcu);
                     botw::abi::call<void>(0x034c9b4cu, detail::addOffset(stack_buf.ptr(), 0x34),
                                           detail::addOffset(stack_buf.ptr(), 0x30));
-                    u32 res_23 =
-                        botw::abi::call<u32>(0x034cc2ccu, detail::addOffset(stack_buf.ptr(), 0x34));
+                    u32 res_23 = botw::abi::call<u32>(
+                        0x034cc2ccu, detail::addOffset(stack_buf.ptr(), 0x34), 0x0u);
                     if (res_23 == 0x0u) {
                         botw::abi::call<void>(0x034cc278u, detail::addOffset(stack_buf.ptr(), 0x34),
                                               0x2u);
@@ -1280,7 +1289,7 @@ u32 action_helper_0219253c(void* arg_p0, void* arg_p1, void* arg_p2, void* arg_p
 BOTW_EXPORT(0x0219253c, &action_helper_0219253c);
 
 void action_helper_02c72104(void* arg_p0, u32 arg_u1) {
-    botw::GuestLocal<detail::LocalStorage<0x40u>> stack_buf{};
+
     u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
     u32 mval_2 = 0u;
     if (static_cast<s32>(arg_u1) >= static_cast<s32>(0x0u)) {
@@ -1293,10 +1302,10 @@ void action_helper_02c72104(void* arg_p0, u32 arg_u1) {
     u32 val_4 = detail::readField<u32>(detail::globalPtr(val_3), 0x16f0);
     u32 val_5 = detail::readField<u32>(detail::globalPtr(val_3), 0x394);
     if (val_4 == 0xffffffffu) {
-        botw::abi::call<void>(0x037130a8u, val_5, 0x0u, 0x1u);
+        botw::abi::call<void>(0x037130a8u, val_5, 0x0u, 0x1u, 0x0u, 0.0f);
         u32 val_6 = detail::readField<u32>(arg_p0, 0x0);
         u32 val_7 = detail::readField<u32>(detail::globalPtr(val_6), 0x394);
-        botw::abi::call<void>(0x03713060u, val_7, 0x6u);
+        botw::abi::call<void>(0x03713060u, val_7, 0x6u, 0.0f);
         u32 val_8 = detail::readField<u32>(arg_p0, 0x0);
         u32 val_9 = detail::readField<u32>(detail::globalPtr(val_8), 0x19b0);
         if (val_9 != 0x2u) {
@@ -1319,15 +1328,13 @@ void action_helper_02c72104(void* arg_p0, u32 arg_u1) {
             botw::abi::call<void>(0x02d4ad40u, val_8, 0x101cae18u, 0x1u, -1.0f);
         }
     } else {
-        botw::abi::call<void>(0x037130a8u, val_5, 0x0u, 0x1u);
+        botw::abi::call<void>(0x037130a8u, val_5, 0x0u, 0x1u, 0x0u, 1.0f);
         u32 val_11 = detail::readField<u32>(arg_p0, 0x0);
         u32 val_12 = detail::readField<u32>(detail::globalPtr(val_11), 0x394);
         u32 res_13 = botw::abi::call<u32>(0x037cd5acu, (val_11 + 0x169cu));
-        detail::writeField<u32>(stack_buf.ptr(), 0xc, (res_13 ^ 0x80000000u));
-        detail::writeField<u32>(stack_buf.ptr(), 0x8, 0x43300000u);
-        (void)detail::readField<f64>(stack_buf.ptr(), 0x8);
-        (void)detail::readGlobal<f32>(0x1058039cu);
-        botw::abi::call<void>(0x03713060u, val_12, 0x6u);
+        const f32 frame =
+            static_cast<f32>(static_cast<s32>(res_13)) * detail::readGlobal<f32>(0x1058039cu);
+        botw::abi::call<void>(0x03713060u, val_12, 0x6u, frame);
         u32 val_16 = detail::readField<u32>(arg_p0, 0x0);
         u32 val_17 = detail::readField<u32>(detail::globalPtr(val_16), 0x19b0);
         if (val_17 != 0x2u) {
@@ -1363,7 +1370,7 @@ void action_helper_021da62c(void* arg_p0) {
                               detail::addOffset(stack_buf.ptr(), 0x20));
     }
     u32 val_4 = detail::readField<u32>(arg_p0, 0x0);
-    f32 fres_5 = botw::abi::call<f32>(0x02b6659cu, detail::addOffset(stack_buf.ptr(), 0x3c), val_4);
+    botw::abi::call<void>(0x02b6659cu, detail::addOffset(stack_buf.ptr(), 0x3c), val_4);
     u32 val_6 = detail::readField<u32>(stack_buf.ptr(), 0x3c);
     u32 val_7 = detail::readField<u32>(stack_buf.ptr(), 0x40);
     detail::writeField<u32>(stack_buf.ptr(), 0x8, val_6);
@@ -1565,7 +1572,7 @@ void action_helper_021da62c(void* arg_p0) {
     detail::writeField<u32>(stack_buf.ptr(), 0x34, val_27);
     detail::writeField<u32>(stack_buf.ptr(), 0x38, val_28);
     detail::writeField<u32>(stack_buf.ptr(), 0x30, val_26);
-    f32 fres_29 = botw::abi::call<f32>(0x03c6fcf0u, (val_1 + 0x25cu), fres_5);
+    f32 fres_29 = botw::abi::call<f32>(0x03c6fcf0u, (val_1 + 0x25cu));
     detail::writeField<f32>(arg_p0, 0x30, fres_29);
     detail::writeField<f32>(arg_p0, 0x34, fres_29);
     f32 fres_30 = botw::abi::call<f32>(0x037cfd58u, (val_1 + 0x268u),
@@ -2581,9 +2588,9 @@ void action_helper_022c4ba0(void* arg_p0) {
             } else {
                 u32 res_24 = detail::vcallAt<u32>(detail::globalPtr(res_2), 0x1c, 0x13c);
                 if (!(res_24 != 0x0u)) {
-                    botw::abi::call<void>(0x022c4730u, arg_p0);
-                    (void)detail::readField<u32>(arg_p0, 0x0);
-                    botw::abi::call<void>(0x02959ee0u, detail::addOffset(stack_buf.ptr(), 0x20));
+                    const f32 result = botw::abi::call<f32>(0x022c4730u, arg_p0);
+                    botw::abi::call<void>(0x02959ee0u, detail::addOffset(stack_buf.ptr(), 0x20),
+                                          val_1, detail::addOffset(stack_buf.ptr(), 0x14), result);
                     f32 fval_28 = detail::readField<f32>(stack_buf.ptr(), 0x20);
                     f32 fval_29 = detail::readField<f32>(stack_buf.ptr(), 0x24);
                     detail::writeField<f32>(arg_p0, 0x40, fval_28);
@@ -2615,7 +2622,8 @@ void action_helper_022c4ba0(void* arg_p0) {
                         detail::writeField<u32>(stack_buf.ptr(), 0x2c, val_37);
                         detail::writeField<u32>(stack_buf.ptr(), 0x3c, val_38);
                         detail::writeField<u32>(stack_buf.ptr(), 0x40, val_39);
-                        botw::abi::call<void>(0x022c48c0u, arg_p0);
+                        botw::abi::call<void>(0x022c48c0u, arg_p0,
+                                              detail::addOffset(stack_buf.ptr(), 0x38));
                     }
                 }
                 detail::vcallAt<void>(arg_p0, 0xc, 0x114);
@@ -2846,7 +2854,8 @@ void action_helper_022e9c18(void* arg_p0, void* arg_p1) {
     detail::writeField<f32>(stack_buf.ptr(), 0xc, fval_18);
     f32 fval_19 = detail::readField<f32>(detail::globalPtr(val_16), 0x220);
     detail::writeField<f32>(stack_buf.ptr(), 0x10, fval_19);
-    botw::abi::call<void>(0x037cfcc4u, detail::addOffset(stack_buf.ptr(), 0x8));
+    botw::abi::call<void>(0x037cfcc4u, detail::addOffset(stack_buf.ptr(), 0x8),
+                          detail::addOffset(stack_buf.ptr(), 0x8), 0x10549de8u);
     f32 fval_21 = detail::readField<f32>(stack_buf.ptr(), 0xc);
     f32 fval_22 = detail::readField<f32>(stack_buf.ptr(), 0x8);
     f32 fval_23 = detail::readField<f32>(stack_buf.ptr(), 0x10);
@@ -2973,11 +2982,11 @@ void action_helper_022e9c18(void* arg_p0, void* arg_p1) {
                           detail::addOffset(stack_buf.ptr(), 0x20),
                           detail::addOffset(stack_buf.ptr(), 0x8),
                           detail::addOffset(stack_buf.ptr(), 0x14), 0x10549de8u);
-    (void)detail::readField<f32>(stack_buf.ptr(), 0x20);
-    (void)detail::readField<f32>(stack_buf.ptr(), 0x28);
     u32 val_31 = detail::readField<u32>(arg_p0, 0x0);
     u32 val_32 = detail::readField<u32>(detail::globalPtr(val_31), 0x394);
-    botw::abi::call<void>(0x03713060u, val_32, 0x9u);
+    botw::abi::call<void>(0x03713060u, val_32, 0x9u,
+                          (detail::readField<f32>(stack_buf.ptr(), 0x20) * 57.295776f) *
+                              detail::readField<f32>(stack_buf.ptr(), 0x28));
 }
 BOTW_EXPORT(0x022e9c18, &action_helper_022e9c18);
 
@@ -4077,10 +4086,11 @@ u32 action_helper_0238de14(void* arg_p0, void* arg_p1) {
                 } else {
                     u32 val_11 = detail::readField<u32>(detail::globalPtr(val_2), 0x7d8);
                     u32 res_12 = botw::abi::call<u32>(0x0378d87cu, val_11);
-                    (void)detail::readField<u8>(detail::globalPtr(val_2), 0x7e0);
                     u32 val_14 = detail::readField<u32>(detail::globalPtr(val_2), 0x7d8);
                     u32 val_15 = detail::readField<u32>(detail::globalPtr(val_2), 0x7dc);
-                    u32 res_16 = botw::abi::call<u32>(0x0378d8dcu, val_14, val_15);
+                    u32 res_16 = botw::abi::call<u32>(
+                        0x0378d8dcu, val_14, val_15,
+                        static_cast<u32>(detail::readField<u8>(detail::globalPtr(val_2), 0x7e0)));
                     if (!(res_16 == 0x0u)) {
                         u32 gval_17 = detail::readGlobal<u32>(0x10485cd8u);
                         if (!(gval_17 != 0x0u)) {
@@ -4147,293 +4157,33 @@ u32 action_helper_0238de14(void* arg_p0, void* arg_p1) {
 BOTW_EXPORT(0x0238de14, &action_helper_0238de14);
 
 void action_helper_02bd6ea0(void* arg_p0) {
-    botw::GuestLocal<detail::LocalStorage<0x40u>> stack_buf{};
-    f32 fval_1 = detail::readField<f32>(arg_p0, 0x124);
-    f32 fval_2 = detail::readField<f32>(arg_p0, 0x130);
-    f32 fval_3 = detail::readField<f32>(arg_p0, 0x11c);
-    f32 fval_4 = detail::readField<f32>(arg_p0, 0x128);
-    if (static_cast<f64>(static_cast<f32>(
-            std::fma(static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                     static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                     static_cast<f64>(static_cast<f32>(static_cast<f32>(fval_1 - fval_2) *
-                                                       static_cast<f32>(fval_1 - fval_2)))))) >
-        static_cast<f64>(0.0f)) {
-        if (static_cast<f64>(0.0f) !=
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f32>(
-                    static_cast<f32>(-std::fma(
-                        static_cast<f64>(static_cast<f32>(
-                            static_cast<f32>(
-                                (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                           static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                           static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f32>(fval_1 - fval_2) *
-                                               static_cast<f32>(fval_1 - fval_2))))))))) *
-                            static_cast<f32>(
-                                (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                           static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                           static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f32>(fval_1 - fval_2) *
-                                               static_cast<f32>(fval_1 - fval_2))))))))))),
-                        static_cast<f64>(static_cast<f32>(
-                            std::fma(static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                     static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                     static_cast<f64>(
-                                         static_cast<f32>(static_cast<f32>(fval_1 - fval_2) *
-                                                          static_cast<f32>(fval_1 - fval_2)))))),
-                        -static_cast<f64>(3.0f))) *
-                    static_cast<f32>(
-                        static_cast<f32>(
-                            (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                       std::fma(static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                                static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                                static_cast<f64>(static_cast<f32>(
-                                                    static_cast<f32>(fval_1 - fval_2) *
-                                                    static_cast<f32>(fval_1 - fval_2))))))))) *
-                        0.5f)) *
-                static_cast<f32>(std::fma(
-                    static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                    static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                    static_cast<f64>(static_cast<f32>(static_cast<f32>(fval_1 - fval_2) *
-                                                      static_cast<f32>(fval_1 - fval_2)))))))) {
-            u32 val_5 = detail::readField<u32>(arg_p0, 0x1d4);
-            f32 fval_6 = detail::readField<f32>(detail::globalPtr(val_5), 0x0);
-            if (!(static_cast<f64>(static_cast<f32>(
-                      fval_6 /
-                      static_cast<f32>(
-                          static_cast<f32>(
-                              static_cast<f32>(-std::fma(
-                                  static_cast<f64>(static_cast<f32>(
-                                      static_cast<f32>(
-                                          (1.0 /
-                                           std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                               static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(
-                                                   static_cast<f32>(fval_1 - fval_2) *
-                                                   static_cast<f32>(fval_1 - fval_2))))))))) *
-                                      static_cast<f32>(
-                                          (1.0 /
-                                           std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                               static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(
-                                                   static_cast<f32>(fval_1 - fval_2) *
-                                                   static_cast<f32>(fval_1 - fval_2))))))))))),
-                                  static_cast<f64>(static_cast<f32>(
-                                      std::fma(static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(
-                                                   static_cast<f32>(fval_1 - fval_2) *
-                                                   static_cast<f32>(fval_1 - fval_2)))))),
-                                  -static_cast<f64>(3.0f))) *
-                              static_cast<f32>(
-                                  static_cast<f32>((
-                                      1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                                static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                                static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                                static_cast<f64>(static_cast<f32>(
-                                                    static_cast<f32>(fval_1 - fval_2) *
-                                                    static_cast<f32>(fval_1 - fval_2))))))))) *
-                                  0.5f)) *
-                          static_cast<f32>(
-                              std::fma(static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                       static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f32>(fval_1 - fval_2) *
-                                           static_cast<f32>(fval_1 - fval_2)))))))) <
-                  static_cast<f64>(-1.0f))) {
-                if (!(static_cast<f64>(static_cast<f32>(
-                          fval_6 /
-                          static_cast<f32>(
-                              static_cast<f32>(
-                                  static_cast<f32>(-std::fma(
-                                      static_cast<f64>(static_cast<f32>(
-                                          static_cast<f32>(
-                                              (1.0 /
-                                               std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                                   static_cast<f64>(
-                                                       static_cast<f32>(fval_3 - fval_4)),
-                                                   static_cast<f64>(
-                                                       static_cast<f32>(fval_3 - fval_4)),
-                                                   static_cast<f64>(static_cast<f32>(
-                                                       static_cast<f32>(fval_1 - fval_2) *
-                                                       static_cast<f32>(fval_1 - fval_2))))))))) *
-                                          static_cast<f32>(
-                                              (1.0 /
-                                               std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                                   static_cast<f64>(
-                                                       static_cast<f32>(fval_3 - fval_4)),
-                                                   static_cast<f64>(
-                                                       static_cast<f32>(fval_3 - fval_4)),
-                                                   static_cast<f64>(static_cast<f32>(
-                                                       static_cast<f32>(fval_1 - fval_2) *
-                                                       static_cast<f32>(fval_1 - fval_2))))))))))),
-                                      static_cast<f64>(static_cast<f32>(std::fma(
-                                          static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                          static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                          static_cast<f64>(static_cast<f32>(
-                                              static_cast<f32>(fval_1 - fval_2) *
-                                              static_cast<f32>(fval_1 - fval_2)))))),
-                                      -static_cast<f64>(3.0f))) *
-                                  static_cast<f32>(
-                                      static_cast<f32>(
-                                          (1.0 /
-                                           std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                               static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(
-                                                   static_cast<f32>(fval_1 - fval_2) *
-                                                   static_cast<f32>(fval_1 - fval_2))))))))) *
-                                      0.5f)) *
-                              static_cast<f32>(
-                                  std::fma(static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                           static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f32>(fval_1 - fval_2) *
-                                               static_cast<f32>(fval_1 - fval_2)))))))) >
-                      static_cast<f64>(1.0f))) {
-                } else {
-                }
-            } else {
-            }
-            f32 fres_9 = botw::abi::call<f32>(0x04211088u, arg_p0);
-            f32 fval_10 = detail::readField<f32>(arg_p0, 0x128);
-            f32 fval_11 = detail::readField<f32>(arg_p0, 0x12c);
-            f32 fval_12 = detail::readField<f32>(arg_p0, 0x11c);
-            f32 fval_13 = detail::readField<f32>(arg_p0, 0x120);
-            f32 fval_14 = detail::readField<f32>(arg_p0, 0x124);
-            f32 fval_15 = detail::readField<f32>(arg_p0, 0x130);
-            detail::writeField<f32>(stack_buf.ptr(), 0x8, static_cast<f32>(fval_12 - fval_10));
-            detail::writeField<f32>(stack_buf.ptr(), 0xc, static_cast<f32>(fval_13 - fval_11));
-            u32 val_16 = detail::readField<u32>(stack_buf.ptr(), 0x8);
-            u32 val_17 = detail::readField<u32>(stack_buf.ptr(), 0xc);
-            detail::writeField<u32>(stack_buf.ptr(), 0x14, val_16);
-            detail::writeField<f32>(stack_buf.ptr(), 0x10, static_cast<f32>(fval_14 - fval_15));
-            u32 val_18 = detail::readField<u32>(stack_buf.ptr(), 0x10);
-            detail::writeField<u32>(stack_buf.ptr(), 0x18, val_17);
-            detail::writeField<u32>(stack_buf.ptr(), 0x1c, val_18);
-            u32 res_19 = botw::abi::call<u32>(0x02e557d0u, detail::addOffset(stack_buf.ptr(), 0x20),
-                                              detail::addOffset(stack_buf.ptr(), 0x14));
-            f32 fval_20 = detail::readField<f32>(stack_buf.ptr(), 0x28);
-            f32 fres_21 = botw::abi::call<f32>(
-                0x02e5527cu, res_19,
-                static_cast<f32>(std::fma(static_cast<f64>(fres_9), static_cast<f64>(57.2957764f),
-                                          static_cast<f64>(fval_20))));
-            detail::writeField<f32>(arg_p0, 0x140, fres_21);
-        } else {
-            f32 fres_22 = botw::abi::call<f32>(0x04211088u, arg_p0);
-            f32 fval_23 = detail::readField<f32>(arg_p0, 0x128);
-            f32 fval_24 = detail::readField<f32>(arg_p0, 0x12c);
-            f32 fval_25 = detail::readField<f32>(arg_p0, 0x11c);
-            f32 fval_26 = detail::readField<f32>(arg_p0, 0x120);
-            f32 fval_27 = detail::readField<f32>(arg_p0, 0x124);
-            f32 fval_28 = detail::readField<f32>(arg_p0, 0x130);
-            detail::writeField<f32>(stack_buf.ptr(), 0x8, static_cast<f32>(fval_25 - fval_23));
-            detail::writeField<f32>(stack_buf.ptr(), 0xc, static_cast<f32>(fval_26 - fval_24));
-            u32 val_29 = detail::readField<u32>(stack_buf.ptr(), 0x8);
-            u32 val_30 = detail::readField<u32>(stack_buf.ptr(), 0xc);
-            detail::writeField<u32>(stack_buf.ptr(), 0x14, val_29);
-            detail::writeField<f32>(stack_buf.ptr(), 0x10, static_cast<f32>(fval_27 - fval_28));
-            u32 val_31 = detail::readField<u32>(stack_buf.ptr(), 0x10);
-            detail::writeField<u32>(stack_buf.ptr(), 0x18, val_30);
-            detail::writeField<u32>(stack_buf.ptr(), 0x1c, val_31);
-            u32 res_32 = botw::abi::call<u32>(0x02e557d0u, detail::addOffset(stack_buf.ptr(), 0x20),
-                                              detail::addOffset(stack_buf.ptr(), 0x14));
-            f32 fval_33 = detail::readField<f32>(stack_buf.ptr(), 0x28);
-            f32 fres_34 = botw::abi::call<f32>(
-                0x02e5527cu, res_32,
-                static_cast<f32>(std::fma(static_cast<f64>(fres_22), static_cast<f64>(57.2957764f),
-                                          static_cast<f64>(fval_33))));
-            detail::writeField<f32>(arg_p0, 0x140, fres_34);
-        }
-    } else {
-        if (static_cast<f64>(0.0f) !=
-            static_cast<f64>(static_cast<f32>(
-                0.0f *
-                static_cast<f32>(std::fma(
-                    static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                    static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                    static_cast<f64>(static_cast<f32>(static_cast<f32>(fval_1 - fval_2) *
-                                                      static_cast<f32>(fval_1 - fval_2)))))))) {
-            u32 val_36 = detail::readField<u32>(arg_p0, 0x1d4);
-            f32 fval_37 = detail::readField<f32>(detail::globalPtr(val_36), 0x0);
-            if (!(static_cast<f64>(static_cast<f32>(
-                      fval_37 / static_cast<f32>(
-                                    0.0f * static_cast<f32>(std::fma(
-                                               static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(
-                                                   static_cast<f32>(fval_1 - fval_2) *
-                                                   static_cast<f32>(fval_1 - fval_2)))))))) <
-                  static_cast<f64>(-1.0f))) {
-                if (!(static_cast<f64>(static_cast<f32>(
-                          fval_37 /
-                          static_cast<f32>(0.0f *
-                                           static_cast<f32>(std::fma(
-                                               static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(fval_3 - fval_4)),
-                                               static_cast<f64>(static_cast<f32>(
-                                                   static_cast<f32>(fval_1 - fval_2) *
-                                                   static_cast<f32>(fval_1 - fval_2)))))))) >
-                      static_cast<f64>(1.0f))) {
-                } else {
-                }
-            } else {
-            }
-            f32 fres_40 = botw::abi::call<f32>(0x04211088u, arg_p0);
-            f32 fval_41 = detail::readField<f32>(arg_p0, 0x128);
-            f32 fval_42 = detail::readField<f32>(arg_p0, 0x12c);
-            f32 fval_43 = detail::readField<f32>(arg_p0, 0x11c);
-            f32 fval_44 = detail::readField<f32>(arg_p0, 0x120);
-            f32 fval_45 = detail::readField<f32>(arg_p0, 0x124);
-            f32 fval_46 = detail::readField<f32>(arg_p0, 0x130);
-            detail::writeField<f32>(stack_buf.ptr(), 0x8, static_cast<f32>(fval_43 - fval_41));
-            detail::writeField<f32>(stack_buf.ptr(), 0xc, static_cast<f32>(fval_44 - fval_42));
-            u32 val_47 = detail::readField<u32>(stack_buf.ptr(), 0x8);
-            u32 val_48 = detail::readField<u32>(stack_buf.ptr(), 0xc);
-            detail::writeField<u32>(stack_buf.ptr(), 0x14, val_47);
-            detail::writeField<f32>(stack_buf.ptr(), 0x10, static_cast<f32>(fval_45 - fval_46));
-            u32 val_49 = detail::readField<u32>(stack_buf.ptr(), 0x10);
-            detail::writeField<u32>(stack_buf.ptr(), 0x18, val_48);
-            detail::writeField<u32>(stack_buf.ptr(), 0x1c, val_49);
-            u32 res_50 = botw::abi::call<u32>(0x02e557d0u, detail::addOffset(stack_buf.ptr(), 0x20),
-                                              detail::addOffset(stack_buf.ptr(), 0x14));
-            f32 fval_51 = detail::readField<f32>(stack_buf.ptr(), 0x28);
-            f32 fres_52 = botw::abi::call<f32>(
-                0x02e5527cu, res_50,
-                static_cast<f32>(std::fma(static_cast<f64>(fres_40), static_cast<f64>(57.2957764f),
-                                          static_cast<f64>(fval_51))));
-            detail::writeField<f32>(arg_p0, 0x140, fres_52);
-        } else {
-            f32 fres_53 = botw::abi::call<f32>(0x04211088u, arg_p0);
-            f32 fval_54 = detail::readField<f32>(arg_p0, 0x128);
-            f32 fval_55 = detail::readField<f32>(arg_p0, 0x12c);
-            f32 fval_56 = detail::readField<f32>(arg_p0, 0x11c);
-            f32 fval_57 = detail::readField<f32>(arg_p0, 0x120);
-            f32 fval_58 = detail::readField<f32>(arg_p0, 0x124);
-            f32 fval_59 = detail::readField<f32>(arg_p0, 0x130);
-            detail::writeField<f32>(stack_buf.ptr(), 0x8, static_cast<f32>(fval_56 - fval_54));
-            detail::writeField<f32>(stack_buf.ptr(), 0xc, static_cast<f32>(fval_57 - fval_55));
-            u32 val_60 = detail::readField<u32>(stack_buf.ptr(), 0x8);
-            u32 val_61 = detail::readField<u32>(stack_buf.ptr(), 0xc);
-            detail::writeField<u32>(stack_buf.ptr(), 0x14, val_60);
-            detail::writeField<f32>(stack_buf.ptr(), 0x10, static_cast<f32>(fval_58 - fval_59));
-            u32 val_62 = detail::readField<u32>(stack_buf.ptr(), 0x10);
-            detail::writeField<u32>(stack_buf.ptr(), 0x18, val_61);
-            detail::writeField<u32>(stack_buf.ptr(), 0x1c, val_62);
-            u32 res_63 = botw::abi::call<u32>(0x02e557d0u, detail::addOffset(stack_buf.ptr(), 0x20),
-                                              detail::addOffset(stack_buf.ptr(), 0x14));
-            f32 fval_64 = detail::readField<f32>(stack_buf.ptr(), 0x28);
-            f32 fres_65 = botw::abi::call<f32>(
-                0x02e5527cu, res_63,
-                static_cast<f32>(std::fma(static_cast<f64>(fres_53), static_cast<f64>(57.2957764f),
-                                          static_cast<f64>(fval_64))));
-            detail::writeField<f32>(arg_p0, 0x140, fres_65);
+    const f32 dx = detail::readField<f32>(arg_p0, 0x11c) - detail::readField<f32>(arg_p0, 0x128);
+    const f32 dz = detail::readField<f32>(arg_p0, 0x124) - detail::readField<f32>(arg_p0, 0x130);
+    const f32 sq_distance = std::fma(dx, dx, dz * dz);
+    const f32 distance = (sq_distance > 0.0f ? detail::invSqrt(sq_distance) : 0.0f) * sq_distance;
+
+    f32 ratio = 1.0f;
+    if (distance != 0.0f) {
+        ratio =
+            detail::readField<f32>(detail::globalPtr(detail::readField<u32>(arg_p0, 0x1d4)), 0x0) /
+            distance;
+        if (ratio < -1.0f) {
+            ratio = -1.0f;
+        } else if (ratio > 1.0f) {
+            ratio = 1.0f;
         }
     }
+    const f32 angle = botw::abi::call<f32>(0x04211088u, ratio);
+
+    botw::GuestLocal<sead::Vector3f> direction{};
+    direction->x = detail::readField<f32>(arg_p0, 0x11c) - detail::readField<f32>(arg_p0, 0x128);
+    direction->y = detail::readField<f32>(arg_p0, 0x120) - detail::readField<f32>(arg_p0, 0x12c);
+    direction->z = detail::readField<f32>(arg_p0, 0x124) - detail::readField<f32>(arg_p0, 0x130);
+    botw::GuestLocal<sead::Vector3f> rotation{};
+    botw::abi::call<void>(0x02e557d0u, rotation.ptr(), direction.ptr());
+
+    const f32 degrees = std::fma(angle, 57.2957764f, static_cast<f32>(rotation->z));
+    detail::writeField<f32>(arg_p0, 0x140, botw::abi::call<f32>(0x02e5527cu, degrees));
 }
 BOTW_EXPORT(0x02bd6ea0, &action_helper_02bd6ea0);
 
@@ -4473,10 +4223,11 @@ void action_helper_02201c00(void* arg_p0, void* arg_p1) {
         } else {
             u32 val_12 = detail::readField<u32>(detail::globalPtr(res_3), 0x0);
             u32 res_13 = botw::abi::call<u32>(0x0378d87cu, val_12);
-            (void)detail::readField<u8>(detail::globalPtr(res_3), 0x8);
             u32 val_15 = detail::readField<u32>(detail::globalPtr(res_3), 0x0);
             u32 val_16 = detail::readField<u32>(detail::globalPtr(res_3), 0x4);
-            u32 res_17 = botw::abi::call<u32>(0x0378d8dcu, val_15, val_16);
+            u32 res_17 = botw::abi::call<u32>(
+                0x0378d8dcu, val_15, val_16,
+                static_cast<u32>(detail::readField<u8>(detail::globalPtr(res_3), 0x8)));
             if (!(res_17 == 0x0u)) {
                 u32 gval_18 = detail::readGlobal<u32>(0x10485cd8u);
                 if (!(gval_18 != 0x0u)) {
@@ -4583,7 +4334,8 @@ void action_helper_023d1c94(void* arg_p0, void* arg_p1) {
                         u32 val_19 = detail::readField<u32>(arg_p0, 0x0);
                         detail::writeField<u32>(stack_buf.ptr(), 0x30, 0x10263910u);
                         detail::writeField<u32>(stack_buf.ptr(), 0x2c, 0x100a32f4u);
-                        u32 res_20 = botw::abi::call<u32>(0x03799dd4u, val_19);
+                        u32 res_20 = botw::abi::call<u32>(0x03799dd4u, val_19,
+                                                          detail::addOffset(stack_buf.ptr(), 0x2c));
                         if (!(res_20 == 0x0u)) {
                             botw::abi::call<void>(0x03197fb8u, res_20, 0x0u);
                             botw::abi::call<void>(0x031983c8u, res_20, 0x1u);
@@ -5112,11 +4864,12 @@ void action_helper_0232d43c(void* arg_p0) {
                               detail::addOffset(stack_buf.ptr(), 0x2c),
                               detail::addOffset(stack_buf.ptr(), 0x8),
                               detail::addOffset(stack_buf.ptr(), 0x14), 0x10549de8u);
-        (void)detail::readField<f32>(stack_buf.ptr(), 0x2c);
-        (void)detail::readField<f32>(stack_buf.ptr(), 0x40);
         u32 val_30 = detail::readField<u32>(arg_p0, 0x0);
         u32 val_31 = detail::readField<u32>(detail::globalPtr(val_30), 0x394);
-        botw::abi::call<void>(0x03713060u, val_31, 0x9u);
+        botw::abi::call<void>(0x03713060u, val_31, 0x9u,
+                              (detail::readField<f32>(stack_buf.ptr(), 0x2c) * 57.295776f) *
+                                  detail::readField<f32>(stack_buf.ptr(), 0x40),
+                              0x0u);
     }
 }
 BOTW_EXPORT(0x0232d43c, &action_helper_0232d43c);
@@ -5757,7 +5510,7 @@ void action_helper_022cc728(void* arg_p0) {
     u32 res_18 = botw::abi::call<u32>(0x02b678a8u, detail::addOffset(stack_buf.ptr(), 0x3c),
                                       detail::addOffset(stack_buf.ptr(), 0x48),
                                       detail::addOffset(stack_buf.ptr(), 0x24),
-                                      detail::addOffset(stack_buf.ptr(), 0x54), 0x0u);
+                                      detail::addOffset(stack_buf.ptr(), 0x54), 0x0u, 0.2f);
     if (res_18 == 0x0u) {
         botw::abi::call<void>(0x02421c9cu, arg_p0);
         return;
@@ -5805,10 +5558,10 @@ void action_helper_02101dd4(void* arg_p0, void* arg_p1) {
         } else {
             u32 val_4 = detail::readField<u32>(arg_p0, 0x6c);
             u32 res_5 = botw::abi::call<u32>(0x0378d87cu, val_4);
-            (void)detail::readField<u8>(arg_p0, 0x74);
             u32 val_7 = detail::readField<u32>(arg_p0, 0x6c);
             u32 val_8 = detail::readField<u32>(arg_p0, 0x70);
-            u32 res_9 = botw::abi::call<u32>(0x0378d8dcu, val_7, val_8);
+            u32 res_9 = botw::abi::call<u32>(0x0378d8dcu, val_7, val_8,
+                                             static_cast<u32>(detail::readField<u8>(arg_p0, 0x74)));
             u32 mval_14 = 0u;
             if (res_9 == 0x0u) {
                 mval_14 = 0x0u;
@@ -5833,14 +5586,18 @@ void action_helper_02101dd4(void* arg_p0, void* arg_p1) {
                 if (!(mval_14 == 0x0u)) {
                     if (arg_p1 == nullptr) {
                         detail::writeField<u32>(stack_buf.ptr(), 0x18, 0x80000bdu);
-                        botw::abi::call<void>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
+                        u32 res_15 = botw::abi::call<u32>(0x030e0414u,
+                                                          detail::addOffset(stack_buf.ptr(), 0x8));
                         u32 val_16 = detail::readField<u32>(arg_p0, 0x0);
-                        botw::abi::call<void>(0x03799f3cu, val_16);
+                        botw::abi::call<void>(0x03799f3cu, val_16, res_15,
+                                              detail::addOffset(stack_buf.ptr(), 0x18), 0x0u, 0x0u);
                     } else {
                         detail::writeField<u32>(stack_buf.ptr(), 0x14, 0x80000bcu);
-                        botw::abi::call<void>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
+                        u32 res_18 = botw::abi::call<u32>(0x030e0414u,
+                                                          detail::addOffset(stack_buf.ptr(), 0x8));
                         u32 val_19 = detail::readField<u32>(arg_p0, 0x0);
-                        botw::abi::call<void>(0x03799f3cu, val_19);
+                        botw::abi::call<void>(0x03799f3cu, val_19, res_18,
+                                              detail::addOffset(stack_buf.ptr(), 0x14), 0x0u, 0x0u);
                     }
                 }
             } else {
@@ -5849,14 +5606,18 @@ void action_helper_02101dd4(void* arg_p0, void* arg_p1) {
                 } else {
                     if (arg_p1 == nullptr) {
                         detail::writeField<u32>(stack_buf.ptr(), 0x18, 0x80000bdu);
-                        botw::abi::call<void>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
+                        u32 res_23 = botw::abi::call<u32>(0x030e0414u,
+                                                          detail::addOffset(stack_buf.ptr(), 0x8));
                         u32 val_24 = detail::readField<u32>(arg_p0, 0x0);
-                        botw::abi::call<void>(0x03799f3cu, val_24);
+                        botw::abi::call<void>(0x03799f3cu, val_24, res_23,
+                                              detail::addOffset(stack_buf.ptr(), 0x18), 0x0u, 0x0u);
                     } else {
                         detail::writeField<u32>(stack_buf.ptr(), 0x14, 0x80000bcu);
-                        botw::abi::call<void>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
+                        u32 res_26 = botw::abi::call<u32>(0x030e0414u,
+                                                          detail::addOffset(stack_buf.ptr(), 0x8));
                         u32 val_27 = detail::readField<u32>(arg_p0, 0x0);
-                        botw::abi::call<void>(0x03799f3cu, val_27);
+                        botw::abi::call<void>(0x03799f3cu, val_27, res_26,
+                                              detail::addOffset(stack_buf.ptr(), 0x14), 0x0u, 0x0u);
                     }
                 }
             }
@@ -5870,7 +5631,7 @@ void action_helper_02266d04(void* arg_p0) {
     botw::abi::call<void>(0x023fe96cu, arg_p0);
     u32 res_2 = detail::vcallAt<u32>(arg_p0, 0xc, 0x10c);
     if (res_2 == 0x0u) {
-        u32 res_3 = botw::abi::call<u32>(0x03794838u, arg_p0);
+        u32 res_3 = botw::abi::call<u32>(0x03794838u, arg_p0, 0u, 0u);
         if (res_3 == 0x0u) {
             return;
         } else {
@@ -5910,8 +5671,8 @@ void action_helper_02266d04(void* arg_p0) {
         }
         if (res_12 == 0x0u) {
             u32 val_14 = detail::readField<u32>(arg_p0, 0x0);
-            botw::abi::call<void>(0x0378b19cu, val_14);
-            u32 res_16 = botw::abi::call<u32>(0x03794838u, arg_p0);
+            botw::abi::call<void>(0x0378b19cu, val_14, 0x0u);
+            u32 res_16 = botw::abi::call<u32>(0x03794838u, arg_p0, 0u, 0u);
             if (res_16 == 0x0u) {
                 return;
             } else {
@@ -5946,8 +5707,8 @@ void action_helper_02266d04(void* arg_p0) {
             u32 res_24 = detail::vcallAt<u32>(detail::globalPtr(res_12), 0xe8, 0xc, 0x10485cdcu);
             if (res_24 == 0x0u) {
                 u32 val_25 = detail::readField<u32>(arg_p0, 0x0);
-                botw::abi::call<void>(0x0378b19cu, val_25);
-                u32 res_27 = botw::abi::call<u32>(0x03794838u, arg_p0);
+                botw::abi::call<void>(0x0378b19cu, val_25, 0x0u);
+                u32 res_27 = botw::abi::call<u32>(0x03794838u, arg_p0, 0u, 0u);
                 if (res_27 == 0x0u) {
                     return;
                 } else {
@@ -5981,8 +5742,8 @@ void action_helper_02266d04(void* arg_p0) {
             } else {
                 if (res_12 == 0x0u) {
                     u32 val_35 = detail::readField<u32>(arg_p0, 0x0);
-                    botw::abi::call<void>(0x0378b19cu, val_35);
-                    u32 res_37 = botw::abi::call<u32>(0x03794838u, arg_p0);
+                    botw::abi::call<void>(0x0378b19cu, val_35, 0x0u);
+                    u32 res_37 = botw::abi::call<u32>(0x03794838u, arg_p0, 0u, 0u);
                     if (res_37 == 0x0u) {
                         return;
                     } else {
@@ -6021,7 +5782,7 @@ void action_helper_02266d04(void* arg_p0) {
                         u32 val_47 = detail::readField<u32>(arg_p0, 0x0);
                         u32 val_48 = detail::readField<u32>(detail::globalPtr(val_46), 0x0);
                         botw::abi::call<void>(0x029517e8u, val_47, res_12, val_48);
-                        u32 res_50 = botw::abi::call<u32>(0x03794838u, arg_p0);
+                        u32 res_50 = botw::abi::call<u32>(0x03794838u, arg_p0, 0u, 0u);
                         if (res_50 == 0x0u) {
                             return;
                         } else {
@@ -6055,8 +5816,8 @@ void action_helper_02266d04(void* arg_p0) {
                         }
                     } else {
                         u32 val_58 = detail::readField<u32>(arg_p0, 0x0);
-                        botw::abi::call<void>(0x0378b19cu, val_58);
-                        u32 res_60 = botw::abi::call<u32>(0x03794838u, arg_p0);
+                        botw::abi::call<void>(0x0378b19cu, val_58, 0x0u);
+                        u32 res_60 = botw::abi::call<u32>(0x03794838u, arg_p0, 0u, 0u);
                         if (res_60 == 0x0u) {
                             return;
                         } else {
@@ -6121,7 +5882,8 @@ void action_helper_022d1050(void* arg_p0) {
         detail::writeField<u32>(stack_buf.ptr(), 0xc, 0x10263910u);
         u32 val_12 = detail::readField<u32>(arg_p0, 0x0);
         detail::writeField<u32>(stack_buf.ptr(), 0x8, 0x10263a00u);
-        u32 res_13 = botw::abi::call<u32>(0x02953498u, val_12);
+        u32 res_13 = botw::abi::call<u32>(0x02953498u, val_12, 0x3bu,
+                                          detail::addOffset(stack_buf.ptr(), 0x8), 0x0u, 0x0u);
         if (!(res_13 == 0x0u)) {
             detail::vcallAt<void>(arg_p0, 0xc, 0x114);
         }
@@ -6451,14 +6213,14 @@ void action_helper_0226f2a0(void* arg_p0) {
     u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
     u32 val_2 = detail::readField<u32>(detail::globalPtr(val_1), 0xf4);
     if (!(val_2 == 0x0u)) {
-        botw::abi::call<void>(0x03488a30u, val_2);
+        botw::abi::call<void>(0x03488a30u, val_2, detail::addOffset(stack_buf.ptr(), 0x54));
         f32 fval_4 = detail::readField<f32>(stack_buf.ptr(), 0x5c);
         f32 fval_5 = detail::readField<f32>(stack_buf.ptr(), 0x7c);
         detail::writeField<f32>(stack_buf.ptr(), 0x8, fval_4);
         f32 fval_6 = detail::readField<f32>(stack_buf.ptr(), 0x6c);
         detail::writeField<f32>(stack_buf.ptr(), 0x10, fval_5);
         detail::writeField<f32>(stack_buf.ptr(), 0xc, fval_6);
-        botw::abi::call<void>(0x03488aecu, val_2);
+        botw::abi::call<void>(0x03488aecu, val_2, detail::addOffset(stack_buf.ptr(), 0x14));
         f32 fval_8 = detail::readField<f32>(stack_buf.ptr(), 0xc);
         f32 fval_9 = detail::readField<f32>(stack_buf.ptr(), 0x8);
         f32 fval_10 = detail::readField<f32>(stack_buf.ptr(), 0x10);
@@ -6742,7 +6504,8 @@ void action_helper_0226f2a0(void* arg_p0) {
         detail::writeField<u32>(stack_buf.ptr(), 0x40, val_31);
         detail::writeField<u32>(stack_buf.ptr(), 0x3c, val_32);
         detail::writeField<u32>(stack_buf.ptr(), 0x44, val_33);
-        botw::abi::call<void>(0x03489868u, val_2, detail::addOffset(stack_buf.ptr(), 0x3c));
+        botw::abi::call<void>(0x03489868u, val_2, detail::addOffset(stack_buf.ptr(), 0x3c),
+                              1.1920929e-07f);
     }
 }
 BOTW_EXPORT(0x0226f2a0, &action_helper_0226f2a0);
@@ -6805,357 +6568,32 @@ void action_helper_02074d90(void* arg_p0, void* arg_p1, f32 arg_f0) {
 BOTW_EXPORT(0x02074d90, &action_helper_02074d90);
 
 void action_helper_022c4f34(void* arg_p0) {
-    botw::GuestLocal<detail::LocalStorage<0x50u>> stack_buf{};
-    u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
-    u32 res_2 = botw::abi::call<u32>(0x037966a8u, val_1);
-    if (res_2 == 0x0u) {
+    const u32 body = botw::abi::call<u32>(0x037966a8u, detail::readField<u32>(arg_p0, 0x0));
+    if (body == 0u) {
         return;
-    } else {
-        botw::abi::call<void>(0x0344a890u, res_2);
-        f32 fval_4 = detail::readField<f32>(stack_buf.ptr(), 0x8);
-        f32 fval_5 = detail::readField<f32>(stack_buf.ptr(), 0x10);
-        f32 fval_6 = detail::readField<f32>(stack_buf.ptr(), 0xc);
-        detail::writeField<f32>(stack_buf.ptr(), 0x20, static_cast<f32>(fval_4 * 0.0333333351f));
-        u32 val_7 = detail::readField<u32>(stack_buf.ptr(), 0x20);
-        u32 val_8 = detail::readField<u32>(arg_p0, 0x14);
-        detail::writeField<u32>(stack_buf.ptr(), 0x2c, val_7);
-        detail::writeField<f32>(stack_buf.ptr(), 0x24, static_cast<f32>(fval_6 * 0.0333333351f));
-        u32 val_9 = detail::readField<u32>(stack_buf.ptr(), 0x24);
-        f32 fval_10 = detail::readField<f32>(stack_buf.ptr(), 0x2c);
-        detail::writeField<f32>(stack_buf.ptr(), 0x28, static_cast<f32>(fval_5 * 0.0333333351f));
-        u32 val_11 = detail::readField<u32>(stack_buf.ptr(), 0x28);
-        detail::writeField<u32>(stack_buf.ptr(), 0x30, val_9);
-        f32 fval_12 = detail::readField<f32>(stack_buf.ptr(), 0x30);
-        detail::writeField<u32>(stack_buf.ptr(), 0x34, val_11);
-        f32 fval_13 = detail::readField<f32>(stack_buf.ptr(), 0x34);
-        detail::writeField<f32>(stack_buf.ptr(), 0xc, fval_12);
-        detail::writeField<f32>(stack_buf.ptr(), 0x10, fval_13);
-        detail::writeField<f32>(stack_buf.ptr(), 0x8, fval_10);
-        f32 fval_14 = detail::readField<f32>(detail::globalPtr(val_8), 0x0);
-        if (!(static_cast<f64>(fval_14) > static_cast<f64>(0.0f))) {
-            u32 val_15 = detail::readField<u32>(arg_p0, 0x38);
-            u32 val_16 = detail::readField<u32>(arg_p0, 0x34);
-            detail::writeField<u32>(stack_buf.ptr(), 0x18, val_15);
-            f32 fval_17 = detail::readField<f32>(stack_buf.ptr(), 0x18);
-            detail::writeField<u32>(stack_buf.ptr(), 0x14, val_16);
-            f32 fval_18 = detail::readField<f32>(stack_buf.ptr(), 0x14);
-            u32 val_19 = detail::readField<u32>(arg_p0, 0x3c);
-            detail::writeField<u32>(stack_buf.ptr(), 0x1c, val_19);
-            f32 fval_20 = detail::readField<f32>(stack_buf.ptr(), 0x1c);
-            if (!(static_cast<f64>(static_cast<f32>(
-                      std::fma(static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                               static_cast<f64>(static_cast<f32>(std::fma(
-                                   static_cast<f64>(fval_18), static_cast<f64>(fval_18),
-                                   static_cast<f64>(static_cast<f32>(fval_17 * fval_17)))))))) >
-                  static_cast<f64>(0.0f))) {
-            } else {
-                f32 fval_21 = detail::readField<f32>(stack_buf.ptr(), 0x14);
-                f32 fval_22 = detail::readField<f32>(stack_buf.ptr(), 0x18);
-                f32 fval_23 = detail::readField<f32>(stack_buf.ptr(), 0x1c);
-                detail::writeField<f32>(
-                    stack_buf.ptr(), 0x14,
-                    static_cast<f32>(
-                        fval_21 *
-                        static_cast<f32>(
-                            static_cast<f32>(-std::fma(
-                                static_cast<f64>(static_cast<f32>(
-                                    static_cast<f32>(
-                                        (1.0 /
-                                         std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                             static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                             static_cast<f64>(static_cast<f32>(
-                                                 std::fma(static_cast<f64>(fval_18),
-                                                          static_cast<f64>(fval_18),
-                                                          static_cast<f64>(static_cast<f32>(
-                                                              fval_17 * fval_17))))))))))) *
-                                    static_cast<f32>(
-                                        (1.0 /
-                                         std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                             static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                             static_cast<f64>(static_cast<f32>(
-                                                 std::fma(static_cast<f64>(fval_18),
-                                                          static_cast<f64>(fval_18),
-                                                          static_cast<f64>(static_cast<f32>(
-                                                              fval_17 * fval_17))))))))))))),
-                                static_cast<f64>(static_cast<f32>(std::fma(
-                                    static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                    static_cast<f64>(static_cast<f32>(std::fma(
-                                        static_cast<f64>(fval_18), static_cast<f64>(fval_18),
-                                        static_cast<f64>(static_cast<f32>(fval_17 * fval_17)))))))),
-                                -static_cast<f64>(3.0f))) *
-                            static_cast<f32>(
-                                static_cast<f32>((
-                                    1.0 /
-                                    std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                        static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                        static_cast<f64>(static_cast<f32>(std::fma(
-                                            static_cast<f64>(fval_18), static_cast<f64>(fval_18),
-                                            static_cast<f64>(
-                                                static_cast<f32>(fval_17 * fval_17))))))))))) *
-                                0.5f))));
-                detail::writeField<f32>(
-                    stack_buf.ptr(), 0x18,
-                    static_cast<f32>(
-                        fval_22 *
-                        static_cast<f32>(
-                            static_cast<f32>(-std::fma(
-                                static_cast<f64>(static_cast<f32>(
-                                    static_cast<f32>(
-                                        (1.0 /
-                                         std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                             static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                             static_cast<f64>(static_cast<f32>(
-                                                 std::fma(static_cast<f64>(fval_18),
-                                                          static_cast<f64>(fval_18),
-                                                          static_cast<f64>(static_cast<f32>(
-                                                              fval_17 * fval_17))))))))))) *
-                                    static_cast<f32>(
-                                        (1.0 /
-                                         std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                             static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                             static_cast<f64>(static_cast<f32>(
-                                                 std::fma(static_cast<f64>(fval_18),
-                                                          static_cast<f64>(fval_18),
-                                                          static_cast<f64>(static_cast<f32>(
-                                                              fval_17 * fval_17))))))))))))),
-                                static_cast<f64>(static_cast<f32>(std::fma(
-                                    static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                    static_cast<f64>(static_cast<f32>(std::fma(
-                                        static_cast<f64>(fval_18), static_cast<f64>(fval_18),
-                                        static_cast<f64>(static_cast<f32>(fval_17 * fval_17)))))))),
-                                -static_cast<f64>(3.0f))) *
-                            static_cast<f32>(
-                                static_cast<f32>((
-                                    1.0 /
-                                    std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                        static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                        static_cast<f64>(static_cast<f32>(std::fma(
-                                            static_cast<f64>(fval_18), static_cast<f64>(fval_18),
-                                            static_cast<f64>(
-                                                static_cast<f32>(fval_17 * fval_17))))))))))) *
-                                0.5f))));
-                detail::writeField<f32>(
-                    stack_buf.ptr(), 0x1c,
-                    static_cast<f32>(
-                        fval_23 *
-                        static_cast<f32>(
-                            static_cast<f32>(-std::fma(
-                                static_cast<f64>(static_cast<f32>(
-                                    static_cast<f32>(
-                                        (1.0 /
-                                         std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                             static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                             static_cast<f64>(static_cast<f32>(
-                                                 std::fma(static_cast<f64>(fval_18),
-                                                          static_cast<f64>(fval_18),
-                                                          static_cast<f64>(static_cast<f32>(
-                                                              fval_17 * fval_17))))))))))) *
-                                    static_cast<f32>(
-                                        (1.0 /
-                                         std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                             static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                             static_cast<f64>(static_cast<f32>(
-                                                 std::fma(static_cast<f64>(fval_18),
-                                                          static_cast<f64>(fval_18),
-                                                          static_cast<f64>(static_cast<f32>(
-                                                              fval_17 * fval_17))))))))))))),
-                                static_cast<f64>(static_cast<f32>(std::fma(
-                                    static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                    static_cast<f64>(static_cast<f32>(std::fma(
-                                        static_cast<f64>(fval_18), static_cast<f64>(fval_18),
-                                        static_cast<f64>(static_cast<f32>(fval_17 * fval_17)))))))),
-                                -static_cast<f64>(3.0f))) *
-                            static_cast<f32>(
-                                static_cast<f32>((
-                                    1.0 /
-                                    std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                        static_cast<f64>(fval_20), static_cast<f64>(fval_20),
-                                        static_cast<f64>(static_cast<f32>(std::fma(
-                                            static_cast<f64>(fval_18), static_cast<f64>(fval_18),
-                                            static_cast<f64>(
-                                                static_cast<f32>(fval_17 * fval_17))))))))))) *
-                                0.5f))));
-            }
-            botw::abi::call<void>(0x02b738c4u, res_2, detail::addOffset(stack_buf.ptr(), 0x14),
-                                  0x10070000u, val_8);
-            return;
-        } else {
-            if (static_cast<f64>(fval_12) < static_cast<f64>(fval_14)) {
-                u32 val_26 = detail::readField<u32>(arg_p0, 0x38);
-                u32 val_27 = detail::readField<u32>(arg_p0, 0x34);
-                detail::writeField<u32>(stack_buf.ptr(), 0x18, val_26);
-                f32 fval_28 = detail::readField<f32>(stack_buf.ptr(), 0x18);
-                detail::writeField<u32>(stack_buf.ptr(), 0x14, val_27);
-                f32 fval_29 = detail::readField<f32>(stack_buf.ptr(), 0x14);
-                u32 val_30 = detail::readField<u32>(arg_p0, 0x3c);
-                detail::writeField<u32>(stack_buf.ptr(), 0x1c, val_30);
-                f32 fval_31 = detail::readField<f32>(stack_buf.ptr(), 0x1c);
-                if (!(static_cast<f64>(static_cast<f32>(
-                          std::fma(static_cast<f64>(fval_31), static_cast<f64>(fval_31),
-                                   static_cast<f64>(static_cast<f32>(std::fma(
-                                       static_cast<f64>(fval_29), static_cast<f64>(fval_29),
-                                       static_cast<f64>(static_cast<f32>(fval_28 * fval_28)))))))) >
-                      static_cast<f64>(0.0f))) {
-                } else {
-                    f32 fval_32 = detail::readField<f32>(stack_buf.ptr(), 0x14);
-                    f32 fval_33 = detail::readField<f32>(stack_buf.ptr(), 0x18);
-                    f32 fval_34 = detail::readField<f32>(stack_buf.ptr(), 0x1c);
-                    detail::writeField<f32>(
-                        stack_buf.ptr(), 0x14,
-                        static_cast<f32>(
-                            fval_32 *
-                            static_cast<f32>(
-                                static_cast<f32>(-std::fma(
-                                    static_cast<f64>(static_cast<f32>(
-                                        static_cast<f32>(
-                                            (1.0 /
-                                             std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     std::fma(static_cast<f64>(fval_29),
-                                                              static_cast<f64>(fval_29),
-                                                              static_cast<f64>(static_cast<f32>(
-                                                                  fval_28 * fval_28))))))))))) *
-                                        static_cast<f32>(
-                                            (1.0 /
-                                             std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     std::fma(static_cast<f64>(fval_29),
-                                                              static_cast<f64>(fval_29),
-                                                              static_cast<f64>(static_cast<f32>(
-                                                                  fval_28 * fval_28))))))))))))),
-                                    static_cast<f64>(static_cast<f32>(std::fma(
-                                        static_cast<f64>(fval_31), static_cast<f64>(fval_31),
-                                        static_cast<f64>(static_cast<f32>(std::fma(
-                                            static_cast<f64>(fval_29), static_cast<f64>(fval_29),
-                                            static_cast<f64>(
-                                                static_cast<f32>(fval_28 * fval_28)))))))),
-                                    -static_cast<f64>(3.0f))) *
-                                static_cast<f32>(
-                                    static_cast<f32>(
-                                        (1.0 /
-                                         std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                             static_cast<f64>(fval_31), static_cast<f64>(fval_31),
-                                             static_cast<f64>(static_cast<f32>(
-                                                 std::fma(static_cast<f64>(fval_29),
-                                                          static_cast<f64>(fval_29),
-                                                          static_cast<f64>(static_cast<f32>(
-                                                              fval_28 * fval_28))))))))))) *
-                                    0.5f))));
-                    detail::writeField<f32>(
-                        stack_buf.ptr(), 0x18,
-                        static_cast<f32>(
-                            fval_33 *
-                            static_cast<f32>(
-                                static_cast<f32>(-std::fma(
-                                    static_cast<f64>(static_cast<f32>(
-                                        static_cast<f32>(
-                                            (1.0 /
-                                             std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     std::fma(static_cast<f64>(fval_29),
-                                                              static_cast<f64>(fval_29),
-                                                              static_cast<f64>(static_cast<f32>(
-                                                                  fval_28 * fval_28))))))))))) *
-                                        static_cast<f32>(
-                                            (1.0 /
-                                             std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     std::fma(static_cast<f64>(fval_29),
-                                                              static_cast<f64>(fval_29),
-                                                              static_cast<f64>(static_cast<f32>(
-                                                                  fval_28 * fval_28))))))))))))),
-                                    static_cast<f64>(static_cast<f32>(std::fma(
-                                        static_cast<f64>(fval_31), static_cast<f64>(fval_31),
-                                        static_cast<f64>(static_cast<f32>(std::fma(
-                                            static_cast<f64>(fval_29), static_cast<f64>(fval_29),
-                                            static_cast<f64>(
-                                                static_cast<f32>(fval_28 * fval_28)))))))),
-                                    -static_cast<f64>(3.0f))) *
-                                static_cast<f32>(
-                                    static_cast<f32>(
-                                        (1.0 /
-                                         std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                             static_cast<f64>(fval_31), static_cast<f64>(fval_31),
-                                             static_cast<f64>(static_cast<f32>(
-                                                 std::fma(static_cast<f64>(fval_29),
-                                                          static_cast<f64>(fval_29),
-                                                          static_cast<f64>(static_cast<f32>(
-                                                              fval_28 * fval_28))))))))))) *
-                                    0.5f))));
-                    detail::writeField<f32>(
-                        stack_buf.ptr(), 0x1c,
-                        static_cast<f32>(
-                            fval_34 *
-                            static_cast<f32>(
-                                static_cast<f32>(-std::fma(
-                                    static_cast<f64>(static_cast<f32>(
-                                        static_cast<f32>(
-                                            (1.0 /
-                                             std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     std::fma(static_cast<f64>(fval_29),
-                                                              static_cast<f64>(fval_29),
-                                                              static_cast<f64>(static_cast<f32>(
-                                                                  fval_28 * fval_28))))))))))) *
-                                        static_cast<f32>(
-                                            (1.0 /
-                                             std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(fval_31),
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     std::fma(static_cast<f64>(fval_29),
-                                                              static_cast<f64>(fval_29),
-                                                              static_cast<f64>(static_cast<f32>(
-                                                                  fval_28 * fval_28))))))))))))),
-                                    static_cast<f64>(static_cast<f32>(std::fma(
-                                        static_cast<f64>(fval_31), static_cast<f64>(fval_31),
-                                        static_cast<f64>(static_cast<f32>(std::fma(
-                                            static_cast<f64>(fval_29), static_cast<f64>(fval_29),
-                                            static_cast<f64>(
-                                                static_cast<f32>(fval_28 * fval_28)))))))),
-                                    -static_cast<f64>(3.0f))) *
-                                static_cast<f32>(
-                                    static_cast<f32>(
-                                        (1.0 /
-                                         std::sqrt(static_cast<f64>(static_cast<f32>(std::fma(
-                                             static_cast<f64>(fval_31), static_cast<f64>(fval_31),
-                                             static_cast<f64>(static_cast<f32>(
-                                                 std::fma(static_cast<f64>(fval_29),
-                                                          static_cast<f64>(fval_29),
-                                                          static_cast<f64>(static_cast<f32>(
-                                                              fval_28 * fval_28))))))))))) *
-                                    0.5f))));
-                }
-                botw::abi::call<void>(0x02b738c4u, res_2, detail::addOffset(stack_buf.ptr(), 0x14),
-                                      0x10070000u, val_8);
-                return;
-            } else {
-                u32 val_37 = detail::readField<u32>(arg_p0, 0x18);
-                u32 val_38 = detail::readField<u32>(arg_p0, 0x38);
-                f32 fval_39 = detail::readField<f32>(detail::globalPtr(val_37), 0x0);
-                u32 val_40 = detail::readField<u32>(arg_p0, 0x34);
-                u32 val_41 = detail::readField<u32>(arg_p0, 0x3c);
-                detail::writeField<u32>(stack_buf.ptr(), 0x3c, val_38);
-                detail::writeField<u32>(stack_buf.ptr(), 0x38, val_40);
-                detail::writeField<u32>(stack_buf.ptr(), 0x40, val_41);
-                detail::writeField<f32>(stack_buf.ptr(), 0xc, static_cast<f32>(fval_12 * fval_39));
-                detail::writeField<f32>(stack_buf.ptr(), 0x3c, static_cast<f32>(fval_12 * fval_39));
-                botw::abi::call<void>(0x02b738c8u, res_2, detail::addOffset(stack_buf.ptr(), 0x38),
-                                      val_38, val_8);
-                return;
-            }
-        }
     }
+
+    botw::GuestLocal<sead::Vector3f> velocity{};
+    botw::abi::call<void>(0x0344a890u, body, velocity.ptr());
+    const f32 speed_y = velocity->y * 0.0333333351f;
+    const f32 limit =
+        detail::readField<f32>(detail::globalPtr(detail::readField<u32>(arg_p0, 0x14)), 0x0);
+
+    botw::GuestLocal<sead::Vector3f> direction{};
+    direction->x = detail::readField<f32>(arg_p0, 0x34);
+    direction->y = detail::readField<f32>(arg_p0, 0x38);
+    direction->z = detail::readField<f32>(arg_p0, 0x3c);
+
+    if (limit > 0.0f && !(speed_y < limit)) {
+        const f32 rate =
+            detail::readField<f32>(detail::globalPtr(detail::readField<u32>(arg_p0, 0x18)), 0x0);
+        direction->y = speed_y * rate;
+        botw::abi::call<void>(0x02b738c8u, body, direction.ptr());
+        return;
+    }
+
+    const f32 length = detail::normalize(*direction);
+    botw::abi::call<void>(0x02b738c4u, body, direction.ptr(), length);
 }
 BOTW_EXPORT(0x022c4f34, &action_helper_022c4f34);
 
@@ -7506,7 +6944,7 @@ u32 action_helper_0211e954(void* arg_p0, u32 arg_u1, u32 arg_u2, u32 arg_u3, u32
     botw::GuestLocal<detail::LocalStorage<0xd8u>> stack_buf{};
     u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
     detail::writeField<u32>(stack_buf.ptr(), 0x8, 0xfu);
-    u32 res_2 = botw::abi::call<u32>(0x02b6768cu, val_1);
+    u32 res_2 = botw::abi::call<u32>(0x02b6768cu, val_1, 0x0u);
     botw::abi::call<void>(0x034cc1f8u, detail::addOffset(stack_buf.ptr(), 0x24), res_2,
                           detail::addOffset(stack_buf.ptr(), 0x8));
     detail::writeField<u32>(stack_buf.ptr(), 0xc, 0x8u);
@@ -7529,7 +6967,7 @@ u32 action_helper_0211e954(void* arg_p0, u32 arg_u1, u32 arg_u2, u32 arg_u3, u32
                           detail::addOffset(stack_buf.ptr(), 0x20));
     botw::abi::call<void>(0x034c9df4u, detail::addOffset(stack_buf.ptr(), 0x24), arg_u1, arg_u2);
     detail::writeField<u32>(stack_buf.ptr(), 0x78, 0x0u);
-    u32 res_11 = botw::abi::call<u32>(0x034cc2ccu, detail::addOffset(stack_buf.ptr(), 0x24));
+    u32 res_11 = botw::abi::call<u32>(0x034cc2ccu, detail::addOffset(stack_buf.ptr(), 0x24), 0x0u);
     if (res_11 == 0x0u) {
         botw::abi::call<void>(0x034cc278u, detail::addOffset(stack_buf.ptr(), 0x24), 0x2u);
         return 0x0u;
@@ -7687,7 +7125,7 @@ void action_helper_021e3b7c(void* arg_p0, void* arg_p1) {
         f32 gfval_16 = detail::readGlobal<f32>(0x10549de8u);
         f32 gfval_17 = detail::readGlobal<f32>(0x10549decu);
         f32 gfval_18 = detail::readGlobal<f32>(0x10549df0u);
-        f32 fres_19 = botw::abi::call<f32>(0x0205495cu, arg_p0);
+        f32 fres_19 = botw::abi::call<f32>(0x0205495cu, arg_p0, 0.017453292f);
         if (!(static_cast<f64>(static_cast<f32>(std::fma(
                   static_cast<f64>(fmv_12), static_cast<f64>(gfval_18),
                   static_cast<f64>(static_cast<f32>(static_cast<f32>(fval_14 * gfval_16) +
@@ -7710,7 +7148,7 @@ void action_helper_021e3b7c(void* arg_p0, void* arg_p1) {
             f32 gfval_24 = detail::readGlobal<f32>(0x10549de8u);
             f32 gfval_25 = detail::readGlobal<f32>(0x10549decu);
             f32 gfval_26 = detail::readGlobal<f32>(0x10549df0u);
-            f32 fres_27 = botw::abi::call<f32>(0x0205495cu, arg_p0);
+            f32 fres_27 = botw::abi::call<f32>(0x0205495cu, arg_p0, 0.017453292f);
             if (!(static_cast<f64>(static_cast<f32>(std::fma(
                       static_cast<f64>(fmv_12), static_cast<f64>(gfval_26),
                       static_cast<f64>(static_cast<f32>(static_cast<f32>(fval_22 * gfval_24) +
@@ -7735,7 +7173,7 @@ void action_helper_021e3b7c(void* arg_p0, void* arg_p1) {
                 f32 gfval_31 = detail::readGlobal<f32>(0x10549de8u);
                 f32 gfval_32 = detail::readGlobal<f32>(0x10549decu);
                 f32 gfval_33 = detail::readGlobal<f32>(0x10549df0u);
-                f32 fres_34 = botw::abi::call<f32>(0x0205495cu, arg_p0);
+                f32 fres_34 = botw::abi::call<f32>(0x0205495cu, arg_p0, 0.017453292f);
                 if (!(static_cast<f64>(static_cast<f32>(
                           std::fma(static_cast<f64>(fmv_12), static_cast<f64>(gfval_33),
                                    static_cast<f64>(
@@ -7972,10 +7410,11 @@ u32 action_helper_020ba444(void* arg_p0, void* arg_p1) {
                 } else {
                     u32 val_6 = detail::readField<u32>(arg_p1, 0x4);
                     u32 res_7 = botw::abi::call<u32>(0x0378d87cu, val_6);
-                    (void)detail::readField<u8>(arg_p1, 0xc);
                     u32 val_9 = detail::readField<u32>(arg_p1, 0x4);
                     u32 val_10 = detail::readField<u32>(arg_p1, 0x8);
-                    u32 res_11 = botw::abi::call<u32>(0x0378d8dcu, val_9, val_10);
+                    u32 res_11 =
+                        botw::abi::call<u32>(0x0378d8dcu, val_9, val_10,
+                                             static_cast<u32>(detail::readField<u8>(arg_p1, 0xc)));
                     if (!(res_11 == 0x0u)) {
                         u32 gval_12 = detail::readGlobal<u32>(0x10485cd8u);
                         if (!(gval_12 != 0x0u)) {
@@ -8052,10 +7491,11 @@ u32 action_helper_020ba5d4(void* arg_p0, void* arg_p1) {
                 } else {
                     u32 val_6 = detail::readField<u32>(arg_p1, 0x4);
                     u32 res_7 = botw::abi::call<u32>(0x0378d87cu, val_6);
-                    (void)detail::readField<u8>(arg_p1, 0xc);
                     u32 val_9 = detail::readField<u32>(arg_p1, 0x4);
                     u32 val_10 = detail::readField<u32>(arg_p1, 0x8);
-                    u32 res_11 = botw::abi::call<u32>(0x0378d8dcu, val_9, val_10);
+                    u32 res_11 =
+                        botw::abi::call<u32>(0x0378d8dcu, val_9, val_10,
+                                             static_cast<u32>(detail::readField<u8>(arg_p1, 0xc)));
                     if (!(res_11 == 0x0u)) {
                         u32 gval_12 = detail::readGlobal<u32>(0x10485cd8u);
                         if (!(gval_12 != 0x0u)) {
@@ -8127,10 +7567,10 @@ void action_helper_02c82ae4(void* arg_p0, void* arg_p1) {
         } else {
             u32 val_8 = detail::readField<u32>(arg_p0, 0x2c);
             u32 res_9 = botw::abi::call<u32>(0x0378d87cu, val_8);
-            (void)detail::readField<u8>(arg_p0, 0x34);
             u32 val_11 = detail::readField<u32>(arg_p0, 0x2c);
             u32 val_12 = detail::readField<u32>(arg_p0, 0x30);
-            u32 res_13 = botw::abi::call<u32>(0x0378d8dcu, val_11, val_12);
+            u32 res_13 = botw::abi::call<u32>(
+                0x0378d8dcu, val_11, val_12, static_cast<u32>(detail::readField<u8>(arg_p0, 0x34)));
             if (!(res_13 == 0x0u)) {
                 u32 gval_14 = detail::readGlobal<u32>(0x10485cd8u);
                 if (!(gval_14 != 0x0u)) {
@@ -8554,10 +7994,11 @@ void action_helper_02bd6d18(void* arg_p0) {
                 } else {
                     u32 val_9 = detail::readField<u32>(arg_p0, 0x104);
                     u32 res_10 = botw::abi::call<u32>(0x0378d87cu, val_9);
-                    (void)detail::readField<u8>(arg_p0, 0x10c);
                     u32 val_12 = detail::readField<u32>(arg_p0, 0x104);
                     u32 val_13 = detail::readField<u32>(arg_p0, 0x108);
-                    u32 res_14 = botw::abi::call<u32>(0x0378d8dcu, val_12, val_13);
+                    u32 res_14 = botw::abi::call<u32>(
+                        0x0378d8dcu, val_12, val_13,
+                        static_cast<u32>(detail::readField<u8>(arg_p0, 0x10c)));
                     if (!(res_14 == 0x0u)) {
                         u32 gval_15 = detail::readGlobal<u32>(0x10485cd8u);
                         if (!(gval_15 != 0x0u)) {
@@ -8593,463 +8034,33 @@ void action_helper_02bd6d18(void* arg_p0) {
 }
 BOTW_EXPORT(0x02bd6d18, &action_helper_02bd6d18);
 
-void action_helper_02be83b0(void* arg_p0, f32 arg_f0) {
-    f32 fval_1 = detail::readField<f32>(arg_p0, 0x180);
-    if (!(static_cast<f64>(arg_f0) < static_cast<f64>(-1.0f))) {
-        f32 fmv_2 = 0.0f;
-        if (!(static_cast<f64>(arg_f0) > static_cast<f64>(1.0f))) {
-            fmv_2 = arg_f0;
-        } else {
-            fmv_2 = 1.0f;
-        }
-        f32 fres_3 = botw::abi::call<f32>(0x02c037e4u, detail::addOffset(arg_p0, 0x10), fval_1);
-        if (!(static_cast<f64>(0.0f) < static_cast<f64>(fmv_2))) {
-            if (!(static_cast<f64>(static_cast<f32>(
-                      std::fma(static_cast<f64>(0.399999976f),
-                               static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                               static_cast<f64>(0.600000024f)))) < static_cast<f64>(0.0f))) {
-                f32 fmv_4 = 0.0f;
-                (void)fmv_4;
-                if (!(static_cast<f64>(static_cast<f32>(
-                          std::fma(static_cast<f64>(0.399999976f),
-                                   static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                   static_cast<f64>(0.600000024f)))) > static_cast<f64>(1.0f))) {
-                    fmv_4 =
-                        static_cast<f32>(std::fma(static_cast<f64>(0.399999976f),
-                                                  static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                                  static_cast<f64>(0.600000024f)));
-                } else {
-                    fmv_4 = 1.0f;
-                }
-                f32 fmv_6 = 0.0f;
-                (void)fmv_6;
-                if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                          static_cast<f64>(0.0f), static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                          static_cast<f64>(1.0f)))) < static_cast<f64>(0.0f))) {
-                    f32 fmv_5 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(
-                              std::fma(static_cast<f64>(0.0f),
-                                       static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                       static_cast<f64>(1.0f)))) > static_cast<f64>(1.0f))) {
-                        fmv_5 = static_cast<f32>(
-                            std::fma(static_cast<f64>(0.0f),
-                                     static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                     static_cast<f64>(1.0f)));
-                    } else {
-                        fmv_5 = 1.0f;
-                    }
-                    fmv_6 = fmv_5;
-                } else {
-                    fmv_6 = 0.0f;
-                }
-            } else {
-                f32 fmv_8 = 0.0f;
-                (void)fmv_8;
-                if (static_cast<f64>(static_cast<f32>(std::fma(
-                        static_cast<f64>(0.0f), static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                        static_cast<f64>(1.0f)))) < static_cast<f64>(0.0f)) {
-                    fmv_8 = 0.0f;
-                } else {
-                    f32 fmv_7 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(
-                              std::fma(static_cast<f64>(0.0f),
-                                       static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                       static_cast<f64>(1.0f)))) > static_cast<f64>(1.0f))) {
-                        fmv_7 = static_cast<f32>(
-                            std::fma(static_cast<f64>(0.0f),
-                                     static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                     static_cast<f64>(1.0f)));
-                    } else {
-                        fmv_7 = 1.0f;
-                    }
-                    fmv_8 = fmv_7;
-                }
-            }
-        } else {
-            if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                      static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - fmv_2)),
-                      static_cast<f64>(0.5f)))) < static_cast<f64>(0.0f))) {
-                f32 fmv_12 = 0.0f;
-                if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                          static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - fmv_2)),
-                          static_cast<f64>(0.5f)))) > static_cast<f64>(1.0f))) {
-                    fmv_12 = static_cast<f32>(std::fma(
-                        static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - fmv_2)),
-                        static_cast<f64>(0.5f)));
-                } else {
-                    fmv_12 = 1.0f;
-                }
-                f32 fmv_14 = 0.0f;
-                (void)fmv_14;
-                if (!(static_cast<f64>(static_cast<f32>(1.0f - fmv_2)) < static_cast<f64>(0.0f))) {
-                    f32 fmv_13 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(1.0f - fmv_2)) >
-                          static_cast<f64>(1.0f))) {
-                        fmv_13 = static_cast<f32>(1.0f - fmv_2);
-                    } else {
-                        fmv_13 = 1.0f;
-                    }
-                    fmv_14 = static_cast<f32>(static_cast<f32>(fres_3 * fmv_12) * fmv_13);
-                } else {
-                    fmv_14 = static_cast<f32>(static_cast<f32>(fres_3 * fmv_12) * 0.0f);
-                }
-            } else {
-                f32 fmv_16 = 0.0f;
-                (void)fmv_16;
-                if (static_cast<f64>(static_cast<f32>(1.0f - fmv_2)) < static_cast<f64>(0.0f)) {
-                    fmv_16 = static_cast<f32>(static_cast<f32>(fres_3 * 0.0f) * 0.0f);
-                } else {
-                    f32 fmv_15 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(1.0f - fmv_2)) >
-                          static_cast<f64>(1.0f))) {
-                        fmv_15 = static_cast<f32>(1.0f - fmv_2);
-                    } else {
-                        fmv_15 = 1.0f;
-                    }
-                    fmv_16 = static_cast<f32>(static_cast<f32>(fres_3 * 0.0f) * fmv_15);
-                }
-            }
-        }
-    } else {
-        f32 fres_19 = botw::abi::call<f32>(0x02c037e4u, detail::addOffset(arg_p0, 0x10), fval_1);
-        if (!(static_cast<f64>(0.0f) < static_cast<f64>(-1.0f))) {
-            if (!(static_cast<f64>(static_cast<f32>(
-                      std::fma(static_cast<f64>(0.399999976f),
-                               static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                               static_cast<f64>(0.600000024f)))) < static_cast<f64>(0.0f))) {
-                f32 fmv_20 = 0.0f;
-                (void)fmv_20;
-                if (!(static_cast<f64>(static_cast<f32>(
-                          std::fma(static_cast<f64>(0.399999976f),
-                                   static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                   static_cast<f64>(0.600000024f)))) > static_cast<f64>(1.0f))) {
-                    fmv_20 =
-                        static_cast<f32>(std::fma(static_cast<f64>(0.399999976f),
-                                                  static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                                  static_cast<f64>(0.600000024f)));
-                } else {
-                    fmv_20 = 1.0f;
-                }
-                f32 fmv_22 = 0.0f;
-                (void)fmv_22;
-                if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                          static_cast<f64>(0.0f), static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                          static_cast<f64>(1.0f)))) < static_cast<f64>(0.0f))) {
-                    f32 fmv_21 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(
-                              std::fma(static_cast<f64>(0.0f),
-                                       static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                       static_cast<f64>(1.0f)))) > static_cast<f64>(1.0f))) {
-                        fmv_21 = static_cast<f32>(
-                            std::fma(static_cast<f64>(0.0f),
-                                     static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                     static_cast<f64>(1.0f)));
-                    } else {
-                        fmv_21 = 1.0f;
-                    }
-                    fmv_22 = fmv_21;
-                } else {
-                    fmv_22 = 0.0f;
-                }
-            } else {
-                f32 fmv_24 = 0.0f;
-                (void)fmv_24;
-                if (static_cast<f64>(static_cast<f32>(std::fma(
-                        static_cast<f64>(0.0f), static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                        static_cast<f64>(1.0f)))) < static_cast<f64>(0.0f)) {
-                    fmv_24 = 0.0f;
-                } else {
-                    f32 fmv_23 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(
-                              std::fma(static_cast<f64>(0.0f),
-                                       static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                       static_cast<f64>(1.0f)))) > static_cast<f64>(1.0f))) {
-                        fmv_23 = static_cast<f32>(
-                            std::fma(static_cast<f64>(0.0f),
-                                     static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                     static_cast<f64>(1.0f)));
-                    } else {
-                        fmv_23 = 1.0f;
-                    }
-                    fmv_24 = fmv_23;
-                }
-            }
-        } else {
-            if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                      static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - -1.0f)),
-                      static_cast<f64>(0.5f)))) < static_cast<f64>(0.0f))) {
-                f32 fmv_28 = 0.0f;
-                if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                          static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - -1.0f)),
-                          static_cast<f64>(0.5f)))) > static_cast<f64>(1.0f))) {
-                    fmv_28 = static_cast<f32>(std::fma(
-                        static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - -1.0f)),
-                        static_cast<f64>(0.5f)));
-                } else {
-                    fmv_28 = 1.0f;
-                }
-                f32 fmv_30 = 0.0f;
-                (void)fmv_30;
-                if (!(static_cast<f64>(static_cast<f32>(1.0f - -1.0f)) < static_cast<f64>(0.0f))) {
-                    f32 fmv_29 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(1.0f - -1.0f)) >
-                          static_cast<f64>(1.0f))) {
-                        fmv_29 = static_cast<f32>(1.0f - -1.0f);
-                    } else {
-                        fmv_29 = 1.0f;
-                    }
-                    fmv_30 = static_cast<f32>(static_cast<f32>(fres_19 * fmv_28) * fmv_29);
-                } else {
-                    fmv_30 = static_cast<f32>(static_cast<f32>(fres_19 * fmv_28) * 0.0f);
-                }
-            } else {
-                f32 fmv_32 = 0.0f;
-                (void)fmv_32;
-                if (static_cast<f64>(static_cast<f32>(1.0f - -1.0f)) < static_cast<f64>(0.0f)) {
-                    fmv_32 = static_cast<f32>(static_cast<f32>(fres_19 * 0.0f) * 0.0f);
-                } else {
-                    f32 fmv_31 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(1.0f - -1.0f)) >
-                          static_cast<f64>(1.0f))) {
-                        fmv_31 = static_cast<f32>(1.0f - -1.0f);
-                    } else {
-                        fmv_31 = 1.0f;
-                    }
-                    fmv_32 = static_cast<f32>(static_cast<f32>(fres_19 * 0.0f) * fmv_31);
-                }
-            }
-        }
+// Volume for a height from -1 to 1: full in the middle, less towards both ends.
+f32 action_helper_02be83b0(void* arg_p0, f32 height) {
+    height = height < -1.0f ? -1.0f : height > 1.0f ? 1.0f : height;
+    const f32 volume = botw::abi::call<f32>(0x02c037e4u, detail::addOffset(arg_p0, 0x10),
+                                            detail::readField<f32>(arg_p0, 0x180));
+    if (0.0f < height) {
+        const f32 left = 1.0f - height;
+        return volume * detail::clampUnit(std::fma(0.5f, left, 0.5f)) * detail::clampUnit(left);
     }
+    const f32 above_bottom = height + 1.0f;
+    return volume * detail::clampUnit(std::fma(0.399999976f, above_bottom, 0.600000024f)) *
+           detail::clampUnit(std::fma(0.0f, above_bottom, 1.0f));
 }
 BOTW_EXPORT(0x02be83b0, &action_helper_02be83b0);
 
-void action_helper_02bf539c(void* arg_p0, f32 arg_f0) {
-    f32 fval_1 = detail::readField<f32>(arg_p0, 0x19c);
-    if (!(static_cast<f64>(arg_f0) < static_cast<f64>(-1.0f))) {
-        f32 fmv_2 = 0.0f;
-        if (!(static_cast<f64>(arg_f0) > static_cast<f64>(1.0f))) {
-            fmv_2 = arg_f0;
-        } else {
-            fmv_2 = 1.0f;
-        }
-        f32 fres_3 = botw::abi::call<f32>(0x02c037e4u, detail::addOffset(arg_p0, 0x10), fval_1);
-        if (!(static_cast<f64>(0.0f) < static_cast<f64>(fmv_2))) {
-            if (!(static_cast<f64>(static_cast<f32>(
-                      std::fma(static_cast<f64>(0.399999976f),
-                               static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                               static_cast<f64>(0.600000024f)))) < static_cast<f64>(0.0f))) {
-                f32 fmv_4 = 0.0f;
-                (void)fmv_4;
-                if (!(static_cast<f64>(static_cast<f32>(
-                          std::fma(static_cast<f64>(0.399999976f),
-                                   static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                   static_cast<f64>(0.600000024f)))) > static_cast<f64>(1.0f))) {
-                    fmv_4 =
-                        static_cast<f32>(std::fma(static_cast<f64>(0.399999976f),
-                                                  static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                                  static_cast<f64>(0.600000024f)));
-                } else {
-                    fmv_4 = 1.0f;
-                }
-                f32 fmv_6 = 0.0f;
-                (void)fmv_6;
-                if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                          static_cast<f64>(0.0f), static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                          static_cast<f64>(1.0f)))) < static_cast<f64>(0.0f))) {
-                    f32 fmv_5 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(
-                              std::fma(static_cast<f64>(0.0f),
-                                       static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                       static_cast<f64>(1.0f)))) > static_cast<f64>(1.0f))) {
-                        fmv_5 = static_cast<f32>(
-                            std::fma(static_cast<f64>(0.0f),
-                                     static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                     static_cast<f64>(1.0f)));
-                    } else {
-                        fmv_5 = 1.0f;
-                    }
-                    fmv_6 = fmv_5;
-                } else {
-                    fmv_6 = 0.0f;
-                }
-            } else {
-                f32 fmv_8 = 0.0f;
-                (void)fmv_8;
-                if (static_cast<f64>(static_cast<f32>(std::fma(
-                        static_cast<f64>(0.0f), static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                        static_cast<f64>(1.0f)))) < static_cast<f64>(0.0f)) {
-                    fmv_8 = 0.0f;
-                } else {
-                    f32 fmv_7 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(
-                              std::fma(static_cast<f64>(0.0f),
-                                       static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                       static_cast<f64>(1.0f)))) > static_cast<f64>(1.0f))) {
-                        fmv_7 = static_cast<f32>(
-                            std::fma(static_cast<f64>(0.0f),
-                                     static_cast<f64>(static_cast<f32>(fmv_2 + 1.0f)),
-                                     static_cast<f64>(1.0f)));
-                    } else {
-                        fmv_7 = 1.0f;
-                    }
-                    fmv_8 = fmv_7;
-                }
-            }
-        } else {
-            if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                      static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - fmv_2)),
-                      static_cast<f64>(0.5f)))) < static_cast<f64>(0.0f))) {
-                f32 fmv_12 = 0.0f;
-                if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                          static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - fmv_2)),
-                          static_cast<f64>(0.5f)))) > static_cast<f64>(1.0f))) {
-                    fmv_12 = static_cast<f32>(std::fma(
-                        static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - fmv_2)),
-                        static_cast<f64>(0.5f)));
-                } else {
-                    fmv_12 = 1.0f;
-                }
-                f32 fmv_14 = 0.0f;
-                (void)fmv_14;
-                if (!(static_cast<f64>(static_cast<f32>(1.0f - fmv_2)) < static_cast<f64>(0.0f))) {
-                    f32 fmv_13 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(1.0f - fmv_2)) >
-                          static_cast<f64>(1.0f))) {
-                        fmv_13 = static_cast<f32>(1.0f - fmv_2);
-                    } else {
-                        fmv_13 = 1.0f;
-                    }
-                    fmv_14 = static_cast<f32>(static_cast<f32>(fres_3 * fmv_12) * fmv_13);
-                } else {
-                    fmv_14 = static_cast<f32>(static_cast<f32>(fres_3 * fmv_12) * 0.0f);
-                }
-            } else {
-                f32 fmv_16 = 0.0f;
-                (void)fmv_16;
-                if (static_cast<f64>(static_cast<f32>(1.0f - fmv_2)) < static_cast<f64>(0.0f)) {
-                    fmv_16 = static_cast<f32>(static_cast<f32>(fres_3 * 0.0f) * 0.0f);
-                } else {
-                    f32 fmv_15 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(1.0f - fmv_2)) >
-                          static_cast<f64>(1.0f))) {
-                        fmv_15 = static_cast<f32>(1.0f - fmv_2);
-                    } else {
-                        fmv_15 = 1.0f;
-                    }
-                    fmv_16 = static_cast<f32>(static_cast<f32>(fres_3 * 0.0f) * fmv_15);
-                }
-            }
-        }
-    } else {
-        f32 fres_19 = botw::abi::call<f32>(0x02c037e4u, detail::addOffset(arg_p0, 0x10), fval_1);
-        if (!(static_cast<f64>(0.0f) < static_cast<f64>(-1.0f))) {
-            if (!(static_cast<f64>(static_cast<f32>(
-                      std::fma(static_cast<f64>(0.399999976f),
-                               static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                               static_cast<f64>(0.600000024f)))) < static_cast<f64>(0.0f))) {
-                f32 fmv_20 = 0.0f;
-                (void)fmv_20;
-                if (!(static_cast<f64>(static_cast<f32>(
-                          std::fma(static_cast<f64>(0.399999976f),
-                                   static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                   static_cast<f64>(0.600000024f)))) > static_cast<f64>(1.0f))) {
-                    fmv_20 =
-                        static_cast<f32>(std::fma(static_cast<f64>(0.399999976f),
-                                                  static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                                  static_cast<f64>(0.600000024f)));
-                } else {
-                    fmv_20 = 1.0f;
-                }
-                f32 fmv_22 = 0.0f;
-                (void)fmv_22;
-                if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                          static_cast<f64>(0.0f), static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                          static_cast<f64>(1.0f)))) < static_cast<f64>(0.0f))) {
-                    f32 fmv_21 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(
-                              std::fma(static_cast<f64>(0.0f),
-                                       static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                       static_cast<f64>(1.0f)))) > static_cast<f64>(1.0f))) {
-                        fmv_21 = static_cast<f32>(
-                            std::fma(static_cast<f64>(0.0f),
-                                     static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                     static_cast<f64>(1.0f)));
-                    } else {
-                        fmv_21 = 1.0f;
-                    }
-                    fmv_22 = fmv_21;
-                } else {
-                    fmv_22 = 0.0f;
-                }
-            } else {
-                f32 fmv_24 = 0.0f;
-                (void)fmv_24;
-                if (static_cast<f64>(static_cast<f32>(std::fma(
-                        static_cast<f64>(0.0f), static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                        static_cast<f64>(1.0f)))) < static_cast<f64>(0.0f)) {
-                    fmv_24 = 0.0f;
-                } else {
-                    f32 fmv_23 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(
-                              std::fma(static_cast<f64>(0.0f),
-                                       static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                       static_cast<f64>(1.0f)))) > static_cast<f64>(1.0f))) {
-                        fmv_23 = static_cast<f32>(
-                            std::fma(static_cast<f64>(0.0f),
-                                     static_cast<f64>(static_cast<f32>(-1.0f + 1.0f)),
-                                     static_cast<f64>(1.0f)));
-                    } else {
-                        fmv_23 = 1.0f;
-                    }
-                    fmv_24 = fmv_23;
-                }
-            }
-        } else {
-            if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                      static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - -1.0f)),
-                      static_cast<f64>(0.5f)))) < static_cast<f64>(0.0f))) {
-                f32 fmv_28 = 0.0f;
-                if (!(static_cast<f64>(static_cast<f32>(std::fma(
-                          static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - -1.0f)),
-                          static_cast<f64>(0.5f)))) > static_cast<f64>(1.0f))) {
-                    fmv_28 = static_cast<f32>(std::fma(
-                        static_cast<f64>(0.5f), static_cast<f64>(static_cast<f32>(1.0f - -1.0f)),
-                        static_cast<f64>(0.5f)));
-                } else {
-                    fmv_28 = 1.0f;
-                }
-                f32 fmv_30 = 0.0f;
-                (void)fmv_30;
-                if (!(static_cast<f64>(static_cast<f32>(1.0f - -1.0f)) < static_cast<f64>(0.0f))) {
-                    f32 fmv_29 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(1.0f - -1.0f)) >
-                          static_cast<f64>(1.0f))) {
-                        fmv_29 = static_cast<f32>(1.0f - -1.0f);
-                    } else {
-                        fmv_29 = 1.0f;
-                    }
-                    fmv_30 = static_cast<f32>(static_cast<f32>(fres_19 * fmv_28) * fmv_29);
-                } else {
-                    fmv_30 = static_cast<f32>(static_cast<f32>(fres_19 * fmv_28) * 0.0f);
-                }
-            } else {
-                f32 fmv_32 = 0.0f;
-                (void)fmv_32;
-                if (static_cast<f64>(static_cast<f32>(1.0f - -1.0f)) < static_cast<f64>(0.0f)) {
-                    fmv_32 = static_cast<f32>(static_cast<f32>(fres_19 * 0.0f) * 0.0f);
-                } else {
-                    f32 fmv_31 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(1.0f - -1.0f)) >
-                          static_cast<f64>(1.0f))) {
-                        fmv_31 = static_cast<f32>(1.0f - -1.0f);
-                    } else {
-                        fmv_31 = 1.0f;
-                    }
-                    fmv_32 = static_cast<f32>(static_cast<f32>(fres_19 * 0.0f) * fmv_31);
-                }
-            }
-        }
+// Volume for a height from -1 to 1: full in the middle, less towards both ends.
+f32 action_helper_02bf539c(void* arg_p0, f32 height) {
+    height = height < -1.0f ? -1.0f : height > 1.0f ? 1.0f : height;
+    const f32 volume = botw::abi::call<f32>(0x02c037e4u, detail::addOffset(arg_p0, 0x10),
+                                            detail::readField<f32>(arg_p0, 0x19c));
+    if (0.0f < height) {
+        const f32 left = 1.0f - height;
+        return volume * detail::clampUnit(std::fma(0.5f, left, 0.5f)) * detail::clampUnit(left);
     }
+    const f32 above_bottom = height + 1.0f;
+    return volume * detail::clampUnit(std::fma(0.399999976f, above_bottom, 0.600000024f)) *
+           detail::clampUnit(std::fma(0.0f, above_bottom, 1.0f));
 }
 BOTW_EXPORT(0x02bf539c, &action_helper_02bf539c);
 
@@ -9169,7 +8180,7 @@ void action_helper_02b9b000(void* arg_p0) {
             }
         } else {
             u32 gval_9 = detail::readGlobal<u32>(0x1047c258u);
-            u32 res_10 = botw::abi::call<u32>(0x0434c300u, arg_p0);
+            u32 res_10 = botw::abi::call<u32>(0x04005070u, arg_p0);
             u32 val_11 = detail::readField<u32>(
                 detail::globalPtr((((res_10 << 2u) & 0xfffffffcu) + 0x10550000u)), -0x5460);
             detail::writeField<u32>(stack_buf.ptr(), 0x8, val_11);
@@ -9181,8 +8192,8 @@ void action_helper_02b9b000(void* arg_p0) {
                 mval_13 = ((gval_9 + 0xc0u) + ((val_12 << 2u) & 0xfffffffcu));
             }
             u32 val_14 = detail::readField<u32>(detail::globalPtr(mval_13), 0x0);
-            (void)detail::readField<f32>(detail::globalPtr(val_14), 0x0);
-            botw::abi::call<void>(0x02034490u, detail::addOffset(arg_p0, 0x118), 150.0f);
+            botw::abi::call<void>(0x02034490u, detail::addOffset(arg_p0, 0x118), 150.0f,
+                                  detail::readField<f32>(detail::globalPtr(val_14), 0x0));
             u8 flag_16 = detail::readField<u8>(arg_p0, 0x1e5);
             if (static_cast<u32>(flag_16) < 0x1u) {
                 detail::writeField<f32>(arg_p0, 0x11c, 0.0f);
@@ -9252,7 +8263,7 @@ void action_helper_02b9b000(void* arg_p0) {
                 }
             } else {
                 u32 gval_28 = detail::readGlobal<u32>(0x1047c258u);
-                u32 res_29 = botw::abi::call<u32>(0x0434c300u, arg_p0);
+                u32 res_29 = botw::abi::call<u32>(0x04005070u, arg_p0);
                 u32 val_30 = detail::readField<u32>(
                     detail::globalPtr((((res_29 << 2u) & 0xfffffffcu) + 0x10550000u)), -0x5460);
                 detail::writeField<u32>(stack_buf.ptr(), 0x8, val_30);
@@ -9264,8 +8275,8 @@ void action_helper_02b9b000(void* arg_p0) {
                     mval_32 = ((gval_28 + 0xc0u) + ((val_31 << 2u) & 0xfffffffcu));
                 }
                 u32 val_33 = detail::readField<u32>(detail::globalPtr(mval_32), 0x0);
-                (void)detail::readField<f32>(detail::globalPtr(val_33), 0x0);
-                botw::abi::call<void>(0x02034490u, detail::addOffset(arg_p0, 0x118), 150.0f);
+                botw::abi::call<void>(0x02034490u, detail::addOffset(arg_p0, 0x118), 150.0f,
+                                      detail::readField<f32>(detail::globalPtr(val_33), 0x0));
                 u8 flag_35 = detail::readField<u8>(arg_p0, 0x1e5);
                 if (static_cast<u32>(flag_35) < 0x1u) {
                     detail::writeField<f32>(arg_p0, 0x11c, 0.0f);
@@ -9326,7 +8337,7 @@ void action_helper_02b9b000(void* arg_p0) {
                 }
             } else {
                 u32 gval_45 = detail::readGlobal<u32>(0x1047c258u);
-                u32 res_46 = botw::abi::call<u32>(0x0434c300u, arg_p0);
+                u32 res_46 = botw::abi::call<u32>(0x04005070u, arg_p0);
                 u32 val_47 = detail::readField<u32>(
                     detail::globalPtr((((res_46 << 2u) & 0xfffffffcu) + 0x10550000u)), -0x5460);
                 detail::writeField<u32>(stack_buf.ptr(), 0x8, val_47);
@@ -9338,8 +8349,8 @@ void action_helper_02b9b000(void* arg_p0) {
                     mval_49 = ((gval_45 + 0xc0u) + ((val_48 << 2u) & 0xfffffffcu));
                 }
                 u32 val_50 = detail::readField<u32>(detail::globalPtr(mval_49), 0x0);
-                (void)detail::readField<f32>(detail::globalPtr(val_50), 0x0);
-                botw::abi::call<void>(0x02034490u, detail::addOffset(arg_p0, 0x118), 150.0f);
+                botw::abi::call<void>(0x02034490u, detail::addOffset(arg_p0, 0x118), 150.0f,
+                                      detail::readField<f32>(detail::globalPtr(val_50), 0x0));
                 u8 flag_52 = detail::readField<u8>(arg_p0, 0x1e5);
                 if (static_cast<u32>(flag_52) < 0x1u) {
                     detail::writeField<f32>(arg_p0, 0x11c, 0.0f);
@@ -9848,7 +8859,7 @@ void action_helper_02103d8c(void* arg_p0) {
             u32 val_23 = detail::readField<u32>(arg_p0, 0x0);
             u32 res_24 = botw::abi::call<u32>(0x0378af4cu, val_23);
             if (!(res_24 == 0x0u)) {
-                botw::abi::call<void>(0x0378b19cu, val_23);
+                botw::abi::call<void>(0x0378b19cu, val_23, 0x0u);
             }
         }
     }
@@ -10072,7 +9083,7 @@ BOTW_EXPORT(0x022e2248, &action_helper_022e2248);
 u32 action_helper_02393060(u32 arg_u0, u32 arg_u1, void* arg_p2, void* arg_p3) {
     (void)arg_u0;
     botw::GuestLocal<detail::LocalStorage<0x40u>> stack_buf{};
-    u32 res_1 = botw::abi::call<u32>(0x02b678a8u, arg_u1, arg_p2, 0x0u, 0x0u, 0x0u);
+    u32 res_1 = botw::abi::call<u32>(0x02b678a8u, arg_u1, arg_p2, 0x0u, 0x0u, 0x0u, 0.5f);
     if (res_1 != 0x0u) {
         return 0x0u;
     } else {
@@ -10084,12 +9095,12 @@ u32 action_helper_02393060(u32 arg_u0, u32 arg_u1, void* arg_p2, void* arg_p3) {
         detail::writeField<u32>(stack_buf.ptr(), 0x8, val_3);
         detail::writeField<u32>(stack_buf.ptr(), 0x10, val_5);
         detail::writeField<f32>(stack_buf.ptr(), 0xc, static_cast<f32>(fval_4 - 6.0f));
-        u32 res_6 = botw::abi::call<u32>(0x02b678a8u, arg_p2,
-                                         detail::addOffset(stack_buf.ptr(), 0x8), 0x0u, 0x0u, 0x0u);
+        u32 res_6 = botw::abi::call<u32>(
+            0x02b678a8u, arg_p2, detail::addOffset(stack_buf.ptr(), 0x8), 0x0u, 0x0u, 0x0u, 0.5f);
         if (res_6 != 0x0u) {
             return 0x0u;
         } else {
-            u32 res_7 = botw::abi::call<u32>(0x02b678a8u, arg_p2, arg_p3, 0x0u, 0x0u, 0x0u);
+            u32 res_7 = botw::abi::call<u32>(0x02b678a8u, arg_p2, arg_p3, 0x0u, 0x0u, 0x0u, 0.5f);
             if (res_7 != 0x0u) {
                 return 0x0u;
             } else {
@@ -10101,8 +9112,9 @@ u32 action_helper_02393060(u32 arg_u0, u32 arg_u1, void* arg_p2, void* arg_p3) {
                 u32 val_11 = detail::readField<u32>(arg_p3, 0x8);
                 detail::writeField<u32>(stack_buf.ptr(), 0x10, val_11);
                 detail::writeField<f32>(stack_buf.ptr(), 0xc, static_cast<f32>(fval_10 - 6.0f));
-                u32 res_12 = botw::abi::call<u32>(
-                    0x02b678a8u, arg_p3, detail::addOffset(stack_buf.ptr(), 0x8), 0x0u, 0x0u, 0x0u);
+                u32 res_12 = botw::abi::call<u32>(0x02b678a8u, arg_p3,
+                                                  detail::addOffset(stack_buf.ptr(), 0x8), 0x0u,
+                                                  0x0u, 0x0u, 0.5f);
                 if (res_12 == 0x0u) {
                     return 0x1u;
                 } else {
@@ -10233,7 +9245,7 @@ u32 action_helper_02289cd4(void* arg_p0, u32 arg_u1, f32 arg_f0) {
         detail::writeField<f32>(stack_buf.ptr(), 0x10, 0.0f);
         detail::writeField<f32>(stack_buf.ptr(), 0x8, 0.0f);
         detail::writeField<f32>(stack_buf.ptr(), 0xc, 0.0f);
-        botw::abi::call<void>(0x0344e6a0u, arg_u1);
+        botw::abi::call<void>(0x0344e6a0u, arg_u1, detail::addOffset(stack_buf.ptr(), 0xcc));
         botw::abi::call<void>(0x03c6fdb4u, detail::addOffset(stack_buf.ptr(), 0xcc),
                               detail::addOffset(stack_buf.ptr(), 0x8),
                               detail::addOffset(stack_buf.ptr(), 0x8));
@@ -10244,7 +9256,7 @@ u32 action_helper_02289cd4(void* arg_p0, u32 arg_u1, f32 arg_f0) {
             stack_buf.ptr(), 0xc,
             static_cast<f32>(std::fma(static_cast<f64>(fval_4), static_cast<f64>(0.5f),
                                       static_cast<f64>(fval_5))));
-        botw::abi::call<void>(0x0344e6a0u, arg_u1);
+        botw::abi::call<void>(0x0344e6a0u, arg_u1, detail::addOffset(stack_buf.ptr(), 0xcc));
         botw::abi::call<void>(0x03c6fdb4u, detail::addOffset(stack_buf.ptr(), 0xcc),
                               detail::addOffset(stack_buf.ptr(), 0x8),
                               detail::addOffset(stack_buf.ptr(), 0x8));
@@ -10270,8 +9282,8 @@ u32 action_helper_02289cd4(void* arg_p0, u32 arg_u1, f32 arg_f0) {
                           detail::addOffset(stack_buf.ptr(), 0x30));
     botw::abi::call<void>(0x034c9e7cu, detail::addOffset(stack_buf.ptr(), 0x34),
                           detail::addOffset(stack_buf.ptr(), 0x8),
-                          detail::addOffset(stack_buf.ptr(), 0x14));
-    u32 res_17 = botw::abi::call<u32>(0x034cc2ccu, detail::addOffset(stack_buf.ptr(), 0x34));
+                          detail::addOffset(stack_buf.ptr(), 0x14), arg_f0);
+    u32 res_17 = botw::abi::call<u32>(0x034cc2ccu, detail::addOffset(stack_buf.ptr(), 0x34), 0x0u);
     botw::abi::call<void>(0x034cc278u, detail::addOffset(stack_buf.ptr(), 0x34), 0x2u);
     return res_17;
 }
@@ -10641,13 +9653,13 @@ BOTW_EXPORT(0x0240bed0, &action_helper_0240bed0);
 
 void action_helper_020e3bec(void* arg_p0) {
     botw::GuestLocal<detail::LocalStorage<0x60u>> stack_buf{};
-    u32 res_1 = botw::abi::call<u32>(0x02c1960cu, arg_p0);
+    u32 res_1 = botw::abi::call<u32>(0x02c1960cu);
     u32 val_2 = detail::readField<u32>(arg_p0, 0x0);
     detail::writeField<u32>(stack_buf.ptr(), 0xc, 0x10263910u);
     u32 val_3 = detail::readField<u32>(detail::globalPtr(res_1), 0x0);
     detail::writeField<u32>(stack_buf.ptr(), 0x8, val_3);
     u32 val_4 = detail::readField<u32>(detail::globalPtr(val_2), 0x3a0);
-    u32 res_5 = botw::abi::call<u32>(0x034bcbbcu, val_4);
+    u32 res_5 = botw::abi::call<u32>(0x034bcbbcu, val_4, detail::addOffset(stack_buf.ptr(), 0x8));
     if (res_5 != 0x0u) {
         u32 val_6 = detail::readField<u32>(arg_p0, 0x10);
         u8 flag_7 = detail::readField<u8>(detail::globalPtr(val_6), 0x0);
@@ -10689,12 +9701,13 @@ void action_helper_020e3bec(void* arg_p0) {
         u32 val_20 = detail::readField<u32>(detail::globalPtr(val_19), 0xf4);
         if (!(mval_18 == 0x0u)) {
             if (!(val_20 == 0x0u)) {
-                botw::abi::call<void>(0x03488a30u, val_20);
+                botw::abi::call<void>(0x03488a30u, val_20,
+                                      detail::addOffset(stack_buf.ptr(), 0x20));
                 u32 val_22 = detail::readField<u32>(arg_p0, 0xe4);
                 botw::abi::call<void>(0x03486cd4u, val_22, detail::addOffset(stack_buf.ptr(), 0x20),
                                       0x1u);
                 u32 val_24 = detail::readField<u32>(arg_p0, 0xe4);
-                botw::abi::call<void>(0x02c199ecu, val_24);
+                botw::abi::call<void>(0x02c199ecu, val_24, 0x0u);
                 u32 val_26 = detail::readField<u32>(arg_p0, 0x0);
                 u32 val_27 = detail::readField<u32>(arg_p0, 0xe4);
                 botw::abi::call<void>(0x02c19d74u, val_27, val_26, 0x0u);
@@ -10709,12 +9722,13 @@ void action_helper_020e3bec(void* arg_p0) {
         u32 val_33 = detail::readField<u32>(detail::globalPtr(val_32), 0xf4);
         if (!(val_31 == 0x0u)) {
             if (!(val_33 == 0x0u)) {
-                botw::abi::call<void>(0x03488a30u, val_33);
+                botw::abi::call<void>(0x03488a30u, val_33,
+                                      detail::addOffset(stack_buf.ptr(), 0x20));
                 u32 val_35 = detail::readField<u32>(arg_p0, 0xe4);
                 botw::abi::call<void>(0x03486cd4u, val_35, detail::addOffset(stack_buf.ptr(), 0x20),
                                       0x1u);
                 u32 val_37 = detail::readField<u32>(arg_p0, 0xe4);
-                botw::abi::call<void>(0x02c199ecu, val_37);
+                botw::abi::call<void>(0x02c199ecu, val_37, 0x0u);
                 u32 val_39 = detail::readField<u32>(arg_p0, 0x0);
                 u32 val_40 = detail::readField<u32>(arg_p0, 0xe4);
                 botw::abi::call<void>(0x02c19d74u, val_40, val_39, 0x0u);
@@ -11001,7 +10015,8 @@ void action_helper_0233ad30(void* arg_p0) {
                 if (!(val_16 == 0x0u)) {
                     u32 val_17 = detail::readField<u32>(detail::globalPtr(val_16), 0xb34);
                     if (!(((val_17 >> 27u) & 0x1u) == 0x0u)) {
-                        botw::abi::call<void>(0x0344a890u, res_15);
+                        botw::abi::call<void>(0x0344a890u, res_15,
+                                              detail::addOffset(stack_buf.ptr(), 0x2c));
                         u32 val_19 = detail::readField<u32>(stack_buf.ptr(), 0x30);
                         u32 val_20 = detail::readField<u32>(arg_p0, 0x1c);
                         detail::writeField<u32>(stack_buf.ptr(), 0x18, val_19);
@@ -11053,10 +10068,11 @@ void action_helper_02429234(void* arg_p0, void* arg_p1, void* arg_p2, void* arg_
     } else {
         u32 val_10 = detail::readField<u32>(detail::globalPtr(mval_3), 0x0);
         u32 res_11 = botw::abi::call<u32>(0x0378d87cu, val_10);
-        (void)detail::readField<u8>(detail::globalPtr(mval_3), 0x8);
         u32 val_13 = detail::readField<u32>(detail::globalPtr(mval_3), 0x0);
         u32 val_14 = detail::readField<u32>(detail::globalPtr(mval_3), 0x4);
-        u32 res_15 = botw::abi::call<u32>(0x0378d8dcu, val_13, val_14);
+        u32 res_15 = botw::abi::call<u32>(
+            0x0378d8dcu, val_13, val_14,
+            static_cast<u32>(detail::readField<u8>(detail::globalPtr(mval_3), 0x8)));
         if (!(res_15 == 0x0u)) {
             u32 gval_16 = detail::readGlobal<u32>(0x10485cd8u);
             if (!(gval_16 != 0x0u)) {
@@ -11121,7 +10137,9 @@ u32 action_helper_02bc6910(void* arg_p0) {
                 (void)detail::readField<u8>(detail::globalPtr((res_1 + 0x550u)), 0x220);
                 u32 val_9 = detail::readField<u32>(detail::globalPtr((res_1 + 0x550u)), 0x218);
                 u32 val_10 = detail::readField<u32>(detail::globalPtr((res_1 + 0x550u)), 0x21c);
-                u32 res_11 = botw::abi::call<u32>(0x0378d8dcu, val_9, val_10);
+                u32 res_11 = botw::abi::call<u32>(
+                    0x0378d8dcu, val_9, val_10,
+                    static_cast<u32>(detail::readField<u8>(detail::globalPtr(res_1), 0x770)));
                 if (!(res_11 == 0x0u)) {
                     u32 gval_12 = detail::readGlobal<u32>(0x10485cd8u);
                     if (!(gval_12 != 0x0u)) {
@@ -11188,7 +10206,8 @@ void action_helper_02bcc8c4(void* arg_p0, void* arg_p1) {
                 mval_7 =
                     (((res_4 + 0x550u) + 0x6a0u) + static_cast<u32>(static_cast<s32>(val_6) * 132));
             }
-            u32 res_8 = botw::abi::call<u32>(0x02c0e5d8u, mval_7);
+            u32 res_8 =
+                botw::abi::call<u32>(0x02c0e5d8u, mval_7, detail::addOffset(stack_buf.ptr(), 0x2c));
             if (res_8 == 0x0u) {
                 botw::abi::call<void>(0x02bcbbe8u, arg_p0, arg_p1);
                 return;
@@ -11242,22 +10261,23 @@ void action_helper_021217d0(void* arg_p0) {
     u32 val_2 = detail::readField<u32>(detail::globalPtr(val_1), 0x394);
     u32 res_3 = botw::abi::call<u32>(0x02121708u, arg_p0);
     if (res_3 == 0x0u) {
-        botw::abi::call<void>(0x03713120u, val_2, 0x42u, 0x17u);
+        botw::abi::call<void>(0x03713120u, val_2, 0x42u, 0x17u, 0x0u, 0x0u);
         botw::abi::call<void>(0x037946f0u, arg_p0, 0x10027238u, 0x0u, 0x0u, 0x0u, -1.0f);
         return;
     } else {
-        botw::abi::call<void>(0x03713120u, val_2, 0x42u, 0x17u);
+        botw::abi::call<void>(0x03713120u, val_2, 0x42u, 0x17u, 0x1u, 0x0u);
         botw::abi::call<void>(0x037946f0u, arg_p0, 0x10027238u, 0x0u, 0x0u, 0x0u, -1.0f);
         detail::writeField<u8>(stack_buf.ptr(), 0x8, static_cast<u8>(0x0u));
         detail::writeField<u8>(stack_buf.ptr(), 0x10, static_cast<u8>(0x0u));
         detail::writeField<u32>(stack_buf.ptr(), 0xc, 0x0u);
         botw::abi::call<void>(0x02d41c94u, detail::addOffset(stack_buf.ptr(), 0x8));
-        botw::abi::call<void>(0x02d3d268u, detail::addOffset(stack_buf.ptr(), 0x8));
+        const f32 result =
+            botw::abi::call<f32>(0x02d3d268u, detail::addOffset(stack_buf.ptr(), 0x8));
         botw::abi::call<void>(0x031f9d70u, detail::addOffset(stack_buf.ptr(), 0x8), 0x2u);
         detail::writeField<u32>(stack_buf.ptr(), 0x14, 0xffffu);
         detail::writeField<u32>(stack_buf.ptr(), 0x18, 0x3715ea8u);
         botw::abi::call<void>(0x0370e720u, val_2, 0x0u, 0x0u,
-                              detail::addOffset(stack_buf.ptr(), 0x14));
+                              detail::addOffset(stack_buf.ptr(), 0x14), result);
         return;
     }
 }
@@ -11269,22 +10289,23 @@ void action_helper_02122710(void* arg_p0) {
     u32 val_2 = detail::readField<u32>(detail::globalPtr(val_1), 0x394);
     u32 res_3 = botw::abi::call<u32>(0x02122648u, arg_p0);
     if (res_3 == 0x0u) {
-        botw::abi::call<void>(0x03713120u, val_2, 0x42u, 0x17u);
+        botw::abi::call<void>(0x03713120u, val_2, 0x42u, 0x17u, 0x0u, 0x0u);
         botw::abi::call<void>(0x037946f0u, arg_p0, 0x100275a8u, 0x0u, 0x0u, 0x0u, -1.0f);
         return;
     } else {
-        botw::abi::call<void>(0x03713120u, val_2, 0x42u, 0x17u);
+        botw::abi::call<void>(0x03713120u, val_2, 0x42u, 0x17u, 0x1u, 0x0u);
         botw::abi::call<void>(0x037946f0u, arg_p0, 0x100275a8u, 0x0u, 0x0u, 0x0u, -1.0f);
         detail::writeField<u8>(stack_buf.ptr(), 0x8, static_cast<u8>(0x0u));
         detail::writeField<u8>(stack_buf.ptr(), 0x10, static_cast<u8>(0x0u));
         detail::writeField<u32>(stack_buf.ptr(), 0xc, 0x0u);
         botw::abi::call<void>(0x02d41c94u, detail::addOffset(stack_buf.ptr(), 0x8));
-        botw::abi::call<void>(0x02d3d268u, detail::addOffset(stack_buf.ptr(), 0x8));
+        const f32 result =
+            botw::abi::call<f32>(0x02d3d268u, detail::addOffset(stack_buf.ptr(), 0x8));
         botw::abi::call<void>(0x031f9d70u, detail::addOffset(stack_buf.ptr(), 0x8), 0x2u);
         detail::writeField<u32>(stack_buf.ptr(), 0x14, 0xffffu);
         detail::writeField<u32>(stack_buf.ptr(), 0x18, 0x3715ea8u);
         botw::abi::call<void>(0x0370e720u, val_2, 0x0u, 0x0u,
-                              detail::addOffset(stack_buf.ptr(), 0x14));
+                              detail::addOffset(stack_buf.ptr(), 0x14), result);
         return;
     }
 }
@@ -11701,12 +10722,12 @@ void action_helper_023b7358(void* arg_p0) {
     f32 fval_4 = detail::readField<f32>(detail::globalPtr(val_3), 0x0);
     botw::abi::call<void>(0x023b7308u, arg_p0, fval_4);
     u32 val_5 = detail::readField<u32>(arg_p0, 0x1c);
-    (void)detail::readField<f32>(detail::globalPtr(val_5), 0x0);
     u32 val_7 = detail::readField<u32>(arg_p0, 0x0);
     u32 val_8 = detail::readField<u32>(arg_p0, 0x20);
-    (void)detail::readField<f32>(detail::globalPtr(val_8), 0x0);
-    (void)detail::readField<u32>(arg_p0, 0x24);
-    botw::abi::call<void>(0x02956254u, detail::addOffset(stack_buf.ptr(), 0x8), val_7);
+    botw::abi::call<void>(0x02956254u, detail::addOffset(stack_buf.ptr(), 0x8), val_7,
+                          detail::readField<u32>(arg_p0, 0x24), 0x0u,
+                          detail::readField<f32>(detail::globalPtr(val_8), 0x0),
+                          detail::readField<f32>(detail::globalPtr(val_5), 0x0) / 900.0f);
     f32 fval_12 = detail::readField<f32>(stack_buf.ptr(), 0xc);
     f32 fval_13 = detail::readField<f32>(stack_buf.ptr(), 0x8);
     f32 fval_14 = detail::readField<f32>(stack_buf.ptr(), 0x10);
@@ -11903,16 +10924,18 @@ void action_helper_02baff00(void* arg_p0) {
     if (val_1 == 0xffffffffu) {
         botw::abi::call<void>(0x031f9dc0u, detail::addOffset(stack_buf.ptr(), 0x8), 0x0u);
         detail::writeField<u32>(stack_buf.ptr(), 0x14, 0x3000001u);
-        botw::abi::call<void>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
-        botw::abi::call<void>(0x030e9a28u, arg_p0);
+        auto* receiver =
+            botw::abi::call<void*>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
+        botw::abi::call<void>(0x030e9a28u, arg_p0, receiver,
+                              detail::addOffset(stack_buf.ptr(), 0x14), 0x0u);
         botw::abi::call<void>(0x031f9d70u, detail::addOffset(stack_buf.ptr(), 0x8), 0x2u);
     } else {
         u32 val_5 = detail::readField<u32>(arg_p0, 0xdc);
         u32 res_6 = botw::abi::call<u32>(0x0378d87cu, val_5);
-        (void)detail::readField<u8>(arg_p0, 0xe4);
         u32 val_8 = detail::readField<u32>(arg_p0, 0xdc);
         u32 val_9 = detail::readField<u32>(arg_p0, 0xe0);
-        u32 res_10 = botw::abi::call<u32>(0x0378d8dcu, val_8, val_9);
+        u32 res_10 = botw::abi::call<u32>(0x0378d8dcu, val_8, val_9,
+                                          static_cast<u32>(detail::readField<u8>(arg_p0, 0xe4)));
         if (!(res_10 == 0x0u)) {
             u32 gval_11 = detail::readGlobal<u32>(0x10485cd8u);
             if (!(gval_11 != 0x0u)) {
@@ -11930,14 +10953,18 @@ void action_helper_02baff00(void* arg_p0) {
         }
         if (res_6 == 0x0u) {
             detail::writeField<u32>(stack_buf.ptr(), 0x14, 0x3000001u);
-            botw::abi::call<void>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
-            botw::abi::call<void>(0x030e9a28u, arg_p0);
+            auto* receiver =
+                botw::abi::call<void*>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
+            botw::abi::call<void>(0x030e9a28u, arg_p0, receiver,
+                                  detail::addOffset(stack_buf.ptr(), 0x14), 0x0u);
             botw::abi::call<void>(0x031f9d70u, detail::addOffset(stack_buf.ptr(), 0x8), 0x2u);
         } else {
             botw::abi::call<void>(0x030bb69cu, res_6);
             detail::writeField<u32>(stack_buf.ptr(), 0x14, 0x3000001u);
-            botw::abi::call<void>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
-            botw::abi::call<void>(0x030e9a28u, arg_p0);
+            auto* receiver =
+                botw::abi::call<void*>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
+            botw::abi::call<void>(0x030e9a28u, arg_p0, receiver,
+                                  detail::addOffset(stack_buf.ptr(), 0x14), 0x0u);
             botw::abi::call<void>(0x031f9d70u, detail::addOffset(stack_buf.ptr(), 0x8), 0x2u);
         }
     }
@@ -11963,10 +10990,10 @@ void action_helper_02182aac(void* arg_p0) {
         } else {
             u32 val_7 = detail::readField<u32>(arg_p0, 0x18);
             u32 res_8 = botw::abi::call<u32>(0x0378d87cu, val_7);
-            (void)detail::readField<u8>(arg_p0, 0x20);
             u32 val_10 = detail::readField<u32>(arg_p0, 0x18);
             u32 val_11 = detail::readField<u32>(arg_p0, 0x1c);
-            u32 res_12 = botw::abi::call<u32>(0x0378d8dcu, val_10, val_11);
+            u32 res_12 = botw::abi::call<u32>(
+                0x0378d8dcu, val_10, val_11, static_cast<u32>(detail::readField<u8>(arg_p0, 0x20)));
             if (!(res_12 == 0x0u)) {
                 u32 gval_13 = detail::readGlobal<u32>(0x10485cd8u);
                 if (!(gval_13 != 0x0u)) {
@@ -12025,10 +11052,10 @@ void action_helper_02102104(void* arg_p0) {
         } else {
             u32 val_6 = detail::readField<u32>(arg_p0, 0x10);
             u32 res_7 = botw::abi::call<u32>(0x0378d87cu, val_6);
-            (void)detail::readField<u8>(arg_p0, 0x18);
             u32 val_9 = detail::readField<u32>(arg_p0, 0x10);
             u32 val_10 = detail::readField<u32>(arg_p0, 0x14);
-            u32 res_11 = botw::abi::call<u32>(0x0378d8dcu, val_9, val_10);
+            u32 res_11 = botw::abi::call<u32>(
+                0x0378d8dcu, val_9, val_10, static_cast<u32>(detail::readField<u8>(arg_p0, 0x18)));
             if (!(res_11 == 0x0u)) {
                 u32 gval_12 = detail::readGlobal<u32>(0x10485cd8u);
                 if (!(gval_12 != 0x0u)) {
@@ -12058,7 +11085,7 @@ void action_helper_02102104(void* arg_p0) {
     }
     botw::abi::call<void>(0x02101dd4u, arg_p0, 0x0u);
     botw::abi::call<void>(0x0378da14u, detail::addOffset(arg_p0, 0x6c));
-    botw::abi::call<void>(0x02101f7cu, arg_p0);
+    botw::abi::call<void>(0x02101f7cu, arg_p0, 0x0u);
 }
 BOTW_EXPORT(0x02102104, &action_helper_02102104);
 
@@ -12103,7 +11130,7 @@ void action_helper_02126a5c(void* arg_p0) {
     if (!(mval_9 == 0x0u)) {
         u32 res_10 = detail::vcallAt<u32>(detail::globalPtr(mval_9), 0xe8, 0xc, 0x10485cdcu);
         if (!(res_10 == 0x0u)) {
-            botw::abi::call<void>(0x0378dce8u, detail::addOffset(arg_p0, 0x18), mval_9);
+            botw::abi::call<void>(0x0378dce8u, detail::addOffset(arg_p0, 0x18), mval_9, 0x0u);
             detail::vcallWithThis<void>(arg_p0, 0x2c, 0x54, detail::addOffset(arg_p0, 0x18),
                                         detail::addOffset(arg_p0, 0x18));
             u32 val_13 = detail::readField<u32>(arg_p0, 0x10);
@@ -12627,20 +11654,19 @@ void action_helper_0236668c(void* arg_p0) {
         detail::writeField<u32>(stack_buf.ptr(), 0x24, val_11);
         detail::writeField<u32>(stack_buf.ptr(), 0x2c, val_14);
         f32 fres_15 = botw::abi::call<f32>(0x03c6fd44u, detail::addOffset(arg_p0, 0x20),
-                                           detail::addOffset(stack_buf.ptr(), 0x24), fres_7);
+                                           detail::addOffset(stack_buf.ptr(), 0x24));
         u32 val_16 = detail::readField<u32>(arg_p0, 0x10);
         if (!(static_cast<f64>(static_cast<f32>(fres_7 - fres_15)) < static_cast<f64>(0.0f))) {
-            if (!(static_cast<f64>(static_cast<f32>(fres_7 - fres_15)) >
-                  static_cast<f64>(fres_7))) {
-            } else {
-            }
+            const f32 left = fres_7 - fres_15;
+
             u32 val_18 = detail::readField<u32>(arg_p0, 0x14);
             detail::writeField<u32>(stack_buf.ptr(), 0x1c, 0xffffu);
             detail::writeField<u32>(stack_buf.ptr(), 0x20, 0x3716258u);
             u32 val_19 = detail::readField<u32>(detail::globalPtr(val_16), 0x0);
             u32 val_20 = detail::readField<u32>(detail::globalPtr(val_18), 0x0);
             botw::abi::call<void>(0x0370e720u, val_2, val_19, val_20,
-                                  detail::addOffset(stack_buf.ptr(), 0x1c));
+                                  detail::addOffset(stack_buf.ptr(), 0x1c),
+                                  left > fres_7 ? fres_7 : left);
         } else {
             u32 val_21 = detail::readField<u32>(arg_p0, 0x14);
             detail::writeField<u32>(stack_buf.ptr(), 0x1c, 0xffffu);
@@ -12648,7 +11674,7 @@ void action_helper_0236668c(void* arg_p0) {
             u32 val_22 = detail::readField<u32>(detail::globalPtr(val_16), 0x0);
             u32 val_23 = detail::readField<u32>(detail::globalPtr(val_21), 0x0);
             botw::abi::call<void>(0x0370e720u, val_2, val_22, val_23,
-                                  detail::addOffset(stack_buf.ptr(), 0x1c));
+                                  detail::addOffset(stack_buf.ptr(), 0x1c), 0.0f);
         }
     }
 }
@@ -12727,7 +11753,7 @@ void action_helper_0325fbec(void* arg_p0) {
                 if (!(res_5 == 0x0u)) {
                     u32 val_6 = detail::readField<u32>(arg_p0, 0x10);
                     if (!(val_6 == 0x0u)) {
-                        botw::abi::call<void>(0x0378dce8u, val_6, res_5);
+                        botw::abi::call<void>(0x0378dce8u, val_6, res_5, 0x0u);
                         detail::vcallAt<void>(detail::globalPtr(val_6), 0x14, 0x54, val_6);
                     }
                 }
@@ -13101,52 +12127,25 @@ u32 action_helper_022950a0(void* arg_p0) {
 }
 BOTW_EXPORT(0x022950a0, &action_helper_022950a0);
 
-void action_helper_0237b8c8(void* arg_p0) {
-    botw::GuestLocal<detail::LocalStorage<0x60u>> stack_buf{};
-    u32 val_1 = detail::readField<u32>(arg_p0, 0x2c);
-    u8 gflag_2 = detail::readGlobal<u8>(0x10263a00u);
-    u8 flag_3 = detail::readField<u8>(detail::globalPtr(val_1), 0x0);
-    if (static_cast<u32>(flag_3) == static_cast<u32>(gflag_2)) {
-    } else {
-        u8 flag_4 = detail::readField<u8>(arg_p0, 0x34);
-        if (static_cast<u32>(flag_4) == 0x0u) {
-        } else {
-            u32 val_5 = detail::readField<u32>(arg_p0, 0x0);
-            u32 val_6 = detail::readField<u32>(detail::globalPtr(val_5), 0x394);
-            if (val_6 == 0x0u) {
-            } else {
-                detail::writeField<u32>(stack_buf.ptr(), 0x8, 0xffffu);
-                detail::writeField<u32>(stack_buf.ptr(), 0xc, 0x3715f50u);
-                f32 fres_7 = botw::abi::call<f32>(0x03712cfcu, val_6, 0x0u, 0x0u,
-                                                  detail::addOffset(stack_buf.ptr(), 0x8));
-                detail::writeField<u32>(stack_buf.ptr(), 0x10, 0xffffu);
-                detail::writeField<u32>(stack_buf.ptr(), 0x14, 0x37162d8u);
-                f32 fres_8 = botw::abi::call<f32>(0x03712cfcu, val_6, 0x0u, 0x0u,
-                                                  detail::addOffset(stack_buf.ptr(), 0x10));
-                f32 fmv_12 = 0.0f;
-                (void)fmv_12;
-                if (!(static_cast<f64>(fres_7) > static_cast<f64>(0.0f))) {
-                    fmv_12 = 1.0f;
-                } else {
-                    f32 fmv_11 = 0.0f;
-                    if (!(static_cast<f64>(static_cast<f32>(fres_8 / fres_7)) <
-                          static_cast<f64>(0.0f))) {
-                        f32 fmv_9 = 0.0f;
-                        if (!(static_cast<f64>(static_cast<f32>(fres_8 / fres_7)) >
-                              static_cast<f64>(1.0f))) {
-                            fmv_9 = static_cast<f32>(fres_8 / fres_7);
-                        } else {
-                            fmv_9 = 1.0f;
-                        }
-                        fmv_11 = static_cast<f32>(1.0f - fmv_9);
-                    } else {
-                        fmv_11 = static_cast<f32>(1.0f - 0.0f);
-                    }
-                    fmv_12 = fmv_11;
-                }
-            }
-        }
-    }
+// Part of the current animation that is still to come, from 1 to 0.
+f32 action_helper_0237b8c8(void* arg_p0) {
+    const u32 name = detail::readField<u32>(arg_p0, 0x2c);
+    if (detail::readField<u8>(detail::globalPtr(name), 0x0) == detail::readGlobal<u8>(0x10263a00u))
+        return 0.0f;
+    if (detail::readField<u8>(arg_p0, 0x34) == 0u)
+        return 1.0f;
+    const u32 anim =
+        detail::readField<u32>(detail::globalPtr(detail::readField<u32>(arg_p0, 0x0)), 0x394);
+    if (anim == 0u)
+        return 1.0f;
+    botw::GuestLocal<std::array<be<u32>, 2>> get_length(
+        std::array<be<u32>, 2>{0xffffu, 0x3715f50u});
+    const f32 length = botw::abi::call<f32>(0x03712cfcu, anim, 0u, 0u, get_length.ptr());
+    botw::GuestLocal<std::array<be<u32>, 2>> get_frame(std::array<be<u32>, 2>{0xffffu, 0x37162d8u});
+    const f32 frame = botw::abi::call<f32>(0x03712cfcu, anim, 0u, 0u, get_frame.ptr());
+    if (!(length > 0.0f))
+        return 1.0f;
+    return 1.0f - detail::clampUnit(frame / length);
 }
 BOTW_EXPORT(0x0237b8c8, &action_helper_0237b8c8);
 
@@ -13348,9 +12347,10 @@ void action_helper_023e8348(void* arg_p0) {
     u32 val_15 = detail::readField<u32>(arg_p0, 0x0);
     u32 val_16 = detail::readField<u32>(detail::globalPtr(val_15), 0x394);
     if (!(val_16 == 0x0u)) {
-        (void)detail::readField<f32>(stack_buf.ptr(), 0x20);
-        (void)detail::readField<f32>(stack_buf.ptr(), 0x28);
-        botw::abi::call<void>(0x03713060u, val_16, 0x9u);
+        botw::abi::call<void>(0x03713060u, val_16, 0x9u,
+                              (detail::readField<f32>(stack_buf.ptr(), 0x20) * 57.295776f) *
+                                  detail::readField<f32>(stack_buf.ptr(), 0x28),
+                              0x0u);
     }
 }
 BOTW_EXPORT(0x023e8348, &action_helper_023e8348);

@@ -72,7 +72,7 @@ bool PlayerWallSlip::isFinished() const {
         return true;
     }
     u32 val_2 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-    u32 res_3 = botw::abi::call<u32>(0x0370e3bcu, val_2);
+    u32 res_3 = botw::abi::call<u32>(0x0370e3bcu, val_2, 0x0u, 0x0u);
     if (res_3 == 0) {
         return false;
     }

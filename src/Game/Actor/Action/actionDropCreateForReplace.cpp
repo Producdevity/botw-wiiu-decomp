@@ -45,7 +45,7 @@ void DropCreateForReplace::calc_() {
     }
     if (auto* mgr =
             detail::ptrOf(*reinterpret_cast<const gptr<void>*>(detail::globalPtr(0x1046ca70u)));
-        mgr && botw::abi::call<u32>(0x0310bf78u, mgr) != 0) {
+        mgr && botw::abi::call<u32>(0x0310bf78u, mgr, detail::ptrOf(mActor)) != 0) {
         auto* ctrl = detail::vcallAt<DropCtrlView*>(detail::ptrOf(mActor), 0xe8, 0x43c);
         ctrl->mTimer = 0;
     }

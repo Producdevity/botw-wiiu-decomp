@@ -70,7 +70,7 @@ void PlayerPullSword::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x02d49c94u, detail::readGlobalPtr(0x10463f38u));
     player->mPullTimer = 0;
     botw::GuestLocal<be<s32>> flag(1);
-    botw::abi::call<void>(0x02de35dcu, detail::readGlobalPtr(0x104640d8u), flag.ptr());
+    botw::abi::call<void>(0x02de35dcu, detail::readGlobalPtr(0x104640d8u), flag.ptr(), 0x1u);
 }
 
 void PlayerPullSword::leave_() {

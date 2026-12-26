@@ -40,8 +40,8 @@ void PlayerGuardBreak::enter_(ksys::act::ai::InlineParamPack* params) {
     if (((static_cast<u32>(player->mFlags83c) >> 3) & 1u) == 0) {
         if (botw::abi::call<u32>(0x02d955e8u, player) != 0)
             botw::abi::call<void>(0x02d98a3cu, detail::ptrOf(mActor));
-        botw::abi::call<void>(0x02d955ccu, detail::ptrOf(mActor));
     }
+    botw::abi::call<void>(0x02d955ccu, detail::ptrOf(mActor));
     player = reinterpret_cast<GuardBreakPlayerView*>(detail::ptrOf(mActor));
     botw::GuestLocal<be<u32>> jump_flags;
     botw::abi::call<void>(0x02d5a5d8u, player, jump_flags.ptr());

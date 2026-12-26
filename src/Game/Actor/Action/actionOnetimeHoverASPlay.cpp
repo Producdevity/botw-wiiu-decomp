@@ -38,7 +38,7 @@ void OnetimeHoverASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void OnetimeHoverASPlay::calc_() {
     botw::abi::call<void>(0x022a01fcu, this);
-    u32 res_1 = botw::abi::call<u32>(0x03794838u, this);
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
     if (res_1 == 0) {
         return;
     }
@@ -46,7 +46,7 @@ void OnetimeHoverASPlay::calc_() {
 }
 
 bool OnetimeHoverASPlay::isFinished() const {
-    return botw::abi::tail_call<bool>(0x03794838u, this);
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
 }
 
 BOTW_EXPORT(0x02343eb4, &OnetimeHoverASPlay::enter_);

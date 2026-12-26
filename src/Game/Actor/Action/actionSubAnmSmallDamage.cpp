@@ -47,7 +47,9 @@ void SubAnmSmallDamage::leave_() {
     botw::abi::call<void>(0x037946f0u, this, val_4, 0u, 0u, val_5, -1.0f);
 }
 
-bool SubAnmSmallDamage::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+bool SubAnmSmallDamage::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
+}
 
 BOTW_EXPORT(0x024048d0, &SubAnmSmallDamage::enter_);
 BOTW_EXPORT(0x02404938, &SubAnmSmallDamage::leave_);

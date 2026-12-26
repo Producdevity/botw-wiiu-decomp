@@ -3,6 +3,8 @@
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionMath.h"
 
+#include <cmath>
+
 namespace uking::action {
 
 bool TargetCircleMoveKeepDist::checkDerivedRuntimeTypeInfo(
@@ -24,7 +26,7 @@ void TargetCircleMoveKeepDist::enter_(ksys::act::ai::InlineParamPack* params) {
     void* actor = detail::ptrOf(mActor);
     const f32 dz = detail::readField<f32>(target_pos, 0x08) - detail::readField<f32>(actor, 0x224);
     const f32 dx = detail::readField<f32>(target_pos, 0x00) - detail::readField<f32>(actor, 0x204);
-    const f32 dist_sq = dx * dx + dz * dz;
+    const f32 dist_sq = std::fma(dx, dx, dz * dz);
     f32 scale = detail::readGlobal<f32>(0x100b013cu);
     if (dist_sq > scale)
         scale = detail::rsqrtFast(dist_sq);

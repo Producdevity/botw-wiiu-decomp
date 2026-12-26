@@ -17,7 +17,7 @@ bool ChangePosture::checkDerivedRuntimeTypeInfo(
 
 bool ChangePosture::oneShot_() {
     u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-    botw::abi::call<void>(0x0370ee34u, val_1, 0x3bu, &mPosture_d);
+    botw::abi::call<void>(0x0370ee34u, val_1, 0x3bu, &mPosture_d, 0x0u);
     return true;
 }
 

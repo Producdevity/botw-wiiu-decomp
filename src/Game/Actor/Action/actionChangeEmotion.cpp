@@ -24,13 +24,13 @@ bool ChangeEmotion::oneShot_() {
     u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsOnlyFace_d), 0x0);
     if (val_1 != 0) {
         u32 val_2 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-        botw::abi::call<void>(0x0370ee34u, val_2, 0x38u, &mEmotionType_d);
+        botw::abi::call<void>(0x0370ee34u, val_2, 0x38u, &mEmotionType_d, 0x0u);
         return true;
     }
     u32 val_3 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-    botw::abi::call<void>(0x0370ee34u, val_3, 0x37u, &mEmotionType_d);
+    botw::abi::call<void>(0x0370ee34u, val_3, 0x37u, &mEmotionType_d, 0x0u);
     u32 val_4 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-    botw::abi::call<void>(0x0370ee34u, val_4, 0x38u, &mEmotionType_d);
+    botw::abi::call<void>(0x0370ee34u, val_4, 0x38u, &mEmotionType_d, 0x0u);
     return true;
 }
 

@@ -31,7 +31,7 @@ void SetRequestAttention::enter_(ksys::act::ai::InlineParamPack* params) {
     u8 val_2 = detail::readField<u8>(detail::ptrOf(mIsAll_s), 0x0);
     if (val_1 == 0) {
         if (val_2 == 0) {
-            botw::abi::call<void>(0x0339bd38u, detail::ptrOf(mActor));
+            botw::abi::call<void>(0x0339bd38u, detail::ptrOf(mActor), &mAttName_s);
             detail::setFinished(this);
             return;
         } else {
@@ -41,7 +41,7 @@ void SetRequestAttention::enter_(ksys::act::ai::InlineParamPack* params) {
         }
     } else {
         if (val_2 == 0) {
-            botw::abi::call<void>(0x0339bd18u, detail::ptrOf(mActor));
+            botw::abi::call<void>(0x0339bd18u, detail::ptrOf(mActor), &mAttName_s);
             detail::setFinished(this);
             return;
         } else {

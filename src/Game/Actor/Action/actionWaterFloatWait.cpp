@@ -46,7 +46,7 @@ void WaterFloatWait::calc_() {
         return;
     } else {
         u32 val_4 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-        u32 res_5 = botw::abi::call<u32>(0x0370e3bcu, val_4);
+        u32 res_5 = botw::abi::call<u32>(0x0370e3bcu, val_4, 0x0u, 0x0u);
         if (res_5 != 0) {
             detail::setFinished(this);
             return;

@@ -38,8 +38,9 @@ bool DemoChangeEntityNoHit::oneShot_() {
                     botw::GuestLocal<be<u32>> mode(0x13u);
                     botw::abi::call<void>(0x03487360u, elem, mode.ptr());
                 }
-                if (static_cast<u32>(*rawPtr(mSetMotionType_s)) < 3u)
-                    botw::abi::call<void>(0x03489294u, elem);
+                const u32 motion_type = *rawPtr(mSetMotionType_s);
+                if (motion_type < 3u)
+                    botw::abi::call<void>(0x03489294u, elem, motion_type);
             }
             count = detail::readField<s32>(list, 0x0c);
         }

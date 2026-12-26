@@ -36,7 +36,7 @@ bool UpdateDataByGetDemoAction::oneShot_() {
                                           detail::fieldPtr(detail::ptrOf(mActor), 0x4));
                     return true;
                 } else {
-                    u32 res_4 = botw::abi::call<u32>(0x03394870u, res_1);
+                    u32 res_4 = botw::abi::call<u32>(0x03394870u, res_1, 0x4abb738eu);
                     if (res_4 == 0) {
                         botw::abi::call<void>(0x0339c378u, detail::ptrOf(mActor),
                                               detail::fieldPtr(detail::ptrOf(mActor), 0x4));
@@ -69,7 +69,7 @@ bool UpdateDataByGetDemoAction::oneShot_() {
                                           detail::fieldPtr(detail::ptrOf(mActor), 0x4));
                     return true;
                 } else {
-                    u32 res_6 = botw::abi::call<u32>(0x03394870u, res_1);
+                    u32 res_6 = botw::abi::call<u32>(0x03394870u, res_1, 0x4abb738eu);
                     if (res_6 == 0) {
                         botw::abi::call<void>(0x0339c378u, detail::ptrOf(mActor),
                                               detail::fieldPtr(detail::ptrOf(mActor), 0x4));

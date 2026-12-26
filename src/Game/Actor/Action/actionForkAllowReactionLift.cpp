@@ -21,10 +21,11 @@ void ForkAllowReactionLift::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
     mFlags.set(Flag_Changeable);
     detail::writeField<u8>(detail::ptrOf(mIsAllowReactionLift_a), 0x0, static_cast<u8>(1u));
-    u32 res_2 = botw::abi::call<u32>(0x03397df8u, detail::ptrOf(mActor));
+    botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(0x1004afecu));
+    u32 res_2 = botw::abi::call<u32>(0x03397df8u, detail::ptrOf(mActor), name.ptr());
     if (res_2 == 0) {
         detail::writeField<u8>(this, 0x14, static_cast<u8>(0u));
-        botw::abi::call<void>(0x0339bd18u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0339bd18u, detail::ptrOf(mActor), name.ptr());
         return;
     }
     detail::writeField<u8>(this, 0x14, static_cast<u8>(1u));
@@ -36,7 +37,8 @@ void ForkAllowReactionLift::leave_() {
     if (val_1 != 0) {
         return;
     }
-    botw::abi::call<void>(0x0339bd38u, detail::ptrOf(mActor));
+    botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(0x1004aff4u));
+    botw::abi::call<void>(0x0339bd38u, detail::ptrOf(mActor), name.ptr());
 }
 
 BOTW_EXPORT(0x021e37bc, &ForkAllowReactionLift::enter_);

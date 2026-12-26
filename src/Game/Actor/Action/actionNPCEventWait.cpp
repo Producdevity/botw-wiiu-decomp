@@ -15,7 +15,7 @@ bool NPCEventWait::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 void NPCEventWait::leave_() {
     botw::abi::call<void>(0x030e9a60u, this, 5u);
     u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-    botw::abi::call<void>(0x0370ee34u, val_1, 0x37u, detail::fieldPtr(this, 0x14));
+    botw::abi::call<void>(0x0370ee34u, val_1, 0x37u, detail::fieldPtr(this, 0x14), 0x1u);
 }
 
 BOTW_EXPORT(0x0231461c, &NPCEventWait::leave_);

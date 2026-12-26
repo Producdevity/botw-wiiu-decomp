@@ -29,7 +29,7 @@ bool CameraEventPlayerHideOn::oneShot_() {
         if (detail::ptrOf(mActor) == nullptr) {
             return true;
         }
-        botw::abi::call<void>(0x02c0f2d0u, detail::fieldPtr(detail::ptrOf(mActor), 0xcb8));
+        botw::abi::call<void>(0x02c0f2d0u, detail::fieldPtr(detail::ptrOf(mActor), 0xcb8), 0x400u);
         return true;
     } else {
         detail::writeGlobal<u32>(0x10486c40u, static_cast<u32>(1u));
@@ -42,7 +42,7 @@ bool CameraEventPlayerHideOn::oneShot_() {
         if (detail::ptrOf(mActor) == nullptr) {
             return true;
         }
-        botw::abi::call<void>(0x02c0f2d0u, detail::fieldPtr(detail::ptrOf(mActor), 0xcb8));
+        botw::abi::call<void>(0x02c0f2d0u, detail::fieldPtr(detail::ptrOf(mActor), 0xcb8), 0x400u);
         return true;
     }
 }

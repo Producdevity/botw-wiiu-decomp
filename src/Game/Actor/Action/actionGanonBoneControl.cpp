@@ -21,13 +21,13 @@ void GanonBoneControl::loadParams_() { getDynamicParam(&mIsBattleModeOn_d, "IsBa
 
 bool GanonBoneControl::oneShot_() {
     botw::abi::call<void>(0x02b7580cu, detail::ptrOf(mActor));
-    botw::abi::call<void>(0x02b62a40u);
-    botw::abi::call<void>(0x029505e4u, detail::ptrOf(mActor));
+    const u32 result = botw::abi::call<u32>(0x02b62a40u);
+    botw::abi::call<void>(0x029505e4u, detail::ptrOf(mActor), result);
     u8 val_2 = detail::readField<u8>(detail::ptrOf(mIsBattleModeOn_d), 0x0);
     if (val_2 == 0) {
         return true;
     }
-    botw::abi::call<void>(0x0294c4d4u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x0294c4d4u, detail::ptrOf(mActor), result, 0x1u, 0x1u);
     return true;
 }
 

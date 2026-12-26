@@ -29,7 +29,9 @@ void GetUpLinear::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::writeField<f32>(this, 0xf4, 0.0f);
 }
 
-bool GetUpLinear::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+bool GetUpLinear::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
+}
 
 BOTW_EXPORT(0x022565b0, &GetUpLinear::enter_);
 BOTW_EXPORT(0x02256e04, &GetUpLinear::isFinished);

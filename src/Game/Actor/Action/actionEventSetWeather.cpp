@@ -20,7 +20,7 @@ bool EventSetWeather::checkDerivedRuntimeTypeInfo(
 void EventSetWeather::calc_() {
     auto* gval_1 = detail::readGlobalPtr(0x1047be88u);
     u32 val_2 = detail::readField<u32>(detail::ptrOf(mWeatherType_d), 0x0);
-    botw::abi::call<void>(0x03679688u, gval_1, val_2);
+    botw::abi::call<void>(0x03679688u, gval_1, val_2, 0x1u, 0x0u, 0x0u);
     detail::setFinished(this);
 }
 

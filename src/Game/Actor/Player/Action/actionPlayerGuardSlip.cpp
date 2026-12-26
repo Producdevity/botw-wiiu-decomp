@@ -3,6 +3,8 @@
 
 #include "Game/Actor/Action/actionCommon.h"
 
+#include <cmath>
+
 namespace uking::action {
 
 namespace {
@@ -101,7 +103,7 @@ void PlayerGuardSlip::enter_(ksys::act::ai::InlineParamPack* params) {
             dec_spd = static_cast<f32>(*detail::ptrOf(mDecSpeedOther_s));
             break;
         }
-        slip_speed = static_cast<f32>(power) * add_spd + base_spd;
+        slip_speed = std::fma(static_cast<f32>(power), add_spd, base_spd);
         if (slip_speed > max_spd)
             slip_speed = max_spd;
         player = reinterpret_cast<GuardSlipPlayerView*>(detail::ptrOf(mActor));

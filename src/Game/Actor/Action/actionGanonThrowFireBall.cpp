@@ -74,7 +74,7 @@ void GanonThrowFireBall::enter_(ksys::act::ai::InlineParamPack* params) {
 void GanonThrowFireBall::calc_() {
     u32 res_1 = botw::abi::call<u32>(0x02953498u, detail::ptrOf(mActor), 0x47u, 0u, 0u, 0u);
     if (res_1 == 0) {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
         if (res_2 == 0) {
             return;
         }
@@ -82,7 +82,7 @@ void GanonThrowFireBall::calc_() {
         return;
     } else {
         botw::abi::call<void>(0x02247570u, this, 0u);
-        u32 res_3 = botw::abi::call<u32>(0x03794838u, this);
+        u32 res_3 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
         if (res_3 == 0) {
             return;
         }
@@ -92,7 +92,7 @@ void GanonThrowFireBall::calc_() {
 }
 
 bool GanonThrowFireBall::isFinished() const {
-    return botw::abi::tail_call<bool>(0x03794838u, this);
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
 }
 
 BOTW_EXPORT(0x02246f5c, &GanonThrowFireBall::construct);

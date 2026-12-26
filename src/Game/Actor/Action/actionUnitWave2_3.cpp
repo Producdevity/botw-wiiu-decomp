@@ -514,24 +514,24 @@ ksys::act::ai::ActionBase* action_helper_0223c0f4(u32 param_u0, void* param_p1, 
 }
 BOTW_EXPORT(0x0223c0f4, &action_helper_0223c0f4);
 
-ksys::act::ai::ActionBase* action_helper_0223cc0c(void* param_p0) {
+ksys::act::ai::ActionBase* action_helper_0223cc0c(void* param_p0, u32 param_u1) {
     u32 val_1 = detail::readField<u32>(param_p0, 0x1c);
     u8 flag_2 = detail::readField<u8>(detail::globalPtr(val_1), 0x0);
     if (!((static_cast<s32>(static_cast<u32>(flag_2)) == 0))) {
         return detail::globalPtr<ksys::act::ai::ActionBase>(0x0u);
     } else {
-        return botw::abi::call<ksys::act::ai::ActionBase*>(0x0211165cu, param_p0);
+        return botw::abi::call<ksys::act::ai::ActionBase*>(0x0211165cu, param_p0, param_u1);
     }
 }
 BOTW_EXPORT(0x0223cc0c, &action_helper_0223cc0c);
 
-ksys::act::ai::ActionBase* action_helper_0223cc2c(void* param_p0) {
+ksys::act::ai::ActionBase* action_helper_0223cc2c(void* param_p0, u32 param_u1) {
     u32 val_1 = detail::readField<u32>(param_p0, 0x1c);
     u8 flag_2 = detail::readField<u8>(detail::globalPtr(val_1), 0x0);
     if (!((static_cast<s32>(static_cast<u32>(flag_2)) == 0))) {
         return detail::globalPtr<ksys::act::ai::ActionBase>(0x0u);
     } else {
-        return botw::abi::call<ksys::act::ai::ActionBase*>(0x021118a8u, param_p0);
+        return botw::abi::call<ksys::act::ai::ActionBase*>(0x021118a8u, param_p0, param_u1);
     }
 }
 BOTW_EXPORT(0x0223cc2c, &action_helper_0223cc2c);
@@ -1409,8 +1409,8 @@ ksys::act::ai::ActionBase* action_helper_02247c6c(u32 param_u0, void* param_p1, 
 }
 BOTW_EXPORT(0x02247c6c, &action_helper_02247c6c);
 
-ksys::act::ai::ActionBase* action_helper_022494e0() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02247c4cu);
+void action_helper_022494e0(void* self, u32 param_u1) {
+    botw::abi::call<void>(0x02247c4cu, self, param_u1);
 }
 BOTW_EXPORT(0x022494e0, &action_helper_022494e0);
 
@@ -3301,18 +3301,16 @@ ksys::act::ai::ActionBase* action_helper_0225c4ac(void* param_p0, void* param_p1
 }
 BOTW_EXPORT(0x0225c4ac, &action_helper_0225c4ac);
 
-ksys::act::ai::ActionBase* action_helper_0225e210() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x023067f8u);
+ksys::act::ai::ActionBase* action_helper_0225e210(void* self) {
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x023067f8u, self);
 }
 BOTW_EXPORT(0x0225e210, &action_helper_0225e210);
 
-ksys::act::ai::ActionBase* action_helper_0225e214() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02306c54u);
-}
+void action_helper_0225e214(void* self) { botw::abi::call<void>(0x02306c54u, self); }
 BOTW_EXPORT(0x0225e214, &action_helper_0225e214);
 
-ksys::act::ai::ActionBase* action_helper_0225e218() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02306cb8u);
+ksys::act::ai::ActionBase* action_helper_0225e218(void* self) {
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02306cb8u, self);
 }
 BOTW_EXPORT(0x0225e218, &action_helper_0225e218);
 
@@ -3598,16 +3596,12 @@ ksys::act::ai::ActionBase* action_helper_02263718(u32 param_u0, void* param_p1, 
 }
 BOTW_EXPORT(0x02263718, &action_helper_02263718);
 
-ksys::act::ai::ActionBase* action_helper_0226667c(void* param_p0, void* param_p1, void* param_p2) {
-    f32 fval_1 = detail::readField<f32>(param_p2, 0x4);
-    f32 fval_2 = detail::readField<f32>(param_p1, 0x4);
-    u32 val_3 = detail::readField<u32>(param_p0, 0x10);
-    f32 fval_4 = static_cast<f32>(static_cast<f64>(fval_1) - static_cast<f64>(fval_2));
-    f32 fval_5 = detail::readField<f32>(detail::globalPtr(val_3), 0x0);
-    if (static_cast<f64>(fval_5) > static_cast<f64>(fval_4)) {
-        return static_cast<ksys::act::ai::ActionBase*>(param_p0);
-    }
-    return static_cast<ksys::act::ai::ActionBase*>(param_p0);
+f32 action_helper_0226667c(void* param_p0, void* param_p1, void* param_p2) {
+    const f32 height =
+        detail::readField<f32>(param_p2, 0x4) - detail::readField<f32>(param_p1, 0x4);
+    const f32 min_height =
+        detail::readField<f32>(detail::globalPtr(detail::readField<u32>(param_p0, 0x10)), 0x0);
+    return min_height > height ? min_height : height + 5.0f;
 }
 BOTW_EXPORT(0x0226667c, &action_helper_0226667c);
 
@@ -3620,9 +3614,7 @@ ksys::act::ai::ActionBase* action_helper_02266cc4(void* param_p0) {
 }
 BOTW_EXPORT(0x02266cc4, &action_helper_02266cc4);
 
-ksys::act::ai::ActionBase* action_helper_02266eac() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x023fec98u);
-}
+void action_helper_02266eac(void* self) { botw::abi::call<void>(0x023fec98u, self); }
 BOTW_EXPORT(0x02266eac, &action_helper_02266eac);
 
 ksys::act::ai::ActionBase* action_helper_022696d8(u32 param_u0, void* param_p1) {
@@ -4399,9 +4391,9 @@ ksys::act::ai::ActionBase* action_helper_0227519c(u32 param_u0, void* param_p1, 
 }
 BOTW_EXPORT(0x0227519c, &action_helper_0227519c);
 
-ksys::act::ai::ActionBase* action_helper_02275e3c(u32 param_u0) {
+ksys::act::ai::ActionBase* action_helper_02275e3c(u32 param_u0, u32 param_u1, u32 param_u2) {
     u32 val_1 = (param_u0 - 0x10u);
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02275d68u, val_1);
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02275d68u, val_1, param_u1, param_u2);
 }
 BOTW_EXPORT(0x02275e3c, &action_helper_02275e3c);
 
@@ -4510,9 +4502,9 @@ ksys::act::ai::ActionBase* action_helper_02276908(u32 param_u0, void* param_p1, 
 }
 BOTW_EXPORT(0x02276908, &action_helper_02276908);
 
-ksys::act::ai::ActionBase* action_helper_022773e4(u32 param_u0) {
+ksys::act::ai::ActionBase* action_helper_022773e4(u32 param_u0, u32 param_u1, u32 param_u2) {
     u32 val_1 = (param_u0 - 0x10u);
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02276fc4u, val_1);
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02276fc4u, val_1, param_u1, param_u2);
 }
 BOTW_EXPORT(0x022773e4, &action_helper_022773e4);
 
@@ -5230,9 +5222,9 @@ ksys::act::ai::ActionBase* action_helper_02280168(u32 param_u0, u32 param_u1, vo
 }
 BOTW_EXPORT(0x02280168, &action_helper_02280168);
 
-ksys::act::ai::ActionBase* action_helper_022847b4(u32 param_u0) {
+ksys::act::ai::ActionBase* action_helper_022847b4(u32 param_u0, u32 param_u1) {
     u32 val_1 = (param_u0 - 0xcu);
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x022846dcu, val_1);
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x022846dcu, val_1, param_u1);
 }
 BOTW_EXPORT(0x022847b4, &action_helper_022847b4);
 
@@ -5473,15 +5465,15 @@ ksys::act::ai::ActionBase* action_helper_022951e8(void* param_p0) {
 }
 BOTW_EXPORT(0x022951e8, &action_helper_022951e8);
 
-ksys::act::ai::ActionBase* action_helper_022954b8(u32 param_u0) {
+ksys::act::ai::ActionBase* action_helper_022954b8(u32 param_u0, u32 param_u1) {
     u32 val_1 = (param_u0 + 0x2cu);
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02b38a18u, val_1);
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02b38a18u, val_1, param_u1, 0x1u);
 }
 BOTW_EXPORT(0x022954b8, &action_helper_022954b8);
 
-ksys::act::ai::ActionBase* action_helper_02296e40(u32 param_u0) {
+ksys::act::ai::ActionBase* action_helper_02296e40(u32 param_u0, u32 param_u1) {
     u32 val_1 = (param_u0 + 0x2cu);
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02b38a18u, val_1);
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02b38a18u, val_1, param_u1, 0x1u);
 }
 BOTW_EXPORT(0x02296e40, &action_helper_02296e40);
 
@@ -5496,11 +5488,12 @@ ksys::act::ai::ActionBase* action_helper_02297298(void* param_p0, u32 param_u1) 
                               detail::addOffset(detail::addOffset(param_p0, 0x64), 0x3c), res_2);
         detail::writeField<f32>(param_p0, 0xac, 0.0f);
         botw::abi::call<void>(0x030bb69cu, detail::addOffset(param_p0, 0x64));
-        u32 res_6 = botw::abi::call<u32>(0x02b38a18u, detail::addOffset(param_p0, 0x54), param_u1);
+        u32 res_6 =
+            botw::abi::call<u32>(0x02b38a18u, detail::addOffset(param_p0, 0x54), param_u1, 0x1u);
         if (static_cast<s32>(res_6) == 0) {
             return detail::globalPtr<ksys::act::ai::ActionBase>(0x0u);
         } else {
-            u32 res_7 = botw::abi::call<u32>(0x0229ae9cu, param_p0);
+            u32 res_7 = botw::abi::call<u32>(0x0229ae9cu, param_p0, param_u1);
             return detail::globalPtr<ksys::act::ai::ActionBase>(res_7);
         }
     }
@@ -5520,11 +5513,12 @@ ksys::act::ai::ActionBase* action_helper_0229783c(void* param_p0, u32 param_u1) 
                               detail::addOffset(detail::addOffset(param_p0, 0x68), 0x3c), res_2);
         detail::writeField<f32>(param_p0, 0xb0, fval_4);
         botw::abi::call<void>(0x030bb69cu, detail::addOffset(param_p0, 0x68));
-        u32 res_8 = botw::abi::call<u32>(0x02b38a18u, detail::addOffset(param_p0, 0x58), param_u1);
+        u32 res_8 =
+            botw::abi::call<u32>(0x02b38a18u, detail::addOffset(param_p0, 0x58), param_u1, 0x1u);
         if (static_cast<s32>(res_8) == 0) {
             return detail::globalPtr<ksys::act::ai::ActionBase>(0x0u);
         } else {
-            u32 res_9 = botw::abi::call<u32>(0x0229ae9cu, param_p0);
+            u32 res_9 = botw::abi::call<u32>(0x0229ae9cu, param_p0, param_u1);
             return detail::globalPtr<ksys::act::ai::ActionBase>(res_9);
         }
     }
@@ -5826,9 +5820,9 @@ ksys::act::ai::ActionBase* action_helper_0229bbb4(u32 param_u0, void* param_p1, 
 }
 BOTW_EXPORT(0x0229bbb4, &action_helper_0229bbb4);
 
-ksys::act::ai::ActionBase* action_helper_0229c288(u32 param_u0) {
+ksys::act::ai::ActionBase* action_helper_0229c288(u32 param_u0, u32 param_u1) {
     u32 val_1 = (param_u0 + 0x2cu);
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02b38a18u, val_1);
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02b38a18u, val_1, param_u1, 0x1u);
 }
 BOTW_EXPORT(0x0229c288, &action_helper_0229c288);
 
@@ -5900,7 +5894,8 @@ ksys::act::ai::ActionBase* action_helper_0229c6d0(void* param_p0, u32 param_u1, 
     u32 val_39 = detail::readField<u32>(stack_buf.ptr(), 0x10);
     detail::writeField<u32>(param_p0, 0x80, val_39);
     botw::abi::call<void>(0x030bb69cu, detail::addOffset(param_p0, 0x3c));
-    u32 res_41 = botw::abi::call<u32>(0x02b38a18u, detail::addOffset(param_p0, 0x2c), param_u1);
+    u32 res_41 =
+        botw::abi::call<u32>(0x02b38a18u, detail::addOffset(param_p0, 0x2c), param_u1, 0x1u);
     return detail::globalPtr<ksys::act::ai::ActionBase>(res_41);
 }
 BOTW_EXPORT(0x0229c6d0, &action_helper_0229c6d0);
@@ -5971,9 +5966,9 @@ ksys::act::ai::ActionBase* action_helper_022a041c(u32 param_u0, u32 param_u1, u3
 }
 BOTW_EXPORT(0x022a041c, &action_helper_022a041c);
 
-ksys::act::ai::ActionBase* action_helper_022a0be0(u32 param_u0) {
+ksys::act::ai::ActionBase* action_helper_022a0be0(u32 param_u0, u32 param_u1) {
     u32 val_1 = (param_u0 + 0x4cu);
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02b7f3dcu, val_1);
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02b7f3dcu, val_1, param_u1);
 }
 BOTW_EXPORT(0x022a0be0, &action_helper_022a0be0);
 
@@ -6238,14 +6233,12 @@ ksys::act::ai::ActionBase* action_helper_022a2134(u32 param_u0, u32 param_u1, u3
 }
 BOTW_EXPORT(0x022a2134, &action_helper_022a2134);
 
-ksys::act::ai::ActionBase* action_helper_022a68d0() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02344914u);
+void action_helper_022a68d0(void* self, void* param_1) {
+    botw::abi::call<void>(0x02344914u, self, param_1);
 }
 BOTW_EXPORT(0x022a68d0, &action_helper_022a68d0);
 
-ksys::act::ai::ActionBase* action_helper_022a695c() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02344990u);
-}
+void action_helper_022a695c(void* self) { botw::abi::call<void>(0x02344990u, self); }
 BOTW_EXPORT(0x022a695c, &action_helper_022a695c);
 
 ksys::act::ai::ActionBase* action_helper_022a836c(void* param_p0, void* param_p1, void* param_p2,
@@ -6882,11 +6875,7 @@ ksys::act::ai::ActionBase* action_helper_022ab1f8(u32 param_u0, u32 param_u1, vo
 }
 BOTW_EXPORT(0x022ab1f8, &action_helper_022ab1f8);
 
-ksys::act::ai::ActionBase* action_helper_022ae534(void* param_p0, void* param_p1, u32 param_u2,
-                                                  void* param_p3, void* param_p4, u32 param_u5,
-                                                  void* param_p6, void* param_p7) {
-    (void)param_u5;
-    (void)param_p6;
+ksys::act::ai::ActionBase* action_helper_022ae534(void* param_p0, void* param_p1) {
     botw::GuestLocal<detail::LocalStorage<0xc0u>> stack_buf{};
     u32 val_1 = detail::readField<u32>(param_p0, 0x0);
     f32 fval_2 = detail::readField<f32>(detail::globalPtr(val_1), 0x204);
@@ -6901,8 +6890,7 @@ ksys::act::ai::ActionBase* action_helper_022ae534(void* param_p0, void* param_p1
     u32 val_7 = detail::readField<u32>(stack_buf.ptr(), 0x28);
     detail::writeField<u32>(stack_buf.ptr(), 0x8c, val_4);
     detail::writeField<u32>(stack_buf.ptr(), 0x94, val_7);
-    u32 res_8 = botw::abi::call<u32>(0x02b62a40u, param_p0, param_p1, param_u2, param_p3, param_p4,
-                                     val_4, val_5, param_p7);
+    u32 res_8 = botw::abi::call<u32>(0x02b62a40u);
     f32 ps0_9 = detail::readField<f32>(detail::globalPtr(res_8), 0x0);
     f32 ps1_10 = detail::readField<f32>(detail::globalPtr(res_8), 0x4);
     f32 ps0_11 = detail::readField<f32>(stack_buf.ptr(), 0x8c);
@@ -7234,10 +7222,9 @@ ksys::act::ai::ActionBase* action_helper_022b78c8(void* param_p0, u32 param_u1) 
 }
 BOTW_EXPORT(0x022b78c8, &action_helper_022b78c8);
 
-ksys::act::ai::ActionBase* action_helper_022b889c(void* param_p0) {
-    u32 res_1 = botw::abi::call<u32>(0x022b8724u, param_p0);
+void action_helper_022b889c(void* param_p0) {
+    botw::abi::call<void>(0x022b8724u, param_p0);
     detail::writeField<u8>(param_p0, 0x40, static_cast<u8>(0x0u));
-    return detail::globalPtr<ksys::act::ai::ActionBase>(res_1);
 }
 BOTW_EXPORT(0x022b889c, &action_helper_022b889c);
 
@@ -7627,13 +7614,10 @@ ksys::act::ai::ActionBase* action_helper_022c0458(void* param_p0) {
 }
 BOTW_EXPORT(0x022c0458, &action_helper_022c0458);
 
-ksys::act::ai::ActionBase* action_helper_022c0660(void* param_p0, u32 param_u1, u32 param_u2,
-                                                  u32 param_u3, u32 param_u4, u32 param_u5,
-                                                  void* param_p6, void* param_p7) {
+ksys::act::ai::ActionBase* action_helper_022c0660(void* param_p0) {
     u32 val_1 = detail::readField<u32>(param_p0, 0xc);
     (void)detail::readField<u32>(detail::globalPtr(val_1), 0x11c);
-    u32 res_3 = detail::vcallAt<u32>(param_p0, 0xc, 0x11c, param_u1, param_u2, param_u3, param_u4,
-                                     param_u5, param_p6, param_p7);
+    u32 res_3 = detail::vcallAt<u32>(param_p0, 0xc, 0x11c);
     if (!((static_cast<s32>(res_3) == 0))) {
         u32 val_4 = detail::readField<u32>(param_p0, 0xc);
         (void)detail::readField<u32>(detail::globalPtr(val_4), 0x104);
@@ -7791,14 +7775,12 @@ ksys::act::ai::ActionBase* action_helper_022c5518(u32 param_u0, u32 param_u1, u3
 }
 BOTW_EXPORT(0x022c5518, &action_helper_022c5518);
 
-ksys::act::ai::ActionBase* action_helper_022c57a4() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x023b9b40u);
+bool action_helper_022c57a4(void* self, void* heap) {
+    return botw::abi::call<bool>(0x023b9b40u, self, heap);
 }
 BOTW_EXPORT(0x022c57a4, &action_helper_022c57a4);
 
-ksys::act::ai::ActionBase* action_helper_022c5878() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x023ba028u);
-}
+void action_helper_022c5878(void* self) { botw::abi::call<void>(0x023ba028u, self); }
 BOTW_EXPORT(0x022c5878, &action_helper_022c5878);
 
 ksys::act::ai::ActionBase* action_helper_022c5968() {
@@ -8326,7 +8308,7 @@ ksys::act::ai::ActionBase* action_helper_022cb124(void* param_p0, void* param_p1
         u32 val_33 = detail::readField<u32>(stack_buf.ptr(), 0x70);
         detail::writeField<u32>(stack_buf.ptr(), 0x90, val_32);
         detail::writeField<u32>(stack_buf.ptr(), 0x94, val_33);
-        botw::abi::call<void>(0x0344a2fcu, param_p2);
+        botw::abi::call<void>(0x0344a2fcu, param_p2, detail::addOffset(stack_buf.ptr(), 0x80));
     } else {
         f32 ps0_35 = detail::readField<f32>(stack_buf.ptr(), 0x38);
         f32 ps1_36 = detail::readField<f32>(stack_buf.ptr(), 0x3c);
@@ -8343,7 +8325,7 @@ ksys::act::ai::ActionBase* action_helper_022cb124(void* param_p0, void* param_p1
         u32 val_43 = detail::readField<u32>(stack_buf.ptr(), 0x64);
         detail::writeField<u32>(stack_buf.ptr(), 0x84, val_42);
         detail::writeField<u32>(stack_buf.ptr(), 0x88, val_43);
-        botw::abi::call<void>(0x0344a2fcu, param_p2);
+        botw::abi::call<void>(0x0344a2fcu, param_p2, detail::addOffset(stack_buf.ptr(), 0x8c));
     }
     f32 fval_45 = detail::readField<f32>(param_p1, 0x20c);
     f32 fval_46 = detail::readField<f32>(param_p1, 0x21c);
@@ -8388,8 +8370,7 @@ ksys::act::ai::ActionBase* action_helper_022cb124(void* param_p0, void* param_p1
     u32 val_73 = detail::readField<u32>(stack_buf.ptr(), 0x4c);
     detail::writeField<u32>(stack_buf.ptr(), 0x54, val_72);
     detail::writeField<u32>(stack_buf.ptr(), 0x58, val_73);
-    f32 fres_74 =
-        botw::abi::call<f32>(0x0344a2d0u, param_p2, detail::addOffset(stack_buf.ptr(), 0x50));
+    botw::abi::call<void>(0x0344a2d0u, param_p2, detail::addOffset(stack_buf.ptr(), 0x50));
     f32 fval_75 = detail::readField<f32>(param_p1, 0x210);
     f32 fval_76 = detail::readField<f32>(param_p1, 0x200);
     f32 fval_77 = static_cast<f32>(static_cast<f64>(fval_75) * static_cast<f64>(fval_75));
@@ -8418,7 +8399,7 @@ ksys::act::ai::ActionBase* action_helper_022cb124(void* param_p0, void* param_p1
         detail::writeField<f32>(stack_buf.ptr(), 0x14, ps0_92);
         detail::writeField<f32>(stack_buf.ptr(), 0x18, ps1_93);
     }
-    botw::abi::call<void>(0x02b63230u, param_p2, 0x10549ddcu, fres_74);
+    botw::abi::call<void>(0x02b63230u, param_p2, 0x10549ddcu);
     f32 fval_95 = detail::readField<f32>(param_p1, 0x208);
     f32 fval_96 = detail::readField<f32>(param_p1, 0x1f8);
     f32 fval_97 = static_cast<f32>(static_cast<f64>(fval_95) * static_cast<f64>(fval_95));
@@ -8490,13 +8471,13 @@ ksys::act::ai::ActionBase* action_helper_022cc720(u32 param_u0) {
 }
 BOTW_EXPORT(0x022cc720, &action_helper_022cc720);
 
-ksys::act::ai::ActionBase* action_helper_022ccc44() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02421c94u);
+ksys::act::ai::ActionBase* action_helper_022ccc44(void* self) {
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02421c94u, self);
 }
 BOTW_EXPORT(0x022ccc44, &action_helper_022ccc44);
 
-ksys::act::ai::ActionBase* action_helper_022ccc48() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02421c94u);
+ksys::act::ai::ActionBase* action_helper_022ccc48(void* self) {
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02421c94u, self);
 }
 BOTW_EXPORT(0x022ccc48, &action_helper_022ccc48);
 
@@ -8507,9 +8488,7 @@ ksys::act::ai::ActionBase* action_helper_022ce430(void* param_p0) {
 }
 BOTW_EXPORT(0x022ce430, &action_helper_022ce430);
 
-ksys::act::ai::ActionBase* action_helper_022ce46c() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x0236cc70u);
-}
+u32 action_helper_022ce46c(void* self) { return botw::abi::call<u32>(0x0236cc70u, self); }
 BOTW_EXPORT(0x022ce46c, &action_helper_022ce46c);
 
 ksys::act::ai::ActionBase* action_helper_022ce4e8() {
@@ -9075,9 +9054,10 @@ ksys::act::ai::ActionBase* action_helper_022d8040(void* param_p0, void* param_p1
 }
 BOTW_EXPORT(0x022d8040, &action_helper_022d8040);
 
-ksys::act::ai::ActionBase* action_helper_022d9a58(u32 param_u0, u32 param_u1, u32 param_u2) {
+ksys::act::ai::ActionBase* action_helper_022d9a58(u32 param_u0, u32 param_u1, u32 param_u2,
+                                                  f32 param_f0) {
     (void)param_u0;
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x024770c0u, param_u1, param_u2);
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x024770c0u, param_u1, param_u2, param_f0);
 }
 BOTW_EXPORT(0x022d9a58, &action_helper_022d9a58);
 
@@ -9188,9 +9168,10 @@ ksys::act::ai::ActionBase* action_helper_022d9a64(u32 param_u0, void* param_p1, 
 }
 BOTW_EXPORT(0x022d9a64, &action_helper_022d9a64);
 
-ksys::act::ai::ActionBase* action_helper_022dadc8(u32 param_u0, u32 param_u1, u32 param_u2) {
+ksys::act::ai::ActionBase* action_helper_022dadc8(u32 param_u0, u32 param_u1, u32 param_u2,
+                                                  f32 param_f0) {
     (void)param_u0;
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x024770c0u, param_u1, param_u2);
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x024770c0u, param_u1, param_u2, param_f0);
 }
 BOTW_EXPORT(0x022dadc8, &action_helper_022dadc8);
 
@@ -9696,7 +9677,7 @@ ksys::act::ai::ActionBase* action_helper_022e192c(void* param_p0, void* param_p1
             }
             mval_4 = mval_12;
         } else {
-            u32 res_15 = botw::abi::call<u32>(0x0308e5a0u, 0xb0u, param_p1);
+            u32 res_15 = botw::abi::call<u32>(0x0308e5a0u, 0xb0u, param_p1, 0x4u);
             u32 mval_16 = 0u;
             if (static_cast<s32>(res_15) == 0) {
                 mval_16 = 0x0u;
@@ -9989,16 +9970,12 @@ ksys::act::ai::ActionBase* action_helper_022e3648(u32 param_u0, u32 param_u1, u3
 }
 BOTW_EXPORT(0x022e3648, &action_helper_022e3648);
 
-ksys::act::ai::ActionBase* action_helper_022e3a20(void* param_p0, void* param_p1) {
-    u32 val_1 = detail::readField<u32>(param_p0, 0x10);
-    f32 fval_2 = detail::readField<f32>(detail::globalPtr(val_1), 0x0);
-    (void)detail::readField<f32>(param_p1, 0x4);
-    (void)detail::readField<f32>(param_p0, 0x5c);
-    if (static_cast<f64>(fval_2) < static_cast<f64>(0.0f)) {
-        return static_cast<ksys::act::ai::ActionBase*>(param_p0);
-    } else {
-        return static_cast<ksys::act::ai::ActionBase*>(param_p0);
-    }
+f32 action_helper_022e3a20(void* param_p0, void* param_p1) {
+    const f32 offset =
+        detail::readField<f32>(detail::globalPtr(detail::readField<u32>(param_p0, 0x10)), 0x0);
+    const f32 distance =
+        detail::readField<f32>(param_p1, 0x4) - detail::readField<f32>(param_p0, 0x5c);
+    return offset < 0.0f ? distance - offset : offset - distance;
 }
 BOTW_EXPORT(0x022e3a20, &action_helper_022e3a20);
 
@@ -10172,9 +10149,8 @@ ksys::act::ai::ActionBase* action_helper_022e4908() {
 }
 BOTW_EXPORT(0x022e4908, &action_helper_022e4908);
 
-ksys::act::ai::ActionBase* action_helper_022e4910(void* param_p0, u32 param_u1, u32 param_u2,
-                                                  u32 param_u3, u32 param_u4, void* param_p5,
-                                                  u32 param_u6, void* param_p7) {
+void action_helper_022e4910(void* param_p0, u32 param_u1, u32 param_u2, u32 param_u3, u32 param_u4,
+                            void* param_p5, u32 param_u6, void* param_p7) {
     (void)param_u1;
     (void)param_u2;
     (void)param_u3;
@@ -10188,7 +10164,6 @@ ksys::act::ai::ActionBase* action_helper_022e4910(void* param_p0, u32 param_u1, 
     u32 val_3 = (static_cast<u32>(flag_1) | 0x4u);
     detail::writeField<u8>(param_p0, 0xb, static_cast<u8>(val_3));
     u32 res_4 = botw::abi::call<u32>(0x037966a8u, val_2);
-    u32 mval_5 = res_4;
     if (!((static_cast<s32>(res_4) == 0))) {
         detail::writeField<u32>(stack_buf.ptr(), 0x8, 0x3u);
         botw::abi::call<void>(0x0344a898u, res_4, detail::addOffset(stack_buf.ptr(), 0x8));
@@ -10212,10 +10187,8 @@ ksys::act::ai::ActionBase* action_helper_022e4910(void* param_p0, u32 param_u1, 
         (void)detail::readField<u32>(detail::globalPtr(val_12), 0x1c);
         detail::vcallWithThis<void>(param_p0, 0x28, 0x1c, detail::addOffset(param_p0, 0x24));
         u32 val_17 = detail::readField<u32>(param_p0, 0x24);
-        u32 res_18 = botw::abi::call<u32>(0x037946f0u, param_p0, val_17, 0x1u, 0x0u, 0x0u, -1.0f);
-        mval_5 = res_18;
+        botw::abi::call<void>(0x037946f0u, param_p0, val_17, 0x1u, 0x0u, 0x0u, -1.0f);
     }
-    return detail::globalPtr<ksys::act::ai::ActionBase>(mval_5);
 }
 BOTW_EXPORT(0x022e4910, &action_helper_022e4910);
 
@@ -10389,13 +10362,13 @@ ksys::act::ai::ActionBase* action_helper_022e6214(void* param_p0, void* param_p1
 }
 BOTW_EXPORT(0x022e6214, &action_helper_022e6214);
 
-ksys::act::ai::ActionBase* action_helper_022e6390(void* param_p0) {
+ksys::act::ai::ActionBase* action_helper_022e6390(void* param_p0, u32 param_u1) {
     u32 val_1 = detail::readField<u32>(param_p0, 0x0);
     u32 val_2 = detail::readField<u32>(detail::globalPtr(val_1), 0x448);
     if (static_cast<s32>(val_2) == 0) {
         return detail::globalPtr<ksys::act::ai::ActionBase>(val_2);
     }
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x032a264cu, val_2);
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x032a264cu, val_2, param_u1);
 }
 BOTW_EXPORT(0x022e6390, &action_helper_022e6390);
 
@@ -11316,7 +11289,7 @@ ksys::act::ai::ActionBase* action_helper_022f53ac(u32 param_u0, u32 param_u1, vo
 }
 BOTW_EXPORT(0x022f53ac, &action_helper_022f53ac);
 
-ksys::act::ai::ActionBase* action_helper_022f62b8(void* param_p0) {
+void action_helper_022f62b8(void* param_p0) {
     u32 val_1 = detail::readField<u32>(param_p0, 0x3c);
     detail::writeField<u8>(detail::globalPtr(val_1), 0x0, static_cast<u8>(0x0u));
     u32 val_2 = detail::readField<u32>(param_p0, 0x24);
@@ -11324,8 +11297,7 @@ ksys::act::ai::ActionBase* action_helper_022f62b8(void* param_p0) {
     (void)detail::readField<u32>(detail::globalPtr(val_2), 0x1c);
     detail::vcallWithThis<void>(param_p0, 0x24, 0x1c, detail::addOffset(param_p0, 0x20));
     u32 val_5 = detail::readField<u32>(param_p0, 0x20);
-    u32 res_6 = botw::abi::call<u32>(0x037946f0u, param_p0, val_5, 0x0u, 0x0u, 0x0u, -1.0f);
-    return detail::globalPtr<ksys::act::ai::ActionBase>(res_6);
+    botw::abi::call<void>(0x037946f0u, param_p0, val_5, 0x0u, 0x0u, 0x0u, -1.0f);
 }
 BOTW_EXPORT(0x022f62b8, &action_helper_022f62b8);
 
@@ -11524,16 +11496,12 @@ ksys::act::ai::ActionBase* action_helper_022ff064(u32 param_u0, u32 param_u1, u3
 }
 BOTW_EXPORT(0x022ff064, &action_helper_022ff064);
 
-ksys::act::ai::ActionBase* action_helper_023004b0(void* param_p0, void* param_p1, void* param_p2) {
-    f32 fval_1 = detail::readField<f32>(param_p2, 0x4);
-    f32 fval_2 = detail::readField<f32>(param_p1, 0x4);
-    u32 val_3 = detail::readField<u32>(param_p0, 0x10);
-    f32 fval_4 = static_cast<f32>(static_cast<f64>(fval_1) - static_cast<f64>(fval_2));
-    f32 fval_5 = detail::readField<f32>(detail::globalPtr(val_3), 0x0);
-    if (static_cast<f64>(fval_5) > static_cast<f64>(fval_4)) {
-        return static_cast<ksys::act::ai::ActionBase*>(param_p0);
-    }
-    return static_cast<ksys::act::ai::ActionBase*>(param_p0);
+f32 action_helper_023004b0(void* param_p0, void* param_p1, void* param_p2) {
+    const f32 height =
+        detail::readField<f32>(param_p2, 0x4) - detail::readField<f32>(param_p1, 0x4);
+    const f32 min_height =
+        detail::readField<f32>(detail::globalPtr(detail::readField<u32>(param_p0, 0x10)), 0x0);
+    return min_height > height ? min_height : height + 5.0f;
 }
 BOTW_EXPORT(0x023004b0, &action_helper_023004b0);
 
@@ -11659,16 +11627,12 @@ ksys::act::ai::ActionBase* action_helper_023062a4() {
 }
 BOTW_EXPORT(0x023062a4, &action_helper_023062a4);
 
-ksys::act::ai::ActionBase* action_helper_02306a44(void* param_p0, u32 param_u1, u32 param_u2,
-                                                  u32 param_u3, void* param_p4, u32 param_u5,
-                                                  void* param_p6, void* param_p7) {
-    (void)param_p6;
+ksys::act::ai::ActionBase* action_helper_02306a44(void* param_p0) {
     botw::GuestLocal<detail::LocalStorage<0x70u>> stack_buf{};
     u32 val_1 = detail::readField<u32>(param_p0, 0xc);
     (void)detail::readField<u32>(detail::globalPtr(val_1), 0x11c);
     u32 val_3 = detail::readField<u32>(param_p0, 0x0);
-    u32 res_4 = detail::vcallAt<u32>(param_p0, 0xc, 0x11c, param_u1, param_u2, param_u3, param_p4,
-                                     param_u5, val_1, param_p7);
+    u32 res_4 = detail::vcallAt<u32>(param_p0, 0xc, 0x11c);
     u32 val_5 = detail::readField<u32>(detail::globalPtr(res_4), 0x0);
     detail::writeField<u32>(stack_buf.ptr(), 0x2c, val_5);
     u32 val_6 = detail::readField<u32>(detail::globalPtr(res_4), 0x4);
@@ -11751,8 +11715,9 @@ ksys::act::ai::ActionBase* action_helper_02306a44(void* param_p0, u32 param_u1, 
         if (static_cast<f64>(fval_55) < static_cast<f64>(fres_57)) {
             return detail::globalPtr<ksys::act::ai::ActionBase>(0x0u);
         } else {
-            u32 res_58 = botw::abi::call<u32>(0x02b68074u, val_3,
-                                              detail::addOffset(stack_buf.ptr(), 0x2c), 0x0u);
+            u32 res_58 =
+                botw::abi::call<u32>(0x02b68074u, val_3, detail::addOffset(stack_buf.ptr(), 0x2c),
+                                     0x0u, (fval_39 + fres_40), 3.0f);
             if (static_cast<s32>(res_58) == 0) {
                 return detail::globalPtr<ksys::act::ai::ActionBase>(0x0u);
             } else {
@@ -11891,25 +11856,20 @@ ksys::act::ai::ActionBase* action_helper_02307c68(u32 param_u0, u32 param_u1, u3
 }
 BOTW_EXPORT(0x02307c68, &action_helper_02307c68);
 
-ksys::act::ai::ActionBase* action_helper_023098a8() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02421c94u);
+ksys::act::ai::ActionBase* action_helper_023098a8(void* self) {
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02421c94u, self);
 }
 BOTW_EXPORT(0x023098a8, &action_helper_023098a8);
 
-ksys::act::ai::ActionBase* action_helper_023098ac() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02421c94u);
+ksys::act::ai::ActionBase* action_helper_023098ac(void* self) {
+    return botw::abi::call<ksys::act::ai::ActionBase*>(0x02421c94u, self);
 }
 BOTW_EXPORT(0x023098ac, &action_helper_023098ac);
 
-ksys::act::ai::ActionBase* action_helper_02309ee4(void* param_p0) {
-    (void)detail::readField<f32>(param_p0, 0x34);
-    return static_cast<ksys::act::ai::ActionBase*>(param_p0);
-}
+f32 action_helper_02309ee4(void* param_p0) { return detail::readField<f32>(param_p0, 0x34); }
 BOTW_EXPORT(0x02309ee4, &action_helper_02309ee4);
 
-ksys::act::ai::ActionBase* action_helper_0230a2b0() {
-    return botw::abi::call<ksys::act::ai::ActionBase*>(0x030ea2ccu);
-}
+void action_helper_0230a2b0(void* self) { botw::abi::call<void>(0x030ea2ccu, self); }
 BOTW_EXPORT(0x0230a2b0, &action_helper_0230a2b0);
 
 ksys::act::ai::ActionBase* action_helper_0230bbd8(u32 param_u0, void* param_p1, void* param_p2,

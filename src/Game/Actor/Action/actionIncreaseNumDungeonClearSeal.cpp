@@ -28,7 +28,7 @@ void IncreaseNumDungeonClearSeal::enter_(ksys::act::ai::InlineParamPack* params)
         return;
     }
     botw::abi::call<void>(0x03074cc0u, res_2);
-    botw::abi::call<void>(0x0307cd5cu, &mActorName_s);
+    botw::abi::call<void>(0x0307cd5cu, &mActorName_s, static_cast<s32>(*mValue_d));
 }
 
 void IncreaseNumDungeonClearSeal::calc_() {

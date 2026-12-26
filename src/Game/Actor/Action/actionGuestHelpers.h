@@ -20,6 +20,13 @@ template <u32 Size> struct LocalStorage {
     u8 raw[Size];
 };
 
+/// Copies whole words, for example the 12 of a 3x4 matrix.
+inline void copyWords(void* dst, const void* src, u32 count) {
+    for (u32 i = 0; i < count; ++i)
+        writeField<u32>(dst, static_cast<s32>(i * 4u),
+                        readField<u32>(src, static_cast<s32>(i * 4u)));
+}
+
 inline void* allocObject(u32 size) { return botw::abi::call<void*>(kOperatorNewAddr, size); }
 
 inline void freeObject(void* ptr) { botw::abi::call<void>(kOperatorDeleteAddr, ptr); }

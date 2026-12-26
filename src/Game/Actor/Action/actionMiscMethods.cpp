@@ -1274,7 +1274,8 @@ bool action_BeamMove_isFinished_02110944(ksys::act::ai::ActionBase* self) {
                     u32 val_7 = detail::readField<u32>(self, 0x38);
                     if (!(val_7 == 0x0u)) {
                         u32 val_8 = detail::readField<u32>(self, 0x30);
-                        botw::abi::call<void>(0x03488a30u, val_8);
+                        botw::abi::call<void>(0x03488a30u, val_8,
+                                              detail::addOffset(stack_buf.ptr(), 0x1c));
                         u32 val_10 = detail::readField<u32>(self, 0x38);
                         botw::abi::call<void>(0x03486cd4u, val_10,
                                               detail::addOffset(stack_buf.ptr(), 0x1c), 0x1u);
@@ -1298,7 +1299,8 @@ bool action_BeamMove_isFinished_02110944(ksys::act::ai::ActionBase* self) {
                         u32 val_16 = detail::readField<u32>(self, 0x38);
                         if (!(val_16 == 0x0u)) {
                             u32 val_17 = detail::readField<u32>(self, 0x30);
-                            botw::abi::call<void>(0x03488a30u, val_17);
+                            botw::abi::call<void>(0x03488a30u, val_17,
+                                                  detail::addOffset(stack_buf.ptr(), 0x1c));
                             u32 val_19 = detail::readField<u32>(self, 0x38);
                             botw::abi::call<void>(0x03486cd4u, val_19,
                                                   detail::addOffset(stack_buf.ptr(), 0x1c), 0x1u);
@@ -1324,7 +1326,8 @@ bool action_BeamMove_isFinished_02110944(ksys::act::ai::ActionBase* self) {
                         u32 val_26 = detail::readField<u32>(self, 0x38);
                         if (!(val_26 == 0x0u)) {
                             u32 val_27 = detail::readField<u32>(self, 0x30);
-                            botw::abi::call<void>(0x03488a30u, val_27);
+                            botw::abi::call<void>(0x03488a30u, val_27,
+                                                  detail::addOffset(stack_buf.ptr(), 0x1c));
                             u32 val_29 = detail::readField<u32>(self, 0x38);
                             botw::abi::call<void>(0x03486cd4u, val_29,
                                                   detail::addOffset(stack_buf.ptr(), 0x1c), 0x1u);
@@ -1344,7 +1347,8 @@ bool action_BeamMove_isFinished_02110944(ksys::act::ai::ActionBase* self) {
                             u32 val_33 = detail::readField<u32>(self, 0x38);
                             if (!(val_33 == 0x0u)) {
                                 u32 val_34 = detail::readField<u32>(self, 0x30);
-                                botw::abi::call<void>(0x03488a30u, val_34);
+                                botw::abi::call<void>(0x03488a30u, val_34,
+                                                      detail::addOffset(stack_buf.ptr(), 0x1c));
                                 u32 val_36 = detail::readField<u32>(self, 0x38);
                                 botw::abi::call<void>(0x03486cd4u, val_36,
                                                       detail::addOffset(stack_buf.ptr(), 0x1c),
@@ -1385,7 +1389,8 @@ bool action_BeamMove_isFinished_02110944(ksys::act::ai::ActionBase* self) {
                                 u32 val_47 = detail::readField<u32>(self, 0x38);
                                 if (!(val_47 == 0x0u)) {
                                     u32 val_48 = detail::readField<u32>(self, 0x30);
-                                    botw::abi::call<void>(0x03488a30u, val_48);
+                                    botw::abi::call<void>(0x03488a30u, val_48,
+                                                          detail::addOffset(stack_buf.ptr(), 0x1c));
                                     u32 val_50 = detail::readField<u32>(self, 0x38);
                                     botw::abi::call<void>(0x03486cd4u, val_50,
                                                           detail::addOffset(stack_buf.ptr(), 0x1c),
@@ -1411,7 +1416,9 @@ bool action_BeamMove_isFinished_02110944(ksys::act::ai::ActionBase* self) {
                                     u32 val_56 = detail::readField<u32>(self, 0x38);
                                     if (!(val_56 == 0x0u)) {
                                         u32 val_57 = detail::readField<u32>(self, 0x30);
-                                        botw::abi::call<void>(0x03488a30u, val_57);
+                                        botw::abi::call<void>(
+                                            0x03488a30u, val_57,
+                                            detail::addOffset(stack_buf.ptr(), 0x1c));
                                         u32 val_59 = detail::readField<u32>(self, 0x38);
                                         botw::abi::call<void>(
                                             0x03486cd4u, val_59,
@@ -1440,7 +1447,9 @@ bool action_BeamMove_isFinished_02110944(ksys::act::ai::ActionBase* self) {
                                     u32 val_66 = detail::readField<u32>(self, 0x38);
                                     if (!(val_66 == 0x0u)) {
                                         u32 val_67 = detail::readField<u32>(self, 0x30);
-                                        botw::abi::call<void>(0x03488a30u, val_67);
+                                        botw::abi::call<void>(
+                                            0x03488a30u, val_67,
+                                            detail::addOffset(stack_buf.ptr(), 0x1c));
                                         u32 val_69 = detail::readField<u32>(self, 0x38);
                                         botw::abi::call<void>(
                                             0x03486cd4u, val_69,
@@ -1462,7 +1471,9 @@ bool action_BeamMove_isFinished_02110944(ksys::act::ai::ActionBase* self) {
                                         u32 val_73 = detail::readField<u32>(self, 0x38);
                                         if (!(val_73 == 0x0u)) {
                                             u32 val_74 = detail::readField<u32>(self, 0x30);
-                                            botw::abi::call<void>(0x03488a30u, val_74);
+                                            botw::abi::call<void>(
+                                                0x03488a30u, val_74,
+                                                detail::addOffset(stack_buf.ptr(), 0x1c));
                                             u32 val_76 = detail::readField<u32>(self, 0x38);
                                             botw::abi::call<void>(
                                                 0x03486cd4u, val_76,
@@ -1519,7 +1530,7 @@ bool action_GanonThrowTornado_isFinished_0224b824(ksys::act::ai::ActionBase* sel
 BOTW_EXPORT(0x0224b824, &action_GanonThrowTornado_isFinished_0224b824);
 
 bool action_GanonWeaponNearAttack_isFinished_0224dbd4(ksys::act::ai::ActionBase* self) {
-    u32 res_1 = botw::abi::call<u32>(0x03794838u, self);
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
     u32 mval_4 = 0u;
     if (res_1 != 0x0u) {
         mval_4 = 0x1u;
@@ -1548,7 +1559,7 @@ bool action_ActionWithAS_isFinished_0225df2c(ksys::act::ai::ActionBase* self) {
     if ((static_cast<u32>(flag_1) & 0x1u) != 0x0u) {
         mval_4 = 0x1u;
     } else {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         u32 mval_3 = 0u;
         if (res_2 != 0x0u) {
             mval_3 = 0x1u;
@@ -1567,7 +1578,7 @@ bool action_GiantPunchWithAddEntitySensor_isFinished_0225f6e8(ksys::act::ai::Act
     if ((static_cast<u32>(flag_1) & 0x1u) != 0x0u) {
         mval_4 = 0x1u;
     } else {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         u32 mval_3 = 0u;
         if (res_2 != 0x0u) {
             mval_3 = 0x1u;
@@ -1586,7 +1597,7 @@ bool action_ActionWithAS_isFinished_02344660(ksys::act::ai::ActionBase* self) {
     if ((static_cast<u32>(flag_1) & 0x1u) != 0x0u) {
         mval_4 = 0x1u;
     } else {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         u32 mval_3 = 0u;
         if (res_2 != 0x0u) {
             mval_3 = 0x1u;
@@ -1605,7 +1616,7 @@ bool action_ActionWithAS_isFinished_023453ac(ksys::act::ai::ActionBase* self) {
     if ((static_cast<u32>(flag_1) & 0x1u) != 0x0u) {
         mval_4 = 0x1u;
     } else {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         u32 mval_3 = 0u;
         if (res_2 != 0x0u) {
             mval_3 = 0x1u;
@@ -1624,7 +1635,7 @@ bool action_ActionWithAS_isFinished_02367818(ksys::act::ai::ActionBase* self) {
     if ((static_cast<u32>(flag_1) & 0x1u) != 0x0u) {
         mval_4 = 0x1u;
     } else {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         u32 mval_3 = 0u;
         if (res_2 != 0x0u) {
             mval_3 = 0x1u;
@@ -1643,7 +1654,7 @@ bool action_ActionWithAS_isFinished_02399150(ksys::act::ai::ActionBase* self) {
     if ((static_cast<u32>(flag_1) & 0x1u) != 0x0u) {
         mval_4 = 0x1u;
     } else {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         u32 mval_3 = 0u;
         if (res_2 != 0x0u) {
             mval_3 = 0x1u;
@@ -1662,7 +1673,7 @@ bool action_ActionWithAS_isFinished_023995bc(ksys::act::ai::ActionBase* self) {
     if ((static_cast<u32>(flag_1) & 0x1u) != 0x0u) {
         mval_4 = 0x1u;
     } else {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         u32 mval_3 = 0u;
         if (res_2 != 0x0u) {
             mval_3 = 0x1u;
@@ -1682,8 +1693,8 @@ bool action_Shock_isFinished_023ae000(ksys::act::ai::ActionBase* self) {
         mval_6 = 0x1u;
     } else {
         u32 val_2 = detail::readField<u32>(self, 0x28);
-        (void)detail::readField<u32>(detail::globalPtr(val_2), 0x0);
-        u32 res_4 = botw::abi::call<u32>(0x03794838u, self);
+        const u32 slot = detail::readField<u32>(detail::globalPtr(val_2), 0x0);
+        u32 res_4 = botw::abi::call<u32>(0x03794838u, self, slot, 0u);
         u32 mval_5 = 0u;
         if (res_4 != 0x0u) {
             mval_5 = 0x1u;
@@ -1703,8 +1714,8 @@ bool action_ShockDynamicWeapon_isFinished_023aed18(ksys::act::ai::ActionBase* se
         mval_6 = 0x1u;
     } else {
         u32 val_2 = detail::readField<u32>(self, 0x28);
-        (void)detail::readField<u32>(detail::globalPtr(val_2), 0x0);
-        u32 res_4 = botw::abi::call<u32>(0x03794838u, self);
+        const u32 slot = detail::readField<u32>(detail::globalPtr(val_2), 0x0);
+        u32 res_4 = botw::abi::call<u32>(0x03794838u, self, slot, 0u);
         u32 mval_5 = 0u;
         if (res_4 != 0x0u) {
             mval_5 = 0x1u;
@@ -1734,7 +1745,7 @@ bool action_SiteBossCreateIceSplinter_isFinished_023c1abc(ksys::act::ai::ActionB
         if ((static_cast<u32>(flag_4) & 0x1u) != 0x0u) {
             mval_7 = 0x1u;
         } else {
-            u32 res_5 = botw::abi::call<u32>(0x03794838u, self);
+            u32 res_5 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
             u32 mval_6 = 0u;
             if (res_5 != 0x0u) {
                 mval_6 = 0x1u;
@@ -1775,7 +1786,7 @@ bool action_SiteBossShootNormalArrow_isFinished_023d69d0(ksys::act::ai::ActionBa
     if ((static_cast<u32>(flag_1) & 0x1u) != 0x0u) {
         mval_4 = 0x1u;
     } else {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         u32 mval_3 = 0u;
         if (res_2 != 0x0u) {
             mval_3 = 0x1u;
@@ -1799,7 +1810,7 @@ bool action_SiteBossSwordShieldRepair_isFinished_023e2c5c(ksys::act::ai::ActionB
     if ((static_cast<u32>(flag_1) & 0x1u) != 0x0u) {
         mval_4 = 0x1u;
     } else {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         u32 mval_3 = 0u;
         if (res_2 != 0x0u) {
             mval_3 = 0x1u;
@@ -1823,7 +1834,7 @@ bool action_ActionWithAS_isFinished_023fe2a0(ksys::act::ai::ActionBase* self) {
     if ((static_cast<u32>(flag_1) & 0x1u) != 0x0u) {
         mval_4 = 0x1u;
     } else {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         u32 mval_3 = 0u;
         if (res_2 != 0x0u) {
             mval_3 = 0x1u;
@@ -1847,7 +1858,7 @@ bool action_ActionWithAS_isFinished_0246be50(ksys::act::ai::ActionBase* self) {
     if ((static_cast<u32>(flag_1) & 0x1u) != 0x0u) {
         mval_4 = 0x1u;
     } else {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         u32 mval_3 = 0u;
         if (res_2 != 0x0u) {
             mval_3 = 0x1u;
@@ -2085,7 +2096,7 @@ bool action_PullOut_handleMessage__02367240(ksys::act::ai::ActionBase* self, con
                     if (val_12 == 0x0u) {
                     } else {
                         u32 res_13 = botw::abi::call<u32>(0x03798bf0u, mval_6);
-                        botw::abi::call<void>(0x0370ee34u, val_12, 0x2cu, res_13);
+                        botw::abi::call<void>(0x0370ee34u, val_12, 0x2cu, res_13, 0x0u);
                     }
                     botw::abi::call<void>(0x02366f60u, self);
                 }
@@ -2146,7 +2157,7 @@ BOTW_EXPORT(0x02cf2d88, &action_PlayerWakeBoard_handleMessage__02cf2d88);
 bool action_AreaActionBase_handleMessage__0327eedc(ksys::act::ai::ActionBase* self,
                                                    const void* msg) {
     (void)msg;
-    return botw::abi::call<bool>(0x03287730u, detail::addOffset(self, 0x10));
+    return botw::abi::call<bool>(0x03287730u, detail::addOffset(self, 0x10), msg);
 }
 BOTW_EXPORT(0x0327eedc, &action_AreaActionBase_handleMessage__0327eedc);
 
@@ -2179,29 +2190,29 @@ BOTW_EXPORT(0x02186e1c, &action_EnemyFortressChatTalk_handleAck__02186e1c);
 
 bool action_MultiVacuumBase_handleAck__02303534(ksys::act::ai::ActionBase* self, const void* ack) {
     (void)ack;
-    return botw::abi::call<bool>(0x02b7d3f0u, detail::addOffset(self, 0x5c));
+    return botw::abi::call<bool>(0x02b7d3f0u, detail::addOffset(self, 0x5c), ack);
 }
 BOTW_EXPORT(0x02303534, &action_MultiVacuumBase_handleAck__02303534);
 
 bool action_RegistedActorSetActionBase_handleAck__02371ab0(ksys::act::ai::ActionBase* self,
                                                            const void* ack) {
     (void)ack;
-    return botw::abi::call<bool>(0x02b0faf8u, detail::addOffset(self, 0x10));
+    return botw::abi::call<bool>(0x02b0faf8u, detail::addOffset(self, 0x10), ack);
 }
 BOTW_EXPORT(0x02371ab0, &action_RegistedActorSetActionBase_handleAck__02371ab0);
 
 bool action_SandwormTackleMove_handleAck__0239868c(ksys::act::ai::ActionBase* self,
                                                    const void* ack) {
     (void)ack;
-    return botw::abi::call<bool>(0x02b53e2cu, detail::addOffset(self, 0xbc));
+    return botw::abi::call<bool>(0x02b53e2cu, detail::addOffset(self, 0xbc), ack);
 }
 BOTW_EXPORT(0x0239868c, &action_SandwormTackleMove_handleAck__0239868c);
 
-void action_MoveByAnimeDrivenToTarget_reenter__022fbbc0(ksys::act::ai::ActionBase* self,
+bool action_MoveByAnimeDrivenToTarget_reenter__022fbbc0(ksys::act::ai::ActionBase* self,
                                                         ksys::act::ai::InlineParamPack* params) {
     u32 res_1 = botw::abi::call<u32>(0x022fa6d8u, self, params);
     if (res_1 == 0x0u) {
-        return;
+        return false;
     } else {
         u32 gval_2 = detail::readGlobal<u32>(0x10489b00u);
         if (!(gval_2 != 0x0u)) {
@@ -2209,18 +2220,18 @@ void action_MoveByAnimeDrivenToTarget_reenter__022fbbc0(ksys::act::ai::ActionBas
             detail::writeField<u32>(detail::globalPtr(0x10489afcu), 0x0, 0x1007d3f0u);
         }
         if (params == nullptr) {
-            return;
+            return false;
         } else {
             u32 res_3 = detail::vcallAt<u32>(params, 0xc, 0xc, 0x10489afcu);
             if (res_3 == 0x0u) {
-                return;
+                return false;
             } else {
                 if (params == nullptr) {
-                    return;
+                    return false;
                 } else {
                     botw::abi::call<void>(0x02000da8u, detail::addOffset(self, 0x34),
                                           detail::addOffset(params, 0x34));
-                    return;
+                    return true;
                 }
             }
         }
@@ -2228,11 +2239,11 @@ void action_MoveByAnimeDrivenToTarget_reenter__022fbbc0(ksys::act::ai::ActionBas
 }
 BOTW_EXPORT(0x022fbbc0, &action_MoveByAnimeDrivenToTarget_reenter__022fbbc0);
 
-void action_StopForLimitedTime_reenter__024001a8(ksys::act::ai::ActionBase* self,
+bool action_StopForLimitedTime_reenter__024001a8(ksys::act::ai::ActionBase* self,
                                                  ksys::act::ai::InlineParamPack* params) {
     u32 res_1 = botw::abi::call<u32>(0x030ea334u, self, params, 0x1u);
     if (res_1 == 0x0u) {
-        return;
+        return false;
     } else {
         u32 gval_2 = detail::readGlobal<u32>(0x1048a9a0u);
         if (!(gval_2 != 0x0u)) {
@@ -2240,18 +2251,18 @@ void action_StopForLimitedTime_reenter__024001a8(ksys::act::ai::ActionBase* self
             detail::writeField<u32>(detail::globalPtr(0x1048a9a4u), 0x0, 0x100aa348u);
         }
         if (params == nullptr) {
-            return;
+            return false;
         } else {
             u32 res_3 = detail::vcallAt<u32>(params, 0xc, 0xc, 0x1048a9a4u);
             if (res_3 == 0x0u) {
-                return;
+                return false;
             } else {
                 if (params == nullptr) {
-                    return;
+                    return false;
                 } else {
                     f32 fval_4 = detail::readField<f32>(params, 0x2c);
                     detail::writeField<f32>(self, 0x2c, fval_4);
-                    return;
+                    return true;
                 }
             }
         }
@@ -2259,11 +2270,11 @@ void action_StopForLimitedTime_reenter__024001a8(ksys::act::ai::ActionBase* self
 }
 BOTW_EXPORT(0x024001a8, &action_StopForLimitedTime_reenter__024001a8);
 
-void action_WaitTimer_reenter__0244ad40(ksys::act::ai::ActionBase* self,
+bool action_WaitTimer_reenter__0244ad40(ksys::act::ai::ActionBase* self,
                                         ksys::act::ai::InlineParamPack* params) {
     u32 res_1 = botw::abi::call<u32>(0x030ea334u, self, params, 0x1u);
     if (res_1 == 0x0u) {
-        return;
+        return false;
     } else {
         u32 gval_2 = detail::readGlobal<u32>(0x1048ae54u);
         if (!(gval_2 != 0x0u)) {
@@ -2271,18 +2282,18 @@ void action_WaitTimer_reenter__0244ad40(ksys::act::ai::ActionBase* self,
             detail::writeField<u32>(detail::globalPtr(0x1048ae58u), 0x0, 0x100b8138u);
         }
         if (params == nullptr) {
-            return;
+            return false;
         } else {
             u32 res_3 = detail::vcallAt<u32>(params, 0xc, 0xc, 0x1048ae58u);
             if (res_3 == 0x0u) {
-                return;
+                return false;
             } else {
                 if (params == nullptr) {
-                    return;
+                    return false;
                 } else {
                     f32 fval_4 = detail::readField<f32>(params, 0x14);
                     detail::writeField<f32>(self, 0x14, fval_4);
-                    return;
+                    return true;
                 }
             }
         }

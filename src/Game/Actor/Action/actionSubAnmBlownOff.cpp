@@ -27,8 +27,7 @@ void SubAnmBlownOff::loadParams_() {
 }
 
 void SubAnmBlownOff::enter_(ksys::act::ai::InlineParamPack* params) {
-    (void)params;
-    botw::abi::call<void>(0x020cd678u, this);
+    botw::abi::call<void>(0x020cd678u, this, params);
     detail::vcallAt<void>(&mSubAS_s, 0x4, 0x1c);
     u32 val_1 = detail::readField<u32>(this, 0x60);
     u32 val_2 = detail::readField<u32>(detail::ptrOf(mSubASSlot_s), 0x0);

@@ -21,7 +21,7 @@ void DemoKokkoAngry::calc_() {
     if (fval_1 > 1.1920929e-07f) {
         return;
     }
-    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
     if (res_2 == 0) {
         return;
     }

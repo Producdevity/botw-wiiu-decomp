@@ -26,7 +26,9 @@ void AnmUpDownMove::leave_() {
     botw::abi::call<void>(0x02b616bcu, detail::fieldPtr(this, 0x30), res_1);
 }
 
-bool AnmUpDownMove::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+bool AnmUpDownMove::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
+}
 
 BOTW_EXPORT(0x020d3e14, &AnmUpDownMove::leave_);
 BOTW_EXPORT(0x020d40ac, &AnmUpDownMove::isFinished);

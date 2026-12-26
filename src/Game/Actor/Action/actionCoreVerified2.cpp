@@ -80,10 +80,10 @@ void action_GolemRepairParts_GolemRepairParts__02262e6c(ksys::act::ai::ActionBas
             botw::abi::call<void>(0x0420cd64u, detail::addOffset(self, 0x30), 0x2u, 0x20u,
                                   0x2263c8cu, 0x0u);
         }
-        f32 fres_17 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_18 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_18) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_17);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -892,10 +892,10 @@ void action_HorseRiddenByPlayer_HorseRiddenByPlayer__0228659c(ksys::act::ai::Act
             }
             botw::abi::call<void>(0x030a5ab4u, detail::addOffset(self, 0x24c), 0x0u);
         }
-        f32 fres_17 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_18 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_18) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_17);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -2720,10 +2720,10 @@ void action_JumpAttack_JumpAttack__022bc3dc(ksys::act::ai::ActionBase* self, u32
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x30));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -2743,10 +2743,10 @@ void action_JumpTackle_JumpTackle__022bfed4(ksys::act::ai::ActionBase* self, u32
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x28));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -2917,10 +2917,10 @@ void action_LargeAttack_LargeAttack__022cdc38(ksys::act::ai::ActionBase* self, u
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x2c));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -2940,10 +2940,10 @@ void action_LastBossNormalWarp_LastBossNormalWarp__022d2f54(ksys::act::ai::Actio
             u32 val_4 = detail::readField<u32>(detail::globalPtr(val_2), 0xd0);
             botw::abi::call<void>(0x034c44a4u, val_2, val_4);
         }
-        f32 fres_6 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_7 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_7) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_6);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -2981,7 +2981,7 @@ bool action_LastBossPostNormalWarp_isFinished__022d8984(ksys::act::ai::ActionBas
             }
         }
     } else {
-        u32 res_11 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_11 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         if (static_cast<s32>(res_11) == 0) {
             u8 flag_12 = detail::readField<u8>(self, 0x38);
             if (static_cast<s32>(static_cast<u32>(flag_12)) == 0) {
@@ -3108,7 +3108,7 @@ u32 action_LastBossPostNormalWarp_isFailed__022d8a6c(ksys::act::ai::ActionBase* 
             }
         }
     } else {
-        u32 res_11 = botw::abi::call<u32>(0x03794838u, self);
+        u32 res_11 = botw::abi::call<u32>(0x03794838u, self, 0u, 0u);
         if (static_cast<s32>(res_11) == 0) {
             f32 fval_12 = detail::readField<f32>(self, 0x40);
             if (static_cast<f64>(fval_12) > static_cast<f64>(1.1920929e-07f)) {
@@ -3208,10 +3208,10 @@ void action_LinearFlyAttackBase_LinearFlyAttackBase__022e6184(ksys::act::ai::Act
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x28));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -3350,10 +3350,10 @@ void action_MoveMainRidigBody_MoveMainRidigBody__022fdbe8(ksys::act::ai::ActionB
             }
             detail::writeField<u32>(self, 0x34, 0x0u);
         }
-        f32 fres_106 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_107 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_107) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_106);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -3823,10 +3823,10 @@ void action_ObjBoardWoodTriangle01_ObjBoardWoodTriangle01__0233d1e4(ksys::act::a
         }
         botw::abi::call<void>(0x02b52bd8u, detail::addOffset(self, 0x29c), 0x2u);
         botw::abi::call<void>(0x0378da14u, detail::addOffset(self, 0x1c8));
-        f32 fres_5 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_6 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_6) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_5);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -3851,10 +3851,11 @@ void action_OnEnterSwapActorBase_OnEnterSwapActorBase__023424f4(ksys::act::ai::A
             } else {
                 u32 val_28 = detail::readField<u32>(self, 0x1c);
                 u32 res_29 = botw::abi::call<u32>(0x0378d87cu, val_28);
-                (void)detail::readField<u8>(self, 0x24);
                 u32 val_31 = detail::readField<u32>(self, 0x1c);
                 u32 val_32 = detail::readField<u32>(self, 0x20);
-                u32 res_33 = botw::abi::call<u32>(0x0378d8dcu, val_31, val_32);
+                u32 res_33 =
+                    botw::abi::call<u32>(0x0378d8dcu, val_31, val_32,
+                                         static_cast<u32>(detail::readField<u8>(self, 0x24)));
                 if (!((static_cast<s32>(res_33) == 0))) {
                     u32 gval_34 = detail::readGlobal<u32>(0x10485cd8u);
                     u32 val_35 = (0x10480000u + 0x5cd8u);
@@ -3888,10 +3889,10 @@ void action_OnEnterSwapActorBase_OnEnterSwapActorBase__023424f4(ksys::act::ai::A
             }
         }
         botw::abi::call<void>(0x0378da14u, detail::addOffset(self, 0x1c));
-        f32 fres_66 = botw::abi::call<f32>(0x0221d998u, self, 0x0u);
+        botw::abi::call<void>(0x0221d998u, self, 0x0u);
         u32 val_67 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_67) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_66);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -4317,10 +4318,10 @@ void action_PreAttack_PreAttack__0236114c(ksys::act::ai::ActionBase* self, u32 p
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x24));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -4499,10 +4500,10 @@ void action_PunchAttack_PunchAttack__02367b30(ksys::act::ai::ActionBase* self, u
             botw::abi::call<void>(0x0420cd64u, detail::addOffset(self, 0x3c), 0x3u, 0x8u,
                                   0x236824cu, 0x0u);
         }
-        f32 fres_13 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_14 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_14) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_13);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -4711,10 +4712,10 @@ void action_RemainsElectricWeakPointWait_RemainsElectricWeakPointWait__02376324(
                 botw::abi::call<void>(val_10, val_5, detail::addOffset(self, 0x10), fres_1);
             }
         }
-        f32 fres_12 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_13 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_13) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_12);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -4733,10 +4734,10 @@ void action_RemainsWindBarrier_RemainsWindBarrier__02383474(ksys::act::ai::Actio
             botw::abi::call<void>(val_4, val_1, 0x3u);
             detail::writeField<u32>(self, 0x18, 0x0u);
         }
-        f32 fres_6 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_7 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_7) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_6);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -5479,10 +5480,10 @@ void action_SideStep_SideStep__023b6ae4(ksys::act::ai::ActionBase* self, u32 par
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x58));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -5692,10 +5693,10 @@ void action_SiteBossSwordAfterImageMove_SiteBossSwordAfterImageMove__023da260(
                 detail::writeField<u32>(detail::globalPtr(val_1), 0x0, 0x0u);
             }
         }
-        f32 fres_4 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_5 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_5) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_4);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -5718,10 +5719,10 @@ void action_StalPartCatch_StalPartCatch__023f5560(ksys::act::ai::ActionBase* sel
                 botw::abi::call<void>(val_7, val_3, detail::addOffset(self, 0x84));
             }
         }
-        f32 fres_9 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_10 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_10) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_9);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -5988,10 +5989,10 @@ void action_StepDoubleAttack_StepDoubleAttack__023fae40(ksys::act::ai::ActionBas
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x30));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -6010,10 +6011,10 @@ void action_SwitchStepSliderConstraint_SwitchStepSliderConstraint__024178b0(
             botw::abi::call<void>(0x03458948u, val_1);
             detail::writeField<u32>(self, 0x10, 0x0u);
         }
-        f32 fres_3 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_4 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_4) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_3);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -6033,10 +6034,10 @@ void action_Thrown_Thrown__02426bdc(ksys::act::ai::ActionBase* self, u32 param_u
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x3c));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -6056,10 +6057,10 @@ void action_Tumble_Tumble__02430918(ksys::act::ai::ActionBase* self, u32 param_u
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x58));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -6322,10 +6323,10 @@ void action_UnarmedAttack_UnarmedAttack__02440afc(ksys::act::ai::ActionBase* sel
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x38));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -6618,8 +6619,8 @@ u32 action_ArrowChargeAndShoot_getChild__024e54f0(ksys::act::ai::ActionBase* sel
 }
 BOTW_EXPORT(0x024e54f0, &action_ArrowChargeAndShoot_getChild__024e54f0);
 
-void action_ArrowChargeAndShoot_postLeave__024e5518() {
-    botw::abi::call<void>(0x037b7cd4u);
+void action_ArrowChargeAndShoot_postLeave__024e5518(void* self) {
+    botw::abi::call<void>(0x037b7cd4u, self, 0xffffu);
     return;
 }
 BOTW_EXPORT(0x024e5518, &action_ArrowChargeAndShoot_postLeave__024e5518);
@@ -6647,8 +6648,8 @@ u32 action_AssassinBossIronBallAttack_getChild__024f2360(ksys::act::ai::ActionBa
 }
 BOTW_EXPORT(0x024f2360, &action_AssassinBossIronBallAttack_getChild__024f2360);
 
-void action_AssassinBossIronBallAttack_postLeave__024f2388() {
-    botw::abi::call<void>(0x037b7cd4u);
+void action_AssassinBossIronBallAttack_postLeave__024f2388(void* self) {
+    botw::abi::call<void>(0x037b7cd4u, self, 0xffffu);
     return;
 }
 BOTW_EXPORT(0x024f2388, &action_AssassinBossIronBallAttack_postLeave__024f2388);
@@ -6674,8 +6675,8 @@ u32 action_JumpAttack_getChild__026dd5bc(ksys::act::ai::ActionBase* self, u32 pa
 }
 BOTW_EXPORT(0x026dd5bc, &action_JumpAttack_getChild__026dd5bc);
 
-void action_JumpAttack_postLeave__026dd5e4() {
-    botw::abi::call<void>(0x037b7cd4u);
+void action_JumpAttack_postLeave__026dd5e4(void* self) {
+    botw::abi::call<void>(0x037b7cd4u, self, 0xffffu);
     return;
 }
 BOTW_EXPORT(0x026dd5e4, &action_JumpAttack_postLeave__026dd5e4);
@@ -6701,8 +6702,8 @@ u32 action_StalEnemyBlownOff_getChild__028eb8cc(ksys::act::ai::ActionBase* self,
 }
 BOTW_EXPORT(0x028eb8cc, &action_StalEnemyBlownOff_getChild__028eb8cc);
 
-void action_StalEnemyBlownOff_postLeave__028eb8f4() {
-    botw::abi::call<void>(0x037b7cd4u);
+void action_StalEnemyBlownOff_postLeave__028eb8f4(void* self) {
+    botw::abi::call<void>(0x037b7cd4u, self, 0xffffu);
     return;
 }
 BOTW_EXPORT(0x028eb8f4, &action_StalEnemyBlownOff_postLeave__028eb8f4);
@@ -6750,8 +6751,8 @@ u32 action_StalPartCatch_getChild__028fc69c(ksys::act::ai::ActionBase* self, u32
 }
 BOTW_EXPORT(0x028fc69c, &action_StalPartCatch_getChild__028fc69c);
 
-void action_StalPartCatch_postLeave__028fc6c4() {
-    botw::abi::call<void>(0x037b7cd4u);
+void action_StalPartCatch_postLeave__028fc6c4(void* self) {
+    botw::abi::call<void>(0x037b7cd4u, self, 0xffffu);
     return;
 }
 BOTW_EXPORT(0x028fc6c4, &action_StalPartCatch_postLeave__028fc6c4);
@@ -7671,7 +7672,7 @@ action_CameraMagneCatch_CameraMagneCatch__02bd8678(ksys::act::ai::ActionBase* se
                     detail::writeField<u32>(detail::globalPtr(res_48), 0x8, 0x0u);
                 }
             }
-            botw::abi::call<void>(0x0308ea24u, val_4, 0x3u);
+            botw::abi::call<void>(0x0308ea24u, val_4, 0x3u, (val_4 + 0xcu));
         } else {
             u32 res_51 = botw::abi::call<u32>(0x0308e578u, 0x18u);
             if (!((static_cast<s32>(res_51) == 0))) {
@@ -7687,7 +7688,7 @@ action_CameraMagneCatch_CameraMagneCatch__02bd8678(ksys::act::ai::ActionBase* se
                         detail::writeField<u32>(detail::globalPtr(res_73), 0x8, 0x0u);
                     }
                 }
-                botw::abi::call<void>(0x0308ea24u, res_51, 0x3u);
+                botw::abi::call<void>(0x0308ea24u, res_51, 0x3u, (res_51 + 0xcu));
             }
         }
         botw::abi::call<void>(0x02bf22d8u, detail::addOffset(self, 0x254), self);
@@ -7707,7 +7708,7 @@ action_CameraMagneCatch_CameraMagneCatch__02bd8678(ksys::act::ai::ActionBase* se
                     detail::writeField<u32>(detail::globalPtr(res_122), 0x8, 0x0u);
                 }
             }
-            botw::abi::call<void>(0x0308ea24u, val_77, 0x3u);
+            botw::abi::call<void>(0x0308ea24u, val_77, 0x3u, (val_77 + 0xcu));
         } else {
             u32 res_125 = botw::abi::call<u32>(0x0308e578u, 0x18u);
             if (!((static_cast<s32>(res_125) == 0))) {
@@ -7723,7 +7724,7 @@ action_CameraMagneCatch_CameraMagneCatch__02bd8678(ksys::act::ai::ActionBase* se
                         detail::writeField<u32>(detail::globalPtr(res_148), 0x8, 0x0u);
                     }
                 }
-                botw::abi::call<void>(0x0308ea24u, res_125, 0x3u);
+                botw::abi::call<void>(0x0308ea24u, res_125, 0x3u, (res_125 + 0xcu));
             }
         }
         f32 fres_151 = botw::abi::call<f32>(0x02e5527cu, 0.0f);
@@ -7759,7 +7760,7 @@ action_CameraMagneCatch_CameraMagneCatch__02bd8678(ksys::act::ai::ActionBase* se
                         detail::writeField<u32>(detail::globalPtr(res_203), 0x8, 0x0u);
                     }
                 }
-                botw::abi::call<void>(0x0308ea24u, val_159, 0x3u);
+                botw::abi::call<void>(0x0308ea24u, val_159, 0x3u, (val_159 + 0xcu));
             } else {
                 u32 res_206 = botw::abi::call<u32>(0x0308e578u, 0x18u);
                 if (!((static_cast<s32>(res_206) == 0))) {
@@ -7775,7 +7776,7 @@ action_CameraMagneCatch_CameraMagneCatch__02bd8678(ksys::act::ai::ActionBase* se
                             detail::writeField<u32>(detail::globalPtr(res_228), 0x8, 0x0u);
                         }
                     }
-                    botw::abi::call<void>(0x0308ea24u, res_206, 0x3u);
+                    botw::abi::call<void>(0x0308ea24u, res_206, 0x3u, (res_206 + 0xcu));
                 }
             }
             u32 val_231 = (res_152 + 0x254u);
@@ -7798,7 +7799,7 @@ action_CameraMagneCatch_CameraMagneCatch__02bd8678(ksys::act::ai::ActionBase* se
                         detail::writeField<u32>(detail::globalPtr(res_280), 0x8, 0x0u);
                     }
                 }
-                botw::abi::call<void>(0x0308ea24u, val_235, 0x3u);
+                botw::abi::call<void>(0x0308ea24u, val_235, 0x3u, (val_235 + 0xcu));
             } else {
                 u32 res_283 = botw::abi::call<u32>(0x0308e578u, 0x18u);
                 if (!((static_cast<s32>(res_283) == 0))) {
@@ -7814,7 +7815,7 @@ action_CameraMagneCatch_CameraMagneCatch__02bd8678(ksys::act::ai::ActionBase* se
                             detail::writeField<u32>(detail::globalPtr(res_306), 0x8, 0x0u);
                         }
                     }
-                    botw::abi::call<void>(0x0308ea24u, res_283, 0x3u);
+                    botw::abi::call<void>(0x0308ea24u, res_283, 0x3u, (res_283 + 0xcu));
                 }
             }
             f32 fres_309 = botw::abi::call<f32>(0x02e5527cu, 0.0f);
@@ -8163,8 +8164,8 @@ u32 action_PlayerCaught_getChild__02d01b48(ksys::act::ai::ActionBase* self, u32 
 }
 BOTW_EXPORT(0x02d01b48, &action_PlayerCaught_getChild__02d01b48);
 
-void action_PlayerCaught_postLeave__02d01b70() {
-    botw::abi::call<void>(0x037b7cd4u);
+void action_PlayerCaught_postLeave__02d01b70(void* self) {
+    botw::abi::call<void>(0x037b7cd4u, self, 0xffffu);
     return;
 }
 BOTW_EXPORT(0x02d01b70, &action_PlayerCaught_postLeave__02d01b70);
@@ -8190,8 +8191,8 @@ u32 action_PlayerCutJump_getChild__02d03564(ksys::act::ai::ActionBase* self, u32
 }
 BOTW_EXPORT(0x02d03564, &action_PlayerCutJump_getChild__02d03564);
 
-void action_PlayerCutJump_postLeave__02d0358c() {
-    botw::abi::call<void>(0x037b7cd4u);
+void action_PlayerCutJump_postLeave__02d0358c(void* self) {
+    botw::abi::call<void>(0x037b7cd4u, self, 0xffffu);
     return;
 }
 BOTW_EXPORT(0x02d0358c, &action_PlayerCutJump_postLeave__02d0358c);
@@ -8653,18 +8654,18 @@ void action_ArmorBindAction_ArmorBindAction__0325f420(ksys::act::ai::ActionBase*
         if (!((static_cast<s32>(val_1) == 0))) {
             botw::abi::call<void>(0x0420cd64u, val_1, 0xffffffffu, 0x74u, 0x325ff08u, 0x1u);
         }
-        f32 fres_4 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_5 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_5) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_4);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
 }
 BOTW_EXPORT(0x0325f420, &action_ArmorBindAction_ArmorBindAction__0325f420);
 
-void action_CameraRumbleLoop_onPreDelete__03263bd8() {
-    botw::abi::call<void>(0x03263668u);
+void action_CameraRumbleLoop_onPreDelete__03263bd8(void* self) {
+    botw::abi::call<void>(0x03263668u, self);
     return;
 }
 BOTW_EXPORT(0x03263bd8, &action_CameraRumbleLoop_onPreDelete__03263bd8);
@@ -8682,10 +8683,10 @@ void action_DemoVoiceTrigger_DemoVoiceTrigger__03264d7c(ksys::act::ai::ActionBas
                 detail::writeField<u32>(self, 0x24, 0x0u);
             }
         }
-        f32 fres_5 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_6 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_6) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_5);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -8800,10 +8801,10 @@ void action_TerrainCalcCenter_TerrainCalcCenter__0326d2ec(ksys::act::ai::ActionB
         if (!((static_cast<s32>(val_2) == 0))) {
             botw::abi::call<void>(0x0326d28cu, self);
         }
-        f32 fres_5 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_6 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_6) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_5);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -8856,10 +8857,10 @@ void action_TerrainHideCenter_TerrainHideCenter__0326e984(ksys::act::ai::ActionB
             detail::writeField<u8>(self, 0x10, static_cast<u8>(0x0u));
             botw::abi::call<void>(0x0326e730u, self, 0x1u, 0x1u, 0x1u, 0x1u);
         }
-        f32 fres_5 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_6 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_6) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_5);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -8882,17 +8883,17 @@ void action_SpotBgmTriggerAction_SpotBgmTriggerAction__0350dfd4(ksys::act::ai::A
             }
             detail::writeField<u32>(self, 0x24, 0x0u);
         }
-        f32 fres_9 = botw::abi::call<f32>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
+        botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
         u32 val_10 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_10) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_9);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
 }
 BOTW_EXPORT(0x0350dfd4, &action_SpotBgmTriggerAction_SpotBgmTriggerAction__0350dfd4);
 
-void action_EventSetFixed_oneShot__021be29c(ksys::act::ai::ActionBase* self) {
+bool action_EventSetFixed_oneShot__021be29c(ksys::act::ai::ActionBase* self) {
     u32 val_1 = detail::readField<u32>(self, 0x0);
     u32 res_2 = botw::abi::call<u32>(0x037966a8u, val_1);
     u32 val_3 = detail::readField<u32>(detail::globalPtr(val_1), 0xf4);
@@ -8917,7 +8918,7 @@ void action_EventSetFixed_oneShot__021be29c(ksys::act::ai::ActionBase* self) {
         u32 val_12 = detail::readField<u32>(self, 0x10);
         detail::writeField<u8>(detail::globalPtr(val_12), 0x0, static_cast<u8>(0x1u));
     }
-    return;
+    return true;
 }
 BOTW_EXPORT(0x021be29c, &action_EventSetFixed_oneShot__021be29c);
 

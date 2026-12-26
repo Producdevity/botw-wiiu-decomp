@@ -34,7 +34,7 @@ void ForkAlwaysForceGetUp::calc_() {
         }
         return;
     }
-    botw::abi::call<void>(0x02b7f8a0u, mGetUpCtrl);
+    botw::abi::call<void>(0x02b7f8a0u, mGetUpCtrl, detail::ptrOf(mActor));
     const u32 done =
         botw::abi::call<u32>(0x02b7fe28u, mGetUpCtrl, mTargetMtx, detail::globalPtr(0x10549de8u),
                              1u, static_cast<f32>(*detail::ptrOf(mRotRatio_s)),

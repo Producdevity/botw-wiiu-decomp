@@ -273,7 +273,7 @@ bool NPCTalk::init_(sead::Heap* heap) {
 
 void NPCTalk::leave_() {
     u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-    botw::abi::call<void>(0x03713120u, val_1, 0x42u, 14u);
+    botw::abi::call<void>(0x03713120u, val_1, 0x42u, 14u, 0x0u);
     u32 val_2 = detail::readField<u32>(this, 0x88);
     if (val_2 == 0) {
         return;

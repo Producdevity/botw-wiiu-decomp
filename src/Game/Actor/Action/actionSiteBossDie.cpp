@@ -208,11 +208,11 @@ bool SiteBossDie::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 }
 
 bool SiteBossDie::isFinished() const {
-    u32 res_1 = botw::abi::call<u32>(0x03794838u, this);
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
     if (res_1 != 0) {
         return ((1u & 0xffu)) != 0;
     }
-    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
     if (res_2 != 0) {
         return ((1u & 0xffu)) != 0;
     }

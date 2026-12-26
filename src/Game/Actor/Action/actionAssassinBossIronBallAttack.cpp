@@ -81,14 +81,16 @@ void AssassinBossIronBallAttack::destroy(AssassinBossIronBallAttack* self, u32 f
             count = detail::readField<s32>(self, 0x20);
             elem_buf = detail::readPtr(self, 0x24);
         }
-        void* heap = botw::abi::call<void*>(0x030a9eb8u, detail::readGlobalPtr(0x1046c8b0u));
+        void* heap = botw::abi::call<void*>(0x030a9eb8u, detail::readGlobalPtr(0x1046c8b0u),
+                                            detail::readPtr(self, 0x24));
         detail::vcallAt<void>(heap, 0x0c, 0x3c, detail::readPtr(self, 0x24));
         detail::writeField<u32>(self, 0x20, 0u);
         detail::writePtr(self, 0x24, nullptr);
     }
 
     if (detail::readPtr(self, 0x2c) != nullptr) {
-        void* heap = botw::abi::call<void*>(0x030a9eb8u, detail::readGlobalPtr(0x1046c8b0u));
+        void* heap = botw::abi::call<void*>(0x030a9eb8u, detail::readGlobalPtr(0x1046c8b0u),
+                                            detail::readPtr(self, 0x2c));
         detail::vcallAt<void>(heap, 0x0c, 0x3c, detail::readPtr(self, 0x2c));
         detail::writeField<u32>(self, 0x28, 0u);
         detail::writePtr(self, 0x2c, nullptr);

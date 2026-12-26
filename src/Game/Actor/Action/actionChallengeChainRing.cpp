@@ -156,7 +156,7 @@ void ChallengeChainRing::enter_(ksys::act::ai::InlineParamPack* params) {
                 actor_pos->z = detail::readField<f32>(a, 0x224);
                 const f32 rail_pos =
                     botw::abi::call<f32>(0x033ab4f0u, rail, &*actor_pos, 0u, 0.1f, -0.0f);
-                botw::abi::call<void>(0x0206d72cu, this, rail, 1u);
+                botw::abi::call<void>(0x0206d72cu, this, rail, 1u, rail_pos);
                 botw::GuestLocal<sead::Vector3f> tmp_pos;
                 if (botw::abi::call<u32>(0x0206d9c8u, this, rail, &*tmp_pos,
                                          detail::fieldPtr(this, 0x878), rail_pos) == 0u) {

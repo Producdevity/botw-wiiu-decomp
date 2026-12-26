@@ -25,7 +25,7 @@ void SiteBossSwordWhirlSlash::leave_() { botw::abi::tail_call<void>(0x023db514u,
 void SiteBossSwordWhirlSlash::loadParams_() { botw::abi::tail_call<void>(0x023db518u, this); }
 
 bool SiteBossSwordWhirlSlash::isFinished() const {
-    return botw::abi::tail_call<bool>(0x03794838u, this);
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
 }
 
 BOTW_EXPORT(0x023e59cc, &SiteBossSwordWhirlSlash::isFinished);

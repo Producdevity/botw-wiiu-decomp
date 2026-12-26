@@ -38,7 +38,7 @@ bool OnetimeStopASPlay::isFinished() const {
     if ((val_1 & 1u) != 0u) {
         return ((1u & 0xffu)) != 0;
     }
-    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
     if (res_2 != 0) {
         return ((1u & 0xffu)) != 0;
     }

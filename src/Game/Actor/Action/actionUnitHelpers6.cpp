@@ -3,14 +3,14 @@
 
 namespace uking::action {
 
-void action_helper_02182344(void* arg_p0) {
+u32 action_helper_02182344(void* arg_p0) {
     u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
-    u32 res_2 = botw::abi::call<u32>(0x02c1960cu, arg_p0);
+    u32 res_2 = botw::abi::call<u32>(0x02c1960cu);
     detail::vcallAt<void>(detail::globalPtr(res_2), 0x4, 0x1c);
     u32 val_4 = detail::readField<u32>(detail::globalPtr(res_2), 0x0);
     detail::vcallWithThis<void>(arg_p0, 0x2c, 0x1c, detail::addOffset(arg_p0, 0x28));
     u32 val_6 = detail::readField<u32>(arg_p0, 0x28);
-    botw::abi::call<void>(0x037a7f44u, val_1, val_4, val_6);
+    return botw::abi::call<u32>(0x037a7f44u, val_1, val_4, val_6);
 }
 BOTW_EXPORT(0x02182344, &action_helper_02182344);
 
@@ -569,11 +569,11 @@ void action_helper_0237c150(void* arg_p0) {
     botw::GuestLocal<detail::LocalStorage<0x40u>> stack_buf{};
     detail::vcallWithThis<void>(arg_p0, 0x64, 0x1c, detail::addOffset(arg_p0, 0x60));
     u32 val_2 = detail::readField<u32>(arg_p0, 0x0);
-    (void)detail::readField<u32>(arg_p0, 0x60);
-    botw::abi::call<void>(0x0383e968u, val_2);
+    botw::abi::call<void>(0x0383e968u, val_2, detail::readField<u32>(arg_p0, 0x60), 0x2u,
+                          detail::addOffset(arg_p0, 0x6c));
     u32 res_5 = botw::abi::call<u32>(0x0383f634u, detail::addOffset(arg_p0, 0x6c));
     if (!(res_5 == 0x0u)) {
-        botw::abi::call<void>(0x0237bfacu, arg_p0);
+        botw::abi::call<void>(0x0237bfacu, arg_p0, detail::addOffset(stack_buf.ptr(), 0x8));
         botw::abi::call<void>(0x0383f49cu, detail::addOffset(arg_p0, 0x6c),
                               detail::addOffset(stack_buf.ptr(), 0x8));
     }
@@ -618,39 +618,31 @@ void action_helper_02418734(u32 arg_u0, u32 arg_u1, void* arg_p2) {
 }
 BOTW_EXPORT(0x02418734, &action_helper_02418734);
 
-void action_helper_0245aad4(void* arg_p0) {
-    u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
-    f32 fres_2 = botw::abi::call<f32>(0x03799940u, val_1);
-    if (!(static_cast<f64>(fres_2) > static_cast<f64>(0.0f))) {
-        botw::abi::call<void>(0x0245a9a0u, arg_p0);
-        u32 val_4 = detail::readField<u32>(arg_p0, 0x0);
-        (void)detail::readField<f32>(detail::globalPtr(val_4), 0x214);
-        u32 val_6 = detail::readField<u32>(arg_p0, 0x10);
-        (void)detail::readField<f32>(detail::globalPtr(val_6), 0x0);
-    } else {
-        u32 val_8 = detail::readField<u32>(arg_p0, 0x0);
-        botw::abi::call<void>(0x03799940u, val_8);
-        u32 val_10 = detail::readField<u32>(arg_p0, 0x10);
-        (void)detail::readField<f32>(detail::globalPtr(val_10), 0x0);
+f32 action_helper_0245aad4(void* arg_p0) {
+    if (botw::abi::call<f32>(0x03799940u, detail::readField<u32>(arg_p0, 0x0)) > 0.0f) {
+        const f32 height = botw::abi::call<f32>(0x03799940u, detail::readField<u32>(arg_p0, 0x0));
+        return height -
+               detail::readField<f32>(detail::globalPtr(detail::readField<u32>(arg_p0, 0x10)), 0x0);
     }
+
+    const f32 height = botw::abi::call<f32>(0x0245a9a0u, arg_p0);
+    const u32 actor = detail::readField<u32>(arg_p0, 0x0);
+    return height - detail::readField<f32>(detail::globalPtr(actor), 0x214) -
+           detail::readField<f32>(detail::globalPtr(detail::readField<u32>(arg_p0, 0x10)), 0x0);
 }
 BOTW_EXPORT(0x0245aad4, &action_helper_0245aad4);
 
-void action_helper_024613d4(void* arg_p0) {
-    u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
-    f32 fres_2 = botw::abi::call<f32>(0x03799940u, val_1);
-    if (!(static_cast<f64>(fres_2) > static_cast<f64>(0.0f))) {
-        botw::abi::call<void>(0x02461294u, arg_p0);
-        u32 val_4 = detail::readField<u32>(arg_p0, 0x0);
-        (void)detail::readField<f32>(detail::globalPtr(val_4), 0x214);
-        u32 val_6 = detail::readField<u32>(arg_p0, 0x10);
-        (void)detail::readField<f32>(detail::globalPtr(val_6), 0x0);
-    } else {
-        u32 val_8 = detail::readField<u32>(arg_p0, 0x0);
-        botw::abi::call<void>(0x03799940u, val_8);
-        u32 val_10 = detail::readField<u32>(arg_p0, 0x10);
-        (void)detail::readField<f32>(detail::globalPtr(val_10), 0x0);
+f32 action_helper_024613d4(void* arg_p0) {
+    if (botw::abi::call<f32>(0x03799940u, detail::readField<u32>(arg_p0, 0x0)) > 0.0f) {
+        const f32 height = botw::abi::call<f32>(0x03799940u, detail::readField<u32>(arg_p0, 0x0));
+        return height -
+               detail::readField<f32>(detail::globalPtr(detail::readField<u32>(arg_p0, 0x10)), 0x0);
     }
+
+    const f32 height = botw::abi::call<f32>(0x02461294u, arg_p0);
+    const u32 actor = detail::readField<u32>(arg_p0, 0x0);
+    return height - detail::readField<f32>(detail::globalPtr(actor), 0x214) -
+           detail::readField<f32>(detail::globalPtr(detail::readField<u32>(arg_p0, 0x10)), 0x0);
 }
 BOTW_EXPORT(0x024613d4, &action_helper_024613d4);
 
@@ -808,7 +800,7 @@ void action_helper_020840c0(void* arg_p0) {
     u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
     detail::writeField<u32>(stack_buf.ptr(), 0xc, 0x10263910u);
     detail::writeField<u32>(stack_buf.ptr(), 0x8, 0x1000f9c0u);
-    u32 res_2 = botw::abi::call<u32>(0x02c1960cu, arg_p0);
+    u32 res_2 = botw::abi::call<u32>(0x02c1960cu);
     u32 val_3 = detail::readField<u32>(detail::globalPtr(val_1), 0x3a0);
     u32 res_4 =
         botw::abi::call<u32>(0x034bcc24u, val_3, res_2, detail::addOffset(stack_buf.ptr(), 0x8));
@@ -938,18 +930,15 @@ void action_helper_020eb2dc() {
 }
 BOTW_EXPORT(0x020eb2dc, &action_helper_020eb2dc);
 
-void action_helper_02104370(void* arg_p0) {
-    u32 val_1 = detail::readField<u32>(arg_p0, 0x98);
-    f32 fval_2 = detail::readField<f32>(detail::globalPtr(val_1), 0x0);
-    f32 fres_3 = botw::abi::call<f32>(0x02103624u, arg_p0);
-    u32 val_4 = detail::readField<u32>(arg_p0, 0x98);
-    f32 fval_5 = detail::readField<f32>(detail::globalPtr(val_4), 0x0);
-    if (!(static_cast<f64>(fres_3) < static_cast<f64>((-(fval_2))))) {
-        if (!(static_cast<f64>(fres_3) > static_cast<f64>(fval_5))) {
-        } else {
-        }
-    } else {
-    }
+f32 action_helper_02104370(void* arg_p0) {
+    const f32 min =
+        -detail::readField<f32>(detail::globalPtr(detail::readField<u32>(arg_p0, 0x98)), 0x0);
+    const f32 value = botw::abi::call<f32>(0x02103624u, arg_p0);
+    const f32 max =
+        detail::readField<f32>(detail::globalPtr(detail::readField<u32>(arg_p0, 0x98)), 0x0);
+    if (value < min)
+        return min;
+    return value > max ? max : value;
 }
 BOTW_EXPORT(0x02104370, &action_helper_02104370);
 
@@ -1285,8 +1274,9 @@ void action_helper_021ef9e0(u32 arg_u0) {
     detail::writeField<u8>(stack_buf.ptr(), 0x8, static_cast<u8>(0x0u));
     botw::abi::call<void>(0x02e65ca0u, detail::addOffset(stack_buf.ptr(), 0x8));
     detail::writeField<u32>(stack_buf.ptr(), 0x14, 0x8800005u);
-    botw::abi::call<void>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
-    botw::abi::call<void>(0x030e9a28u, arg_u0);
+    auto* receiver = botw::abi::call<void*>(0x030e0414u, detail::addOffset(stack_buf.ptr(), 0x8));
+    botw::abi::call<void>(0x030e9a28u, arg_u0, receiver, detail::addOffset(stack_buf.ptr(), 0x14),
+                          0x0u);
     botw::abi::call<void>(0x031f9d70u, detail::addOffset(stack_buf.ptr(), 0x8), 0x2u);
 }
 BOTW_EXPORT(0x021ef9e0, &action_helper_021ef9e0);
@@ -1975,7 +1965,7 @@ BOTW_EXPORT(0x02424cfc, &action_helper_02424cfc);
 
 void action_helper_0243fbc8(void* arg_p0) {
     u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
-    u32 res_2 = botw::abi::call<u32>(0x02c1960cu, arg_p0);
+    u32 res_2 = botw::abi::call<u32>(0x02c1960cu);
     detail::vcallAt<void>(detail::globalPtr(res_2), 0x4, 0x1c);
     u32 val_4 = detail::readField<u32>(arg_p0, 0x14);
     u32 val_5 = detail::readField<u32>(detail::globalPtr(res_2), 0x0);
@@ -2389,7 +2379,7 @@ void action_helper_02239424(void* arg_p0) {
         detail::vcallWithThis<void>(arg_p0, 0xa8, 0x1c, detail::addOffset(arg_p0, 0xa4));
         u32 val_5 = detail::readField<u32>(arg_p0, 0x0);
         (void)detail::readField<u32>(arg_p0, 0xa4);
-        botw::abi::call<void>(0x0383e968u, val_5);
+        botw::abi::call<void>(0x0383e968u, val_5, val_1, 0x1u, detail::addOffset(arg_p0, 0xf8));
         detail::writeField<u8>(arg_p0, 0xc6, static_cast<u8>(0x1u));
     }
 }
@@ -2548,8 +2538,8 @@ void action_helper_02344374(void* arg_p0) {
 }
 BOTW_EXPORT(0x02344374, &action_helper_02344374);
 
-void action_helper_023459cc(void* arg_p0) {
-    botw::abi::call<void>(0x0245f008u, arg_p0);
+void action_helper_023459cc(void* arg_p0, u32 arg_u1) {
+    botw::abi::call<void>(0x0245f008u, arg_p0, arg_u1);
     detail::vcallWithThis<void>(arg_p0, 0x44, 0x1c, detail::addOffset(arg_p0, 0x40));
     u32 val_1 = detail::readField<u32>(arg_p0, 0x3c);
     u32 val_2 = detail::readField<u32>(arg_p0, 0x40);
@@ -2583,7 +2573,7 @@ void action_helper_023c5294(void* arg_p0) {
         detail::vcallWithThis<void>(arg_p0, 0xd4, 0x1c, detail::addOffset(arg_p0, 0xd0));
         u32 val_5 = detail::readField<u32>(arg_p0, 0x0);
         (void)detail::readField<u32>(arg_p0, 0xd0);
-        botw::abi::call<void>(0x0383e968u, val_5);
+        botw::abi::call<void>(0x0383e968u, val_5, val_1, 0x1u, detail::addOffset(arg_p0, 0x104));
         detail::writeField<u8>(arg_p0, 0xde, static_cast<u8>(0x1u));
     }
 }
@@ -2669,7 +2659,7 @@ BOTW_EXPORT(0x0243fe9c, &action_helper_0243fe9c);
 
 void action_helper_024403e8(void* arg_p0) {
     u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
-    u32 res_2 = botw::abi::call<u32>(0x02c1960cu, arg_p0);
+    u32 res_2 = botw::abi::call<u32>(0x02c1960cu);
     detail::vcallAt<void>(detail::globalPtr(res_2), 0x4, 0x1c);
     u32 val_4 = detail::readField<u32>(arg_p0, 0x14);
     u32 val_5 = detail::readField<u32>(detail::globalPtr(res_2), 0x0);
@@ -2716,8 +2706,8 @@ BOTW_EXPORT(0x024485f4, &action_helper_024485f4);
 
 void action_helper_024701d8(void* arg_p0, f32 arg_f0) {
     (void)arg_f0;
-    detail::vcallAt<void>(arg_p0, 0xc, 0x10c);
-    botw::abi::call<void>(0x033a613cu, detail::addOffset(arg_p0, 0x10));
+    const u32 result = detail::vcallAt<u32>(arg_p0, 0xc, 0x10c);
+    botw::abi::call<void>(0x033a613cu, detail::addOffset(arg_p0, 0x10), result, arg_f0);
     botw::abi::call<void>(0x033a6174u, detail::addOffset(arg_p0, 0x10), 0x1u);
 }
 BOTW_EXPORT(0x024701d8, &action_helper_024701d8);
@@ -2743,13 +2733,14 @@ u32 action_helper_02ba8bf0(void* arg_p0, u32 arg_u1) {
 BOTW_EXPORT(0x02ba8bf0, &action_helper_02ba8bf0);
 
 void action_helper_02bd6470(void* arg_p0) {
-    u32 val_1 = detail::readField<u32>(arg_p0, 0x1b0);
-    f32 fval_2 = detail::readField<f32>(detail::globalPtr(val_1), 0x0);
-    u32 res_3 = botw::abi::call<u32>(0x02e58aacu, arg_p0, fval_2);
-    u32 val_4 = detail::readField<u32>(arg_p0, 0x1b4);
-    f32 fval_5 = detail::readField<f32>(detail::globalPtr(val_4), 0x0);
-    botw::abi::call<void>(0x02e58aacu, res_3, fval_5);
-    botw::abi::call<void>(0x02e58adcu, detail::addOffset(arg_p0, 0x134));
+    const u32 first = detail::readField<u32>(arg_p0, 0x1b0);
+    const f32 lower =
+        botw::abi::call<f32>(0x02e58aacu, detail::readField<f32>(detail::globalPtr(first), 0x0));
+    const u32 second = detail::readField<u32>(arg_p0, 0x1b4);
+    const f32 upper =
+        botw::abi::call<f32>(0x02e58aacu, detail::readField<f32>(detail::globalPtr(second), 0x0));
+    botw::abi::call<void>(0x02e58adcu, detail::addOffset(arg_p0, 0x134),
+                          detail::addOffset(arg_p0, 0x138), lower, upper);
 }
 BOTW_EXPORT(0x02bd6470, &action_helper_02bd6470);
 
@@ -2941,8 +2932,8 @@ BOTW_EXPORT(0x020fc9b8, &action_helper_020fc9b8);
 
 void action_helper_0210a1a0(u32 arg_u0, u32 arg_u1) {
     if (!(arg_u0 == 0x0u)) {
-        botw::abi::call<void>(0x02b14d4cu, (arg_u0 + 0x94u));
-        botw::abi::call<void>(0x02b61568u, (arg_u0 + 0x8cu));
+        botw::abi::call<void>(0x02b14d4cu, (arg_u0 + 0x94u), 0x2u);
+        botw::abi::call<void>(0x02b61568u, (arg_u0 + 0x8cu), 0x2u);
         botw::abi::call<void>(0x030eb73cu, (arg_u0 + 0x4u), 0x2u);
         if (!((arg_u1 & 0x1u) == 0x0u)) {
             botw::abi::call<void>(0x0308e6d0u, arg_u0);
@@ -3105,22 +3096,18 @@ u32 action_helper_0236cc04(void* arg_p0) {
     botw::GuestLocal<detail::LocalStorage<0x40u>> stack_buf{};
     f32 fval_1 = detail::readField<f32>(arg_p0, 0x68);
     if (!(static_cast<f64>(fval_1) > static_cast<f64>(0.0f))) {
-        (void)detail::readField<u32>(stack_buf.ptr(), 0xc);
         return 0x1u;
     } else {
         f32 fval_3 = detail::readField<f32>(arg_p0, 0x74);
         if (!(static_cast<f64>(fval_3) > static_cast<f64>(0.0f))) {
-            (void)detail::readField<u32>(stack_buf.ptr(), 0xc);
             return 0x1u;
         } else {
             f32 fval_5 = detail::readField<f32>(arg_p0, 0x80);
             if (!(static_cast<f64>(fval_5) > static_cast<f64>(0.0f))) {
-                (void)detail::readField<u32>(stack_buf.ptr(), 0xc);
                 return 0x1u;
             } else {
                 u32 res_7 = botw::abi::call<u32>(0x0236cb50u, arg_p0);
                 if (res_7 == 0x0u) {
-                    (void)detail::readField<u32>(stack_buf.ptr(), 0xc);
                     return 0x0u;
                 } else {
                     (void)detail::readField<u32>(stack_buf.ptr(), 0xc);
@@ -3139,7 +3126,7 @@ void action_helper_02372e08(void* arg_p0) {
         if (!(res_2 != 0x0u)) {
             u32 val_3 = detail::readField<u32>(arg_p0, 0x1c);
             u32 val_4 = detail::readField<u32>(arg_p0, 0x28);
-            botw::abi::call<void>(0x03486d80u, val_4, val_3);
+            botw::abi::call<void>(0x03486d80u, val_4, val_3, 0x1u);
             u32 val_6 = detail::readField<u32>(arg_p0, 0x28);
             botw::abi::call<void>(0x03485e4cu, val_6);
         }
@@ -3151,7 +3138,7 @@ void action_helper_02372e08(void* arg_p0) {
             if (!(res_9 != 0x0u)) {
                 u32 val_10 = detail::readField<u32>(arg_p0, 0x1c);
                 u32 val_11 = detail::readField<u32>(arg_p0, 0x28);
-                botw::abi::call<void>(0x03486d80u, val_11, val_10);
+                botw::abi::call<void>(0x03486d80u, val_11, val_10, 0x1u);
                 u32 val_13 = detail::readField<u32>(arg_p0, 0x28);
                 botw::abi::call<void>(0x03485e4cu, val_13);
             }
@@ -3239,8 +3226,8 @@ BOTW_EXPORT(0x032812b4, &action_helper_032812b4);
 void action_helper_020683a0(void* arg_p0) {
     u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
     detail::vcallWithThis<void>(arg_p0, 0x6a8, 0x1c, detail::addOffset(arg_p0, 0x6a4));
-    (void)detail::readField<u32>(arg_p0, 0x6a4);
-    botw::abi::call<void>(0x0383e968u, val_1);
+    botw::abi::call<void>(0x0383e968u, val_1, detail::readField<u32>(arg_p0, 0x6a4), 0x2u,
+                          detail::addOffset(arg_p0, 0x278));
     botw::abi::call<void>(0x02068180u, arg_p0, detail::addOffset(arg_p0, 0x278));
 }
 BOTW_EXPORT(0x020683a0, &action_helper_020683a0);
@@ -3259,7 +3246,7 @@ BOTW_EXPORT(0x020861c8, &action_helper_020861c8);
 
 void action_helper_02089cfc(void* arg_p0, u32 arg_u1) {
     u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
-    u32 res_2 = botw::abi::call<u32>(0x02953498u, val_1);
+    u32 res_2 = botw::abi::call<u32>(0x02953498u, val_1, 0x3bu, 0x0u, 0x0u, 0x0u);
     if (!(res_2 == 0x0u)) {
         botw::abi::call<void>(0x0208911cu, arg_p0, arg_u1);
         detail::writeField<u8>(arg_p0, 0x100, static_cast<u8>(0x1u));
@@ -3274,8 +3261,7 @@ void action_helper_020cce28(void* arg_p0) {
     if (!(res_2 == 0x0u)) {
         botw::abi::call<void>(0x020cce14u, arg_p0, detail::addOffset(stack_buf.ptr(), 0x8));
         botw::abi::call<void>(0x02b63230u, res_2, detail::addOffset(stack_buf.ptr(), 0x8));
-        (void)detail::readField<f32>(arg_p0, 0x20);
-        botw::abi::call<void>(0x02b738c0u, res_2);
+        botw::abi::call<void>(0x02b738c0u, res_2, detail::readField<f32>(arg_p0, 0x20));
     }
 }
 BOTW_EXPORT(0x020cce28, &action_helper_020cce28);
@@ -3309,8 +3295,7 @@ void action_helper_020cec08(void* arg_p0) {
     if (!(res_2 == 0x0u)) {
         botw::abi::call<void>(0x020cea28u, arg_p0, detail::addOffset(stack_buf.ptr(), 0x8));
         botw::abi::call<void>(0x02b63230u, res_2, detail::addOffset(stack_buf.ptr(), 0x8));
-        (void)detail::readField<f32>(arg_p0, 0x2c);
-        botw::abi::call<void>(0x02b738c0u, res_2);
+        botw::abi::call<void>(0x02b738c0u, res_2, detail::readField<f32>(arg_p0, 0x2c));
     }
 }
 BOTW_EXPORT(0x020cec08, &action_helper_020cec08);
@@ -3395,7 +3380,7 @@ BOTW_EXPORT(0x02239498, &action_helper_02239498);
 
 void action_helper_0226d960(void* arg_p0, u32 arg_u1) {
     u32 val_1 = detail::readField<u32>(arg_p0, 0x0);
-    u32 res_2 = botw::abi::call<u32>(0x02953498u, val_1);
+    u32 res_2 = botw::abi::call<u32>(0x02953498u, val_1, 0x3bu, 0x0u, 0x0u, 0x0u);
     if (!(res_2 == 0x0u)) {
         botw::abi::call<void>(0x0226d2c8u, arg_p0, arg_u1);
         detail::writeField<u8>(arg_p0, 0xe4, static_cast<u8>(0x1u));

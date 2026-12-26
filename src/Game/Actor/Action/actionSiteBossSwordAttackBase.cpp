@@ -32,7 +32,7 @@ bool SiteBossSwordAttackBase::checkDerivedRuntimeTypeInfo(
 void SiteBossSwordAttackBase::leave_() { botw::abi::tail_call<void>(0x023dae9cu, this); }
 
 bool SiteBossSwordAttackBase::isFinished() const {
-    return botw::abi::tail_call<bool>(0x03794838u, this);
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
 }
 
 BOTW_EXPORT(0x023dbe98, &SiteBossSwordAttackBase::isFinished);

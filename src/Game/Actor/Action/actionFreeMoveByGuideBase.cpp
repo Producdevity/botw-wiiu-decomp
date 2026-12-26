@@ -106,7 +106,8 @@ void FreeMoveByGuideBase::calc_() {
 
     constexpr f32 kRotRate = 0.1599999964237213f;
     const f32 rot_max = static_cast<f32>(*detail::ptrOf(mRotateAngleMax_s));
-    botw::abi::call<void>(0x037942c0u, detail::fieldPtr(this, 0x6c), kRotRate, rot_max / 10.0f);
+    botw::abi::call<void>(0x037942c0u, detail::fieldPtr(this, 0x6c), kRotRate, rot_max / 10.0f,
+                          detail::ptrOf(mRotateAngleMax_s));
     botw::abi::call<void>(0x03793fccu, detail::fieldPtr(this, 0x6c));
 
     const f32 cur_rot = detail::readField<f32>(this, 0x6c);

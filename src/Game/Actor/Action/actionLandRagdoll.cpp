@@ -42,7 +42,7 @@ void LandRagdoll::leave_() {
             botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
             return;
         }
-        botw::abi::call<void>(0x02af4174u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x02af4174u, detail::ptrOf(mActor), 0x1u);
         botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
         return;
     } else {
@@ -62,7 +62,7 @@ void LandRagdoll::leave_() {
             botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
             return;
         }
-        botw::abi::call<void>(0x02af4174u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x02af4174u, detail::ptrOf(mActor), 0x1u);
         botw::abi::call<void>(0x02c1a484u, detail::ptrOf(mActor));
         return;
     }

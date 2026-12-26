@@ -20,8 +20,7 @@ bool GuardianMiniBeamMove::checkDerivedRuntimeTypeInfo(
 }
 
 void GuardianMiniBeamMove::enter_(ksys::act::ai::InlineParamPack* params) {
-    (void)params;
-    botw::abi::call<void>(0x02110b50u, this);
+    botw::abi::call<void>(0x02110b50u, this, params);
     detail::writeField<u32>(this, 0x58, static_cast<u32>(0u));
     u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0xf4);
     if (val_1 == 0) {

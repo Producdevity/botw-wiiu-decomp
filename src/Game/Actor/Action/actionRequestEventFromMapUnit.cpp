@@ -41,7 +41,7 @@ void RequestEventFromMapUnit::calc_() {
                           &mEventFlowEntryName_m, 1u, 0u);
     u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsWaitStartEvent_s), 0x0);
     if (val_1 == 0) {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
         if (res_2 == 0) {
             return;
         }

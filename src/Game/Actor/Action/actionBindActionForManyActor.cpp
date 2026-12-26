@@ -58,7 +58,7 @@ void BindActionForManyActor::calc_() {
                     detail::setFailed(this);
                     return;
                 } else {
-                    botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor));
+                    botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
                     u32 res_8 = botw::abi::call<u32>(0x0378da88u, detail::fieldPtr(this, 0x94));
                     if (res_8 != 0) {
                         return;
@@ -97,7 +97,7 @@ void BindActionForManyActor::calc_() {
                     detail::setFailed(this);
                     return;
                 } else {
-                    botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor));
+                    botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
                     u32 res_13 = botw::abi::call<u32>(0x0378da88u, detail::fieldPtr(this, 0x94));
                     if (res_13 != 0) {
                         return;

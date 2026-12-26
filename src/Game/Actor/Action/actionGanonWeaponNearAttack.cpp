@@ -34,7 +34,7 @@ void GanonWeaponNearAttack::loadParams_() {
 }
 
 bool GanonWeaponNearAttack::isFinished() const {
-    u32 res_1 = botw::abi::call<u32>(0x03794838u, this);
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
     if (res_1 != 0) {
         return ((1u & 0xffu)) != 0;
     }

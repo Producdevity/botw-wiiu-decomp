@@ -19,7 +19,7 @@ bool SiteBossSwordAfterImageAction::checkDerivedRuntimeTypeInfo(
 }
 
 void SiteBossSwordAfterImageAction::calc_() {
-    u32 res_1 = botw::abi::call<u32>(0x03794838u, this);
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
     if (res_1 == 0) {
         return;
     }

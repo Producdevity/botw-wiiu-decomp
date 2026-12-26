@@ -4565,7 +4565,8 @@ void* ctor_SandwormTackleMove_02397990(void* self, const ksys::act::ai::ActionBa
     detail::writeField<u32>(self, 0xc4, 0x0u);
     detail::writeField<u32>(self, 0xc0, 0x0u);
     detail::writeField<u32>(self, 0xc8, 0x0u);
-    botw::abi::call<void>(0x0308ea24u, detail::addOffset(self, 0xc0), 0x2u);
+    botw::abi::call<void>(0x0308ea24u, detail::addOffset(self, 0xc0), 0x2u,
+                          detail::addOffset(self, 0xcc));
     return self;
 }
 BOTW_EXPORT(0x02397990, &ctor_SandwormTackleMove_02397990);

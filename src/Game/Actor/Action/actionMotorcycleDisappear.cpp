@@ -20,7 +20,8 @@ bool MotorcycleDisappear::checkDerivedRuntimeTypeInfo(
 
 void MotorcycleDisappear::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::vcallAt<void>(&mDisappearEffectName_d, 0x4, 0x1c, params);
-    botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor), mDisappearEffectName_d.cstr(), 0x2u,
+                          0x0u);
     auto* gval_2 = detail::readGlobalPtr(0x10486d90u);
     if (gval_2 != nullptr) {
         if (detail::ptrOf(mActor) == nullptr) {

@@ -83,7 +83,9 @@ void GanonBarrierOn::leave_() {
     }
 }
 
-bool GanonBarrierOn::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+bool GanonBarrierOn::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
+}
 
 BOTW_EXPORT(0x0223ae44, &GanonBarrierOn::enter_);
 BOTW_EXPORT(0x0223b150, &GanonBarrierOn::leave_);

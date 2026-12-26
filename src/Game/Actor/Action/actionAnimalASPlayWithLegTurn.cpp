@@ -30,7 +30,7 @@ void AnimalASPlayWithLegTurn::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
     detail::writeField<u8>(this, 0x124, static_cast<u8>(0u));
     botw::abi::call<void>(0x020c1da4u, this);
-    botw::abi::call<void>(0x021e7c7cu, this);
+    botw::abi::call<void>(0x021e7c7cu, this, params);
 }
 
 void AnimalASPlayWithLegTurn::calc_() {

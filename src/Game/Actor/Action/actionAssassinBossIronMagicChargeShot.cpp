@@ -56,14 +56,16 @@ void AssassinBossIronMagicChargeShot::destroy(AssassinBossIronMagicChargeShot* s
             count = detail::readField<s32>(self, 0x24);
             elem_buf = detail::readPtr(self, 0x28);
         }
-        void* heap = botw::abi::call<void*>(0x030a9eb8u, detail::readGlobalPtr(0x1046c8b0u));
+        void* heap = botw::abi::call<void*>(0x030a9eb8u, detail::readGlobalPtr(0x1046c8b0u),
+                                            detail::readPtr(self, 0x28));
         detail::vcallAt<void>(heap, 0x0c, 0x3c, detail::readPtr(self, 0x28));
         detail::writeField<u32>(self, 0x24, 0u);
         detail::writePtr(self, 0x28, nullptr);
     }
 
     if (detail::readPtr(self, 0x30) != nullptr) {
-        void* heap = botw::abi::call<void*>(0x030a9eb8u, detail::readGlobalPtr(0x1046c8b0u));
+        void* heap = botw::abi::call<void*>(0x030a9eb8u, detail::readGlobalPtr(0x1046c8b0u),
+                                            detail::readPtr(self, 0x30));
         detail::vcallAt<void>(heap, 0x0c, 0x3c, detail::readPtr(self, 0x30));
         detail::writeField<u32>(self, 0x2c, 0u);
         detail::writePtr(self, 0x30, nullptr);

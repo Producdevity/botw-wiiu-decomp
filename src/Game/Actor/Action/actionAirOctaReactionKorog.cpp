@@ -43,7 +43,7 @@ void AirOctaReactionKorog::calc_() {
     u32 res_1 = botw::abi::call<u32>(0x03799d7cu, detail::ptrOf(mActor), 0u);
     if (res_1 == 0) {
         detail::setFinished(this);
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
         if (res_2 == 0) {
             return;
         }
@@ -61,7 +61,7 @@ void AirOctaReactionKorog::calc_() {
     } else {
         u16 val_5 = detail::readField<u16>(detail::globalPtr(res_1), 0x84);
         if ((val_5 & 0x4000u) != 0u) {
-            u32 res_6 = botw::abi::call<u32>(0x03794838u, this);
+            u32 res_6 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
             if (res_6 == 0) {
                 return;
             }
@@ -78,7 +78,7 @@ void AirOctaReactionKorog::calc_() {
             }
         } else {
             detail::setFinished(this);
-            u32 res_9 = botw::abi::call<u32>(0x03794838u, this);
+            u32 res_9 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
             if (res_9 == 0) {
                 return;
             }

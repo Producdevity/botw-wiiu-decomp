@@ -23,7 +23,7 @@ bool SmallDamageDirectPreTargetBone::checkDerivedRuntimeTypeInfo(
 }
 
 bool SmallDamageDirectPreTargetBone::isFinished() const {
-    return botw::abi::tail_call<bool>(0x03794838u, this);
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
 }
 
 BOTW_EXPORT(0x023ece04, &SmallDamageDirectPreTargetBone::isFinished);

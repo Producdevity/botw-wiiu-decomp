@@ -35,7 +35,7 @@ void HorseRideShoot::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::vcallAt<void>(&mASName_s, 0x4, 0x1c);
     u32 val_1 = detail::readField<u32>(this, 0x30);
     botw::abi::call<void>(0x02296894u, this, val_1, 1u);
-    botw::abi::call<void>(0x02296854u, this);
+    botw::abi::call<void>(0x02296854u, this, detail::ptrOf(mTargetPos_d));
     detail::writeField<u8>(this, 0x3c, static_cast<u8>(0u));
 }
 

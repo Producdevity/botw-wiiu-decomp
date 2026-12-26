@@ -1704,7 +1704,8 @@ void action_helper_023f1170(void* arg_p0) {
     u32 res_1 = botw::abi::call<u32>(0x0383f578u, detail::addOffset(arg_p0, 0x120), 0x1u);
     if (!(res_1 != 0x0u)) {
         u32 val_2 = detail::readField<u32>(arg_p0, 0x0);
-        botw::abi::call<void>(0x0383e968u, val_2);
+        botw::abi::call<void>(0x0383e968u, val_2, 0x100a8140u, 0x1u,
+                              detail::addOffset(arg_p0, 0x120));
     }
 }
 BOTW_EXPORT(0x023f1170, &action_helper_023f1170);

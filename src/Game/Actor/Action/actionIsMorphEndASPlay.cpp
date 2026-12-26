@@ -42,7 +42,7 @@ bool IsMorphEndASPlay::isFinished() const {
         }
         return ((0u & 0xffu)) != 0;
     } else {
-        u32 res_5 = botw::abi::call<u32>(0x03794838u, this);
+        u32 res_5 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
         if (res_5 != 0) {
             if ((1u & 0xffu) != 0u) {
                 return ((1u & 0xffu)) != 0;

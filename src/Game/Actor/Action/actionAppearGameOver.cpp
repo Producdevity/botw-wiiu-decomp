@@ -17,8 +17,8 @@ void AppearGameOver::calc_() {
         if (detail::readField<u32>(mgr, 0x14) > 0x30u) {
             buf = detail::fieldPtr(buf, 0xc0);
         }
-        if (detail::readPtr(buf, 0x00) != nullptr) {
-            if (botw::abi::call<u32>(0x03a3e880u) != 0u &&
+        if (const void* screen = detail::readPtr(buf, 0x00); screen != nullptr) {
+            if (botw::abi::call<u32>(0x03a3e880u, screen) != 0u &&
                 botw::abi::call<u32>(0x030740b8u) != 0u) {
                 detail::setFinished(this);
                 mFlags.set(Flag_Changeable);

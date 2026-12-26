@@ -28,8 +28,7 @@ void GanonBeamMove::loadParams_() {
 }
 
 void GanonBeamMove::enter_(ksys::act::ai::InlineParamPack* params) {
-    (void)params;
-    botw::abi::call<void>(0x02110b50u, this);
+    botw::abi::call<void>(0x02110b50u, this, params);
     u32 res_1 = botw::abi::call<u32>(0x0378af6cu, detail::ptrOf(mActor));
     auto* gval_2 = detail::readGlobalPtr(0x10485cd8u);
     if (gval_2 != nullptr) {
@@ -68,7 +67,7 @@ void GanonBeamMove::enter_(ksys::act::ai::InlineParamPack* params) {
         detail::writeField<f32>(this, 0x54, fval_14);
         f32 fval_15 = detail::readField<f32>(detail::globalPtr(res_1), 0x224);
         detail::writeField<f32>(this, 0x58, fval_15);
-        botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
         return;
     } else {
         detail::writeGlobal<u32>(0x10485cd8u, static_cast<u32>(1u));
@@ -108,7 +107,7 @@ void GanonBeamMove::enter_(ksys::act::ai::InlineParamPack* params) {
         detail::writeField<f32>(this, 0x54, fval_27);
         f32 fval_28 = detail::readField<f32>(detail::globalPtr(res_1), 0x224);
         detail::writeField<f32>(this, 0x58, fval_28);
-        botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
         return;
     }
 }

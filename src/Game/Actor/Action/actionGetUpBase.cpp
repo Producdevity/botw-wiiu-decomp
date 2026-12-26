@@ -250,7 +250,7 @@ void GetUpBase::leave_() {
     }
 }
 
-bool GetUpBase::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+bool GetUpBase::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u); }
 
 BOTW_EXPORT(0x02254c50, &GetUpBase::destroy);
 BOTW_EXPORT(0x02255df4, &GetUpBase::leave_);
