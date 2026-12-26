@@ -3851,10 +3851,11 @@ void action_OnEnterSwapActorBase_OnEnterSwapActorBase__023424f4(ksys::act::ai::A
             } else {
                 u32 val_28 = detail::readField<u32>(self, 0x1c);
                 u32 res_29 = botw::abi::call<u32>(0x0378d87cu, val_28);
-                (void)detail::readField<u8>(self, 0x24);
                 u32 val_31 = detail::readField<u32>(self, 0x1c);
                 u32 val_32 = detail::readField<u32>(self, 0x20);
-                u32 res_33 = botw::abi::call<u32>(0x0378d8dcu, val_31, val_32);
+                u32 res_33 =
+                    botw::abi::call<u32>(0x0378d8dcu, val_31, val_32,
+                                         static_cast<u32>(detail::readField<u8>(self, 0x24)));
                 if (!((static_cast<s32>(res_33) == 0))) {
                     u32 gval_34 = detail::readGlobal<u32>(0x10485cd8u);
                     u32 val_35 = (0x10480000u + 0x5cd8u);
@@ -3888,10 +3889,10 @@ void action_OnEnterSwapActorBase_OnEnterSwapActorBase__023424f4(ksys::act::ai::A
             }
         }
         botw::abi::call<void>(0x0378da14u, detail::addOffset(self, 0x1c));
-        f32 fres_66 = botw::abi::call<f32>(0x0221d998u, self, 0x0u);
+        botw::abi::call<void>(0x0221d998u, self, 0x0u);
         u32 val_67 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_67) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_66);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
