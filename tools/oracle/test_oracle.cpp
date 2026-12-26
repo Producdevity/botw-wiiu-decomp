@@ -886,6 +886,39 @@ void test_switch_table_hints_and_seeding() {
     CHECK(saw_ptr, "switch_hint_iter must retain valid heap pointers alongside switch values");
 }
 
+void test_abi_call_arg_counts() {
+    GuestArena arena;
+    std::string err;
+    CHECK(arena.init(nullptr, err), "arena init: " + err);
+    uint8_t seed[64] = {};
+    arena.begin_iteration(seed, sizeof(seed), nullptr, 0);
+
+    static BotwCallArgs last_io{};
+    static uint32_t last_target = 0;
+    auto handler = [](uint32_t target, BotwCallArgs* io, bool /*is_tail*/) {
+        last_target = target;
+        last_io = *io;
+        io->ret_r3 = 0;
+        io->ret_r4 = 0;
+        io->ret_f1 = 0.0;
+    };
+    botw_bind_runtime(arena.base(), GuestArena::STACK_INIT_SP, handler);
+
+    auto* obj = botw::guest_to_host<uint32_t>(GuestArena::HEAP_BASE);
+    botw::abi::call<void>(0x02001234u, obj, uint32_t{42}, float{1.5f},
+                          uint64_t{0x1122334455667788ull}, double{2.25});
+    CHECK(last_target == 0x02001234u, "abi::call target mismatch");
+    CHECK(last_io.num_gpr == 4u, "expected 4 GPRs (ptr, u32, aligned u64 pair)");
+    CHECK(last_io.num_fpr == 2u, "expected 2 FPRs (f32, f64)");
+
+    // Dropping trailing integer/float args reduces num_gpr/num_fpr measurably.
+    botw::abi::call<void>(0x02001234u, obj, uint32_t{42});
+    CHECK(last_io.num_gpr == 2u && last_io.num_fpr == 0u,
+          "dropped trailing args must yield smaller num_gpr/num_fpr");
+
+    arena.end_iteration();
+}
+
 } // namespace
 
 int main() {
@@ -902,6 +935,7 @@ int main() {
     test_trace_format_and_replay();
     test_recursive_collect_bss_refs();
     test_switch_table_hints_and_seeding();
+    test_abi_call_arg_counts();
     if (g_failures == 0) {
         std::cout << "test_oracle: ALL PASSED\n";
         return 0;

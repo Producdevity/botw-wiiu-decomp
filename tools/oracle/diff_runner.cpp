@@ -50,6 +50,26 @@ ParsedSig parse_sig(const std::string& s) {
     return out;
 }
 
+std::pair<uint8_t, uint8_t> sig_arg_counts(const ParsedSig& sig) {
+    uint8_t gi = 0;
+    uint8_t fi = 0;
+    for (const auto& t : sig.params) {
+        if (t == "f" || t == "d") {
+            if (fi < 8)
+                ++fi;
+        } else if (t == "i64" || t == "u64") {
+            if (gi & 1)
+                ++gi;
+            if (gi + 1 < 8)
+                gi += 2;
+        } else {
+            if (gi < 8)
+                ++gi;
+        }
+    }
+    return {gi, fi};
+}
+
 std::unordered_map<uint32_t, uint32_t> load_function_sizes(const std::string& tsv_path) {
     std::unordered_map<uint32_t, uint32_t> sizes;
     sizes.reserve(210000);
@@ -455,6 +475,14 @@ int main(int argc, char** argv) {
     // already-decompiled C++ callees directly or via botw::abi::call seamlessly.
     std::unordered_map<uint32_t, uint32_t> follow_spans;
     std::unordered_map<uint32_t, BotwThunkFn> follow_thunks;
+    std::unordered_map<uint32_t, std::pair<uint8_t, uint8_t>> export_arg_counts;
+    export_arg_counts.reserve(export_count);
+    for (size_t ei = 0; ei < export_count; ++ei) {
+        if (exports[ei].signature && exports[ei].signature[0] != '\0') {
+            export_arg_counts.emplace(exports[ei].address,
+                                      sig_arg_counts(parse_sig(exports[ei].signature)));
+        }
+    }
     if (follow_mode != FollowMode::None) {
         for (size_t ei = 0; ei < export_count; ++ei) {
             uint32_t ea = exports[ei].address;
@@ -515,6 +543,8 @@ int main(int argc, char** argv) {
 
         bool fn_ok = true;
         uint32_t passed_iters = 0;
+        uint32_t completed_iters = 0;
+        uint32_t both_faulted_iters = 0;
         std::string fail_reason;
         uint32_t fail_iter = 0;
 
@@ -668,6 +698,7 @@ int main(int argc, char** argv) {
                 break;
             }
             if (ppc_res.faulted) {
+                ++both_faulted_iters;
                 ++passed_iters;
                 continue; // Both faulted on bad pointer input (e.g. NULL deref).
             }
@@ -697,6 +728,21 @@ int main(int argc, char** argv) {
                         << " cand=0x" << cb.target;
                     fail_reason = oss.str();
                     break;
+                }
+                if (auto ait = export_arg_counts.find(cb.target); ait != export_arg_counts.end()) {
+                    const uint8_t exp_gpr = ait->second.first;
+                    const uint8_t exp_fpr = ait->second.second;
+                    if (cb.num_gpr < exp_gpr || cb.num_fpr < exp_fpr) {
+                        fn_ok = false;
+                        fail_iter = it;
+                        std::ostringstream oss;
+                        oss << "call[" << ci << "] dropped arguments for 0x" << std::hex
+                            << cb.target << std::dec << ": expected gpr=" << int(exp_gpr)
+                            << " fpr=" << int(exp_fpr) << " got gpr=" << int(cb.num_gpr)
+                            << " fpr=" << int(cb.num_fpr);
+                        fail_reason = oss.str();
+                        break;
+                    }
                 }
                 for (uint8_t gi = 0; gi < cb.num_gpr && gi < 8; ++gi) {
                     if (pa.gpr[gi] != cb.gpr[gi]) {
@@ -826,6 +872,7 @@ int main(int argc, char** argv) {
                 fail_reason = oss.str();
                 break;
             }
+            ++completed_iters;
             ++passed_iters;
         }
 
@@ -846,7 +893,10 @@ int main(int argc, char** argv) {
                   << exp.address << std::dec << "\",\"name\":\"" << json_escape(exp.name)
                   << "\",\"signature\":\"" << json_escape(exp.signature ? exp.signature : "")
                   << "\",\"size\":" << fn_size << ",\"passed\":" << (fn_ok ? "true" : "false")
-                  << ",\"iters_passed\":" << passed_iters << ",\"iters_total\":" << total_iters
+                  << ",\"iters_passed\":" << passed_iters
+                  << ",\"iters_completed\":" << completed_iters
+                  << ",\"iters_both_faulted\":" << both_faulted_iters
+                  << ",\"iters_total\":" << total_iters
                   << ",\"insns_covered\":" << cov.executed_pcs.size()
                   << ",\"insns_total\":" << total_insns << ",\"coverage\":" << std::fixed
                   << std::setprecision(4) << insn_cov << ",\"elapsed_ms\":" << std::setprecision(2)
