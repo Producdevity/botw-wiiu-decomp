@@ -2,63 +2,63 @@
   "text_bytes": 36994060,
   "catalog_functions": 201784,
   "catalog_bytes": 36246484,
-  "decompiled_functions": 139352,
-  "decompiled_functions_percent": 69.06,
-  "decompiled_bytes": 11483860,
-  "decompiled_percent": 31.0424,
+  "decompiled_functions": 145511,
+  "decompiled_functions_percent": 72.1123,
+  "decompiled_bytes": 11656776,
+  "decompiled_percent": 31.5099,
   "subsystems": {
     "Game": {
-      "functions": 41015,
-      "bytes": 6731616
+      "functions": 42904,
+      "bytes": 6781636
     },
     "KingSystem": {
-      "functions": 81091,
-      "bytes": 2718480
+      "functions": 84134,
+      "bytes": 2812216
     },
     "sead": {
-      "functions": 13353,
-      "bytes": 1333628
+      "functions": 14498,
+      "bytes": 1358400
     },
     "hkStubs": {
       "functions": 2182,
       "bytes": 435804
     },
     "agl": {
-      "functions": 672,
-      "bytes": 94376
+      "functions": 731,
+      "bytes": 97752
     },
     "xlink2": {
       "functions": 531,
       "bytes": 94072
     },
     "gsys": {
-      "functions": 508,
-      "bytes": 75884
+      "functions": 531,
+      "bytes": 76896
     }
   },
   "size_buckets": {
     "<=64 B": {
-      "done_functions": 94984,
+      "done_functions": 100596,
       "total_functions": 117665,
-      "done_bytes": 1098748,
+      "done_bytes": 1199316,
       "total_bytes": 1655840
     },
     "65-255 B": {
-      "done_functions": 32729,
+      "done_functions": 33244,
       "total_functions": 53404,
-      "done_bytes": 4621640,
+      "done_bytes": 4669328,
       "total_bytes": 7456988
     },
     "256-1023 B": {
-      "done_functions": 11134,
+      "done_functions": 11161,
       "total_functions": 24113,
-      "done_bytes": 4776984,
+      "done_bytes": 4795288,
       "total_bytes": 11513016
     },
     "1-4 KB": {
-      "done_functions": 476,
+      "done_functions": 481,
       "total_functions": 5869,
-      "done_bytes": 771236,
+      "done_bytes": 777592,
       "total_bytes": 10779628
     },
     ">=4 KB": {
