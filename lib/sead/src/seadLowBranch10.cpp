@@ -201,14 +201,14 @@ template <typename... Args> [[maybe_unused]] inline void callVoid(u32 target, Ar
     const f32 c22 = readF32(entryPtr + 0x28u);
     const f32 c23 = readF32(entryPtr + 0x2cu);
 
-    const f32 row0 = -(c10 * c13 - -(c00 * c03));
-    const f32 row1 = -(c11 * c13 - -(c01 * c03));
-    const f32 row2 = -(c12 * c13 - -(c02 * c03));
+    const f32 row0 = -std::fma(c10, c13, c00 * c03);
+    const f32 row1 = -std::fma(c11, c13, c01 * c03);
+    const f32 row2 = -std::fma(c12, c13, c02 * c03);
 
     writePtr(outState + 0x1098u, entryPtr + 0x60u);
-    writeF32(outState + 0xe0u, -(c20 * c23 - row0));
-    writeF32(outState + 0xe4u, -(c21 * c23 - row1));
-    writeF32(outState + 0xe8u, -(c22 * c23 - row2));
+    writeF32(outState + 0xe0u, -std::fma(c20, c23, -row0));
+    writeF32(outState + 0xe4u, -std::fma(c21, c23, -row1));
+    writeF32(outState + 0xe8u, -std::fma(c22, c23, -row2));
 }
 
 [[maybe_unused]] inline void notifyWorkNodeStageCommon(u8* self, u32 vtblOffset) {

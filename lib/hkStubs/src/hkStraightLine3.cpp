@@ -8,6 +8,8 @@
 #include <cstring>
 #include <utility>
 
+#include "hkClass.h"
+
 namespace {
 
 constexpr u32 kTlsGetAddr = 0x04005288u;
@@ -339,8 +341,8 @@ void initReflectedClassTypeInfo04263c64() {
     writeGuestU8(0x105ce7a7u, 5u);
     writeGuestU8(0x105ce7a8u, 2u);
 
-    callVoid(0x03f78708u, 0x105ce698u, 0x104299c4u, 0u, 0x38u, 0u, 0u, 0u, 0u, 0x10429f08u, 0x0eu,
-             0x1042a058u, 0u, 0u, 9u);
+    hk::registerHkClass(0x105ce698u, 0x104299c4u, 0u, 0x38u, 0u, 0u, 0u, 0u, 0x10429f08u, 0x0eu,
+                        0x1042a058u, 0u, 0u, 9u);
 
     writeGuestU32(0x105ce6c8u, 0x104299c4u);
     writeGuestU32(0x105ce6ccu, 0x104299e8u);
@@ -369,8 +371,8 @@ void initReflectedClassTypeInfo0428a8e8() {
     writeVec4U32(0x105d1110u, val0, val3, val0, val1);
     writeVec4U32(0x105d1120u, val0, val3, val0, val1);
 
-    callVoid(0x03f78708u, 0x105d0fe0u, 0x1043581cu, 0u, 0x30u, 0u, 0u, 0u, 0u, 0x10435b74u, 0x0cu,
-             0x10435c94u, 0u, 0u, 0u);
+    hk::registerHkClass(0x105d0fe0u, 0x1043581cu, 0u, 0x30u, 0u, 0u, 0u, 0u, 0x10435b74u, 0x0cu,
+                        0x10435c94u, 0u, 0u, 0u);
 
     writeGuestU32(0x105d1010u, 0x1043581cu);
     writeGuestU32(0x105d1014u, 0x10435844u);
@@ -379,7 +381,7 @@ void initReflectedClassTypeInfo0428a8e8() {
     writeGuestU32(0x105d1020u, 0u);
     writeGuestU32(0x105d1024u, 0x30u);
 
-    callVoid(0x03f78708u, 0x105d1028u, 0x10435870u, 0u, 1u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
+    hk::registerHkClass(0x105d1028u, 0x10435870u, 0u, 1u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u);
 
     writeGuestU32(0x105d1058u, 0x10435870u);
     writeGuestU32(0x105d105cu, 0x1043588cu);
@@ -413,8 +415,8 @@ void initReflectedClassTypeInfo04326e44() {
     writeGuestU8(0x105d8f50u, 1u);
     writeGuestU8(0x105d8f51u, 4u);
 
-    callVoid(0x03f78708u, 0x105d8ea8u, 0x104507e4u, 0x105d932cu, 0x60u, 0u, 0u, 0u, 0u, 0x104509fcu,
-             7u, 0x104508b0u, 0u, 0u, 0u);
+    hk::registerHkClass(0x105d8ea8u, 0x104507e4u, 0x105d932cu, 0x60u, 0u, 0u, 0u, 0u, 0x104509fcu,
+                        7u, 0x104508b0u, 0u, 0u, 0u);
     const u32 classObj = callU32(0x0420ce94u, 0x10454e74u);
 
     writeGuestU32(0x105d8ed8u, 0x104507e4u);

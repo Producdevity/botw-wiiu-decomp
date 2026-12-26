@@ -626,30 +626,6 @@ u8* initStreamDescriptor_041d01c0(u8* self, u32 kind, u32 target, u32 flags) {
     return self;
 }
 
-u8* initJobDescriptor_03f78708(u8* self, u32 word0, u32 word1, u32 word2, u32 word3, u32 word4,
-                               u32 word5, u32 word6, u32 word7, u32 word8, u32 word9, u32 word10,
-                               u32 word11, u32 word12) {
-    if (self == nullptr) {
-        self = allocFromHkTlsHeap(0x30u);
-        if (self == nullptr) {
-            return nullptr;
-        }
-    }
-    writeU32(self + 0x24u, word10);
-    writeU32(self + 0x10u, word5);
-    writeU32(self + 0x1cu, word8);
-    writeU32(self + 0x00u, word0);
-    writeU32(self + 0x04u, word1);
-    writeU32(self + 0x0cu, word4);
-    writeU32(self + 0x18u, word7);
-    writeU32(self + 0x14u, word6);
-    writeU32(self + 0x20u, word9);
-    writeU32(self + 0x08u, word2);
-    writeU32(self + 0x28u, word11);
-    writeU32(self + 0x2cu, word12);
-    return self;
-}
-
 u8* initBasicConfigObj_0415bcc4(u8* self) {
     if (self == nullptr) {
         self = allocFromHkTlsHeap(0x18u);
@@ -962,7 +938,6 @@ BOTW_EXPORT(0x042d85b0, &hk::initTaggedResourceNode_042d85b0);
 BOTW_EXPORT(0x03ed3690, &hk::initSolverDefaults_03ed3690);
 BOTW_EXPORT(0x0403141c, &hk::checkCollisionGroupFilter_0403141c);
 BOTW_EXPORT(0x041d01c0, &hk::initStreamDescriptor_041d01c0);
-BOTW_EXPORT(0x03f78708, &hk::initJobDescriptor_03f78708);
 BOTW_EXPORT(0x0415bcc4, &hk::initBasicConfigObj_0415bcc4);
 BOTW_EXPORT(0x03a1bc78, &hk::logLabeledStringEntry_03a1bc78);
 BOTW_EXPORT(0x03c9839c, &hk::readCheckedChannelState_03c9839c);

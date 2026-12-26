@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <utility>
 
+#include "hkClass.h"
+
 namespace {
 
 struct GuestSafeString {
@@ -541,8 +543,8 @@ void initReflectedTypeInfos034d38b4() {
     }};
 
     for (const auto& spec : kSpecs) {
-        callVoid(0x03f78708u, guestPtr(spec.typeInfoAddr), guestPtr(spec.nameAddr), 0u, spec.size,
-                 0u, 0u, 0u, 0u, guestPtr(spec.membersAddr), spec.memberCount, 0u, 0u, 0u, 0u);
+        hk::registerHkClass(spec.typeInfoAddr, spec.nameAddr, 0u, spec.size, 0u, 0u, 0u, 0u,
+                            spec.membersAddr, spec.memberCount, 0u, 0u, 0u, 0u);
         const u32 descAddr = spec.typeInfoAddr + 0x30u;
         writeGuestU32(descAddr + 0x00u, spec.nameAddr);
         writeGuestU32(descAddr + 0x04u, spec.parentNameAddr);

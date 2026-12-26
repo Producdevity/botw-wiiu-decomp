@@ -7,6 +7,8 @@
 #include <cstring>
 #include <utility>
 
+#include "hkClass.h"
+
 namespace {
 
 [[maybe_unused]] inline u32 readGuestU32(u32 addr) {
@@ -205,8 +207,8 @@ void initReflectedClassTypeInfo() {
         writeGuestU8(baseAddr + 0x12u, 0u);
     }
 
-    callVoid(0x03f78708u, 0x105d8f9cu, 0x10450b5cu, 0x105d8f54u, 0x90u, 0u, 0u, 0u, 0u, 0x10451054u,
-             0x13u, 0x1045121cu, 0u, 0u, 1u);
+    hk::registerHkClass(0x105d8f9cu, 0x10450b5cu, 0x105d8f54u, 0x90u, 0u, 0u, 0u, 0u, 0x10451054u,
+                        0x13u, 0x1045121cu, 0u, 0u, 1u);
     const u32 classObj = callU32(0x0420ce94u, 0x10450de4u);
 
     writeGuestU32(0x105d8fccu, 0x10450b5cu);

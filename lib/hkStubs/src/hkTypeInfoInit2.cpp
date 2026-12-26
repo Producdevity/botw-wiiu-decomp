@@ -1,38 +1,15 @@
 // Verified against Wii U v208.
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
+#include "hkClass.h"
 
 namespace {
 
 #if BOTW_GUEST_LAYOUT
-constexpr u32 kHkClassCtorAddr = 0x03f78708u;
 constexpr u32 kHkTypeInfoFinishAddr = 0x0420ce94u;
 #endif
 
-[[maybe_unused]] inline void registerHkClass(u32 cls, u32 name, u32 parent, u32 size,
-                                             u32 num_ifaces, u32 enums, u32 num_enums, u32 members,
-                                             u32 num_members, u32 defaults, u32 attrs, u32 flags,
-                                             u32 version, u32 described) {
-#if BOTW_GUEST_LAYOUT
-    botw::abi::call<void>(kHkClassCtorAddr, cls, name, parent, size, num_ifaces, enums, num_enums,
-                          members, num_members, defaults, attrs, flags, version, described);
-#else
-    (void)cls;
-    (void)name;
-    (void)parent;
-    (void)size;
-    (void)num_ifaces;
-    (void)enums;
-    (void)num_enums;
-    (void)members;
-    (void)num_members;
-    (void)defaults;
-    (void)attrs;
-    (void)flags;
-    (void)version;
-    (void)described;
-#endif
-}
+using hk::registerHkClass;
 
 [[maybe_unused]] inline u32 readGuestU32(u32 addr) {
 #if BOTW_GUEST_LAYOUT

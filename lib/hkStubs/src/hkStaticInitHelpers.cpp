@@ -1,6 +1,7 @@
 // Verified against Wii U v208.
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
+#include "hkClass.h"
 
 namespace {
 
@@ -580,20 +581,16 @@ namespace {
     [[maybe_unused]] const u32 rd1 = readGuestU32(0x10485030u);
     writeGuestU32(0x105d9a58u, c0);
     writeGuestU32(0x1048506cu, rd1);
-#if BOTW_GUEST_LAYOUT
-    botw::abi::call<void>(0x03f78708u, 0x105d99c8u, 0x10454b64u, 0x00000000u, 0x00000010u,
-                          0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u);
-#endif
+    hk::registerHkClass(0x105d99c8u, 0x10454b64u, 0u, 0x10u, 0u, 0u, 0u, 0u, 0x10485034u, 3u, 0u,
+                        0u, 0u, 0u);
     writeGuestU32(0x105d99fcu, 0x10454b80u);
     writeGuestU32(0x105d9a04u, 0x0432ba70u);
     writeGuestU32(0x105d9a08u, 0x00000000u);
     writeGuestU32(0x105d9a00u, 0x00000000u);
     writeGuestU32(0x105d9a0cu, 0x00000010u);
     writeGuestU32(0x105d99f8u, 0x10454b64u);
-#if BOTW_GUEST_LAYOUT
-    botw::abi::call<void>(0x03f78708u, 0x105d9a10u, 0x10454ba0u, 0x105bacb4u, 0x00000044u,
-                          0x00000000u, 0x00000003u, 0x10454c18u, 0x00000002u);
-#endif
+    hk::registerHkClass(0x105d9a10u, 0x10454ba0u, 0x105bacb4u, 0x44u, 0u, 3u, 0x10454c18u, 2u,
+                        0x10454d50u, 6u, 0u, 0u, 0u, 0u);
 #if BOTW_GUEST_LAYOUT
     const u32 c4 = botw::abi::call<u32>(0x0420ce94u, 0x1045596cu);
 #else

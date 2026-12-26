@@ -8,6 +8,8 @@
 #include <cstring>
 #include <utility>
 
+#include "hkClass.h"
+
 namespace {
 
 [[maybe_unused]] constexpr u32 kMemAllocFromAllocatorAddr = 0x04004f60u;
@@ -416,8 +418,8 @@ void initReflectedClassTypeInfo04329c50() {
     writeGuestU8(0x105d9518u, 4u);
     writeGuestU8(0x10484e14u, 1u);
 
-    callVoid(0x03f78708u, 0x105d94c0u, 0x10453a30u, 0x105d8ea8u, 0x70u, 0u, 0u, 0u, 0u, 0x10453a6cu,
-             1u, 0x10453aa8u, 0u, 0u, 0u);
+    hk::registerHkClass(0x105d94c0u, 0x10453a30u, 0x105d8ea8u, 0x70u, 0u, 0u, 0u, 0u, 0x10453a6cu,
+                        1u, 0x10453aa8u, 0u, 0u, 0u);
     const u32 classObj = callU32(0x0420ce94u, 0x10455484u);
 
     writeGuestU32(0x105d94f0u, 0x10453a30u);
