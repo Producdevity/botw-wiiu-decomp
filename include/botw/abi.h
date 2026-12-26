@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "botw/float_bits.h"
 #include "botw/mem.h"
 #include "botw/types.h"
 
@@ -80,7 +81,7 @@ template <typename T> inline void pack_arg(BotwCallArgs& io, int& gi, int& fi, T
         using D = std::decay_t<T>;
         if constexpr (std::is_floating_point_v<D>) {
             if (fi < 8)
-                io.fpr[fi++] = static_cast<double>(val);
+                io.fpr[fi++] = botw::to_fpr(static_cast<D>(val));
         } else if constexpr (std::is_null_pointer_v<D>) {
             if (gi < 8)
                 io.gpr[gi++] = 0u;
@@ -120,7 +121,7 @@ template <typename T> inline T unpack_arg(const BotwCallArgs& io, int& gi, int& 
         using D = std::decay_t<T>;
         if constexpr (std::is_floating_point_v<D>) {
             double v = (fi < 8) ? io.fpr[fi++] : 0.0;
-            return static_cast<D>(v);
+            return botw::from_fpr<D>(v);
         } else if constexpr (std::is_pointer_v<D>) {
             uint32_t raw = (gi < 8) ? io.gpr[gi++] : 0u;
 #if BOTW_GUEST_LAYOUT
@@ -154,7 +155,7 @@ template <typename R> inline void store_ret(BotwCallArgs& io, R&& val) {
     } else {
         using D = std::decay_t<R>;
         if constexpr (std::is_floating_point_v<D>) {
-            io.ret_f1 = static_cast<double>(val);
+            io.ret_f1 = botw::to_fpr(static_cast<D>(val));
         } else if constexpr (std::is_pointer_v<D>) {
 #if BOTW_GUEST_LAYOUT
             io.ret_r3 = botw::host_to_guest(val);
@@ -186,7 +187,7 @@ template <typename R> inline R load_ret(const BotwCallArgs& io) {
     } else {
         using D = std::decay_t<R>;
         if constexpr (std::is_floating_point_v<D>) {
-            return static_cast<D>(io.ret_f1);
+            return botw::from_fpr<D>(io.ret_f1);
         } else if constexpr (std::is_pointer_v<D>) {
 #if BOTW_GUEST_LAYOUT
             return botw::guest_to_host<std::remove_pointer_t<D>>(io.ret_r3);
