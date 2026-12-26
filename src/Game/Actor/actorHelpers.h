@@ -264,5 +264,4 @@ inline f32 getDeltaTime(u32 core) {
 /// Duration of the current frame, as measured for the running core.
 inline f32 getDeltaTime() { return getDeltaTime(botw::abi::call<u32>(0x04005070u)); }
 
-
 } // namespace uking::actor
