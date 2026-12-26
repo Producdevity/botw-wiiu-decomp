@@ -13,28 +13,22 @@ struct ActorScaleView {
 };
 BOTW_CHECK_OFFSET(ActorScaleView, mScale, 0x274);
 
-inline void copyVec3(sead::Vector3f& dst, const sead::Vector3f& src) {
-    dst.x = static_cast<f32>(static_cast<f64>(static_cast<f32>(src.x)));
-    dst.y = static_cast<f32>(static_cast<f64>(static_cast<f32>(src.y)));
-    dst.z = static_cast<f32>(static_cast<f64>(static_cast<f32>(src.z)));
-}
-
 } // namespace
 
 void EquipedWeaponChild::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x03261774u, this, params);
     auto* actor = reinterpret_cast<ActorScaleView*>(detail::ptrOf(mActor));
-    copyVec3(mSavedScale, actor->mScale);
+    mSavedScale = actor->mScale;
     botw::GuestLocal<sead::Vector3f> new_scale{};
     botw::abi::call<void>(0x03268b04u, this, new_scale.ptr());
     actor = reinterpret_cast<ActorScaleView*>(detail::ptrOf(mActor));
-    copyVec3(actor->mScale, *new_scale);
+    actor->mScale = *new_scale;
 }
 
 void EquipedWeaponChild::leave_() {
     botw::abi::call<void>(0x0326182cu, this);
     auto* actor = reinterpret_cast<ActorScaleView*>(detail::ptrOf(mActor));
-    copyVec3(actor->mScale, mSavedScale);
+    actor->mScale = mSavedScale;
 }
 
 void EquipedWeaponChild::loadParams_() {

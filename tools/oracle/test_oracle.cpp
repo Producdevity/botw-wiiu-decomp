@@ -171,6 +171,59 @@ void test_ppc_paired_singles_and_calls() {
     CHECK(f0 == 4.5f && f1 == 2.5f, "paired-single add result mismatch");
 }
 
+void test_ppc_signalling_nan_copies() {
+    // lfs, stfs, psq_l and psq_st move the bits of a NaN unchanged; only arithmetic makes a
+    // signalling NaN quiet:
+    //   lfs f1, 0(r3)
+    //   stfs f1, 16(r3)
+    //   psq_l f2, 0(r3), 0, 0
+    //   psq_st f2, 20(r3), 0, 0
+    //   fadds f3, f1, f1
+    //   stfs f3, 28(r3)
+    //   blr
+    std::vector<uint8_t> code;
+    append_be32(code, (48u << 26) | (1u << 21) | (3u << 16));
+    append_be32(code, (52u << 26) | (1u << 21) | (3u << 16) | 16u);
+    append_be32(code, (56u << 26) | (2u << 21) | (3u << 16));
+    append_be32(code, (60u << 26) | (2u << 21) | (3u << 16) | 20u);
+    append_be32(code, (59u << 26) | (3u << 21) | (1u << 16) | (1u << 11) | (21u << 1));
+    append_be32(code, (52u << 26) | (3u << 21) | (3u << 16) | 28u);
+    append_be32(code, 0x4e800020u);
+
+    GuestArena a;
+    std::string err;
+    CHECK(a.init(nullptr, err), "arena init: " + err);
+    a.map_extra_region(0x02002000u, code.data(), static_cast<uint32_t>(code.size()), false);
+
+    std::vector<uint8_t> seed;
+    append_be32(seed, 0x7f812345u);
+    append_be32(seed, 0xff800001u);
+    seed.resize(64);
+    a.begin_iteration(seed.data(), static_cast<uint32_t>(seed.size()), nullptr, 0);
+
+    PPCState st{};
+    st.r[1] = GuestArena::STACK_INIT_SP;
+    st.r[3] = GuestArena::HEAP_BASE;
+    PPCVM vm;
+    VMResult res = vm.run(a, st, 0x02002000u, 0x02002000u + static_cast<uint32_t>(code.size()),
+                          [](uint32_t, bool, PPCState&) {});
+    CHECK(res.ok, "signalling NaN vm run failed: " + res.error);
+    CHECK(a.r32(GuestArena::HEAP_BASE + 16u) == 0x7f812345u, "lfs/stfs must keep the NaN bits");
+    CHECK(a.r32(GuestArena::HEAP_BASE + 20u) == 0x7f812345u, "psq_st must keep the ps0 NaN bits");
+    CHECK(a.r32(GuestArena::HEAP_BASE + 24u) == 0xff800001u, "psq_st must keep the ps1 NaN bits");
+    CHECK(a.r32(GuestArena::HEAP_BASE + 28u) == 0x7fc12345u, "fadds must make the NaN quiet");
+
+    BotwCallArgs io{};
+    int gi = 0, fi = 0;
+    float in;
+    const uint32_t bits = 0x7f812345u;
+    std::memcpy(&in, &bits, sizeof(in));
+    botw::abi::pack_arg(io, gi, fi, in);
+    gi = fi = 0;
+    const float out = botw::abi::unpack_arg<float>(io, gi, fi);
+    CHECK(std::memcmp(&out, &bits, sizeof(out)) == 0, "a float argument must keep the NaN bits");
+}
+
 void test_gptr_and_guest_local() {
     GuestArena a;
     std::string err;
@@ -839,6 +892,7 @@ int main() {
     test_sha256();
     test_ppc_xorshift_and_memory_diff();
     test_ppc_paired_singles_and_calls();
+    test_ppc_signalling_nan_copies();
     test_gptr_and_guest_local();
     test_bss_seeding_and_large_heap();
     test_ppc_lwarx_stwcx_and_frsqrte();

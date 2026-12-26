@@ -33,9 +33,9 @@ void SwimEnemyAnmBackBlownOff::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* model = botw::abi::call<ModelDirView*>(0x037966a8u, detail::ptrOf(mActor));
     if (!model)
         return;
-    mBackDir.x = static_cast<f32>(-static_cast<f64>(static_cast<f32>(model->mDir.x)));
-    mBackDir.y = static_cast<f32>(-static_cast<f64>(static_cast<f32>(model->mDir.y)));
-    mBackDir.z = static_cast<f32>(-static_cast<f64>(static_cast<f32>(model->mDir.z)));
+    mBackDir.x = -static_cast<f32>(model->mDir.x);
+    mBackDir.y = -static_cast<f32>(model->mDir.y);
+    mBackDir.z = -static_cast<f32>(model->mDir.z);
     botw::GuestLocal<sead::Vector3f> pos{};
     botw::abi::call<void>(0x0344c0b8u, model, pos.ptr());
     botw::GuestLocal<sead::Vector3f> pos_copy(*pos);

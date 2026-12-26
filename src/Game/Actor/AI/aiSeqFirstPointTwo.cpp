@@ -15,10 +15,9 @@ BOTW_CHECK_SIZE(InlineParamPackStorage, 0x684);
 
 void SeqFirstPointTwo::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
-    auto copyF32 = [](f32 v) { return static_cast<f32>(static_cast<f64>(v)); };
-    mSavedTargetPos.x = copyF32(mTargetPos_d->x);
-    mSavedTargetPos.y = copyF32(mTargetPos_d->y);
-    mSavedTargetPos.z = copyF32(mTargetPos_d->z);
+    mSavedTargetPos.x = mTargetPos_d->x;
+    mSavedTargetPos.y = mTargetPos_d->y;
+    mSavedTargetPos.z = mTargetPos_d->z;
 
     botw::GuestLocal<InlineParamPackStorage> pack;
     botw::abi::call<void>(0x0420cbd8u, pack.ptr(), 32u, 52u, 0x02890740u);

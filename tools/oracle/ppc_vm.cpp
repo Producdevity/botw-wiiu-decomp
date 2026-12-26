@@ -1,5 +1,7 @@
 #include "ppc_vm.h"
 
+#include "botw/float_bits.h"
+
 #include <cmath>
 #include <cstring>
 #include <limits>
@@ -110,18 +112,6 @@ inline void update_cr0(PPCState& st, uint32_t val) {
     set_cr_s(st, 0, static_cast<int32_t>(val), 0);
 }
 
-inline float u32_to_f32(uint32_t u) {
-    float f;
-    std::memcpy(&f, &u, 4);
-    return f;
-}
-
-inline uint32_t f32_to_u32(float f) {
-    uint32_t u;
-    std::memcpy(&u, &f, 4);
-    return u;
-}
-
 inline double u64_to_f64(uint64_t u) {
     double d;
     std::memcpy(&d, &u, 8);
@@ -154,7 +144,7 @@ inline double ps_dequantize(const GuestArena& arena, uint32_t addr, uint32_t typ
     switch (type) {
     case 0: // float
         stride = 4;
-        return static_cast<double>(u32_to_f32(arena.r32(addr)));
+        return f32_bits_to_f64(arena.r32(addr));
     case 4: // u8
         stride = 1;
         return static_cast<double>(arena.r8(addr)) * inv_scale;
@@ -169,7 +159,7 @@ inline double ps_dequantize(const GuestArena& arena, uint32_t addr, uint32_t typ
         return static_cast<double>(static_cast<int16_t>(arena.r16(addr))) * inv_scale;
     default:
         stride = 4;
-        return static_cast<double>(u32_to_f32(arena.r32(addr)));
+        return f32_bits_to_f64(arena.r32(addr));
     }
 }
 
@@ -179,7 +169,7 @@ inline void ps_quantize(GuestArena& arena, uint32_t addr, double val, uint32_t t
     switch (type) {
     case 0:
         stride = 4;
-        arena.w32(addr, f32_to_u32(static_cast<float>(val)));
+        arena.w32(addr, f64_to_f32_bits(val));
         break;
     case 4: {
         stride = 1;
@@ -223,7 +213,7 @@ inline void ps_quantize(GuestArena& arena, uint32_t addr, double val, uint32_t t
     }
     default:
         stride = 4;
-        arena.w32(addr, f32_to_u32(static_cast<float>(val)));
+        arena.w32(addr, f64_to_f32_bits(val));
         break;
     }
 }
@@ -1240,16 +1230,16 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                         arena.w16(ea_x(ra, rb), __builtin_bswap16(static_cast<uint16_t>(st.r[rd])));
                         break;
                     case 535: { // lfsx
-                        float f = u32_to_f32(arena.r32(ea_x(ra, rb)));
-                        st.f[rd] = static_cast<double>(f);
-                        st.ps1[rd] = static_cast<double>(f);
+                        const double value = f32_bits_to_f64(arena.r32(ea_x(ra, rb)));
+                        st.f[rd] = value;
+                        st.ps1[rd] = value;
                         break;
                     }
                     case 567: { // lfsux
                         uint32_t a = st.r[ra] + st.r[rb];
-                        float f = u32_to_f32(arena.r32(a));
-                        st.f[rd] = static_cast<double>(f);
-                        st.ps1[rd] = static_cast<double>(f);
+                        const double value = f32_bits_to_f64(arena.r32(a));
+                        st.f[rd] = value;
+                        st.ps1[rd] = value;
                         st.r[ra] = a;
                         break;
                     }
@@ -1263,11 +1253,11 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                         break;
                     }
                     case 663: // stfsx
-                        arena.w32(ea_x(ra, rb), f32_to_u32(static_cast<float>(st.f[rd])));
+                        arena.w32(ea_x(ra, rb), f64_to_f32_bits(st.f[rd]));
                         break;
                     case 695: { // stfsux
                         uint32_t a = st.r[ra] + st.r[rb];
-                        arena.w32(a, f32_to_u32(static_cast<float>(st.f[rd])));
+                        arena.w32(a, f64_to_f32_bits(st.f[rd]));
                         st.r[ra] = a;
                         break;
                     }
@@ -1725,16 +1715,16 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                     break;
                 }
                 case 48: { // lfs
-                    float f = u32_to_f32(arena.r32(ea_d(ra, sext16(w))));
-                    st.f[rd] = static_cast<double>(f);
-                    st.ps1[rd] = static_cast<double>(f);
+                    const double value = f32_bits_to_f64(arena.r32(ea_d(ra, sext16(w))));
+                    st.f[rd] = value;
+                    st.ps1[rd] = value;
                     break;
                 }
                 case 49: { // lfsu
                     uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
-                    float f = u32_to_f32(arena.r32(a));
-                    st.f[rd] = static_cast<double>(f);
-                    st.ps1[rd] = static_cast<double>(f);
+                    const double value = f32_bits_to_f64(arena.r32(a));
+                    st.f[rd] = value;
+                    st.ps1[rd] = value;
                     st.r[ra] = a;
                     break;
                 }
@@ -1748,11 +1738,11 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                     break;
                 }
                 case 52: // stfs
-                    arena.w32(ea_d(ra, sext16(w)), f32_to_u32(static_cast<float>(st.f[rd])));
+                    arena.w32(ea_d(ra, sext16(w)), f64_to_f32_bits(st.f[rd]));
                     break;
                 case 53: { // stfsu
                     uint32_t a = st.r[ra] + static_cast<uint32_t>(sext16(w));
-                    arena.w32(a, f32_to_u32(static_cast<float>(st.f[rd])));
+                    arena.w32(a, f64_to_f32_bits(st.f[rd]));
                     st.r[ra] = a;
                     break;
                 }

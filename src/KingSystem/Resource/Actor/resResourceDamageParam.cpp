@@ -141,7 +141,7 @@ void initDamageScalarParam5(agl::utl::Parameter<T>* self, const be<T>* value,
         std::memcpy(&raw, value, 1);
         std::memcpy(&self->mValue, &raw, 1);
     } else if constexpr (std::is_same_v<T, f32>) {
-        self->mValue = static_cast<f32>(static_cast<f64>(static_cast<f32>(*value)));
+        self->mValue = *value;
     } else {
         self->mValue = static_cast<T>(*value);
     }
@@ -172,9 +172,7 @@ initDamageVec3Param5(agl::utl::Parameter<sead::Vector3f>* self, const sead::Vect
                      const sead::SafeString* name, const sead::SafeString* label,
                      const sead::SafeString* meta, agl::utl::IParameterObj* obj) {
     self->initializeListNode(*name, *label, *meta, obj);
-    self->mValue.x = static_cast<f32>(static_cast<f64>(static_cast<f32>(value->x)));
-    self->mValue.y = static_cast<f32>(static_cast<f64>(static_cast<f32>(value->y)));
-    self->mValue.z = static_cast<f32>(static_cast<f64>(static_cast<f32>(value->z)));
+    self->mValue = *value;
 }
 
 [[maybe_unused]] sead::Vector3f* constructDamageVec3(sead::Vector3f* self, f32 x, f32 y, f32 z) {

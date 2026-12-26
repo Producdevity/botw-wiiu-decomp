@@ -55,9 +55,9 @@ void GolfBallRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::GuestLocal<sead::SafeString> empty_name(rodataStr<0x101042e0u>(""));
     if (auto* goal = botw::abi::call<const GoalView*>(0x0339a630u, actor, goal_name.ptr(),
                                                       empty_name.ptr(), 0u)) {
-        mField54 = static_cast<f32>(static_cast<f64>(static_cast<f32>(goal->mZ)));
-        mField50 = static_cast<f32>(static_cast<f64>(static_cast<f32>(goal->mY)));
-        mField4c = static_cast<f32>(static_cast<f64>(static_cast<f32>(goal->mX)));
+        mField54 = goal->mZ;
+        mField50 = goal->mY;
+        mField4c = goal->mX;
     }
     auto* p = botw::abi::call<void*>(0x033aafe8u, rawPtr(mActor), 0u);
     botw::abi::call<void>(0x033a613cu, mField58, p, 0.0f);

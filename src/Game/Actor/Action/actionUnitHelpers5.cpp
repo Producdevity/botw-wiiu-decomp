@@ -3658,12 +3658,8 @@ void action_helper_02bec4f0(u32 arg_u0, void* arg_p1) {
             f32 fres_4 = botw::abi::call<f32>(0x02bec49cu, arg_u0);
             f32 fval_5 = detail::readField<f32>(stack_buf.ptr(), 0x8);
             f32 fval_6 = detail::readField<f32>(arg_p1, 0x4);
-            detail::writeField<f32>(
-                arg_p1, 0x4,
-                static_cast<f32>(((static_cast<f64>(static_cast<f32>(
-                                      static_cast<f32>(fval_5 + fres_4) - fval_6))) >= 0.0
-                                      ? (static_cast<f64>(static_cast<f32>(fval_5 + fres_4)))
-                                      : (static_cast<f64>(fval_6)))));
+            const f32 sum = fval_5 + fres_4;
+            detail::writeField<f32>(arg_p1, 0x4, sum - fval_6 >= 0.0f ? sum : fval_6);
         }
     }
 }
