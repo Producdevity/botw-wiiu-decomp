@@ -30,8 +30,7 @@ void BattleHover::loadParams_() {
 }
 
 void BattleHover::enter_(ksys::act::ai::InlineParamPack* params) {
-    (void)params;
-    botw::abi::call<void>(0x0229fce0u, this);
+    botw::abi::call<void>(0x0229fce0u, this, params);
     botw::abi::call<void>(0x02b7f998u, mTurnCtrl, detail::ptrOf(mActor));
 }
 

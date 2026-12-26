@@ -20,7 +20,7 @@ bool SetOpenState::oneShot_() {
     if (detail::ptrOf(mActor) == nullptr) {
         return false;
     }
-    u32 res_1 = botw::abi::call<u32>(0x03394870u, detail::ptrOf(mActor));
+    u32 res_1 = botw::abi::call<u32>(0x03394870u, detail::ptrOf(mActor), 0x9dc91bb3u);
     if (res_1 == 0) {
         return false;
     }
@@ -31,7 +31,7 @@ bool SetOpenState::oneShot_() {
         detail::writeField<u8>(detail::ptrOf(mIsOpenTreasureBox_a), 0x0, static_cast<u8>(1u));
         return true;
     }
-    botw::abi::call<void>(0x0313bb18u, val_2, 0x11u);
+    botw::abi::call<void>(0x0313bb18u, val_2, 0x11u, 0x1u);
     botw::abi::call<void>(0x0307cbe8u);
     detail::writeField<u8>(detail::ptrOf(mIsOpenTreasureBox_a), 0x0, static_cast<u8>(1u));
     return true;

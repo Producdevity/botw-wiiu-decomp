@@ -30,7 +30,7 @@ void PlayerWarp::calc_() {
     detail::writeField<f32>(detail::ptrOf(mActor), 0x1ae8, 0.0f);
     botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
     u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-    u32 res_2 = botw::abi::call<u32>(0x0370e3bcu, val_1);
+    u32 res_2 = botw::abi::call<u32>(0x0370e3bcu, val_1, 0x0u, 0x0u);
     if (res_2 == 0) {
         return;
     }

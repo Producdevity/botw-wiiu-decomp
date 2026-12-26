@@ -30,7 +30,7 @@ void AnimalFollow::enter_(ksys::act::ai::InlineParamPack* params) {
     u32 res_1 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x424, params);
     if (res_1 != 0) {
         botw::abi::call<void>(0x032fdfbcu, (res_1 + 8u), 0u);
-        botw::abi::call<void>(0x02281eb4u, this);
+        botw::abi::call<void>(0x02281eb4u, this, params);
         return;
     }
     detail::setFailed(this);

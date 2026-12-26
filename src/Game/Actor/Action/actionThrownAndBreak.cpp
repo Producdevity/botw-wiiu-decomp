@@ -25,7 +25,7 @@ void ThrownAndBreak::loadParams_() { botw::abi::tail_call<void>(0x02425604u, thi
 
 void ThrownAndBreak::leave_() {
     botw::abi::call<void>(0x02426290u, this);
-    botw::abi::call<void>(0x0294ba9cu, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x0294ba9cu, detail::ptrOf(mActor), 0x0u);
 }
 
 BOTW_EXPORT(0x02426d68, &ThrownAndBreak::leave_);

@@ -24,8 +24,7 @@ void AnmBlownOffBackward::leave_() { botw::abi::tail_call<void>(0x020cdb00u, thi
 void AnmBlownOffBackward::loadParams_() { botw::abi::tail_call<void>(0x020cdb04u, this); }
 
 void AnmBlownOffBackward::enter_(ksys::act::ai::InlineParamPack* params) {
-    (void)params;
-    botw::abi::call<void>(0x020cd678u, this);
+    botw::abi::call<void>(0x020cd678u, this, params);
     botw::abi::call<void>(0x02b7f998u, detail::fieldPtr(this, 0x5c), detail::ptrOf(mActor));
 }
 

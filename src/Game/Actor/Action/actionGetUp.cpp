@@ -29,7 +29,7 @@ void GetUp::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::writeField<f32>(this, 0xf8, 0.0f);
 }
 
-bool GetUp::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+bool GetUp::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u); }
 
 BOTW_EXPORT(0x022544d0, &GetUp::enter_);
 BOTW_EXPORT(0x022549ec, &GetUp::isFinished);

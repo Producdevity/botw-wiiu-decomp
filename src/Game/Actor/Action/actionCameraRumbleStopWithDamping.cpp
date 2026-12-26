@@ -30,7 +30,8 @@ bool CameraRumbleStopWithDamping::oneShot_() {
     if (gval_2 == nullptr) {
         return true;
     }
-    botw::abi::call<void>(0x0361fde8u, gval_2, val_1);
+    botw::abi::call<void>(0x0361fde8u, gval_2, val_1,
+                          detail::readField<f32>(detail::ptrOf(mDampingTime_d), 0x0));
     return true;
 }
 

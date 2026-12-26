@@ -50,7 +50,7 @@ void PlayerCutTurnLSword::enter_(ksys::act::ai::InlineParamPack* params) {
     u32 res_7 = botw::abi::call<u32>(0x02d8f970u, detail::ptrOf(mActor));
     u32 val_8 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
     if (res_7 == 0) {
-        botw::abi::call<void>(0x03713120u, val_8, 0x42u, 0x21u);
+        botw::abi::call<void>(0x03713120u, val_8, 0x42u, 0x21u, 0x1u, 0x0u);
         detail::writeField<u8>(detail::ptrOf(mActor), 0x12a9, static_cast<u8>(0u));
         u16 val_9 = detail::readField<u16>(detail::ptrOf(mActor), 0x1e7c);
         if ((val_9 & 4u) == 0u) {
@@ -77,7 +77,7 @@ void PlayerCutTurnLSword::enter_(ksys::act::ai::InlineParamPack* params) {
         detail::writeField<f32>(detail::ptrOf(mActor), 0xa10, fres_13);
         return;
     } else {
-        botw::abi::call<void>(0x03713120u, val_8, 0x42u, 0x21u);
+        botw::abi::call<void>(0x03713120u, val_8, 0x42u, 0x21u, 0x0u, 0x0u);
         detail::writeField<u8>(detail::ptrOf(mActor), 0x12a9, static_cast<u8>(1u));
         u16 val_14 = detail::readField<u16>(detail::ptrOf(mActor), 0x1e7c);
         if ((val_14 & 4u) == 0u) {

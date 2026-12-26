@@ -79,8 +79,8 @@ void* ctor_AppearFollowChallenge_020678f4(void* self,
     detail::writeField<u32>(self, 0x1c, 0x0u);
     detail::writeField<u8>(self, 0x18, 0x0u);
     detail::writeField<u8>(self, 0x20, 0x0u);
-    botw::abi::call<void>(0x0200c00cu);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x24), 10u, 0x1cu, 0x0206a8b4u);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x13c), 9u, 0x1cu, 0x0206a8b4u);
     detail::writeField<u32>(self, 0x23c, 0x0u);
     detail::writeField<u32>(self, 0x240, 0x0u);
     detail::writeField<u32>(self, 0x238, 0x0u);
@@ -120,7 +120,7 @@ void* ctor_AppearFollowChallenge_020678f4(void* self,
     detail::writeField<u32>(self, 0x2bc, detail::readGlobal<u32>(0x10549dd0u));
     detail::writeField<u32>(self, 0x2c0, detail::readGlobal<u32>(0x10549dd4u));
     detail::writeField<u32>(self, 0x2c4, detail::readGlobal<u32>(0x10549dd8u));
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x2c8), 17u, 0x4cu, 0x0206a540u);
     return self;
 }
 BOTW_EXPORT(0x020678f4, &ctor_AppearFollowChallenge_020678f4);
@@ -238,7 +238,7 @@ void* ctor_DemoMotorcyclePutMaterials_02071f68(void* self,
     detail::writeField<u16>(self, 0x24, 0xffffu);
     detail::writeField<u16>(self, 0x28, 0xffffu);
     detail::writeField<u16>(self, 0x22, 0xffffu);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x2c), 5u, 0x4u, 0x020736b4u);
     detail::writeField<u32>(self, 0x44, 0x0u);
     detail::writeField<u32>(self, 0x48, 0x0u);
     detail::writeField<f32>(self, 0x40, 0.0f);
@@ -1257,8 +1257,8 @@ void* ctor_AreaActorObserveByGroup_020dce4c(void* self,
     botw::abi::call<void>(0x0327ff84u, self, arg);
     detail::writeGuestPtr(self, 0xc, 0x1001b904u);
     detail::writeGuestPtr(self, 0x18, 0x1001ba3cu);
-    botw::abi::call<void>(0x02022554u);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x02022554u, detail::addOffset(self, 0x34), 0x50u);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x34), 5u, 0x10u, 0x020dd314u);
     detail::writeField<u32>(self, 0x84, 0x0u);
     detail::writeField<u32>(self, 0x88, 0x0u);
     return self;
@@ -1308,7 +1308,7 @@ void* ctor_AreaInOutSendMessage_020dea04(void* self,
     detail::writeGuestPtr(self, 0xc, 0x1001c094u);
     detail::writeGuestPtr(self, 0x18, 0x1001c1c4u);
     detail::writeField<u32>(self, 0x1c, 0x0u);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x20), 2u, 0x8u, 0x020defbcu);
     detail::writeField<u8>(self, 0x30, 0x0u);
     detail::writeField<u32>(self, 0x34, 0x0u);
     return self;
@@ -2472,7 +2472,7 @@ void* ctor_DemoCookPotCook_021550a8(void* self, const ksys::act::ai::ActionBase:
     botw::abi::call<void>(0x039886b4u, detail::addOffset(self, 0x24));
     botw::abi::call<void>(0x039886b4u, detail::addOffset(self, 0x44));
     botw::abi::call<void>(0x039886b4u, detail::addOffset(self, 0x64));
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x84), 5u, 0x20u, 0x039886b4u);
     detail::writeField<u8>(self, 0x12c, 0x0u);
     detail::writeField<u32>(self, 0x124, 0x0u);
     detail::writeField<u32>(self, 0x128, 0x0u);
@@ -3145,7 +3145,7 @@ void* ctor_EnemyChangeWeapon_02183848(void* self, const ksys::act::ai::ActionBas
     detail::writeField<u32>(self, 0x10, 0x0u);
     detail::writeGuestPtr(self, 0xc, 0x10038ca4u);
     detail::writeField<u32>(self, 0x14, 0x0u);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x18), 2u, 0x20u, 0x03127270u);
     detail::writeField<u32>(self, 0x60, 0x0u);
     detail::writeField<u32>(self, 0x5c, 0xffffffffu);
     detail::writeField<u32>(self, 0x58, 0xffffffffu);
@@ -4703,7 +4703,7 @@ void* ctor_ForkASTrgWeaponDrop_021f5348(void* self, const ksys::act::ai::ActionB
     }
     botw::abi::call<void>(0x0379468cu, self, arg);
     detail::writeGuestPtr(self, 0xc, 0x1004eeb8u);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x10), 4u, 0x4u, 0x021f5d2cu);
     detail::writeField<u32>(self, 0x20, 0x0u);
     return self;
 }
@@ -4802,9 +4802,9 @@ void* ctor_ForkDisableContact_021fa590(void* self, const ksys::act::ai::ActionBa
     }
     botw::abi::call<void>(0x0379468cu, self, arg);
     detail::writeGuestPtr(self, 0xc, 0x100500f4u);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x10), 5u, 0x8u, 0x021fb268u);
     detail::writeField<u32>(self, 0x38, 0x0u);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x3c), 5u, 0x8u, 0x021fb2d8u);
     detail::writeField<f32>(self, 0x64, 0.0f);
     detail::writeField<f32>(self, 0x6c, 0.0f);
     detail::writeField<f32>(self, 0x68, 0.0f);
@@ -4823,7 +4823,7 @@ void* ctor_ForkDisableContactByPreAS_021fb330(void* self,
     botw::abi::call<void>(0x021fa590u, self, arg);
     detail::writeGuestPtr(self, 0xc, 0x100502ecu);
     detail::writeField<u32>(self, 0x70, 0x0u);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x74), 5u, 0x8u, 0x021fb958u);
     detail::writeField<f32>(self, 0x9c, 0.0f);
     detail::writeField<f32>(self, 0xa4, 0.0f);
     detail::writeField<f32>(self, 0xa0, 0.0f);
@@ -5045,12 +5045,12 @@ void* ctor_ForkFourFootActorLustGrass_022064d8(void* self,
     detail::writeField<u32>(self, 0x14, 0x0u);
     detail::writeField<u32>(self, 0x18, 0x0u);
     detail::writeField<u32>(self, 0x1c, 0x0u);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x20), 4u, 0x8u, 0x02206b38u);
     detail::writeField<u32>(self, 0x40, 0x0u);
     detail::writeGuestPtr(self, 0x44, 0x10052c38u);
     detail::writeField<u32>(self, 0x4c, 0x0u);
     detail::writeField<u32>(self, 0x48, 0x0u);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x60), 4u, 0x20u, 0x039886b4u);
     detail::writeField<u8>(self, 0xf0, 0x0u);
     return self;
 }

@@ -9,7 +9,7 @@ namespace uking::action {
 bool ChangeChoiceNumMsgFor3DShop::oneShot_() {
     const s32 choice_num = botw::abi::call<s32>(0x02e1aabcu, 0u);
     if (void* ui_mgr = detail::readGlobalPtr(0x1047b054u); ui_mgr != nullptr)
-        botw::abi::call<void>(0x035ff248u, ui_mgr, static_cast<u32>(choice_num > 1));
+        botw::abi::call<void>(0x035ff248u, ui_mgr, static_cast<u32>(choice_num > 1), choice_num);
     return true;
 }
 

@@ -51,7 +51,7 @@ bool ShockWave::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
 }
 
 void ShockWave::leave_() {
-    void* obj_1 = botw::abi::call<void*>(0x02c1960cu, this);
+    void* obj_1 = botw::abi::call<void*>(0x02c1960cu);
     detail::vcallAt<void>(obj_1, 0x4, 0x1c);
     u32 val_2 = detail::readField<u32>(obj_1, 0x0);
     u32 res_3 = botw::abi::call<u32>(0x037a7f44u, detail::ptrOf(mActor), val_2,

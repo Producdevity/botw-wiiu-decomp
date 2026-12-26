@@ -23,7 +23,7 @@ void MotorcycleAppear::loadParams_() {
 
 void MotorcycleAppear::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
-    botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor), 0x1000f5d0u, 0x2u, 0x0u);
     auto* gval_1 = detail::readGlobalPtr(0x10486d90u);
     if (gval_1 != nullptr) {
         if (detail::ptrOf(mActor) == nullptr) {

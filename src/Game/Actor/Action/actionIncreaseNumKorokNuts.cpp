@@ -24,7 +24,7 @@ void IncreaseNumKorokNuts::enter_(ksys::act::ai::InlineParamPack* params) {
     u32 res_2 = botw::abi::call<u32>(0x0307cd30u, &mActorName_s, val_1);
     if (res_2 != 0) {
         botw::abi::call<void>(0x030747f8u, res_2);
-        botw::abi::call<void>(0x0307cd5cu, &mActorName_s);
+        botw::abi::call<void>(0x0307cd5cu, &mActorName_s, static_cast<s32>(*mValue_d));
         return;
     }
     botw::abi::call<void>(0x0307cda0u, &mActorName_s);

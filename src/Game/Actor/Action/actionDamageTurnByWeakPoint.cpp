@@ -103,7 +103,7 @@ void DamageTurnByWeakPoint::calc_() {
     if (res_1 == 0) {
         botw::abi::call<void>(0x0214fe6cu, this);
         botw::abi::call<void>(0x0214fe7cu, this);
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
         if (res_2 == 0) {
             return;
         }
@@ -112,7 +112,7 @@ void DamageTurnByWeakPoint::calc_() {
     } else {
         botw::abi::call<void>(0x0214fd5cu, this);
         botw::abi::call<void>(0x0214fe7cu, this);
-        u32 res_3 = botw::abi::call<u32>(0x03794838u, this);
+        u32 res_3 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
         if (res_3 == 0) {
             return;
         }

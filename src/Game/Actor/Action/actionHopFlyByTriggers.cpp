@@ -38,7 +38,7 @@ void HopFlyByTriggers::enter_(ksys::act::ai::InlineParamPack* params) {
 void HopFlyByTriggers::calc_() {
     botw::abi::call<void>(0x0227d96cu, this);
     botw::abi::call<void>(0x02b746c0u, detail::ptrOf(mActor), 0.449999988f);
-    u32 res_1 = botw::abi::call<u32>(0x03794838u, this);
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
     if (res_1 == 0) {
         return;
     }

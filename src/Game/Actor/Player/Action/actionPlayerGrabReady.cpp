@@ -105,7 +105,7 @@ void PlayerGrabReady::calc_() {
     if (val_1 == 0) {
         detail::writeField<u8>(detail::ptrOf(mActor), 0x12a8, static_cast<u8>(1u));
         u32 val_2 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-        u32 res_3 = botw::abi::call<u32>(0x0370e3bcu, val_2);
+        u32 res_3 = botw::abi::call<u32>(0x0370e3bcu, val_2, 0x0u, 0x0u);
         if (res_3 == 0) {
             botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
             return;
@@ -117,7 +117,7 @@ void PlayerGrabReady::calc_() {
         u32 res_4 = botw::abi::call<u32>(0x0378af4cu, detail::ptrOf(mActor));
         if (res_4 != 0) {
             u32 val_5 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-            u32 res_6 = botw::abi::call<u32>(0x0370e3bcu, val_5);
+            u32 res_6 = botw::abi::call<u32>(0x0370e3bcu, val_5, 0x0u, 0x0u);
             if (res_6 == 0) {
                 botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
                 return;
@@ -128,7 +128,7 @@ void PlayerGrabReady::calc_() {
         } else {
             detail::setFailed(this);
             u32 val_7 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
-            u32 res_8 = botw::abi::call<u32>(0x0370e3bcu, val_7);
+            u32 res_8 = botw::abi::call<u32>(0x0370e3bcu, val_7, 0x0u, 0x0u);
             if (res_8 == 0) {
                 botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
                 return;

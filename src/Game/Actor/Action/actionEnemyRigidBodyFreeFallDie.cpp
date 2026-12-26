@@ -40,7 +40,7 @@ void EnemyRigidBodyFreeFallDie::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void EnemyRigidBodyFreeFallDie::calc_() {
     botw::abi::call<void>(0x021893a0u, this);
-    u32 res_1 = botw::abi::call<u32>(0x03794838u, this);
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
     if (res_1 == 0) {
         return;
     }

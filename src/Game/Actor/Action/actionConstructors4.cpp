@@ -395,16 +395,16 @@ void* ctor_BowChildArrowRain_02122d64(void* self, const ksys::act::ai::ActionBas
     detail::writeField<u32>(self, 0x5c, 0x0u);
     detail::writeField<u32>(self, 0x7c, 0x0u);
     detail::writeField<f32>(self, 0x68, 0.0f);
-    botw::abi::call<void>(0x02022554u);
-    botw::abi::call<void>(0x02022554u);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x02022554u, detail::addOffset(self, 0xa4), 0x14u);
+    botw::abi::call<void>(0x02022554u, detail::addOffset(self, 0xd0), 0x3c0u);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0xd0), 24u, 0x28u, 0x02126814u);
     detail::writeField<f32>(self, 0x494, 0.0f);
     detail::writeField<f32>(self, 0x490, 0.0f);
     detail::writeField<f32>(self, 0x498, 0.0f);
     detail::writeField<f32>(self, 0x4a0, 0.0f);
     detail::writeField<f32>(self, 0x49c, 0.0f);
     detail::writeField<f32>(self, 0x4a4, 0.0f);
-    botw::abi::call<void>(0x02022554u);
+    botw::abi::call<void>(0x02022554u, detail::addOffset(self, 0x4a8), 0x30u);
     return self;
 }
 BOTW_EXPORT(0x02122d64, &ctor_BowChildArrowRain_02122d64);
@@ -521,7 +521,7 @@ void* ctor_CreateActorInAreaBasic_02149ea0(void* self,
     detail::writeField<u32>(self, 0x34, 0x0u);
     detail::writeField<u32>(self, 0x30, 0x0u);
     detail::writeField<u32>(self, 0x38, 0x0u);
-    botw::abi::call<void>(0x0200c00cu);
+    botw::abi::call<void>(0x0200c00cu, detail::addOffset(self, 0x3c), 3u, 0x8u, 0x0378c550u);
     detail::writeField<f32>(self, 0x58, 0.0f);
     detail::writeField<f32>(self, 0x54, 0.0f);
     detail::writeField<f32>(self, 0x5c, 0.0f);

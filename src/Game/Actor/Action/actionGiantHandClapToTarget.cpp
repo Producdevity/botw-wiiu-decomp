@@ -31,7 +31,7 @@ void GiantHandClapToTarget::loadParams_() {
 
 void GiantHandClapToTarget::calc_() {
     botw::abi::call<void>(0x02367f38u, this);
-    botw::abi::call<void>(0x02950718u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02950718u, detail::ptrOf(mActor), detail::ptrOf(mTargetPos_d));
 }
 
 BOTW_EXPORT(0x0225d9e0, &GiantHandClapToTarget::calc_);

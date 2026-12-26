@@ -286,7 +286,7 @@ void GanonAttackWithEmitChemical::calc_() {
         return;
 
     if (static_cast<s32>(*mEmitInterval_s) > 0) {
-        botw::abi::call<void>(0x02239704u, this);
+        botw::abi::call<void>(0x02239704u, this, static_cast<s32>(mEmitCount));
         const f32 interval = static_cast<f32>(static_cast<s32>(*mEmitInterval_s));
         mEmitCount = static_cast<s32>(mEmitCount) + 1;
         mEmitTimerCurrent = interval;

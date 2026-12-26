@@ -154,7 +154,8 @@ void DragonReleaseGrudgeForDemo::leave_() {
         u16 val_3 = detail::readField<u16>(detail::ptrOf(mActor), 0x16cc);
         detail::writeField<u16>(detail::ptrOf(mActor), 0x16cc,
                                 static_cast<u16>((val_3 & 0xffffffbfu)));
-        botw::abi::call<void>(0x02b2440cu, detail::fieldPtr(detail::ptrOf(mActor), 0xe8c), -1.0f);
+        botw::abi::call<void>(0x02b2440cu, detail::fieldPtr(detail::ptrOf(mActor), 0xe8c), -1.0f,
+                              -1.0f);
         return;
     } else {
         detail::writeGlobal<u32>(0x104867c4u, static_cast<u32>(1u));
@@ -173,7 +174,8 @@ void DragonReleaseGrudgeForDemo::leave_() {
         u16 val_5 = detail::readField<u16>(detail::ptrOf(mActor), 0x16cc);
         detail::writeField<u16>(detail::ptrOf(mActor), 0x16cc,
                                 static_cast<u16>((val_5 & 0xffffffbfu)));
-        botw::abi::call<void>(0x02b2440cu, detail::fieldPtr(detail::ptrOf(mActor), 0xe8c), -1.0f);
+        botw::abi::call<void>(0x02b2440cu, detail::fieldPtr(detail::ptrOf(mActor), 0xe8c), -1.0f,
+                              -1.0f);
         return;
     }
 }

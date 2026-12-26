@@ -242,7 +242,8 @@ void DungeonRotateGyro::calc_() {
         const void* ev = detail::readPtr(snd_handle, 0x00);
         if (ev == nullptr ||
             detail::readField<u32>(ev, 0x0c) != detail::readField<u32>(snd_handle, 0x04)) {
-            botw::abi::call<void>(0x0359bb54u, actor, detail::globalPtr(0x10036658u));
+            botw::abi::call<void>(0x0359bb54u, actor, detail::globalPtr(0x10036658u),
+                                  detail::ptrOf(mSoundHandle));
         }
     } else {
         const void* ev = detail::readPtr(snd_handle, 0x00);

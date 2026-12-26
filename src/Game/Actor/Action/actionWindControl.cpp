@@ -17,7 +17,7 @@ BOTW_CHECK_OFFSET(WindActorView, mName, 0x04);
 
 bool WindControl::init_(sead::Heap* heap) {
     (void)heap;
-    botw::abi::call<void>(0x0362b13cu, mWindSub);
+    botw::abi::call<void>(0x0362b13cu, mWindSub, heap);
     auto* actor = reinterpret_cast<WindActorView*>(detail::ptrOf(mActor));
     if (actor != nullptr) {
         botw::GuestLocal<sead::SafeString> expected(sead::SafeString::fromGuestAddr(0x100bd258u));

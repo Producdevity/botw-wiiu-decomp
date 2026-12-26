@@ -22,13 +22,12 @@ void NpcRideWaitAction::loadParams_() {
 }
 
 void NpcRideWaitAction::enter_(ksys::act::ai::InlineParamPack* params) {
-    (void)params;
     u32 val_1 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
     f32 fval_2 = detail::readField<f32>(detail::ptrOf(mGearSpeed_d), 0x0);
     botw::abi::call<void>(0x03713060u, val_1, 10u, fval_2);
     f32 fval_3 = detail::readField<f32>(detail::ptrOf(mGearSpeed_d), 0x0);
     detail::writeField<f32>(this, 0x20, fval_3);
-    botw::abi::call<void>(0x03328eb8u, this);
+    botw::abi::call<void>(0x03328eb8u, this, params);
 }
 
 BOTW_EXPORT(0x0231d9e0, &NpcRideWaitAction::enter_);

@@ -554,7 +554,7 @@ void ForceRagdollOffWaterFloatFreeze::enter_(ksys::act::ai::InlineParamPack* par
                         }
                     }
                 } else {
-                    botw::abi::call<void>(0x02af4174u, detail::ptrOf(mActor));
+                    botw::abi::call<void>(0x02af4174u, detail::ptrOf(mActor), 0x0u);
                     u32 val_39 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
                     if (val_39 == 0) {
                         void* ptr_40 = detail::readPtr(this, 0x44);
@@ -1229,7 +1229,7 @@ void ForceRagdollOffWaterFloatFreeze::enter_(ksys::act::ai::InlineParamPack* par
                         }
                     }
                 } else {
-                    botw::abi::call<void>(0x02af4174u, detail::ptrOf(mActor));
+                    botw::abi::call<void>(0x02af4174u, detail::ptrOf(mActor), 0x0u);
                     u32 val_88 = detail::readField<u32>(detail::ptrOf(mActor), 0x394);
                     if (val_88 == 0) {
                         void* ptr_89 = detail::readPtr(this, 0x44);

@@ -206,7 +206,8 @@ void MagneGearEmbeded::calc_() {
     auto* eff = reinterpret_cast<MagneEffectNode*>(detail::ptrOf(extra->mEffectHandle));
     if (speed > 0.0f) {
         if (eff == nullptr || static_cast<u32>(eff->mGen) != static_cast<u32>(extra->mEffectGen)) {
-            botw::abi::call<void>(0x0359bb54u, actor, detail::globalPtr(0x1007ba04u));
+            botw::abi::call<void>(0x0359bb54u, actor, detail::globalPtr(0x1007ba04u),
+                                  detail::ptrOf(mExtraData));
         }
         return;
     }

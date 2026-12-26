@@ -59,8 +59,9 @@ void DragonMoveTo::destroy(DragonMoveTo* self, u32 flags) {
             count = static_cast<s32>(self->mSub88Count);
             buf = detail::ptrOf(self->mSub88Buffer);
         }
-        void* heap = botw::abi::call<void*>(
-            0x030a9eb8u, detail::ptrOf(botw::global_at<gptr<u8>, 0x1046c8b0u>()));
+        void* heap = botw::abi::call<void*>(0x030a9eb8u,
+                                            detail::ptrOf(botw::global_at<gptr<u8>, 0x1046c8b0u>()),
+                                            detail::ptrOf(self->mSub88Buffer));
         detail::vcallAt<void>(heap, 0x0c, 0x3c, detail::ptrOf(self->mSub88Buffer));
         self->mSub88Count = 0;
         self->mSub88Buffer = nullptr;

@@ -69,7 +69,9 @@ void NavMeshConnectAction::enter_(ksys::act::ai::InlineParamPack* params) {
     *(reinterpret_cast<be<u32>*>(key.ptr()) + 1) = 0x10263910u;
 
     auto* actor = reinterpret_cast<NavActorView*>(detail::ptrOf(mActor));
-    if (botw::abi::call<u32>(0x034bcbbcu, detail::ptrOf(actor->mSub3a0), key.ptr()) == 0u) {
+    const u32 connection =
+        botw::abi::call<u32>(0x034bcbbcu, detail::ptrOf(actor->mSub3a0), key.ptr());
+    if (connection == 0u) {
         return;
     }
 
@@ -78,7 +80,7 @@ void NavMeshConnectAction::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* list = sub4fc != nullptr ? detail::ptrOf(sub4fc->mList28) : nullptr;
     if (list == nullptr || static_cast<s32>(list->mCount08) == 0 ||
         static_cast<s32>(list->mCount08) >= 2) {
-        botw::abi::call<void>(0x034a9b38u);
+        botw::abi::call<void>(0x034a9b38u, connection);
         return;
     }
 

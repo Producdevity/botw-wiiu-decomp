@@ -76,7 +76,7 @@ void SandwormTackleMove::calc_() {
             }
         } else {
             const u32 mat_id2 = detail::readField<u32>(ground_body, 0x258) & 0xffffu;
-            const u32 ctx = botw::abi::call<u32>(0x03465f34u);
+            const u32 ctx = botw::abi::call<u32>(0x03465f34u, ground_body);
             botw::GuestLocal<be<u32>> ctx_local(ctx);
             const f64 val = botw::abi::call<f64>(0x03465f94u, ctx_local.ptr(), mat_id2);
             if (std::fabs(val) > static_cast<f64>(std::numeric_limits<f32>::max())) {

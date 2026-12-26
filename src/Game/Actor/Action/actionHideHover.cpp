@@ -48,7 +48,8 @@ void HideHover::calc_() {
                 return;
             } else {
                 detail::vcallAt<void>(&mEffectName_s, 0x4, 0x1c);
-                botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor));
+                botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor), mEffectName_s.cstr(),
+                                      0x2u, detail::fieldPtr(this, 0x28));
                 botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x24), -1.0f);
                 f32 fval_9 = detail::readField<f32>(this, 0x24);
                 if (fval_9 > 0.0f) {

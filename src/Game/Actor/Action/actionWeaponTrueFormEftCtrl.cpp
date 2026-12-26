@@ -31,15 +31,20 @@ void WeaponTrueFormEftCtrl::enter_(ksys::act::ai::InlineParamPack* params) {
     u32 res_3 = botw::abi::call<u32>(0x030ea2f4u, this);
     if (res_3 != 0) {
         detail::vcallAt<void>(&mTrueFormKey_s, 0x4, 0x1c);
-        botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor),
+                              detail::readPtr(&mTrueFormKey_s, 0x0), 0x2u,
+                              detail::fieldPtr(this, 0x20));
         botw::abi::call<void>(0x0383ec68u, detail::ptrOf(mActor), 0x1cu, 1u, 0u);
         mFlags.set(Flag_Changeable);
         return;
     } else {
         detail::vcallAt<void>(&mTransformKey_s, 0x4, 0x1c);
-        botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor),
+                              detail::readPtr(&mTransformKey_s, 0x0), 0x2u, 0x0u);
         detail::vcallAt<void>(&mTrueFormKey_s, 0x4, 0x1c);
-        botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor),
+                              detail::readPtr(&mTrueFormKey_s, 0x0), 0x2u,
+                              detail::fieldPtr(this, 0x20));
         botw::abi::call<void>(0x0383ec68u, detail::ptrOf(mActor), 0x1cu, 1u, 0u);
         mFlags.set(Flag_Changeable);
         return;

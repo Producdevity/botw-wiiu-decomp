@@ -24,7 +24,7 @@ void LastBossJustGuard::enter_(ksys::act::ai::InlineParamPack* params) {
 void LastBossJustGuard::calc_() {
     u32 res_1 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
     if (res_1 == 0) {
-        u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+        u32 res_2 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
         if (res_2 == 0) {
             return;
         }
@@ -33,7 +33,7 @@ void LastBossJustGuard::calc_() {
     } else {
         botw::abi::call<void>(0x0344ae90u, res_1, detail::globalPtr(0x10549dd0u));
         botw::abi::call<void>(0x0344afc8u, res_1, detail::globalPtr(0x10549dd0u));
-        u32 res_3 = botw::abi::call<u32>(0x03794838u, this);
+        u32 res_3 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
         if (res_3 == 0) {
             return;
         }
@@ -47,7 +47,7 @@ bool LastBossJustGuard::isFinished() const {
     if ((val_1 & 1u) != 0u) {
         return ((1u & 0xffu)) != 0;
     }
-    u32 res_2 = botw::abi::call<u32>(0x03794838u, this);
+    u32 res_2 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
     if (res_2 != 0) {
         return ((1u & 0xffu)) != 0;
     }

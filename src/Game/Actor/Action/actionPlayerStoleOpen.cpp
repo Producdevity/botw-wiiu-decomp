@@ -78,10 +78,10 @@ void PlayerStoleOpen::calc_() {
             dst->w = vec->w;
             dst->z = vec->z;
         }
-        detail::vcallAt<void>(obj, 0x00, 0x264);
-        botw::abi::call<void>(0x037b13acu, detail::ptrOf(mActor));
-        detail::vcallAt<void>(obj, 0x00, 0x26c);
-        botw::abi::call<void>(0x037b13c8u, detail::ptrOf(mActor));
+        const f32 result = detail::vcallAt<f32>(obj, 0x00, 0x264);
+        botw::abi::call<void>(0x037b13acu, detail::ptrOf(mActor), result);
+        const f32 result_2 = detail::vcallAt<f32>(obj, 0x00, 0x26c);
+        botw::abi::call<void>(0x037b13c8u, detail::ptrOf(mActor), result_2);
         if (detail::vcallAt<u32>(obj, 0x00, 0xe4) == 0u) {
             void* cur_actor = detail::ptrOf(mActor);
             detail::writeField<u32>(cur_actor, 0x364,

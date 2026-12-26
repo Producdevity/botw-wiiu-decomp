@@ -27,7 +27,9 @@ bool GanonThrowTornado::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10060be8u>>(type);
 }
 
-bool GanonThrowTornado::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+bool GanonThrowTornado::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
+}
 
 void GanonThrowTornado::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::vcallAt<void>(&mASName_s, 0x4, 0x1c, params);

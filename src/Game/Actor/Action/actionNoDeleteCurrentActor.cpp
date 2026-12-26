@@ -20,7 +20,7 @@ bool NoDeleteCurrentActor::oneShot_() {
     if (gval_1 == nullptr) {
         return true;
     }
-    botw::abi::call<void>(0x031cb4e8u, gval_1);
+    botw::abi::call<void>(0x031cb4e8u, gval_1, 0x1u);
     return true;
 }
 

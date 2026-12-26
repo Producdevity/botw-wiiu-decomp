@@ -32,7 +32,7 @@ void AnimalLegTurnAutoSpeed::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::writeField<f32>(this, 0x158, 0.0f);
     detail::writeField<f32>(this, 0x38, 0.600000024f);
     botw::abi::call<void>(0x020c498cu, this);
-    botw::abi::call<void>(0x021e7c7cu, this);
+    botw::abi::call<void>(0x021e7c7cu, this, params);
 }
 
 BOTW_EXPORT(0x020c4c98, &AnimalLegTurnAutoSpeed::enter_);

@@ -16,7 +16,7 @@ bool ChanegToLog::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 
 void ChanegToLog::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
-    u32 res_1 = botw::abi::call<u32>(0x03394870u, detail::ptrOf(mActor));
+    u32 res_1 = botw::abi::call<u32>(0x03394870u, detail::ptrOf(mActor), 0x23f59a2u);
     if (res_1 != 0) {
         mFlags.set(Flag_Changeable);
         detail::setFinished(this);
@@ -27,7 +27,7 @@ void ChanegToLog::enter_(ksys::act::ai::InlineParamPack* params) {
         botw::abi::call<void>(0x031abb78u, detail::ptrOf(mActor), detail::globalPtr(0x10029958u));
         return;
     } else {
-        u32 res_4 = botw::abi::call<u32>(0x03394870u, detail::ptrOf(mActor));
+        u32 res_4 = botw::abi::call<u32>(0x03394870u, detail::ptrOf(mActor), 0x170cf1e2u);
         if (res_4 == 0) {
             mFlags.set(Flag_Changeable);
             detail::setFinished(this);
@@ -39,7 +39,7 @@ void ChanegToLog::enter_(ksys::act::ai::InlineParamPack* params) {
                                   detail::globalPtr(0x10029958u));
             return;
         } else {
-            botw::abi::call<void>(0x02957184u, detail::ptrOf(mActor));
+            botw::abi::call<void>(0x02957184u, detail::ptrOf(mActor), 0x1u, 0x0u);
             mFlags.set(Flag_Changeable);
             detail::setFinished(this);
             u32 val_8 = detail::readField<u32>(detail::ptrOf(mActor), 0x4fc);

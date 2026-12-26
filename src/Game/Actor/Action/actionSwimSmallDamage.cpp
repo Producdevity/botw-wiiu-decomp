@@ -37,7 +37,9 @@ void SwimSmallDamage::leave_() {
     botw::abi::call<void>(0x0241304cu, this, 0u);
 }
 
-bool SwimSmallDamage::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+bool SwimSmallDamage::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
+}
 
 BOTW_EXPORT(0x0241300c, &SwimSmallDamage::enter_);
 BOTW_EXPORT(0x02413178, &SwimSmallDamage::leave_);

@@ -28,14 +28,16 @@ bool GanonSmallDamage::checkDerivedRuntimeTypeInfo(
 
 void GanonSmallDamage::calc_() {
     botw::abi::call<void>(0x022c53a0u, this);
-    u32 res_1 = botw::abi::call<u32>(0x03794838u, this);
+    u32 res_1 = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
     if (res_1 == 0) {
         return;
     }
     detail::setFinished(this);
 }
 
-bool GanonSmallDamage::isFinished() const { return botw::abi::tail_call<bool>(0x03794838u, this); }
+bool GanonSmallDamage::isFinished() const {
+    return botw::abi::tail_call<bool>(0x03794838u, this, 0u, 0u);
+}
 
 BOTW_EXPORT(0x02246260, &GanonSmallDamage::calc_);
 BOTW_EXPORT(0x0224677c, &GanonSmallDamage::isFinished);

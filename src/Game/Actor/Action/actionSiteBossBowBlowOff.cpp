@@ -244,7 +244,7 @@ void SiteBossBowBlowOff::leave_() {
                     u32 val_6 = detail::readField<u32>(detail::ptrOf(mActor), 0xf00);
                     detail::writeField<u32>(detail::ptrOf(mActor), 0xf00,
                                             static_cast<u32>((val_6 | 8u)));
-                    botw::abi::call<void>(0x024858f4u, detail::ptrOf(mActor));
+                    botw::abi::call<void>(0x024858f4u, detail::ptrOf(mActor), 0x0u);
                     u32 val_7 = detail::readField<u32>(detail::ptrOf(mActor), 0xf4);
                     if (val_7 == 0) {
                         return;
@@ -286,7 +286,7 @@ void SiteBossBowBlowOff::leave_() {
                     u32 val_12 = detail::readField<u32>(detail::ptrOf(mActor), 0xf00);
                     detail::writeField<u32>(detail::ptrOf(mActor), 0xf00,
                                             static_cast<u32>((val_12 | 8u)));
-                    botw::abi::call<void>(0x024858f4u, detail::ptrOf(mActor));
+                    botw::abi::call<void>(0x024858f4u, detail::ptrOf(mActor), 0x0u);
                     u32 val_13 = detail::readField<u32>(detail::ptrOf(mActor), 0xf4);
                     if (val_13 == 0) {
                         return;

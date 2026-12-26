@@ -42,7 +42,7 @@ void HorseRideViewWait::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void HorseRideViewWait::calc_() {
     botw::abi::call<void>(0x02296ad8u, this);
-    botw::abi::call<void>(0x02950718u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02950718u, detail::ptrOf(mActor), detail::ptrOf(mTargetPos_d));
 }
 
 void HorseRideViewWait::leave_() {

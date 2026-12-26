@@ -34,7 +34,7 @@ void TurnToEmptySpace::leave_() { botw::abi::tail_call<void>(0x02436e3cu, this);
 void TurnToEmptySpace::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
     botw::abi::call<void>(0x0243acd4u, this);
-    botw::abi::call<void>(0x02436b2cu, this);
+    botw::abi::call<void>(0x02436b2cu, this, params);
 }
 
 BOTW_EXPORT(0x0243b508, &TurnToEmptySpace::enter_);

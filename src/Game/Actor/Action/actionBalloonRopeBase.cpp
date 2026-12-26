@@ -30,12 +30,12 @@ bool BalloonRopeBase::init_(sead::Heap* heap) {
 
 void BalloonRopeBase::leave_() {
     botw::abi::call<void>(0x02102d60u, this);
-    botw::abi::call<void>(0x0210340cu, this);
+    botw::abi::call<void>(0x0210340cu, this, 1.0f);
     u32 res_1 = botw::abi::call<u32>(0x0378af4cu, detail::ptrOf(mActor));
     if (res_1 == 0) {
         return;
     }
-    botw::abi::call<void>(0x0378b19cu, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x0378b19cu, detail::ptrOf(mActor), 0x0u);
 }
 
 BOTW_EXPORT(0x02103f08, &BalloonRopeBase::leave_);

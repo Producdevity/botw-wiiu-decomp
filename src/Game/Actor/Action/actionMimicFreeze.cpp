@@ -18,8 +18,7 @@ bool MimicFreeze::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 void MimicFreeze::loadParams_() { botw::abi::tail_call<void>(0x02232514u, this); }
 
 void MimicFreeze::enter_(ksys::act::ai::InlineParamPack* params) {
-    (void)params;
-    botw::abi::call<void>(0x02231d20u, this);
+    botw::abi::call<void>(0x02231d20u, this, params);
     u32 res_1 = botw::abi::call<u32>(0x022f6ef4u, this);
     if (res_1 == 0) {
         return;

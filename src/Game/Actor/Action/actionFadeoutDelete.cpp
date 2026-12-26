@@ -30,10 +30,10 @@ void FadeoutDelete::calc_() {
     }
     u32 val_2 = detail::readField<u32>(detail::ptrOf(mDeleteType_s), 0x0);
     if (val_2 != 1u) {
-        botw::abi::call<void>(0x03797a04u, detail::ptrOf(mActor), 1u, 0u);
+        botw::abi::call<void>(0x03797a04u, detail::ptrOf(mActor), 1u, 0u, 0x0u);
         return;
     } else {
-        botw::abi::call<void>(0x03797a04u, detail::ptrOf(mActor), 4u, 0u);
+        botw::abi::call<void>(0x03797a04u, detail::ptrOf(mActor), 4u, 0u, 0x0u);
         return;
     }
 }

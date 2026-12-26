@@ -48,7 +48,8 @@ void TeleportBase::enter_(ksys::act::ai::InlineParamPack* params) {
             return;
         } else {
             detail::vcallAt<void>(&mEffectName_s, 0x4, 0x1c);
-            botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor));
+            botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor), mEffectName_s.cstr(), 0x2u,
+                                  0x0u);
             u32 res_9 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
             if (res_9 != 0) {
                 return;
@@ -81,7 +82,8 @@ void TeleportBase::enter_(ksys::act::ai::InlineParamPack* params) {
             return;
         } else {
             detail::vcallAt<void>(&mEffectName_s, 0x4, 0x1c);
-            botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor));
+            botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor), mEffectName_s.cstr(), 0x2u,
+                                  0x0u);
             u32 res_18 = botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor));
             if (res_18 != 0) {
                 return;

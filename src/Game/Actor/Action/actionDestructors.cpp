@@ -7,7 +7,7 @@ void dtor_AppearFollowChallenge_02067b38(ksys::act::ai::ActionBase* self, s32 de
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x0200bfecu);
+    botw::abi::call<void>(0x0200bfecu, detail::addOffset(self, 0x2c8), 0x11u, 0x4cu, 0x206a704u);
     botw::abi::call<void>(0x031f9d70u, detail::addOffset(self, 0x18), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
@@ -39,7 +39,7 @@ void dtor_DgnObjDlcGondolaCreateTag_02074b98(ksys::act::ai::ActionBase* self, s3
     detail::writeField<u32>(self, 0x68c, 0x0u);
     botw::abi::call<void>(0x0378da14u, detail::addOffset(self, 0x678));
     botw::abi::call<void>(0x0378c734u, detail::addOffset(self, 0x670));
-    botw::abi::call<void>(0x0200bfecu);
+    botw::abi::call<void>(0x0200bfecu, detail::addOffset(self, 0x648), 0x5u, 0x8u, 0x2075c04u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -235,7 +235,7 @@ void dtor_AnmDrivenHoverBase_020cf58c(ksys::act::ai::ActionBase* self, s32 delet
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x24));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x24), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -247,7 +247,7 @@ void dtor_AnmUpDownMove_020d37f0(ksys::act::ai::ActionBase* self, s32 delete_fla
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x30));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x30), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -380,7 +380,7 @@ void dtor_BackSwim_020fda44(ksys::act::ai::ActionBase* self, s32 delete_flags) {
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -451,7 +451,7 @@ void dtor_BeeAttack_02113c78(ksys::act::ai::ActionBase* self, s32 delete_flags) 
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x84));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x84), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -490,7 +490,7 @@ void dtor_BirdEscape_021196ec(ksys::act::ai::ActionBase* self, s32 delete_flags)
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x44));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x44), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -647,7 +647,7 @@ void dtor_CreateActorInAreaBasic_0214a04c(ksys::act::ai::ActionBase* self, s32 d
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x0200bfecu);
+    botw::abi::call<void>(0x0200bfecu, detail::addOffset(self, 0x3c), 0x3u, 0x8u, 0x214ab48u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -671,7 +671,7 @@ void dtor_DemoCookPotCook_02155178(ksys::act::ai::ActionBase* self, s32 delete_f
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x0200bfecu);
+    botw::abi::call<void>(0x0200bfecu, detail::addOffset(self, 0x84), 0x5u, 0x20u, 0x39883bcu);
     botw::abi::call<void>(0x039883bcu, detail::addOffset(self, 0x64), 0x2u);
     botw::abi::call<void>(0x039883bcu, detail::addOffset(self, 0x44), 0x2u);
     botw::abi::call<void>(0x039883bcu, detail::addOffset(self, 0x24), 0x2u);
@@ -772,7 +772,7 @@ void dtor_DrowningDeath_02171c2c(ksys::act::ai::ActionBase* self, s32 delete_fla
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x18));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x18), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1040,7 +1040,7 @@ void dtor_EventHoverNullASPlay_021a7364(ksys::act::ai::ActionBase* self, s32 del
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x28));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x28), 0x2u);
     botw::abi::call<void>(0x021aabd8u, self, 0x0u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1100,7 +1100,7 @@ void dtor_FloatDrownDeath_021d4278(ksys::act::ai::ActionBase* self, s32 delete_f
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x20));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x20), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1112,7 +1112,7 @@ void dtor_FloatWait_021d4898(ksys::act::ai::ActionBase* self, s32 delete_flags) 
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1124,7 +1124,7 @@ void dtor_FlyingCharacterFreeFallBase_021d81a8(ksys::act::ai::ActionBase* self, 
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x48));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x48), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1136,7 +1136,7 @@ void dtor_FlyMove_021da230(ksys::act::ai::ActionBase* self, s32 delete_flags) {
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x84));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x84), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1172,7 +1172,7 @@ void dtor_ForkAlwaysHoverTurn_021e52e8(ksys::act::ai::ActionBase* self, s32 dele
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x80));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x80), 0x2u);
     botw::abi::call<void>(0x021e703cu, self, 0x0u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1210,7 +1210,7 @@ void dtor_ForkDisableContact_021fa658(ksys::act::ai::ActionBase* self, s32 delet
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x0200bfecu);
+    botw::abi::call<void>(0x0200bfecu, detail::addOffset(self, 0x10), 0x5u, 0x8u, 0x21fb31cu);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1222,7 +1222,7 @@ void dtor_ForkDisableContactByPreAS_021fb3fc(ksys::act::ai::ActionBase* self, s3
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x0200bfecu);
+    botw::abi::call<void>(0x0200bfecu, detail::addOffset(self, 0x74), 0x5u, 0x8u, 0x21fb944u);
     botw::abi::call<void>(0x021fa658u, self, 0x0u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1246,8 +1246,8 @@ void dtor_ForkFourFootActorLustGrass_02206604(ksys::act::ai::ActionBase* self, s
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x0200bfecu);
-    botw::abi::call<void>(0x0200bfecu);
+    botw::abi::call<void>(0x0200bfecu, detail::addOffset(self, 0x60), 0x4u, 0x20u, 0x39883bcu);
+    botw::abi::call<void>(0x0200bfecu, detail::addOffset(self, 0x20), 0x4u, 0x8u, 0x2206b24u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1300,7 +1300,7 @@ void dtor_ForkHoverKeepRotateTurn_0220e4b8(ksys::act::ai::ActionBase* self, s32 
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x4c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x4c), 0x2u);
     botw::abi::call<void>(0x02210130u, self, 0x0u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1400,7 +1400,7 @@ void dtor_ForkVacuumShootToTarget_02227b90(ksys::act::ai::ActionBase* self, s32 
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b7e148u, detail::addOffset(self, 0x10));
+    botw::abi::call<void>(0x02b7e148u, detail::addOffset(self, 0x10), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1508,7 +1508,7 @@ void dtor_GiantOneHandAttackWithLegTurn_0225e7cc(ksys::act::ai::ActionBase* self
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b2d1bcu, detail::addOffset(self, 0x1b0));
+    botw::abi::call<void>(0x02b2d1bcu, detail::addOffset(self, 0x1b0), 0x2u);
     botw::abi::call<void>(0x02341de0u, self, 0x0u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1783,7 +1783,7 @@ void dtor_HopFlyByTriggers_0227d4d4(ksys::act::ai::ActionBase* self, s32 delete_
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x20));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x20), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1873,7 +1873,7 @@ void dtor_HoverPredictVacuumShoot_022a09bc(ksys::act::ai::ActionBase* self, s32 
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0xb0));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0xb0), 0x2u);
     botw::abi::call<void>(0x02361c10u, self, 0x0u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1885,7 +1885,7 @@ void dtor_HoverTurn_022a0d8c(ksys::act::ai::ActionBase* self, s32 delete_flags) 
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x6c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x6c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1973,7 +1973,7 @@ void dtor_JumpToTargetFromWater_022c1b18(ksys::act::ai::ActionBase* self, s32 de
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x94));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x94), 0x2u);
     botw::abi::call<void>(0x022c059cu, self, 0x0u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -1985,7 +1985,7 @@ void dtor_LevelFlyRise_022e4408(ksys::act::ai::ActionBase* self, s32 delete_flag
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x74));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x74), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2042,7 +2042,7 @@ void dtor_LynelMove_022ed53c(ksys::act::ai::ActionBase* self, s32 delete_flags) 
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b3b9e0u, detail::addOffset(self, 0x44));
+    botw::abi::call<void>(0x02b3b9e0u, detail::addOffset(self, 0x44), 0x2u);
     botw::abi::call<void>(0x020c5aa4u, self, 0x0u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2054,7 +2054,7 @@ void dtor_LynelNavMeshMove_022edd64(ksys::act::ai::ActionBase* self, s32 delete_
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b3b9e0u, detail::addOffset(self, 0x44));
+    botw::abi::call<void>(0x02b3b9e0u, detail::addOffset(self, 0x44), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2079,7 +2079,7 @@ void dtor_MoveByAnimeDrivenToTarget_022fbb20(ksys::act::ai::ActionBase* self, s3
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02000d78u, detail::addOffset(self, 0x34));
+    botw::abi::call<void>(0x02000d78u, detail::addOffset(self, 0x34), 0x2u);
     botw::abi::call<void>(0x022fa430u, self, 0x0u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2135,7 +2135,7 @@ void dtor_NavMeshFly_023051fc(ksys::act::ai::ActionBase* self, s32 delete_flags)
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x7c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x7c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2235,7 +2235,7 @@ void dtor_NavMeshSwim_02308c6c(ksys::act::ai::ActionBase* self, s32 delete_flags
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x84));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x84), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2316,7 +2316,7 @@ void dtor_NpcSwimMove_023224c0(ksys::act::ai::ActionBase* self, s32 delete_flags
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x4c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x4c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2328,7 +2328,7 @@ void dtor_NpcSwimNavMove_023251c0(ksys::act::ai::ActionBase* self, s32 delete_fl
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0xb8));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0xb8), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2435,7 +2435,7 @@ void dtor_OneTimeWaterFloatStopASPlay_02345ce8(ksys::act::ai::ActionBase* self, 
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2447,7 +2447,7 @@ void dtor_OpenMessageDialogBase_0234ff10(ksys::act::ai::ActionBase* self, s32 de
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x34));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x34), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2459,7 +2459,7 @@ void dtor_PlayASForDemo_02357a28(ksys::act::ai::ActionBase* self, s32 delete_fla
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x34));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x34), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2497,7 +2497,7 @@ void dtor_PredictVacuumShoot_02361c10(ksys::act::ai::ActionBase* self, s32 delet
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b7e148u, detail::addOffset(self, 0x4c));
+    botw::abi::call<void>(0x02b7e148u, detail::addOffset(self, 0x4c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2906,7 +2906,7 @@ void dtor_StalEnemyBlownOff_023f2970(ksys::act::ai::ActionBase* self, s32 delete
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x13c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x13c), 0x2u);
     botw::abi::call<void>(0x0378da14u, detail::addOffset(self, 0x130));
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
@@ -2969,7 +2969,7 @@ void dtor_SwarmFlyMove_024099a0(ksys::act::ai::ActionBase* self, s32 delete_flag
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x84));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x84), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2981,7 +2981,7 @@ void dtor_SwimGetUp_0240f360(ksys::act::ai::ActionBase* self, s32 delete_flags) 
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x118));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x118), 0x2u);
     botw::abi::call<void>(0x02254478u, self, 0x0u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -2993,7 +2993,7 @@ void dtor_SwimMove_0240fcfc(ksys::act::ai::ActionBase* self, s32 delete_flags) {
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3005,7 +3005,7 @@ void dtor_SwimMoveASHoldEvent_0240fe18(ksys::act::ai::ActionBase* self, s32 dele
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3017,7 +3017,7 @@ void dtor_SwimMoveOneTimeAS_02411608(ksys::act::ai::ActionBase* self, s32 delete
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3029,7 +3029,7 @@ void dtor_SwimNoticeTurn_02411a80(ksys::act::ai::ActionBase* self, s32 delete_fl
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3041,7 +3041,7 @@ void dtor_SwimSmallDamage_02412fa4(ksys::act::ai::ActionBase* self, s32 delete_f
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x70));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x70), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3088,7 +3088,7 @@ void dtor_TargetCircleSwim_0241fcdc(ksys::act::ai::ActionBase* self, s32 delete_
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x70));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x70), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3180,7 +3180,7 @@ void dtor_VacuumedItemShootToTarget_02444df0(ksys::act::ai::ActionBase* self, s3
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b7e148u, detail::addOffset(self, 0x24));
+    botw::abi::call<void>(0x02b7e148u, detail::addOffset(self, 0x24), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3237,8 +3237,8 @@ void dtor_WaterDepthMoveBase_0245a92c(ksys::act::ai::ActionBase* self, s32 delet
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b257f8u, detail::addOffset(self, 0x4c));
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x44));
+    botw::abi::call<void>(0x02b257f8u, detail::addOffset(self, 0x4c), 0x2u);
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x44), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3262,7 +3262,7 @@ void dtor_WaterFloatBase_0245d030(ksys::act::ai::ActionBase* self, s32 delete_fl
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3274,7 +3274,7 @@ void dtor_WaterFloatElectricParalysis_0245d0f4(ksys::act::ai::ActionBase* self, 
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3286,7 +3286,7 @@ void dtor_WaterFloatFreeze_0245d6d0(ksys::act::ai::ActionBase* self, s32 delete_
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3298,7 +3298,7 @@ void dtor_WaterFloatIgniteToTarget_0245dfd4(ksys::act::ai::ActionBase* self, s32
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3310,7 +3310,7 @@ void dtor_WaterFloatImmobile_0245f390(ksys::act::ai::ActionBase* self, s32 delet
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3322,7 +3322,7 @@ void dtor_WaterFloatWait_0245fac0(ksys::act::ai::ActionBase* self, s32 delete_fl
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3334,7 +3334,7 @@ void dtor_WaterFloatWaitEx_0245fbd8(ksys::act::ai::ActionBase* self, s32 delete_
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3346,8 +3346,8 @@ void dtor_WaterUpDownAnmDrivenMove_02461168(ksys::act::ai::ActionBase* self, s32
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b257f8u, detail::addOffset(self, 0x34));
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c));
+    botw::abi::call<void>(0x02b257f8u, detail::addOffset(self, 0x34), 0x2u);
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0x2c), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
@@ -3394,7 +3394,7 @@ void dtor_ZoraSurfing_02470170(ksys::act::ai::ActionBase* self, s32 delete_flags
     if (!self) {
         return;
     }
-    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0xdc));
+    botw::abi::call<void>(0x02b61568u, detail::addOffset(self, 0xdc), 0x2u);
     botw::abi::call<void>(0x030eb73cu, detail::addOffset(self, 0x4), 0x2u);
     if ((delete_flags & 1) != 0) {
         detail::freeObject(self);
