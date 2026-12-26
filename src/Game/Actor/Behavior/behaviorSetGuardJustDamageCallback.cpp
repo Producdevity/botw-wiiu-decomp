@@ -32,6 +32,13 @@ void SetGuardJustDamageCallback::destroy(SetGuardJustDamageCallback* self, u32 f
 #endif
 }
 
+bool SetGuardJustDamageCallback::init_(sead::Heap* heap) {
+    if (!Behavior::init_(heap))
+        return false;
+    mDamage = static_cast<s32>(*mDamageParam);
+    return true;
+}
+
 void SetGuardJustDamageCallback::loadParams() {
 #if BOTW_GUEST_LAYOUT
     botw::abi::call<void>(0x029d4d34u, this);
@@ -39,6 +46,7 @@ void SetGuardJustDamageCallback::loadParams() {
 #endif
 }
 
+BOTW_EXPORT(0x029d5d78, &SetGuardJustDamageCallback::init_);
 BOTW_EXPORT(0x029d5dd4, &SetGuardJustDamageCallback::loadParams);
 
 BOTW_EXPORT(0x029d5cf0, &SetGuardJustDamageCallback::destroy);

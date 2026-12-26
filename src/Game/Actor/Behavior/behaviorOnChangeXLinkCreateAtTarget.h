@@ -10,6 +10,7 @@ class OnChangeXLinkCreateAtTarget : public ksys::act::ai::Behavior {
     static OnChangeXLinkCreateAtTarget* construct(OnChangeXLinkCreateAtTarget* self,
                                                   const InitArg* arg);
     static void destroy(OnChangeXLinkCreateAtTarget* self, u32 flags);
+    bool init_(sead::Heap* heap);
     void loadParams();
 
   protected:

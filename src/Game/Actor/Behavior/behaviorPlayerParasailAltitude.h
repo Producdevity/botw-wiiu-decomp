@@ -9,6 +9,7 @@ class PlayerParasailAltitude : public ksys::act::ai::Behavior {
   public:
     static PlayerParasailAltitude* construct(PlayerParasailAltitude* self, const InitArg* arg);
     void enter();
+    void calc();
     void leave();
 
   protected:

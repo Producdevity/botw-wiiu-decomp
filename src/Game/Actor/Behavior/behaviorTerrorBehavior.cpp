@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Behavior/behaviorTerrorBehavior.h"
+#include "Game/Actor/Behavior/behaviorCommon.h"
 
 namespace uking::behavior {
 
@@ -89,6 +90,21 @@ void TerrorBehavior::destroy(TerrorBehavior* self, u32 flags) {
     (void)flags;
 #endif
 }
+
+void TerrorBehavior::calc() {
+    const f32 ratio = *mOffsetSpeedRatio;
+    if (!(ratio > 0.0f))
+        return;
+    const auto& velocity = actorView(mActor)->mVelocity;
+    const f32 x = static_cast<f32>(velocity.x) * ratio;
+    const f32 y = static_cast<f32>(velocity.y) * ratio;
+    const f32 z = static_cast<f32>(velocity.z) * ratio;
+    mEmitter.mOffset.x = x;
+    mEmitter.mOffset.y = y;
+    mEmitter.mOffset.z = z;
+}
+
+BOTW_EXPORT(0x0332cf9c, &TerrorBehavior::calc);
 
 void TerrorBehavior::enter() {
 #if BOTW_GUEST_LAYOUT

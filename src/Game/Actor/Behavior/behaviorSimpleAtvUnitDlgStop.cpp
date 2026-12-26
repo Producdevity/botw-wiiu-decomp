@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Behavior/behaviorSimpleAtvUnitDlgStop.h"
+#include "Game/Actor/Behavior/behaviorCommon.h"
 
 namespace uking::behavior {
 
@@ -102,6 +103,26 @@ void SimpleAtvUnitDlgStop::destroy(SimpleAtvUnitDlgStop* self, u32 flags) {
 #endif
 }
 
+void SimpleAtvUnitDlgStop::enter() {
+#if BOTW_GUEST_LAYOUT
+    static constexpr RuntimeType kDialogUnitType{0x10488980u, 0x10488984u, 0x1018280cu};
+    static constexpr s32 kUnitVtableOffset = 0x00;
+
+    const auto* holder = detail::ptrOf(mAtvUnitHolder);
+    if (holder == nullptr)
+        return;
+    const auto* unit =
+        dynamicCast<RefObjView, kDialogUnitType, kUnitVtableOffset>(detail::ptrOf(*holder));
+    if (unit == nullptr || static_cast<s32>(unit->mRefCount) <= 0)
+        return;
+
+    auto* dialog = dynamicCast<RefObjView, kDialogUnitType, kUnitVtableOffset>(
+        detail::ptrOf(*detail::ptrOf(mAtvUnitHolder)));
+    botw::abi::call<void>(0x02b57278u, dialog != nullptr ? &dialog->mFloat4 : nullptr);
+#endif
+}
+
+BOTW_EXPORT(0x029db99c, &SimpleAtvUnitDlgStop::enter);
 BOTW_EXPORT(0x029db730, &SimpleAtvUnitDlgStop::destroy);
 BOTW_EXPORT(0x029db83c, &SimpleAtvUnitDlgStop::init_);
 
