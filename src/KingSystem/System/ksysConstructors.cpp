@@ -123,6 +123,84 @@ template <u32 Size, CtorStep... Steps>
 
 } // namespace
 
+BOTW_EXPORT(0x02064ca4, (&construct1<4u, CtorStep{CtorOp::StoreArgU32, 0, 1u}>));
+BOTW_EXPORT(0x021f5d2c, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x0248b4a0, (&construct0<16u, CtorStep{CtorOp::StoreU32, 0, 0xffffffffu},
+                                     CtorStep{CtorOp::StoreU32, 12, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0xffffffffu},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u}>));
+BOTW_EXPORT(0x025fd834, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x029bd854, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x029bebb4, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x029bfedc, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x029d9060, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x029f48fc, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x02a020ec, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x02a05418, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x02a17f30, (&construct0<1u, CtorStep{CtorOp::StoreU8, 0, 0x00000000u}>));
+BOTW_EXPORT(0x02a25fdc, (&construct0<16u, CtorStep{CtorOp::StoreU32, 12, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
+BOTW_EXPORT(0x02a30334, (&construct0<16u, CtorStep{CtorOp::StoreU32, 0, 0xffffffffu},
+                                     CtorStep{CtorOp::StoreU32, 12, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0xffffffffu},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u}>));
+BOTW_EXPORT(0x02a38354, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x02b1d3ac, (&construct0<16u, CtorStep{CtorOp::StoreU32, 12, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
+BOTW_EXPORT(0x02b2d344, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x02b3b99c, (&construct0<12u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
+BOTW_EXPORT(0x02b55924, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x02bc3410, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x02c4f010, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x02daa364, (&construct0<1u, CtorStep{CtorOp::StoreU8, 0, 0x00000000u}>));
+BOTW_EXPORT(0x02dabe30, (&construct0<1u, CtorStep{CtorOp::StoreU8, 0, 0x00000000u}>));
+BOTW_EXPORT(0x02daca34, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x02dafa70, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x02dafd7c, (&construct0<16u, CtorStep{CtorOp::StoreU32, 0, 0xffffffffu},
+                                     CtorStep{CtorOp::StoreU32, 12, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0xffffffffu},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u}>));
+BOTW_EXPORT(0x02ece0a8, (&construct0<16u, CtorStep{CtorOp::StoreU32, 12, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
+BOTW_EXPORT(0x02f04dd4, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x02f6ea3c, (&construct0<8u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0xffffffffu}>));
+BOTW_EXPORT(0x02fec71c, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x0306ed30, (&construct0<12u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
+BOTW_EXPORT(0x030de0e0, (&construct0<12u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU8, 8, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
+BOTW_EXPORT(0x03109b94, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x0313c6cc, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x0314883c, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x0314adb8, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x03170b58, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
 BOTW_EXPORT(0x031850a0, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
 BOTW_EXPORT(0x03191988, (&construct0<444u, CtorStep{CtorOp::StoreU32, 0, 0x1028c050u},
                                      CtorStep{CtorOp::Call1Const, 20, 0x0386ce8cu, 0x00000000u},
@@ -210,6 +288,30 @@ BOTW_EXPORT(0x03205db0, (&construct0<16u, CtorStep{CtorOp::StoreU32, 4, 0x000000
                                      CtorStep{CtorOp::StoreU8, 0, 0x00000000u}>));
 BOTW_EXPORT(0x0322e520, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
                                      CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x0324d12c, (&construct0<1u, CtorStep{CtorOp::StoreU8, 0, 0x00000000u}>));
+BOTW_EXPORT(0x032a9fb0, (&construct0<16u, CtorStep{CtorOp::StoreU32, 12, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
+BOTW_EXPORT(0x032f0f2c, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0xffffffffu}>));
+BOTW_EXPORT(0x032f0f68, (&construct0<16u, CtorStep{CtorOp::StoreU32, 0, 0xffffffffu},
+                                     CtorStep{CtorOp::StoreU32, 12, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0xffffffffu},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u}>));
+BOTW_EXPORT(0x03300118, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x03377bc8, (&construct1<8u, CtorStep{CtorOp::StoreArgU32, 0, 1u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x10263910u}>));
+BOTW_EXPORT(0x033abbac, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x033c1974, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x033d2a20, (&construct1<4u, CtorStep{CtorOp::StoreArgU32, 0, 1u}>));
+BOTW_EXPORT(0x033d2b24, (&construct1<8u, CtorStep{CtorOp::StoreArgU32, 0, 1u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x10263910u}>));
+BOTW_EXPORT(0x033dea00, (&construct1<8u, CtorStep{CtorOp::StoreArgU32, 0, 1u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x10263910u}>));
+BOTW_EXPORT(0x033f8c14, (&construct1<8u, CtorStep{CtorOp::StoreArgU32, 0, 1u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x10263910u}>));
 BOTW_EXPORT(
     0x0340ba68,
     (&construct0<
@@ -1263,6 +1365,7 @@ BOTW_EXPORT(0x03923c58, (&construct0<1u, CtorStep{CtorOp::StoreU8, 0, 0x00000000
 BOTW_EXPORT(
     0x03923df0,
     (&construct0<3776u, CtorStep{CtorOp::Call2Const, 0, 0x0420cbd8u, 0x0000003bu, 0x00000040u}>));
+BOTW_EXPORT(0x03923e48, (&construct0<4u, CtorStep{CtorOp::StoreU8, 2, 0x00000000u}>));
 BOTW_EXPORT(
     0x03923e84,
     (&construct0<236u, CtorStep{CtorOp::Call2Const, 0, 0x0420cbd8u, 0x0000003bu, 0x00000004u}>));
@@ -1410,5 +1513,40 @@ BOTW_EXPORT(
         CtorStep{CtorOp::StoreU32, 796, 0x00000000u}, CtorStep{CtorOp::StoreU32, 804, 0x00000000u},
         CtorStep{CtorOp::Call0, 808, 0x03a82f34u}, CtorStep{CtorOp::Call0, 1188, 0x030c3ef8u},
         CtorStep{CtorOp::Call0, 1212, 0x03abd324u}>));
+BOTW_EXPORT(0x0398203c, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x0399b870, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0xffffffffu}>));
+BOTW_EXPORT(0x039f5b44, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x10263910u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x10263a00u}>));
+BOTW_EXPORT(0x039fe544, (&construct0<8u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
+BOTW_EXPORT(0x03a38bf4, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x03a418a4, (&construct0<8u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0xffffffffu}>));
+BOTW_EXPORT(0x03b3e108, (&construct0<1u, CtorStep{CtorOp::StoreU8, 0, 0x00000000u}>));
+BOTW_EXPORT(0x03b500c4, (&construct0<8u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
+BOTW_EXPORT(0x03b93c34, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x03b95270, (&construct0<8u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0xffffffffu}>));
+BOTW_EXPORT(0x03ba0cc0, (&construct0<12u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
+BOTW_EXPORT(0x03ba9bc4, (&construct0<8u, CtorStep{CtorOp::StoreU32, 4, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x03bab7a0, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x03bab7dc, (&construct0<4u, CtorStep{CtorOp::StoreU32, 0, 0x00000000u}>));
+BOTW_EXPORT(0x03bb00c0, (&construct0<24u, CtorStep{CtorOp::StoreU32, 16, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 20, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 12, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
+BOTW_EXPORT(0x03bd8dbc, (&construct0<24u, CtorStep{CtorOp::StoreU32, 16, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 0, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 8, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 20, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 12, 0x00000000u},
+                                     CtorStep{CtorOp::StoreU32, 4, 0x00000000u}>));
 
 } // namespace ksys

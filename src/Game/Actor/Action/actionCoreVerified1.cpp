@@ -3521,10 +3521,10 @@ void action_Attack_Attack__020f2db0(ksys::act::ai::ActionBase* self, u32 param_u
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x50));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x024020ccu, self, 0x0u);
+        botw::abi::call<void>(0x024020ccu, self, 0x0u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -3593,10 +3593,10 @@ void action_BackFlip_BackFlip__020f775c(ksys::act::ai::ActionBase* self, u32 par
                 detail::writeField<u32>(self, 0x60, 0x0u);
             }
         }
-        f32 fres_107 = botw::abi::call<f32>(0x020eba44u, self, 0x0u);
+        botw::abi::call<void>(0x020eba44u, self, 0x0u);
         u32 val_108 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_108) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_107);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;
@@ -5431,10 +5431,10 @@ void action_FollowAttack_FollowAttack__021db9a4(ksys::act::ai::ActionBase* self,
                 botw::abi::call<void>(val_5, val_2, detail::addOffset(self, 0x7c));
             }
         }
-        f32 fres_7 = botw::abi::call<f32>(0x020eba44u, self, 0x0u);
+        botw::abi::call<void>(0x020eba44u, self, 0x0u);
         u32 val_8 = (param_u1 & 0x1u);
         if (!((static_cast<s32>(val_8) == 0))) {
-            botw::abi::call<void>(0x0308e6d0u, self, fres_7);
+            botw::abi::call<void>(0x0308e6d0u, self);
         }
     }
     return;

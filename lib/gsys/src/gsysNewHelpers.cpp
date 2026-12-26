@@ -77,6 +77,29 @@ template <u32 Size, u32 ArgOff, u32 VtblOff, u32 VtblAddr>
 
 } // namespace
 
+BOTW_EXPORT(0x0204dfa4, &allocIfNull<48u>);
+BOTW_EXPORT(0x0205402c, &allocIfNull<48u>);
+BOTW_EXPORT(0x02064d18, &allocIfNull<48u>);
+BOTW_EXPORT(0x020ae1ec, &allocIfNull<48u>);
+BOTW_EXPORT(0x0249ad0c, &allocIfNull<48u>);
+BOTW_EXPORT(0x029f4948, &allocIfNull<48u>);
+BOTW_EXPORT(0x02a13c1c, &allocIfNull<48u>);
+BOTW_EXPORT(0x02bc345c, &allocIfNull<48u>);
+BOTW_EXPORT(0x02d77fac, &allocIfNull<48u>);
+BOTW_EXPORT(0x02ec2044, &allocIfNull<8u>);
+BOTW_EXPORT(0x02f04e20, &allocIfNull<8u>);
+BOTW_EXPORT(0x033344d8, &allocIfNull<48u>);
+BOTW_EXPORT(0x033c19e4, &allocIfNull<48u>);
+BOTW_EXPORT(0x033d2ee8, &allocIfNull<48u>);
+BOTW_EXPORT(0x03564fb8, &allocIfNull<8u>);
+BOTW_EXPORT(0x0356a1ac, &allocIfNull<8u>);
+BOTW_EXPORT(0x035ad934, &allocIfNull<48u>);
+BOTW_EXPORT(0x035bc4dc, &allocIfNull<8u>);
+BOTW_EXPORT(0x035bc7dc, &allocIfNull<48u>);
+BOTW_EXPORT(0x035c1e08, &allocIfNull<8u>);
+BOTW_EXPORT(0x038794d4, &allocIfNull<48u>);
+BOTW_EXPORT(0x03910934, &allocIfNull<8u>);
+BOTW_EXPORT(0x03923790, &allocIfNull<8u>);
 BOTW_EXPORT(0x039d2090, &allocIfNull<64u>);
 BOTW_EXPORT(0x039e16fc, &allocIfNull<48u>);
 BOTW_EXPORT(0x039e1728, &allocIfNull<64u>);

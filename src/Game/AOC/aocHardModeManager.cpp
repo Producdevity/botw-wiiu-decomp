@@ -350,11 +350,33 @@ bool HardModeManager::shouldApplyMasterModeDamageMultiplier(
 #endif
 }
 
+BOTW_EXPORT(0x0213b3c0, &safeStringEquals);
+BOTW_EXPORT(0x02294918, &safeStringEquals);
+BOTW_EXPORT(0x02c3ef68, &safeStringEquals);
+BOTW_EXPORT(0x02cc7b6c, &safeStringEquals);
+BOTW_EXPORT(0x02cfe6a4, &safeStringEquals);
+BOTW_EXPORT(0x02d78670, &safeStringEquals);
+BOTW_EXPORT(0x02d81288, &safeStringEquals);
+BOTW_EXPORT(0x02db44bc, &safeStringEquals);
+BOTW_EXPORT(0x02dc3b30, &safeStringEquals);
+BOTW_EXPORT(0x02ddbda4, &safeStringEquals);
+BOTW_EXPORT(0x0306ba48, &safeStringEquals);
+BOTW_EXPORT(0x030d24b4, &safeStringEquals);
+BOTW_EXPORT(0x030f25fc, &safeStringEquals);
+BOTW_EXPORT(0x030fe4bc, &safeStringEquals);
+BOTW_EXPORT(0x0310940c, &safeStringEquals);
+BOTW_EXPORT(0x03148690, &safeStringEquals);
 BOTW_EXPORT(0x0316a00c, &HardModeManager::rankUpEnemy);
 BOTW_EXPORT(0x0316bee8, &HardModeManager::shouldApplyMasterModeDamageMultiplier);
 BOTW_EXPORT(0x0316e188, &destroyHardModeSafeString);
 BOTW_EXPORT(0x0316e1d8, &safeStringEquals);
 BOTW_EXPORT(0x0316e2c0, &isHardModeSafeStringEmpty);
 BOTW_EXPORT(0x0316e2e0, &constructHardModeSafeString);
+BOTW_EXPORT(0x03300178, &safeStringEquals);
+BOTW_EXPORT(0x035e0280, &safeStringEquals);
+BOTW_EXPORT(0x038383d8, &safeStringEquals);
+BOTW_EXPORT(0x03853110, &safeStringEquals);
+BOTW_EXPORT(0x0386c99c, &safeStringEquals);
+BOTW_EXPORT(0x0388e304, &safeStringEquals);
 
 } // namespace uking::aoc
