@@ -625,72 +625,6 @@ void recordMapTrailPoint_03065878(f32 posX, f32 posZ, u8* tracker, u32 flags) {
     }
 }
 
-u8* initUiLoggerContext_030b78ec(u8* self) {
-    if (self == nullptr) {
-        self = callPtr(0x0308e578u, 0x30u);
-        if (self == nullptr) {
-            return nullptr;
-        }
-    }
-
-    u8* const listA = memberSlotOrAlloc(self, 0x10u, 0x0cu);
-    if (listA != nullptr) {
-        writePtr(listA + 0x04u, listA);
-        writeU32(listA + 0x08u, 0u);
-        writePtr(listA + 0x00u, listA);
-    }
-    u8* const listB = memberSlotOrAlloc(self, 0x1cu, 0x0cu);
-    if (listB != nullptr) {
-        writePtr(listB + 0x04u, listB);
-        writeU32(listB + 0x08u, 0u);
-        writePtr(listB + 0x00u, listB);
-    }
-    writeU32(self + 0x2cu, 0u);
-    writeU32(self + 0x28u, 0u);
-
-    if (readGuestU32(0x1046c8b0u) == 0u) {
-        return self;
-    }
-
-    const u32 heapPtr = callU32(0x030a9eb8u, readGuestPtr(0x1046c8b0u), self);
-    u8* const buf = callPtr(0x0308e5a0u, 0x50u, heapPtr, 4u);
-    if (buf == nullptr) {
-        writeU32(self + 0x28u, 0u);
-        writeU32(self + 0x2cu, 0u);
-    } else {
-        u8* const inner = memberSlotOrAlloc(buf, 0u, 0x50u);
-        if (inner != nullptr) {
-            u8* const node = memberSlotOrAlloc(inner, 0u, 0x10u);
-            if (node != nullptr) {
-                writeU32(node + 0x04u, 0u);
-                writePtr(node + 0x08u, inner);
-                writeU32(node + 0x00u, 0u);
-                writeU32(node + 0x0cu, 0u);
-            }
-            callVoid(0x030a594cu, inner + 0x10u);
-            writeU32(inner + 0x4cu, 0x1027a5dcu);
-            writeU32(inner + 0x1cu, 0x1027a614u);
-
-            u8* const strSlot = memberSlotOrAlloc(inner, 0x20u, 0x2cu);
-            if (strSlot != nullptr) {
-                initBufferedSafeStringSlot(strSlot, 0u, 0x2cu, 0x20u, 0x1027a684u, 0x1027a6b4u);
-            }
-            writeU32(buf + 0x4cu, 0x1027a624u);
-            writeU32(buf + 0x1cu, 0x1027a664u);
-        }
-        writeU32(buf + 0x4cu, 0x1027a6fcu);
-        writeU32(buf + 0x1cu, 0x1027a73cu);
-        writePtr(self + 0x2cu, buf);
-        writePtr(self + 0x28u, buf);
-    }
-
-    botw::GuestLocal<GuestSafeString> label;
-    label.ptr()->cstr = 0x1027a75cu;
-    label.ptr()->vtable = kSafeStringVtblAddr;
-    callVoid(0x030b77d4u, self, readPtr(self + 0x2cu), label.ptr());
-    return self;
-}
-
 void switchSubScreenTabState_02ff409c(u8* self, u32 prevTab, u32 nextTab) {
     if (prevTab == nextTab) {
         return;
@@ -1443,7 +1377,6 @@ void dispatchActorLinkEvents_02b0fd0c(u8* self, u32 val_1, u32 val_2) {
 
 BOTW_EXPORT(0x02c47244, &uking::ui::initScreenControl_02c47244);
 BOTW_EXPORT(0x03065878, &uking::ui::recordMapTrailPoint_03065878);
-BOTW_EXPORT(0x030b78ec, &uking::ui::initUiLoggerContext_030b78ec);
 BOTW_EXPORT(0x02ff409c, &uking::ui::switchSubScreenTabState_02ff409c);
 BOTW_EXPORT(0x02e2c5f0, &uking::ui::setupUiSceneActors_02e2c5f0);
 BOTW_EXPORT(0x02e4e9b8, &uking::ui::collectBymlTextEntries_02e4e9b8);
