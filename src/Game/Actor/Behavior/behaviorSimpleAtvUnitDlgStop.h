@@ -9,6 +9,7 @@ class SimpleAtvUnitDlgStop : public ksys::act::ai::Behavior {
   public:
     static void destroy(SimpleAtvUnitDlgStop* self, u32 flags);
     bool init_(void* heap);
+    void enter();
 
   protected:
     gptr<gptr<void>> mAtvUnitParam;

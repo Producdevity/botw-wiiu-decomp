@@ -8,6 +8,7 @@ namespace uking::behavior {
 class SwarmPatternBeeAttack : public ksys::act::ai::Behavior {
   public:
     static void destroy(SwarmPatternBeeAttack* self, u32 flags);
+    void calc();
     void loadParams();
 
   protected:

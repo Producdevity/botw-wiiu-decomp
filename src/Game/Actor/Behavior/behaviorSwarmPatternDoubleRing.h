@@ -8,6 +8,7 @@ namespace uking::behavior {
 class SwarmPatternDoubleRing : public ksys::act::ai::Behavior {
   public:
     static void destroy(SwarmPatternDoubleRing* self, u32 flags);
+    void enter();
     void loadParams();
 
   protected:

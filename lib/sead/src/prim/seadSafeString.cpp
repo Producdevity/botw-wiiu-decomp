@@ -92,6 +92,61 @@ BufferedSafeString& BufferedSafeString::assignCopy(const SafeString& other) {
     return *this;
 }
 
+bool SafeString::isEqual(const SafeString& other, s32 n) const {
+    callAssureTermination();
+    callAssureTermination();
+    const char* const lhs = mStringTop;
+    other.callAssureTermination();
+    const char* const rhs = other.mStringTop;
+    if (lhs == rhs)
+        return true;
+    for (s32 i = 0; i < n; ++i) {
+        if (lhs[i] != rhs[i])
+            return false;
+        if (lhs[i] == '\0')
+            return true;
+    }
+    return true;
+}
+
+s32 SafeString::findIndex(const SafeString& str) const {
+    const s32 length = calcLength();
+    const s32 str_length = str.calcLength();
+    for (s32 i = 0; i <= length - str_length; ++i) {
+        const botw::GuestLocal<SafeString> rest(SafeString(cstr() + i));
+        if (rest->isEqual(str, str_length))
+            return i;
+    }
+    return -1;
+}
+
+s32 SafeString::rfindIndex(const SafeString& str) const {
+    const s32 length = calcLength();
+    const s32 str_length = str.calcLength();
+    for (s32 i = length - str_length; i >= 0; --i) {
+        const botw::GuestLocal<SafeString> rest(SafeString(cstr() + i));
+        if (rest->isEqual(str, str_length))
+            return i;
+    }
+    return -1;
+}
+
+void BufferedSafeString::copy(const SafeString& src, s32 length) {
+    auto* const dst = const_cast<char*>(cstr());
+    src.callAssureTermination();
+    if (dst == src.cstr())
+        return;
+
+    if (length >= mBufferSize)
+        length = mBufferSize - 1;
+#if BOTW_GUEST_LAYOUT
+    botw::abi::call<void>(kOSBlockMoveAddr, dst, src.cstr(), length, 0);
+#else
+    std::memmove(dst, src.cstr(), static_cast<size_t>(length));
+#endif
+    dst[length] = '\0';
+}
+
 BOTW_EXPORT(0x030b0c38, &SafeString::assureTerminationImpl_);
 BOTW_EXPORT(0x030b0fbc, &BufferedSafeString::assureTerminationImpl_);
 

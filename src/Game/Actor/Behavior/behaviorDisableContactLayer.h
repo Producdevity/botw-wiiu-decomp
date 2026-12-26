@@ -8,13 +8,19 @@ namespace uking::behavior {
 
 class DisableContactLayer : public ksys::act::ai::Behavior {
   public:
+    bool init_(sead::Heap* heap);
     void enter();
     void leave();
 
   protected:
     gptr<const u8> mIgnoreContactPoint;
     sead::SafeString mLayerNameToDisable;
-    u8 mContactFilter[0x08];
+    /// Ignores the contact points of one layer.
+    struct ContactFilter {
+        gptr<const void> mVtable;
+        be<u32> mLayer;
+    };
+    ContactFilter mContactFilter;
     be<u32> mLayerId;
 
     static void checkOffsets_() {

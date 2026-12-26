@@ -20,6 +20,7 @@ class SetGuardJustDamageCallback : public ksys::act::ai::Behavior {
     BOTW_CHECK_OFFSET(DamageCallback, mVtable, 0x10);
 
     static void destroy(SetGuardJustDamageCallback* self, u32 flags);
+    bool init_(sead::Heap* heap);
     void loadParams();
 
   protected:

@@ -11,6 +11,7 @@ class SandwormTeraPach : public ksys::act::ai::Behavior {
     static SandwormTeraPach* construct(SandwormTeraPach* self, const InitArg* arg);
     static void destroy(SandwormTeraPach* self, u32 flags);
     void enter();
+    void calc();
 
   protected:
     sead::SafeString mBoneName;

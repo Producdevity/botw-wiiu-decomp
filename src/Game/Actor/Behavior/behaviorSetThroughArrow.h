@@ -20,13 +20,19 @@ class SetThroughArrow : public ksys::act::ai::Behavior {
     BOTW_CHECK_OFFSET(DamageCallback, mVtable, 0x10);
 
     static void destroy(SetThroughArrow* self, u32 flags);
+    void enter();
+    void leave();
 
   protected:
     BOTW_PAD(0x14, 0x04);
     DamageCallback mCallback;
+    u8 mThroughArrowNode[0x14];
 
-    static void checkOffsets_() { BOTW_CHECK_OFFSET(SetThroughArrow, mCallback, 0x18); }
+    static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(SetThroughArrow, mCallback, 0x18);
+        BOTW_CHECK_OFFSET(SetThroughArrow, mThroughArrowNode, 0x2c);
+    }
 };
-BOTW_CHECK_SIZE(SetThroughArrow, 0x2c);
+BOTW_CHECK_SIZE(SetThroughArrow, 0x40);
 
 } // namespace uking::behavior
