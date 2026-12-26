@@ -27,43 +27,47 @@ struct HkArrayHeader {
 };
 BOTW_CHECK_SIZE(HkArrayHeader, 0x0c);
 
+// Per-thread stack allocator behind hkLocalArray.
+struct HkLifoAllocator {
+    BOTW_PAD(0x0, 0x8);
+    be<s32> mSlabSize;
+    be<u32> mCurrent;
+    BOTW_PAD(0x10, 0x4);
+    be<u32> mFirstNonLifoEnd;
+};
+BOTW_CHECK_SIZE(HkLifoAllocator, 0x18);
+
 template <u32 Shift>
 [[maybe_unused]] void destroyHkLocalArray(HkLocalArrayHeader* self, u32 flags) {
     if (self == nullptr)
         return;
 
-    const u32 local_cap = static_cast<u32>(self->mInitialCapacity);
-    self->mSize = 0;
-
 #if BOTW_GUEST_LAYOUT
     const u32 local_mem = self->mLocalMemory.raw();
+    if (self->mData.raw() == local_mem)
+        self->mSize = 0;
+
     const u32 tls = botw::abi::call<u32>(kHkTlsGetAddr, kHkTlsKeyAddr);
-    const u32 temp_alloc = *botw::guest_to_host<be<u32>>(tls);
-    const u32 rounded = ((local_cap << Shift) + 127u) & ~127u;
-    const s32 max_stack = *botw::guest_to_host<be<s32>>(temp_alloc + 8u);
-    if (static_cast<s32>(rounded) <= max_stack) {
-        const u32 aligned = (rounded + 15u) & ~15u;
-        const u32 cur_ptr = *botw::guest_to_host<be<u32>>(temp_alloc + 12u);
-        const u32 base_ptr = *botw::guest_to_host<be<u32>>(temp_alloc + 20u);
-        if (local_mem + aligned == cur_ptr && local_mem != base_ptr) {
-            *botw::guest_to_host<be<u32>>(temp_alloc + 12u) = local_mem;
-        }
+    auto* const stack = botw::guest_to_host<HkLifoAllocator>(*botw::guest_to_host<be<u32>>(tls));
+    const u32 local_size = static_cast<u32>(self->mInitialCapacity) << Shift;
+    const u32 rounded = (local_size + 127u) & ~127u;
+    const u32 aligned = (rounded + 15u) & ~15u;
+    // The most recent block is popped directly, anything else takes the slow path.
+    if (static_cast<s32>(rounded) <= stack->mSlabSize && local_mem + aligned == stack->mCurrent &&
+        local_mem != stack->mFirstNonLifoEnd) {
+        stack->mCurrent = local_mem;
+    } else {
+        botw::abi::call<void>(kHkLifoSlowFreeAddr, stack, local_mem, aligned);
     }
 
     const u32 cap = self->mCapacityAndFlags;
     self->mSize = 0;
-    if ((cap & 0x80000000u) != 0u) {
-        botw::abi::call<void>(kHkLifoSlowFreeAddr, temp_alloc, local_mem);
-    } else {
-        auto* router_slot = botw::guest_to_host<be<u32>>(kHkMemoryRouterPtrAddr);
-        const u32 router = *router_slot;
-        const u32 vtbl = *botw::guest_to_host<be<u32>>(router);
+    if ((cap & 0x80000000u) == 0u) {
+        const u32 vtbl = *botw::guest_to_host<be<u32>>(kHkMemoryRouterPtrAddr);
         const u32 free_fn = *botw::guest_to_host<be<u32>>(vtbl + 0x2cu);
-        botw::abi::call<void>(free_fn, kHkMemoryRouterPtrAddr, self->mData.raw(), cap << Shift);
+        botw::abi::call<void>(free_fn, kHkMemoryRouterPtrAddr, self->mData.raw(),
+                              (cap & 0x3fffffffu) << Shift);
     }
-#else
-    (void)local_cap;
-    (void)Shift;
 #endif
 
     self->mData = nullptr;

@@ -20,9 +20,7 @@ struct HkArrayBase {
         const u32 cap = mCapacityAndFlags;
         if ((cap & 0x80000000u) == 0u) {
 #if BOTW_GUEST_LAYOUT
-            auto* router_slot = botw::guest_to_host<be<u32>>(kHkMemoryRouterPtrAddr);
-            const u32 router = *router_slot;
-            const u32 vtbl = *botw::guest_to_host<be<u32>>(router);
+            const u32 vtbl = *botw::guest_to_host<be<u32>>(kHkMemoryRouterPtrAddr);
             const u32 free_fn = *botw::guest_to_host<be<u32>>(vtbl + 0x2cu);
             const u32 count = mask_cap ? (cap & 0x3fffffffu) : cap;
             botw::abi::call<void>(free_fn, kHkMemoryRouterPtrAddr, mData.raw(), count * elem_size);
@@ -232,14 +230,14 @@ BOTW_EXPORT(0x040dabe4, &destroyHkObject<576u>);
 BOTW_EXPORT(0x0410d954, &destroyHkObject<16u>);
 BOTW_EXPORT(0x04201f60, &destroyHkObject<24u>);
 BOTW_EXPORT(0x04341b2c, &destroyHkObject<8u>);
-BOTW_EXPORT(0x03eb1594, &destroyHkRouterBase<0x105bf378u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
-BOTW_EXPORT(0x03eef3b0, &destroyHkRouterBase<0x105bf378u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
-BOTW_EXPORT(0x03eef7d8, &destroyHkRouterBase<0x105bf378u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
-BOTW_EXPORT(0x03ff0c7c, &destroyHkRouterBase<0x105bf378u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
-BOTW_EXPORT(0x04029e00, &destroyHkRouterBase<0x105bf378u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
-BOTW_EXPORT(0x04089dc8, &destroyHkRouterBase<0x105bf378u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
-BOTW_EXPORT(0x040c7474, &destroyHkRouterBase<0x105bf378u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
-BOTW_EXPORT(0x040deee8, &destroyHkRouterBase<0x105bf378u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
+BOTW_EXPORT(0x03eb1594, &destroyHkRouterBase<0x105baf50u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
+BOTW_EXPORT(0x03eef3b0, &destroyHkRouterBase<0x105baf54u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
+BOTW_EXPORT(0x03eef7d8, &destroyHkRouterBase<0x105baf54u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
+BOTW_EXPORT(0x03ff0c7c, &destroyHkRouterBase<0x105baf54u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
+BOTW_EXPORT(0x04029e00, &destroyHkRouterBase<0x105baf54u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
+BOTW_EXPORT(0x04089dc8, &destroyHkRouterBase<0x105baf54u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
+BOTW_EXPORT(0x040c7474, &destroyHkRouterBase<0x105baf54u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
+BOTW_EXPORT(0x040deee8, &destroyHkRouterBase<0x105baf54u, 0x03e5bf24u, 0x03e5b44cu, 12u>);
 BOTW_EXPORT(0x03ee19c0, &destroyHkRefPair<0x0cu, 0x08u, 16u>);
 BOTW_EXPORT(0x03f08f10, &destroyHkRefPair<0x0cu, 0x08u, 16u>);
 BOTW_EXPORT(0x04279b8c, &destroyHkRefPair<0x0cu, 0x08u, 16u>);

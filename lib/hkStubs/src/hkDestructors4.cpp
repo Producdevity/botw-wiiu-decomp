@@ -11,9 +11,7 @@ template <u32 RouterPtrAddr>
         const u32 cap = arr->mCapacityAndFlags;
         if ((cap & 0x80000000u) == 0u) {
 #if BOTW_GUEST_LAYOUT
-            auto* router_slot = botw::guest_to_host<be<u32>>(RouterPtrAddr);
-            const u32 router = *router_slot;
-            const u32 vtbl = *botw::guest_to_host<be<u32>>(router);
+            const u32 vtbl = *botw::guest_to_host<be<u32>>(RouterPtrAddr);
             const u32 free_fn = *botw::guest_to_host<be<u32>>(vtbl + 0x2cu);
             const u32 count = mask_cap ? (cap & 0x3fffffffu) : cap;
             botw::abi::call<void>(free_fn, RouterPtrAddr, arr->mData.raw(), count * elem_size);
@@ -588,14 +586,14 @@ BOTW_EXPORT(0x03ee1360, &destroyHkPatternV2_1<0x28u, 4u, false, 0x105baf54u, 0x1
                                               0x105baf54u, 0x10u, 16u, false, 0x105baf54u, 56u>);
 BOTW_EXPORT(0x03ee17e4, &destroyHkPatternV2_1<0x28u, 4u, false, 0x105baf54u, 0x1cu, 16u, false,
                                               0x105baf54u, 0x10u, 16u, false, 0x105baf54u, 56u>);
-BOTW_EXPORT(0x0421ee08, &destroyHkPatternV2_1<0x24u, 64u, false, 0x105baf54u, 0x18u, 64u, true,
+BOTW_EXPORT(0x0421ee08, &destroyHkPatternV2_1<0x24u, 64u, false, 0x105baf54u, 0x18u, 1u, true,
                                               0x105baf54u, 0x0cu, 2u, true, 0x105baf54u, 256u>);
 BOTW_EXPORT(0x0424553c, &destroyHkPatternV2_1<0x4cu, 4u, false, 0x105baf54u, 0x40u, 4u, false,
                                               0x105baf54u, 0x34u, 16u, false, 0x105baf54u, 96u>);
 BOTW_EXPORT(0x0424ff50, &destroyHkPatternV2_1<0x20u, 16u, false, 0x105baf54u, 0x14u, 12u, true,
                                               0x105baf54u, 0x08u, 16u, true, 0x105baf54u, 56u>);
 BOTW_EXPORT(0x042ecf84, &destroyHkPatternV2_1<0x20u, 2u, true, 0x105baf54u, 0x14u, 12u, true,
-                                              0x105baf54u, 0x08u, 12u, true, 0x105baf54u, 44u>);
+                                              0x105baf54u, 0x08u, 1u, true, 0x105baf54u, 44u>);
 BOTW_EXPORT(0x0431b39c, &destroyHkPatternV2_1<0x20u, 4u, false, 0x105baf54u, 0x14u, 4u, false,
                                               0x105baf54u, 0x08u, 4u, false, 0x105baf54u, 44u>);
 BOTW_EXPORT(
@@ -664,7 +662,7 @@ BOTW_EXPORT(0x042fa798,
 BOTW_EXPORT(0x03d110a0,
             &destroyHkPatternV2_12<0x4cu, 4u, false, 0x105baf54u, 0x40u, 4u, false, 0x105baf54u,
                                    0x34u, 4u, false, 0x105baf54u, 0x28u, 2u, true, 0x105baf54u,
-                                   0x1cu, 2u, true, 0x105baf54u, 0x10u, 2u, true, 0x105baf54u,
+                                   0x1cu, 1u, true, 0x105baf54u, 0x10u, 2u, true, 0x105baf54u,
                                    0x08u, 0x03f9c210u, 2u, 100u>);
 BOTW_EXPORT(0x03e2e6d8,
             &destroyHkPatternV2_14<0x28u, 2u, true, 0x105baf54u, 0x1cu, 48u, true, 0x105baf54u,
@@ -680,7 +678,7 @@ BOTW_EXPORT(
                            true, 0x105baf54u, 0x0cu, true, true, 0x08u, 0x03f9c210u, 2u, 56u>);
 BOTW_EXPORT(
     0x03e9b568,
-    &destroyHkPatternV2_17<0x3cu, 1u, true, 0x105baf54u, 0x30u, 2u, true, 0x105baf54u, 0x20u, 2u,
+    &destroyHkPatternV2_17<0x3cu, 1u, true, 0x105baf54u, 0x30u, 2u, true, 0x105baf54u, 0x20u, 1u,
                            true, 0x105baf54u, 0x14u, 4u, true, 0x105baf54u, 72u>);
 BOTW_EXPORT(0x03eb798c, &destroyHkPatternV2_18<0x20u, 0x03e6604cu, 2u, 0x14u, 16u, false,
                                                0x105baf54u, 0x08u, 16u, false, 0x105baf54u, 496u>);
@@ -709,7 +707,7 @@ BOTW_EXPORT(0x0428a1bc,
                                    0x0cu, true, true, 0x08u, true, true, 112u>);
 BOTW_EXPORT(
     0x042ee36c,
-    &destroyHkPatternV2_32<0x44u, 2u, true, 0x105baf54u, 0x38u, 4u, true, 0x105baf54u, 0x2cu, 4u,
+    &destroyHkPatternV2_32<0x44u, 2u, true, 0x105baf54u, 0x38u, 4u, true, 0x105baf54u, 0x2cu, 1u,
                            true, 0x105baf54u, 0x20u, 4u, true, 0x105baf54u, 0x14u, 2u, true,
                            0x105baf54u, 0x08u, 4u, true, 0x105baf54u, 80u>);
 BOTW_EXPORT(0x042f2450, &destroyHkPatternV2_34<0x108u, 0x10444420u, 268u>);
