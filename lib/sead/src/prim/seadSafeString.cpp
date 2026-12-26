@@ -136,7 +136,6 @@ bool SafeString::endsWith(const SafeString& suffix) const {
     return true;
 }
 
-
 s32 SafeString::findIndex(const SafeString& str) const {
     const s32 length = calcLength();
     const s32 str_length = str.calcLength();
