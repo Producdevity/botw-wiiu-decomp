@@ -2,12 +2,14 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "math/seadVector.h"
 
 namespace uking::ai {
 
 class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
   public:
     static UnarmedEnemyNoiseTarget* construct(UnarmedEnemyNoiseTarget* self, const InitArg* arg);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 
@@ -40,12 +42,20 @@ class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
     gptr<const be<s32>> mRepathTime_s{};
     gptr<const be<f32>> mSearchWeaponTargetDist_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
-    BOTW_PAD(0x6c, 0x08);
-    u8 mSub74[0x24]{};
+    be<f32> mLostTimer{};
+    u8 mPad70[0x4]{};
+    u8 mSub74[0x0c]{};
+    sead::Vector3f mNoisePos{};
+    u8 mPad8c[0xc]{};
     NodePool mPool98{};
     BOTW_PAD(0xa8, 0x554);
 
+    void clearTargets_();
+
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mSub74, 0x74);
+        BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mNoisePos, 0x80);
+        BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mLostTimer, 0x6c);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mLostTime_s, 0x3c);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mWeaponIdx_s, 0x40);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mLostRange_s, 0x44);
@@ -58,7 +68,6 @@ class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mRepathTime_s, 0x60);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mSearchWeaponTargetDist_s, 0x64);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mTargetPos_d, 0x68);
-        BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mSub74, 0x74);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mPool98, 0x98);
     }
 };

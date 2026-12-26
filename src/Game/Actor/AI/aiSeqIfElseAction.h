@@ -2,11 +2,13 @@
 #pragma once
 
 #include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "prim/seadSafeString.h"
 
 namespace uking::ai {
 
 class SeqIfElseAction : public ksys::act::ai::Ai {
   public:
+    bool isFailed() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();

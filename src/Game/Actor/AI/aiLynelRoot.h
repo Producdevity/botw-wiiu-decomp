@@ -2,6 +2,7 @@
 #pragma once
 
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/actorHelpers.h"
 
 namespace uking::ai {
 
@@ -11,11 +12,14 @@ class LynelRoot : public ksys::act::ai::Ai {
     static void destroy(LynelRoot* self, u32 flags);
 
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    BOTW_PAD(0x20, 0x110);
+    u8 mPad20[0x20]{};
+    gptr<const be<bool>> mIsNearCreate_m{};
+    u8 mPad44[0xec]{};
     gptr<const be<u32>> mField130{};
     gptr<const be<f32>> mParam134{};
     sead::SafeString mExtraActor138{};
@@ -37,8 +41,11 @@ class LynelRoot : public ksys::act::ai::Ai {
     be<u32> mSub2dc{};
     BOTW_PAD(0x2e0, 0x4);
     be<u32> mFlag2e4{};
+    u8 mPad2e8[0x8]{};
+    actor::BoneKey mFrontLegKey{};
 
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(LynelRoot, mIsNearCreate_m, 0x40);
         BOTW_CHECK_OFFSET(LynelRoot, mField130, 0x130);
         BOTW_CHECK_OFFSET(LynelRoot, mParam134, 0x134);
         BOTW_CHECK_OFFSET(LynelRoot, mExtraActor138, 0x138);
@@ -54,8 +61,9 @@ class LynelRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(LynelRoot, mFloat1b4, 0x1b4);
         BOTW_CHECK_OFFSET(LynelRoot, mSub2dc, 0x2dc);
         BOTW_CHECK_OFFSET(LynelRoot, mFlag2e4, 0x2e4);
+        BOTW_CHECK_OFFSET(LynelRoot, mFrontLegKey, 0x2f0);
     }
 };
-BOTW_CHECK_SIZE(LynelRoot, 0x2e8);
+BOTW_CHECK_SIZE(LynelRoot, 0x2f4);
 
 } // namespace uking::ai

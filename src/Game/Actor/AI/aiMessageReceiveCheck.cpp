@@ -3,6 +3,8 @@
 
 namespace uking::ai {
 
+namespace detail = uking::action::detail;
+
 MessageReceiveCheck* MessageReceiveCheck::construct(MessageReceiveCheck* self, const InitArg* arg) {
     if (!self) {
         self = botw::abi::call<MessageReceiveCheck*>(kOperatorNew, 0x6cu);
@@ -51,11 +53,29 @@ bool MessageReceiveCheck::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101271e8u>>(type);
 }
 
+bool MessageReceiveCheck::handleMessage_(const ksys::Message* message) {
+    enum MsgType : u32 { MsgType_Link = 0, MsgType_Simple = 1 };
+    constexpr u32 kLinkMessage = 0x08000045u;
+    constexpr u32 kSimpleMessage = 0x08000004u;
+    switch (static_cast<u32>(static_cast<s32>(*mMsgType_s))) {
+    case MsgType_Link:
+        return mLinkReceiver.receive(message, kLinkMessage);
+    case MsgType_Simple:
+        if (actor::getMessageType(message) != kSimpleMessage)
+            return false;
+        mIsReceived = 1;
+        return true;
+    default:
+        return false;
+    }
+}
+
 BOTW_EXPORT(0x02761574, &MessageReceiveCheck::construct);
 BOTW_EXPORT(0x027617cc, &MessageReceiveCheck::init_);
 BOTW_EXPORT(0x027618cc, &MessageReceiveCheck::leave_);
 BOTW_EXPORT(0x02761a54, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02761bb0, &aiPostLeave);
 BOTW_EXPORT(0x02761bbc, &MessageReceiveCheck::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02761924, &MessageReceiveCheck::handleMessage_);
 
 } // namespace uking::ai

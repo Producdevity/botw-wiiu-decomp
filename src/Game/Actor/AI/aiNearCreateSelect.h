@@ -10,9 +10,14 @@ class NearCreateSelect : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isFinished() const;
     bool isFailed() const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
 
   protected:
-    u8 mStatePad[0x4]{};
+    bool isNearCreate() const;
+
+    gptr<const be<bool>> mIsNearCreate_m{};
+
+    static void checkOffsets_() { BOTW_CHECK_OFFSET(NearCreateSelect, mIsNearCreate_m, 0x20); }
 };
 BOTW_CHECK_SIZE(NearCreateSelect, 0x24);
 

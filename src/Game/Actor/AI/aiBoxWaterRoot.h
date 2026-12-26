@@ -7,11 +7,14 @@ namespace uking::ai {
 
 class BoxWaterRoot : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
   protected:
-    u8 mStatePad[0x1c]{};
+    u8 mPad20[0x10]{};
+    gptr<void> mWater{};
+    u8 mPad34[0x8]{};
     gptr<const be<s32>> mWaterMaterial_m{};
     gptr<const be<f32>> mFlowSpeedFactor_m{};
     gptr<const be<f32>> mWaterfallRadius_m{};
@@ -21,6 +24,7 @@ class BoxWaterRoot : public ksys::act::ai::Ai {
     gptr<const be<s32>> mSoundInDoorType_m{};
 
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(BoxWaterRoot, mWater, 0x30);
         BOTW_CHECK_OFFSET(BoxWaterRoot, mWaterMaterial_m, 0x3c);
         BOTW_CHECK_OFFSET(BoxWaterRoot, mFlowSpeedFactor_m, 0x40);
         BOTW_CHECK_OFFSET(BoxWaterRoot, mWaterfallRadius_m, 0x44);

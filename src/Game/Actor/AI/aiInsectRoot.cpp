@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiInsectRoot.h"
-#include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiChildHelpers.h"
+#include "Game/Actor/messageHelpers.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 #include "botw/globals.h"
 
@@ -139,6 +140,24 @@ bool InsectRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10113e50u>>(type);
 }
 
+bool InsectRoot::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kMessageEscape = 0x03000009u;
+    constexpr u32 kDead = 0x10113eb4u;
+    constexpr u32 kEscape = 0x10113ebcu;
+    constexpr f32 kUnlimited = 1000000.0f;
+    if (actor::getMessageType(message) != kMessageEscape || mIsEscaping != 0u ||
+        isCurrentChild(*this, kDead)) {
+        return false;
+    }
+    if (isCurrentChild(*this, kEscape))
+        botw::abi::call<void>(0x0253564cu, this);
+    mEscapeDistance = kUnlimited;
+    mEscapeTimer = -1.0f;
+    mIsEscaping = 1;
+    mEscapeTime = kUnlimited;
+    return true;
+}
+
 BOTW_EXPORT(0x026d48a8, &InsectRoot::loadParams_);
 
 BOTW_EXPORT(0x026d4388, &InsectRoot::init_);
@@ -147,5 +166,6 @@ BOTW_EXPORT(0x026d4784, &InsectRoot::leave_);
 BOTW_EXPORT(0x026d4b3c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026d4b8c, &InsectRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026d4c88, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x026d4788, &InsectRoot::handleMessage_);
 
 } // namespace uking::ai

@@ -1,4 +1,6 @@
 #include "Game/Actor/AI/aiNPCHorseRideWait.h"
+#include "Game/Actor/messageHelpers.h"
+#include "Game/Actor/AI/aiChildHelpers.h"
 #include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
@@ -57,9 +59,34 @@ bool NPCHorseRideWait::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1012f26cu>>(type);
 }
 
+bool NPCHorseRideWait::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kMove = 0x1012f334u;
+    constexpr u32 kArriveMessage = 0x03800023u;
+    constexpr u32 kStopMessage = 0x03800027u;
+    constexpr u32 kRestartMessage = 0x03800028u;
+    constexpr u32 kRestart = 0x027a4d88u;
+    if (message == nullptr || !isCurrentChild(*this, kMove))
+        return false;
+    if (uking::actor::getMessageType(message) == kArriveMessage) {
+        mIsArrived = 1;
+        return true;
+    }
+    if (uking::actor::getMessageType(message) == kStopMessage) {
+        mIsStopped = 1;
+        return false;
+    }
+    if (uking::actor::getMessageType(message) == kRestartMessage) {
+        mIsStopped = 0;
+        botw::abi::call<void>(kRestart, this);
+        return true;
+    }
+    return false;
+}
+
 BOTW_EXPORT(0x027a5afc, &NPCHorseRideWait::leave_);
 BOTW_EXPORT(0x027a5e70, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x027a5eac, &aiPostLeave);
 BOTW_EXPORT(0x027a5eb8, &NPCHorseRideWait::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x027a5b98, &NPCHorseRideWait::handleMessage_);
 
 } // namespace uking::ai

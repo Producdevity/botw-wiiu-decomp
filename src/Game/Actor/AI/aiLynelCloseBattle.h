@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class LynelCloseBattle : public ksys::act::ai::Ai {
   public:
+    bool isFailed() const;
     void loadParams_();
 
     bool init_(sead::Heap* heap);

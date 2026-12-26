@@ -13,11 +13,14 @@ bool AssassinBossAttackSeq::checkDerivedRuntimeTypeInfo(
 
 void AssassinBossAttackSeq::loadParams_() { botw::abi::call<void>(0x028986c0u, this); }
 
+bool AssassinBossAttackSeq::isChangeable() const { return SeqTwoAction::isChangeable(); }
+
 BOTW_EXPORT(0x024ea58c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x024ea764, &aiPostLeave);
 BOTW_EXPORT(0x024ea874, &AssassinBossAttackSeq::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x024ea528, (&constructAiZero<AssassinBossAttackSeq, 0x02898410u, 0x100cd5d0u, 0x0u>));
 BOTW_EXPORT(0x024ea6bc, &AssassinBossAttackSeq::loadParams_);
+BOTW_EXPORT(0x024ea770, &AssassinBossAttackSeq::isChangeable);
 
 } // namespace uking::ai

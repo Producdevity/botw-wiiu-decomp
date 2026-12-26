@@ -1,9 +1,12 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiPriestBossPhaseSecond.h"
+#include "Game/Actor/actorHelpers.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -183,11 +186,93 @@ void PriestBossPhaseSecond::loadParams_() {
     getMapUnitParam(&mPriestBossStartPhase_m, "PriestBossStartPhase");
 }
 
+void PriestBossPhaseSecond::leave_() {
+    constexpr u32 kPriestBossPhaseLeave = 0x02835490u;
+    constexpr u32 kGetClone = 0x0282ff38u;
+    constexpr u32 kDeleteActor = 0x030e0bd0u;
+    constexpr u32 kSetFormation = 0x028392e0u;
+    constexpr u32 kGetMetaAIUnit = 0x0282feb4u;
+    constexpr u32 kResetUnit = 0x02b48db4u;
+    constexpr s32 kFirstClone = 2;
+    constexpr s32 kCloneEnd = 11;
+    constexpr u32 kFormation_None = 2;
+    constexpr s32 kUnitFlags = 0x64;
+    constexpr s32 kUnitField78 = 0x78;
+    constexpr s32 kUnitField124 = 0x124;
+    botw::abi::call<void>(kPriestBossPhaseLeave, this);
+    for (s32 i = kFirstClone; i < kCloneEnd; ++i) {
+        uking::actor::ActorAccess clone;
+        if (botw::abi::call<u32>(kGetClone, this, i, clone.ptr()) != 0u)
+            botw::abi::call<void>(kDeleteActor, clone.ptr(), 0);
+    }
+    botw::GuestLocal<be<u32>> formation(kFormation_None);
+    botw::abi::call<void>(kSetFormation, this, formation.ptr());
+    auto* unit = botw::abi::call<void*>(kGetMetaAIUnit, this);
+    detail::writeField<u32>(unit, kUnitField124, 0);
+    detail::writeField<u32>(unit, kUnitField78, 0);
+    botw::abi::call<void>(kResetUnit, botw::abi::call<void*>(kGetMetaAIUnit, this));
+    for (const u32 flag : {0x8u, 0x10000u}) {
+        auto* flags =
+            detail::fieldPtr<be<u32>>(botw::abi::call<void*>(kGetMetaAIUnit, this), kUnitFlags);
+        *flags = *flags & ~flag;
+    }
+}
+
+bool PriestBossPhaseSecond::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kReceiveDamageMessage = 0x02b4e794u;
+    constexpr u32 kReceiveUnitMessage = 0x02b369bcu;
+    constexpr u32 kGetMetaAIUnit = 0x0282feb4u;
+    constexpr s32 kFormationUnitVtable = 0x150;
+    constexpr s32 kFormationUnitHandleMessage = 0x4c;
+    constexpr s32 kModeTimer = 0xac;
+    constexpr s32 kDamageReceiver = 0x370;
+    constexpr s32 kUnitReceiver = 0x874;
+    constexpr s32 kRequest = 0x898;
+    constexpr s32 kRequestFlags = 0x8ac;
+    constexpr s32 kUnitFlags = 0x64;
+    constexpr u32 kRequest_Join = 1;
+    constexpr u32 kRequest_Leave = 2;
+    constexpr u32 kRequestFlags_Waiting = 0x4;
+    constexpr u32 kUnitFlags_Joined = 0x1;
+    constexpr u32 kUnitFlags_Moving = 0x10000;
+    auto* unit = detail::ptrOf(mFormationUnit);
+    if (unit != nullptr && detail::vcallAt<u32>(unit, kFormationUnitVtable,
+                                                kFormationUnitHandleMessage, message) != 0u) {
+        return true;
+    }
+    if (botw::abi::call<u32>(kReceiveDamageMessage, detail::fieldPtr(this, kDamageReceiver),
+                             message) != 0u) {
+        return true;
+    }
+    if (botw::abi::call<u32>(kReceiveUnitMessage, detail::fieldPtr(this, kUnitReceiver), message) ==
+        0u) {
+        return false;
+    }
+    const auto is_joined = [this] {
+        const auto* meta_unit = botw::abi::call<const void*>(kGetMetaAIUnit, this);
+        return (detail::readField<u32>(meta_unit, kUnitFlags) & kUnitFlags_Joined) != 0u;
+    };
+    auto* flags = detail::fieldPtr<be<u32>>(this, kRequestFlags);
+    if ((*flags & kRequestFlags_Waiting) == 0u)
+        return true;
+    if ((detail::readField<u32>(this, kRequest) == kRequest_Join && !is_joined()) ||
+        (detail::readField<u32>(this, kRequest) == kRequest_Leave && is_joined())) {
+        detail::writeField<u32>(this, kModeTimer, 0);
+        *flags = *flags & ~kRequestFlags_Waiting;
+        auto* unit_flags =
+            detail::fieldPtr<be<u32>>(botw::abi::call<void*>(kGetMetaAIUnit, this), kUnitFlags);
+        *unit_flags = *unit_flags & ~kUnitFlags_Moving;
+    }
+    return true;
+}
+
 BOTW_EXPORT(0x02838b54, &PriestBossPhaseSecond::construct);
 BOTW_EXPORT(0x02838dd8, &PriestBossPhaseSecond::destroy);
 BOTW_EXPORT(0x02839168, &PriestBossPhaseSecond::init_);
 BOTW_EXPORT(0x0283a558, &PriestBossPhaseSecond::loadParams_);
 
 BOTW_EXPORT(0x0283ab18, &aiHandlePendingChildChange);
+BOTW_EXPORT(0x0283a444, &PriestBossPhaseSecond::leave_);
+BOTW_EXPORT(0x0283a834, &PriestBossPhaseSecond::handleMessage_);
 
 } // namespace uking::ai

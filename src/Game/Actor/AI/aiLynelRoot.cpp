@@ -1,4 +1,5 @@
 #include "Game/Actor/AI/aiLynelRoot.h"
+#include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
@@ -6,6 +7,15 @@
 namespace uking::ai {
 
 namespace detail = uking::action::detail;
+
+namespace {
+
+void disableAttackSensor(actor::ActorView* actor, u32 name) {
+    botw::GuestLocal<sead::SafeString> sensor_name(sead::SafeString::fromGuestAddr(name));
+    botw::abi::call<void>(0x0339bd38u, actor, sensor_name.ptr());
+}
+
+} // namespace
 
 namespace {
 
@@ -352,11 +362,39 @@ bool LynelRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10124080u>>(type);
 }
 
+void LynelRoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr u32 kIsRidden = 0x02000000u;
+    constexpr s32 kRideInfo = 0x390;
+    constexpr s32 kRideState = 0xac;
+    constexpr u32 kRideStateNone = 5;
+    auto* actor = actor::actorView(mActor);
+    botw::abi::call<void>(0x02b3a930u, &mSub1a8, actor);
+    botw::abi::call<void>(0x029539a8u, actor);
+    disableAttackSensor(actor, 0x101241b4u);
+    disableAttackSensor(actor, 0x101241acu);
+    if (detail::readField<u32>(detail::readPtr(actor, kRideInfo), kRideState) != kRideStateNone &&
+        detail::readBool(*mIsNearCreate_m)) {
+        actor->mFlags = actor->mFlags | kIsRidden;
+    }
+    const auto weapon_num = botw::abi::call<s32>(0x0294ca64u, actor);
+    for (s32 i = 0; i < weapon_num; ++i)
+        botw::abi::call<void>(0x02950cacu, actor, i);
+    botw::abi::call<void>(0x02752380u, this);
+    if (auto* body = detail::ptrOf(actor->mMainBody))
+        botw::abi::call<void>(0x0348d300u, body, 0);
+    if (auto* controller = botw::abi::call<void*>(0x037966a8u, actor))
+        botw::abi::call<void>(0x0344f14cu, controller, 1);
+    botw::GuestLocal<sead::SafeString> front_leg(sead::SafeString::fromGuestAddr(0x101241c4u));
+    botw::abi::call<void>(0x02b560e4u, &mFrontLegKey, actor, front_leg.ptr());
+    botw::abi::call<void>(0x025e754cu, this, params);
+}
+
 BOTW_EXPORT(0x02751848, &LynelRoot::construct);
 BOTW_EXPORT(0x02751bb4, &LynelRoot::destroy);
 BOTW_EXPORT(0x02751f40, &LynelRoot::init_);
 BOTW_EXPORT(0x02752748, &LynelRoot::calc_);
 BOTW_EXPORT(0x02752e04, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0275302c, &LynelRoot::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02752400, &LynelRoot::enter_);
 
 } // namespace uking::ai

@@ -53,10 +53,18 @@ void HorseRideMoveTo::loadParams_() {
     getDynamicParam(&mTargetPos_d, "TargetPos");
 }
 
+bool HorseRideMoveTo::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kStartMessage = 0x03800023u;
+    constexpr u32 kEndMessage = 0x03800024u;
+    return mStartReceiver.receive(message, kStartMessage) ||
+           mEndReceiver.receive(message, kEndMessage);
+}
+
 BOTW_EXPORT(0x026c6230, &HorseRideMoveTo::construct);
 BOTW_EXPORT(0x026c6938, &HorseRideMoveTo::loadParams_);
 BOTW_EXPORT(0x026c717c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026c71b8, &aiPostLeave);
 BOTW_EXPORT(0x026c71c8, &HorseRideMoveTo::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x026c6b1c, &HorseRideMoveTo::handleMessage_);
 
 } // namespace uking::ai

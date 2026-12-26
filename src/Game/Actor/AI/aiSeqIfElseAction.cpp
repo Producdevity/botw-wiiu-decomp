@@ -1,6 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiSeqIfElseAction.h"
-#include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiChildHelpers.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
@@ -42,6 +42,26 @@ bool SeqIfElseAction::isFinished() const {
     return false;
 }
 
+bool SeqIfElseAction::isFailed() const {
+    enum FailType : s32 { FailType_LaterAction = 1, FailType_FirstActionFailed = 2 };
+    constexpr u32 kFirstAction = 0x1014fc50u;
+    constexpr u32 kFirstActionFailed = 0x1014fc40u;
+    switch (*mFailType_s) {
+    case FailType_LaterAction:
+        return !isCurrentChild(*this, kFirstAction) &&
+               vcallSelf<u32, 0x24u>(vcallSelf<const ksys::act::ai::ActionBase*, 0xd4u>(this)) !=
+                   0u;
+    case FailType_FirstActionFailed: {
+        if (!isCurrentChild(*this, kFirstActionFailed))
+            return false;
+        const auto* child = vcallSelf<const ksys::act::ai::ActionBase*, 0xd4u>(this);
+        return vcallSelf<u32, 0x2cu>(child) != 0u || vcallSelf<u32, 0x24u>(child) != 0u;
+    }
+    default:
+        return false;
+    }
+}
+
 BOTW_EXPORT(0x028920f8, &SeqIfElseAction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02891b50, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02891ba4, &SeqIfElseAction::init_);
@@ -50,5 +70,6 @@ BOTW_EXPORT(0x02891ce4, &SeqIfElseAction::loadParams_);
 BOTW_EXPORT(0x02891d24, &SeqIfElseAction::isFinished);
 
 BOTW_EXPORT(0x02891ae4, (&constructAiZero<SeqIfElseAction, kAiCtor, 0x1014fc64u>));
+BOTW_EXPORT(0x02891ef4, &SeqIfElseAction::isFailed);
 
 } // namespace uking::ai

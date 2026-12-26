@@ -22,8 +22,17 @@ void KeepBackSelect::loadParams_() {
     getStaticParam(&mLocalOffset_s, "LocalOffset");
 }
 
+void KeepBackSelect::enter_(ksys::act::ai::InlineParamPack* params) {
+    const s32 time = *mKeepTime_s;
+    mKeepTimeMin = time;
+    mKeepTimeMax = time;
+    mKeepTimer = static_cast<f32>(time);
+    botw::abi::call<void>(0x026de410u, this, params);
+}
+
 BOTW_EXPORT(0x026deee8, &KeepBackSelect::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x026ded08, &KeepBackSelect::leave_);
 BOTW_EXPORT(0x026ded0c, &KeepBackSelect::loadParams_);
+BOTW_EXPORT(0x026de4f8, &KeepBackSelect::enter_);
 
 } // namespace uking::ai

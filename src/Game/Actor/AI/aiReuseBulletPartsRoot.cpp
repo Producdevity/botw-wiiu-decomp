@@ -3,6 +3,8 @@
 
 namespace uking::ai {
 
+namespace detail = uking::action::detail;
+
 ReuseBulletPartsRoot* ReuseBulletPartsRoot::construct(ReuseBulletPartsRoot* self,
                                                       const InitArg* arg) {
 #if BOTW_GUEST_LAYOUT
@@ -41,9 +43,26 @@ bool ReuseBulletPartsRoot::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1014b134u>>(type);
 }
 
+void ReuseBulletPartsRoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    constexpr u32 kCanReuse = 2;
+    auto* actor = actor::actorView(mActor);
+    mIsFinished = false;
+    if (detail::readField<u32>(detail::readPtr(actor, 0x390), 0xac) != kCanReuse) {
+        botw::abi::call<void>(0x02874c78u, this);
+        return;
+    }
+    actor->mFlags = actor->mFlags | 0x2000u;
+    if (auto* chemical = detail::readPtr(actor::actorView(mActor), 0x3b0)) {
+        detail::writeField<u32>(chemical, 0x10, detail::readField<u32>(chemical, 0x10) | 0x40u);
+    }
+    botw::abi::call<void>(0x02874c68u, this);
+}
+
 BOTW_EXPORT(0x02874a64, &ReuseBulletPartsRoot::construct);
 BOTW_EXPORT(0x02875228, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02875264, &aiPostLeave);
 BOTW_EXPORT(0x02875274, &ReuseBulletPartsRoot::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x02874c88, &ReuseBulletPartsRoot::enter_);
 
 } // namespace uking::ai

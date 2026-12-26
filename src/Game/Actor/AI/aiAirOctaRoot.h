@@ -8,6 +8,7 @@ namespace uking::ai {
 class AirOctaRoot : public ksys::act::ai::Ai {
   public:
     void leave_();
+    bool handleMessage_(const ksys::Message* message);
 
   protected:
     u8 mStatePad[0x8]{};

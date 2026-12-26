@@ -2,6 +2,8 @@
 #include <cmath>
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/messageHelpers.h"
+#include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSwitchWheel.h"
 
 namespace uking::ai {
@@ -83,9 +85,24 @@ void SwitchWheel::loadParams_() {
     getMapUnitParam(&mRotAxis_m, "RotAxis");
 }
 
+bool SwitchWheel::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kResetMessage = 0x03000003u;
+    constexpr u32 kWait = 0x10164040u;
+    constexpr u32 kChangeToReset = 0x02916c00u;
+    if (uking::actor::getMessageType(message) != kResetMessage)
+        return false;
+    botw::GuestLocal<sead::SafeString> wait(sead::SafeString::fromGuestAddr(kWait));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, wait.ptr()) == 1u)
+        return false;
+    botw::abi::call<void>(kChangeToReset, this);
+    return true;
+}
+
 BOTW_EXPORT(0x029173f0, &SwitchWheel::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02916bb0, &SwitchWheel::init_);
 BOTW_EXPORT(0x02916c10, &SwitchWheel::enter_);
 BOTW_EXPORT(0x029170f0, &SwitchWheel::leave_);
 BOTW_EXPORT(0x02917194, &SwitchWheel::loadParams_);
+BOTW_EXPORT(0x02917288, &SwitchWheel::handleMessage_);
+
 } // namespace uking::ai

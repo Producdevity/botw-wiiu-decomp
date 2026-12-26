@@ -1,11 +1,20 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGanonShockRoot.h"
+#include "Game/Actor/actorHelpers.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 #include <cstring>
 
 namespace uking::ai {
+
+namespace {
+
+constexpr actor::RuntimeType kGanonType{0x10488f34u, 0x10488f38u, 0x100fec7cu};
+
+} // namespace
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -80,6 +89,27 @@ void GanonShockRoot::loadParams_() {
     getStaticParam(&mIsGuardJust_s, "IsGuardJust");
 }
 
+void GanonShockRoot::leave_() {
+    constexpr s32 kFlagsOffset = 0xea4;
+    constexpr s32 kChangedFlagsOffset = 0xec8;
+    constexpr u32 kIsShocked = 0x2;
+    constexpr u32 kIsShockEnded = 0x4;
+    constexpr u32 kIsShockedByAttack = 0x400;
+    constexpr u32 kIsShockedByGuardJust = 0x800;
+    auto* ganon = actor::dynamicCast<actor::ActorView, kGanonType>(detail::ptrOf(mActor));
+    if (ganon == nullptr)
+        return;
+    u32 flags = detail::readField<u32>(ganon, kFlagsOffset);
+    if ((flags & kIsShocked) == 0u)
+        return;
+    flags &= detail::readBool(*mIsGuardJust_s) ? ~kIsShockedByGuardJust : ~kIsShockedByAttack;
+    const u16 changed = detail::readField<u16>(ganon, kChangedFlagsOffset);
+    detail::writeField<u32>(ganon, kFlagsOffset, flags | kIsShockEnded);
+    detail::writeField<u16>(ganon, kChangedFlagsOffset, static_cast<u16>(changed | 1u));
+    if (!detail::readBool(*mIsDoRecoverAction_s))
+        botw::abi::call<void>(0x024764b8u, ganon);
+}
+
 BOTW_EXPORT(0x02646198, &GanonShockRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02645930, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02645b14, &GanonShockRoot::init_);
@@ -87,5 +117,6 @@ BOTW_EXPORT(0x02645c0c, &GanonShockRoot::calc_);
 BOTW_EXPORT(0x02645e74, &GanonShockRoot::loadParams_);
 
 BOTW_EXPORT(0x026458c0, (&constructAiZero<GanonShockRoot, kAiCtor, 0x100fed00u>));
+BOTW_EXPORT(0x02645d90, &GanonShockRoot::leave_);
 
 } // namespace uking::ai

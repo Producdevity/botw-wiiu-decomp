@@ -1,18 +1,19 @@
 // Dual-mode Wii U / native layout.
 #pragma once
 
-#include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/AI/aiSeqTwoAction.h"
 
 namespace uking::ai {
 
-class SeqAtHitAction : public ksys::act::ai::Ai {
+class SeqAtHitAction : public SeqTwoAction {
   public:
+    bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
     void loadParams_();
 
   protected:
-    u8 mStatePad[0x10]{};
+    u8 mPad2c[0x4]{};
 };
 BOTW_CHECK_SIZE(SeqAtHitAction, 0x30);
 

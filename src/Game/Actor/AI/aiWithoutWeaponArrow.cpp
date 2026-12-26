@@ -1,9 +1,21 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiWithoutWeaponArrow.h"
+#include "Game/Actor/messageHelpers.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
+
+namespace {
+
+struct ReflectInfo {
+    sead::Vector3f mDir;
+    be<s32> mAtAttr;
+};
+
+} // namespace
 
 namespace {
 
@@ -147,6 +159,24 @@ bool WithoutWeaponArrow::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10173280u>>(type);
 }
 
+bool WithoutWeaponArrow::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kReflectMessage = 0x0800003au;
+    constexpr s32 kGetData = 0x2c;
+    if (message == nullptr || uking::actor::hasReceiverIndex(message))
+        return false;
+    if (uking::actor::getMessageType(message) != kReflectMessage)
+        return false;
+    if (detail::vcallAt<const ReflectInfo*>(message, 0x00, kGetData) == nullptr)
+        return false;
+    const auto* info = detail::vcallAt<const ReflectInfo*>(message, 0x00, kGetData);
+    mVec98.x = info->mDir.x;
+    mVec98.y = info->mDir.y;
+    mVec98.z = info->mDir.z;
+    mFlag94 = 1;
+    mAtAttrBc = info->mAtAttr;
+    return true;
+}
+
 BOTW_EXPORT(0x0297d4a4, &WithoutWeaponArrow::loadParams_);
 
 BOTW_EXPORT(0x0297c644, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
@@ -155,5 +185,6 @@ BOTW_EXPORT(0x0297c6a0, &WithoutWeaponArrow::enter_);
 BOTW_EXPORT(0x0297d4a0, &WithoutWeaponArrow::leave_);
 BOTW_EXPORT(0x0297e444, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0297e48c, &WithoutWeaponArrow::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0297d7d8, &WithoutWeaponArrow::handleMessage_);
 
 } // namespace uking::ai

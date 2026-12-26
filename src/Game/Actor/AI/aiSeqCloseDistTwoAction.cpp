@@ -11,8 +11,11 @@ bool SeqCloseDistTwoAction::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1014f224u>>(type);
 }
 
+bool SeqCloseDistTwoAction::isChangeable() const { return SeqTwoAction::isChangeable(); }
+
 BOTW_EXPORT(0x0288f12c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0288f7f8, &aiPostLeave);
 BOTW_EXPORT(0x0288f900, &SeqCloseDistTwoAction::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x0288f804, &SeqCloseDistTwoAction::isChangeable);
 
 } // namespace uking::ai

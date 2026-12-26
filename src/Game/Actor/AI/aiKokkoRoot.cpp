@@ -61,11 +61,26 @@ bool KokkoRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfa
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x10117550u>>(type);
 }
 
+void KokkoRoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr u32 kPreyRootEnter = 0x027fb254u;
+    constexpr u32 kResetLink = 0x0378da14u;
+    constexpr u32 kGetHomePos = 0x0294f720u;
+    botw::abi::call<void>(kPreyRootEnter, this, params);
+    mAttackedCount = 0;
+    botw::abi::call<void>(kResetLink, &mAttackerLink);
+    mAttackedTimerStep = -1.0f;
+    mAttackedTimer = -1.0f;
+    mField170 = 0.0f;
+    mAvoidActorName.assignCopy(mAvoidCountActorName_s);
+    botw::abi::call<void>(kGetHomePos, detail::ptrOf(mActor), 0, &mHomePos);
+}
+
 BOTW_EXPORT(0x026e6ea4, &KokkoRoot::construct);
 BOTW_EXPORT(0x026e797c, &KokkoRoot::loadParams_);
 
 BOTW_EXPORT(0x026e711c, &KokkoRoot::init_);
 BOTW_EXPORT(0x026e8ed8, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x026e8f64, &KokkoRoot::checkDerivedRuntimeTypeInfo);
+BOTW_EXPORT(0x026e7120, &KokkoRoot::enter_);
 
 } // namespace uking::ai

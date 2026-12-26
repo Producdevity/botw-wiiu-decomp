@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianBeamAttack.h"
+#include "Game/Actor/messageHelpers.h"
 #include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
@@ -55,8 +56,21 @@ void GuardianBeamAttack::loadParams_() {
     getStaticParam(&mAdjustRadius_s, "AdjustRadius");
 }
 
+bool GuardianBeamAttack::handleMessage_(const ksys::Message* message) {
+    constexpr u32 kStopMessage = 0x03000003u;
+    constexpr u32 kELinkFadeText = 0x10106910u;
+    constexpr u32 kSLinkFadeText = 0x10106928u;
+    if (actor::getMessageType(message) != kStopMessage)
+        return false;
+    mChargeEffect.fade(kELinkFadeText);
+    mChargeSound.fade(kSLinkFadeText);
+    botw::abi::call<void>(0x026775d8u, this);
+    return true;
+}
+
 BOTW_EXPORT(0x02677410, &GuardianBeamAttack::enter_);
 BOTW_EXPORT(0x02678b5c, &GuardianBeamAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02678328, &GuardianBeamAttack::loadParams_);
+BOTW_EXPORT(0x02678404, &GuardianBeamAttack::handleMessage_);
 
 } // namespace uking::ai

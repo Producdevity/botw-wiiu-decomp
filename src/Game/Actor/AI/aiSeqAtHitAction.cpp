@@ -13,10 +13,13 @@ bool SeqAtHitAction::checkDerivedRuntimeTypeInfo(
 
 void SeqAtHitAction::loadParams_() { botw::abi::call<void>(0x028986c0u, this); }
 
+bool SeqAtHitAction::isChangeable() const { return SeqTwoAction::isChangeable(); }
+
 BOTW_EXPORT(0x0288ec5c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0288ee44, &aiPostLeave);
 BOTW_EXPORT(0x0288ef4c, &SeqAtHitAction::checkDerivedRuntimeTypeInfo);
 
 BOTW_EXPORT(0x0288ed38, &SeqAtHitAction::loadParams_);
+BOTW_EXPORT(0x0288ee50, &SeqAtHitAction::isChangeable);
 
 } // namespace uking::ai
