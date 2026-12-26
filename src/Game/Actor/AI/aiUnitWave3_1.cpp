@@ -7,7 +7,8 @@ namespace uking::ai {
 void helper_AddSwarmMove_024c2e20(void* self) {
     botw::GuestLocal<LocalStorage<0xcu>> local_buf;
     virtualCall<void>(self, 0xcu, 33u, local_buf.ptr());
-    botw::abi::call<void>(0x029505e4u);
+    botw::abi::call<void>(0x029505e4u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                          local_buf.ptr());
     return;
 }
 
@@ -201,7 +202,7 @@ void helper_DungeonRotateTag4FireApp_025883fc(void* self) {
         virtualCall<void>(self, 0xcu, 42u);
         botw::abi::call<void>(0x02589d50u, self);
     } else {
-        virtualCall<void>(self, 0xcu, 42u, 0x3u);
+        virtualCall<void>(self, 0xcu, 42u);
         botw::abi::call<void>(0x02589d50u, self);
     }
     return;
@@ -210,13 +211,13 @@ void helper_DungeonRotateTag4FireApp_025883fc(void* self) {
 void helper_DungeonRotateTag4WindApp_02589614(void* self) {
     fieldAt<be<u32>>(self, 0x2cu) = static_cast<u32>(fieldAt<be<u32>>(self, 0x28u));
     virtualCall<void>(self, 0xcu, 42u, static_cast<u32>(fieldAt<be<u32>>(self, 0x28u)));
-    botw::abi::call<void>(0x02589d40u);
+    botw::abi::call<void>(0x02589d40u, self);
     return;
 }
 
 void helper_DungeonRotateTag4WindApp_0258965c(void* self) {
     fieldAt<be<u32>>(self, 0x2cu) = static_cast<u32>(fieldAt<be<u32>>(self, 0x28u));
-    virtualCall<void>(self, 0xcu, 42u, 0x3u);
+    virtualCall<void>(self, 0xcu, 42u);
     botw::abi::call<void>(0x02589d50u, self);
     return;
 }
@@ -288,13 +289,12 @@ u32 helper_EnemyNoiseTarget_025bf414(void* self, u32 param_b) {
     return phi_3;
 }
 
-void helper_EnemyNoiseTarget_025c463c(void* self, u32 param_b) {
+u32 helper_EnemyNoiseTarget_025c463c(void* self, u32 param_b) {
     const u32 res =
         botw::abi::call<u32>(0x0294e940u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     const u32 res_2 =
         botw::abi::call<u32>(0x0294bf4cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-    virtualCall<void>(self, 0xcu, 44u, res, res_2, param_b);
-    return;
+    return virtualCall<u32>(self, 0xcu, 44u, res, res_2, param_b);
 }
 
 u32 helper_EnemyNoiseTarget_025c5278(void* self, void* param_b, u32 param_c, void* param_d) {
@@ -341,11 +341,10 @@ void helper_EnemyNoiseTarget_025c7b60(void* self) {
     return;
 }
 
-void helper_EnemyNoiseTarget_025c8374(void* self, u32 param_b) {
+u32 helper_EnemyNoiseTarget_025c8374(void* self, u32 param_b) {
     const u32 res = botw::abi::call<u32>(0x02b62a40u);
     const u32 res_2 = botw::abi::call<u32>(0x02b62ba8u);
-    virtualCall<void>(self, 0xcu, 44u, res, res_2, param_b);
-    return;
+    return virtualCall<u32>(self, 0xcu, 44u, res, res_2, param_b);
 }
 
 u32 helper_EnemyNoiseTarget_025c83e4(void* self, u32 param_b, u32 param_c, u32 param_d) {

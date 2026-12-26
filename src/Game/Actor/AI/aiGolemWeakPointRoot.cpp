@@ -46,8 +46,8 @@ void GolemWeakPointRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* parent = botw::abi::call<ksys::act::Actor*>(0x0378de50u, mParentLink, 0u, rawPtr(mActor));
     using ActorType = sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x101040bcu>;
     if (auto* target = dynamicCast<ActorType>(parent, 0xe8u)) {
-        virtualCall<void>(target, 0xe8u, 138u);
-        botw::abi::call<void>(0x037b13acu, rawPtr(mActor));
+        const f32 scale = virtualCall<f32>(target, 0xe8u, 138u);
+        botw::abi::call<void>(0x037b13acu, rawPtr(mActor), scale);
     }
 }
 

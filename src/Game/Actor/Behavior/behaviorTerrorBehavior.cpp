@@ -100,7 +100,7 @@ void TerrorBehavior::enter() {
     const f32 level_f = static_cast<f32>(static_cast<s32>(*mLevelParam));
     const u32 level_id = botw::abi::call<u32>(0x0332cddcu, this, level_f);
     botw::GuestLocal<be<s32>> mode(2);
-    botw::abi::call<void>(0x03177af8u, &mEmitter, mode.ptr(), level_id);
+    botw::abi::call<void>(0x03177af8u, &mEmitter, mode.ptr(), level_id, level_f);
     botw::abi::call<void>(0x03177698u, mgr, &mEmitter);
 #endif
 }
@@ -115,9 +115,9 @@ BOTW_CHECK_OFFSET(ActorTerrorView, mTerrorCtrl, 0x388);
 #endif
 } // namespace
 
-bool TerrorBehavior::init_(sead::Heap*) {
+bool TerrorBehavior::init_(sead::Heap* heap) {
 #if BOTW_GUEST_LAYOUT
-    botw::abi::call<void>(0x03177824u, &mTerrorEmitter);
+    botw::abi::call<void>(0x03177824u, &mTerrorEmitter, heap);
 #endif
     return true;
 }

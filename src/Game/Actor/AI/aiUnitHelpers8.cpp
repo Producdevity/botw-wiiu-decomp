@@ -696,7 +696,7 @@ void helper_OptionalWeaponAI_03274cd8(void* self, u32 param_b) {
         return;
     }
     if (param_b == 0) {
-        botw::abi::call<void>(0x0339a0c4u);
+        botw::abi::call<void>(0x0339a0c4u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
         return;
     } else {
         botw::abi::call<void>(0x0339a080u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
@@ -735,7 +735,8 @@ void helper_WeaponEquipedAI_0327bea0(void* self) {
             return;
         }
     }
-    botw::abi::call<void>(0x0383e968u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    botw::abi::call<void>(0x0383e968u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x1029df98u,
+                          0x0u, (reinterpret_cast<u8*>(self) + 0x98u));
 }
 
 void helper_HorseNatureSelectAI_032d9288(u32 self, u32 param_b) {

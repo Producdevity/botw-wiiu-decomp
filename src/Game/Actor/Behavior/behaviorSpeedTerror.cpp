@@ -86,9 +86,9 @@ SpeedTerror* SpeedTerror::construct(SpeedTerror* self, const InitArg* arg) {
 
 BOTW_EXPORT(0x029de3b8, &SpeedTerror::construct);
 
-bool SpeedTerror::init_(sead::Heap*) {
+bool SpeedTerror::init_(sead::Heap* heap) {
 #if BOTW_GUEST_LAYOUT
-    botw::abi::call<void>(0x03177824u, &mTerrorHandle);
+    botw::abi::call<void>(0x03177824u, &mTerrorHandle, heap);
 #endif
     return true;
 }
@@ -129,7 +129,7 @@ void SpeedTerror::enter() {
     const f32 level_f = static_cast<f32>(static_cast<s32>(*mLevelParam));
     const u32 level_id = botw::abi::call<u32>(0x029de600u, this, level_f);
     botw::GuestLocal<be<s32>> mode(2);
-    botw::abi::call<void>(0x03177af8u, &mEmitter, mode.ptr(), level_id);
+    botw::abi::call<void>(0x03177af8u, &mEmitter, mode.ptr(), level_id, level_f);
     botw::abi::call<void>(0x03177a70u, &mEmitter, static_cast<f32>(*mRadiusParam));
 #endif
 }

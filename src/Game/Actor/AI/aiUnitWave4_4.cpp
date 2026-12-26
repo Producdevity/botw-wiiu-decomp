@@ -27,7 +27,7 @@ void helper_ai_024f7034(u32 self) {
                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u), 0xffffffffu);
     aiChangeChildRaw(
-        reinterpret_cast<ksys::act::ai::Ai*>(self),
+        ptrFromGuest<ksys::act::ai::Ai>(self),
         rodataStr<0x100cf318u>(
             "\345\274\267\345\210\266\343\203\257\343\203\274\343\203\227\345\233\236\351\201\277"),
         reinterpret_cast<ksys::act::ai::InlineParamPack*>(
@@ -47,19 +47,21 @@ void helper_ai_02524288(void* self) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104864a4u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 const u32 res_4 = virtualCall<u32>(ptr_val_2, 0xe8u, 152u);
                 if (res_4 == 0u) {
                     if (!(static_cast<u32>(fieldAt<u8>(self, 0x29u)) == 0u)) {
                         botw::abi::call<void>(0x0383e968u,
-                                              static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+                                              static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                              0x100d66d4u, 0x2u, 0x0u);
                     }
                 } else {
                     if (!(static_cast<u32>(fieldAt<u8>(self, 0x29u)) != 0u)) {
                         botw::abi::call<void>(0x0383e968u,
-                                              static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+                                              static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                              0x100d66ccu, 0x2u, 0x0u);
                     }
                 }
                 fieldAt<u8>(self, 0x29u) = static_cast<u8>(res_4);
@@ -78,7 +80,7 @@ void helper_ai_025701a8(void* self) {
         ptr_val_4 = tmp_2;
     }
     if (!(ptr_val_4 == nullptr)) {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867c0u);
         if (!(res_5 == 0u)) {
             if (!(ptr_val_4 == nullptr)) {
                 fieldAt<be<u32>>(self, 0x1f8u) = 2u;
@@ -101,7 +103,7 @@ void helper_ai_02570298(void* self) {
         ptr_val_4 = tmp_2;
     }
     if (!(ptr_val_4 == nullptr)) {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867c0u);
         if (!(res_5 == 0u)) {
             if (!(ptr_val_4 == nullptr)) {
                 fieldAt<be<u32>>(self, 0x1f8u) = 3u;
@@ -329,22 +331,27 @@ void helper_ai_02939ef8(void* self) {
     const u32 res_1 =
         botw::abi::call<u32>(0x03798754u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     if (!(res_1 == 0u)) {
-        botw::abi::call<void>(0x03713060u, res_1, 0xau);
+        botw::abi::call<void>(0x03713060u, res_1, 0xau,
+                              static_cast<f32>(fieldAt<be<f32>>(self, 0x24u)), 0x0u);
         const u32 res_2 =
             botw::abi::call<u32>(0x037966a8u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
         if (!(res_2 == 0u)) {
             const u32 res_3 = botw::abi::call<u32>(0x0344a464u, res_2);
             if (static_cast<u32>(fieldAt<u8>(self, 0x5cu)) == 0u) {
-                if ((((static_cast<u32>(std::countl_zero(res_3)) << 27u) |
-                      (static_cast<u32>(std::countl_zero(res_3)) >> 5u)) &
-                     0x7ffffffu) == 0u) {
-                    botw::abi::call<void>(0x03713060u, res_1, 1u);
+                if (res_3 != 0u) {
+                    botw::abi::call<void>(
+                        0x03713060u, res_1, 1u,
+                        static_cast<f32>(fieldAt<be<f32>>(self, 0x2cu)) /
+                            static_cast<f32>(botw::global_at<be<f32>, 0x104f28d4u>()),
+                        0x0u);
                 } else {
-                    botw::abi::call<void>(0x03713060u, res_1, 2u);
-                    botw::abi::call<void>(0x03713060u, res_1, 1u);
+                    botw::abi::call<void>(0x03713060u, res_1, 2u,
+                                          static_cast<f32>(fieldAt<be<f32>>(self, 0x34u)), 0x0u);
+                    botw::abi::call<void>(0x03713060u, res_1, 1u,
+                                          static_cast<f32>(fieldAt<be<f32>>(self, 0x30u)), 0x0u);
                 }
             } else {
-                botw::abi::call<void>(0x03713060u, res_1, 1u);
+                botw::abi::call<void>(0x03713060u, res_1, 1u, 0.0f, 0x0u);
             }
         }
     }
@@ -363,7 +370,7 @@ void helper_ai_02d38e98(void* self, u32 param_b) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_4 = tmp_1;
         }
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_7 = nullptr;
         if (res_5 == 0u) {
             ptr_val_7 = nullptr;
@@ -381,7 +388,7 @@ void helper_ai_02d38e98(void* self, u32 param_b) {
         botw::global_at<be<u32>, 0x10486324u>() = 0x101e2954u;
     }
     if (!(ptr_val_8 == nullptr)) {
-        const u32 res_9 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u, 0x10486324u);
         if (!(res_9 == 0u)) {
             if (!(ptr_val_8 == nullptr)) {
                 botw::abi::call<void>(0x02d377bcu, ptr_val_8, param_b);
@@ -463,7 +470,7 @@ void helper_ai_02581b1c(void* self, void* param_b) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10486334u);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 virtualCall<void>(ptr_val_3, 0xe8u, 97u);
@@ -498,7 +505,7 @@ void helper_ai_02581b1c(void* self, void* param_b) {
     return;
 }
 
-void helper_ai_025aa3d8(void* self) {
+u32 helper_ai_025aa3d8(void* self) {
     botw::GuestLocal<LocalStorage<0x28u>> local_buf;
     const u32 res_1 =
         botw::abi::call<u32>(0x0294e940u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
@@ -537,11 +544,10 @@ void helper_ai_025aa3d8(void* self) {
     const u32 tmp_28 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x14u));
     fieldAt<be<u32>>(local_buf.ptr(), 0x1cu) = tmp_24;
     fieldAt<be<u32>>(local_buf.ptr(), 0x20u) = tmp_28;
-    botw::abi::call<void>(0x02b66938u, res_1, local_buf.ptr(), static_cast<f32>(ftmp_6),
-                          static_cast<f32>(ftmp_14), static_cast<f32>(ftmp_10),
-                          static_cast<f32>(3.14159274f), static_cast<f32>(3.40282347e+38f),
-                          static_cast<f32>(0.800000012f));
-    return;
+    return botw::abi::call<u32>(
+        0x02b66938u, res_1, local_buf.ptr(), static_cast<f32>(ftmp_6), static_cast<f32>(ftmp_14),
+        static_cast<f32>(ftmp_10), static_cast<f32>(3.14159274f), static_cast<f32>(3.40282347e+38f),
+        static_cast<f32>(0.800000012f), (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u));
 }
 
 u32 helper_ai_025d3e44(void* self) {
@@ -596,8 +602,8 @@ u32 helper_ai_025d3e44(void* self) {
     }
 }
 
-u32 helper_ai_026211b8(void* self, void* param_b) {
-    const u32 res_1 = botw::abi::call<u32>(0x025ca994u, self, param_b);
+u32 helper_ai_026211b8(void* self, void* param_b, u32 param_c) {
+    const u32 res_1 = botw::abi::call<u32>(0x025ca994u, self, param_b, param_c);
     if (res_1 == 0u) {
         return 0u;
     } else {
@@ -615,7 +621,7 @@ u32 helper_ai_026211b8(void* self, void* param_b) {
             if (ptr_val_7 == nullptr) {
                 return 1u;
             } else {
-                const u32 res_8 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+                const u32 res_8 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x104867b8u);
                 if (res_8 == 0u) {
                     return 1u;
                 } else {
@@ -663,7 +669,7 @@ void helper_ai_026b20c8(void* self, u32 param_b) {
     if (ptr_val_5 == nullptr) {
         ptr_val_8 = nullptr;
     } else {
-        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u);
+        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u, 0x104868f0u);
         void* ptr_val_7 = ptr_val_5;
         if (!(res_6 != 0u)) {
             ptr_val_7 = nullptr;
@@ -749,7 +755,7 @@ u32 helper_ai_027dacb8(u32 self, u32 param_b, void* param_c) {
         if (ptr_val_4 == nullptr) {
             return 0u;
         } else {
-            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0x0u, 0u);
+            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0x0u, 0u, 0x10486518u);
             if (res_5 == 0u) {
                 return 0u;
             } else {
@@ -791,7 +797,7 @@ void helper_ai_027eed00(void* self) {
         botw::global_at<be<u32>, 0x10486528u>() = 0x101387e8u;
     }
     if (!(ptr_res_3 == nullptr)) {
-        const u32 res_5 = virtualCall<u32>(ptr_res_3, 0x4u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_res_3, 0x4u, 0u, 0x10486528u);
         if (!(res_5 == 0u)) {
             if (!(ptr_res_3 == nullptr)) {
                 const u32 tmp_6 = (static_cast<u32>(fieldAt<be<u16>>(ptr_res_3, 0x8u)) | 0x200u);
@@ -817,7 +823,7 @@ u32 helper_ai_028d4ba8(u32 self, void* param_b) {
                 botw::global_at<be<u32>, 0x10486518u>() = 0x10159ab8u;
                 ptr_val_2 = tmp_1;
             }
-            const u32 res_3 = virtualCall<u32>(ptr_val_2, 0x0u, 0u);
+            const u32 res_3 = virtualCall<u32>(ptr_val_2, 0x0u, 0u, 0x10486518u);
             if (res_3 == 0u) {
                 return 0u;
             } else {
@@ -942,7 +948,7 @@ void helper_ai_0290bfec(void* self) {
 u32 helper_ai_02d36ebc(void* self, u32 param_b) {
     botw::GuestLocal<LocalStorage<0xcu>> local_buf;
     if (static_cast<s32>(param_b) != 1) {
-        const u32 res_1 = botw::abi::call<u32>(0x033943e0u);
+        const u32 res_1 = botw::abi::call<u32>(0x033943e0u, self, param_b);
         return res_1;
     } else {
         u32 val_8 = 1u;
@@ -963,7 +969,7 @@ u32 helper_ai_02d36ebc(void* self, u32 param_b) {
             val_8 = val_7;
         }
         if (val_8 == 0u) {
-            const u32 res_9 = botw::abi::call<u32>(0x033943e0u);
+            const u32 res_9 = botw::abi::call<u32>(0x033943e0u, self, param_b);
             return res_9;
         } else {
             void* ptr_val_10 = rawPtr(fieldAt<gptr<void>>(
@@ -1024,7 +1030,7 @@ u32 helper_ai_025cdd9c(void* self, void* param_b) {
     if (ptr_val_3 == nullptr) {
         return 0u;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104867b8u);
         if (res_4 == 0u) {
             return 0u;
         } else {
@@ -1096,7 +1102,7 @@ void helper_ai_0261e6cc(void* self) {
         ptr_val_9 = ptr_val_6;
     }
     if (!(ptr_val_9 == nullptr)) {
-        const u32 res_10 = virtualCall<u32>(ptr_val_9, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_9, 0xe8u, 0u, 0x104867b8u);
         if (!(res_10 == 0u)) {
             if (!(ptr_val_9 == nullptr)) {
                 fieldAt<be<f32>>(ptr_val_9, 0x9fcu) = static_cast<f32>(0.0f);
@@ -1502,7 +1508,7 @@ void helper_ai_0276e2d4(void* self) {
 
 f32 helper_ai_02784cdc(u32 self, void* param_b, f32 fparam_1) {
     botw::GuestLocal<LocalStorage<0x2cu>> local_buf;
-    botw::abi::call<void>(0x02b639bcu);
+    botw::abi::call<void>(0x02b639bcu, local_buf.ptr(), param_b);
     const u32 tmp_1 = static_cast<u32>(fieldAt<be<u32>>(param_b, 0x4u));
     const f32 ftmp_2 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
     fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_1;
@@ -1521,7 +1527,7 @@ f32 helper_ai_02784cdc(u32 self, void* param_b, f32 fparam_1) {
     const u32 res_9 =
         botw::abi::call<u32>(0x02b67984u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
                              (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u), 0u,
-                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x1cu), 0u, 0u);
+                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x1cu), 0u, 0u, 0.0f);
     if (res_9 == 0u) {
         return std::bit_cast<f32>(0x7f800000u);
     } else {
@@ -1540,7 +1546,7 @@ void helper_ai_02797450(void* self, void* param_b) {
         botw::global_at<be<u32>, 0x104864acu>() = 0x1012e308u;
     }
     if (!(ptr_res_1 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u, 0x104864acu);
         if (!(res_3 == 0u)) {
             if (!(ptr_res_1 == nullptr)) {
                 virtualCall<void>(ptr_res_1, 0x1cu, 34u,
@@ -1580,8 +1586,8 @@ void helper_ai_027c21b8(void* self) {
         static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u));
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x10131660u;
-    botw::abi::call<void>(0x0370ee34u, tmp_6, 0x3bu, local_buf.ptr());
-    botw::abi::call<void>(0x02b41780u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    botw::abi::call<void>(0x0370ee34u, tmp_6, 0x3bu, local_buf.ptr(), 0x0u);
+    botw::abi::call<void>(0x02b41780u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x1u);
     botw::abi::call<void>(0x0294c72cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0u);
     const f32 ftmp_8 = static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
                                             rawPtr(fieldAt<gptr<void>>(self, 0x2cu)), 0x0u))) *
@@ -1617,8 +1623,10 @@ u32 helper_ai_027c8a28(void* self, u32 param_b) {
         fieldAt<be<u32>>(local_buf.ptr(), 0x1cu) = tmp_9;
         fieldAt<be<u32>>(local_buf.ptr(), 0x20u) = tmp_12;
         fieldAt<be<u32>>(local_buf.ptr(), 0x18u) = tmp_6;
-        botw::abi::call<void>(0x034677b0u, res_1, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
-                              param_b, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u));
+        botw::abi::call<void>(
+            0x034677b0u, res_1, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), param_b,
+            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u),
+            static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x2cu)), 0x0u)));
         const u32 res_13 =
             botw::abi::call<u32>(0x03473414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
         u32 val_14 = 0u;
@@ -1650,7 +1658,7 @@ f32 helper_ai_0285b9d8(void* self) {
         if (ptr_res_2 == nullptr) {
             ptr_val_6 = nullptr;
         } else {
-            const u32 res_4 = virtualCall<u32>(ptr_res_2, 0xe8u, 0u);
+            const u32 res_4 = virtualCall<u32>(ptr_res_2, 0xe8u, 0u, 0x10485cdcu);
             void* ptr_val_5 = ptr_res_2;
             if (!(res_4 != 0u)) {
                 ptr_val_5 = nullptr;
@@ -1795,7 +1803,8 @@ void helper_ai_032779a0(void* self, void* param_b, void* param_c) {
                 static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x3a0u));
             fieldAt<gptr<const char>>(local_buf.ptr(), 0x14u) = rodataStr<0x10263910u>("");
             fieldAt<be<u32>>(local_buf.ptr(), 0x10u) = 0x1029dc5cu;
-            auto* ptr_res_8 = botw::abi::call<void*>(0x034bcbbcu, tmp_7);
+            auto* ptr_res_8 = botw::abi::call<void*>(
+                0x034bcbbcu, tmp_7, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u));
             if (!(ptr_res_8 == nullptr)) {
                 u32 val_9 = 0u;
                 if (!(static_cast<u32>(fieldAt<be<u32>>(ptr_res_8, 0xcu)) == 0u)) {
@@ -1860,7 +1869,7 @@ void helper_ai_0257001c(void* self) {
         ptr_val_4 = tmp_2;
     }
     if (!(ptr_val_4 == nullptr)) {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867c0u);
         if (!(res_5 == 0u)) {
             if (!(ptr_val_4 == nullptr)) {
                 fieldAt<be<u32>>(self, 0x1f8u) = 1u;
@@ -1875,7 +1884,7 @@ void helper_ai_0257001c(void* self) {
 
 void helper_ai_027d2980(void* self) {
     botw::GuestLocal<LocalStorage<0x8u>> local_buf;
-    const u32 res_1 = botw::abi::call<u32>(0x02b40030u);
+    const u32 res_1 = botw::abi::call<u32>(0x02b40030u, 0x1u);
     if (res_1 == 0u) {
         auto* tmp_2 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
         fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = 0x10263910u;
@@ -1886,11 +1895,11 @@ void helper_ai_027d2980(void* self) {
             0xa0u));
         fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_3;
         botw::abi::call<void>(0x0370ee34u, static_cast<u32>(fieldAt<be<u32>>(tmp_2, 0x394u)), 0x37u,
-                              local_buf.ptr());
+                              local_buf.ptr(), 0x0u);
         botw::abi::call<void>(
             0x0370ee34u,
             static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)),
-            0x38u, local_buf.ptr());
+            0x38u, local_buf.ptr(), 0x0u);
     } else {
         if (static_cast<u32>(fieldAt<u8>(self, 0x81u)) == 0u) {
             auto* tmp_4 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
@@ -1902,11 +1911,11 @@ void helper_ai_027d2980(void* self) {
                 0xa0u));
             fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_5;
             botw::abi::call<void>(0x0370ee34u, static_cast<u32>(fieldAt<be<u32>>(tmp_4, 0x394u)),
-                                  0x37u, local_buf.ptr());
+                                  0x37u, local_buf.ptr(), 0x0u);
             botw::abi::call<void>(
                 0x0370ee34u,
                 static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)),
-                0x38u, local_buf.ptr());
+                0x38u, local_buf.ptr(), 0x0u);
         } else {
             auto* tmp_6 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
             fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = 0x10263910u;
@@ -1917,11 +1926,11 @@ void helper_ai_027d2980(void* self) {
                 0xa8u));
             fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_7;
             botw::abi::call<void>(0x0370ee34u, static_cast<u32>(fieldAt<be<u32>>(tmp_6, 0x394u)),
-                                  0x37u, local_buf.ptr());
+                                  0x37u, local_buf.ptr(), 0x0u);
             botw::abi::call<void>(
                 0x0370ee34u,
                 static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)),
-                0x38u, local_buf.ptr());
+                0x38u, local_buf.ptr(), 0x0u);
         }
     }
     return;
@@ -2136,7 +2145,7 @@ void helper_ai_02816d4c(u32 self, u32 param_b) {
     const u32 res_1 = botw::abi::call<u32>(0x02b62a40u);
     botw::abi::call<void>(0x030ec7dcu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), res_1,
                           local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x1013d454u>("\347\205\247\346\272\226"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -2159,7 +2168,7 @@ void helper_ai_02818550(u32 self, u32 param_b) {
     const u32 res_1 = botw::abi::call<u32>(0x02b62a40u);
     botw::abi::call<void>(0x030ec7dcu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), res_1,
                           local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x1013d7dcu>("\347\264\242\346\225\265"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -2181,7 +2190,7 @@ void helper_ai_0284c0d4(void* self) {
     fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_6);
     const u32 res_8 =
         botw::abi::call<u32>(0x02511adcu, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
-                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u));
+                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u), local_buf.ptr());
     if (!(res_8 == 0u)) {
         botw::abi::call<void>(
             0x02510968u, self,
@@ -2219,7 +2228,7 @@ u32 helper_ai_028a8e8c(void* self) {
     if (ptr_val_4 == nullptr) {
         return 0u;
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10487aa0u);
         if (res_5 == 0u) {
             return 0u;
         } else {
@@ -2233,9 +2242,9 @@ u32 helper_ai_028a8e8c(void* self) {
                 } else {
                     const u32 tmp_7 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
                     fieldAt<u8>(local_buf.ptr(), 0x0u) = static_cast<u8>(0u);
-                    const u32 res_8 = botw::abi::call<u32>(0x02488150u, local_buf.ptr(), tmp_7,
-                                                           static_cast<f32>(0.34906584f),
-                                                           static_cast<f32>(1.20000005f));
+                    const u32 res_8 = botw::abi::call<u32>(
+                        0x02488150u, local_buf.ptr(), tmp_7, static_cast<f32>(0.34906584f),
+                        static_cast<f32>(1.20000005f), (reinterpret_cast<u8*>(self) + 0x1a4u));
                     return res_8;
                 }
             }
@@ -2259,7 +2268,7 @@ void helper_ai_0327ae24(void* self) {
         ptr_val_5 = tmp_2;
     }
     if (!(ptr_val_5 == nullptr)) {
-        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u);
+        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u, 0x104864bcu);
         if (!(res_6 == 0u)) {
             if (!(ptr_val_5 == nullptr)) {
                 const u32 res_7 = virtualCall<u32>(ptr_val_5, 0xe8u, 220u);
@@ -2273,221 +2282,13 @@ void helper_ai_0327ae24(void* self) {
 }
 
 void helper_ai_024c029c(void* self, u32 param_b) {
-    botw::GuestLocal<LocalStorage<0x40u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0xe8u));
-    const u32 tmp_2 =
-        static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0xe8u)), 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_2;
-    const u32 tmp_3 = static_cast<u32>(fieldAt<be<u32>>(tmp_1, 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_3;
-    const u32 tmp_4 = static_cast<u32>(fieldAt<be<u32>>(tmp_1, 0x8u));
-    const f32 ftmp_5 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_4;
-    if (!(!(static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                  static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                 static_cast<f64>(static_cast<f32>((
-                     (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                     static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_5) *
-                                                       static_cast<f64>(ftmp_5))))))))) >
-            static_cast<f64>(0.0f)))) {
-        const f32 ftmp_11 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>(
-                                (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                           ((static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                            static_cast<f64>(static_cast<f32>(
-                                                ((static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     static_cast<f64>(ftmp_5) *
-                                                     static_cast<f64>(ftmp_5)))))))))))) *
-                            static_cast<f64>(
-                                (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                           ((static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                            static_cast<f64>(static_cast<f32>(
-                                                ((static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     static_cast<f64>(ftmp_5) *
-                                                     static_cast<f64>(ftmp_5)))))))))))))) *
-                        static_cast<f64>(static_cast<f32>(
-                            ((static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                              static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                             static_cast<f64>(static_cast<f32>(
-                                 ((static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                  static_cast<f64>(static_cast<f32>(
-                                      static_cast<f64>(ftmp_5) * static_cast<f64>(ftmp_5)))))))))) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((
-                        1.0 /
-                        std::sqrt(static_cast<f64>(static_cast<f32>((
-                            (static_cast<f64>(
-                                 static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                             static_cast<f64>(
-                                 static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                            static_cast<f64>(static_cast<f32>((
-                                (static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                 static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                static_cast<f64>(static_cast<f32>(
-                                    static_cast<f64>(ftmp_5) * static_cast<f64>(ftmp_5)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_12 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>(
-                                (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                           ((static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                            static_cast<f64>(static_cast<f32>(
-                                                ((static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     static_cast<f64>(ftmp_5) *
-                                                     static_cast<f64>(ftmp_5)))))))))))) *
-                            static_cast<f64>(
-                                (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                           ((static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                            static_cast<f64>(static_cast<f32>(
-                                                ((static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     static_cast<f64>(ftmp_5) *
-                                                     static_cast<f64>(ftmp_5)))))))))))))) *
-                        static_cast<f64>(static_cast<f32>(
-                            ((static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                              static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                             static_cast<f64>(static_cast<f32>(
-                                 ((static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                  static_cast<f64>(static_cast<f32>(
-                                      static_cast<f64>(ftmp_5) * static_cast<f64>(ftmp_5)))))))))) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((
-                        1.0 /
-                        std::sqrt(static_cast<f64>(static_cast<f32>((
-                            (static_cast<f64>(
-                                 static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                             static_cast<f64>(
-                                 static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                            static_cast<f64>(static_cast<f32>((
-                                (static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                 static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                static_cast<f64>(static_cast<f32>(
-                                    static_cast<f64>(ftmp_5) * static_cast<f64>(ftmp_5)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_15 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>(
-                                (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                           ((static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                            static_cast<f64>(static_cast<f32>(
-                                                ((static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     static_cast<f64>(ftmp_5) *
-                                                     static_cast<f64>(ftmp_5)))))))))))) *
-                            static_cast<f64>(
-                                (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                           ((static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                            static_cast<f64>(static_cast<f32>(
-                                                ((static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     static_cast<f64>(ftmp_5) *
-                                                     static_cast<f64>(ftmp_5)))))))))))))) *
-                        static_cast<f64>(static_cast<f32>(
-                            ((static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                              static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                             static_cast<f64>(static_cast<f32>(
-                                 ((static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                  static_cast<f64>(static_cast<f32>(
-                                      static_cast<f64>(ftmp_5) * static_cast<f64>(ftmp_5)))))))))) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((
-                        1.0 /
-                        std::sqrt(static_cast<f64>(static_cast<f32>((
-                            (static_cast<f64>(
-                                 static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                             static_cast<f64>(
-                                 static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                            static_cast<f64>(static_cast<f32>((
-                                (static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                 static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                static_cast<f64>(static_cast<f32>(
-                                    static_cast<f64>(ftmp_5) * static_cast<f64>(ftmp_5)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_11);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_12);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_15);
-    }
-    botw::abi::call<void>(0x02017804u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
-    botw::abi::call<void>(0x03c6fe90u, param_b, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
-                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
-    botw::abi::call<void>(0x03c6fe5cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
-                          (reinterpret_cast<u8*>(self) + 0xacu));
-    return;
+    // The rotation axis; its length is the angle.
+    botw::GuestLocal<sead::Vector3f> axis(*rawPtr(fieldAt<gptr<sead::Vector3f>>(self, 0xe8u)));
+    const f32 angle = normalize(*axis);
+    botw::GuestLocal<LocalStorage<0x30u>> rotation;
+    botw::abi::call<void>(0x02017804u, rotation.ptr(), axis.ptr(), angle);
+    botw::abi::call<void>(0x03c6fe90u, param_b, rotation.ptr(), rotation.ptr());
+    botw::abi::call<void>(0x03c6fe5cu, rotation.ptr(), (reinterpret_cast<u8*>(self) + 0xacu));
 }
 
 u32 helper_ai_0251ad0c(void* self) {
@@ -2501,7 +2302,7 @@ u32 helper_ai_0251ad0c(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867b8u);
         if (res_5 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -2565,7 +2366,7 @@ u32 helper_ai_02596abc(void* self) {
     if (ptr_val_3 == nullptr) {
         ptr_val_6 = nullptr;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104867b8u);
         void* ptr_val_5 = ptr_val_3;
         if (!(res_4 != 0u)) {
             ptr_val_5 = nullptr;
@@ -2633,7 +2434,7 @@ void helper_ai_025e8ba4(void* self) {
         ptr_val_6 = tmp_4;
     }
     if (!(ptr_val_6 == nullptr)) {
-        const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u);
+        const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u, 0x104867b8u);
         if (!(res_7 == 0u)) {
             if (!(ptr_val_6 == nullptr)) {
                 const u32 tmp_8 =
@@ -2709,7 +2510,7 @@ void helper_ai_02664ac0(void* self) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104867b8u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 if (!(rawPtr(fieldAt<gptr<void>>(ptr_val_2, 0xbf4u)) ==
@@ -2750,7 +2551,7 @@ void helper_ai_026e72f4(void* self) {
     const u32 tmp_3 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x0u) = rodataStr<0x101178acu>("Grab");
-    botw::abi::call<void>(0x0339bd38u, tmp_3);
+    botw::abi::call<void>(0x0339bd38u, tmp_3, local_buf.ptr());
     botw::abi::call<void>(0x0420cbd8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), 0x20u,
                           0x34u, 0x26e8d88u);
     fieldAt<be<u32>>(local_buf.ptr(), 0x688u) = 0u;
@@ -2780,7 +2581,7 @@ u32 helper_ai_026f8158(void* self) {
     if (ptr_val_3 == nullptr) {
         ptr_val_6 = nullptr;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104867b8u);
         void* ptr_val_5 = ptr_val_3;
         if (!(res_4 != 0u)) {
             ptr_val_5 = nullptr;
@@ -2870,7 +2671,7 @@ void helper_ai_02794c28(u32 self) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x1012db78u;
     botw::abi::call<void>(0x030ec860u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x14u), 0u,
                           local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x1012db94u>("\346\216\245\350\277\221\345\276\205\346\251\237"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x14u)));
@@ -2892,7 +2693,7 @@ void helper_ai_028242a0(u32 self, u32 param_b) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x1013f478u;
     botw::abi::call<void>(0x030ec7dcu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), param_b,
                           local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x1013f488u>("\351\247\206\343\201\221\345\257\204\343\202\212"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -2937,7 +2738,7 @@ void helper_ai_028b7888(u32 self, u32 param_b) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x101562f0u;
     botw::abi::call<void>(0x030ec860u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), 0u,
                           local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x101562dcu>("\345\276\205\346\251\237"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -3005,7 +2806,7 @@ void helper_ai_0290433c(u32 self, u32 param_b) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x10160290u;
     botw::abi::call<void>(0x030ec7dcu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), param_b,
                           local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x10160288u>("\347\247\273\345\213\225"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -3073,7 +2874,7 @@ void helper_ai_0255d854(void* self) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104864a4u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 if (!(rawPtr(fieldAt<gptr<void>>(ptr_val_2, 0x970u)) == nullptr)) {
@@ -3135,7 +2936,7 @@ void helper_ai_025b71a4(u32 self, void* param_b, u32 param_c, u32 param_d, u32 p
             botw::global_at<be<u32>, 0x10486b80u>() = 0x100ec0a8u;
         }
         if (!(param_g == nullptr)) {
-            const u32 res_3 = virtualCall<u32>(param_g, 0x0u, 0u);
+            const u32 res_3 = virtualCall<u32>(param_g, 0x0u, 0u, 0x10486b80u);
             if (!(res_3 == 0u)) {
                 if (!(param_g == nullptr)) {
                     const u32 tmp_4 =
@@ -3158,7 +2959,7 @@ void helper_ai_025b71a4(u32 self, void* param_b, u32 param_c, u32 param_d, u32 p
                 botw::global_at<be<u32>, 0x10486b80u>() = 0x100ec0a8u;
             }
             if (!(param_g == nullptr)) {
-                const u32 res_12 = virtualCall<u32>(param_g, 0x0u, 0u);
+                const u32 res_12 = virtualCall<u32>(param_g, 0x0u, 0u, 0x10486b80u);
                 if (!(res_12 == 0u)) {
                     if (!(param_g == nullptr)) {
                         const u32 tmp_13 =
@@ -3367,7 +3168,7 @@ void helper_ai_026f7b54(u32 self) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x101199a8u;
     botw::abi::call<void>(0x030ec8d0u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x14u),
                           (self + 0x104u), local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x101199c0u>("\346\255\246\345\231\250\343\202\261\343\203\237\343"
                                             "\202\253\343\203\253\344\273\230\344\270\216"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
@@ -3437,7 +3238,7 @@ void helper_ai_0271282c(void* self, u32 param_b) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0x0u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0x0u, 0u, 0x10487c4cu);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 const u32 res_5 = botw::abi::call<u32>(
@@ -3478,7 +3279,7 @@ void helper_ai_027687c4(void* self, u32 param_b, u32 param_c) {
         }
         val_17 = val_8;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_5, 0x0u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_5, 0x0u, 0u, 0x10488918u);
         u32 val_16 = 0u;
         if (res_9 == 0u) {
             u32 val_12 = param_c;
@@ -3621,7 +3422,7 @@ u32 helper_ai_0296e0e0(u32 self) {
     if (ptr_res_1 == nullptr) {
         ptr_val_5 = nullptr;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_4 = ptr_res_1;
         if (!(res_3 != 0u)) {
             ptr_val_4 = nullptr;
@@ -3690,7 +3491,7 @@ u32 helper_ai_025277a0(u32 self, void* param_b) {
             botw::global_at<be<u32>, 0x104864c8u>() = 1u;
             botw::global_at<be<u32>, 0x104864ccu>() = 0x100d6b50u;
         }
-        const u32 res_2 = virtualCall<u32>(param_b, 0xe8u, 0u);
+        const u32 res_2 = virtualCall<u32>(param_b, 0xe8u, 0u, 0x104864ccu);
         if (res_2 == 0u) {
             return 0u;
         } else {
@@ -3756,7 +3557,7 @@ void helper_ai_0263e624(void* self, u32 param_b) {
     if (ptr_res_1 == nullptr) {
         ptr_val_4 = nullptr;
     } else {
-        const u32 res_2 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+        const u32 res_2 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_3 = ptr_res_1;
         if (!(res_2 != 0u)) {
             ptr_val_3 = nullptr;
@@ -3768,11 +3569,11 @@ void helper_ai_0263e624(void* self, u32 param_b) {
             const u32 res_5 =
                 botw::abi::call<u32>(0x0378da88u, (reinterpret_cast<u8*>(self) + 0xecu));
             if (!(res_5 != 0u)) {
-                botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(self) + 0xecu),
-                                      ptr_val_4);
+                botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(self) + 0xecu), ptr_val_4,
+                                      0x0u);
             }
         }
-        botw::abi::call<void>(0x0378b1f0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        botw::abi::call<void>(0x0378b1f0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
     }
     return;
 }
@@ -3789,7 +3590,8 @@ void helper_ai_02653e70(void* self) {
                 const u32 res_4 = botw::abi::call<u32>(
                     0x0294e940u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                 botw::abi::call<void>(0x034677b0u, res_2, local_buf.ptr(),
-                                      (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), res_4);
+                                      (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), res_4,
+                                      10.0f);
                 const u32 res_5 = botw::abi::call<u32>(0x03473414u, local_buf.ptr());
                 botw::abi::call<void>(0x0347339cu, local_buf.ptr(), 2u);
                 if (!(res_5 == 0u)) {
@@ -4261,55 +4063,18 @@ u32 helper_ai_02975764(void* self) {
     return (val_18 & 0xffu);
 }
 
-void helper_ai_029980f4(f32 fparam_1, f32 fparam_2, f32 fparam_3, f32 fparam_4) {
-    if (!(static_cast<f64>(fparam_1) < static_cast<f64>(fparam_2))) {
-        f32 fval_1 = fparam_1;
-        if (!(!(static_cast<f64>(fparam_1) > static_cast<f64>(fparam_3)))) {
-            fval_1 = fparam_3;
-        }
-        const f32 fres_2 = botw::abi::call<f32>(0x0421067cu);
-        if (!(static_cast<f64>(static_cast<f32>(
-                  (-((static_cast<f64>(fparam_4) *
-                      static_cast<f64>(static_cast<f32>(
-                          static_cast<f64>(static_cast<f32>(static_cast<f64>(fval_1) -
-                                                            static_cast<f64>(fparam_2))) /
-                          static_cast<f64>(static_cast<f32>(static_cast<f64>(fparam_3) -
-                                                            static_cast<f64>(fparam_2)))))) -
-                     static_cast<f64>(fres_2))))) < static_cast<f64>(0.0f))) {
-            if (!(!(static_cast<f64>(static_cast<f32>(
-                        (-((static_cast<f64>(fparam_4) *
-                            static_cast<f64>(static_cast<f32>(
-                                static_cast<f64>(static_cast<f32>(static_cast<f64>(fval_1) -
-                                                                  static_cast<f64>(fparam_2))) /
-                                static_cast<f64>(static_cast<f32>(static_cast<f64>(fparam_3) -
-                                                                  static_cast<f64>(fparam_2)))))) -
-                           static_cast<f64>(fres_2))))) > static_cast<f64>(1.0f)))) {
-            }
-        } else {
-        }
-    } else {
-        const f32 fres_3 = botw::abi::call<f32>(0x0421067cu);
-        if (static_cast<f64>(static_cast<f32>(
-                (-((static_cast<f64>(fparam_4) *
-                    static_cast<f64>(static_cast<f32>(
-                        static_cast<f64>(static_cast<f32>(static_cast<f64>(fparam_2) -
-                                                          static_cast<f64>(fparam_2))) /
-                        static_cast<f64>(static_cast<f32>(static_cast<f64>(fparam_3) -
-                                                          static_cast<f64>(fparam_2)))))) -
-                   static_cast<f64>(fres_3))))) < static_cast<f64>(0.0f)) {
-        } else {
-            if (!(!(static_cast<f64>(static_cast<f32>(
-                        (-((static_cast<f64>(fparam_4) *
-                            static_cast<f64>(static_cast<f32>(
-                                static_cast<f64>(static_cast<f32>(static_cast<f64>(fparam_2) -
-                                                                  static_cast<f64>(fparam_2))) /
-                                static_cast<f64>(static_cast<f32>(static_cast<f64>(fparam_3) -
-                                                                  static_cast<f64>(fparam_2)))))) -
-                           static_cast<f64>(fres_3))))) > static_cast<f64>(1.0f)))) {
-            }
-        }
-    }
-    return;
+f32 helper_ai_029980f4(f32 value, f32 min, f32 max, f32 gamma) {
+    if (value < min)
+        value = min;
+    else if (value > max)
+        value = max;
+
+    const f32 ratio = (value - min) / (max - min);
+    const f32 power = botw::abi::call<f32>(0x0421067cu, gamma, ratio);
+    const f32 result = -std::fmaf(gamma, ratio, -power);
+    if (result < 0.0f)
+        return 0.0f;
+    return result > 1.0f ? 1.0f : result;
 }
 
 void helper_ai_024c6a3c(void* self, u32 param_b) {
@@ -4322,7 +4087,7 @@ void helper_ai_024c6a3c(void* self, u32 param_b) {
     if (ptr_res_1 == nullptr) {
         return;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u, 0x10486510u);
         if (res_3 == 0u) {
             return;
         } else {
@@ -4406,7 +4171,7 @@ void helper_ai_0260ed88(u32 self) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x100f68dcu;
     botw::abi::call<void>(0x030ec7dcu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u),
                           (self + 0xfcu), local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x100f68d4u>("\345\270\260\351\202\204"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -4428,7 +4193,7 @@ void helper_ai_02613460(u32 self) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x100f6d80u;
     botw::abi::call<void>(0x030ec7dcu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u),
                           (self + 0x34u), local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x100f6d78u>("\347\247\273\345\213\225"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -4587,7 +4352,7 @@ void helper_ai_027688a0(void* self, u32 param_b, u32 param_c, u32 param_d, u32 p
         }
         val_16 = val_7;
     } else {
-        const u32 res_8 = virtualCall<u32>(ptr_val_4, 0x0u, 0u);
+        const u32 res_8 = virtualCall<u32>(ptr_val_4, 0x0u, 0u, 0x10488918u);
         u32 val_15 = 0u;
         if (res_8 == 0u) {
             u32 val_11 = param_c;
@@ -4628,7 +4393,7 @@ void helper_ai_0276aa8c(void* self) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104867b8u);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 const u32 res_5 =
@@ -4661,7 +4426,7 @@ u32 helper_ai_02777dac(u32 self, void* param_b) {
         if (param_b == nullptr) {
             return 0u;
         } else {
-            const u32 res_3 = virtualCall<u32>(param_b, 0xcu, 0u);
+            const u32 res_3 = virtualCall<u32>(param_b, 0xcu, 0u, 0x1048ccfcu);
             if (res_3 == 0u) {
                 return 0u;
             } else {
@@ -4690,7 +4455,7 @@ u32 helper_ai_027e1450(void* self) {
     if (ptr_val_4 == nullptr) {
         ptr_val_7 = nullptr;
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867b8u);
         void* ptr_val_6 = ptr_val_4;
         if (!(res_5 != 0u)) {
             ptr_val_6 = nullptr;
@@ -4751,7 +4516,7 @@ void helper_ai_02893d20(u32 self) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x10150434u;
     botw::abi::call<void>(0x030ec7dcu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u),
                           (self + 0x38u), local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x10150440u>("\344\270\255\350\241\214\345\213\225"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -4821,7 +4586,7 @@ u32 helper_ai_028dee80(void* self) {
         }
         u32 val_13 = 0u;
         if (!(ptr_val_4 == nullptr)) {
-            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10487aa0u);
             u32 val_12 = 0u;
             if (!(res_5 == 0u)) {
                 u32 val_11 = 0u;
@@ -4992,7 +4757,7 @@ void helper_ai_032c22b4(u32 self) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x102a7570u;
     botw::abi::call<void>(0x030ec7dcu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u),
                           (self + 0x34u), local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x102a7568u>("\347\247\273\345\213\225"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -5042,7 +4807,7 @@ u32 helper_ai_025435e0(void* self) {
         if (ptr_res_3 == nullptr) {
             return 1u;
         } else {
-            const u32 res_4 = virtualCall<u32>(ptr_res_3, 0x1cu, 0u);
+            const u32 res_4 = virtualCall<u32>(ptr_res_3, 0x1cu, 0u, 0x10486510u);
             if (res_4 == 0u) {
                 return 1u;
             } else {
@@ -5070,13 +4835,15 @@ void helper_ai_0255d108(void* self, u32 param_b) {
         ptr_val_4 = tmp_2;
     }
     if (!(ptr_val_4 == nullptr)) {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864a4u);
         if (!(res_5 == 0u)) {
             if (!(ptr_val_4 == nullptr)) {
                 if (!(static_cast<u32>(fieldAt<be<u32>>(ptr_val_4, 0x394u)) == 0u)) {
-                    const u32 res_7 = botw::abi::call<u32>(0x0370d704u);
+                    const u32 mat_anims = static_cast<u32>(fieldAt<be<u32>>(ptr_val_4, 0x394u));
+                    const u32 res_7 = botw::abi::call<u32>(0x0370d704u, mat_anims, param_b);
                     if (!(res_7 == 0u)) {
-                        botw::abi::call<void>(0x0370dcf8u);
+                        botw::abi::call<void>(0x0370dcf8u, mat_anims, param_b, 0u, 1u, 1u, -1.0f,
+                                              -1.0f);
                     }
                 }
             }
@@ -5175,14 +4942,14 @@ void helper_ai_02693b34(void* self) {
                 const u32 tmp_4 = static_cast<u32>(botw::global_at<be<u32>, 0x1010b2e0u>());
                 fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_4;
                 fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_3;
-                botw::abi::call<void>(0x0370e720u, tmp_1, 1u, 0u, local_buf.ptr());
+                botw::abi::call<void>(0x0370e720u, tmp_1, 1u, 0u, local_buf.ptr(), 0.0f);
                 const u32 tmp_5 = static_cast<u32>(botw::global_at<be<u32>, 0x1010b2e8u>());
                 const u32 tmp_6 = static_cast<u32>(botw::global_at<be<u32>, 0x1010b2ecu>());
                 fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_5;
                 fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = tmp_6;
                 botw::abi::call<void>(0x0370e720u,
                                       static_cast<u32>(fieldAt<be<u32>>(tmp_2, 0x394u)), 1u, 0u,
-                                      (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
+                                      (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), 0.0f);
                 botw::abi::call<void>(0x0370e02cu,
                                       static_cast<u32>(fieldAt<be<u32>>(tmp_2, 0x394u)));
                 botw::abi::call<void>(0x0370de48u,
@@ -5205,7 +4972,7 @@ u32 helper_ai_0275feac(void* self) {
     if (ptr_val_3 == nullptr) {
         ptr_val_6 = nullptr;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104864a4u);
         void* ptr_val_5 = ptr_val_3;
         if (!(res_4 != 0u)) {
             ptr_val_5 = nullptr;
@@ -5242,7 +5009,7 @@ void helper_ai_028f8df0(void* self, u32 param_b) {
     if (ptr_val_2 == nullptr) {
         ptr_val_5 = nullptr;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104867b8u);
         void* ptr_val_4 = ptr_val_2;
         if (!(res_3 != 0u)) {
             ptr_val_4 = nullptr;
@@ -5274,7 +5041,7 @@ u32 helper_ai_02524378(void* self) {
     if (ptr_val_2 == nullptr) {
         return 0u;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104864bcu);
         if (res_3 == 0u) {
             return 0u;
         } else {
@@ -5323,44 +5090,18 @@ void helper_ai_027a4150(void* self) {
 }
 
 void helper_ai_02842120(void* self) {
-    botw::GuestLocal<LocalStorage<0x1cu>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_2);
-    const u32 tmp_4 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
-    const f32 ftmp_5 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_5);
-    const u32 tmp_7 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x4u));
-    const f32 ftmp_8 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_8);
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x10u) = tmp_7;
-    fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = tmp_4;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x14u) = tmp_10;
-    auto* ptr_res_11 = botw::abi::call<void*>(0x02b62a40u);
-    if (!(!(static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(static_cast<f32>(
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) -
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_11, 0x0u))))) *
-                  static_cast<f64>(static_cast<f32>(
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) -
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_11, 0x0u)))))) +
-                 static_cast<f64>(static_cast<f32>(
-                     static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) -
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_11, 0x8u))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) -
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                             ptr_res_11, 0x8u)))))))))) > static_cast<f64>(0.0f)))) {
-    }
+    const void* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const f32 actor_x = fieldAt<be<f32>>(actor, 0x204u);
+    const f32 actor_z = fieldAt<be<f32>>(actor, 0x224u);
+    const auto* target = botw::abi::call<const sead::Vector3f*>(0x02b62a40u);
+    const f32 x = actor_x - target->x;
+    const f32 z = actor_z - target->z;
+    const f32 sq_distance = std::fma(x, x, z * z);
+    const f32 distance = (sq_distance > 0.0f ? invSqrt(sq_distance) : 0.0f) * sq_distance;
     botw::abi::call<void>(
         0x03713060u,
-        static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)), 0x10u);
-    return;
+        static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)), 0x10u,
+        distance, 0x0u);
 }
 
 u32 helper_ai_0287f870(void* self, u32 param_b, u32 param_c, f32 fparam_1) {
@@ -5370,7 +5111,7 @@ u32 helper_ai_0287f870(void* self, u32 param_b, u32 param_c, f32 fparam_1) {
     if (res_1 == 0u) {
         return 0u;
     } else {
-        botw::abi::call<void>(0x034677b0u, res_1, local_buf.ptr(), param_c, param_b);
+        botw::abi::call<void>(0x034677b0u, res_1, local_buf.ptr(), param_c, param_b, fparam_1);
         const u32 res_2 = botw::abi::call<u32>(0x03473414u, local_buf.ptr());
         botw::abi::call<void>(0x0347339cu, local_buf.ptr(), 2u);
         if (res_2 == 0u) {
@@ -5389,7 +5130,7 @@ u32 helper_ai_02885f78(void* self, u32 param_b) {
             return 1u;
         } else {
             botw::abi::call<void>(0x034677b0u, res_1, local_buf.ptr(),
-                                  (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), param_b);
+                                  (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), param_b, 0.5f);
             const u32 res_2 = botw::abi::call<u32>(0x03473414u, local_buf.ptr());
             botw::abi::call<void>(0x0347339cu, local_buf.ptr(), 2u);
             if (res_2 == 0u) {
@@ -5409,7 +5150,8 @@ u32 helper_ai_02885f78(void* self, u32 param_b) {
                 return 1u;
             } else {
                 botw::abi::call<void>(0x034677b0u, res_4, local_buf.ptr(),
-                                      (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), param_b);
+                                      (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), param_b,
+                                      0.5f);
                 const u32 res_5 = botw::abi::call<u32>(0x03473414u, local_buf.ptr());
                 botw::abi::call<void>(0x0347339cu, local_buf.ptr(), 2u);
                 if (res_5 == 0u) {
@@ -5423,8 +5165,8 @@ u32 helper_ai_02885f78(void* self, u32 param_b) {
 }
 
 u32 helper_ai_028e8fd4(void* self) {
-    const u32 res_1 =
-        botw::abi::call<u32>(0x029534d8u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    const u32 res_1 = botw::abi::call<u32>(
+        0x029534d8u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x13u, 0x0u, 0x0u, 0x0u);
     if (res_1 != 0u) {
         return 1u;
     } else {
@@ -5438,7 +5180,7 @@ u32 helper_ai_028e8fd4(void* self) {
         if (ptr_val_4 == nullptr) {
             return 0u;
         } else {
-            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867b8u);
             if (res_5 == 0u) {
                 return 0u;
             } else {
@@ -5467,7 +5209,7 @@ void helper_ai_024c83b8(void* self) {
     if (ptr_res_1 == nullptr) {
         ptr_val_5 = nullptr;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u, 0x10486510u);
         void* ptr_val_4 = ptr_res_1;
         if (!(res_3 != 0u)) {
             ptr_val_4 = nullptr;
@@ -5494,7 +5236,7 @@ u32 helper_ai_0253e4ec(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864a4u);
         if (res_5 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -5523,7 +5265,7 @@ u32 helper_ai_0255d1d8(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864a4u);
         if (res_5 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -5547,7 +5289,7 @@ f32 helper_ai_0258de50(u32 self, void* param_b, void* param_c) {
     if (res_1 == 0u) {
         return 3.40282347e+38f;
     } else {
-        auto* ptr_res_2 = botw::abi::call<void*>(0x03bc5be0u, res_1);
+        auto* ptr_res_2 = botw::abi::call<void*>(0x03bc5be0u, res_1, 0x0u);
         if (ptr_res_2 != nullptr) {
             const u32 tmp_3 = static_cast<u32>(fieldAt<be<u32>>(param_b, 0x8u));
             const f32 ftmp_4 = static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x10cu));
@@ -5567,7 +5309,9 @@ f32 helper_ai_0258de50(u32 self, void* param_b, void* param_c) {
             const u32 tmp_14 = static_cast<u32>(fieldAt<be<u32>>(param_c, 0x4u));
             fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_9);
             fieldAt<be<u32>>(local_buf.ptr(), 0x20u) = tmp_14;
-            const f32 fres_15 = botw::abi::call<f32>(0x030c4a0cu);
+            const f32 fres_15 = botw::abi::call<f32>(0x030c4a0cu, local_buf.ptr(),
+                                                     reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u,
+                                                     reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu);
             return fres_15;
         } else {
             return 3.40282347e+38f;
@@ -5590,7 +5334,7 @@ void helper_ai_0272fa60(u32 self, u32 param_b) {
         val_3 = val_2;
     }
     if (val_3 != 0u) {
-        aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+        aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                          rodataStr<0x1011f8b8u>("\343\202\252\343\203\263"), nullptr);
     } else {
         u32 val_6 = 0u;
@@ -5607,7 +5351,7 @@ void helper_ai_0272fa60(u32 self, u32 param_b) {
             val_6 = val_5;
         }
         if (!(val_6 == 0u)) {
-            aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+            aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                              rodataStr<0x1011f8b0u>("\343\202\252\343\203\225"), nullptr);
         }
     }
@@ -5625,7 +5369,7 @@ u32 helper_ai_02760148(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864a4u);
         if (res_5 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -5967,7 +5711,7 @@ u32 helper_ai_032776b0(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864bcu);
         if (res_5 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -5996,7 +5740,7 @@ u32 helper_ai_03277778(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864bcu);
         if (res_5 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -6025,7 +5769,7 @@ u32 helper_ai_03277f04(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864bcu);
         if (res_5 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -6054,7 +5798,7 @@ u32 helper_ai_03278e34(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864bcu);
         if (res_5 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -6083,7 +5827,7 @@ u32 helper_ai_03278fa0(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864bcu);
         if (res_5 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -6112,7 +5856,7 @@ u32 helper_ai_0327de88(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864bcu);
         if (res_5 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -6141,7 +5885,7 @@ u32 helper_ai_0327e268(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864bcu);
         if (res_5 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -6170,7 +5914,7 @@ u32 helper_ai_0327e330(void* self) {
     if (ptr_val_4 == nullptr) {
         return (1u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864bcu);
         if (res_5 == 0u) {
             return (1u & 0xffu);
         } else {
@@ -6190,45 +5934,13 @@ u32 helper_ai_0327e330(void* self) {
     }
 }
 
-void helper_ai_024d7420(void* self) {
-    botw::GuestLocal<LocalStorage<0x1cu>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    auto* ptr_res_2 = botw::abi::call<void*>(0x0294e940u, rawPtr(fieldAt<gptr<void>>(self, 0x0u)));
-    const f32 ftmp_3 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_3);
-    const f32 ftmp_5 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_5);
-    const f32 ftmp_7 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_7);
-    const u32 tmp_9 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_2, 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_9;
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_2, 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_10;
-    const u32 tmp_11 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_2, 0x8u));
-    const f32 ftmp_12 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu));
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_11;
-    const f32 ftmp_14 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) -
-        static_cast<f64>(ftmp_7));
-    const f32 ftmp_18 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) -
-        static_cast<f64>(ftmp_12));
-    const f32 ftmp_19 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) -
-        static_cast<f64>(ftmp_13));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_18);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_19);
-    const f32 ftmp_20 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_14);
-    if (!(!(static_cast<f64>(
-                static_cast<f32>(((static_cast<f64>(ftmp_20) * static_cast<f64>(ftmp_20)) +
-                                  static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_14) *
-                                                                    static_cast<f64>(ftmp_14)))))) >
-            static_cast<f64>(0.0f)))) {
-    }
-    return;
+f32 helper_ai_024d7420(void* self) {
+    const void* const actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const auto* const target = botw::abi::call<const sead::Vector3f*>(0x0294e940u, actor);
+    const f32 x = target->x - fieldAt<be<f32>>(actor, 0x204u);
+    const f32 z = target->z - fieldAt<be<f32>>(actor, 0x224u);
+    const f32 length_squared = std::fmaf(x, x, z * z);
+    return length_squared > 0.0f ? length_squared * invSqrt(length_squared) : length_squared;
 }
 
 void helper_ai_02527de0(void* self) {
@@ -6241,7 +5953,7 @@ void helper_ai_02527de0(void* self) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104864a4u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 fieldAt<u8>(ptr_val_2, 0x98cu) = static_cast<u8>(1u);
@@ -6264,7 +5976,7 @@ void helper_ai_0253e3e4(void* self) {
         ptr_val_4 = tmp_2;
     }
     if (!(ptr_val_4 == nullptr)) {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864a4u);
         if (!(res_5 == 0u)) {
             if (!(ptr_val_4 == nullptr)) {
                 const u32 res_6 = virtualCall<u32>(ptr_val_4, 0xe8u, 213u);
@@ -6370,14 +6082,14 @@ u32 helper_ai_02568c74(void* self) {
     const u32 res_1 =
         botw::abi::call<u32>(0x037b82e8u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
     if (res_1 == 0u) {
-        const u32 res_2 = botw::abi::call<u32>(0x027f802cu);
+        const u32 res_2 = botw::abi::call<u32>(0x027f802cu, self);
         return res_2;
     } else {
         auto* child_3 = reinterpret_cast<const ksys::act::ai::Ai*>(self)->vcallGetCurrentChild();
         const bool flag_4 =
             aiIsChildFinished(reinterpret_cast<const ksys::act::ai::ActionBase*>(child_3));
         if (!flag_4) {
-            const u32 res_5 = botw::abi::call<u32>(0x027f802cu);
+            const u32 res_5 = botw::abi::call<u32>(0x027f802cu, self);
             return res_5;
         } else {
             botw::abi::call<void>(0x02568a2cu, self);
@@ -6385,7 +6097,7 @@ u32 helper_ai_02568c74(void* self) {
             fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 4u;
             if (((~((tmp_6 & 0x10u) + 0xffffffffu)) + (tmp_6 & 0x10u) +
                  ((static_cast<u64>((tmp_6 & 0x10u)) + 0xffffffffull) >> 32)) == 0u) {
-                const u32 res_7 = botw::abi::call<u32>(0x027f802cu);
+                const u32 res_7 = botw::abi::call<u32>(0x027f802cu, self);
                 return res_7;
             } else {
                 return 1u;
@@ -6405,7 +6117,7 @@ u32 helper_ai_0257d554(void* self) {
     if (ptr_val_4 == nullptr) {
         return 0u;
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867c0u);
         if (res_5 == 0u) {
             return 0u;
         } else {
@@ -6435,7 +6147,7 @@ void helper_ai_025835dc(u32 self, f32 fparam_1) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x100e50fcu;
     botw::abi::call<void>(0x030ec75cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u),
                           local_buf.ptr(), 0xffffffffu, static_cast<f32>(fparam_1));
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x100e50f4u>("\347\247\273\345\213\225"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -6453,7 +6165,7 @@ void helper_ai_02583e44(u32 self, f32 fparam_1) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x100e52a4u;
     botw::abi::call<void>(0x030ec75cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u),
                           local_buf.ptr(), 0xffffffffu, static_cast<f32>(fparam_1));
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x100e529cu>("\347\247\273\345\213\225"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -6475,7 +6187,7 @@ u32 helper_ai_025a2c7c(void* self) {
         if (ptr_val_4 == nullptr) {
             ptr_val_7 = nullptr;
         } else {
-            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867b8u);
             void* ptr_val_6 = ptr_val_4;
             if (!(res_5 != 0u)) {
                 ptr_val_6 = nullptr;
@@ -6506,13 +6218,13 @@ u32 helper_ai_026acc1c(void* self) {
     if (ptr_res_1 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x10485cdcu);
         if (res_3 == 0u) {
             return (0u & 0xffu);
         } else {
             u32 val_6 = 0u;
             if (!(ptr_res_1 == nullptr)) {
-                const u32 res_4 = botw::abi::call<u32>(0x02c19808u);
+                const u32 res_4 = botw::abi::call<u32>(0x02c19808u, ptr_res_1);
                 u32 val_5 = 0u;
                 if (!(res_4 == 0u)) {
                     val_5 = 1u;
@@ -6535,17 +6247,19 @@ u32 helper_ai_0271f6f4(void* self) {
     if (ptr_val_2 == nullptr) {
         return 0u;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x10488f38u);
         if (res_3 == 0u) {
             return 0u;
         } else {
             if (ptr_val_2 == nullptr) {
                 return 0u;
             } else {
-                const u32 res_4 =
-                    botw::abi::call<u32>(0x0247619cu, ptr_val_2,
-                                         static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(
-                                             rawPtr(fieldAt<gptr<void>>(self, 0x30u)), 0x0u))));
+                const u32 res_4 = botw::abi::call<u32>(
+                    0x0247619cu, ptr_val_2,
+                    static_cast<f32>(static_cast<f32>(
+                        fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x30u)), 0x0u))),
+                    (reinterpret_cast<u8*>(self) + 0x34u), (reinterpret_cast<u8*>(self) + 0x3cu),
+                    (reinterpret_cast<u8*>(self) + 0x44u), (reinterpret_cast<u8*>(self) + 0x4cu));
                 return res_4;
             }
         }
@@ -6561,7 +6275,7 @@ void helper_ai_02735c44(void* self) {
             botw::global_at<be<u32>, 0x10486254u>() = 1u;
             botw::global_at<be<u32>, 0x10486510u>() = 0x101207ecu;
         }
-        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u, 0x10486510u);
         if (!(res_3 == 0u)) {
             if (!(ptr_res_1 == nullptr)) {
                 virtualCall<void>(ptr_res_1, 0x1cu, 10u, 4u, (reinterpret_cast<u8*>(self) + 0x24u));
@@ -6582,17 +6296,19 @@ u32 helper_ai_028c5c14(void* self) {
     if (ptr_val_2 == nullptr) {
         return 0u;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x10487aa0u);
         if (res_3 == 0u) {
             return 0u;
         } else {
             if (ptr_val_2 == nullptr) {
                 return 0u;
             } else {
-                const u32 res_4 =
-                    botw::abi::call<u32>(0x02487be0u, ptr_val_2,
-                                         static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(
-                                             rawPtr(fieldAt<gptr<void>>(self, 0x3cu)), 0x0u))));
+                const u32 res_4 = botw::abi::call<u32>(
+                    0x02487be0u, ptr_val_2,
+                    static_cast<f32>(static_cast<f32>(
+                        fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x3cu)), 0x0u))),
+                    (reinterpret_cast<u8*>(self) + 0x48u), (reinterpret_cast<u8*>(self) + 0x50u),
+                    (reinterpret_cast<u8*>(self) + 0x58u), 0x1u);
                 return res_4;
             }
         }
@@ -6618,7 +6334,9 @@ u32 helper_ai_0296927c(void* self) {
         fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_10);
         const f32 ftmp_18 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x3cu));
         fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_18);
-        const f32 fres_24 = botw::abi::call<f32>(0x04211114u);
+        const f32 fres_24 = botw::abi::call<f32>(
+            0x04211114u,
+            dotProduct((reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), local_buf.ptr()));
         if (static_cast<f64>(fres_24) < static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
                                             rawPtr(fieldAt<gptr<void>>(self, 0x20u)), 0x0u)))) {
             return 1u;
@@ -6667,7 +6385,7 @@ void helper_ai_025ebfcc(void* self, u32 param_b) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104867b8u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 botw::abi::call<void>(0x0201975cu, ptr_val_2,
@@ -6676,7 +6394,7 @@ void helper_ai_025ebfcc(void* self, u32 param_b) {
             }
         }
     }
-    botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(self) + 0x3cu), param_b);
+    botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(self) + 0x3cu), param_b, 0x0u);
     return;
 }
 
@@ -6708,7 +6426,7 @@ void helper_ai_02670d08(void* self) {
             botw::global_at<be<u32>, 0x10486254u>() = 1u;
             botw::global_at<be<u32>, 0x10486510u>() = 0x10105864u;
         }
-        const u32 res_2 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u);
+        const u32 res_2 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u, 0x10486510u);
         if (!(res_2 == 0u)) {
             if (!(ptr_res_1 == nullptr)) {
                 virtualCall<void>(ptr_res_1, 0x1cu, 10u, 4u, (reinterpret_cast<u8*>(self) + 0x24u));
@@ -6780,7 +6498,7 @@ void helper_ai_026fcd20(void* self, u32 param_b) {
     if (ptr_val_4 == nullptr) {
         return;
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864ccu);
         if (res_5 == 0u) {
             return;
         } else {
@@ -6812,7 +6530,7 @@ void helper_ai_0270f0d4(void* self, u32 param_b) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104867b8u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 botw::abi::call<void>(0x0201975cu, ptr_val_2,
@@ -6821,7 +6539,7 @@ void helper_ai_0270f0d4(void* self, u32 param_b) {
             }
         }
     }
-    botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(self) + 0x8cu), param_b);
+    botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(self) + 0x8cu), param_b, 0x0u);
     return;
 }
 
@@ -6855,7 +6573,7 @@ u32 helper_ai_02883894(void* self) {
     if (ptr_val_2 == nullptr) {
         return 0u;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x1048a3b0u);
         if (res_3 == 0u) {
             return 0u;
         } else {
@@ -6885,7 +6603,7 @@ void helper_ai_028c24ec(void* self, u32 param_b) {
     if (ptr_val_3 == nullptr) {
         return;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10487aa0u);
         if (res_4 == 0u) {
             return;
         } else {
@@ -6919,7 +6637,7 @@ void helper_ai_028ddbe4(void* self, u32 param_b) {
     if (ptr_val_3 == nullptr) {
         return;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10487aa0u);
         if (res_4 == 0u) {
             return;
         } else {
@@ -6951,7 +6669,7 @@ void helper_ai_029495e4(void* self, u32 param_b) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104867b8u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 botw::abi::call<void>(0x0201975cu, ptr_val_2,
@@ -6960,7 +6678,7 @@ void helper_ai_029495e4(void* self, u32 param_b) {
             }
         }
     }
-    botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(self) + 0x74u), param_b);
+    botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(self) + 0x74u), param_b, 0x0u);
     return;
 }
 
@@ -6973,7 +6691,7 @@ u32 helper_ai_02d33ce4(void* self) {
     if (ptr_res_1 == nullptr) {
         return 0u;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u, 0x10490518u);
         if (res_4 == 0u) {
             return 0u;
         } else {
@@ -7030,7 +6748,7 @@ void helper_ai_024f3a30(void* self) {
         botw::global_at<be<u32>, 0x104864acu>() = 0x100cecc8u;
     }
     if (!(ptr_res_1 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0x1cu, 0u, 0x104864acu);
         if (!(res_3 == 0u)) {
             if (!(ptr_res_1 == nullptr)) {
                 const u32 tmp_5 = (static_cast<u32>(fieldAt<u8>(ptr_res_1, 0x48u)) & 0xf0u);
@@ -7080,7 +6798,7 @@ u32 helper_ai_02526a04(void* self) {
     if (ptr_val_2 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104864a4u);
         if (res_3 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -7109,7 +6827,7 @@ u32 helper_ai_02526b5c(void* self) {
     if (ptr_val_2 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104864a4u);
         if (res_3 == 0u) {
             return (0u & 0xffu);
         } else {
@@ -7136,7 +6854,7 @@ void helper_ai_0253e2b8(void* self) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104864a4u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 if (!(rawPtr(fieldAt<gptr<void>>(ptr_val_2, 0x970u)) == nullptr)) {

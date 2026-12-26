@@ -247,8 +247,9 @@ void helper_onPreDeleteNPCTravel_027d0054(ksys::act::ai::Ai* self) {
                                                rawPtr(fieldAt<gptr<void>>(self, 0xccu)), 0x0u)),
                                            0x4u)))) {
                     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x8000076u;
-                    botw::abi::call<void>(0x03799f3cu,
-                                          static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+                    botw::abi::call<void>(
+                        0x03799f3cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                        (reinterpret_cast<u8*>(self) + 0xc0u), local_buf.ptr(), 0x0u, 0x1u);
                     if (!(static_cast<u32>(fieldAt<be<u32>>(self, 0x54u)) == 0)) {
                         fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x54u)), 0xb34u) =
                             (static_cast<u32>(fieldAt<be<u32>>(
@@ -995,8 +996,8 @@ void dtor_SiteBossRoot_028c5388(ksys::act::ai::Ai* self, u32 delete_flags) {
     if (self != 0) {
         fieldAt<be<u32>>(self, 0xcu) = 0x101582ecu;
         botw::abi::call<void>(0x028c51f0u, self);
-        const u32 res =
-            botw::abi::call<u32>(0x03394870u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        const u32 res = botw::abi::call<u32>(
+            0x03394870u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0xd459613au);
         if (res != 0) {
             if (!(fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(self, 0x60u)), 0x0u) ==
                   botw::global_at<u8, 0x10263a00u>())) {
@@ -1059,8 +1060,8 @@ void enter_SpearWeaponSelect_028eb260(ksys::act::ai::Ai* self,
 void dtor_StalEnemyRoot_028f099c(ksys::act::ai::Ai* self, u32 delete_flags) {
     if (self != 0) {
         fieldAt<be<u32>>(self, 0xcu) = 0x1015da6cu;
-        botw::abi::call<void>(0x02b5bed0u);
-        botw::abi::call<void>(0x02b5bed8u);
+        botw::abi::call<void>(0x02b5bed0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        botw::abi::call<void>(0x02b5bed8u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
         if (!(static_cast<u32>(fieldAt<be<u32>>(self, 0x6cu)) == 0)) {
             if (!(static_cast<const void*>(rawPtr(
                       fieldAt<gptr<void>>(rawPtr(fieldAt<gptr<void>>(self, 0x6cu)), 0x0u))) !=
@@ -1261,17 +1262,20 @@ void calc_StraightMove_0290411c(ksys::act::ai::Ai* self) {
 }
 
 void enter_SwitchTimer_02915ee0(ksys::act::ai::Ai* self, ksys::act::ai::InlineParamPack* params) {
-    const u32 res = botw::abi::call<u32>(0x0339a0d8u);
+    const u32 res =
+        botw::abi::call<u32>(0x0339a0d8u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     if (res != 0) {
         botw::abi::call<void>(0x02915ea8u, self);
         return;
     } else {
-        const u32 res_2 = botw::abi::call<u32>(0x0339a0e0u);
+        const u32 res_2 =
+            botw::abi::call<u32>(0x0339a0e0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
         if (res_2 == 0) {
             botw::abi::call<void>(0x02915ec4u, self);
             return;
         } else {
-            const u32 res_3 = botw::abi::call<u32>(0x0339a0d0u);
+            const u32 res_3 =
+                botw::abi::call<u32>(0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
             if (res_3 == 0) {
                 botw::abi::call<void>(0x02915ec4u, self);
                 return;
@@ -1348,7 +1352,8 @@ void enter_TowingPlayer_0293ad70(ksys::act::ai::Ai* self, ksys::act::ai::InlineP
         static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x88u)), 0x0u));
     auto* res = botw::abi::call<void*>(
         0x034bcbbcu,
-        static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x3a0u)));
+        static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x3a0u)),
+        (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
     if (res != 0) {
         u32 phi_2 = 0u;
         if (static_cast<u32>(fieldAt<be<u32>>(res, 0xcu)) == 0) {
@@ -1367,7 +1372,7 @@ void enter_TowingPlayer_0293ad70(ksys::act::ai::Ai* self, ksys::act::ai::InlineP
         botw::abi::call<void>(0x03171e9cu, static_cast<u32>(fieldAt<be<u32>>(
                                                rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x3d0u)));
     }
-    botw::abi::call<void>(0x0293826cu, self);
+    botw::abi::call<void>(0x0293826cu, self, params);
     return;
 }
 
@@ -1398,7 +1403,8 @@ void dtor_TreasureBox_0293bf24(ksys::act::ai::Ai* self, u32 delete_flags) {
 
 void enter_TreasureBoxRoot_0293e5dc(ksys::act::ai::Ai* self,
                                     ksys::act::ai::InlineParamPack* params) {
-    const u32 res = botw::abi::call<u32>(0x0339a0d8u);
+    const u32 res =
+        botw::abi::call<u32>(0x0339a0d8u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     const u32 res_2 =
         botw::abi::call<u32>(0x0379a9acu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     u32 phi_5 = 0u;
@@ -1407,7 +1413,8 @@ void enter_TreasureBoxRoot_0293e5dc(ksys::act::ai::Ai* self,
     } else {
         const u32 res_3 = botw::abi::call<u32>(
             0x0313abccu,
-            static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x4fcu)));
+            static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x4fcu)),
+            0x11u);
         phi_5 = res_3;
     }
     if (!(static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0xf4u)) ==
@@ -1684,7 +1691,8 @@ void dtor_WolfLinkAmiibo_0298aad4(ksys::act::ai::Ai* self, u32 delete_flags) {
         fieldAt<be<u32>>(self, 0xcu) = 0x10174e4cu;
         if (!(static_cast<u32>(fieldAt<be<u32>>(self, 0x3cu)) == 0)) {
             botw::abi::call<void>(0x03479bc8u,
-                                  static_cast<u32>(botw::global_at<be<u32>, 0x1046fe50u>()));
+                                  static_cast<u32>(botw::global_at<be<u32>, 0x1046fe50u>()),
+                                  static_cast<u32>(fieldAt<be<u32>>(self, 0x3cu)));
         }
         botw::abi::call<void>(0x037b7d90u, self, 0x0u);
         if (!((delete_flags & 0x1u) == 0)) {

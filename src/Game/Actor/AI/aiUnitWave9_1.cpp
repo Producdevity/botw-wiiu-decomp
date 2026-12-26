@@ -16,21 +16,24 @@ void helper_ai_028ad2dc(void* self) {
         if (static_cast<s32>(tmp_2) == -1) {
             botw::abi::call<void>(0x031f9dc0u, local_buf.ptr(), 0u);
             fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = 0x8000057u;
-            botw::abi::call<void>(0x030e0414u, local_buf.ptr());
-            botw::abi::call<void>(0x03799f3cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+            const u32 msg_9 = botw::abi::call<u32>(0x030e0414u, local_buf.ptr());
+            botw::abi::call<void>(0x03799f3cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                  msg_9, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
+                                  (reinterpret_cast<u8*>(self) + 0x2cu), 1u);
             botw::abi::call<void>(0x031f9d70u, local_buf.ptr(), 2u);
         } else {
             const u32 res_4 =
                 botw::abi::call<u32>(0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x48u)));
             auto* ptr_res_5 =
                 botw::abi::call<void*>(0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x48u)),
-                                       static_cast<u32>(fieldAt<be<u32>>(self, 0x4cu)));
+                                       static_cast<u32>(fieldAt<be<u32>>(self, 0x4cu)),
+                                       static_cast<u32>(fieldAt<u8>(self, 0x50u)));
             if (!(ptr_res_5 == nullptr)) {
                 if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                     botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
                     botw::global_at<be<u32>, 0x10485cdcu>() = 0x101550acu;
                 }
-                const u32 res_7 = virtualCall<u32>(ptr_res_5, 0xe8u, 0u);
+                const u32 res_7 = virtualCall<u32>(ptr_res_5, 0xe8u, 0u, 0x10485cdcu);
                 void* ptr_val_8 = ptr_res_5;
                 if (!(res_7 != 0u)) {
                     ptr_val_8 = nullptr;
@@ -39,20 +42,24 @@ void helper_ai_028ad2dc(void* self) {
             }
             if (res_4 == 0u) {
                 fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = 0x8000057u;
-                botw::abi::call<void>(0x030e0414u, local_buf.ptr());
-                botw::abi::call<void>(0x03799f3cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+                const u32 msg_10 = botw::abi::call<u32>(0x030e0414u, local_buf.ptr());
+                botw::abi::call<void>(0x03799f3cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                      msg_10, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
+                                      (reinterpret_cast<u8*>(self) + 0x2cu), 1u);
                 botw::abi::call<void>(0x031f9d70u, local_buf.ptr(), 2u);
             } else {
                 botw::abi::call<void>(0x030bb69cu, res_4);
                 fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = 0x8000057u;
-                botw::abi::call<void>(0x030e0414u, local_buf.ptr());
-                botw::abi::call<void>(0x03799f3cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+                const u32 msg_11 = botw::abi::call<u32>(0x030e0414u, local_buf.ptr());
+                botw::abi::call<void>(0x03799f3cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                      msg_11, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
+                                      (reinterpret_cast<u8*>(self) + 0x2cu), 1u);
                 botw::abi::call<void>(0x031f9d70u, local_buf.ptr(), 2u);
             }
         }
     }
-    const u32 res_11 = botw::abi::call<u32>(0x028ad288u, self);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(res_11),
+    const u32 res_11 = botw::abi::call<u32>(0x028ad288u, self, 0x1u);
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(res_11),
                      rodataStr<0x10155118u>("\347\240\264\345\243\212"), nullptr);
     return;
 }

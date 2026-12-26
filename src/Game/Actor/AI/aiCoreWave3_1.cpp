@@ -775,7 +775,7 @@ void dtor_EnemyRoot_025e7324(ksys::act::ai::Ai* self, u32 delete_flags) {
 }
 
 void leave_EnemyTimelineAI_025fa15c(ksys::act::ai::Ai* self) {
-    botw::abi::call<void>(0x03277200u);
+    botw::abi::call<void>(0x03277200u, self);
     if (!(static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x38cu)) ==
           0)) {
         botw::abi::call<void>(
@@ -1160,7 +1160,7 @@ void dtor_GuardianBeamAttack_02676640(ksys::act::ai::Ai* self, u32 delete_flags)
 
 void enter_GuardianChase_02679514(ksys::act::ai::Ai* self, ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x02674a80u);
-    const u32 res = botw::abi::call<u32>(0x02674e78u);
+    const u32 res = botw::abi::call<u32>(0x02674e78u, self);
     u32 phi_2 = 0u;
     if (res == 0) {
         phi_2 = 0x10106e68u;

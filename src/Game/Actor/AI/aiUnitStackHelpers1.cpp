@@ -158,27 +158,12 @@ void helperStack_AnimalRangeKeepMove_024d75cc(void* self) {
 }
 
 f32 helperStack_AnimalRangeKeepMoveWithLOS_024d86a8(void* self) {
-    botw::GuestLocal<LocalStorage<0x18u>> local_buf;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x64u)), 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x64u)), 0x214u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0xcu) =
-        static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x64u)), 0x224u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x10u) =
-        static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x14u) =
-        static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u));
-    return (((static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x64u)), 0x850u)) -
-              static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-             (static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x64u)), 0x850u)) -
-              static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-            ((static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x64u)), 0x858u)) -
-              static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-             (static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x64u)), 0x858u)) -
-              static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))));
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x64u));
+    const f32 dx = static_cast<f32>(fieldAt<be<f32>>(actor, 0x850u)) -
+                   static_cast<f32>(fieldAt<be<f32>>(actor, 0x204u));
+    const f32 dz = static_cast<f32>(fieldAt<be<f32>>(actor, 0x858u)) -
+                   static_cast<f32>(fieldAt<be<f32>>(actor, 0x224u));
+    return std::fma(dx, dx, dz * dz);
 }
 
 void helperStack_AnimalRangeKeepMoveWithLOS_024d8f3c(void* self) {

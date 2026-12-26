@@ -192,7 +192,7 @@ void helper_SiteBossSpearAttackRoot_028d23c8(void* self, void* param_b) {
 }
 
 void helper_SiteBossSpearLifeSelector_028d7bb4(u32 self, u32 param_b) {
-    botw::abi::call<void>(0x03c6fe08u);
+    botw::abi::call<void>(0x03c6fe08u, param_b, self, self);
 }
 
 void helper_SiteBossSpearLifeSelector_028d7d60(u32 self) {
@@ -215,12 +215,12 @@ void helper_SiteBossSpearLifeSelector_028d80b8(u32 self) {
 }
 
 u32 helper_SiteBossSpearLifeSelector_028d8178(u32 self, u32 param_b) {
-    botw::abi::call<void>(0x03c6fe5cu);
+    botw::abi::call<void>(0x03c6fe5cu, param_b, self);
     return self;
 }
 
 u32 helper_SiteBossSpearLifeSelector_028d81b0(u32 self, u32 param_b) {
-    const u32 res = botw::abi::call<u32>(0x03c6ff74u);
+    const u32 res = botw::abi::call<u32>(0x03c6ff74u, param_b, self);
     return (((res ^ 0x1u) == 0u ? 32u : static_cast<u32>(__builtin_clz((res ^ 0x1u)))) >> 0x5u);
 }
 
@@ -271,7 +271,8 @@ void helper_SiteBossSwordIronPileRoot_028e13a4(void* self) {
 void helper_SiteBossSwordIronPileRoot_028e17d8(void* self) {
     const u32 res = botw::abi::call<u32>(0x0383f578u, (reinterpret_cast<u8*>(self) + 0x80u), 0x1u);
     if (res == 0) {
-        botw::abi::call<void>(0x0383e968u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        botw::abi::call<void>(0x0383e968u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                              0x1015ad08u, 0x1u, (reinterpret_cast<u8*>(self) + 0x80u));
     }
 }
 
@@ -346,8 +347,10 @@ void helper_StalEnemyRoot_028f236c(void* self) {
                                   static_cast<u32>(fieldAt<be<u32>>(
                                       rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x38cu)));
         }
-        botw::abi::call<void>(0x0317f94cu, static_cast<u32>(fieldAt<be<u32>>(
-                                               rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x38cu)));
+        botw::abi::call<void>(
+            0x0317f94cu,
+            static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x38cu)),
+            1.0f);
     }
     botw::abi::call<void>(0x037b8284u, self, rodataStr<0x1015d844u>("\xe9\x80\x9a\xe5\xb8\xb8"),
                           0x0u);
@@ -382,17 +385,15 @@ void helper_StalEnemyRoot_028f2cac(void* self) {
         static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x38cu)));
 }
 
-void helper_StalEnemyRoot_028f5854(void* self, void* param_b) {
-    if (self != 0) {
-        fieldAt<gptr<void>>(self, 0x0u) = param_b;
-        fieldAt<be<u32>>(self, 0x4u) = 0x10263910u;
-    } else {
-        auto* res = botw::abi::call<void*>(0x0308e578u, 0x8u);
-        if (res != 0) {
-            fieldAt<gptr<void>>(res, 0x0u) = param_b;
-            fieldAt<be<u32>>(res, 0x4u) = 0x10263910u;
-        }
+void* helper_StalEnemyRoot_028f5854(void* self, void* param_b) {
+    if (self == nullptr) {
+        self = botw::abi::call<void*>(0x0308e578u, 0x8u);
+        if (self == nullptr)
+            return nullptr;
     }
+    fieldAt<gptr<void>>(self, 0x0u) = param_b;
+    fieldAt<be<u32>>(self, 0x4u) = 0x10263910u;
+    return self;
 }
 
 u32 helper_StalEnemySleep_028f655c(void* self) {
@@ -564,14 +565,20 @@ void helper_StalPartNormal_028fd00c(void* self) {
 
 void helper_StalPartNormal_028fd050(void* self, u32 param_b) {
     if (param_b == 0) {
-        botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-        botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-        botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        aiCallWithName<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                             rodataStr<0x1015eca0u>("UsePick"));
+        aiCallWithName<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                             rodataStr<0x1015ecb4u>("NoticeDo"));
+        aiCallWithName<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                             rodataStr<0x1015eca8u>("NameBalloon"));
         return;
     } else {
-        botw::abi::call<void>(0x0339bd18u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-        botw::abi::call<void>(0x0339bd18u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-        botw::abi::call<void>(0x0339bd18u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        aiCallWithName<void>(0x0339bd18u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                             rodataStr<0x1015eca0u>("UsePick"));
+        aiCallWithName<void>(0x0339bd18u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                             rodataStr<0x1015ecb4u>("NoticeDo"));
+        aiCallWithName<void>(0x0339bd18u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                             rodataStr<0x1015eca8u>("NameBalloon"));
         return;
     }
 }
@@ -1249,14 +1256,15 @@ void helper_Towing_029384a4(void* self) {
     virtualCall<void>(self, 0xcu, 37u);
 }
 
-void helper_Towing_0293a084(void* self) {
-    botw::abi::call<void>(0x0379253cu, (reinterpret_cast<u8*>(self) + 0x50u),
-                          (static_cast<f32>(botw::global_at<be<f32>, 0x1046342cu>()) -
-                           static_cast<f32>(botw::global_at<be<f32>, 0x10463430u>())));
+u32 helper_Towing_0293a084(void* self) {
+    return botw::abi::call<u32>(0x0379253cu, (reinterpret_cast<u8*>(self) + 0x50u),
+                                (static_cast<f32>(botw::global_at<be<f32>, 0x1046342cu>()) -
+                                 static_cast<f32>(botw::global_at<be<f32>, 0x10463430u>())));
 }
 
 void helper_TreasureBox_0293cb50(void* self) {
-    botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    aiCallWithName<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                         rodataStr<0x1016b7f8u>("Open"));
     if (!(static_cast<u32>(fieldAt<be<u32>>(self, 0x7cu)) == 0)) {
         fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(self, 0x7cu)), 0x20u) = static_cast<u8>(0x1u);
     }
@@ -1268,7 +1276,8 @@ void helper_TreasureBox_0293cb50(void* self) {
 }
 
 void helper_TreasureBox_0293cd58(void* self) {
-    botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    aiCallWithName<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                         rodataStr<0x1016b830u>("Open"));
     botw::abi::call<void>(0x037b8284u, self,
                           rodataStr<0x1016b838u>("\xe5\xa3\x8a\xe3\x82\x8c\xe3\x82\x8b"), 0x0u);
 }
@@ -1287,8 +1296,10 @@ void helper_TreasureBox_0293dd18(void* self) {
 }
 
 void helper_TreasureSpot_0293f29c(void* self) {
-    botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-    botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                          (reinterpret_cast<u8*>(self) + 0x28u));
+    botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                          (reinterpret_cast<u8*>(self) + 0x88u));
     botw::abi::call<void>(0x02551418u, self);
 }
 
@@ -1296,15 +1307,18 @@ void helper_TreasureSpot_0293f320(void* self) {
     const u32 res =
         botw::abi::call<u32>(0x0339be40u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     if (res == 0) {
-        botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        aiCallWithName<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                             rodataStr<0x1016bca4u>("NoticeDo"));
         return;
     } else {
         if (static_cast<s32>(static_cast<u32>(
                 fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x90u)), 0x0u))) == 1) {
-            botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+            aiCallWithName<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                 rodataStr<0x1016bca4u>("NoticeDo"));
             return;
         } else {
-            botw::abi::call<void>(0x0339bd18u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+            aiCallWithName<void>(0x0339bd18u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                 rodataStr<0x1016bca4u>("NoticeDo"));
             return;
         }
     }
@@ -1313,32 +1327,38 @@ void helper_TreasureSpot_0293f320(void* self) {
 void helper_TwnObjDlcFlightTrainingTarget_02945d9c(void* self) {
     const u32 res = botw::abi::call<u32>(0x02945d94u);
     if (res != 0) {
-        botw::abi::call<void>(0x0383e968u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        botw::abi::call<void>(0x0383e968u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                              0x1016c8e4u, 0x2u, 0x0u);
     }
 }
 
 void helper_TwnObjDlcFlightTrainingTarget_02945de8(void* self) {
-    botw::abi::call<void>(0x03985a50u, static_cast<u32>(fieldAt<be<u32>>(
-                                           rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x330u)));
+    botw::abi::call<void>(
+        0x03985a50u,
+        static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x330u)), 0x1u,
+        0x0u);
     botw::abi::call<void>(0x02c1a484u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-    botw::abi::call<void>(0x0339a0c4u);
+    botw::abi::call<void>(0x0339a0c4u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     botw::abi::call<void>(0x02945d9cu, self);
 }
 
 void helper_TwnObjDlcFlightTrainingTarget_02945fe8(void* self) {
     const u32 res = botw::abi::call<u32>(0x02945d94u);
     if (res != 0) {
-        botw::abi::call<void>(0x0383e968u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        botw::abi::call<void>(0x0383e968u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                              0x1016c908u, 0x2u, 0x0u);
     }
 }
 
 void helper_TwnObjDlcFlightTrainingTarget_02946034(void* self) {
     botw::abi::call<void>(0x02945e7cu, self);
-    botw::abi::call<void>(0x0383eb7cu);
+    botw::abi::call<void>(0x0383eb7cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x2u);
     botw::abi::call<void>(0x02945fe8u, self);
     botw::abi::call<void>(0x03796ed8u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-    botw::abi::call<void>(0x03985a50u, static_cast<u32>(fieldAt<be<u32>>(
-                                           rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x330u)));
+    botw::abi::call<void>(
+        0x03985a50u,
+        static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x330u)), 0x0u,
+        0x0u);
     if (!(static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0xf4u)) ==
           0)) {
         botw::abi::call<void>(0x03485f68u, static_cast<u32>(fieldAt<be<u32>>(
@@ -1363,7 +1383,7 @@ void helper_TwnObjDlcFlightTrainingTarget_029460b8(void* self) {
 
 void helper_UnarmedEnemyNoiseTarget_02949504(u32 self, u32 param_b) {
     botw::abi::call<void>(0x0294929cu, self);
-    botw::abi::call<void>(0x0277f22cu, self);
+    botw::abi::call<void>(0x0277f22cu, self, param_b);
 }
 
 void helper_UnarmedEnemyNoiseTarget_0294abdc(u32 self) {
@@ -1374,12 +1394,12 @@ void helper_UnarmedEnemyNoiseTarget_0294abdc(u32 self) {
         res = botw::abi::call<u32>(0x037b82e8u, self, key_0.ptr());
     }
     if (!((res ^ 0x1u) == 0)) {
-        botw::abi::call<void>(0x0277e908u);
+        botw::abi::call<void>(0x0277e908u, self);
     }
 }
 
 void helper_UnarmedEnemyNoiseTarget_0294ac38(void* self) {
-    botw::abi::call<void>(0x0277e908u);
+    botw::abi::call<void>(0x0277e908u, self);
     fieldAt<u8>(self, 0x5c4u) = static_cast<u8>(0x1u);
 }
 
@@ -1481,10 +1501,11 @@ void helper_ViewWaitWithInstDynActor_02963728(void* self, u32 param_b) {
     }
 }
 
-void helper_WaitNearTarget_029663f0(void* self) {
-    botw::abi::call<void>(0x02966348u, self);
-    botw::abi::call<void>(0x02b64e60u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
-                          static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)), 0x0u, 0xffffffffu);
+u32 helper_WaitNearTarget_029663f0(void* self) {
+    const f32 result = botw::abi::call<f32>(0x02966348u, self);
+    return botw::abi::call<u32>(0x02b64e60u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)), 0x0u, 0xffffffffu,
+                                result);
 }
 
 void helper_WarpSafeTagRoot_02969d80(void* self) {
@@ -1678,7 +1699,7 @@ void helper_WolfLinkBattleRoot_0298e170(u32 self) {
         botw::abi::call<void>(0x0298e0f0u, self);
         return;
     } else {
-        botw::abi::call<void>(0x0298e0e0u);
+        botw::abi::call<void>(0x0298e0e0u, self);
         return;
     }
 }
@@ -1703,9 +1724,10 @@ u32 helper_WolfLinkNormalRoot_02994e40(void* self) {
     }
 }
 
-void helper_WolfLinkNormalRoot_02995644(void* self) {
+u32 helper_WolfLinkNormalRoot_02995644(void* self) {
     const u32 res = virtualCall<u32>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0xe8u, 44u);
-    botw::abi::call<void>(0x02b83104u, 0x0u, res, (reinterpret_cast<u8*>(self) + 0x104u));
+    return botw::abi::call<u32>(0x02b83104u, 0x0u, res, (reinterpret_cast<u8*>(self) + 0x104u),
+                                2.0f);
 }
 
 void helper_WolfLinkNormalRoot_029983dc(void* self) {
@@ -1840,7 +1862,8 @@ void helper_WolfLinkSeqAttack_0299e948(u32 self) {
 void helper_WolfLinkWarp_029a0a30(void* self) {
     if (!(static_cast<u32>(fieldAt<be<u32>>(self, 0x70u)) == 0)) {
         botw::abi::call<void>(0x03479bc8u,
-                              static_cast<u32>(botw::global_at<be<u32>, 0x1046fe50u>()));
+                              static_cast<u32>(botw::global_at<be<u32>, 0x1046fe50u>()),
+                              static_cast<u32>(fieldAt<be<u32>>(self, 0x70u)));
         fieldAt<be<u32>>(self, 0x70u) = 0x0u;
     }
 }
@@ -1928,7 +1951,7 @@ void helper_YunBoCannonBallRoot_029a452c(void* self, u32 param_b) {
 void helper_ZoraHeroRelicBattleRidePlayer_029aa0d0(void* self) {
     const u32 res = botw::abi::call<u32>(0x029aa028u, self);
     if (res != 0) {
-        botw::abi::call<void>(0x02b855c8u, res);
+        botw::abi::call<void>(0x02b855c8u, res, 0x4u, 0x0u);
     }
     fieldAt<u8>(self, 0x7cu) = static_cast<u8>(0x0u);
     botw::abi::call<void>(
@@ -1994,7 +2017,7 @@ void helper_ZoraHeroRelicBattleRidePlayer_029aa728(u32 self) {
     if (res == 0) {
         const u32 res_2 = botw::abi::call<u32>(0x029aa028u, self);
         if (res_2 != 0) {
-            botw::abi::call<void>(0x02b855c8u, res_2);
+            botw::abi::call<void>(0x02b855c8u, res_2, 0x1u, 0x0u);
         }
     }
     botw::abi::call<void>(0x037b8284u, self, rodataStr<0x10177f8cu>("\xe5\x91\xa8\xe5\x9b\x9e"),
@@ -2017,7 +2040,7 @@ void helper_ZoraHeroRelicBattleRoot_029ab5a8(void* self) {
     if (res_3 != 0) {
         botw::abi::call<void>(0x0344bafcu, res_3);
     }
-    botw::abi::call<void>(0x0339a0c4u);
+    botw::abi::call<void>(0x0339a0c4u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     botw::abi::call<void>(0x029ab2dcu, self, 0x1u);
     auto* res_4 = botw::abi::call<void*>(0x02c19614u);
     virtualCall<void>(res_4, 0x4u, 2u);
@@ -2116,7 +2139,7 @@ void helper_CameraEventTalkAIRet_02bfecd4(void* self, u32 param_b) {
 }
 
 void helper_CameraGameRoot_02bff454(void* self) {
-    auto* res = botw::abi::call<void*>(0x02c0378cu);
+    auto* res = botw::abi::call<void*>(0x02c0378cu, (reinterpret_cast<u8*>(self) + 0x20u));
     if (res != 0) {
         const u32 res_2 =
             botw::abi::call<u32>(0x02c0f17cu, (reinterpret_cast<u8*>(res) + 0xcb8u), 0x1u);
@@ -2143,7 +2166,7 @@ void helper_CameraRoot_02bfffd0(void* self) {
     botw::abi::call<void>(0x02bffca8u, (reinterpret_cast<u8*>(self) + 0x3au));
     botw::abi::call<void>(0x02bffcb4u, self);
     botw::abi::call<void>(0x030ea2ccu, self);
-    auto* res = botw::abi::call<void*>(0x02c0378cu);
+    auto* res = botw::abi::call<void*>(0x02c0378cu, (reinterpret_cast<u8*>(self) + 0x20u));
     if (res != 0) {
         if ((static_cast<u16>(fieldAt<be<u16>>(res, 0xcaeu)) & 0x1u) == 0) {
             fieldAt<be<u16>>((reinterpret_cast<u8*>(res) + 0x550u), 0x75cu) =
@@ -2182,7 +2205,7 @@ void helper_CameraRoot_02c00928(void* self, u32 param_b) {
 }
 
 void helper_CameraRoot_02c0195c(u32 self) {
-    auto* res = botw::abi::call<void*>(0x02c0378cu);
+    auto* res = botw::abi::call<void*>(0x02c0378cu, (self + 0x20u));
     if (res != 0) {
         fieldAt<u8>(res, 0xcd0u) = static_cast<u8>(0x0u);
         fieldAt<be<u16>>(res, 0xcacu) =
@@ -2243,7 +2266,7 @@ u32 helper_PlayerNormal_02d0cc00(void* self) {
     botw::abi::call<void>(
         0x030e9a40u,
         static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x390u)), 0x5u);
-    botw::abi::call<void>(0x02d0a544u, self);
+    botw::abi::call<void>(0x02d0a544u, self, 0x101e0374u, 0x0u);
     return 0x1u;
 }
 
@@ -2255,7 +2278,7 @@ u32 helper_PlayerNormal_02d0e0e4(u32 self) {
         res = botw::abi::call<u32>(0x037b82e8u, self, key_0.ptr());
     }
     if (res == 0) {
-        botw::abi::call<void>(0x02d0a544u, self);
+        botw::abi::call<void>(0x02d0a544u, self, 0x101e043cu, 0x0u);
         return 0x1u;
     } else {
         return 0x0u;
@@ -2270,7 +2293,7 @@ u32 helper_PlayerNormal_02d0e16c(u32 self) {
         res = botw::abi::call<u32>(0x037b82e8u, self, key_0.ptr());
     }
     if (res == 0) {
-        botw::abi::call<void>(0x02d0a544u, self);
+        botw::abi::call<void>(0x02d0a544u, self, 0x101e044cu, 0x0u);
         return 0x1u;
     } else {
         return 0x0u;
@@ -2316,7 +2339,7 @@ u32 helper_PlayerNormal_02d143e0(u32 self) {
         res = botw::abi::call<u32>(0x037b82e8u, self, key_0.ptr());
     }
     if (res == 0) {
-        botw::abi::call<void>(0x02d0a544u, self);
+        botw::abi::call<void>(0x02d0a544u, self, 0x101e063cu, 0x0u);
         return 0x1u;
     } else {
         return 0x0u;
@@ -2337,7 +2360,7 @@ u32 helper_PlayerNormal_02d14468(void* self) {
         if (res == 0) {
             fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x16a8u) = static_cast<u32>(
                 fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x169cu));
-            botw::abi::call<void>(0x02d0a544u, self);
+            botw::abi::call<void>(0x02d0a544u, self, 0x101e064cu, 0x0u);
             return 0x1u;
         } else {
             return 0x0u;
@@ -2354,7 +2377,7 @@ u32 helper_PlayerNormal_02d16114(void* self) {
             1.1920929e-07f) {
             return 0x0u;
         } else {
-            botw::abi::call<void>(0x02d0a544u, self);
+            botw::abi::call<void>(0x02d0a544u, self, 0x101e0728u, 0x0u);
             return 0x1u;
         }
     }
@@ -2363,7 +2386,7 @@ u32 helper_PlayerNormal_02d16114(void* self) {
 u32 helper_PlayerNormal_02d1649c(u32 self) {
     const u32 res = botw::abi::call<u32>(0x02d149a0u, self);
     if (res == 0) {
-        botw::abi::call<void>(0x02d0a544u, self);
+        botw::abi::call<void>(0x02d0a544u, self, 0x101e07f0u, 0x0u);
     }
     return 0x1u;
 }
@@ -2499,7 +2522,7 @@ u32 helper_PlayerZoraRide_02d33208(void* self) {
             const u32 res_2 = virtualCall<u32>(self, 0xe8u, 291u);
             if (res_2 == 0) {
                 const u32 res_3 = botw::abi::call<u32>(
-                    0x02de42bcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x1298u)));
+                    0x02de42bcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x1298u)), 0x1au);
                 return res_3;
             } else {
                 return 0x0u;
@@ -2529,28 +2552,34 @@ u32 helper_PlayerZoraRide_02d33650(u32 self) {
     return self;
 }
 
-void helper_PlayerZoraRide_02d33b3c(u32 self) {
-    botw::abi::call<void>(0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()));
+u32 helper_PlayerZoraRide_02d33b3c(u32 self) {
+    return botw::abi::call<u32>(
+        0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()), 0x0u, self);
 }
 
-void helper_PlayerZoraRide_02d33b54(u32 self) {
-    botw::abi::call<void>(0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()));
+u32 helper_PlayerZoraRide_02d33b54(u32 self) {
+    return botw::abi::call<u32>(
+        0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()), 0x1u, self);
 }
 
-void helper_PlayerZoraRide_02d33b6c(u32 self) {
-    botw::abi::call<void>(0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()));
+u32 helper_PlayerZoraRide_02d33b6c(u32 self) {
+    return botw::abi::call<u32>(
+        0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()), 0x2u, self);
 }
 
-void helper_PlayerZoraRide_02d33b84(u32 self) {
-    botw::abi::call<void>(0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()));
+u32 helper_PlayerZoraRide_02d33b84(u32 self) {
+    return botw::abi::call<u32>(
+        0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()), 0x4u, self);
 }
 
-void helper_PlayerZoraRide_02d33b9c(u32 self) {
-    botw::abi::call<void>(0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()));
+u32 helper_PlayerZoraRide_02d33b9c(u32 self) {
+    return botw::abi::call<u32>(
+        0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()), 0x3u, self);
 }
 
-void helper_PlayerZoraRide_02d33bb4(u32 self) {
-    botw::abi::call<void>(0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()));
+u32 helper_PlayerZoraRide_02d33bb4(u32 self) {
+    return botw::abi::call<u32>(
+        0x02a2d934u, static_cast<u32>(botw::global_at<be<u32>, 0x10463798u>()), 0x5u, self);
 }
 
 u32 helper_PlayerZoraRide_02d33c5c(void* self) {
@@ -2625,7 +2654,7 @@ u32 helper_PlayerZoraRide_02d37764(void* self, u32 param_b) {
 
 void helper_PlayerZoraRide_02d377bc(void* self, u32 param_b) {
     botw::abi::call<void>(0x030bb668u, (reinterpret_cast<u8*>(self) + 0x11ccu));
-    botw::abi::call<void>(0x03c6fe5cu);
+    botw::abi::call<void>(0x03c6fe5cu, param_b, (reinterpret_cast<u8*>(self) + 0x1208u));
     botw::abi::call<void>(0x030bb668u, (reinterpret_cast<u8*>(self) + 0x898u));
     fieldAt<be<u32>>(self, 0x8d4u) = (static_cast<u32>(fieldAt<be<u32>>(self, 0x8d4u)) | 0x80u);
     botw::abi::call<void>(0x030bb69cu, (reinterpret_cast<u8*>(self) + 0x898u));
@@ -2711,15 +2740,17 @@ u32 helper_PlayerZoraRide_02d386ec(void* self) {
     }
 }
 
-void helper_PlayerZoraRide_02d38760(void* self) {
+u32 helper_PlayerZoraRide_02d38760(void* self) {
     const u32 res = virtualCall<u32>(self, 0xe8u, 96u);
     if (res != 0) {
-        botw::abi::call<void>(0x03198f20u, res);
+        return botw::abi::call<u32>(0x03198f20u, res);
     }
+    return 0u;
 }
 
 void helper_PlayerZoraRide_02d3886c(u32 self, u32 param_b) {
-    botw::abi::call<void>(0x0348957cu, param_b);
+    botw::GuestLocal<LocalStorage<0xcu>> position;
+    botw::abi::call<void>(0x0348957cu, param_b, position.ptr());
 }
 
 void helper_PlayerZoraRide_02d42ab0(void* self) {
@@ -2782,12 +2813,14 @@ void helper_BasicStatusRoot_032712e4(u32 self, void* param_b, void* param_c) {
 }
 
 void helper_EventTagRootAI_03271c88(void* self) {
-    const u32 res = botw::abi::call<u32>(0x0339a0d0u);
+    const u32 res =
+        botw::abi::call<u32>(0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     fieldAt<u8>(self, 0x48u) = static_cast<u8>(res);
 }
 
 u32 helper_EventTagRootAI_03271d90(void* self) {
-    const u32 res = botw::abi::call<u32>(0x0339a0d0u);
+    const u32 res =
+        botw::abi::call<u32>(0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     if (res == 0) {
         return fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(self, 0x30u)), 0x0u);
     } else {
@@ -2883,7 +2916,7 @@ void helper_TimelineAI_03277840(void* self) {
     const u32 res = botw::abi::call<u32>(0x03277778u, self);
     if (res == 0) {
         const u32 res_2 =
-            botw::abi::call<u32>(0x03799d7cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+            botw::abi::call<u32>(0x03799d7cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
         if (res_2 != 0) {
             botw::abi::call<void>(0x03195b04u, res_2);
             botw::abi::call<void>(
@@ -2899,7 +2932,7 @@ void helper_TimelineAI_032778b8(void* self, u32 param_b) {
     const u32 res = botw::abi::call<u32>(0x03277778u, self);
     if (res == 0) {
         const u32 res_2 =
-            botw::abi::call<u32>(0x03799d7cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+            botw::abi::call<u32>(0x03799d7cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
         if (res_2 != 0) {
             botw::abi::call<void>(0x03199310u, res_2, param_b);
         }
@@ -2911,7 +2944,7 @@ void helper_TimelineAI_03277914(void* self, u32 param_b) {
     if (res != 0)
         return;
     auto* res_2 =
-        botw::abi::call<void*>(0x03799d7cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        botw::abi::call<void*>(0x03799d7cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
     if (res_2 == 0)
         return;
     if (((param_b ^ 0x1u) & 0xffu) == 0) {
@@ -2929,7 +2962,10 @@ u32 helper_TimelineAI_0327857c(void* self) {
     } else {
         if (static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)) !=
             0) {
-            const u32 res = botw::abi::call<u32>(0x0370d704u);
+            const u32 res = aiCallWithName<u32>(
+                0x0370d704u,
+                static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)),
+                rodataStr<0x1029dcd0u>("ChangeColor"));
             return res;
         } else {
             return 0x0u;
@@ -2957,7 +2993,7 @@ u32 helper_WeaponEquipedAI_0327a894(void* self) {
         0x037a7f44u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
         static_cast<u32>(fieldAt<be<u32>>(res, 0x0u)), rodataStr<0x1029def0u>("Body"));
     if (res_2 != 0) {
-        const f32 val_3 = botw::abi::call<f32>(0x03488c5cu);
+        const f32 val_3 = botw::abi::call<f32>(0x03488c5cu, res_2);
         fieldAt<be<f32>>(self, 0x80u) = val_3;
     }
     return 0x1u;
@@ -2987,11 +3023,12 @@ void helper_WeaponEquipedAI_0327ad98(void* self) {
 void helper_WeaponEquipedAI_0327b0a8(void* self, u32 param_b) {
     if (!(static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x3a0u)) ==
           0)) {
-        const u32 res = botw::abi::call<u32>(
+        const u32 res = aiCallWithName<u32>(
             0x034bcbbcu,
-            static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x3a0u)));
+            static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x3a0u)),
+            rodataStr<0x1029df30u>("Body"));
         if (res != 0) {
-            const u32 res_2 = botw::abi::call<u32>(0x034a9a10u, res);
+            const u32 res_2 = aiCallWithName<u32>(0x034a9a10u, res, rodataStr<0x1029df30u>("Body"));
             if (res_2 != 0) {
                 botw::abi::call<void>(0x03489294u, res_2, param_b);
             }
@@ -3006,7 +3043,7 @@ void helper_WeaponEquipedAI_0327b138(void* self) {
     fieldAt<u8>(self, 0x21u) = static_cast<u8>(0x1u);
     virtualCall<void>(self, 0xcu, 33u);
     botw::abi::call<void>(0x0327b0a8u, self, 0x1u);
-    botw::abi::call<void>(0x0327a954u, self);
+    botw::abi::call<void>(0x0327a954u, self, 0x0u);
     botw::abi::call<void>(0x0327ab0cu, self);
     botw::abi::call<void>(0x037b8284u, self,
                           rodataStr<0x1029df38u>("Fixed\xe9\x85\x8d\xe7\xbd\xae"), 0x0u);
@@ -3068,7 +3105,8 @@ void helper_WeaponEquipedAI_0327e438(void* self) {
 
 void helper_WeaponEquipedAI_0327e478(void* self) {
     botw::abi::call<void>(0x0339bd58u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-    botw::abi::call<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    aiCallWithName<void>(0x0339bd38u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                         rodataStr<0x1029e0d0u>("CatchBoomerang"));
 }
 
 void helper_HorseRiddenByNPCBase_032c1f04(void* self, u32 param_b) {

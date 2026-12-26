@@ -10,8 +10,8 @@ namespace detail = uking::action::detail;
 
 namespace {
 
-using ActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485cdcu, 0x10485cd8u, 0x100fff70u>;
-using NpcTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104868f8u, 0x104868f4u, 0x100fffa0u>;
+using ActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x100fff70u>;
+using NpcTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104868f4u, 0x104868f8u, 0x100fffa0u>;
 
 struct ActorAcquireHandle {
     u8 flag0{};
@@ -108,7 +108,8 @@ void GerudoQueenBattle::enter_(ksys::act::ai::InlineParamPack* params) {
     } else {
         void* mgr = rawPtr(fieldAt<gptr<void>>(this, 0x2Cu));
         void* lock = botw::abi::call<void*>(0x0378d87cu, mgr);
-        void* target = botw::abi::call<void*>(0x0378d8dcu, mgr, fieldAt<be<u32>>(this, 0x30u),
+        void* target = botw::abi::call<void*>(0x0378d8dcu, mgr,
+                                              static_cast<u32>(fieldAt<be<u32>>(this, 0x30u)),
                                               fieldAt<u8>(this, 0x34u));
         if (target) {
             void* casted = dynamicCast<ActorTypeNode>(target, 0xE8u);

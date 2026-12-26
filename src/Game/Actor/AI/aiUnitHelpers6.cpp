@@ -525,11 +525,10 @@ void helper_IceMakerBlock_026d01b8(u32 self, u32 param_b) {
     botw::abi::call<void>(0x0308e6d0u, self);
 }
 
-void helper_InsectRoot_026d4a20(void* self) {
-    if (fieldAt<u8>(self, 0xb0u) != 0) {
-        return;
-    }
-    botw::abi::call<void>(0x02534d80u, self);
+u32 helper_InsectRoot_026d4a20(void* self) {
+    if (fieldAt<u8>(self, 0xb0u) != 0)
+        return 0u;
+    return botw::abi::call<u32>(0x02534d80u, self);
 }
 
 void helper_IsPlacementAreaEnemy_026da048(u32 self, u32 param_b) {

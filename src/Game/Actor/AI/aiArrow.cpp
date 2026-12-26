@@ -139,7 +139,7 @@ void Arrow::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* arrow_actor =
         dynamicCast<ArrowActorType>(reinterpret_cast<ArrowActorView*>(rawPtr(mActor)), 0xe8u);
     if (arrow_actor != nullptr && arrow_actor->mFlag89A != 0u) {
-        if (static_cast<f32>(arrow_actor->mVal8BC) >= 0.0f) {
+        if (!(static_cast<f32>(arrow_actor->mVal8BC) < 0.0f)) {
             auto* a2 = reinterpret_cast<ArrowActorView*>(rawPtr(mActor));
             a2->mFlags364 = static_cast<u32>(a2->mFlags364) | 0x20u;
             const f32 v = arrow_actor->mVal8BC;

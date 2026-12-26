@@ -47,14 +47,15 @@ u32 helper_ai_0284f6d4(void* self) {
         const u32 res_29 = botw::abi::call<u32>(
             0x02b66938u, tmp_1, local_buf.ptr(), static_cast<f32>(ftmp_6),
             static_cast<f32>(ftmp_14), static_cast<f32>(ftmp_10), static_cast<f32>(3.14159274f),
-            static_cast<f32>(3.40282347e+38f), static_cast<f32>(0.800000012f));
+            static_cast<f32>(3.40282347e+38f), static_cast<f32>(0.800000012f),
+            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u));
         return ((res_29 ^ 0x1u) & 0xffu);
     } else {
         return 0u;
     }
 }
 
-void helper_ai_028c1da0(void* self) {
+u32 helper_ai_028c1da0(void* self) {
     botw::GuestLocal<LocalStorage<0x1cu>> local_buf;
     botw::abi::call<void>(0x0271d688u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
     void* ptr_val_4 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
@@ -67,28 +68,30 @@ void helper_ai_028c1da0(void* self) {
     if (ptr_val_4 == nullptr) {
         botw::abi::call<void>(0x0379864cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
                               local_buf.ptr());
-        botw::abi::call<void>(0x02486054u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
-                              local_buf.ptr(), (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
-                              static_cast<u32>(fieldAt<be<u32>>(self, 0x48u)),
-                              static_cast<u32>(fieldAt<be<u32>>(self, 0x4cu)), 0u);
+        return botw::abi::call<u32>(0x02486054u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                    local_buf.ptr(),
+                                    (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
+                                    static_cast<u32>(fieldAt<be<u32>>(self, 0x48u)),
+                                    static_cast<u32>(fieldAt<be<u32>>(self, 0x4cu)), 0u);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10487aa0u);
         if (res_5 == 0u) {
             botw::abi::call<void>(0x0379864cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
                                   local_buf.ptr());
-            botw::abi::call<void>(0x02486054u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
-                                  local_buf.ptr(), (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
-                                  static_cast<u32>(fieldAt<be<u32>>(self, 0x48u)),
-                                  static_cast<u32>(fieldAt<be<u32>>(self, 0x4cu)), 0u);
+            return botw::abi::call<u32>(0x02486054u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                        local_buf.ptr(),
+                                        (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
+                                        static_cast<u32>(fieldAt<be<u32>>(self, 0x48u)),
+                                        static_cast<u32>(fieldAt<be<u32>>(self, 0x4cu)), 0u);
         } else {
             if (ptr_val_4 == nullptr) {
                 botw::abi::call<void>(0x0379864cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
                                       local_buf.ptr());
-                botw::abi::call<void>(0x02486054u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
-                                      local_buf.ptr(),
-                                      (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
-                                      static_cast<u32>(fieldAt<be<u32>>(self, 0x48u)),
-                                      static_cast<u32>(fieldAt<be<u32>>(self, 0x4cu)), 0u);
+                return botw::abi::call<u32>(
+                    0x02486054u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), local_buf.ptr(),
+                    (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
+                    static_cast<u32>(fieldAt<be<u32>>(self, 0x48u)),
+                    static_cast<u32>(fieldAt<be<u32>>(self, 0x4cu)), 0u);
             } else {
                 const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(ptr_val_4, 0x18d0u));
                 fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_6);
@@ -101,7 +104,7 @@ void helper_ai_028c1da0(void* self) {
                       4u)) {
                     val_12 = 1u;
                 }
-                botw::abi::call<void>(
+                return botw::abi::call<u32>(
                     0x02486054u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), local_buf.ptr(),
                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
                     static_cast<u32>(fieldAt<be<u32>>(self, 0x48u)),
@@ -109,7 +112,6 @@ void helper_ai_028c1da0(void* self) {
             }
         }
     }
-    return;
 }
 
 u32 helper_ai_02d3aef0(void* self) {
@@ -124,7 +126,7 @@ u32 helper_ai_02d3aef0(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -144,7 +146,7 @@ u32 helper_ai_02d3aef0(void* self) {
     if (ptr_val_7 == nullptr) {
         return 1u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 1u;
         } else {
@@ -184,7 +186,7 @@ u32 helper_ai_02d3b008(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -204,7 +206,7 @@ u32 helper_ai_02d3b008(void* self) {
     if (ptr_val_7 == nullptr) {
         return 1u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 1u;
         } else {
@@ -244,7 +246,7 @@ u32 helper_ai_02d3b120(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -264,7 +266,7 @@ u32 helper_ai_02d3b120(void* self) {
     if (ptr_val_7 == nullptr) {
         return 1u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 1u;
         } else {
@@ -304,7 +306,7 @@ u32 helper_ai_02d3d7b4(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -324,7 +326,7 @@ u32 helper_ai_02d3d7b4(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -358,7 +360,7 @@ u32 helper_ai_02d3f84c(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -378,7 +380,7 @@ u32 helper_ai_02d3f84c(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -479,7 +481,7 @@ void helper_ai_025741d8(void* self, u32 param_b) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104867c0u);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 if (!(static_cast<s32>(static_cast<u32>(fieldAt<be<u32>>(ptr_val_3, 0x16dcu))) ==
@@ -543,7 +545,7 @@ void helper_ai_025bf480(u32 self) {
     if (ptr_res_1 == nullptr) {
         ptr_val_6 = nullptr;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_5 = ptr_res_1;
         if (!(res_4 != 0u)) {
             ptr_val_5 = nullptr;
@@ -554,7 +556,7 @@ void helper_ai_025bf480(u32 self) {
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x0u) = rodataStr<0x100ed258u>("TargetWeapon");
     botw::abi::call<void>(0x030ecec8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), ptr_val_6,
                           local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x100ed24cu>("\347\233\276\346\213\276\343\201\204"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -574,7 +576,7 @@ u32 helper_ai_025c74cc(void* self, void* param_b, u32 param_c) {
     if (ptr_val_2 == nullptr) {
         return 0u;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104867b8u);
         if (res_3 == 0u) {
             return 0u;
         } else {
@@ -620,7 +622,7 @@ void helper_ai_025f0db8(u32 self) {
     if (ptr_res_1 == nullptr) {
         ptr_val_6 = nullptr;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x104864a4u);
         void* ptr_val_5 = ptr_res_1;
         if (!(res_4 != 0u)) {
             ptr_val_5 = nullptr;
@@ -631,7 +633,7 @@ void helper_ai_025f0db8(u32 self) {
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x0u) = rodataStr<0x100f1efcu>("TargetWeapon");
     botw::abi::call<void>(0x030ecec8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), ptr_val_6,
                           local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x100f1ef0u>("\347\233\276\346\213\276\343\201\204"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -654,7 +656,7 @@ void helper_ai_025f2398(u32 self) {
     if (ptr_res_1 == nullptr) {
         ptr_val_6 = nullptr;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x104864a4u);
         void* ptr_val_5 = ptr_res_1;
         if (!(res_4 != 0u)) {
             ptr_val_5 = nullptr;
@@ -665,7 +667,7 @@ void helper_ai_025f2398(u32 self) {
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x0u) = rodataStr<0x100f2214u>("TargetWeapon");
     botw::abi::call<void>(0x030ecec8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), ptr_val_6,
                           local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x100f2208u>("\347\233\276\346\213\276\343\201\204"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -690,7 +692,7 @@ u32 helper_ai_0265f254(void* self) {
         if (ptr_val_5 == nullptr) {
             ptr_val_8 = nullptr;
         } else {
-            const u32 res_6 = virtualCall<u32>(ptr_val_5, 0x0u, 0u);
+            const u32 res_6 = virtualCall<u32>(ptr_val_5, 0x0u, 0u, 0x10488918u);
             void* ptr_val_7 = ptr_val_5;
             if (!(res_6 != 0u)) {
                 ptr_val_7 = nullptr;
@@ -725,7 +727,7 @@ u32 helper_ai_0265f254(void* self) {
                 if (ptr_val_15 == nullptr) {
                     ptr_val_18 = nullptr;
                 } else {
-                    const u32 res_16 = virtualCall<u32>(ptr_val_15, 0x0u, 0u);
+                    const u32 res_16 = virtualCall<u32>(ptr_val_15, 0x0u, 0u, 0x10488918u);
                     void* ptr_val_17 = ptr_val_15;
                     if (!(res_16 != 0u)) {
                         ptr_val_17 = nullptr;
@@ -855,7 +857,7 @@ u32 helper_ai_026ff700(void* self) {
     if (ptr_res_1 == nullptr) {
         ptr_val_5 = nullptr;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_4 = ptr_res_1;
         if (!(res_3 != 0u)) {
             ptr_val_4 = nullptr;
@@ -869,7 +871,7 @@ u32 helper_ai_026ff700(void* self) {
     if (ptr_val_5 == nullptr) {
         return 0u;
     } else {
-        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u);
+        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u, 0x104864a4u);
         if (res_6 == 0u) {
             return 0u;
         } else {
@@ -906,7 +908,7 @@ void helper_ai_027667ec(void* self) {
         ptr_val_5 = tmp_3;
     }
     if (!(ptr_val_5 == nullptr)) {
-        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u);
+        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u, 0x104867b8u);
         if (!(res_6 == 0u)) {
             if (!(ptr_val_5 == nullptr)) {
                 const u32 tmp_7 =
@@ -941,7 +943,7 @@ void helper_ai_028d2eb0(void* self) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10487aa0u);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 const u32 tmp_5 =
@@ -976,7 +978,7 @@ void helper_ai_028d2fc4(void* self) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10487aa0u);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 const u32 tmp_5 =
@@ -1011,7 +1013,7 @@ void helper_ai_028d30d8(void* self) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10487aa0u);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 const u32 tmp_5 =
@@ -1050,7 +1052,7 @@ void helper_ai_02949188(u32 self) {
     if (ptr_res_1 == nullptr) {
         ptr_val_6 = nullptr;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_5 = ptr_res_1;
         if (!(res_4 != 0u)) {
             ptr_val_5 = nullptr;
@@ -1061,7 +1063,7 @@ void helper_ai_02949188(u32 self) {
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x0u) = rodataStr<0x1016cc70u>("TargetWeapon");
     botw::abi::call<void>(0x030ecec8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), ptr_val_6,
                           local_buf.ptr(), 0xffffffffu);
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x1016cc80u>("\346\255\246\345\231\250\347\231\272\350\246\213"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -1082,7 +1084,7 @@ u32 helper_ai_02d3f434(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_4 = tmp_1;
         }
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_7 = nullptr;
         if (res_5 == 0u) {
             ptr_val_7 = nullptr;
@@ -1102,7 +1104,7 @@ u32 helper_ai_02d3f434(void* self) {
     if (ptr_val_8 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -1136,7 +1138,7 @@ u32 helper_ai_02d41460(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -1157,7 +1159,7 @@ u32 helper_ai_02d41460(void* self) {
     if (ptr_val_7 == nullptr) {
         ptr_val_12 = nullptr;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         void* ptr_val_11 = ptr_val_7;
         if (!(res_10 != 0u)) {
             ptr_val_11 = nullptr;
@@ -1189,7 +1191,7 @@ u32 helper_ai_02d41574(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -1210,7 +1212,7 @@ u32 helper_ai_02d41574(void* self) {
     if (ptr_val_7 == nullptr) {
         ptr_val_12 = nullptr;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         void* ptr_val_11 = ptr_val_7;
         if (!(res_10 != 0u)) {
             ptr_val_11 = nullptr;
@@ -1241,7 +1243,7 @@ void helper_ai_032789e8(void* self) {
     if (ptr_val_2 == nullptr) {
         return;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104864bcu);
         if (res_3 == 0u) {
             return;
         } else {
@@ -1256,7 +1258,7 @@ void helper_ai_032789e8(void* self) {
                     }
                     return;
                 } else {
-                    const u32 res_5 = botw::abi::call<u32>(0x0339a288u);
+                    const u32 res_5 = botw::abi::call<u32>(0x0339a288u, res_4);
                     if (res_5 == 0u) {
                         if (!(static_cast<u32>(fieldAt<u8>(self, 0x20u)) == 0u)) {
                             botw::abi::call<void>(0x03278960u, self);
@@ -1264,7 +1266,7 @@ void helper_ai_032789e8(void* self) {
                         }
                         return;
                     } else {
-                        const u32 res_6 = botw::abi::call<u32>(0x0339a280u);
+                        const u32 res_6 = botw::abi::call<u32>(0x0339a280u, res_4);
                         if (res_6 == 0u) {
                             if (!(static_cast<u32>(fieldAt<u8>(self, 0x20u)) == 0u)) {
                                 botw::abi::call<void>(0x03278960u, self);
@@ -1587,7 +1589,8 @@ u32 helper_ai_026ca6f0(void* self) {
     fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_21);
     const f32 ftmp_23 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
     fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_23);
-    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u));
+    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u),
+                          local_buf.ptr(), (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
     botw::abi::call<void>(0x037cfc78u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x24u),
                           local_buf.ptr(), (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
     const f32 fres_25 = botw::abi::call<f32>(
@@ -1645,7 +1648,8 @@ void helper_ai_027ff828(void* self) {
             const u32 tmp_2 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
             fieldAt<gptr<const char>>(local_buf.ptr(), 0x18u) = rodataStr<0x10263910u>("");
             fieldAt<gptr<const char>>(local_buf.ptr(), 0x14u) = rodataStr<0x1013a35cu>("LockOn");
-            botw::abi::call<void>(0x0339bd18u, tmp_2);
+            botw::abi::call<void>(0x0339bd18u, tmp_2,
+                                  (reinterpret_cast<u8*>(local_buf.ptr()) + 0x14u));
             return;
         } else {
             auto* ptr_res_3 = botw::abi::call<void*>(0x027ff7a4u, self);
@@ -1661,7 +1665,8 @@ void helper_ai_027ff828(void* self) {
                 fieldAt<gptr<const char>>(local_buf.ptr(), 0x18u) = rodataStr<0x10263910u>("");
                 fieldAt<gptr<const char>>(local_buf.ptr(), 0x14u) =
                     rodataStr<0x1013a35cu>("LockOn");
-                botw::abi::call<void>(0x0339bd18u, tmp_4);
+                botw::abi::call<void>(0x0339bd18u, tmp_4,
+                                      (reinterpret_cast<u8*>(local_buf.ptr()) + 0x14u));
                 return;
             } else {
                 const u32 res_8 = botw::abi::call<u32>(
@@ -1671,14 +1676,16 @@ void helper_ai_027ff828(void* self) {
                     fieldAt<gptr<const char>>(local_buf.ptr(), 0x18u) = rodataStr<0x10263910u>("");
                     fieldAt<gptr<const char>>(local_buf.ptr(), 0x14u) =
                         rodataStr<0x1013a35cu>("LockOn");
-                    botw::abi::call<void>(0x0339bd18u, tmp_9);
+                    botw::abi::call<void>(0x0339bd18u, tmp_9,
+                                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x14u));
                     return;
                 } else {
                     const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
                     fieldAt<gptr<const char>>(local_buf.ptr(), 0x10u) = rodataStr<0x10263910u>("");
                     fieldAt<gptr<const char>>(local_buf.ptr(), 0xcu) =
                         rodataStr<0x1013a35cu>("LockOn");
-                    botw::abi::call<void>(0x0339bd38u, tmp_10);
+                    botw::abi::call<void>(0x0339bd38u, tmp_10,
+                                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
                     return;
                 }
             }
@@ -1687,7 +1694,7 @@ void helper_ai_027ff828(void* self) {
         auto* tmp_11 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
         fieldAt<gptr<const char>>(local_buf.ptr(), 0x8u) = rodataStr<0x10263910u>("");
         fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x1013a35cu>("LockOn");
-        botw::abi::call<void>(0x0339bd38u, tmp_11);
+        botw::abi::call<void>(0x0339bd38u, tmp_11, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
         return;
     }
 }
@@ -1742,7 +1749,7 @@ void helper_ai_02d38b6c(void* self, u32 param_b, u32 param_c, u32 param_d) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_4 = tmp_2;
         }
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_7 = nullptr;
         if (res_5 == 0u) {
             ptr_val_7 = nullptr;
@@ -1760,7 +1767,7 @@ void helper_ai_02d38b6c(void* self, u32 param_b, u32 param_c, u32 param_d) {
         botw::global_at<be<u32>, 0x10486324u>() = 0x101e2954u;
     }
     if (!(ptr_val_8 == nullptr)) {
-        const u32 res_10 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u, 0x10486324u);
         if (!(res_10 == 0u)) {
             if (!(ptr_val_8 == nullptr)) {
                 botw::abi::call<void>(0x02d37560u, ptr_val_8, param_b, param_c, param_d);
@@ -1782,7 +1789,7 @@ u32 helper_ai_02d39294(void* self, u32 param_b) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_4 = tmp_1;
         }
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_7 = nullptr;
         if (res_5 == 0u) {
             ptr_val_7 = nullptr;
@@ -1802,15 +1809,15 @@ u32 helper_ai_02d39294(void* self, u32 param_b) {
     if (ptr_val_8 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
             if (ptr_val_8 == nullptr) {
                 return 0u;
             } else {
-                const u32 res_10 =
-                    botw::abi::call<u32>(0x0378da58u, (reinterpret_cast<u8*>(ptr_val_8) + 0xa50u));
+                const u32 res_10 = botw::abi::call<u32>(
+                    0x0378da58u, (reinterpret_cast<u8*>(ptr_val_8) + 0xa50u), param_b);
                 return res_10;
             }
         }
@@ -1829,7 +1836,7 @@ u32 helper_ai_02d41350(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -1850,7 +1857,7 @@ u32 helper_ai_02d41350(void* self) {
     if (ptr_val_7 == nullptr) {
         ptr_val_12 = nullptr;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         void* ptr_val_11 = ptr_val_7;
         if (!(res_10 != 0u)) {
             ptr_val_11 = nullptr;
@@ -1876,7 +1883,7 @@ u32 helper_ai_02524444(void* self) {
     if (ptr_val_3 == nullptr) {
         return 0u;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104864a4u);
         if (res_4 == 0u) {
             return 0u;
         } else {
@@ -2030,14 +2037,14 @@ void helper_ai_02660b28(void* self, void* param_b, void* param_c) {
             botw::global_at<be<u32>, 0x104867b8u>() = 0x10103368u;
         }
         if (!(param_b == nullptr)) {
-            const u32 res_6 = virtualCall<u32>(param_b, 0xe8u, 0u);
+            const u32 res_6 = virtualCall<u32>(param_b, 0xe8u, 0u, 0x104867b8u);
             if (!(res_6 == 0u)) {
                 if (!(param_b == nullptr)) {
                     if (!(rawPtr(fieldAt<gptr<void>>(param_b, 0xa8cu)) == nullptr)) {
                         auto* tmp_7 = rawPtr(fieldAt<gptr<void>>(param_b, 0xa8cu));
                         botw::abi::call<void>(0x0378dce8u,
                                               rawPtr(fieldAt<gptr<void>>(param_b, 0xa8cu)),
-                                              static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+                                              static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
                         virtualCall<void>(tmp_7, 0x14u, 9u, tmp_7,
                                           rawPtr(fieldAt<gptr<void>>(tmp_7, 0x14u)),
                                           static_cast<u32>(fieldAt<be<u32>>(
@@ -2109,14 +2116,14 @@ void helper_ai_028f75a8(void* self, void* param_b, void* param_c) {
             botw::global_at<be<u32>, 0x104867b8u>() = 0x1015e144u;
         }
         if (!(param_b == nullptr)) {
-            const u32 res_6 = virtualCall<u32>(param_b, 0xe8u, 0u);
+            const u32 res_6 = virtualCall<u32>(param_b, 0xe8u, 0u, 0x104867b8u);
             if (!(res_6 == 0u)) {
                 if (!(param_b == nullptr)) {
                     if (!(rawPtr(fieldAt<gptr<void>>(param_b, 0xa8cu)) == nullptr)) {
                         auto* tmp_7 = rawPtr(fieldAt<gptr<void>>(param_b, 0xa8cu));
                         botw::abi::call<void>(0x0378dce8u,
                                               rawPtr(fieldAt<gptr<void>>(param_b, 0xa8cu)),
-                                              static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+                                              static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
                         virtualCall<void>(tmp_7, 0x14u, 9u, tmp_7,
                                           rawPtr(fieldAt<gptr<void>>(tmp_7, 0x14u)),
                                           static_cast<u32>(fieldAt<be<u32>>(
@@ -2148,7 +2155,7 @@ u32 helper_ai_0290e274(void* self) {
             const u32 res_6 = botw::abi::call<u32>(0x025e8af0u, self);
             return res_6;
         } else {
-            const u32 res_7 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u);
+            const u32 res_7 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u, 0x104879c8u);
             if (res_7 == 0u) {
                 const u32 res_8 = botw::abi::call<u32>(0x025e8af0u, self);
                 return res_8;
@@ -2180,7 +2187,7 @@ u32 helper_ai_0290e274(void* self) {
                 const u32 res_16 = botw::abi::call<u32>(0x025e8af0u, self);
                 return res_16;
             } else {
-                const u32 res_17 = virtualCall<u32>(ptr_val_15, 0xe8u, 0u);
+                const u32 res_17 = virtualCall<u32>(ptr_val_15, 0xe8u, 0u, 0x104879c8u);
                 if (res_17 == 0u) {
                     const u32 res_18 = botw::abi::call<u32>(0x025e8af0u, self);
                     return res_18;
@@ -2204,7 +2211,7 @@ u32 helper_ai_0290e274(void* self) {
     }
 }
 
-void helper_ai_029617e0(void* self, u32 param_b, void* param_c) {
+s32 helper_ai_029617e0(void* self, u32 param_b, void* param_c) {
     botw::GuestLocal<LocalStorage<0x18u>> local_buf;
     auto* ptr_res_1 =
         botw::abi::call<void*>(0x0294e940u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
@@ -2327,14 +2334,11 @@ void helper_ai_029617e0(void* self, u32 param_b, void* param_c) {
     }
     botw::abi::call<void>(0x03c6fc8cu, local_buf.ptr(), param_b,
                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
-    if (!(!(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) <
-            static_cast<f64>(0.0f)))) {
-    }
-    return;
+    return fieldAt<be<f32>>(local_buf.ptr(), 0x10u) < 0.0f ? -1 : 1;
 }
 
 void helper_ai_02bfebc8(void* self) {
-    auto* ptr_res_1 = botw::abi::call<void*>(0x02c0378cu);
+    auto* ptr_res_1 = botw::abi::call<void*>(0x02c0378cu, (reinterpret_cast<u8*>(self) + 0x20u));
     if (!(ptr_res_1 == nullptr)) {
         void* ptr_val_40 = nullptr;
         if (static_cast<u32>(fieldAt<be<u32>>(self, 0x4cu)) != 0u) {
@@ -2490,7 +2494,7 @@ void helper_ai_02d38a60(void* self, u32 param_b) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -2508,14 +2512,14 @@ void helper_ai_02d38a60(void* self, u32 param_b) {
         botw::global_at<be<u32>, 0x10486324u>() = 0x101e2954u;
     }
     if (!(ptr_val_7 == nullptr)) {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (!(res_9 == 0u)) {
             if (!(ptr_val_7 == nullptr)) {
                 botw::abi::call<void>(0x030bb668u, (reinterpret_cast<u8*>(ptr_val_7) + 0x1028u));
                 botw::abi::call<void>(
                     0x0378dce8u,
                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(ptr_val_7) + 0x1028u)) + 0x3cu),
-                    param_b);
+                    param_b, 0x0u);
                 botw::abi::call<void>(0x030bb69cu, (reinterpret_cast<u8*>(ptr_val_7) + 0x1028u));
             }
         }
@@ -2533,7 +2537,7 @@ f32 helper_ai_02528f18(void* self) {
     }
     f32 fval_13 = 0.0f;
     if (!(ptr_val_4 == nullptr)) {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864a4u);
         f32 fval_12 = 0.0f;
         if (!(res_5 == 0u)) {
             f32 fval_11 = 0.0f;
@@ -2585,7 +2589,7 @@ void helper_ai_02583d3c(u32 self, f32 fparam_1, f32 fparam_2) {
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x0u) = rodataStr<0x100e528cu>("DynMoveSpeed");
     botw::abi::call<void>(0x030ec75cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u),
                           local_buf.ptr(), 0xffffffffu, static_cast<f32>(fparam_2));
-    aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
+    aiChangeChildRaw(ptrFromGuest<ksys::act::ai::Ai>(self),
                      rodataStr<0x100e5278u>("\346\210\273\343\202\213"),
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(
                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)));
@@ -2668,7 +2672,7 @@ u32 helper_ai_0276b294(void* self) {
     if (ptr_val_3 == nullptr) {
         ptr_val_6 = nullptr;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104867b8u);
         void* ptr_val_5 = ptr_val_3;
         if (!(res_4 != 0u)) {
             ptr_val_5 = nullptr;
@@ -2686,11 +2690,12 @@ u32 helper_ai_0276b294(void* self) {
                 const u32 res_8 = botw::abi::call<u32>(0x0276ad94u, self);
                 u32 val_12 = 0u;
                 if (!(res_8 == 0u)) {
-                    botw::abi::call<void>(
+                    const u32 result = botw::abi::call<u32>(
                         0x030c499cu, static_cast<u32>(botw::global_at<be<u32>, 0x1046c948u>()));
                     const u32 res_10 = botw::abi::call<u32>(
                         0x02a26484u,
-                        (static_cast<u32>(botw::global_at<be<u32>, 0x1046378cu>()) + 0x3d0u));
+                        (static_cast<u32>(botw::global_at<be<u32>, 0x1046378cu>()) + 0x3d0u),
+                        static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), ((result >> 28u) + 0x50u));
                     u32 val_11 = 0u;
                     if (!(res_10 == 0u)) {
                         val_11 = 1u;
@@ -2774,8 +2779,8 @@ void helper_ai_027c17b4(void* self) {
         static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u));
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x0u) = rodataStr<0x101315b4u>("");
-    botw::abi::call<void>(0x0370ee34u, tmp_1, 0x3bu, local_buf.ptr());
-    botw::abi::call<void>(0x02b41780u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    botw::abi::call<void>(0x0370ee34u, tmp_1, 0x3bu, local_buf.ptr(), 0x0u);
+    botw::abi::call<void>(0x02b41780u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
     botw::abi::call<void>(0x0420cbd8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), 0x20u,
                           0x34u, 0x27c41c8u);
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
@@ -2798,53 +2803,35 @@ void helper_ai_027c17b4(void* self) {
     return;
 }
 
-void helper_ai_0286b598(u32 self, u32 param_b) {
+u32 helper_ai_0286b598(u32 self, u32 param_b) {
     botw::GuestLocal<LocalStorage<0x18u>> local_buf;
-    if (param_b == 0u) {
-        fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
-        fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x10149b20u;
-        const u32 res_1 = botw::abi::call<u32>(0x037b82e8u, self, local_buf.ptr());
-        if (res_1 == 0u) {
-            fieldAt<gptr<const char>>(local_buf.ptr(), 0xcu) = rodataStr<0x10263910u>("");
-            fieldAt<gptr<const char>>(local_buf.ptr(), 0x8u) =
-                rodataStr<0x10149b30u>("\346\260\264\344\270\212\345\276\205\346\251\237");
-            const u32 res_2 = botw::abi::call<u32>(0x037b82e8u, self,
-                                                   (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
-            if (res_2 == 0u) {
-                fieldAt<gptr<const char>>(local_buf.ptr(), 0x14u) = rodataStr<0x10263910u>("");
-                fieldAt<be<u32>>(local_buf.ptr(), 0x10u) = 0x10149b40u;
-                const u32 res_3 = botw::abi::call<u32>(
-                    0x037b82e8u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u));
-                if (res_3 == 0u) {
-                } else {
-                }
-            } else {
-                const u32 res_4 = botw::abi::call<u32>(0x02e1ae9cu, 0u);
-                if (res_4 != 0u) {
-                } else {
-                }
-            }
-        } else {
-            const u32 res_5 = botw::abi::call<u32>(0x02e19534u, 0u);
-            if (res_5 != 0u) {
-            } else {
-            }
-        }
-    } else {
-        const u32 res_6 = botw::abi::call<u32>(0x02e19534u, 0u);
-        if (res_6 == 0u) {
-        } else {
-            const u32 res_7 = botw::abi::call<u32>(0x02e1af4cu, 0u);
-            if (res_7 == 0u) {
-                const u32 res_8 = botw::abi::call<u32>(0x02e1ae9cu, 0u);
-                if (res_8 != 0u) {
-                } else {
-                }
-            } else {
-            }
-        }
+    if (param_b != 0u) {
+        if (botw::abi::call<u32>(0x02e19534u, 0u) == 0u)
+            return 0u;
+        if (botw::abi::call<u32>(0x02e1af4cu, 0u) != 0u)
+            return 3u;
+        return botw::abi::call<u32>(0x02e1ae9cu, 0u) != 0u ? 2u : 1u;
     }
-    return;
+
+    fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
+    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x10149b20u;
+    if (botw::abi::call<u32>(0x037b82e8u, self, local_buf.ptr()) != 0u)
+        return botw::abi::call<u32>(0x02e19534u, 0u) != 0u ? 1u : 0u;
+
+    fieldAt<gptr<const char>>(local_buf.ptr(), 0xcu) = rodataStr<0x10263910u>("");
+    fieldAt<gptr<const char>>(local_buf.ptr(), 0x8u) =
+        rodataStr<0x10149b30u>("\346\260\264\344\270\212\345\276\205\346\251\237");
+    if (botw::abi::call<u32>(0x037b82e8u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u)) !=
+        0u) {
+        return botw::abi::call<u32>(0x02e1ae9cu, 0u) != 0u ? 2u : 1u;
+    }
+
+    fieldAt<gptr<const char>>(local_buf.ptr(), 0x14u) = rodataStr<0x10263910u>("");
+    fieldAt<be<u32>>(local_buf.ptr(), 0x10u) = 0x10149b40u;
+    return botw::abi::call<u32>(0x037b82e8u, self,
+                                (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u)) != 0u
+               ? 2u
+               : 3u;
 }
 
 void helper_ai_02d38c7c(void* self, f32 fparam_1) {
@@ -2859,7 +2846,7 @@ void helper_ai_02d38c7c(void* self, f32 fparam_1) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -2877,7 +2864,7 @@ void helper_ai_02d38c7c(void* self, f32 fparam_1) {
         botw::global_at<be<u32>, 0x10486324u>() = 0x101e2954u;
     }
     if (!(ptr_val_7 == nullptr)) {
-        const u32 res_8 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_8 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (!(res_8 == 0u)) {
             if (!(ptr_val_7 == nullptr)) {
                 botw::abi::call<void>(0x02d38240u, ptr_val_7, static_cast<f32>(fparam_1),
@@ -2900,7 +2887,7 @@ u32 helper_ai_02d39084(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -2920,7 +2907,7 @@ u32 helper_ai_02d39084(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0x10549dd0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0x10549dd0u;
         } else {
@@ -2946,7 +2933,7 @@ u32 helper_ai_02d3918c(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -2966,7 +2953,7 @@ u32 helper_ai_02d3918c(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0x10549dd0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0x10549dd0u;
         } else {
@@ -2992,7 +2979,7 @@ f32 helper_ai_02d3b238(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_4 = tmp_1;
         }
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_7 = nullptr;
         if (res_5 == 0u) {
             ptr_val_7 = nullptr;
@@ -3012,7 +2999,7 @@ f32 helper_ai_02d3b238(void* self) {
     if (ptr_val_8 == nullptr) {
         return 1.0f;
     } else {
-        const u32 res_11 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u);
+        const u32 res_11 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u, 0x10486324u);
         if (res_11 == 0u) {
             return 1.0f;
         } else {
@@ -3038,7 +3025,7 @@ f32 helper_ai_02d3d268(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_4 = tmp_1;
         }
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_7 = nullptr;
         if (res_5 == 0u) {
             ptr_val_7 = nullptr;
@@ -3058,7 +3045,7 @@ f32 helper_ai_02d3d268(void* self) {
     if (ptr_val_8 == nullptr) {
         return 1.0f;
     } else {
-        const u32 res_11 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u);
+        const u32 res_11 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u, 0x10486324u);
         if (res_11 == 0u) {
             return 1.0f;
         } else {
@@ -3084,7 +3071,7 @@ f32 helper_ai_02d3e730(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_4 = tmp_1;
         }
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_7 = nullptr;
         if (res_5 == 0u) {
             ptr_val_7 = nullptr;
@@ -3104,7 +3091,7 @@ f32 helper_ai_02d3e730(void* self) {
     if (ptr_val_8 == nullptr) {
         return 0.0f;
     } else {
-        const u32 res_11 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u);
+        const u32 res_11 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u, 0x10486324u);
         if (res_11 == 0u) {
             return 0.0f;
         } else {
@@ -3130,7 +3117,7 @@ f32 helper_ai_02d4078c(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_4 = tmp_1;
         }
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_7 = nullptr;
         if (res_5 == 0u) {
             ptr_val_7 = nullptr;
@@ -3150,7 +3137,7 @@ f32 helper_ai_02d4078c(void* self) {
     if (ptr_val_8 == nullptr) {
         return 0.0f;
     } else {
-        const u32 res_11 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u);
+        const u32 res_11 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u, 0x10486324u);
         if (res_11 == 0u) {
             return 0.0f;
         } else {
@@ -3176,7 +3163,7 @@ f32 helper_ai_02d417dc(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_4 = tmp_1;
         }
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_7 = nullptr;
         if (res_5 == 0u) {
             ptr_val_7 = nullptr;
@@ -3196,7 +3183,7 @@ f32 helper_ai_02d417dc(void* self) {
     if (ptr_val_8 == nullptr) {
         return 1.0f;
     } else {
-        const u32 res_11 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u);
+        const u32 res_11 = virtualCall<u32>(ptr_val_8, 0xe8u, 0u, 0x10486324u);
         if (res_11 == 0u) {
             return 1.0f;
         } else {
@@ -3222,7 +3209,7 @@ u32 helper_ai_02527240(void* self) {
     if (ptr_val_3 == nullptr) {
         return 0u;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104864a4u);
         if (res_4 == 0u) {
             return 0u;
         } else {
@@ -3257,7 +3244,7 @@ u32 helper_ai_02527240(void* self) {
 
 void helper_ai_0256793c(void* self) {
     botw::GuestLocal<LocalStorage<0x690u>> local_buf;
-    botw::abi::call<void>(0x027f0e6cu, self, 0u);
+    botw::abi::call<void>(0x027f0e6cu, self, 0u, 0x0u, 0x0u);
     botw::abi::call<void>(0x0420cbd8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), 0x20u,
                           0x34u, 0x2568d8cu);
     fieldAt<be<u32>>(local_buf.ptr(), 0x68cu) = 0u;
@@ -3296,7 +3283,7 @@ u32 helper_ai_025c75e0(void* self, void* param_b, u32 param_c) {
         if (ptr_val_4 == nullptr) {
             return 0u;
         } else {
-            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867b8u);
             if (res_5 == 0u) {
                 return 0u;
             } else {
@@ -3404,7 +3391,7 @@ u32 helper_ai_026fff38(void* self) {
     if (ptr_res_1 == nullptr) {
         ptr_val_5 = nullptr;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_4 = ptr_res_1;
         if (!(res_3 != 0u)) {
             ptr_val_4 = nullptr;
@@ -3418,7 +3405,7 @@ u32 helper_ai_026fff38(void* self) {
     if (ptr_val_5 == nullptr) {
         return 0u;
     } else {
-        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u);
+        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u, 0x104864a4u);
         if (res_6 == 0u) {
             return 0u;
         } else {
@@ -3474,7 +3461,7 @@ u32 helper_ai_02d397ec(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -3494,7 +3481,7 @@ u32 helper_ai_02d397ec(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -3520,7 +3507,7 @@ u32 helper_ai_02d39f20(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -3540,7 +3527,7 @@ u32 helper_ai_02d39f20(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -3566,7 +3553,7 @@ u32 helper_ai_02d3a024(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -3586,7 +3573,7 @@ u32 helper_ai_02d3a024(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -3612,7 +3599,7 @@ u32 helper_ai_02d3a7ac(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -3632,7 +3619,7 @@ u32 helper_ai_02d3a7ac(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -3658,7 +3645,7 @@ u32 helper_ai_02d3a8b0(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -3678,7 +3665,7 @@ u32 helper_ai_02d3a8b0(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -3704,7 +3691,7 @@ u32 helper_ai_02d3a9b4(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -3724,7 +3711,7 @@ u32 helper_ai_02d3a9b4(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -3750,7 +3737,7 @@ u32 helper_ai_02d3aab8(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -3770,7 +3757,7 @@ u32 helper_ai_02d3aab8(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -3796,7 +3783,7 @@ u32 helper_ai_02d3d5ac(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -3816,7 +3803,7 @@ u32 helper_ai_02d3d5ac(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -3842,7 +3829,7 @@ u32 helper_ai_02d3d6b0(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -3862,7 +3849,7 @@ u32 helper_ai_02d3d6b0(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -3888,7 +3875,7 @@ u32 helper_ai_02d3da10(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -3908,7 +3895,7 @@ u32 helper_ai_02d3da10(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -3934,7 +3921,7 @@ u32 helper_ai_02d3dc30(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -3954,7 +3941,7 @@ u32 helper_ai_02d3dc30(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -3980,7 +3967,7 @@ u32 helper_ai_02d3dd34(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4000,7 +3987,7 @@ u32 helper_ai_02d3dd34(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4026,7 +4013,7 @@ u32 helper_ai_02d3e838(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4046,7 +4033,7 @@ u32 helper_ai_02d3e838(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4072,7 +4059,7 @@ u32 helper_ai_02d3e93c(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4092,7 +4079,7 @@ u32 helper_ai_02d3e93c(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4118,7 +4105,7 @@ u32 helper_ai_02d3ed30(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4138,7 +4125,7 @@ u32 helper_ai_02d3ed30(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4164,7 +4151,7 @@ u32 helper_ai_02d3ef30(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4184,7 +4171,7 @@ u32 helper_ai_02d3ef30(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4210,7 +4197,7 @@ u32 helper_ai_02d3f130(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4230,7 +4217,7 @@ u32 helper_ai_02d3f130(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4256,7 +4243,7 @@ u32 helper_ai_02d3f330(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4276,7 +4263,7 @@ u32 helper_ai_02d3f330(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4302,7 +4289,7 @@ u32 helper_ai_02d3f548(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4322,7 +4309,7 @@ u32 helper_ai_02d3f548(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4348,7 +4335,7 @@ u32 helper_ai_02d3f748(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4368,7 +4355,7 @@ u32 helper_ai_02d3f748(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4394,7 +4381,7 @@ u32 helper_ai_02d3fb60(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4414,7 +4401,7 @@ u32 helper_ai_02d3fb60(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4440,7 +4427,7 @@ u32 helper_ai_02d3fc64(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4460,7 +4447,7 @@ u32 helper_ai_02d3fc64(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4486,7 +4473,7 @@ u32 helper_ai_02d3fe64(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4506,7 +4493,7 @@ u32 helper_ai_02d3fe64(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4532,7 +4519,7 @@ u32 helper_ai_02d40064(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4552,7 +4539,7 @@ u32 helper_ai_02d40064(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4578,7 +4565,7 @@ u32 helper_ai_02d40360(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4598,7 +4585,7 @@ u32 helper_ai_02d40360(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4624,7 +4611,7 @@ u32 helper_ai_02d40688(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4644,7 +4631,7 @@ u32 helper_ai_02d40688(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4670,7 +4657,7 @@ u32 helper_ai_02d409d8(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4690,7 +4677,7 @@ u32 helper_ai_02d409d8(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4716,7 +4703,7 @@ u32 helper_ai_02d40e60(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4736,7 +4723,7 @@ u32 helper_ai_02d40e60(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4762,7 +4749,7 @@ u32 helper_ai_02d40f64(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -4782,7 +4769,7 @@ u32 helper_ai_02d40f64(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -4891,81 +4878,13 @@ void helper_ai_0285546c(void* self) {
 }
 
 void helper_ai_028802ac(void* self) {
-    botw::GuestLocal<LocalStorage<0x34u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    auto* tmp_2 = rawPtr(fieldAt<gptr<void>>(self, 0x34u));
-    const f32 ftmp_3 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_3);
-    const u32 tmp_5 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xcu));
-    const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_6);
-    const u32 tmp_8 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x10u));
-    const f32 ftmp_9 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_9);
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_8;
-    const u32 tmp_11 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x14u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_5;
-    const f32 ftmp_12 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u));
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_11;
-    const f32 ftmp_14 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu));
-    const f32 ftmp_18 =
-        static_cast<f32>(static_cast<f64>(ftmp_12) -
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_2, 0x0u))));
-    const f32 ftmp_19 =
-        static_cast<f32>(static_cast<f64>(ftmp_13) -
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_2, 0x4u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_18);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_19);
-    const u32 tmp_20 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-    const f32 ftmp_21 =
-        static_cast<f32>(static_cast<f64>(ftmp_14) -
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_2, 0x8u))));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_20;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_21);
-    const u32 tmp_25 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_25;
-    const u32 tmp_26 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-    const f32 ftmp_27 = static_cast<f32>(
-        ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-          static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-         static_cast<f64>(static_cast<f32>(
-             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))))));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_26;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    if (!(!(static_cast<f64>(ftmp_27) > static_cast<f64>(0.0f)))) {
-        const f32 ftmp_37 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_27)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_27)))))) *
-                        static_cast<f64>(ftmp_27)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_27)))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_38 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_27)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_27)))))) *
-                        static_cast<f64>(ftmp_27)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_27)))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_37);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_38);
-    }
-    const f32 fres_42 = botw::abi::call<f32>(0x04210e90u);
-    fieldAt<be<f32>>(self, 0x48u) = static_cast<f32>(fres_42);
-    return;
+    const void* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const void* target = rawPtr(fieldAt<gptr<void>>(self, 0x34u));
+    const f32 x =
+        static_cast<f32>(fieldAt<be<f32>>(actor, 0x204u)) - fieldAt<be<f32>>(target, 0x0u);
+    const f32 z =
+        static_cast<f32>(fieldAt<be<f32>>(actor, 0x224u)) - fieldAt<be<f32>>(target, 0x8u);
+    fieldAt<be<f32>>(self, 0x48u) = horizontalAngle(x, z);
 }
 
 u32 helper_ai_028d17d0(void* self) {
@@ -4983,7 +4902,7 @@ u32 helper_ai_028d17d0(void* self) {
         if (ptr_val_3 == nullptr) {
             return 0u;
         } else {
-            const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+            const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10487aa0u);
             if (res_4 == 0u) {
                 return 0u;
             } else {
@@ -4997,9 +4916,9 @@ u32 helper_ai_028d17d0(void* self) {
                     } else {
                         const u32 tmp_6 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
                         fieldAt<u8>(local_buf.ptr(), 0x0u) = static_cast<u8>(0u);
-                        const u32 res_7 = botw::abi::call<u32>(0x02488150u, local_buf.ptr(), tmp_6,
-                                                               static_cast<f32>(0.261799395f),
-                                                               static_cast<f32>(2.4000001f));
+                        const u32 res_7 = botw::abi::call<u32>(
+                            0x02488150u, local_buf.ptr(), tmp_6, static_cast<f32>(0.261799395f),
+                            static_cast<f32>(2.4000001f), (reinterpret_cast<u8*>(self) + 0x84u));
                         if (res_7 == 0u) {
                             return 0u;
                         } else {
@@ -5170,7 +5089,7 @@ void helper_ai_02c019bc(void* self) {
             botw::global_at<be<u32>, 0x1048e520u>() = 0x101be734u;
             ptr_val_4 = tmp_1;
         }
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x1048e520u);
         if (!(res_5 == 0u)) {
             if (!(ptr_val_4 == nullptr)) {
                 fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
@@ -5211,7 +5130,7 @@ u32 helper_ai_02d3f964(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -5231,7 +5150,7 @@ u32 helper_ai_02d3f964(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -5239,7 +5158,7 @@ u32 helper_ai_02d3f964(void* self) {
                 return 0u;
             } else {
                 const u32 res_10 = botw::abi::call<u32>(
-                    0x02de42bcu, static_cast<u32>(fieldAt<be<u32>>(ptr_val_7, 0x1298u)));
+                    0x02de42bcu, static_cast<u32>(fieldAt<be<u32>>(ptr_val_7, 0x1298u)), 0x25u);
                 return res_10;
             }
         }
@@ -5277,7 +5196,7 @@ void helper_ai_024c5a80(void* self, u32 param_b) {
         static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u));
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = val_9;
     fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
-    botw::abi::call<void>(0x0370ee34u, tmp_10, 0x2fu, local_buf.ptr());
+    botw::abi::call<void>(0x0370ee34u, tmp_10, 0x2fu, local_buf.ptr(), 0x0u);
     botw::abi::call<void>(0x025a1f40u, self, param_b);
     return;
 }
@@ -5291,7 +5210,7 @@ void helper_ai_024cd764(void* self) {
         ptr_val_4 = tmp_2;
     }
     if (!(ptr_val_4 == nullptr)) {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864a4u);
         if (!(res_5 == 0u)) {
             if (!(ptr_val_4 == nullptr)) {
                 virtualCall<void>(ptr_val_4, 0xe8u, 174u, 0x10549dd0u, 0u, 0u, 0u, 0u);
@@ -5305,7 +5224,7 @@ void helper_ai_024cd764(void* self) {
             0x03125ad0u,
             static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x328u)),
             rawPtr(fieldAt<gptr<void>>(self, 0x0u)));
-        botw::abi::call<void>(0x02b38c44u, (reinterpret_cast<u8*>(self) + 0xc8u), res_6);
+        botw::abi::call<void>(0x02b38c44u, (reinterpret_cast<u8*>(self) + 0xc8u), res_6, 0x1u);
     }
     botw::abi::call<void>(0x024ccde0u, self, 1u);
     return;
@@ -5319,7 +5238,7 @@ u32 helper_ai_024fcd04(void* self, void* param_b) {
     if (param_b == nullptr) {
         return 0u;
     } else {
-        const u32 res_3 = virtualCall<u32>(param_b, 0x0u, 0u);
+        const u32 res_3 = virtualCall<u32>(param_b, 0x0u, 0u, 0x10486c48u);
         if (res_3 == 0u) {
             return 0u;
         } else {
@@ -5369,7 +5288,7 @@ u32 helper_ai_02527344(void* self) {
     if (ptr_val_4 == nullptr) {
         return (0u & 0xffu);
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864a4u);
         if (res_5 != 0u) {
             if (ptr_val_4 == nullptr) {
                 u32 val_8 = 0u;
@@ -5830,7 +5749,7 @@ u32 helper_ai_0270003c(void* self) {
     if (ptr_res_1 == nullptr) {
         ptr_val_6 = nullptr;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_5 = ptr_res_1;
         if (!(res_4 != 0u)) {
             ptr_val_5 = nullptr;
@@ -5844,7 +5763,7 @@ u32 helper_ai_0270003c(void* self) {
     if (ptr_val_6 == nullptr) {
         return 0u;
     } else {
-        const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u);
+        const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u, 0x104864a4u);
         if (res_7 == 0u) {
             return 0u;
         } else {
@@ -5857,72 +5776,17 @@ u32 helper_ai_0270003c(void* self) {
     }
 }
 
-void helper_ai_027654d8(void* self) {
-    botw::GuestLocal<LocalStorage<0x24u>> local_buf;
-    auto* ptr_res_1 =
-        botw::abi::call<void*>(0x0294e940u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-    const u32 tmp_2 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_1, 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_2;
-    const u32 tmp_3 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_1, 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_3;
-    auto* tmp_4 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const u32 tmp_5 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_1, 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_5;
-    const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_6);
-    const u32 tmp_8 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xcu));
-    const f32 ftmp_9 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x214u));
-    const f32 ftmp_11 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    const f32 ftmp_12 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_9);
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x224u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x18u) = tmp_8;
-    const u32 tmp_15 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x10u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_13);
-    const u32 tmp_16 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x14u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x1cu) = tmp_15;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x20u) = tmp_16;
-    const f32 ftmp_17 = static_cast<f32>(
-        static_cast<f64>(ftmp_11) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))));
-    const f32 ftmp_18 = static_cast<f32>(
-        static_cast<f64>(ftmp_12) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))));
-    const f32 ftmp_23 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_17);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_18);
-    const f32 ftmp_25 = static_cast<f32>((
-        (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-        static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_23) * static_cast<f64>(ftmp_23)))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_23);
-    f32 fval_30 = 0.0f;
-    if (!(!(static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                  static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                 static_cast<f64>(
-                     static_cast<f32>(static_cast<f64>(ftmp_23) * static_cast<f64>(ftmp_23)))))) >
-            static_cast<f64>(0.0f)))) {
-        fval_30 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(
-                (-((static_cast<f64>(static_cast<f32>(
-                        static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_25)))) *
-                        static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_25)))))) *
-                    static_cast<f64>(ftmp_25)) -
-                   static_cast<f64>(3.0f))))) *
-            static_cast<f64>(
-                static_cast<f32>(static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_25)))) *
-                                 static_cast<f64>(0.5f))));
-    }
-    if (!(!(static_cast<f64>(
-                static_cast<f32>(static_cast<f64>(fval_30) * static_cast<f64>(ftmp_25))) >
-            static_cast<f64>(static_cast<f32>(
-                fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0xbcu)), 0x0u)))))) {
-        botw::abi::call<void>(0x02595210u, self);
-    }
-    return;
+u32 helper_ai_027654d8(void* self) {
+    const auto* target = botw::abi::call<const sead::Vector3f*>(
+        0x0294e940u, rawPtr(fieldAt<gptr<void>>(self, 0x0u)));
+    const sead::Vector3f offset =
+        offsetBetween(actorPosition(rawPtr(fieldAt<gptr<void>>(self, 0x0u))), *target);
+    const f32 sq_distance =
+        std::fma(static_cast<f32>(offset.x), static_cast<f32>(offset.x), offset.z * offset.z);
+    const f32 distance = sq_distance > 0.0f ? invSqrt(sq_distance) * sq_distance : sq_distance;
+    if (distance > aiParam<f32>(self, 0xbcu))
+        return botw::abi::call<u32>(0x02595210u, self);
+    return 1u;
 }
 
 u32 helper_ai_02779d98(u32 self, u32 param_b) {
@@ -5973,7 +5837,7 @@ void helper_ai_02825bc4(void* self) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0x0u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0x0u, 0u, 0x1048712cu);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 fieldAt<u8>(local_buf.ptr(), 0x8u) = static_cast<u8>(0u);
@@ -5982,7 +5846,9 @@ void helper_ai_02825bc4(void* self) {
                 botw::abi::call<void>(0x02b481a0u, ptr_val_3, 1u, local_buf.ptr());
                 if (!(static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x4u)) == 0u)) {
                     fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = 0u;
-                    botw::abi::call<void>(0x02b39438u, (reinterpret_cast<u8*>(self) + 0x530u));
+                    botw::abi::call<void>(0x02b39438u, (reinterpret_cast<u8*>(self) + 0x530u),
+                                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
+                                          0xffffffffu);
                     const u32 res_6 = botw::abi::call<u32>(0x030e0414u, local_buf.ptr());
                     botw::abi::call<void>(0x02b38984u, (reinterpret_cast<u8*>(self) + 0x530u),
                                           res_6, 1u);
@@ -6331,7 +6197,7 @@ u32 helper_ai_02d38f88(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6351,7 +6217,7 @@ u32 helper_ai_02d38f88(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -6377,7 +6243,7 @@ u32 helper_ai_02d398f0(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6397,7 +6263,7 @@ u32 helper_ai_02d398f0(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -6422,7 +6288,7 @@ u32 helper_ai_02d399ec(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6442,7 +6308,7 @@ u32 helper_ai_02d399ec(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -6467,7 +6333,7 @@ u32 helper_ai_02d39ae8(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6487,7 +6353,7 @@ u32 helper_ai_02d39ae8(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -6512,7 +6378,7 @@ u32 helper_ai_02d39be4(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6532,7 +6398,7 @@ u32 helper_ai_02d39be4(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -6557,7 +6423,7 @@ u32 helper_ai_02d39ce0(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6577,7 +6443,7 @@ u32 helper_ai_02d39ce0(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -6602,7 +6468,7 @@ u32 helper_ai_02d3a128(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6622,7 +6488,7 @@ u32 helper_ai_02d3a128(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -6647,7 +6513,7 @@ u32 helper_ai_02d3a31c(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6667,7 +6533,7 @@ u32 helper_ai_02d3a31c(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -6692,7 +6558,7 @@ f32 helper_ai_02d3abbc(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6712,7 +6578,7 @@ f32 helper_ai_02d3abbc(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0.0f;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0.0f;
         } else {
@@ -6738,7 +6604,7 @@ u32 helper_ai_02d3ce78(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6758,7 +6624,7 @@ u32 helper_ai_02d3ce78(void* self) {
     if (ptr_val_7 == nullptr) {
         return 1u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 1u;
         } else {
@@ -6783,7 +6649,7 @@ u32 helper_ai_02d3cf74(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6803,7 +6669,7 @@ u32 helper_ai_02d3cf74(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -6828,7 +6694,7 @@ u32 helper_ai_02d3d070(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6848,7 +6714,7 @@ u32 helper_ai_02d3d070(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -6873,7 +6739,7 @@ u32 helper_ai_02d3d16c(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6893,7 +6759,7 @@ u32 helper_ai_02d3d16c(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -6918,7 +6784,7 @@ u32 helper_ai_02d3df54(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6938,7 +6804,7 @@ u32 helper_ai_02d3df54(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -6963,7 +6829,7 @@ u32 helper_ai_02d3e050(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -6983,7 +6849,7 @@ u32 helper_ai_02d3e050(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7008,7 +6874,7 @@ u32 helper_ai_02d3e14c(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7028,7 +6894,7 @@ u32 helper_ai_02d3e14c(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7053,7 +6919,7 @@ u32 helper_ai_02d3e248(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7073,7 +6939,7 @@ u32 helper_ai_02d3e248(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7098,7 +6964,7 @@ u32 helper_ai_02d3e634(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7118,7 +6984,7 @@ u32 helper_ai_02d3e634(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7143,7 +7009,7 @@ u32 helper_ai_02d3eb38(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7163,7 +7029,7 @@ u32 helper_ai_02d3eb38(void* self) {
     if (ptr_val_7 == nullptr) {
         return 1u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 1u;
         } else {
@@ -7188,7 +7054,7 @@ u32 helper_ai_02d3ec34(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7208,7 +7074,7 @@ u32 helper_ai_02d3ec34(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7233,7 +7099,7 @@ u32 helper_ai_02d3ee34(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7253,7 +7119,7 @@ u32 helper_ai_02d3ee34(void* self) {
     if (ptr_val_7 == nullptr) {
         return 1u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 1u;
         } else {
@@ -7278,7 +7144,7 @@ u32 helper_ai_02d3f034(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7298,7 +7164,7 @@ u32 helper_ai_02d3f034(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7323,7 +7189,7 @@ u32 helper_ai_02d3f234(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7343,7 +7209,7 @@ u32 helper_ai_02d3f234(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7368,7 +7234,7 @@ u32 helper_ai_02d3f64c(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7388,7 +7254,7 @@ u32 helper_ai_02d3f64c(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7413,7 +7279,7 @@ u32 helper_ai_02d3fa64(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7433,7 +7299,7 @@ u32 helper_ai_02d3fa64(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7458,7 +7324,7 @@ u32 helper_ai_02d3fd68(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7478,7 +7344,7 @@ u32 helper_ai_02d3fd68(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7503,7 +7369,7 @@ u32 helper_ai_02d3ff68(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7523,7 +7389,7 @@ u32 helper_ai_02d3ff68(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7548,7 +7414,7 @@ u32 helper_ai_02d40168(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7568,7 +7434,7 @@ u32 helper_ai_02d40168(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7593,7 +7459,7 @@ u32 helper_ai_02d40264(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7613,7 +7479,7 @@ u32 helper_ai_02d40264(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7638,7 +7504,7 @@ u32 helper_ai_02d4058c(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7658,7 +7524,7 @@ u32 helper_ai_02d4058c(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7683,7 +7549,7 @@ u32 helper_ai_02d40d64(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7703,7 +7569,7 @@ u32 helper_ai_02d40d64(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_10 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_10 == 0u) {
             return 0u;
         } else {
@@ -7728,7 +7594,7 @@ f32 helper_ai_02d418e4(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -7748,7 +7614,7 @@ f32 helper_ai_02d418e4(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0.0f;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0.0f;
         } else {
@@ -7915,7 +7781,7 @@ u32 helper_ai_0254cb10(void* self, void* param_b) {
     }
 }
 
-void helper_ai_02564d04(void* self) {
+u32 helper_ai_02564d04(void* self) {
     botw::GuestLocal<LocalStorage<0x1cu>> local_buf;
     auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
     const f32 ftmp_2 =
@@ -8027,8 +7893,8 @@ void helper_ai_02564d04(void* self) {
         fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_34);
         fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_35);
     }
-    botw::abi::call<void>(0x02b6882cu, tmp_1, local_buf.ptr(), 0u, 0u, 0u, static_cast<f32>(3.0f));
-    return;
+    return botw::abi::call<u32>(0x02b6882cu, tmp_1, local_buf.ptr(), 0u, 0u, 0u,
+                                static_cast<f32>(3.0f));
 }
 
 u32 helper_ai_02571724(void* self, u32 param_b, u32 param_c, u32 param_d) {
@@ -8042,7 +7908,7 @@ u32 helper_ai_02571724(void* self, u32 param_b, u32 param_c, u32 param_d) {
     if (ptr_val_2 == nullptr) {
         return 0u;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104867c0u);
         if (res_3 == 0u) {
             return 0u;
         } else {
@@ -8071,14 +7937,15 @@ u32 helper_ai_025ed9ac(void* self, u32 param_b) {
             botw::abi::call<u32>(0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
         auto* ptr_res_2 =
             botw::abi::call<void*>(0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
-                                   static_cast<u32>(fieldAt<be<u32>>(self, 0x4u)));
+                                   static_cast<u32>(fieldAt<be<u32>>(self, 0x4u)),
+                                   static_cast<u32>(fieldAt<u8>(self, 0x8u)));
         u32 val_6 = 0u;
         if (!(ptr_res_2 == nullptr)) {
             if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                 botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
                 botw::global_at<be<u32>, 0x10485cdcu>() = 0x100f1888u;
             }
-            const u32 res_3 = virtualCall<u32>(ptr_res_2, 0xe8u, 0u);
+            const u32 res_3 = virtualCall<u32>(ptr_res_2, 0xe8u, 0u, 0x10485cdcu);
             void* ptr_val_4 = ptr_res_2;
             if (!(res_3 != 0u)) {
                 ptr_val_4 = nullptr;
@@ -8099,6 +7966,8 @@ void helper_ai_026917b4(void* self, void* param_b, u32 param_c) {
     if (!(rawPtr(fieldAt<gptr<void>>(self, 0x0u)) == nullptr)) {
         if (!(static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)) ==
               0u)) {
+            const u32 mat_anims =
+                static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u));
             void* ptr_val_3 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
             if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10486330u>()) != 0u)) {
                 auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
@@ -8106,14 +7975,15 @@ void helper_ai_026917b4(void* self, void* param_b, u32 param_c) {
                 botw::global_at<be<u32>, 0x10486334u>() = 0x1010ab14u;
                 ptr_val_3 = tmp_1;
             }
-            const u32 res_5 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+            const u32 res_5 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10486334u);
             if (!(res_5 == 0u)) {
                 if (!(ptr_val_3 == nullptr)) {
                     virtualCall<void>(param_b, 0x4u, 2u);
                     const u32 tmp_6 = static_cast<u32>(fieldAt<be<u32>>(param_b, 0x0u));
                     fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = 0x10263910u;
                     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_6;
-                    botw::abi::call<void>(0x0370dcf8u);
+                    botw::abi::call<void>(0x0370dcf8u, mat_anims, local_buf.ptr(), param_c, 0u, 1u,
+                                          -1.0f, -1.0f);
                 }
             }
         }
@@ -8193,7 +8063,7 @@ void helper_ai_026e1dcc(void* self) {
                 static_cast<f32>(static_cast<f64>(ftmp_12) + static_cast<f64>(ftmp_10)));
             const u32 res_13 = botw::abi::call<u32>(
                 0x02b67a70u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), local_buf.ptr(), 0u,
-                tmp_2, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u), 0u, 0u);
+                tmp_2, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u), 0u, 0u, 0.0f);
             if (res_13 == 0u) {
                 botw::abi::call<void>(0x025c76e4u, self);
                 return;
@@ -8205,7 +8075,7 @@ void helper_ai_026e1dcc(void* self) {
                 const f32 ftmp_18 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u));
                 fieldAt<be<f32>>(self, 0x2e0u) = static_cast<f32>(ftmp_14);
                 fieldAt<be<f32>>(self, 0x2e8u) = static_cast<f32>(ftmp_18);
-                botw::abi::call<void>(0x026e164cu);
+                botw::abi::call<void>(0x026e164cu, self);
                 return;
             }
         }
@@ -8223,7 +8093,7 @@ u32 helper_ai_026fd0fc(void* self) {
     if (ptr_res_1 == nullptr) {
         ptr_val_6 = nullptr;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_5 = ptr_res_1;
         if (!(res_4 != 0u)) {
             ptr_val_5 = nullptr;
@@ -8237,7 +8107,7 @@ u32 helper_ai_026fd0fc(void* self) {
     if (ptr_val_6 == nullptr) {
         return 1u;
     } else {
-        const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u);
+        const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u, 0x104864a4u);
         if (res_7 == 0u) {
             return 1u;
         } else {
@@ -8260,14 +8130,15 @@ u32 helper_ai_0271149c(void* self, u32 param_b) {
             botw::abi::call<u32>(0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
         auto* ptr_res_2 =
             botw::abi::call<void*>(0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
-                                   static_cast<u32>(fieldAt<be<u32>>(self, 0x4u)));
+                                   static_cast<u32>(fieldAt<be<u32>>(self, 0x4u)),
+                                   static_cast<u32>(fieldAt<u8>(self, 0x8u)));
         u32 val_6 = 0u;
         if (!(ptr_res_2 == nullptr)) {
             if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                 botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
                 botw::global_at<be<u32>, 0x10485cdcu>() = 0x1011adb8u;
             }
-            const u32 res_3 = virtualCall<u32>(ptr_res_2, 0xe8u, 0u);
+            const u32 res_3 = virtualCall<u32>(ptr_res_2, 0xe8u, 0u, 0x10485cdcu);
             void* ptr_val_4 = ptr_res_2;
             if (!(res_3 != 0u)) {
                 ptr_val_4 = nullptr;
@@ -8368,14 +8239,15 @@ u32 helper_ai_027bf4c0(void* self, u32 param_b) {
             botw::abi::call<u32>(0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
         auto* ptr_res_2 =
             botw::abi::call<void*>(0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
-                                   static_cast<u32>(fieldAt<be<u32>>(self, 0x4u)));
+                                   static_cast<u32>(fieldAt<be<u32>>(self, 0x4u)),
+                                   static_cast<u32>(fieldAt<u8>(self, 0x8u)));
         u32 val_6 = 0u;
         if (!(ptr_res_2 == nullptr)) {
             if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                 botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
                 botw::global_at<be<u32>, 0x10485cdcu>() = 0x10130d3cu;
             }
-            const u32 res_3 = virtualCall<u32>(ptr_res_2, 0xe8u, 0u);
+            const u32 res_3 = virtualCall<u32>(ptr_res_2, 0xe8u, 0u, 0x10485cdcu);
             void* ptr_val_4 = ptr_res_2;
             if (!(res_3 != 0u)) {
                 ptr_val_4 = nullptr;
@@ -8614,7 +8486,7 @@ u32 helper_ai_02d3a224(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -8634,7 +8506,7 @@ u32 helper_ai_02d3a224(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -8660,7 +8532,7 @@ u32 helper_ai_02d3b340(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -8680,7 +8552,7 @@ u32 helper_ai_02d3b340(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -8706,7 +8578,7 @@ u32 helper_ai_02d3e53c(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -8726,7 +8598,7 @@ u32 helper_ai_02d3e53c(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -8751,7 +8623,7 @@ u32 helper_ai_02d3ea40(void* self) {
             botw::global_at<be<u32>, 0x10485cdcu>() = 0x101e28d4u;
             ptr_val_3 = tmp_1;
         }
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10485cdcu);
         void* ptr_val_6 = nullptr;
         if (res_4 == 0u) {
             ptr_val_6 = nullptr;
@@ -8771,7 +8643,7 @@ u32 helper_ai_02d3ea40(void* self) {
     if (ptr_val_7 == nullptr) {
         return 0u;
     } else {
-        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u);
+        const u32 res_9 = virtualCall<u32>(ptr_val_7, 0xe8u, 0u, 0x10486324u);
         if (res_9 == 0u) {
             return 0u;
         } else {
@@ -8830,7 +8702,7 @@ u32 helper_ai_024e0080(u32 self, u32 param_b, void* param_c, u32 param_d) {
     fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = tmp_2;
     fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_4);
     const u32 res_6 = botw::abi::call<u32>(
-        0x02b678a8u, param_d, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), 0u, 0u, 0u);
+        0x02b678a8u, param_d, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), 0u, 0u, 0u, 0.0f);
     u32 val_20 = 0u;
     if (!(res_6 != 0u)) {
         const f32 ftmp_9 = static_cast<f32>(botw::global_at<be<f32>, 0x10549decu>());
@@ -8866,7 +8738,7 @@ void helper_ai_02527ea4(void* self, u32 param_b, u32 param_c) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104864a4u);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 const u32 res_5 = virtualCall<u32>(ptr_val_3, 0xe8u, 156u);
@@ -8899,7 +8771,7 @@ u32 helper_ai_02528e24(void* self) {
     if (ptr_val_3 == nullptr) {
         return 0u;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104864a4u);
         if (res_4 == 0u) {
             return 0u;
         } else {
@@ -8938,7 +8810,7 @@ void helper_ai_0257c0b8(void* self) {
         ptr_val_3 = tmp_1;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104867c0u);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 if (!(((static_cast<u32>(fieldAt<be<u32>>(ptr_val_3, 0x1804u)) >> 28u) & 0x1u) !=
@@ -9031,7 +8903,7 @@ u32 helper_ai_02757140(void* self) {
         if (ptr_val_6 == nullptr) {
             ptr_val_9 = nullptr;
         } else {
-            const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u);
+            const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u, 0x104867b8u);
             void* ptr_val_8 = ptr_val_6;
             if (!(res_7 != 0u)) {
                 ptr_val_8 = nullptr;
@@ -9309,7 +9181,7 @@ u32 helper_ai_028c268c(void* self) {
     if (ptr_val_5 == nullptr) {
         return res_1;
     } else {
-        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u);
+        const u32 res_6 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u, 0x10487aa0u);
         if (res_6 == 0u) {
             return res_1;
         } else {
@@ -9554,7 +9426,7 @@ void helper_ai_0327c0e0(void* self) {
         fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_23);
         botw::abi::call<void>(0x03489708u, tmp_2, local_buf.ptr(),
                               static_cast<f32>(1.1920929e-07f));
-        botw::abi::call<void>(0x03489868u, tmp_2, 0x10549dd0u);
+        botw::abi::call<void>(0x03489868u, tmp_2, 0x10549dd0u, 1.1920929e-07f);
     }
     return;
 }

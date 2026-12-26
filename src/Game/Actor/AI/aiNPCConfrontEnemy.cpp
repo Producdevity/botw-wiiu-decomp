@@ -110,7 +110,7 @@ void NPCConfrontEnemy::enter_(ksys::act::ai::InlineParamPack* params) {
     mFlag4f = 0u;
     mFlag4e = 0u;
     reinterpret_cast<NpcExtView*>(rawPtr(mNpcActor48))->mFieldB7c = 4u;
-    botw::abi::call<void>(0x02b41cd4u, rawPtr(mActor));
+    botw::abi::call<void>(0x02b41cd4u, rawPtr(mActor), 0x4u);
     reinterpret_cast<NpcExtView*>(rawPtr(mNpcActor48))->mFieldB6c = 0u;
     botw::abi::call<void>(0x0279ac0cu, this);
     botw::abi::call<void>(0x0279ac74u, this);

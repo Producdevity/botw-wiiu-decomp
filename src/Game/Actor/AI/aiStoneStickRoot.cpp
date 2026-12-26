@@ -246,7 +246,7 @@ bool StoneStickRoot::init_(sead::Heap* heap) {
     for (u32 i = 0; i < 12u; ++i)
         param->mtxB[i] = ident[i];
 
-    mConstraint30 = botw::abi::call<void*>(0x0345c924u, param.ptr());
+    mConstraint30 = botw::abi::call<void*>(0x0345c924u, param.ptr(), heap);
     mLeftStopper34 =
         botw::abi::call<void*>(0x037a7f44u, actor, rodataStr<0x1015feb4u>("BodyParts_00"),
                                rodataStr<0x1015fec4u>("left_Stopper"));

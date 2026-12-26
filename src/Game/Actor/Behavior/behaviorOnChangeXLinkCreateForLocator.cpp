@@ -21,7 +21,7 @@ void OnChangeXLinkCreateForLocator::destroy(OnChangeXLinkCreateForLocator* self,
     self->mVtable = gptr<const void>::from_raw(0x1017ec88u);
     if (obj) {
         auto* mgr = static_cast<void*>(*botw::guest_to_host<const gptr<void>>(0x1046c8b0u));
-        auto* pool = botw::abi::call<XLinkPoolView*>(0x030a9eb8u, mgr);
+        auto* pool = botw::abi::call<XLinkPoolView*>(0x030a9eb8u, mgr, obj);
         const u32 free_fn = static_cast<u32>(pool->mVtable[0x3c / 4]);
         botw::abi::call<void>(free_fn, pool, static_cast<void*>(self->mLocator30));
         self->mLocator2c = gptr<void>::from_raw(0u);

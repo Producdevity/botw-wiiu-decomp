@@ -11,6 +11,8 @@ void helper_EnemySyncAttack_025f6f44(void* self, u32 param_b) {
               0)) {
             if (!(static_cast<u32>(
                       fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)) == 0)) {
+                const u32 mat_anims = static_cast<u32>(
+                    fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u));
                 const u32 res =
                     botw::abi::call<u32>(0x03985f28u,
                                          static_cast<u32>(fieldAt<be<u32>>(
@@ -185,7 +187,12 @@ void helper_EnemySyncAttack_025f6f44(void* self, u32 param_b) {
                                 botw::abi::call<void>(0x03717e4cu, phi_8, 0x0u);
                                 const u32 res_9 = botw::abi::call<u32>(0x025f67ecu, self);
                                 if (res_9 != 0) {
-                                    botw::abi::call<void>(0x0370dcf8u);
+                                    botw::abi::call<void>(
+                                        0x0370dcf8u, mat_anims,
+                                        (reinterpret_cast<u8*>(self) + 0x40u),
+                                        static_cast<u32>(fieldAt<be<u32>>(
+                                            rawPtr(fieldAt<gptr<void>>(self, 0x24u)), 0x0u)),
+                                        0u, 1u, -1.0f, -1.0f);
                                 }
                             }
                         }
@@ -590,7 +597,7 @@ u32 helper_GoronHeroSoulGiftRoot_0266fa44(void* self, void* param_b) {
             fphi_2 = 5.0f;
         }
         fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = (-fphi_2);
-        botw::abi::call<void>(0x03c6fdb4u);
+        botw::abi::call<void>(0x03c6fdb4u, param_b, local_buf.ptr(), local_buf.ptr());
         fieldAt<be<f32>>(param_b, 0x1cu) =
             static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
         fieldAt<be<f32>>(param_b, 0xcu) = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
@@ -602,7 +609,7 @@ u32 helper_GoronHeroSoulGiftRoot_0266fa44(void* self, void* param_b) {
 
 void helper_GuardianBeamAttack_026774f4(u32 self, u32 param_b) {
     botw::GuestLocal<LocalStorage<0x68cu>> local_buf;
-    auto* res = botw::abi::call<void*>(0x0267ad10u);
+    auto* res = botw::abi::call<void*>(0x0267ad10u, self);
     if (res != 0) {
         if (!(static_cast<u32>(fieldAt<be<u32>>(res, 0xf38u)) == 0)) {
             botw::abi::call<void>(0x0420cbd8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u),
@@ -730,7 +737,9 @@ void helper_GuardianMiniRecognizeTarget_02693e50(void* self) {
               0)) {
             if (!(static_cast<u32>(
                       fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)) == 0)) {
-                virtualCall<void>(self, 0xa8u, 2u);
+                const u32 mat_anims = static_cast<u32>(
+                    fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u));
+                virtualCallThis<void>(self, 0xa8u, 2u, (reinterpret_cast<u8*>(self) + 0xa4u));
                 fieldAt<be<u32>>(local_buf.ptr(), 0x10u) =
                     static_cast<u32>(fieldAt<be<u32>>(self, 0xa4u));
                 fieldAt<be<u32>>(local_buf.ptr(), 0x14u) = 0x10263910u;
@@ -741,7 +750,7 @@ void helper_GuardianMiniRecognizeTarget_02693e50(void* self) {
                                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u));
                 fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = res;
                 fieldAt<be<u32>>(local_buf.ptr(), 0x18u) = res;
-                virtualCall<void>(self, 0xb0u, 2u);
+                virtualCallThis<void>(self, 0xb0u, 2u, (reinterpret_cast<u8*>(self) + 0xacu));
                 fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = 0x10263910u;
                 fieldAt<be<u32>>(local_buf.ptr(), 0x8u) =
                     static_cast<u32>(fieldAt<be<u32>>(self, 0xacu));
@@ -848,11 +857,15 @@ void helper_GuardianMiniRecognizeTarget_02693e50(void* self) {
                                          0x34u);
                                 }
                                 botw::abi::call<void>(0x03717e4cu, phi_5, 0x0u);
-                                virtualCall<void>(self, 0xb8u, 2u);
+                                virtualCallThis<void>(self, 0xb8u, 2u,
+                                                      (reinterpret_cast<u8*>(self) + 0xb4u));
                                 fieldAt<be<u32>>(local_buf.ptr(), 0x8u) =
                                     static_cast<u32>(fieldAt<be<u32>>(self, 0xb4u));
                                 fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = 0x10263910u;
-                                botw::abi::call<void>(0x0370dcf8u);
+                                botw::abi::call<void>(
+                                    0x0370dcf8u, mat_anims,
+                                    (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), 1u, 0u, 1u,
+                                    -1.0f, -1.0f);
                             }
                         }
                     }
@@ -1100,14 +1113,16 @@ void helper_ItemOnTree_026dc6b4(void* self) {
         const u32 res_2 = virtualCall<u32>(res, 0x0u, 2u);
         phi_3 = res_2;
     }
-    const u32 res_5 = botw::abi::call<u32>(0x02c19808u);
+    const u32 res_5 =
+        botw::abi::call<u32>(0x02c19808u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     if (res_5 != 0) {
         fieldAt<u8>(self, 0x28u) = static_cast<u8>(0x1u);
     } else {
         if (phi_3 != 0) {
             fieldAt<u8>(self, 0x28u) = static_cast<u8>(0x1u);
         } else {
-            const u32 res_6 = botw::abi::call<u32>(0x0339a0d0u);
+            const u32 res_6 =
+                botw::abi::call<u32>(0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
             if (res_6 != 0) {
                 fieldAt<u8>(self, 0x28u) = static_cast<u8>(0x1u);
             }
@@ -1292,7 +1307,7 @@ void helper_Arrow_026fd458(void* self) {
                                                static_cast<u32>(fieldAt<be<u32>>(res, 0x1fcu)));
             if (res_2 != 0) {
                 const u32 res_3 = botw::abi::call<u32>(
-                    0x03799d7cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+                    0x03799d7cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
                 if (res_3 != 0) {
                     botw::abi::call<void>(0x031979fcu, res_3, 0x0u, 0x2u, 0x0u, 0x1u, 0x0u);
                 }

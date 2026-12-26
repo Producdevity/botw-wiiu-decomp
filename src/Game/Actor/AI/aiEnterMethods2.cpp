@@ -15,7 +15,7 @@ void enter_AnimalRndMove(ksys::act::ai::Ai* self, ksys::act::ai::InlineParamPack
 
 void enter_ArrowDelete(ksys::act::ai::Ai* self, ksys::act::ai::InlineParamPack* params) {
     virtualCall<void>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0xe8u, 96u, params);
-    botw::abi::call<void>(0x024e57e4u);
+    botw::abi::call<void>(0x024e57e4u, self);
 }
 
 void enter_BreathAttackEnemyBattle(ksys::act::ai::Ai* self,
@@ -94,7 +94,7 @@ void enter_EnemyBattle(ksys::act::ai::Ai* self, ksys::act::ai::InlineParamPack* 
 }
 
 void enter_EnemyNoticeSoundWithUI(ksys::act::ai::Ai* self, ksys::act::ai::InlineParamPack* params) {
-    botw::abi::call<void>(0x025cf1c8u, self);
+    botw::abi::call<void>(0x025cf1c8u, self, params);
     botw::abi::call<void>(0x0378dc60u, (reinterpret_cast<u8*>(self) + 0x2cu),
                           static_cast<u32>(fieldAt<be<u32>>(self, 0x28u)));
     const u32 res =
@@ -133,12 +133,12 @@ void enter_InvincibleHiddenOctarock(ksys::act::ai::Ai* self,
 
 void enter_LastBossDemoWarpMove(ksys::act::ai::Ai* self, ksys::act::ai::InlineParamPack* params) {
     virtualCall<void>(self, 0xcu, 33u, params);
-    botw::abi::call<void>(0x02950880u);
+    botw::abi::call<void>(0x02950880u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
 }
 
 void enter_LastBossDemoWarpRoot(ksys::act::ai::Ai* self, ksys::act::ai::InlineParamPack* params) {
     virtualCall<void>(self, 0xcu, 33u, params);
-    botw::abi::call<void>(0x02950880u);
+    botw::abi::call<void>(0x02950880u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
 }
 
 void enter_LastBossShootNormalArrowRoot(ksys::act::ai::Ai* self,
@@ -148,10 +148,12 @@ void enter_LastBossShootNormalArrowRoot(ksys::act::ai::Ai* self,
     fieldAt<be<f32>>(self, 0x5cu) = 100.0f;
     fieldAt<be<f32>>(self, 0x60u) = -1.0f;
     fieldAt<be<f32>>(self, 0x58u) = 100.0f;
-    botw::abi::call<void>(0x03124a4cu, (reinterpret_cast<u8*>(self) + 0x88u));
-    botw::abi::call<void>(0x03124a4cu, (reinterpret_cast<u8*>(self) + 0xfcu));
-    botw::abi::call<void>(0x03c6fe5cu);
-    botw::abi::call<void>(0x03c6fe5cu);
+    aiCallWithName<void>(0x03124a4cu, (reinterpret_cast<u8*>(self) + 0x88u),
+                         rodataStr<0x1011ddc0u>("Arm_1_ML"));
+    aiCallWithName<void>(0x03124a4cu, (reinterpret_cast<u8*>(self) + 0xfcu),
+                         rodataStr<0x1011ddccu>("Arm_2_ML"));
+    botw::abi::call<void>(0x03c6fe5cu, 0x10549864u, (reinterpret_cast<u8*>(self) + 0x134u));
+    botw::abi::call<void>(0x03c6fe5cu, 0x10549864u, (reinterpret_cast<u8*>(self) + 0xc0u));
     botw::abi::call<void>(0x0379888cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
                           (reinterpret_cast<u8*>(self) + 0xfcu), 0x0u);
     botw::abi::call<void>(0x0379888cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
@@ -252,10 +254,12 @@ void enter_SiteBossShootNormalArrowRoot(ksys::act::ai::Ai* self,
                                         ksys::act::ai::InlineParamPack* params) {
     fieldAt<be<u32>>(self, 0xb8u) = 0x0u;
     virtualCall<void>(self, 0xcu, 34u, params);
-    botw::abi::call<void>(0x03124a4cu, (reinterpret_cast<u8*>(self) + 0xecu));
-    botw::abi::call<void>(0x03124a4cu, (reinterpret_cast<u8*>(self) + 0x160u));
-    botw::abi::call<void>(0x03c6fe5cu);
-    botw::abi::call<void>(0x03c6fe5cu);
+    aiCallWithName<void>(0x03124a4cu, (reinterpret_cast<u8*>(self) + 0xecu),
+                         rodataStr<0x10158bc4u>("Arm_1_R"));
+    aiCallWithName<void>(0x03124a4cu, (reinterpret_cast<u8*>(self) + 0x160u),
+                         rodataStr<0x10158bccu>("Arm_2_R"));
+    botw::abi::call<void>(0x03c6fe5cu, 0x10549864u, (reinterpret_cast<u8*>(self) + 0x198u));
+    botw::abi::call<void>(0x03c6fe5cu, 0x10549864u, (reinterpret_cast<u8*>(self) + 0x124u));
     botw::abi::call<void>(0x0379888cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
                           (reinterpret_cast<u8*>(self) + 0x160u), 0x0u);
     botw::abi::call<void>(0x0379888cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),

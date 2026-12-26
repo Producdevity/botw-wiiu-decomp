@@ -108,7 +108,7 @@ void NPCRunaway::enter_(ksys::act::ai::InlineParamPack* params) {
     mFlag4D = 0u;
     if (auto* npc = reinterpret_cast<NpcActorStateView*>(rawPtr(mNpcActor))) {
         npc->mFieldB7C = 4;
-        botw::abi::call<void>(0x02b41cd4u, rawPtr(mActor));
+        botw::abi::call<void>(0x02b41cd4u, rawPtr(mActor), 0x4u);
         auto* npc2 = reinterpret_cast<NpcActorStateView*>(rawPtr(mNpcActor));
         npc2->mFieldB6C = 0;
     }

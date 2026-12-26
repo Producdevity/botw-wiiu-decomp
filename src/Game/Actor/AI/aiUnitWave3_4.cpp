@@ -337,8 +337,8 @@ u32 helper_PlayerZoraRide_02d359c0(void* self) {
     if (res != 0) {
         phi_3 = 0x0u;
     } else {
-        const u32 res_2 =
-            botw::abi::call<u32>(0x02de4280u, static_cast<u32>(fieldAt<be<u32>>(self, 0x1298u)));
+        const u32 res_2 = botw::abi::call<u32>(
+            0x02de4280u, static_cast<u32>(fieldAt<be<u32>>(self, 0x1298u)), 0x1cu);
         phi_3 = res_2;
     }
     return phi_3;

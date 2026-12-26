@@ -43,7 +43,7 @@ s32 CheckNumOfBuyPicture::doQuery() {
         const u32 clamped = idx < 15u ? idx : 0u;
         const s32 total = static_cast<s32>(album->mTotal[clamped]);
         const s32 bought = static_cast<s32>(album->mBought[clamped]);
-        const s32 extra = botw::abi::call<s32>(0x03076348u);
+        const s32 extra = botw::abi::call<s32>(0x03076348u, idx);
         available = (total - bought) - extra;
     }
     return req_count <= available ? 1 : 0;

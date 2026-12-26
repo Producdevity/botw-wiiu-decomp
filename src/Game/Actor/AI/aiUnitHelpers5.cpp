@@ -290,11 +290,11 @@ void helper_BowEquiped_02525954(u32 self, u32 param_b) {
     botw::abi::call<void>(0x0308e6d0u, self);
 }
 
-void helper_BowShoot_02527878(u32 self, u32 param_b) {
+u32 helper_BowShoot_02527878(u32 self, u32 param_b) {
     if (param_b == 0) {
-        return;
+        return 0u;
     }
-    botw::abi::call<void>(0x03394870u, param_b);
+    return botw::abi::call<u32>(0x03394870u, param_b, 0x5e27ef10u);
 }
 
 void helper_BowShoot_0252b5d8(u32 self, u32 param_b) {
@@ -385,11 +385,10 @@ void helper_ChemicalGiantArmorRoot_0253d4f0(void* self, u32 param_b) {
     fieldAt<be<f32>>(self, 0x2cu) = 0.0f;
 }
 
-void helper_ChildDeviceReflectArrow_0253fd30(void* self) {
-    if (fieldAt<u8>(self, 0xceu) == 0) {
-        return;
-    }
-    botw::abi::call<void>(0x0297e238u, self);
+u32 helper_ChildDeviceReflectArrow_0253fd30(void* self) {
+    if (fieldAt<u8>(self, 0xceu) == 0)
+        return 0u;
+    return botw::abi::call<u32>(0x0297e238u, self);
 }
 
 void helper_CircleMovePos_025498b4(void* self, void* param_b) {
@@ -477,26 +476,19 @@ void helper_CookPotRoot_0255762c(u32 self, u32 param_b) {
 }
 
 u32 helper_DogNormal_02567400(void* self) {
-    if ((((static_cast<f32>(fieldAt<be<f32>>(self, 0x2f8u)) -
-           static_cast<f32>(fieldAt<be<f32>>(self, 0x2ecu))) *
-          (static_cast<f32>(fieldAt<be<f32>>(self, 0x2f8u)) -
-           static_cast<f32>(fieldAt<be<f32>>(self, 0x2ecu)))) +
-         ((static_cast<f32>(fieldAt<be<f32>>(self, 0x300u)) -
-           static_cast<f32>(fieldAt<be<f32>>(self, 0x2f4u))) *
-          (static_cast<f32>(fieldAt<be<f32>>(self, 0x300u)) -
-           static_cast<f32>(fieldAt<be<f32>>(self, 0x2f4u))))) >
-        (static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x2d0u)), 0x0u)) *
-         static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x2d0u)), 0x0u)))) {
-        return 0x1u;
-    }
-    return 0x0u;
+    const f32 dx = static_cast<f32>(fieldAt<be<f32>>(self, 0x2f8u)) -
+                   static_cast<f32>(fieldAt<be<f32>>(self, 0x2ecu));
+    const f32 dz = static_cast<f32>(fieldAt<be<f32>>(self, 0x300u)) -
+                   static_cast<f32>(fieldAt<be<f32>>(self, 0x2f4u));
+    const f32 range = fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x2d0u)), 0x0u);
+    return std::fma(dx, dx, dz * dz) > range * range ? 1u : 0u;
 }
 
-void helper_DragonFireRoot_0256e300() {
+void helper_DragonFireRoot_0256e300(void* self) {
     if (static_cast<u32>(botw::global_at<be<u32>, 0x10463c60u>()) == 0) {
         return;
     }
-    botw::abi::call<void>(0x0256e294u);
+    botw::abi::call<void>(0x0256e294u, self);
 }
 
 void helper_DragonRoot_0257e63c(u32 self, u32 param_b) {
