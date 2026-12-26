@@ -19,9 +19,10 @@ bool init_AddCarriedBase(ksys::act::ai::Ai* self, sead::Heap* heap) {
 }
 
 bool init_AirOctaState(ksys::act::ai::Ai* self, sead::Heap* heap) {
-    const u32 res = botw::abi::call<u32>(0x025e7548u);
+    const u32 res = botw::abi::call<u32>(0x025e7548u, self, heap);
     if (res != 0) {
-        botw::abi::call<void>(0x02b7f998u);
+        botw::abi::call<void>(0x02b7f998u, (reinterpret_cast<u8*>(self) + 0x174u),
+                              static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
         return true;
     } else {
         return false;
@@ -29,7 +30,7 @@ bool init_AirOctaState(ksys::act::ai::Ai* self, sead::Heap* heap) {
 }
 
 bool init_AnimalTimelineAI(ksys::act::ai::Ai* self, sead::Heap* heap) {
-    const u32 res = botw::abi::call<u32>(0x03276d5cu);
+    const u32 res = botw::abi::call<u32>(0x03276d5cu, self);
     if (res != 0) {
         fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(self, 0x28u)), 0x0u) =
             static_cast<u8>(botw::global_at<u8, 0x10263a00u>());
@@ -52,7 +53,7 @@ bool init_AssassinBossFirstRangeKeepMove(ksys::act::ai::Ai* self, sead::Heap* he
 }
 
 bool init_AssassinMiddleAzitoRoot(ksys::act::ai::Ai* self, sead::Heap* heap) {
-    const u32 res = botw::abi::call<u32>(0x0267301cu);
+    const u32 res = botw::abi::call<u32>(0x0267301cu, self);
     if (res != 0) {
         fieldAt<u8>(self, 0x3b8u) = static_cast<u8>(0x0u);
         return true;
@@ -135,7 +136,7 @@ bool init_DungeonRotateTag3D(ksys::act::ai::Ai* self, sead::Heap* heap) {
     fieldAt<be<f32>>(self, 0xbcu) =
         (static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x2cu)), 0x0u)) *
          0.0174532924f);
-    auto* res_2 = botw::abi::call<void*>(0x0308e5a0u, 0x8u, heap);
+    auto* res_2 = botw::abi::call<void*>(0x0308e5a0u, 0x8u, heap, 0x4u);
     if (res_2 != 0) {
         fieldAt<be<u32>>(res_2, 0x4u) = 0x0u;
         fieldAt<be<u32>>(res_2, 0x0u) = 0x0u;
@@ -155,7 +156,7 @@ bool init_ElectricCable(ksys::act::ai::Ai* self, sead::Heap* heap) {
     void* res;
     {
         botw::GuestLocal<sead::SafeString> key_0(rodataStr<0x100e7538u>("ElectricCable"));
-        res = botw::abi::call<void*>(0x03be3d94u, key_0.ptr());
+        res = botw::abi::call<void*>(0x03be3d94u, key_0.ptr(), heap);
     }
     fieldAt<gptr<void>>(self, 0x48u) = res;
     fieldAt<u8>(res, 0x68u) = static_cast<u8>((fieldAt<u8>(res, 0x68u) & 0xfffffffeu));
@@ -189,7 +190,7 @@ bool init_EnemyFortressMgrTag(ksys::act::ai::Ai* self, sead::Heap* heap) {
 }
 
 bool init_EnemyFortressWatchKeepingWait(ksys::act::ai::Ai* self, sead::Heap* heap) {
-    const u32 res = botw::abi::call<u32>(0x02603380u);
+    const u32 res = botw::abi::call<u32>(0x02603380u, self);
     if (res == 0) {
         return false;
     } else {
@@ -214,7 +215,7 @@ bool init_EnemyNormal(ksys::act::ai::Ai* self, sead::Heap* heap) {
 }
 
 bool init_ForestGiantFindPlayer(ksys::act::ai::Ai* self, sead::Heap* heap) {
-    const u32 res = botw::abi::call<u32>(0x02653024u);
+    const u32 res = botw::abi::call<u32>(0x02653024u, self);
     if (res != 0) {
         botw::abi::call<void>(0x0295ab5cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
         return true;
@@ -309,7 +310,7 @@ bool init_GuardianBeam(ksys::act::ai::Ai* self, sead::Heap* heap) {
 bool init_GuardianBeamAttack(ksys::act::ai::Ai* self, sead::Heap* heap) {
     const u32 res = botw::abi::call<u32>(0x0267ac60u);
     if (res != 0) {
-        auto* res_2 = botw::abi::call<void*>(0x0308e5a0u, 0x74u, heap);
+        auto* res_2 = botw::abi::call<void*>(0x0308e5a0u, 0x74u, heap, 0x4u);
         if (res_2 == 0) {
             fieldAt<be<u32>>(self, 0x48u) = 0x0u;
         } else {
@@ -329,7 +330,7 @@ bool init_GuardianMiniRollingAttackMove(ksys::act::ai::Ai* self, sead::Heap* hea
     if (res == 0) {
         return false;
     } else {
-        auto* res_2 = botw::abi::call<void*>(0x0308e5a0u, 0x28u, heap);
+        auto* res_2 = botw::abi::call<void*>(0x0308e5a0u, 0x28u, heap, 0x4u);
         if (res_2 == 0) {
             fieldAt<be<u32>>(self, 0x17cu) = 0x0u;
             return false;
@@ -506,7 +507,7 @@ bool init_NPCClerkRoot(ksys::act::ai::Ai* self, sead::Heap* heap) {
 }
 
 bool init_PriestBossActorEnemyRoot(ksys::act::ai::Ai* self, sead::Heap* heap) {
-    const u32 res = botw::abi::call<u32>(0x025e7548u);
+    const u32 res = botw::abi::call<u32>(0x025e7548u, self, heap);
     if (res == 0) {
         return false;
     } else {
@@ -524,7 +525,7 @@ bool init_PriestBossActorEnemyRoot(ksys::act::ai::Ai* self, sead::Heap* heap) {
 }
 
 bool init_PriestBossActorNormalRoot(ksys::act::ai::Ai* self, sead::Heap* heap) {
-    const u32 res = botw::abi::call<u32>(0x0280c420u);
+    const u32 res = botw::abi::call<u32>(0x0280c420u, self, heap);
     if (res != 0) {
         fieldAt<u8>(self, 0x4cu) = static_cast<u8>(0x0u);
         return true;
@@ -534,7 +535,7 @@ bool init_PriestBossActorNormalRoot(ksys::act::ai::Ai* self, sead::Heap* heap) {
 }
 
 bool init_PriestBossGiantEnemyRoot(ksys::act::ai::Ai* self, sead::Heap* heap) {
-    const u32 res = botw::abi::call<u32>(0x0280034cu, self);
+    const u32 res = botw::abi::call<u32>(0x0280034cu, self, heap);
     if (res != 0) {
         fieldAt<be<u32>>(self, 0x188u) = (static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)) + 0x3d4u);
         return true;
@@ -575,7 +576,7 @@ bool init_SandfallWithSound(ksys::act::ai::Ai* self, sead::Heap* heap) {
     void* res;
     {
         botw::GuestLocal<sead::SafeString> key_0(rodataStr<0x1014c418u>("Sandfall"));
-        res = botw::abi::call<void*>(0x03be3d94u, key_0.ptr());
+        res = botw::abi::call<void*>(0x03be3d94u, key_0.ptr(), heap);
     }
     fieldAt<gptr<void>>(self, 0x20u) = res;
     if (res != 0) {
@@ -668,7 +669,7 @@ bool init_SiteBossSpearAttackRoot(ksys::act::ai::Ai* self, sead::Heap* heap) {
 }
 
 bool init_SiteBossSwordRailApproach(ksys::act::ai::Ai* self, sead::Heap* heap) {
-    const u32 res = botw::abi::call<u32>(0x028da54cu);
+    const u32 res = botw::abi::call<u32>(0x028da54cu, self);
     if (res != 0) {
         fieldAt<be<u32>>(self, 0x8cu) = 0xffffffffu;
         fieldAt<u8>(self, 0x90u) = static_cast<u8>(0x0u);
@@ -745,7 +746,7 @@ bool init_ViewWaitEndWhenAimed(ksys::act::ai::Ai* self, sead::Heap* heap) {
 }
 
 bool init_WaitForCloseOrWaterSide(ksys::act::ai::Ai* self, sead::Heap* heap) {
-    const u32 res = botw::abi::call<u32>(0x02965424u);
+    const u32 res = botw::abi::call<u32>(0x02965424u, self);
     if (res != 0) {
         u32 res_2;
         {
@@ -765,7 +766,7 @@ bool init_WaterFallWithSound(ksys::act::ai::Ai* self, sead::Heap* heap) {
     void* res;
     {
         botw::GuestLocal<sead::SafeString> key_0(rodataStr<0x10170184u>("WaterFall"));
-        res = botw::abi::call<void*>(0x03be1e94u, key_0.ptr());
+        res = botw::abi::call<void*>(0x03be1e94u, key_0.ptr(), heap);
     }
     fieldAt<gptr<void>>(self, 0x20u) = res;
     if (res != 0) {
@@ -778,7 +779,7 @@ bool init_WaterFallWithSound(ksys::act::ai::Ai* self, sead::Heap* heap) {
 }
 
 bool init_WizzrobeRoot(ksys::act::ai::Ai* self, sead::Heap* heap) {
-    const u32 res = botw::abi::call<u32>(0x025e7548u);
+    const u32 res = botw::abi::call<u32>(0x025e7548u, self, heap);
     if (res != 0) {
         botw::abi::call<void>(
             0x02b82b84u, (reinterpret_cast<u8*>(self) + 0x148u),

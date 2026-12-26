@@ -8,7 +8,8 @@ bool init_EnemyChemicalSelect(ksys::act::ai::Ai* self, sead::Heap* heap) {
     if (fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(self, 0x24u)), 0x0u) !=
         botw::global_at<u8, 0x10263a00u>()) {
         const u32 res =
-            botw::abi::call<u32>(0x03799dd4u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+            botw::abi::call<u32>(0x03799dd4u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                 (reinterpret_cast<u8*>(self) + 0x24u));
         fieldAt<be<u32>>(self, 0x2cu) = res;
     } else {
         const u32 res_2 =

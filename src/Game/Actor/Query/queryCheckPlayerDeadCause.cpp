@@ -8,10 +8,11 @@ namespace uking::query {
 s32 CheckPlayerDeadCause::doQuery() {
 #if BOTW_GUEST_LAYOUT
     void* mgr = *botw::guest_to_host<gptr<void>>(0x10463f38u);
-    if (botw::abi::call<s32>(0x02d497c4u, mgr) == 0)
+    const u32 player = botw::abi::call<u32>(0x02d497c4u, mgr);
+    if (player == 0u)
         return 0;
 
-    const u32 raw = botw::abi::call<u32>(0x02b72c30u);
+    const u32 raw = botw::abi::call<u32>(0x02b72c30u, player);
     const u32 lo = raw & 0xFFFFu;
     const u32 hi = raw >> 16;
 

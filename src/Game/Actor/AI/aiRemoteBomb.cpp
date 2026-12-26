@@ -107,8 +107,8 @@ void RemoteBomb::enter_(ksys::act::ai::InlineParamPack* params) {
 
     auto* actor = reinterpret_cast<BombActorView*>(rawPtr(mActor));
     if (static_cast<s32>(rawPtr(actor->sub390)->stateAc) == 7) {
-        if (botw::abi::call<u32>(0x02871cfcu, this) != 0u) {
-            botw::abi::call<void>(0x03197c64u);
+        if (const u32 handle = botw::abi::call<u32>(0x02871cfcu, this); handle != 0u) {
+            botw::abi::call<void>(0x03197c64u, handle);
         }
         botw::abi::call<void>(0x0339bd70u, rawPtr(mActor));
         auto* cur = reinterpret_cast<BombActorView*>(rawPtr(mActor));

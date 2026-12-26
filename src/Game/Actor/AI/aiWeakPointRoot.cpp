@@ -9,8 +9,6 @@ namespace uking::ai {
 namespace {
 
 using EnemyTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x101709dcu>;
-using DamageMgrTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10486510u, 0x10486254u, 0x101709acu>;
-using DamageSubTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104864acu, 0x1048624cu, 0x1017099cu>;
 
 #if BOTW_GUEST_LAYOUT
 void initWeakPointSlot(void* base, u32 offset, u32 vtbl) {

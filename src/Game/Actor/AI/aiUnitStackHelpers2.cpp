@@ -203,8 +203,9 @@ void helperStack_FishRoot_0260ebc0(void* self) {
         static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
     fieldAt<be<u32>>(local_buf.ptr(), 0x14u) =
         static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u));
-    botw::abi::call<void>(0x02b62a40u);
-    const f32 val_2 = botw::abi::call<f32>(0x03c6fcc8u);
+    const u32 result = botw::abi::call<u32>(0x02b62a40u);
+    const f32 val_2 =
+        botw::abi::call<f32>(0x03c6fcc8u, reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu, result);
     fieldAt<be<f32>>(self, 0x11cu) = val_2;
 }
 
@@ -231,7 +232,10 @@ u32 helperStack_FishRoot_0260f350(void* self, u32 param_b) {
         fieldAt<be<u32>>(local_buf.ptr(), 0x10u) = 0xau;
         botw::abi::call<void>(0x034c9b4cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x130u)),
                               (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u));
-        botw::abi::call<void>(0x034c9e7cu);
+        botw::abi::call<void>(
+            0x034c9e7cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x130u)), param_b, 0x10549de8u,
+            -(static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x35cu)) -
+              static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x350u))));
         botw::abi::call<void>(0x034cc330u, static_cast<u32>(fieldAt<be<u32>>(self, 0x130u)), 0x0u);
         return 0x1u;
     }
@@ -273,7 +277,7 @@ u32 helperStack_FlyMoveToTarget_0261b124(void* self) {
          static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x2cu)), 0x0u)));
     const u32 res =
         botw::abi::call<u32>(0x02b675a0u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
-                             local_buf.ptr(), 0x0u, 0x0u, 0x0u, 0x0u);
+                             local_buf.ptr(), 0x0u, 0x0u, 0x0u, 0x0u, 0.0f);
     return ((res ^ 0x1u) & 0xffu);
 }
 
@@ -370,7 +374,7 @@ void helperStack_ForestGiantNormal_026210b8(void* self) {
 
 void helperStack_ForestGiantRecognizeTarget_02623778(void* self) {
     botw::GuestLocal<LocalStorage<0x68cu>> local_buf;
-    botw::abi::call<void>(0x02950880u);
+    botw::abi::call<void>(0x02950880u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     botw::abi::call<void>(0x0420cbd8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), 0x20u,
                           0x34u, 0x2623d80u);
     fieldAt<be<u32>>(local_buf.ptr(), 0x688u) = 0x0u;
@@ -836,7 +840,7 @@ u32 helperStack_GerudoQueenBattle_0264f170(void* self, u32 param_b) {
         return 0x0u;
     } else {
         botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(self) + 0x44u),
-                              static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u)));
+                              static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u)), 0x0u);
         return 0x1u;
     }
 }
@@ -959,11 +963,11 @@ void helperStack_GiantNavMoveWithFirstAction_026568e0(void* self) {
                           0x34u, 0x2656ba8u, 0x0u);
 }
 
-void helperStack_GiantRoamSelect_026574c4(void* self) {
+u32 helperStack_GiantRoamSelect_026574c4(void* self) {
     botw::GuestLocal<LocalStorage<0x10u>> local_buf;
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x10101580u;
-    botw::abi::call<void>(0x033a5a64u, static_cast<u32>(fieldAt<be<u32>>(self, 0x48u)), 0x0u,
-                          local_buf.ptr());
+    return botw::abi::call<u32>(0x033a5a64u, static_cast<u32>(fieldAt<be<u32>>(self, 0x48u)), 0x0u,
+                                local_buf.ptr());
 }
 
 void helperStack_GiantRoamSelect_02657b40(void* self) {
@@ -1043,9 +1047,9 @@ u32 helperStack_GolemRootBase_02663618(void* self, void* param_b) {
         fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0xffu;
         fieldAt<be<u32>>(local_buf.ptr(), 0x14u) = 0x10263910u;
         fieldAt<be<u32>>(local_buf.ptr(), 0x10u) = 0x10103718u;
-        botw::abi::call<void>(0x032965b8u,
-                              static_cast<u32>(botw::global_at<be<u32>, 0x1046d688u>()),
-                              (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u));
+        const u32 result = botw::abi::call<u32>(
+            0x032965b8u, static_cast<u32>(botw::global_at<be<u32>, 0x1046d688u>()),
+            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u));
         fieldAt<be<f32>>(local_buf.ptr(), 0x4u) =
             static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
         fieldAt<be<f32>>(local_buf.ptr(), 0x8u) =
@@ -1058,7 +1062,9 @@ u32 helperStack_GolemRootBase_02663618(void* self, void* param_b) {
             static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u));
         fieldAt<be<u32>>(local_buf.ptr(), 0x20u) =
             static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xcu));
-        const u32 res_3 = botw::abi::call<u32>(0x0329475cu);
+        const u32 res_3 = botw::abi::call<u32>(
+            0x0329475cu, static_cast<u32>(botw::global_at<be<u32>, 0x1046d688u>()), local_buf.ptr(),
+            0x1u, result, reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u);
         if (res_3 <= 0x0u) {
             return 0x0u;
         } else {
@@ -1076,14 +1082,14 @@ u32 helperStack_GolemRootBase_02663618(void* self, void* param_b) {
 
 void helperStack_GuardianBeamAttack_026775e8(u32 self) {
     botw::GuestLocal<LocalStorage<0x68cu>> local_buf;
-    auto* res = botw::abi::call<void*>(0x0267ad10u);
+    auto* res = botw::abi::call<void*>(0x0267ad10u, self);
     if (res == 0)
         return;
-    const u32 res_2 = botw::abi::call<u32>(0x020414f4u);
+    const u32 res_2 = botw::abi::call<u32>(0x020414f4u, res);
     if (res_2 == 0)
         return;
     if (static_cast<u32>(fieldAt<be<u32>>(res, 0xf38u)) == 0) {
-        botw::abi::call<void>(0x026775d8u);
+        botw::abi::call<void>(0x026775d8u, self);
         return;
     } else {
         botw::abi::call<void>(0x0420cbd8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u), 0x20u,
@@ -1163,11 +1169,14 @@ void helperStack_GuardianMiniBlownOff_026894fc(void* self) {
     if (!(static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)) == 0)) {
         if (!(static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)) ==
               0)) {
-            auto* res = botw::abi::call<void*>(0x0370e458u);
+            const u32 mat_anims =
+                static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u));
+            auto* res = botw::abi::call<void*>(0x0370e458u, mat_anims, 0u, 0u);
             virtualCall<void>(res, 0x4u, 2u);
             fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = static_cast<u32>(fieldAt<be<u32>>(res, 0x0u));
             fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = 0x10263910u;
-            botw::abi::call<void>(0x0370dcf8u);
+            botw::abi::call<void>(0x0370dcf8u, mat_anims, local_buf.ptr(), 1u, 0u, 1u, -1.0f,
+                                  -1.0f);
             fieldAt<be<u32>>(local_buf.ptr(), 0x8u) =
                 static_cast<u32>(botw::global_at<be<u32>, 0x10109750u>());
             fieldAt<be<u32>>(local_buf.ptr(), 0xcu) =
@@ -1365,7 +1374,9 @@ void helperStack_GuardianMiniTransformSelect_026a0330(void* self) {
                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u),
                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u));
-    botw::abi::call<void>(0x0269ff10u, self);
+    botw::abi::call<void>(0x0269ff10u, self,
+                          static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u)),
+                          static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xcu)));
     fieldAt<u8>(self, 0x38u) = static_cast<u8>(0x0u);
     botw::abi::call<void>(0x0420cbd8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x14u), 0x20u,
                           0x34u, 0x26a0518u);
@@ -1485,13 +1496,13 @@ void helperStack_HeightSelectTwoAction_026a890c(u32 self) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = 0x0u;
     botw::abi::call<void>(0x02d41c94u, local_buf.ptr());
     if (!(static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x4u)) == 0)) {
-        botw::abi::call<void>(0x030e3a9cu, local_buf.ptr());
-        botw::abi::call<void>(0x03c6fe5cu);
+        const u32 result = botw::abi::call<u32>(0x030e3a9cu, local_buf.ptr());
+        botw::abi::call<void>(0x03c6fe5cu, result, (self + 0x30u));
     }
     botw::abi::call<void>(0x031f9d70u, local_buf.ptr(), 0x2u);
 }
 
-void helperStack_HiddenOctarockFindPlayer_026ab86c(void* self) {
+u32 helperStack_HiddenOctarockFindPlayer_026ab86c(void* self) {
     botw::GuestLocal<LocalStorage<0x18u>> local_buf;
     fieldAt<be<f32>>(local_buf.ptr(), 0x0u) =
         static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
@@ -1499,7 +1510,7 @@ void helperStack_HiddenOctarockFindPlayer_026ab86c(void* self) {
         static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x214u));
     fieldAt<be<f32>>(local_buf.ptr(), 0x8u) =
         static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x224u));
-    botw::abi::call<void>(
+    return botw::abi::call<u32>(
         0x03191d34u, local_buf.ptr(),
         static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x2cu)), 0x0u)));
 }
@@ -1809,7 +1820,7 @@ void helperStack_IceMakerBlock_026cc8d4(u32 self, u32 param_b) {
         fieldAt<be<u32>>(local_buf.ptr(), 0x0u) =
             (static_cast<u32>(fieldAt<be<u32>>(res, 0x0u)) | 0x20000000u);
         fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = static_cast<u32>(fieldAt<be<u32>>(res, 0x4u));
-        botw::abi::call<void>(0x03490e78u, param_b);
+        botw::abi::call<void>(0x03490e78u, param_b, local_buf.ptr());
         botw::abi::call<void>(0x0333bcecu, local_buf.ptr(), 0x2u);
     }
 }
@@ -2537,10 +2548,10 @@ void helperStack_LumberjackFallenTree_02732934(void* self, u32 param_b) {
     if (param_b == 0) {
         botw::abi::call<void>(0x02afc640u, static_cast<u32>(fieldAt<be<u32>>(self, 0x80u)),
                               0x10549dd0u);
-        botw::abi::call<void>(0x02afc668u, static_cast<u32>(fieldAt<be<u32>>(self, 0x80u)));
+        botw::abi::call<void>(0x02afc668u, static_cast<u32>(fieldAt<be<u32>>(self, 0x80u)), 0x1u);
         fieldAt<u8>(self, 0x1b9u) = static_cast<u8>(0x0u);
-        const u32 res =
-            botw::abi::call<u32>(0x03394870u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        const u32 res = botw::abi::call<u32>(
+            0x03394870u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x80e91296u);
         if (res == 0) {
             botw::abi::call<void>(0x02afc04cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x80u)));
             return;
@@ -2549,7 +2560,7 @@ void helperStack_LumberjackFallenTree_02732934(void* self, u32 param_b) {
             return;
         }
     } else {
-        botw::abi::call<void>(0x02afc668u, static_cast<u32>(fieldAt<be<u32>>(self, 0x80u)));
+        botw::abi::call<void>(0x02afc668u, static_cast<u32>(fieldAt<be<u32>>(self, 0x80u)), 0x0u);
         const f32 val_2 =
             botw::abi::call<f32>(0x02afc6d8u, static_cast<u32>(fieldAt<be<u32>>(self, 0x80u)));
         fieldAt<be<f32>>(local_buf.ptr(), 0x0u) =
@@ -2566,8 +2577,8 @@ void helperStack_LumberjackFallenTree_02732934(void* self, u32 param_b) {
                               local_buf.ptr());
         fieldAt<u8>(self, 0x1b9u) = static_cast<u8>(0x1u);
         fieldAt<be<f32>>(self, 0x1b4u) = 0.0f;
-        const u32 res_3 =
-            botw::abi::call<u32>(0x03394870u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        const u32 res_3 = botw::abi::call<u32>(
+            0x03394870u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x80e91296u);
         if (res_3 == 0) {
             botw::abi::call<void>(0x02afc04cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x80u)));
             return;
@@ -2580,7 +2591,8 @@ void helperStack_LumberjackFallenTree_02732934(void* self, u32 param_b) {
 
 void helperStack_LumberjackFallenTree_02736ed8(void* self) {
     botw::GuestLocal<LocalStorage<0xcu>> local_buf;
-    botw::abi::call<void>(0x0383e968u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    botw::abi::call<void>(0x0383e968u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x1012091cu,
+                          0x2u, 0x0u);
     if (!(static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x398u)) ==
           0)) {
         botw::abi::call<void>(0x0382a0b4u, static_cast<u32>(fieldAt<be<u32>>(
@@ -2605,7 +2617,7 @@ void helperStack_LumberjackFallenTree_02736ed8(void* self) {
     }
     botw::abi::call<void>(0x02b70518u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
                           static_cast<u32>(fieldAt<be<u32>>(self, 0x1ccu)), local_buf.ptr());
-    botw::abi::call<void>(0x0294ba9cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    botw::abi::call<void>(0x0294ba9cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
 }
 
 void helperStack_LynelAttackThroughMove_0273aad4(void* self) {
@@ -2802,7 +2814,7 @@ void helperStack_LynelNavMoveNoStop_02744e3c(void* self) {
                           0x34u, 0x2745f9cu, 0x0u);
 }
 
-void helperStack_LynelNavMoveNoStop_02745000(void* self) {
+u32 helperStack_LynelNavMoveNoStop_02745000(void* self) {
     botw::GuestLocal<LocalStorage<0x18u>> local_buf;
     fieldAt<be<f32>>(local_buf.ptr(), 0x0u) =
         static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
@@ -2810,8 +2822,8 @@ void helperStack_LynelNavMoveNoStop_02745000(void* self) {
         static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x210u));
     fieldAt<be<f32>>(local_buf.ptr(), 0x8u) =
         static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x220u));
-    botw::abi::call<void>(0x02b6882cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
-                          local_buf.ptr(), 0x0u, 0x1u, 0x0u, 5.0f);
+    return botw::abi::call<u32>(0x02b6882cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
+                                local_buf.ptr(), 0x0u, 0x1u, 0x0u, 5.0f);
 }
 
 void helperStack_LynelNavMoveNoStop_027450e0(void* self) {

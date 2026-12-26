@@ -108,8 +108,8 @@ void GiantWeaponGrabAS::calc() {
         const s32 flag =
             botw::abi::call<s32>(0x029534d8u, static_cast<void*>(mActor), 53u, 0u, 0u, 0u);
         mFlag6d = (held != 0 && flag == 0) ? 1u : 0u;
-        botw::abi::call<void>(0x029bf5b4u, this, weapon);
-        botw::abi::call<void>(0x029bf4b8u, this, static_cast<u32>(mFlag6d));
+        const f32 result = botw::abi::call<f32>(0x029bf5b4u, this, weapon);
+        botw::abi::call<void>(0x029bf4b8u, this, static_cast<u32>(mFlag6d), result);
         return;
     }
     if (botw::abi::call<s32>(0x02953444u, static_cast<void*>(mActor), 53u, 0u, 0u, 0u) != 0)

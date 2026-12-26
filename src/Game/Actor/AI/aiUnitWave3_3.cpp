@@ -553,7 +553,7 @@ u32 helper_PreyNormal_027f6e2c(void* self) {
         fieldAt<be<u32>>(self, 0x90u) = 0x0u;
         return 0x1u;
     } else {
-        const u32 res_2 = botw::abi::call<u32>(0x027f109cu);
+        const u32 res_2 = botw::abi::call<u32>(0x027f109cu, self);
         if (res_2 == 0) {
             return 0x0u;
         } else {
@@ -579,8 +579,8 @@ u32 helper_PreyNormal_027f6e2c(void* self) {
 }
 
 u32 helper_PreyRoot_027fb1f0(void* self) {
-    const u32 res =
-        botw::abi::call<u32>(0x03394870u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    const u32 res = botw::abi::call<u32>(
+        0x03394870u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0xfa5c683eu);
     u32 phi_3 = 0u;
     if (res == 0) {
         phi_3 = 0x0u;
@@ -678,7 +678,7 @@ u32 helper_RemainElectricCannonBeamAttack_0285a660(u32 self, void* param_b, u32 
 }
 
 void helper_RemainsWaterBulletController_028671bc(void* self) {
-    botw::abi::call<void>(0x0286507cu);
+    botw::abi::call<void>(0x0286507cu, self);
     fieldAt<be<u32>>(self, 0x214u) = 0x0u;
     f32 fphi = 0.0f;
     if (!(static_cast<f32>(fieldAt<be<f32>>(self, 0x218u)) > 1.1920929e-07f)) {
@@ -722,21 +722,21 @@ void helper_RemainsWaterRoot_0286ba10(void* self, u32 param_b) {
         if (res != 0) {
             const u32 res_2 = virtualCall<u32>(res, 0xcu, 4u);
             if (res_2 != 0) {
-                botw::abi::call<void>(0x0286b6d0u, self);
+                botw::abi::call<void>(0x0286b6d0u, self, 0x0u);
             } else {
                 const u32 res_3 = virtualCall<u32>(res, 0xcu, 3u);
                 if (res_3 != 0) {
-                    botw::abi::call<void>(0x0286b6d0u, self);
+                    botw::abi::call<void>(0x0286b6d0u, self, 0x0u);
                 } else {
                     const u32 res_4 = virtualCall<u32>(res, 0xcu, 5u);
                     if (res_4 != 0) {
-                        botw::abi::call<void>(0x0286b6d0u, self);
+                        botw::abi::call<void>(0x0286b6d0u, self, 0x0u);
                     }
                 }
             }
         }
     } else {
-        botw::abi::call<void>(0x0286b6d0u, self);
+        botw::abi::call<void>(0x0286b6d0u, self, 0x1u);
     }
     return;
 }

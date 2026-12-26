@@ -235,13 +235,14 @@ void dtor_GerudoQueenBattle_0264e49c(ksys::act::ai::Ai* self, u32 delete_flags) 
                     0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x2cu)));
                 auto* ptr_res_4 = botw::abi::call<void*>(
                     0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x2cu)),
-                    static_cast<u32>(fieldAt<be<u32>>(self, 0x30u)));
+                    static_cast<u32>(fieldAt<be<u32>>(self, 0x30u)),
+                    static_cast<u32>(fieldAt<u8>(self, 0x34u)));
                 if (!(ptr_res_4 == nullptr)) {
                     if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                         botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
                         botw::global_at<be<u32>, 0x10485cdcu>() = 0x100fff70u;
                     }
-                    const u32 res_5 = virtualCall<u32>(ptr_res_4, 0xe8u, 0u);
+                    const u32 res_5 = virtualCall<u32>(ptr_res_4, 0xe8u, 0u, 0x10485cdcu);
                     void* ptr_val_6 = ptr_res_4;
                     if (!(res_5 != 0u)) {
                         ptr_val_6 = nullptr;
@@ -307,7 +308,7 @@ void dtor_GerudoQueenBattle_0264e49c(ksys::act::ai::Ai* self, u32 delete_flags) 
 void enter_PriestBossPhaseFourth_02838608(ksys::act::ai::Ai* self,
                                           ksys::act::ai::InlineParamPack* params) {
     botw::GuestLocal<LocalStorage<0x24u>> local_buf;
-    botw::abi::call<void>(0x02834c48u, self);
+    botw::abi::call<void>(0x02834c48u, self, params);
     fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = 0u;
     fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(0.0f);
     fieldAt<u8>(local_buf.ptr(), 0x1cu) = static_cast<u8>(0u);
@@ -368,8 +369,8 @@ bool init_NPCGerudoQueenRoot_0279ff58(ksys::act::ai::Ai* self, sead::Heap* heap)
     const u32 res_1 = botw::abi::call<u32>(0x027b83f0u, self);
     if (res_1 != 0u) {
         const u32 res_2 = botw::abi::call<u32>(
-            0x0308e5b4u, (static_cast<u32>(botw::global_at<be<u32>, 0x104809b8u>()) + 0x15cu),
-            heap);
+            0x0308e5b4u, (static_cast<u32>(botw::global_at<be<u32>, 0x104809b8u>()) + 0x15cu), heap,
+            0x4u);
         if (res_2 == 0u) {
             fieldAt<be<u32>>(self, 0x1a4u) = 0u;
             botw::abi::call<void>(0x02b2c200u, 0u);
@@ -417,7 +418,7 @@ void leave_PriestBossIronBall_02826568(ksys::act::ai::Ai* self) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0x0u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0x0u, 0u, 0x1048712cu);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = 0u;
@@ -503,7 +504,7 @@ void calc_ExceededImpulseCheck_0260a34c(ksys::act::ai::Ai* self) {
                     if (!(!(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
                                 rawPtr(fieldAt<gptr<void>>(tmp_1, 0x488u)), 0x10u))) >
                             static_cast<f64>(0.0f)))) {
-                        botw::abi::call<void>(0x0260a33cu);
+                        botw::abi::call<void>(0x0260a33cu, self);
                     }
                 }
             }
@@ -567,7 +568,7 @@ void enter_DungeonMoveTag_02583588(ksys::act::ai::Ai* self,
               rawPtr(fieldAt<gptr<void>>(self, 0x20u)), 0x0u))) > static_cast<f64>(0.0f))
              ? 1u
              : 0u));
-    botw::abi::call<void>(0x02583578u);
+    botw::abi::call<void>(0x02583578u, self);
     fieldAt<u8>(self, 0x29u) = static_cast<u8>(0u);
     return;
 }
@@ -613,7 +614,7 @@ bool init_GuardianMiniReaction_0268fa78(ksys::act::ai::Ai* self, sead::Heap* hea
 
 void leave_EnemyMoveBattle_025bd4a8(ksys::act::ai::Ai* self) {
     botw::abi::call<void>(0x02596e60u, self);
-    botw::abi::call<void>(0x02950880u);
+    botw::abi::call<void>(0x02950880u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     return;
 }
 BOTW_EXPORT(0x02603ac0, &calc_EnemyWatchKeepingWait_02603ac0);

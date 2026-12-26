@@ -2,6 +2,15 @@
 
 namespace uking::ai {
 
+SandfallWithSound* SandfallWithSound::construct(SandfallWithSound* self, const InitArg& arg) {
+    self = constructAiZero<SandfallWithSound, kAiCtor, 0x1014c440u>(self, arg);
+#if BOTW_GUEST_LAYOUT
+    if (self)
+        self->mSoundPosition = botw::global_at<sead::Vector3f, 0x10549dd0u>();
+#endif
+    return self;
+}
+
 void SandfallWithSound::leave_() { botw::abi::call<void>(0x0287c028u, this); }
 
 bool SandfallWithSound::checkDerivedRuntimeTypeInfo(
@@ -12,7 +21,7 @@ bool SandfallWithSound::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x1014c3ccu>>(type);
 }
 
-BOTW_EXPORT(0x0287baac, (&constructAiZero<SandfallWithSound, kAiCtor, 0x1014c440u>));
+BOTW_EXPORT(0x0287baac, &SandfallWithSound::construct);
 BOTW_EXPORT(0x0287c14c, &SandfallWithSound::leave_);
 BOTW_EXPORT(0x0287c1e0, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0287c21c, &aiPostLeave);

@@ -48,7 +48,7 @@ void CameraEditRoot::calc_() {
 #endif
     const s32 mode_val = static_cast<s32>(*mode);
     if (mode_val != 0) {
-        botw::abi::call<void>(0x02c093ecu);
+        botw::abi::call<void>(0x02c093ecu, mode_val);
         const char* suffix = botw::abi::call<const char*>(0x02c095bcu, mode_val);
         botw::abi::call<void>(0x030b0e10u, child_name.ptr(),
                               botw::global_ptr_at<const char, 0x101bd75cu>(), suffix);

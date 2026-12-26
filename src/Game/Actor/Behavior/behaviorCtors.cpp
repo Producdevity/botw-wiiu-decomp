@@ -7,6 +7,7 @@ namespace uking::behavior {
 namespace {
 
 constexpr u32 kOperatorNewAddr = 0x0308e578u;
+constexpr u32 kVecCtorAddr = 0x0420cbd8u;
 constexpr u32 kVecNewAddr = 0x0420cd64u;
 
 enum class CtorOp : u8 {
@@ -22,6 +23,7 @@ enum class CtorOp : u8 {
     Call1Const,
     Call2Const,
     CallSelfOff,
+    VecCtor,
     VecNew,
 };
 
@@ -68,6 +70,9 @@ template <CtorStep Step> inline void runCtorStep(u8* self, u32 a1, u32 a2, u32 a
     } else if constexpr (Step.op == CtorOp::CallSelfOff) {
         botw::abi::call<void>(Step.param_a, self + Step.offset,
                               self + static_cast<s32>(Step.param_b));
+    } else if constexpr (Step.op == CtorOp::VecCtor) {
+        botw::abi::call<void>(kVecCtorAddr, self + Step.offset, Step.param_a, Step.param_b,
+                              Step.param_c);
     } else if constexpr (Step.op == CtorOp::VecNew) {
         botw::abi::call<void>(kVecNewAddr, self + Step.offset, Step.param_a, Step.param_b,
                               Step.param_c);
@@ -762,8 +767,8 @@ BOTW_EXPORT(
         36u, CtorStep{CtorOp::CallArg, 0, 0x030ff6a0u, 1u},
         CtorStep{CtorOp::StoreU32, 16, 0x10181ee0u},
         CtorStep{
-            CtorOp::Call2Const, 20, 0x0420cbd8u, 0x00000002u,
-            0x00000008u}>)); // uking::behavior::SetRagdollBodyForceKeyframed::SetRagdollBodyForceKeyframed
+            CtorOp::VecCtor, 20, 2u, 8u,
+            0x029d9060u}>)); // uking::behavior::SetRagdollBodyForceKeyframed::SetRagdollBodyForceKeyframed
 BOTW_EXPORT(
     0x029d98e4,
     (&construct1<

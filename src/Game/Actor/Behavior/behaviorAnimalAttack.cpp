@@ -71,7 +71,7 @@ void AnimalAttack::enter() {
                       : static_cast<AttackEntryView*>(table->mEntries[0]);
     const f32 scale = static_cast<f32>(*botw::guest_to_host<const be<f32>>(0x10178a7cu));
     botw::abi::call<void>(0x02c14f90u, atk_mgr, 8192u, 2u, static_cast<u32>(entry->mVal2c), 0u, 0u,
-                          scale);
+                          scale, 0x1u, 0xffffffffu);
 #endif
 }
 

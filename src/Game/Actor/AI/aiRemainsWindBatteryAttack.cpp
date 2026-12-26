@@ -55,8 +55,8 @@ bool RemainsWindBatteryAttack::init_(sead::Heap* heap) {
             botw::abi::call<void>(0x02002b4cu, beam, actor);
             botw::GuestLocal<sead::SafeString> head(rodataStr<0x10149f74u>("Head"));
             botw::abi::call<void>(0x02002a38u, beam, actor, head.ptr());
-            botw::abi::call<void>(0x0378dce8u, mLinks20 + i * 12u, beam, 0u);
         }
+        botw::abi::call<void>(0x0378dce8u, mLinks20 + i * 12u, spawned, 0u);
     }
 
     if (void* model = rawPtr(actor->model330)) {

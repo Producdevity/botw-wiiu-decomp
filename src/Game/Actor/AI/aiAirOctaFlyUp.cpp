@@ -7,7 +7,7 @@ namespace uking::ai {
 
 namespace {
 
-using ActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485cdcu, 0x10485cd8u, 0x100c8030u>;
+using ActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x100c8030u>;
 
 struct ActorAcquireHandle {
     u8 flag0{};

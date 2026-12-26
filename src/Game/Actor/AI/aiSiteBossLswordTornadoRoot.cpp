@@ -70,9 +70,10 @@ void SiteBossLswordTornadoRoot::leave_() {
         void* target =
             botw::abi::call<void*>(0x0378d8dcu, rawPtr(link->mgr), static_cast<s32>(link->handleId),
                                    static_cast<u32>(link->handleFlag));
-        if (target != nullptr)
+        if (target != nullptr) {
             target = dynamicCast<ActorTypeNode>(target, 0xe8u);
-        botw::abi::call<void>(0x031f9dc0u, ref.ptr(), target);
+            botw::abi::call<void>(0x031f9dc0u, ref.ptr(), target);
+        }
         if (lock != nullptr)
             botw::abi::call<void>(0x030bb69cu, lock);
     } else {

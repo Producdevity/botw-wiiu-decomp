@@ -18,8 +18,8 @@ void LynelChaseBattleMove::enter_(ksys::act::ai::InlineParamPack* params) {
     mField3c = 20.0f;
     mField40 = -1.0f;
     mField38 = 20.0f;
-    botw::abi::call<void>(0x0273f1d0u, this);
-    if (botw::abi::call<bool>(0x0273f280u, this))
+    const f32 result = botw::abi::call<f32>(0x0273f1d0u, this);
+    if (botw::abi::call<bool>(0x0273f280u, this, result))
         botw::abi::call<void>(0x0273f2a4u, this);
     else
         botw::abi::call<void>(0x0273f354u, this);

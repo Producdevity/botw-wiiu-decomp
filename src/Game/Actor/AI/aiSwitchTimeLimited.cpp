@@ -26,7 +26,7 @@ void SwitchTimeLimited::calc_() {
         void* world_mgr = rawPtr(botw::global_at<gptr<void>, 0x1047c258u>());
         const f32 time_limit =
             static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(this, 0x20u)), 0u));
-        const u32 core_id = botw::abi::call<u32>(0x0434c300u);
+        const u32 core_id = botw::abi::call<u32>(0x04005070u);
         const u32 slot = static_cast<u32>(botw::global_ptr_at<be<u32>, 0x1054aba0u>()[core_id]);
         const u32 delta_off = 0xc0u + (slot < 3u ? slot * 4u : 0u);
         const f32 world_delta = static_cast<f32>(

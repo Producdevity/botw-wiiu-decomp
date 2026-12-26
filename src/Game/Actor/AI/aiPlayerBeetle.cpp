@@ -61,7 +61,7 @@ void PlayerBeetle::calc_() {
                 reinterpret_cast<PlayerBeetleActorView*>(static_cast<ksys::act::Actor*>(mActor));
             actor->mField1AE4 = 0.0f;
             actor->mField1AE8 = 0.0f;
-            botw::abi::call<void>(0x02d007b4u, this, guestCString(0x101de6d0u, "Wait"));
+            botw::abi::call<void>(0x02d007b4u, this, guestCString(0x101de6d0u, "Wait"), 0x0u);
         }
     }
 }

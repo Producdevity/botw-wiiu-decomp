@@ -11,9 +11,9 @@ using WeaponEquipEnemyTypeNode =
     sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x10170e78u>;
 using WeaponActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10486440u, 0x104864a4u, 0x10170e58u>;
 
-void* getWeaponLink(void* enemy, u32 idx) {
+u32 getWeaponLink(void* enemy, u32 idx) {
     const u32 count = fieldAt<be<u32>>(enemy, 0x838);
-    u8* base = fieldAt<gptr<u8>>(enemy, 0x83C);
+    u32 base = fieldAt<be<u32>>(enemy, 0x83C);
     if (idx < count)
         base += idx * 12u;
     return base;
@@ -32,7 +32,7 @@ bool WeaponEquipEnemyWakeUp::init_(sead::Heap* heap) { return true; }
 void WeaponEquipEnemyWakeUp::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
     if (void* enemy = dynamicCast<WeaponEquipEnemyTypeNode>(static_cast<void*>(mActor), 0xE8u)) {
-        void* link = getWeaponLink(enemy, static_cast<u32>(static_cast<s32>(*mWeaponIdx_s)));
+        const u32 link = getWeaponLink(enemy, static_cast<u32>(static_cast<s32>(*mWeaponIdx_s)));
         void* raw = botw::abi::call<void*>(0x0378de50u, link, 0u, 0u);
         void* weapon = dynamicCast<WeaponActorTypeNode>(raw, 0xE8u);
         botw::abi::call<void>(0x020194ecu, enemy, weapon);
@@ -42,7 +42,7 @@ void WeaponEquipEnemyWakeUp::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void WeaponEquipEnemyWakeUp::leave_() {
     if (void* enemy = dynamicCast<WeaponEquipEnemyTypeNode>(static_cast<void*>(mActor), 0xE8u)) {
-        void* link = getWeaponLink(enemy, static_cast<u32>(static_cast<s32>(*mWeaponIdx_s)));
+        const u32 link = getWeaponLink(enemy, static_cast<u32>(static_cast<s32>(*mWeaponIdx_s)));
         void* raw = botw::abi::call<void*>(0x0378de50u, link, 0u, 0u);
         void* weapon = dynamicCast<WeaponActorTypeNode>(raw, 0xE8u);
         botw::abi::call<void>(0x020196d0u, enemy, weapon);

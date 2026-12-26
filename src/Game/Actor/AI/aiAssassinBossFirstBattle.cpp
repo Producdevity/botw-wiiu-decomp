@@ -49,7 +49,8 @@ void AssassinBossFirstBattle::destroy(AssassinBossFirstBattle* self, u32 flags) 
             buf = rawPtr(self->mBufferData);
         }
         void* heap =
-            botw::abi::call<void*>(0x030a9eb8u, rawPtr(botw::global_at<gptr<u8>, 0x1046c8b0u>()));
+            botw::abi::call<void*>(0x030a9eb8u, rawPtr(botw::global_at<gptr<u8>, 0x1046c8b0u>()),
+                                   rawPtr(self->mBufferData));
         virtualCall<void>(heap, 0x0cu, 6u, rawPtr(self->mBufferData));
         self->mBufferCount = 0;
         self->mBufferData = nullptr;

@@ -264,7 +264,7 @@ bool handleMessage_PreyRoot_027fc748(ksys::act::ai::Ai* self, const ksys::Messag
 void enter_PriestBossActorGiantFouthRoot_02800e34(ksys::act::ai::Ai* self,
                                                   ksys::act::ai::InlineParamPack* params) {
     botw::GuestLocal<LocalStorage<0x4u>> local_buf;
-    botw::abi::call<void>(0x028045bcu, self);
+    botw::abi::call<void>(0x028045bcu, self, params);
     const u32 res_2 = virtualCall<u32>(self, 0xcu, 33u);
     if (res_2 == 0) {
         fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x8u;
@@ -678,7 +678,8 @@ void calc_RemainsElectricRoot_0285c288(ksys::act::ai::Ai* self) {
         static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
     fieldAt<be<u32>>(local_buf.ptr(), 0x14u) =
         static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u));
-    botw::abi::call<void>(0x0367a0e4u, static_cast<u32>(botw::global_at<be<u32>, 0x1047be88u>()));
+    botw::abi::call<void>(0x0367a0e4u, static_cast<u32>(botw::global_at<be<u32>, 0x1047be88u>()),
+                          reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu);
 }
 
 void enter_RemainsFireRoot_02861b50(ksys::act::ai::Ai* self,
@@ -1417,8 +1418,8 @@ void calc_WolfLinkNormalRoot_02999af4(ksys::act::ai::Ai* self) {
         return;
     const u32 res_4 = virtualCall<u32>(res_3, 0xcu, 4u);
     if (res_4 != 0) {
-        virtualCall<void>(res_3, 0xcu, 4u);
-        botw::abi::call<void>(0x029990b4u, self);
+        const u32 target = virtualCall<u32>(res_3, 0xcu, 4u);
+        botw::abi::call<void>(0x029990b4u, self, target);
         const u32 res_6 = botw::abi::call<u32>(0x02999590u, self);
         if (res_6 != 0) {
             fieldAt<be<u32>>(local_buf.ptr(), 0xcu) =
@@ -1432,8 +1433,8 @@ void calc_WolfLinkNormalRoot_02999af4(ksys::act::ai::Ai* self) {
     } else {
         const u32 res_8 = virtualCall<u32>(res_3, 0xcu, 3u);
         if (res_8 != 0) {
-            virtualCall<void>(res_3, 0xcu, 4u);
-            botw::abi::call<void>(0x029990b4u, self);
+            const u32 target = virtualCall<u32>(res_3, 0xcu, 4u);
+            botw::abi::call<void>(0x029990b4u, self, target);
             const u32 res_10 = botw::abi::call<u32>(0x02999590u, self);
             if (res_10 != 0) {
                 fieldAt<be<u32>>(local_buf.ptr(), 0xcu) =
@@ -1536,7 +1537,7 @@ void enter_PlayerSit_02d2bde4(ksys::act::ai::Ai* self, ksys::act::ai::InlinePara
         fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x3u;
         botw::abi::call<void>(0x0344a898u, res, local_buf.ptr());
     }
-    botw::abi::call<void>(0x02d816bcu);
+    botw::abi::call<void>(0x02d816bcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     const u32 res_2 = botw::abi::call<u32>(0x037b7cacu, self);
     if (res_2 == 0) {
         botw::abi::call<void>(0x037b8284u, self, rodataStr<0x101e1cbcu>("\351\226\213\345\247\213"),
@@ -1551,7 +1552,7 @@ void enter_PlayerSit_02d2bde4(ksys::act::ai::Ai* self, ksys::act::ai::InlinePara
 
 void leave_PlayerSit_02d2bf64(ksys::act::ai::Ai* self) {
     botw::GuestLocal<LocalStorage<0x4u>> local_buf;
-    botw::abi::call<void>(0x02d8173cu);
+    botw::abi::call<void>(0x02d8173cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     const u32 res =
         botw::abi::call<u32>(0x037966a8u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     if (res != 0) {

@@ -9,7 +9,7 @@ void calc_GrudgeEyeball_02670f30(ksys::act::ai::Ai* self) {
     botw::GuestLocal<LocalStorage<0x58u>> local_buf;
     auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
     auto* child_2 = reinterpret_cast<const ksys::act::ai::Ai*>(self)->vcallGetCurrentChild();
-    const u32 res_3 = botw::abi::call<u32>(0x0339a0d0u);
+    const u32 res_3 = botw::abi::call<u32>(0x0339a0d0u, tmp_1);
     if (res_3 == 0u) {
         if (static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x20u)), 0x0u)) !=
             0u) {
@@ -137,7 +137,7 @@ void calc_GrudgeEyeball_02670f30(ksys::act::ai::Ai* self) {
                     }
                     return;
                 } else {
-                    const u32 res_29 = botw::abi::call<u32>(0x02c19808u);
+                    const u32 res_29 = botw::abi::call<u32>(0x02c19808u, tmp_1);
                     if (res_29 == 0u) {
                         const bool flag_30 = aiIsChildFinished(
                             reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -204,7 +204,7 @@ void calc_GrudgeEyeball_02670f30(ksys::act::ai::Ai* self) {
                         }
                         return;
                     } else {
-                        botw::abi::call<void>(0x02670f20u);
+                        botw::abi::call<void>(0x02670f20u, self);
                         return;
                     }
                 }
@@ -320,7 +320,7 @@ void calc_GrudgeEyeball_02670f30(ksys::act::ai::Ai* self) {
                     }
                     return;
                 } else {
-                    const u32 res_60 = botw::abi::call<u32>(0x02c19808u);
+                    const u32 res_60 = botw::abi::call<u32>(0x02c19808u, tmp_1);
                     if (res_60 == 0u) {
                         const bool flag_61 = aiIsChildFinished(
                             reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -387,7 +387,7 @@ void calc_GrudgeEyeball_02670f30(ksys::act::ai::Ai* self) {
                         }
                         return;
                     } else {
-                        botw::abi::call<void>(0x02670f20u);
+                        botw::abi::call<void>(0x02670f20u, self);
                         return;
                     }
                 }
@@ -501,7 +501,7 @@ void calc_GrudgeEyeball_02670f30(ksys::act::ai::Ai* self) {
                 }
                 return;
             } else {
-                const u32 res_91 = botw::abi::call<u32>(0x02c19808u);
+                const u32 res_91 = botw::abi::call<u32>(0x02c19808u, tmp_1);
                 if (res_91 == 0u) {
                     const bool flag_92 = aiIsChildFinished(
                         reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -567,7 +567,7 @@ void calc_GrudgeEyeball_02670f30(ksys::act::ai::Ai* self) {
                     }
                     return;
                 } else {
-                    botw::abi::call<void>(0x02670f20u);
+                    botw::abi::call<void>(0x02670f20u, self);
                     return;
                 }
             }
@@ -630,7 +630,7 @@ void dtor_GuardianMiniRollingAttackMove_026936c0(ksys::act::ai::Ai* self, u32 de
                     if (ptr_val_7 == nullptr) {
                         ptr_val_10 = nullptr;
                     } else {
-                        const u32 res_8 = virtualCall<u32>(ptr_val_7, 0x0u, 0u);
+                        const u32 res_8 = virtualCall<u32>(ptr_val_7, 0x0u, 0u, 0x1048b3d4u);
                         void* ptr_val_9 = ptr_val_7;
                         if (!(res_8 != 0u)) {
                             ptr_val_9 = nullptr;
@@ -675,7 +675,7 @@ void dtor_GuardianMiniRollingAttackMove_026936c0(ksys::act::ai::Ai* self, u32 de
                     if (ptr_val_17 == nullptr) {
                         ptr_val_20 = nullptr;
                     } else {
-                        const u32 res_18 = virtualCall<u32>(ptr_val_17, 0x0u, 0u);
+                        const u32 res_18 = virtualCall<u32>(ptr_val_17, 0x0u, 0u, 0x104877e4u);
                         void* ptr_val_19 = ptr_val_17;
                         if (!(res_18 != 0u)) {
                             ptr_val_19 = nullptr;
@@ -743,7 +743,7 @@ void calc_WarpActivateTerminal_02969420(ksys::act::ai::Ai* self) {
     const u32 res_17 = botw::abi::call<u32>(0x0379a9acu, tmp_1);
     fieldAt<u8>(local_buf.ptr(), 0x34u) = static_cast<u8>(res_17);
     fieldAt<gptr<void>>(local_buf.ptr(), 0x38u) = tmp_1;
-    botw::abi::call<void>(0x0307b65cu);
+    botw::abi::call<void>(0x0307b65cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x14u));
     const bool flag_18 =
         aiIsChildChangeable(reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
     if (flag_18) {
@@ -2849,11 +2849,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                         const u32 res_8 = botw::abi::call<u32>(
                             0x037b82e8u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                         if (!(res_8 == 0u)) {
-                            botw::abi::call<void>(0x028628c0u);
+                            botw::abi::call<void>(0x028628c0u, self);
                         }
                         return;
                     } else {
-                        botw::abi::call<void>(0x028628b0u);
+                        botw::abi::call<void>(0x028628b0u, self);
                         return;
                     }
                 } else {
@@ -2875,17 +2875,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                             const u32 res_11 = botw::abi::call<u32>(
                                 0x037b82e8u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                             if (!(res_11 == 0u)) {
-                                botw::abi::call<void>(0x028628c0u);
+                                botw::abi::call<void>(0x028628c0u, self);
                             }
                             return;
                         } else {
-                            botw::abi::call<void>(0x028628b0u);
+                            botw::abi::call<void>(0x028628b0u, self);
                             return;
                         }
                     }
                 }
             } else {
-                const u32 res_12 = botw::abi::call<u32>(0x0339a0e0u);
+                const u32 res_12 = botw::abi::call<u32>(
+                    0x0339a0e0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                 if (res_12 == 0u) {
                     const bool flag_13 = aiIsChildFinished(
                         reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -2903,11 +2904,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                             const u32 res_15 = botw::abi::call<u32>(
                                 0x037b82e8u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                             if (!(res_15 == 0u)) {
-                                botw::abi::call<void>(0x028628c0u);
+                                botw::abi::call<void>(0x028628c0u, self);
                             }
                             return;
                         } else {
-                            botw::abi::call<void>(0x028628b0u);
+                            botw::abi::call<void>(0x028628b0u, self);
                             return;
                         }
                     } else {
@@ -2930,17 +2931,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                     0x037b82e8u, self,
                                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                 if (!(res_18 == 0u)) {
-                                    botw::abi::call<void>(0x028628c0u);
+                                    botw::abi::call<void>(0x028628c0u, self);
                                 }
                                 return;
                             } else {
-                                botw::abi::call<void>(0x028628b0u);
+                                botw::abi::call<void>(0x028628b0u, self);
                                 return;
                             }
                         }
                     }
                 } else {
-                    const u32 res_19 = botw::abi::call<u32>(0x0339a0d0u);
+                    const u32 res_19 = botw::abi::call<u32>(
+                        0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                     if (res_19 != 0u) {
                         const bool flag_20 = aiIsChildFinished(
                             reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -2959,11 +2961,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                     0x037b82e8u, self,
                                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                 if (!(res_22 == 0u)) {
-                                    botw::abi::call<void>(0x028628c0u);
+                                    botw::abi::call<void>(0x028628c0u, self);
                                 }
                                 return;
                             } else {
-                                botw::abi::call<void>(0x028628b0u);
+                                botw::abi::call<void>(0x028628b0u, self);
                                 return;
                             }
                         } else {
@@ -2987,23 +2989,24 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                         0x037b82e8u, self,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                     if (!(res_25 == 0u)) {
-                                        botw::abi::call<void>(0x028628c0u);
+                                        botw::abi::call<void>(0x028628c0u, self);
                                     }
                                     return;
                                 } else {
-                                    botw::abi::call<void>(0x028628b0u);
+                                    botw::abi::call<void>(0x028628b0u, self);
                                     return;
                                 }
                             }
                         }
                     } else {
-                        botw::abi::call<void>(0x0286298cu);
+                        botw::abi::call<void>(0x0286298cu, self);
                         return;
                     }
                 }
             }
         } else {
-            const u32 res_26 = botw::abi::call<u32>(0x0339a0d0u);
+            const u32 res_26 =
+                botw::abi::call<u32>(0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
             if (res_26 == 0u) {
                 fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
                 fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x10148c24u;
@@ -3025,11 +3028,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                             const u32 res_30 = botw::abi::call<u32>(
                                 0x037b82e8u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                             if (!(res_30 == 0u)) {
-                                botw::abi::call<void>(0x028628c0u);
+                                botw::abi::call<void>(0x028628c0u, self);
                             }
                             return;
                         } else {
-                            botw::abi::call<void>(0x028628b0u);
+                            botw::abi::call<void>(0x028628b0u, self);
                             return;
                         }
                     } else {
@@ -3052,17 +3055,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                     0x037b82e8u, self,
                                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                 if (!(res_33 == 0u)) {
-                                    botw::abi::call<void>(0x028628c0u);
+                                    botw::abi::call<void>(0x028628c0u, self);
                                 }
                                 return;
                             } else {
-                                botw::abi::call<void>(0x028628b0u);
+                                botw::abi::call<void>(0x028628b0u, self);
                                 return;
                             }
                         }
                     }
                 } else {
-                    const u32 res_34 = botw::abi::call<u32>(0x0339a0e0u);
+                    const u32 res_34 = botw::abi::call<u32>(
+                        0x0339a0e0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                     if (res_34 == 0u) {
                         const bool flag_35 = aiIsChildFinished(
                             reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -3081,11 +3085,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                     0x037b82e8u, self,
                                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                 if (!(res_37 == 0u)) {
-                                    botw::abi::call<void>(0x028628c0u);
+                                    botw::abi::call<void>(0x028628c0u, self);
                                 }
                                 return;
                             } else {
-                                botw::abi::call<void>(0x028628b0u);
+                                botw::abi::call<void>(0x028628b0u, self);
                                 return;
                             }
                         } else {
@@ -3109,17 +3113,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                         0x037b82e8u, self,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                     if (!(res_40 == 0u)) {
-                                        botw::abi::call<void>(0x028628c0u);
+                                        botw::abi::call<void>(0x028628c0u, self);
                                     }
                                     return;
                                 } else {
-                                    botw::abi::call<void>(0x028628b0u);
+                                    botw::abi::call<void>(0x028628b0u, self);
                                     return;
                                 }
                             }
                         }
                     } else {
-                        const u32 res_41 = botw::abi::call<u32>(0x0339a0d0u);
+                        const u32 res_41 = botw::abi::call<u32>(
+                            0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                         if (res_41 != 0u) {
                             const bool flag_42 = aiIsChildFinished(
                                 reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -3139,11 +3144,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                         0x037b82e8u, self,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                     if (!(res_44 == 0u)) {
-                                        botw::abi::call<void>(0x028628c0u);
+                                        botw::abi::call<void>(0x028628c0u, self);
                                     }
                                     return;
                                 } else {
-                                    botw::abi::call<void>(0x028628b0u);
+                                    botw::abi::call<void>(0x028628b0u, self);
                                     return;
                                 }
                             } else {
@@ -3167,23 +3172,23 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                             0x037b82e8u, self,
                                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                         if (!(res_47 == 0u)) {
-                                            botw::abi::call<void>(0x028628c0u);
+                                            botw::abi::call<void>(0x028628c0u, self);
                                         }
                                         return;
                                     } else {
-                                        botw::abi::call<void>(0x028628b0u);
+                                        botw::abi::call<void>(0x028628b0u, self);
                                         return;
                                     }
                                 }
                             }
                         } else {
-                            botw::abi::call<void>(0x0286298cu);
+                            botw::abi::call<void>(0x0286298cu, self);
                             return;
                         }
                     }
                 }
             } else {
-                botw::abi::call<void>(0x0286297cu);
+                botw::abi::call<void>(0x0286297cu, self);
                 return;
             }
         }
@@ -3215,11 +3220,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                             const u32 res_53 = botw::abi::call<u32>(
                                 0x037b82e8u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                             if (!(res_53 == 0u)) {
-                                botw::abi::call<void>(0x028628c0u);
+                                botw::abi::call<void>(0x028628c0u, self);
                             }
                             return;
                         } else {
-                            botw::abi::call<void>(0x028628b0u);
+                            botw::abi::call<void>(0x028628b0u, self);
                             return;
                         }
                     } else {
@@ -3242,17 +3247,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                     0x037b82e8u, self,
                                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                 if (!(res_56 == 0u)) {
-                                    botw::abi::call<void>(0x028628c0u);
+                                    botw::abi::call<void>(0x028628c0u, self);
                                 }
                                 return;
                             } else {
-                                botw::abi::call<void>(0x028628b0u);
+                                botw::abi::call<void>(0x028628b0u, self);
                                 return;
                             }
                         }
                     }
                 } else {
-                    const u32 res_57 = botw::abi::call<u32>(0x0339a0e0u);
+                    const u32 res_57 = botw::abi::call<u32>(
+                        0x0339a0e0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                     if (res_57 == 0u) {
                         const bool flag_58 = aiIsChildFinished(
                             reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -3271,11 +3277,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                     0x037b82e8u, self,
                                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                 if (!(res_60 == 0u)) {
-                                    botw::abi::call<void>(0x028628c0u);
+                                    botw::abi::call<void>(0x028628c0u, self);
                                 }
                                 return;
                             } else {
-                                botw::abi::call<void>(0x028628b0u);
+                                botw::abi::call<void>(0x028628b0u, self);
                                 return;
                             }
                         } else {
@@ -3299,17 +3305,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                         0x037b82e8u, self,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                     if (!(res_63 == 0u)) {
-                                        botw::abi::call<void>(0x028628c0u);
+                                        botw::abi::call<void>(0x028628c0u, self);
                                     }
                                     return;
                                 } else {
-                                    botw::abi::call<void>(0x028628b0u);
+                                    botw::abi::call<void>(0x028628b0u, self);
                                     return;
                                 }
                             }
                         }
                     } else {
-                        const u32 res_64 = botw::abi::call<u32>(0x0339a0d0u);
+                        const u32 res_64 = botw::abi::call<u32>(
+                            0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                         if (res_64 != 0u) {
                             const bool flag_65 = aiIsChildFinished(
                                 reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -3329,11 +3336,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                         0x037b82e8u, self,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                     if (!(res_67 == 0u)) {
-                                        botw::abi::call<void>(0x028628c0u);
+                                        botw::abi::call<void>(0x028628c0u, self);
                                     }
                                     return;
                                 } else {
-                                    botw::abi::call<void>(0x028628b0u);
+                                    botw::abi::call<void>(0x028628b0u, self);
                                     return;
                                 }
                             } else {
@@ -3357,23 +3364,24 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                             0x037b82e8u, self,
                                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                         if (!(res_70 == 0u)) {
-                                            botw::abi::call<void>(0x028628c0u);
+                                            botw::abi::call<void>(0x028628c0u, self);
                                         }
                                         return;
                                     } else {
-                                        botw::abi::call<void>(0x028628b0u);
+                                        botw::abi::call<void>(0x028628b0u, self);
                                         return;
                                     }
                                 }
                             }
                         } else {
-                            botw::abi::call<void>(0x0286298cu);
+                            botw::abi::call<void>(0x0286298cu, self);
                             return;
                         }
                     }
                 }
             } else {
-                const u32 res_71 = botw::abi::call<u32>(0x0339a0d0u);
+                const u32 res_71 = botw::abi::call<u32>(
+                    0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                 if (res_71 == 0u) {
                     fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
                     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x10148c24u;
@@ -3396,11 +3404,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                     0x037b82e8u, self,
                                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                 if (!(res_75 == 0u)) {
-                                    botw::abi::call<void>(0x028628c0u);
+                                    botw::abi::call<void>(0x028628c0u, self);
                                 }
                                 return;
                             } else {
-                                botw::abi::call<void>(0x028628b0u);
+                                botw::abi::call<void>(0x028628b0u, self);
                                 return;
                             }
                         } else {
@@ -3424,17 +3432,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                         0x037b82e8u, self,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                     if (!(res_78 == 0u)) {
-                                        botw::abi::call<void>(0x028628c0u);
+                                        botw::abi::call<void>(0x028628c0u, self);
                                     }
                                     return;
                                 } else {
-                                    botw::abi::call<void>(0x028628b0u);
+                                    botw::abi::call<void>(0x028628b0u, self);
                                     return;
                                 }
                             }
                         }
                     } else {
-                        const u32 res_79 = botw::abi::call<u32>(0x0339a0e0u);
+                        const u32 res_79 = botw::abi::call<u32>(
+                            0x0339a0e0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                         if (res_79 == 0u) {
                             const bool flag_80 = aiIsChildFinished(
                                 reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -3454,11 +3463,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                         0x037b82e8u, self,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                     if (!(res_82 == 0u)) {
-                                        botw::abi::call<void>(0x028628c0u);
+                                        botw::abi::call<void>(0x028628c0u, self);
                                     }
                                     return;
                                 } else {
-                                    botw::abi::call<void>(0x028628b0u);
+                                    botw::abi::call<void>(0x028628b0u, self);
                                     return;
                                 }
                             } else {
@@ -3482,17 +3491,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                             0x037b82e8u, self,
                                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                         if (!(res_85 == 0u)) {
-                                            botw::abi::call<void>(0x028628c0u);
+                                            botw::abi::call<void>(0x028628c0u, self);
                                         }
                                         return;
                                     } else {
-                                        botw::abi::call<void>(0x028628b0u);
+                                        botw::abi::call<void>(0x028628b0u, self);
                                         return;
                                     }
                                 }
                             }
                         } else {
-                            const u32 res_86 = botw::abi::call<u32>(0x0339a0d0u);
+                            const u32 res_86 = botw::abi::call<u32>(
+                                0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                             if (res_86 != 0u) {
                                 const bool flag_87 = aiIsChildFinished(
                                     reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -3512,11 +3522,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                             0x037b82e8u, self,
                                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                         if (!(res_89 == 0u)) {
-                                            botw::abi::call<void>(0x028628c0u);
+                                            botw::abi::call<void>(0x028628c0u, self);
                                         }
                                         return;
                                     } else {
-                                        botw::abi::call<void>(0x028628b0u);
+                                        botw::abi::call<void>(0x028628b0u, self);
                                         return;
                                     }
                                 } else {
@@ -3541,23 +3551,23 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                                 0x037b82e8u, self,
                                                 (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                             if (!(res_92 == 0u)) {
-                                                botw::abi::call<void>(0x028628c0u);
+                                                botw::abi::call<void>(0x028628c0u, self);
                                             }
                                             return;
                                         } else {
-                                            botw::abi::call<void>(0x028628b0u);
+                                            botw::abi::call<void>(0x028628b0u, self);
                                             return;
                                         }
                                     }
                                 }
                             } else {
-                                botw::abi::call<void>(0x0286298cu);
+                                botw::abi::call<void>(0x0286298cu, self);
                                 return;
                             }
                         }
                     }
                 } else {
-                    botw::abi::call<void>(0x0286297cu);
+                    botw::abi::call<void>(0x0286297cu, self);
                     return;
                 }
             }
@@ -3580,11 +3590,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                         const u32 res_96 = botw::abi::call<u32>(
                             0x037b82e8u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                         if (!(res_96 == 0u)) {
-                            botw::abi::call<void>(0x028628c0u);
+                            botw::abi::call<void>(0x028628c0u, self);
                         }
                         return;
                     } else {
-                        botw::abi::call<void>(0x028628b0u);
+                        botw::abi::call<void>(0x028628b0u, self);
                         return;
                     }
                 } else {
@@ -3606,11 +3616,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                             const u32 res_99 = botw::abi::call<u32>(
                                 0x037b82e8u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                             if (!(res_99 == 0u)) {
-                                botw::abi::call<void>(0x028628c0u);
+                                botw::abi::call<void>(0x028628c0u, self);
                             }
                             return;
                         } else {
-                            botw::abi::call<void>(0x028628b0u);
+                            botw::abi::call<void>(0x028628b0u, self);
                             return;
                         }
                     }
@@ -3641,11 +3651,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                     0x037b82e8u, self,
                                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                 if (!(res_104 == 0u)) {
-                                    botw::abi::call<void>(0x028628c0u);
+                                    botw::abi::call<void>(0x028628c0u, self);
                                 }
                                 return;
                             } else {
-                                botw::abi::call<void>(0x028628b0u);
+                                botw::abi::call<void>(0x028628b0u, self);
                                 return;
                             }
                         } else {
@@ -3669,17 +3679,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                         0x037b82e8u, self,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                     if (!(res_107 == 0u)) {
-                                        botw::abi::call<void>(0x028628c0u);
+                                        botw::abi::call<void>(0x028628c0u, self);
                                     }
                                     return;
                                 } else {
-                                    botw::abi::call<void>(0x028628b0u);
+                                    botw::abi::call<void>(0x028628b0u, self);
                                     return;
                                 }
                             }
                         }
                     } else {
-                        const u32 res_108 = botw::abi::call<u32>(0x0339a0e0u);
+                        const u32 res_108 = botw::abi::call<u32>(
+                            0x0339a0e0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                         if (res_108 == 0u) {
                             const bool flag_109 = aiIsChildFinished(
                                 reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -3699,11 +3710,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                         0x037b82e8u, self,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                     if (!(res_111 == 0u)) {
-                                        botw::abi::call<void>(0x028628c0u);
+                                        botw::abi::call<void>(0x028628c0u, self);
                                     }
                                     return;
                                 } else {
-                                    botw::abi::call<void>(0x028628b0u);
+                                    botw::abi::call<void>(0x028628b0u, self);
                                     return;
                                 }
                             } else {
@@ -3727,17 +3738,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                             0x037b82e8u, self,
                                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                         if (!(res_114 == 0u)) {
-                                            botw::abi::call<void>(0x028628c0u);
+                                            botw::abi::call<void>(0x028628c0u, self);
                                         }
                                         return;
                                     } else {
-                                        botw::abi::call<void>(0x028628b0u);
+                                        botw::abi::call<void>(0x028628b0u, self);
                                         return;
                                     }
                                 }
                             }
                         } else {
-                            const u32 res_115 = botw::abi::call<u32>(0x0339a0d0u);
+                            const u32 res_115 = botw::abi::call<u32>(
+                                0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                             if (res_115 != 0u) {
                                 const bool flag_116 = aiIsChildFinished(
                                     reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -3757,11 +3769,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                             0x037b82e8u, self,
                                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                         if (!(res_118 == 0u)) {
-                                            botw::abi::call<void>(0x028628c0u);
+                                            botw::abi::call<void>(0x028628c0u, self);
                                         }
                                         return;
                                     } else {
-                                        botw::abi::call<void>(0x028628b0u);
+                                        botw::abi::call<void>(0x028628b0u, self);
                                         return;
                                     }
                                 } else {
@@ -3786,23 +3798,24 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                                 0x037b82e8u, self,
                                                 (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                             if (!(res_121 == 0u)) {
-                                                botw::abi::call<void>(0x028628c0u);
+                                                botw::abi::call<void>(0x028628c0u, self);
                                             }
                                             return;
                                         } else {
-                                            botw::abi::call<void>(0x028628b0u);
+                                            botw::abi::call<void>(0x028628b0u, self);
                                             return;
                                         }
                                     }
                                 }
                             } else {
-                                botw::abi::call<void>(0x0286298cu);
+                                botw::abi::call<void>(0x0286298cu, self);
                                 return;
                             }
                         }
                     }
                 } else {
-                    const u32 res_122 = botw::abi::call<u32>(0x0339a0d0u);
+                    const u32 res_122 = botw::abi::call<u32>(
+                        0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                     if (res_122 == 0u) {
                         fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) =
                             rodataStr<0x10263910u>("");
@@ -3828,11 +3841,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                         0x037b82e8u, self,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                     if (!(res_126 == 0u)) {
-                                        botw::abi::call<void>(0x028628c0u);
+                                        botw::abi::call<void>(0x028628c0u, self);
                                     }
                                     return;
                                 } else {
-                                    botw::abi::call<void>(0x028628b0u);
+                                    botw::abi::call<void>(0x028628b0u, self);
                                     return;
                                 }
                             } else {
@@ -3856,17 +3869,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                             0x037b82e8u, self,
                                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                         if (!(res_129 == 0u)) {
-                                            botw::abi::call<void>(0x028628c0u);
+                                            botw::abi::call<void>(0x028628c0u, self);
                                         }
                                         return;
                                     } else {
-                                        botw::abi::call<void>(0x028628b0u);
+                                        botw::abi::call<void>(0x028628b0u, self);
                                         return;
                                     }
                                 }
                             }
                         } else {
-                            const u32 res_130 = botw::abi::call<u32>(0x0339a0e0u);
+                            const u32 res_130 = botw::abi::call<u32>(
+                                0x0339a0e0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                             if (res_130 == 0u) {
                                 const bool flag_131 = aiIsChildFinished(
                                     reinterpret_cast<const ksys::act::ai::ActionBase*>(child_2));
@@ -3886,11 +3900,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                             0x037b82e8u, self,
                                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                         if (!(res_133 == 0u)) {
-                                            botw::abi::call<void>(0x028628c0u);
+                                            botw::abi::call<void>(0x028628c0u, self);
                                         }
                                         return;
                                     } else {
-                                        botw::abi::call<void>(0x028628b0u);
+                                        botw::abi::call<void>(0x028628b0u, self);
                                         return;
                                     }
                                 } else {
@@ -3915,17 +3929,18 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                                 0x037b82e8u, self,
                                                 (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                             if (!(res_136 == 0u)) {
-                                                botw::abi::call<void>(0x028628c0u);
+                                                botw::abi::call<void>(0x028628c0u, self);
                                             }
                                             return;
                                         } else {
-                                            botw::abi::call<void>(0x028628b0u);
+                                            botw::abi::call<void>(0x028628b0u, self);
                                             return;
                                         }
                                     }
                                 }
                             } else {
-                                const u32 res_137 = botw::abi::call<u32>(0x0339a0d0u);
+                                const u32 res_137 = botw::abi::call<u32>(
+                                    0x0339a0d0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                                 if (res_137 != 0u) {
                                     const bool flag_138 = aiIsChildFinished(
                                         reinterpret_cast<const ksys::act::ai::ActionBase*>(
@@ -3946,11 +3961,11 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                                 0x037b82e8u, self,
                                                 (reinterpret_cast<u8*>(local_buf.ptr()) + 0x8u));
                                             if (!(res_140 == 0u)) {
-                                                botw::abi::call<void>(0x028628c0u);
+                                                botw::abi::call<void>(0x028628c0u, self);
                                             }
                                             return;
                                         } else {
-                                            botw::abi::call<void>(0x028628b0u);
+                                            botw::abi::call<void>(0x028628b0u, self);
                                             return;
                                         }
                                     } else {
@@ -3977,23 +3992,23 @@ void calc_RemainsLithograph_0286299c(ksys::act::ai::Ai* self) {
                                                     (reinterpret_cast<u8*>(local_buf.ptr()) +
                                                      0x8u));
                                                 if (!(res_143 == 0u)) {
-                                                    botw::abi::call<void>(0x028628c0u);
+                                                    botw::abi::call<void>(0x028628c0u, self);
                                                 }
                                                 return;
                                             } else {
-                                                botw::abi::call<void>(0x028628b0u);
+                                                botw::abi::call<void>(0x028628b0u, self);
                                                 return;
                                             }
                                         }
                                     }
                                 } else {
-                                    botw::abi::call<void>(0x0286298cu);
+                                    botw::abi::call<void>(0x0286298cu, self);
                                     return;
                                 }
                             }
                         }
                     } else {
-                        botw::abi::call<void>(0x0286297cu);
+                        botw::abi::call<void>(0x0286297cu, self);
                         return;
                     }
                 }
@@ -4024,7 +4039,8 @@ void enter_RailMoveRemains_028494ac(ksys::act::ai::Ai* self,
                     (reinterpret_cast<u8*>(self) + 0x38u), static_cast<f32>(fres_3));
                 if (res_4 != 0u) {
                     botw::abi::call<void>(0x033a613cu,
-                                          static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)));
+                                          static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)), res_2,
+                                          fres_3);
                     botw::abi::call<void>(0x033a6174u,
                                           static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)), 1u);
                     virtualCall<void>(self, 0xcu, 45u,
@@ -4071,7 +4087,8 @@ void enter_RailMoveRemains_028494ac(ksys::act::ai::Ai* self,
                         (reinterpret_cast<u8*>(self) + 0x38u), static_cast<f32>(fres_16));
                     if (res_17 != 0u) {
                         botw::abi::call<void>(0x033a613cu,
-                                              static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)));
+                                              static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)),
+                                              res_2, fres_16);
                         botw::abi::call<void>(0x033a6174u,
                                               static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)), 1u);
                         virtualCall<void>(self, 0xcu, 45u,
@@ -4114,13 +4131,14 @@ void dtor_PriestBossIronBallRoot_02827cc0(ksys::act::ai::Ai* self, u32 delete_fl
                     0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x3cu)));
                 auto* ptr_res_4 = botw::abi::call<void*>(
                     0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x3cu)),
-                    static_cast<u32>(fieldAt<be<u32>>(self, 0x40u)));
+                    static_cast<u32>(fieldAt<be<u32>>(self, 0x40u)),
+                    static_cast<u32>(fieldAt<u8>(self, 0x44u)));
                 if (!(ptr_res_4 == nullptr)) {
                     if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                         botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
                         botw::global_at<be<u32>, 0x10485cdcu>() = 0x1013fa68u;
                     }
-                    const u32 res_7 = virtualCall<u32>(ptr_res_4, 0xe8u, 0u);
+                    const u32 res_7 = virtualCall<u32>(ptr_res_4, 0xe8u, 0u, 0x10485cdcu);
                     void* ptr_val_8 = ptr_res_4;
                     if (!(res_7 != 0u)) {
                         ptr_val_8 = nullptr;
@@ -5539,7 +5557,7 @@ void enter_SiteBossSwordApproachRoot_028da554(ksys::act::ai::Ai* self,
                 }
             }
         } else {
-            const u32 res_14 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u);
+            const u32 res_14 = virtualCall<u32>(ptr_val_5, 0xe8u, 0u, 0x10487aa0u);
             if (res_14 == 0u) {
                 botw::abi::call<void>(0x024884fcu, 0u,
                                       static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
@@ -6589,7 +6607,7 @@ void dtor_NavMoveTarget_027808c0(ksys::act::ai::Ai* self, u32 delete_flags) {
                 if (ptr_val_4 == nullptr) {
                     ptr_val_7 = nullptr;
                 } else {
-                    const u32 res_5 = virtualCall<u32>(ptr_val_4, 0x0u, 0u);
+                    const u32 res_5 = virtualCall<u32>(ptr_val_4, 0x0u, 0u, 0x1048b3d4u);
                     void* ptr_val_6 = ptr_val_4;
                     if (!(res_5 != 0u)) {
                         ptr_val_6 = nullptr;
@@ -6629,7 +6647,7 @@ void dtor_NavMoveTarget_027808c0(ksys::act::ai::Ai* self, u32 delete_flags) {
                 if (ptr_val_13 == nullptr) {
                     ptr_val_16 = nullptr;
                 } else {
-                    const u32 res_14 = virtualCall<u32>(ptr_val_13, 0x0u, 0u);
+                    const u32 res_14 = virtualCall<u32>(ptr_val_13, 0x0u, 0u, 0x104877e4u);
                     void* ptr_val_15 = ptr_val_13;
                     if (!(res_14 != 0u)) {
                         ptr_val_15 = nullptr;
@@ -7126,7 +7144,7 @@ void dtor_GuardianMiniRoot_0269a174(ksys::act::ai::Ai* self, u32 delete_flags) {
                 fieldAt<be<u32>>(self, 0x1a0u) = 0u;
             }
         } else {
-            const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+            const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104867b8u);
             if (res_4 == 0u) {
                 if (!(rawPtr(fieldAt<gptr<void>>(self, 0x1a0u)) == nullptr)) {
                     virtualCall<void>(rawPtr(fieldAt<gptr<void>>(self, 0x1a0u)), 0xcu, 0u, 3u);
@@ -8067,15 +8085,15 @@ void dtor_EquipStand_026059f4(ksys::act::ai::Ai* self, u32 delete_flags) {
                 auto* ptr_res_4 = botw::abi::call<void*>(
                     0x0378d8dcu,
                     static_cast<u32>(fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0x6cu), 0x4u)),
-                    static_cast<u32>(
-                        fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0x6cu), 0x8u)));
+                    static_cast<u32>(fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0x6cu), 0x8u)),
+                    static_cast<u32>(fieldAt<u8>(self, 0x78u)));
                 u32 val_10 = 0u;
                 if (!(ptr_res_4 == nullptr)) {
                     if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                         botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
                         botw::global_at<be<u32>, 0x10485cdcu>() = 0x100f5288u;
                     }
-                    const u32 res_7 = virtualCall<u32>(ptr_res_4, 0xe8u, 0u);
+                    const u32 res_7 = virtualCall<u32>(ptr_res_4, 0xe8u, 0u, 0x10485cdcu);
                     void* ptr_val_8 = ptr_res_4;
                     if (!(res_7 != 0u)) {
                         ptr_val_8 = nullptr;
@@ -11362,7 +11380,7 @@ bool init_GanonBeastSufferChanger_0263a170(ksys::act::ai::Ai* self, sead::Heap* 
                 botw::global_at<be<u32>, 0x10488984u>() = 0x100fd070u;
                 ptr_val_3 = tmp_2;
             }
-            const u32 res_4 = virtualCall<u32>(ptr_val_3, 0x0u, 0u);
+            const u32 res_4 = virtualCall<u32>(ptr_val_3, 0x0u, 0u, 0x10488984u);
             void* ptr_val_5 = ptr_val_3;
             if (!(res_4 != 0u)) {
                 ptr_val_5 = nullptr;
@@ -11373,7 +11391,7 @@ bool init_GanonBeastSufferChanger_0263a170(ksys::act::ai::Ai* self, sead::Heap* 
                 fieldAt<gptr<void>>(self, 0x68u) = tmp_1;
             }
         } else {
-            auto* ptr_res_6 = botw::abi::call<void*>(0x0308e5a0u, 0x18u, heap);
+            auto* ptr_res_6 = botw::abi::call<void*>(0x0308e5a0u, 0x18u, heap, 0x4u);
             if (!(ptr_res_6 == nullptr)) {
                 if (ptr_res_6 != nullptr) {
                     fieldAt<gptr<const char>>(ptr_res_6, 0x0u) = rodataStr<0x100fd090u>("");
@@ -16694,7 +16712,7 @@ void* ctor_IncredibleAction_026d0290(void* self, void* arg) {
             fieldAt<u8>((reinterpret_cast<u8*>(self) + 0x30u), 0x20u) = static_cast<u8>(0u);
             botw::abi::call<void>(
                 0x0378dce8u, (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x30u)) + 0x14u),
-                val_5);
+                val_5, 0x0u);
         } else {
             const u32 tmp_7 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
             auto* ptr_res_8 = botw::abi::call<void*>(0x0308e578u, 0x24u);
@@ -16726,7 +16744,7 @@ void* ctor_IncredibleAction_026d0290(void* self, void* arg) {
                 }
                 fieldAt<u8>(ptr_res_8, 0x20u) = static_cast<u8>(0u);
                 botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(ptr_res_8) + 0x14u),
-                                      tmp_7);
+                                      tmp_7, 0x0u);
             }
         }
         ptr_val_22 = self;
@@ -16790,7 +16808,7 @@ void* ctor_IncredibleAction_026d0290(void* self, void* arg) {
                 botw::abi::call<void>(
                     0x0378dce8u,
                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(ptr_res_11) + 0x30u)) + 0x14u),
-                    val_16);
+                    val_16, 0x0u);
             } else {
                 const u32 tmp_18 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_11, 0x0u));
                 auto* ptr_res_19 = botw::abi::call<void*>(0x0308e578u, 0x24u);
@@ -16823,7 +16841,7 @@ void* ctor_IncredibleAction_026d0290(void* self, void* arg) {
                     }
                     fieldAt<u8>(ptr_res_19, 0x20u) = static_cast<u8>(0u);
                     botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(ptr_res_19) + 0x14u),
-                                          tmp_18);
+                                          tmp_18, 0x0u);
                 }
             }
         }
@@ -17804,16 +17822,18 @@ void dtor_ChuchuRoot_02544bc4(ksys::act::ai::Ai* self, u32 delete_flags) {
             ptr_val_3 = tmp_2;
         }
         if (!(ptr_val_3 == nullptr)) {
-            const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+            const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104867b8u);
             if (!(res_4 == 0u)) {
                 if (!(ptr_val_3 == nullptr)) {
-                    botw::abi::call<void>(0x03126cb0u, (reinterpret_cast<u8*>(ptr_val_3) + 0xbf0u));
+                    botw::abi::call<void>(0x03126cb0u, (reinterpret_cast<u8*>(ptr_val_3) + 0xbf0u),
+                                          (reinterpret_cast<u8*>(self) + 0x148u));
                 }
             }
         }
         if (!(static_cast<u32>(fieldAt<u8>(self, 0x168u)) == 0u)) {
             botw::abi::call<void>(
-                0x02a144e4u, (static_cast<u32>(botw::global_at<be<u32>, 0x1046378cu>()) + 0xaecu));
+                0x02a144e4u, (static_cast<u32>(botw::global_at<be<u32>, 0x1046378cu>()) + 0xaecu),
+                static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
         }
         if (!((reinterpret_cast<u8*>(self) + 0x154u) == nullptr)) {
             auto* tmp_5 = rawPtr(fieldAt<gptr<void>>(self, 0x15cu));
@@ -18597,7 +18617,7 @@ void enter_WolfLinkNormalRoot_02996fe8(ksys::act::ai::Ai* self,
     if (res_18 != 0u) {
         fieldAt<be<u32>>(self, 0x124u) = 2u;
         fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0xau;
-        const u32 res_19 = botw::abi::call<u32>(0x02996a98u, self, local_buf.ptr());
+        const u32 res_19 = botw::abi::call<u32>(0x02996a98u, self, local_buf.ptr(), 0x1u);
         if (res_19 == 0u) {
             botw::abi::call<void>(0x02995d34u, self);
         } else {
@@ -18608,14 +18628,14 @@ void enter_WolfLinkNormalRoot_02996fe8(ksys::act::ai::Ai* self,
             const u32 res_21 = botw::abi::call<u32>(0x02995728u, self);
             fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = res_21;
             const u32 res_22 = botw::abi::call<u32>(
-                0x02996a98u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                0x02996a98u, self, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u), 0x0u);
             if (!(res_22 != 0u)) {
                 botw::abi::call<void>(0x02995d34u, self);
             }
         } else {
             fieldAt<be<u32>>(self, 0x124u) = 2u;
             fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0xau;
-            const u32 res_24 = botw::abi::call<u32>(0x02996a98u, self, local_buf.ptr());
+            const u32 res_24 = botw::abi::call<u32>(0x02996a98u, self, local_buf.ptr(), 0x1u);
             if (res_24 == 0u) {
                 botw::abi::call<void>(0x02995d34u, self);
             } else {
@@ -19395,10 +19415,11 @@ void dtor_RememberMesOneActorEnemyRoot_02870fc0(ksys::act::ai::Ai* self, u32 del
             ptr_val_4 = tmp_2;
         }
         if (!(ptr_val_4 == nullptr)) {
-            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+            const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867b8u);
             if (!(res_5 == 0u)) {
                 if (!(ptr_val_4 == nullptr)) {
-                    botw::abi::call<void>(0x03126cb0u, (reinterpret_cast<u8*>(ptr_val_4) + 0xbf0u));
+                    botw::abi::call<void>(0x03126cb0u, (reinterpret_cast<u8*>(ptr_val_4) + 0xbf0u),
+                                          (reinterpret_cast<u8*>(self) + 0x130u));
                 }
             }
         }
@@ -19812,10 +19833,10 @@ void* ctor_SandwormBattle_0287d9f8(void* self, void* arg) {
 void dtor_SiteBossBowRoot_028afbdc(ksys::act::ai::Ai* self, u32 delete_flags) {
     if (!(self == nullptr)) {
         fieldAt<gptr<const char>>(self, 0xcu) = rodataStr<0x101555b0u>("");
-        botw::abi::call<void>(0x028afa18u, self);
-        botw::abi::call<void>(0x028afa18u, self);
-        botw::abi::call<void>(0x028afa18u, self);
-        botw::abi::call<void>(0x028afa18u, self);
+        botw::abi::call<void>(0x028afa18u, self, 0x0u);
+        botw::abi::call<void>(0x028afa18u, self, 0x1u);
+        botw::abi::call<void>(0x028afa18u, self, 0x2u);
+        botw::abi::call<void>(0x028afa18u, self, 0x3u);
         void* ptr_val_3 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
         if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10487aa4u>()) != 0u)) {
             auto* tmp_2 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
@@ -19824,7 +19845,7 @@ void dtor_SiteBossBowRoot_028afbdc(ksys::act::ai::Ai* self, u32 delete_flags) {
             ptr_val_3 = tmp_2;
         }
         if (!(ptr_val_3 == nullptr)) {
-            const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+            const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10487aa0u);
             if (!(res_4 == 0u)) {
                 if (!(ptr_val_3 == nullptr)) {
                     if (!((reinterpret_cast<u8*>(ptr_val_3) + 0xf04u) == nullptr)) {
@@ -20347,7 +20368,7 @@ void* ctor_GiantArmorAsWeakPoint_02651b20(void* self, void* arg) {
             if (tmp_1 == nullptr) {
                 ptr_val_4 = nullptr;
             } else {
-                const u32 res_2 = virtualCall<u32>(tmp_1, 0xe8u, 0u);
+                const u32 res_2 = virtualCall<u32>(tmp_1, 0xe8u, 0u, 0x10486b40u);
                 void* ptr_val_3 = tmp_1;
                 if (!(res_2 != 0u)) {
                     ptr_val_3 = nullptr;
@@ -20368,7 +20389,7 @@ void* ctor_GiantArmorAsWeakPoint_02651b20(void* self, void* arg) {
                 if (tmp_1 == nullptr) {
                     ptr_val_8 = nullptr;
                 } else {
-                    const u32 res_6 = virtualCall<u32>(tmp_1, 0xe8u, 0u);
+                    const u32 res_6 = virtualCall<u32>(tmp_1, 0xe8u, 0u, 0x10486b40u);
                     void* ptr_val_7 = tmp_1;
                     if (!(res_6 != 0u)) {
                         ptr_val_7 = nullptr;
@@ -20398,7 +20419,7 @@ void* ctor_GiantArmorAsWeakPoint_02651b20(void* self, void* arg) {
                 if (tmp_10 == nullptr) {
                     ptr_val_13 = nullptr;
                 } else {
-                    const u32 res_11 = virtualCall<u32>(tmp_10, 0xe8u, 0u);
+                    const u32 res_11 = virtualCall<u32>(tmp_10, 0xe8u, 0u, 0x10486b40u);
                     void* ptr_val_12 = tmp_10;
                     if (!(res_11 != 0u)) {
                         ptr_val_12 = nullptr;
@@ -20419,7 +20440,7 @@ void* ctor_GiantArmorAsWeakPoint_02651b20(void* self, void* arg) {
                     if (tmp_10 == nullptr) {
                         ptr_val_17 = nullptr;
                     } else {
-                        const u32 res_15 = virtualCall<u32>(tmp_10, 0xe8u, 0u);
+                        const u32 res_15 = virtualCall<u32>(tmp_10, 0xe8u, 0u, 0x10486b40u);
                         void* ptr_val_16 = tmp_10;
                         if (!(res_15 != 0u)) {
                             ptr_val_16 = nullptr;
@@ -24937,7 +24958,7 @@ void leave_SiteBossThrowIceRoot_028e64a0(ksys::act::ai::Ai* self) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10487aa0u);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 if (!((reinterpret_cast<u8*>(ptr_val_3) + 0xf04u) == nullptr)) {
@@ -25085,7 +25106,7 @@ void leave_SiteBossReflectArrowRoot_028c3be0(ksys::act::ai::Ai* self) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x10487aa0u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 if (!((reinterpret_cast<u8*>(ptr_val_2) + 0xf04u) == nullptr)) {

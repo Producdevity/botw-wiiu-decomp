@@ -260,7 +260,8 @@ void helper_ai_026358c4(void* self) {
             static_cast<f32>(static_cast<f64>(ftmp_44) - static_cast<f64>(ftmp_54)));
         fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(
             static_cast<f32>(static_cast<f64>(ftmp_45) - static_cast<f64>(ftmp_55)));
-        botw::abi::call<void>(0x037cfcc4u, local_buf.ptr());
+        botw::abi::call<void>(0x037cfcc4u, local_buf.ptr(), local_buf.ptr(),
+                              (reinterpret_cast<u8*>(local_buf.ptr()) + 0x54u));
         if (!(!(static_cast<f64>(static_cast<f32>(
                     ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
                       static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
@@ -505,7 +506,9 @@ void helper_ai_026358c4(void* self) {
         fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_72);
         const f32 ftmp_74 = static_cast<f32>(fieldAt<be<f32>>(tmp_69, 0x220u));
         fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_74);
-        botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u));
+        botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u),
+                              (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u),
+                              (reinterpret_cast<u8*>(local_buf.ptr()) + 0x54u));
         if (!(!(static_cast<f64>(static_cast<f32>((
                     (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
@@ -765,7 +768,9 @@ void helper_ai_026358c4(void* self) {
             botw::abi::call<void>(
                 0x03713060u,
                 static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)),
-                9u);
+                9u,
+                (static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x40u)) * 57.295776f) *
+                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x64u)));
             fieldAt<u8>(self, 0x1e8u) = static_cast<u8>(1u);
             return;
         } else {
@@ -817,10 +822,13 @@ void helper_ai_026358c4(void* self) {
                                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0x40u),
                                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u),
                                           local_buf.ptr(), 0x10549de8u);
-                    botw::abi::call<void>(0x03713060u,
-                                          static_cast<u32>(fieldAt<be<u32>>(
-                                              rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)),
-                                          9u);
+                    botw::abi::call<void>(
+                        0x03713060u,
+                        static_cast<u32>(
+                            fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)),
+                        9u,
+                        (static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x40u)) * 57.295776f) *
+                            static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x64u)));
                     fieldAt<u8>(self, 0x1e8u) = static_cast<u8>(1u);
                     return;
                 }
@@ -858,10 +866,13 @@ void helper_ai_026358c4(void* self) {
                                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0x40u),
                                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u),
                                           local_buf.ptr(), 0x10549de8u);
-                    botw::abi::call<void>(0x03713060u,
-                                          static_cast<u32>(fieldAt<be<u32>>(
-                                              rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)),
-                                          9u);
+                    botw::abi::call<void>(
+                        0x03713060u,
+                        static_cast<u32>(
+                            fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)),
+                        9u,
+                        (static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x40u)) * 57.295776f) *
+                            static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x64u)));
                     fieldAt<u8>(self, 0x1e8u) = static_cast<u8>(1u);
                     return;
                 } else {
@@ -930,7 +941,10 @@ void helper_ai_026358c4(void* self) {
                                 0x03713060u,
                                 static_cast<u32>(fieldAt<be<u32>>(
                                     rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x394u)),
-                                9u);
+                                9u,
+                                ((static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x40u)) *
+                                  57.295776f) *
+                                 static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x64u))));
                             fieldAt<u8>(self, 0x1e8u) = static_cast<u8>(1u);
                             return;
                         }
@@ -981,7 +995,7 @@ u32 helper_ai_025098a4(void* self) {
     const u32 tmp_29 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x68u));
     fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_24;
     fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_29;
-    botw::abi::call<void>(0x02b6659cu);
+    botw::abi::call<void>(0x02b6659cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x9cu), tmp_1);
     const u32 tmp_30 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xa4u));
     const u32 tmp_31 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x9cu));
     fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_30;
@@ -1194,7 +1208,9 @@ u32 helper_ai_025098a4(void* self) {
     const u32 tmp_65 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
     fieldAt<be<u32>>(local_buf.ptr(), 0x8cu) = tmp_63;
     fieldAt<be<u32>>(local_buf.ptr(), 0x84u) = tmp_65;
-    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x24u));
+    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x24u),
+                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x24u),
+                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x84u));
     if (!(!(static_cast<f64>(static_cast<f32>((
                 (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu))) *
                  static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu)))) +
@@ -1429,7 +1445,7 @@ u32 helper_ai_025098a4(void* self) {
     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_80);
     const f32 ftmp_82 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
     fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_82);
-    botw::abi::call<void>(0x02b6659cu);
+    botw::abi::call<void>(0x02b6659cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x9cu), tmp_1);
     const u32 tmp_84 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xa4u));
     const u32 tmp_85 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x9cu));
     fieldAt<be<u32>>(local_buf.ptr(), 0x14u) = tmp_84;
@@ -1529,7 +1545,9 @@ u32 helper_ai_025098a4(void* self) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x90u) = tmp_120;
     fieldAt<be<u32>>(local_buf.ptr(), 0x98u) = tmp_122;
     fieldAt<be<u32>>(local_buf.ptr(), 0x94u) = tmp_121;
-    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u));
+    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u),
+                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u),
+                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x90u));
     f32 fval_143 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u));
     f32 fval_144 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu));
     f32 fval_145 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u));
@@ -1785,472 +1803,20 @@ u32 helper_ai_025098a4(void* self) {
             0x1u);
 }
 
-void helper_ai_0274ee78(void* self) {
-    botw::GuestLocal<LocalStorage<0x94u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_2);
-    const f32 ftmp_4 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_4);
-    const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_6);
-    botw::abi::call<void>(0x02b6659cu);
-    const u32 tmp_8 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x88u));
-    const u32 tmp_9 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8cu));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_8;
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x84u));
-    const f32 ftmp_11 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_9;
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_10;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x34u) = static_cast<f32>((-(ftmp_11)));
-    const u32 tmp_15 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x34u));
-    const f32 ftmp_16 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x58u) = tmp_15;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x38u) = static_cast<f32>((-(ftmp_13)));
-    const u32 tmp_18 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x38u));
-    const f32 ftmp_19 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x58u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x30u) = static_cast<f32>((-(ftmp_16)));
-    const u32 tmp_21 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x30u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x54u) = tmp_21;
-    const f32 ftmp_22 = static_cast<f32>((
-        (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x54u))) *
-         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x54u)))) +
-        static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)))));
-    const f32 ftmp_24 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x54u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x5cu) = tmp_18;
-    const f32 ftmp_26 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x5cu));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_24);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_19);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_26);
-    f32 fval_34 = static_cast<f32>(
-        ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) + static_cast<f64>(ftmp_22)));
-    if (!(!(static_cast<f64>(
-                static_cast<f32>(((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                  static_cast<f64>(ftmp_22)))) > static_cast<f64>(0.0f)))) {
-        const f32 ftmp_30 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                         static_cast<f64>(ftmp_22))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                         static_cast<f64>(ftmp_22))))))))) *
-                     static_cast<f64>(
-                         static_cast<f32>(((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                           static_cast<f64>(ftmp_22))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                    static_cast<f64>(ftmp_22))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_32 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                         static_cast<f64>(ftmp_22))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                         static_cast<f64>(ftmp_22))))))))) *
-                     static_cast<f64>(
-                         static_cast<f32>(((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                           static_cast<f64>(ftmp_22))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                    static_cast<f64>(ftmp_22))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_33 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                         static_cast<f64>(ftmp_22))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                         static_cast<f64>(ftmp_22))))))))) *
-                     static_cast<f64>(
-                         static_cast<f32>(((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                           static_cast<f64>(ftmp_22))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                    static_cast<f64>(ftmp_22))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_32);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_33);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_30);
-        fval_34 = static_cast<f32>(
-            static_cast<f64>(
-                static_cast<f32>(((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                  static_cast<f64>(ftmp_22)))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                         static_cast<f64>(ftmp_22))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                         static_cast<f64>(ftmp_22))))))))) *
-                     static_cast<f64>(
-                         static_cast<f32>(((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                           static_cast<f64>(ftmp_22))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)) +
-                                    static_cast<f64>(ftmp_22))))))) *
-                    static_cast<f64>(0.5f))))));
-    }
-    if (!(!(static_cast<f64>(fval_34) < static_cast<f64>(1.1920929e-07f)))) {
-        const f32 ftmp_36 = static_cast<f32>(botw::global_at<be<f32>, 0x10549de8u>());
-        const f32 ftmp_38 = static_cast<f32>(botw::global_at<be<f32>, 0x10549decu>());
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_36);
-        const f32 ftmp_40 = static_cast<f32>(botw::global_at<be<f32>, 0x10549df0u>());
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_38);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_40);
-    }
-    const u32 tmp_44 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x4u));
-    const u32 tmp_45 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u));
-    const u32 tmp_46 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x80u) = tmp_45;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x7cu) = tmp_44;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x78u) = tmp_46;
-    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
-    f32 fval_67 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u));
-    f32 fval_68 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u));
-    f32 fval_69 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu));
-    if (!(!(static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                  static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                 static_cast<f64>(static_cast<f32>((
-                     (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                     static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                             local_buf.ptr(), 0x10u))))))))))) > static_cast<f64>(0.0f)))) {
-        const f32 ftmp_55 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u));
-        const f32 ftmp_57 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>((-(
-                (static_cast<f64>(static_cast<f32>(
-                     static_cast<f64>(
-                         (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                    ((static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                      static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                     static_cast<f64>(static_cast<f32>(
-                                         ((static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                           static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                          static_cast<f64>(static_cast<f32>(
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                  local_buf.ptr(), 0x10u)))))))))))))) *
-                     static_cast<f64>(
-                         (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                    ((static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                      static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                     static_cast<f64>(static_cast<f32>(
-                                         ((static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                           static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                          static_cast<f64>(static_cast<f32>(
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                  local_buf.ptr(), 0x10u)))))))))))))))) *
-                 static_cast<f64>(static_cast<f32>((
-                     (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                      static_cast<f64>(
-                          static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                              static_cast<f64>(static_cast<f32>(
-                                  fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                static_cast<f64>(3.0f))))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(
-                    (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                               ((static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                 static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                static_cast<f64>(static_cast<f32>(
-                                    ((static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                      static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                     static_cast<f64>(static_cast<f32>(
-                                         static_cast<f64>(static_cast<f32>(
-                                             fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                         static_cast<f64>(static_cast<f32>(
-                                             fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))))) *
-                static_cast<f64>(0.5f))));
-        const f32 ftmp_61 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x10u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_62 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x10u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_61);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_62);
-        const f32 ftmp_63 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u));
-        const f32 ftmp_65 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(
-            static_cast<f32>(static_cast<f64>(ftmp_55) * static_cast<f64>(ftmp_57)));
-        fval_67 = ftmp_63;
-        fval_68 = static_cast<f32>(static_cast<f64>(ftmp_55) * static_cast<f64>(ftmp_57));
-        fval_69 = ftmp_65;
-    }
-    auto* tmp_70 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x3cu) = static_cast<f32>((-(fval_69)));
-    const u32 tmp_71 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x3cu));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x40u) = static_cast<f32>((-(fval_67)));
-    const u32 tmp_72 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x40u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x6cu) = tmp_71;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x44u) = static_cast<f32>((-(fval_68)));
-    const u32 tmp_73 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x44u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x70u) = tmp_72;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x74u) = tmp_73;
-    auto* tmp_74 = rawPtr(fieldAt<gptr<void>>(self, 0x58u));
-    const f32 ftmp_75 = static_cast<f32>(fieldAt<be<f32>>(tmp_70, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x24u) = static_cast<f32>(ftmp_75);
-    const u32 tmp_77 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x24u));
-    const f32 ftmp_78 = static_cast<f32>(fieldAt<be<f32>>(tmp_70, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x28u) = static_cast<f32>(ftmp_78);
-    const f32 ftmp_80 = static_cast<f32>(fieldAt<be<f32>>(tmp_70, 0x224u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x60u) = tmp_77;
-    const u32 tmp_82 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x28u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x2cu) = static_cast<f32>(ftmp_80);
-    const u32 tmp_83 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x2cu));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x64u) = tmp_82;
-    const f32 ftmp_84 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x60u));
-    const f32 ftmp_85 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x64u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x68u) = tmp_83;
-    const f32 ftmp_86 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x68u));
-    const f32 ftmp_88 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_74, 0x0u))) -
-                         static_cast<f64>(ftmp_84));
-    const f32 ftmp_89 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_74, 0x4u))) -
-                         static_cast<f64>(ftmp_85));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x48u) = static_cast<f32>(ftmp_88);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4cu) = static_cast<f32>(ftmp_89);
-    const u32 tmp_92 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x48u));
-    const f32 ftmp_95 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_74, 0x8u))) -
-                         static_cast<f64>(ftmp_86));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x18u) = tmp_92;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x50u) = static_cast<f32>(ftmp_95);
-    const u32 tmp_97 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x50u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x20u) = tmp_97;
-    const f32 ftmp_98 = static_cast<f32>(
-        ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-          static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-         static_cast<f64>(static_cast<f32>(
-             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(0.0f);
-    if (static_cast<f64>(static_cast<f32>(
-            ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-             static_cast<f64>(static_cast<f32>(
-                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))))))) >
-        static_cast<f64>(0.0f)) {
-        const f32 ftmp_116 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_98)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_98)))))) *
-                        static_cast<f64>(ftmp_98)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_98)))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_116);
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(0.52359879f));
-    } else {
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(0.52359879f));
-    }
-    return;
+// Whether the target is behind the actor (up to 30 degrees to either side).
+bool helper_ai_0274ee78(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    sead::Vector3f back = actorFront(actor);
+    projectOnPlane(back, actorUp(actor));
+    normalize(back);
+    back.x = -back.x;
+    back.y = -back.y;
+    back.z = -back.z;
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x58u)), 0x0u);
+    sead::Vector3f direction =
+        offsetBetween(actorPosition(rawPtr(fieldAt<gptr<void>>(self, 0x0u))), target);
+    flatten(direction);
+    return !isAngleAbove(back, direction, 0.523598790f);
 }
 
 u32 helper_ai_0255bb40(void* self) {
@@ -2521,7 +2087,9 @@ u32 helper_ai_0255bb40(void* self) {
     fieldAt<be<u32>>(local_buf.ptr(), 0xacu) = tmp_149;
     fieldAt<be<u32>>(local_buf.ptr(), 0xa0u) = tmp_150;
     const f32 fres_151 = botw::abi::call<f32>(0x0255bafcu, self);
-    const f32 fres_152 = botw::abi::call<f32>(0x030c4a10u);
+    const f32 fres_152 =
+        botw::abi::call<f32>(0x030c4a10u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x80u),
+                             (reinterpret_cast<u8*>(local_buf.ptr()) + 0x98u), 0x0u, 0x0u);
     return (((static_cast<f64>(fres_152) >
               static_cast<f64>(
                   static_cast<f32>(static_cast<f64>(fres_151) * static_cast<f64>(fres_151))))
@@ -2530,2506 +2098,67 @@ u32 helper_ai_0255bb40(void* self) {
             0x1u);
 }
 
-void helper_ai_02745214(void* self) {
-    botw::GuestLocal<LocalStorage<0x7cu>> local_buf;
-    botw::abi::call<void>(0x02b6659cu);
-    const u32 tmp_1 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x6cu));
-    const u32 tmp_2 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x70u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_1;
-    const u32 tmp_3 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x74u));
-    const f32 ftmp_4 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_2;
-    const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_3;
-    const f32 ftmp_8 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x30u) = static_cast<f32>((-(ftmp_4)));
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x30u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x34u) = static_cast<f32>((-(ftmp_6)));
-    const u32 tmp_11 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x34u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4cu) = tmp_11;
-    const f32 ftmp_12 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4cu));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x48u) = tmp_10;
-    const f32 ftmp_14 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x48u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x38u) = static_cast<f32>((-(ftmp_8)));
-    const u32 tmp_16 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x38u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_14);
-    fieldAt<be<u32>>(local_buf.ptr(), 0x50u) = tmp_16;
-    const f32 ftmp_17 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x50u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_12);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_17);
-    f32 fval_25 =
-        static_cast<f32>(((static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                               static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_12) *
-                                                                 static_cast<f64>(ftmp_12))))))));
-    if (!(!(static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                 static_cast<f64>(static_cast<f32>(
-                     ((static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                      static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_12) *
-                                                        static_cast<f64>(ftmp_12))))))))) >
-            static_cast<f64>(0.0f)))) {
-        const f32 ftmp_21 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_12) *
-                                               static_cast<f64>(ftmp_12)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_12) *
-                                               static_cast<f64>(ftmp_12)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_12) * static_cast<f64>(ftmp_12)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_12) *
-                                                              static_cast<f64>(ftmp_12)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_22 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_12) *
-                                               static_cast<f64>(ftmp_12)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_12) *
-                                               static_cast<f64>(ftmp_12)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_12) * static_cast<f64>(ftmp_12)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_12) *
-                                                              static_cast<f64>(ftmp_12)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_23 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_12) *
-                                               static_cast<f64>(ftmp_12)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_12) *
-                                               static_cast<f64>(ftmp_12)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_12) * static_cast<f64>(ftmp_12)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_12) *
-                                                              static_cast<f64>(ftmp_12)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_21);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_22);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_23);
-        fval_25 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                 static_cast<f64>(static_cast<f32>(
-                     ((static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                      static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_12) *
-                                                        static_cast<f64>(ftmp_12))))))))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_12) *
-                                               static_cast<f64>(ftmp_12)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_12) *
-                                               static_cast<f64>(ftmp_12)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_12) * static_cast<f64>(ftmp_12)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_17) * static_cast<f64>(ftmp_17)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_12) *
-                                                              static_cast<f64>(ftmp_12)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-    }
-    if (!(!(static_cast<f64>(fval_25) < static_cast<f64>(1.1920929e-07f)))) {
-        const f32 ftmp_26 = static_cast<f32>(botw::global_at<be<f32>, 0x10549de8u>());
-        const f32 ftmp_28 = static_cast<f32>(botw::global_at<be<f32>, 0x10549decu>());
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_26);
-        const f32 ftmp_30 = static_cast<f32>(botw::global_at<be<f32>, 0x10549df0u>());
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_28);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_30);
-    }
-    auto* tmp_32 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const u32 tmp_33 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x60u) = tmp_33;
-    const u32 tmp_34 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u));
-    const u32 tmp_35 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x68u) = tmp_34;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x64u) = tmp_35;
-    const f32 ftmp_36 = static_cast<f32>(fieldAt<be<f32>>(tmp_32, 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_36);
-    const f32 ftmp_38 = static_cast<f32>(fieldAt<be<f32>>(tmp_32, 0x210u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_38);
-    const f32 ftmp_40 = static_cast<f32>(fieldAt<be<f32>>(tmp_32, 0x220u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_40);
-    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
-    if (!(!(static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                  static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                 static_cast<f64>(static_cast<f32>((
-                     (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                     static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                             local_buf.ptr(), 0x10u))))))))))) > static_cast<f64>(0.0f)))) {
-        const f32 ftmp_52 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x10u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_53 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x10u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_54 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x10u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_54);
-        fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_52);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_53);
-    }
-    auto* tmp_56 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_57 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x24u) = static_cast<f32>(ftmp_57);
-    const u32 tmp_59 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x24u));
-    const f32 ftmp_60 = static_cast<f32>(fieldAt<be<f32>>(tmp_56, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x28u) = static_cast<f32>(ftmp_60);
-    const u32 tmp_62 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x28u));
-    const f32 ftmp_63 = static_cast<f32>(fieldAt<be<f32>>(tmp_56, 0x224u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x54u) = tmp_59;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x58u) = tmp_62;
-    const f32 ftmp_65 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x54u));
-    const f32 ftmp_66 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x58u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x2cu) = static_cast<f32>(ftmp_63);
-    auto* tmp_67 = rawPtr(fieldAt<gptr<void>>(self, 0x30u));
-    const u32 tmp_68 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x2cu));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x5cu) = tmp_68;
-    const f32 ftmp_69 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x5cu));
-    const f32 ftmp_73 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_67, 0x0u))) -
-                         static_cast<f64>(ftmp_65));
-    const f32 ftmp_74 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_67, 0x4u))) -
-                         static_cast<f64>(ftmp_66));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x3cu) = static_cast<f32>(ftmp_73);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x40u) = static_cast<f32>(ftmp_74);
-    const u32 tmp_75 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x40u));
-    const u32 tmp_76 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x3cu));
-    const f32 ftmp_79 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_67, 0x8u))) -
-                         static_cast<f64>(ftmp_69));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x18u) = tmp_76;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x44u) = static_cast<f32>(ftmp_79);
-    const u32 tmp_81 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x44u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x1cu) = tmp_75;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x20u) = tmp_81;
-    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u));
-    if (static_cast<f64>(static_cast<f32>(
-            ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-             static_cast<f64>(static_cast<f32>(
-                 ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                   static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                  static_cast<f64>(static_cast<f32>(
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                          local_buf.ptr(), 0x1cu))))))))))) > static_cast<f64>(0.0f)) {
-        const f32 ftmp_82 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x1cu)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x1cu)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_83 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x1cu)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x1cu)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_90 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x1cu)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x1cu)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_82);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_83);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_90);
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(0.785398185f));
-    } else {
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(0.785398185f));
-    }
-    return;
+// Whether the actor faces the target (up to 45 degrees to either side).
+bool helper_ai_02745214(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const sead::Vector3f up = actorUp(actor);
+    sead::Vector3f front = actorFront(rawPtr(fieldAt<gptr<void>>(self, 0x0u)));
+    projectOnPlane(front, up);
+    normalize(front);
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x30u)), 0x0u);
+    sead::Vector3f direction =
+        offsetBetween(actorPosition(rawPtr(fieldAt<gptr<void>>(self, 0x0u))), target);
+    projectOnPlane(direction, up);
+    normalize(direction);
+    return !isAngleAbove(front, direction, 0.785398185f);
 }
 
-void helper_ai_02508230(void* self) {
-    botw::GuestLocal<LocalStorage<0x60u>> local_buf;
-    botw::abi::call<void>(0x02b6659cu);
-    const u32 tmp_1 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x58u));
-    const u32 tmp_2 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x54u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x10u) = tmp_1;
-    const f32 ftmp_3 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = tmp_2;
-    const u32 tmp_5 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x5cu));
-    const f32 ftmp_8 = (-(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x14u) = tmp_5;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x30u) = static_cast<f32>(ftmp_8);
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x30u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x34u) = static_cast<f32>((-(ftmp_3)));
-    const u32 tmp_11 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x34u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x3cu) = tmp_10;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x40u) = tmp_11;
-    const f32 ftmp_12 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u));
-    const f32 ftmp_14 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x40u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_14);
-    const f32 ftmp_16 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x3cu));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x38u) = static_cast<f32>((-(ftmp_12)));
-    const u32 tmp_18 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x38u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x44u) = tmp_18;
-    const f32 ftmp_19 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x44u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_16);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_19);
-    f32 fval_28 =
-        static_cast<f32>(((static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                               static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_14) *
-                                                                 static_cast<f64>(ftmp_14))))))));
-    if (!(!(static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                 static_cast<f64>(static_cast<f32>(
-                     ((static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                      static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_14) *
-                                                        static_cast<f64>(ftmp_14))))))))) >
-            static_cast<f64>(0.0f)))) {
-        const f32 ftmp_23 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_14) *
-                                               static_cast<f64>(ftmp_14)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_14) *
-                                               static_cast<f64>(ftmp_14)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_14) *
-                                                              static_cast<f64>(ftmp_14)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_24 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_14) *
-                                               static_cast<f64>(ftmp_14)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_14) *
-                                               static_cast<f64>(ftmp_14)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_14) *
-                                                              static_cast<f64>(ftmp_14)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_25 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_14) *
-                                               static_cast<f64>(ftmp_14)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_14) *
-                                               static_cast<f64>(ftmp_14)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_14) *
-                                                              static_cast<f64>(ftmp_14)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_23);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_24);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_25);
-        fval_28 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                 static_cast<f64>(static_cast<f32>(
-                     ((static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                      static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_14) *
-                                                        static_cast<f64>(ftmp_14))))))))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_14) *
-                                               static_cast<f64>(ftmp_14)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_14) *
-                                               static_cast<f64>(ftmp_14)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_14) * static_cast<f64>(ftmp_14)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_19) * static_cast<f64>(ftmp_19)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_14) *
-                                                              static_cast<f64>(ftmp_14)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-    }
-    u32 val_36 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
-    if (!(!(static_cast<f64>(fval_28) < static_cast<f64>(1.1920929e-07f)))) {
-        const u32 tmp_29 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
-        const f32 ftmp_30 = static_cast<f32>(botw::global_at<be<f32>, 0x10549de8u>());
-        const f32 ftmp_32 = static_cast<f32>(botw::global_at<be<f32>, 0x10549decu>());
-        fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_30);
-        const f32 ftmp_34 = static_cast<f32>(botw::global_at<be<f32>, 0x10549df0u>());
-        fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_32);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_34);
-        val_36 = tmp_29;
-    }
-    const u32 tmp_38 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xcu));
-    const u32 tmp_39 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x14u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x48u) = tmp_38;
-    const u32 tmp_40 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x10u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x50u) = tmp_39;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4cu) = tmp_40;
-    auto* ptr_res_41 = botw::abi::call<void*>(0x0294ed78u, val_36);
-    const f32 ftmp_42 = static_cast<f32>(fieldAt<be<f32>>(ptr_res_41, 0x8u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_42);
-    const f32 ftmp_44 = static_cast<f32>(fieldAt<be<f32>>(ptr_res_41, 0x18u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_44);
-    const f32 ftmp_46 = static_cast<f32>(fieldAt<be<f32>>(ptr_res_41, 0x28u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_46);
-    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u));
-    if (!(!(static_cast<f64>(static_cast<f32>((
-                (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                static_cast<f64>(static_cast<f32>((
-                    (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                     static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                    static_cast<f64>(static_cast<f32>(
-                        static_cast<f64>(
-                            static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                            local_buf.ptr(), 0x1cu))))))))))) > static_cast<f64>(0.0f)))) {
-        const f32 ftmp_54 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x1cu)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x1cu)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_60 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x1cu)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x1cu)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_61 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x1cu)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x1cu)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x1cu)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_54);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_60);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_61);
-    }
-    auto* tmp_62 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_63 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x24u) = static_cast<f32>(ftmp_63);
-    const f32 ftmp_65 = static_cast<f32>(fieldAt<be<f32>>(tmp_62, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x28u) = static_cast<f32>(ftmp_65);
-    const f32 ftmp_67 = static_cast<f32>(fieldAt<be<f32>>(tmp_62, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x2cu) = static_cast<f32>(ftmp_67);
-    const f32 ftmp_69 = static_cast<f32>(fieldAt<be<f32>>(ptr_res_41, 0xcu));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_69);
-    const f32 ftmp_71 = static_cast<f32>(fieldAt<be<f32>>(ptr_res_41, 0x1cu));
-    const f32 ftmp_73 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u));
-    const f32 ftmp_74 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_71);
-    const f32 ftmp_75 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_41, 0x2cu))) -
-                         static_cast<f64>(ftmp_67));
-    const f32 ftmp_81 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) -
-        static_cast<f64>(ftmp_73));
-    const f32 ftmp_82 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) -
-        static_cast<f64>(ftmp_74));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_75);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_81);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_82);
-    botw::abi::call<void>(0x037cfcc4u, local_buf.ptr());
-    if (static_cast<f64>(static_cast<f32>(
-            ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-             static_cast<f64>(static_cast<f32>(
-                 ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                   static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                  static_cast<f64>(static_cast<f32>(
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                          local_buf.ptr(), 0x4u))))))))))) > static_cast<f64>(0.0f)) {
-        auto* tmp_83 = rawPtr(fieldAt<gptr<void>>(self, 0x4cu));
-        const f32 ftmp_90 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x4u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x4u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x4u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x4u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_96 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x4u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x4u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x4u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x4u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_97 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x4u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x4u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x4u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x8u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x4u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_96);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_97);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_90);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_83, 0x0u))));
-    } else {
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(
-                                               rawPtr(fieldAt<gptr<void>>(self, 0x4cu)), 0x0u))));
-    }
-    return;
+bool helper_ai_02508230(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const sead::Vector3f up = actorUp(actor);
+    const auto* head =
+        botw::abi::call<const void*>(0x0294ed78u, rawPtr(fieldAt<gptr<void>>(self, 0x0u)));
+    sead::Vector3f front;
+    front.x = fieldAt<be<f32>>(head, 0x8u);
+    front.y = fieldAt<be<f32>>(head, 0x18u);
+    front.z = fieldAt<be<f32>>(head, 0x28u);
+    projectOnPlane(front, up);
+    normalize(front);
+    sead::Vector3f target;
+    target.x = fieldAt<be<f32>>(head, 0xcu);
+    target.y = fieldAt<be<f32>>(head, 0x1cu);
+    target.z = fieldAt<be<f32>>(head, 0x2cu);
+    sead::Vector3f direction =
+        offsetBetween(actorPosition(rawPtr(fieldAt<gptr<void>>(self, 0x0u))), target);
+    projectOnPlane(direction, up);
+    normalize(direction);
+    return !isAngleAbove(front, direction, aiParam<f32>(self, 0x4cu));
 }
 
-void helper_ai_0261e190(void* self) {
-    botw::GuestLocal<LocalStorage<0x84u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_2);
-    const f32 ftmp_4 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_4);
-    const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_6);
-    botw::abi::call<void>(0x02b6659cu);
-    const u32 tmp_8 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x78u));
-    const u32 tmp_9 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x7cu));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_8;
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x80u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_9;
-    const f32 ftmp_11 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_10;
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u));
-    const f32 ftmp_15 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x40u) = static_cast<f32>((-(ftmp_11)));
-    const u32 tmp_17 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x40u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x58u) = tmp_17;
-    const f32 ftmp_18 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x58u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x3cu) = static_cast<f32>((-(ftmp_15)));
-    const u32 tmp_20 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x3cu));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x54u) = tmp_20;
-    const f32 ftmp_21 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x54u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x44u) = static_cast<f32>((-(ftmp_13)));
-    const u32 tmp_23 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x44u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x5cu) = tmp_23;
-    const f32 ftmp_24 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x5cu));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_21);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_18);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_24);
-    f32 fval_33 =
-        static_cast<f32>(((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                               static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                                 static_cast<f64>(ftmp_18))))))));
-    if (!(!(static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                 static_cast<f64>(static_cast<f32>(
-                     ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                      static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                        static_cast<f64>(ftmp_18))))))))) >
-            static_cast<f64>(0.0f)))) {
-        const f32 ftmp_26 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_18) * static_cast<f64>(ftmp_18)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                              static_cast<f64>(ftmp_18)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_27 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_18) * static_cast<f64>(ftmp_18)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                              static_cast<f64>(ftmp_18)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_30 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_18) * static_cast<f64>(ftmp_18)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                              static_cast<f64>(ftmp_18)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_26);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_27);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_30);
-        fval_33 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                 static_cast<f64>(static_cast<f32>(
-                     ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                      static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                        static_cast<f64>(ftmp_18))))))))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_18) * static_cast<f64>(ftmp_18)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                              static_cast<f64>(ftmp_18)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-    }
-    if (!(!(static_cast<f64>(fval_33) < static_cast<f64>(1.1920929e-07f)))) {
-        const f32 ftmp_34 = static_cast<f32>(botw::global_at<be<f32>, 0x10549de8u>());
-        const f32 ftmp_36 = static_cast<f32>(botw::global_at<be<f32>, 0x10549decu>());
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_34);
-        const f32 ftmp_38 = static_cast<f32>(botw::global_at<be<f32>, 0x10549df0u>());
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_36);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_38);
-    }
-    const u32 tmp_40 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u));
-    const u32 tmp_41 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x4u));
-    const u32 tmp_42 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x74u) = tmp_40;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x70u) = tmp_41;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x6cu) = tmp_42;
-    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
-    f32 fval_61 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u));
-    f32 fval_62 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u));
-    f32 fval_63 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu));
-    if (!(!(static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                  static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                 static_cast<f64>(static_cast<f32>((
-                     (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                     static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                             local_buf.ptr(), 0x10u))))))))))) > static_cast<f64>(0.0f)))) {
-        const f32 ftmp_49 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>((-(
-                (static_cast<f64>(static_cast<f32>(
-                     static_cast<f64>(
-                         (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                    ((static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                      static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                     static_cast<f64>(static_cast<f32>(
-                                         ((static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                           static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                          static_cast<f64>(static_cast<f32>(
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                  local_buf.ptr(), 0x10u)))))))))))))) *
-                     static_cast<f64>(
-                         (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                    ((static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                      static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                     static_cast<f64>(static_cast<f32>(
-                                         ((static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                           static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                          static_cast<f64>(static_cast<f32>(
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                  local_buf.ptr(), 0x10u)))))))))))))))) *
-                 static_cast<f64>(static_cast<f32>((
-                     (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                      static_cast<f64>(
-                          static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                              static_cast<f64>(static_cast<f32>(
-                                  fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                static_cast<f64>(3.0f))))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(
-                    (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                               ((static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                 static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                static_cast<f64>(static_cast<f32>(
-                                    ((static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                      static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                     static_cast<f64>(static_cast<f32>(
-                                         static_cast<f64>(static_cast<f32>(
-                                             fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                         static_cast<f64>(static_cast<f32>(
-                                             fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))))) *
-                static_cast<f64>(0.5f))));
-        const f32 ftmp_51 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u));
-        const f32 ftmp_55 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x10u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_56 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x10u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_55);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_56);
-        const f32 ftmp_57 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u));
-        const f32 ftmp_59 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(
-            static_cast<f32>(static_cast<f64>(ftmp_51) * static_cast<f64>(ftmp_49)));
-        fval_61 = static_cast<f32>(static_cast<f64>(ftmp_51) * static_cast<f64>(ftmp_49));
-        fval_62 = ftmp_57;
-        fval_63 = ftmp_59;
-    }
-    fieldAt<be<f32>>(local_buf.ptr(), 0x2cu) = static_cast<f32>(fval_61);
-    auto* tmp_64 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x28u) = static_cast<f32>(fval_62);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x24u) = static_cast<f32>(fval_63);
-    const f32 ftmp_65 = static_cast<f32>(fieldAt<be<f32>>(tmp_64, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x30u) = static_cast<f32>(ftmp_65);
-    const u32 tmp_67 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x30u));
-    const f32 ftmp_68 = static_cast<f32>(fieldAt<be<f32>>(tmp_64, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x34u) = static_cast<f32>(ftmp_68);
-    const u32 tmp_70 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x34u));
-    const f32 ftmp_71 = static_cast<f32>(fieldAt<be<f32>>(tmp_64, 0x224u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x60u) = tmp_67;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x64u) = tmp_70;
-    const f32 ftmp_73 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x60u));
-    const f32 ftmp_74 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x64u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x38u) = static_cast<f32>(ftmp_71);
-    auto* tmp_75 = rawPtr(fieldAt<gptr<void>>(self, 0x2cu));
-    const u32 tmp_76 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x38u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x68u) = tmp_76;
-    const f32 ftmp_77 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_75, 0x0u))) -
-                         static_cast<f64>(ftmp_73));
-    const f32 ftmp_78 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_75, 0x4u))) -
-                         static_cast<f64>(ftmp_74));
-    const f32 ftmp_79 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x68u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x48u) = static_cast<f32>(ftmp_77);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4cu) = static_cast<f32>(ftmp_78);
-    const u32 tmp_83 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x48u));
-    const f32 ftmp_84 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_75, 0x8u))) -
-                         static_cast<f64>(ftmp_79));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x18u) = tmp_83;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x50u) = static_cast<f32>(ftmp_84);
-    const u32 tmp_88 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x50u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x20u) = tmp_88;
-    const f32 ftmp_89 = static_cast<f32>(
-        ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-          static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-         static_cast<f64>(static_cast<f32>(
-             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(0.0f);
-    if (static_cast<f64>(static_cast<f32>(
-            ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-             static_cast<f64>(static_cast<f32>(
-                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))))))) >
-        static_cast<f64>(0.0f)) {
-        auto* tmp_97 = rawPtr(fieldAt<gptr<void>>(self, 0x28u));
-        const f32 ftmp_102 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_89)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_89)))))) *
-                        static_cast<f64>(ftmp_89)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_89)))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_102);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_97, 0x0u))));
-    } else {
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(
-                                               rawPtr(fieldAt<gptr<void>>(self, 0x28u)), 0x0u))));
-    }
-    return;
+// Whether the actor faces away from the target, both seen from above.
+bool helper_ai_0261e190(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    sead::Vector3f front = actorFront(actor);
+    projectOnPlane(front, actorUp(actor));
+    normalize(front);
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x2cu)), 0x0u);
+    sead::Vector3f direction =
+        offsetBetween(actorPosition(rawPtr(fieldAt<gptr<void>>(self, 0x0u))), target);
+    flatten(direction);
+    return isAngleAbove(front, direction, aiParam<f32>(self, 0x28u));
 }
 
-void helper_ai_0265c07c(void* self) {
-    botw::GuestLocal<LocalStorage<0x84u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_2);
-    const f32 ftmp_4 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_4);
-    const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_6);
-    botw::abi::call<void>(0x02b6659cu);
-    const u32 tmp_8 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x78u));
-    const u32 tmp_9 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x7cu));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_8;
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x80u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_9;
-    const f32 ftmp_11 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_10;
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u));
-    const f32 ftmp_15 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x40u) = static_cast<f32>((-(ftmp_11)));
-    const u32 tmp_17 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x40u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x58u) = tmp_17;
-    const f32 ftmp_18 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x58u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x3cu) = static_cast<f32>((-(ftmp_15)));
-    const u32 tmp_20 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x3cu));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x54u) = tmp_20;
-    const f32 ftmp_21 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x54u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x44u) = static_cast<f32>((-(ftmp_13)));
-    const u32 tmp_23 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x44u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x5cu) = tmp_23;
-    const f32 ftmp_24 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x5cu));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_21);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_18);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_24);
-    f32 fval_33 =
-        static_cast<f32>(((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                               static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                                 static_cast<f64>(ftmp_18))))))));
-    if (!(!(static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                 static_cast<f64>(static_cast<f32>(
-                     ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                      static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                        static_cast<f64>(ftmp_18))))))))) >
-            static_cast<f64>(0.0f)))) {
-        const f32 ftmp_26 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_18) * static_cast<f64>(ftmp_18)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                              static_cast<f64>(ftmp_18)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_27 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_18) * static_cast<f64>(ftmp_18)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                              static_cast<f64>(ftmp_18)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_30 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_18) * static_cast<f64>(ftmp_18)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                              static_cast<f64>(ftmp_18)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_26);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_27);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_30);
-        fval_33 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                 static_cast<f64>(static_cast<f32>(
-                     ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                      static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                        static_cast<f64>(ftmp_18))))))))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_18) *
-                                               static_cast<f64>(ftmp_18)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_18) * static_cast<f64>(ftmp_18)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_24) * static_cast<f64>(ftmp_24)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_21) * static_cast<f64>(ftmp_21)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_18) *
-                                                              static_cast<f64>(ftmp_18)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-    }
-    if (!(!(static_cast<f64>(fval_33) < static_cast<f64>(1.1920929e-07f)))) {
-        const f32 ftmp_34 = static_cast<f32>(botw::global_at<be<f32>, 0x10549de8u>());
-        const f32 ftmp_36 = static_cast<f32>(botw::global_at<be<f32>, 0x10549decu>());
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_34);
-        const f32 ftmp_38 = static_cast<f32>(botw::global_at<be<f32>, 0x10549df0u>());
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_36);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_38);
-    }
-    const u32 tmp_40 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u));
-    const u32 tmp_41 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x4u));
-    const u32 tmp_42 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x74u) = tmp_40;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x70u) = tmp_41;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x6cu) = tmp_42;
-    botw::abi::call<void>(0x037cfcc4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu));
-    f32 fval_61 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u));
-    f32 fval_62 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u));
-    f32 fval_63 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu));
-    if (!(!(static_cast<f64>(static_cast<f32>(
-                ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                  static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                 static_cast<f64>(static_cast<f32>((
-                     (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                     static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                             local_buf.ptr(), 0x10u))))))))))) > static_cast<f64>(0.0f)))) {
-        const f32 ftmp_49 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>((-(
-                (static_cast<f64>(static_cast<f32>(
-                     static_cast<f64>(
-                         (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                    ((static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                      static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                     static_cast<f64>(static_cast<f32>(
-                                         ((static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                           static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                          static_cast<f64>(static_cast<f32>(
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                  local_buf.ptr(), 0x10u)))))))))))))) *
-                     static_cast<f64>(
-                         (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                    ((static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                      static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                     static_cast<f64>(static_cast<f32>(
-                                         ((static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                           static_cast<f64>(static_cast<f32>(
-                                               fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                          static_cast<f64>(static_cast<f32>(
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                  local_buf.ptr(), 0x10u)))))))))))))))) *
-                 static_cast<f64>(static_cast<f32>((
-                     (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                      static_cast<f64>(
-                          static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                              static_cast<f64>(static_cast<f32>(
-                                  fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                static_cast<f64>(3.0f))))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(
-                    (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                               ((static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                 static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                static_cast<f64>(static_cast<f32>(
-                                    ((static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                      static_cast<f64>(static_cast<f32>(
-                                          fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                     static_cast<f64>(static_cast<f32>(
-                                         static_cast<f64>(static_cast<f32>(
-                                             fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                         static_cast<f64>(static_cast<f32>(
-                                             fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))))) *
-                static_cast<f64>(0.5f))));
-        const f32 ftmp_51 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u));
-        const f32 ftmp_55 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x10u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_56 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                         static_cast<f64>(static_cast<f32>((
-                                             (static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                     local_buf.ptr(), 0x10u)))))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                           static_cast<f64>(
-                               static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                static_cast<f64>(
-                                    static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0x10u)))))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-                                          static_cast<f64>(static_cast<f32>(
-                                              fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))) +
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-                                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                 local_buf.ptr(), 0x10u)))))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_55);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_56);
-        const f32 ftmp_57 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u));
-        const f32 ftmp_59 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(
-            static_cast<f32>(static_cast<f64>(ftmp_51) * static_cast<f64>(ftmp_49)));
-        fval_61 = static_cast<f32>(static_cast<f64>(ftmp_51) * static_cast<f64>(ftmp_49));
-        fval_62 = ftmp_57;
-        fval_63 = ftmp_59;
-    }
-    fieldAt<be<f32>>(local_buf.ptr(), 0x2cu) = static_cast<f32>(fval_61);
-    auto* tmp_64 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x28u) = static_cast<f32>(fval_62);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x24u) = static_cast<f32>(fval_63);
-    const f32 ftmp_65 = static_cast<f32>(fieldAt<be<f32>>(tmp_64, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x30u) = static_cast<f32>(ftmp_65);
-    const u32 tmp_67 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x30u));
-    const f32 ftmp_68 = static_cast<f32>(fieldAt<be<f32>>(tmp_64, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x34u) = static_cast<f32>(ftmp_68);
-    const u32 tmp_70 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x34u));
-    const f32 ftmp_71 = static_cast<f32>(fieldAt<be<f32>>(tmp_64, 0x224u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x60u) = tmp_67;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x64u) = tmp_70;
-    const f32 ftmp_73 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x60u));
-    const f32 ftmp_74 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x64u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x38u) = static_cast<f32>(ftmp_71);
-    auto* tmp_75 = rawPtr(fieldAt<gptr<void>>(self, 0x24u));
-    const u32 tmp_76 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x38u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x68u) = tmp_76;
-    const f32 ftmp_77 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_75, 0x0u))) -
-                         static_cast<f64>(ftmp_73));
-    const f32 ftmp_78 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_75, 0x4u))) -
-                         static_cast<f64>(ftmp_74));
-    const f32 ftmp_79 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x68u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x48u) = static_cast<f32>(ftmp_77);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4cu) = static_cast<f32>(ftmp_78);
-    const u32 tmp_83 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x48u));
-    const f32 ftmp_84 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_75, 0x8u))) -
-                         static_cast<f64>(ftmp_79));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x18u) = tmp_83;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x50u) = static_cast<f32>(ftmp_84);
-    const u32 tmp_88 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x50u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x20u) = tmp_88;
-    const f32 ftmp_89 = static_cast<f32>(
-        ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-          static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-         static_cast<f64>(static_cast<f32>(
-             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(0.0f);
-    if (static_cast<f64>(static_cast<f32>(
-            ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))) *
-              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u)))) +
-             static_cast<f64>(static_cast<f32>(
-                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))))))) >
-        static_cast<f64>(0.0f)) {
-        auto* tmp_97 = rawPtr(fieldAt<gptr<void>>(self, 0x20u));
-        const f32 ftmp_102 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_89)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_89)))))) *
-                        static_cast<f64>(ftmp_89)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_89)))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_102);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_97, 0x0u))));
-    } else {
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(
-                                               rawPtr(fieldAt<gptr<void>>(self, 0x20u)), 0x0u))));
-    }
-    return;
+// Whether the actor faces away from the target, both seen from above.
+bool helper_ai_0265c07c(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    sead::Vector3f front = actorFront(actor);
+    projectOnPlane(front, actorUp(actor));
+    normalize(front);
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x24u)), 0x0u);
+    sead::Vector3f direction =
+        offsetBetween(actorPosition(rawPtr(fieldAt<gptr<void>>(self, 0x0u))), target);
+    flatten(direction);
+    return isAngleAbove(front, direction, aiParam<f32>(self, 0x20u));
 }
 
 u32 helper_ai_0291e618(void* self) {
@@ -5094,7 +2223,7 @@ u32 helper_ai_0291e618(void* self) {
         const u32 res_37 =
             botw::abi::call<u32>(0x02b678a8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x18u),
                                  (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), 0u,
-                                 (reinterpret_cast<u8*>(local_buf.ptr()) + 0x6cu), 0u);
+                                 (reinterpret_cast<u8*>(local_buf.ptr()) + 0x6cu), 0u, 1.5f);
         if (res_37 != 0u) {
             auto* ptr_res_38 =
                 botw::abi::call<void*>(0x0294e940u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
@@ -5302,212 +2431,15 @@ u32 helper_ai_0291e618(void* self) {
     }
 }
 
-void helper_ai_02905924(void* self) {
-    botw::GuestLocal<LocalStorage<0x40u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_2);
-    auto* tmp_4 = rawPtr(fieldAt<gptr<void>>(self, 0x2cu));
-    const f32 ftmp_5 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_5);
-    const f32 ftmp_7 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_7);
-    const f32 ftmp_13 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x0u))));
-    const f32 ftmp_14 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x4u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_13);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_14);
-    auto* tmp_15 = rawPtr(fieldAt<gptr<void>>(self, 0x28u));
-    const f32 ftmp_16 = (-(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))));
-    const f32 ftmp_20 = (-(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))));
-    const f32 ftmp_22 =
-        static_cast<f32>(static_cast<f64>(ftmp_7) -
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x8u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_16);
-    const u32 tmp_28 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x10u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_20);
-    const u32 tmp_29 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xcu));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_28;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_29;
-    const f32 ftmp_30 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>((-(ftmp_22)));
-    const u32 tmp_32 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x14u));
-    const f32 ftmp_33 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_32;
-    const f32 ftmp_35 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_30);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_35);
-    if (static_cast<u32>(fieldAt<u8>(tmp_15, 0x0u)) != 0u) {
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-        if (static_cast<f64>(
-                static_cast<f32>(((static_cast<f64>(ftmp_35) * static_cast<f64>(ftmp_35)) +
-                                  static_cast<f64>(static_cast<f32>(
-                                      ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(0.0f) * static_cast<f64>(0.0f))))))))) >
-            static_cast<f64>(0.0f)) {
-            auto* tmp_38 = rawPtr(fieldAt<gptr<void>>(self, 0x20u));
-            const f32 ftmp_39 = static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(static_cast<f32>((-(
-                        (static_cast<f64>(static_cast<f32>(
-                             static_cast<f64>(
-                                 (1.0 /
-                                  std::sqrt(static_cast<f64>(static_cast<f32>(
-                                      ((static_cast<f64>(ftmp_35) * static_cast<f64>(ftmp_35)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                           static_cast<f64>(
-                                               static_cast<f32>(static_cast<f64>(0.0f) *
-                                                                static_cast<f64>(0.0f)))))))))))) *
-                             static_cast<f64>(
-                                 (1.0 /
-                                  std::sqrt(static_cast<f64>(static_cast<f32>(
-                                      ((static_cast<f64>(ftmp_35) * static_cast<f64>(ftmp_35)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(0.0f) *
-                                               static_cast<f64>(0.0f)))))))))))))) *
-                         static_cast<f64>(static_cast<f32>(
-                             ((static_cast<f64>(ftmp_35) * static_cast<f64>(ftmp_35)) +
-                              static_cast<f64>(static_cast<f32>(
-                                  ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(0.0f) * static_cast<f64>(0.0f)))))))))) -
-                        static_cast<f64>(3.0f))))) *
-                    static_cast<f64>(static_cast<f32>(
-                        static_cast<f64>((
-                            1.0 /
-                            std::sqrt(static_cast<f64>(static_cast<f32>((
-                                (static_cast<f64>(ftmp_35) * static_cast<f64>(ftmp_35)) +
-                                static_cast<f64>(static_cast<f32>((
-                                    (static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        static_cast<f64>(0.0f) * static_cast<f64>(0.0f)))))))))))) *
-                        static_cast<f64>(0.5f))))));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_39);
-            const f32 ftmp_43 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x200u));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_43);
-            const u32 tmp_45 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-            const f32 ftmp_46 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_46);
-            const u32 tmp_48 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-            const f32 ftmp_49 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-            fieldAt<be<u32>>(local_buf.ptr(), 0x30u) = tmp_45;
-            fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_49);
-            const u32 tmp_51 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-            fieldAt<be<u32>>(local_buf.ptr(), 0x34u) = tmp_48;
-            fieldAt<be<u32>>(local_buf.ptr(), 0x38u) = tmp_51;
-            botw::abi::call<void>(
-                0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_38, 0x0u))));
-        } else {
-            const f32 ftmp_59 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x200u));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_59);
-            const u32 tmp_61 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-            const f32 ftmp_62 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_62);
-            const u32 tmp_64 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-            const f32 ftmp_65 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-            fieldAt<be<u32>>(local_buf.ptr(), 0x30u) = tmp_61;
-            fieldAt<be<u32>>(local_buf.ptr(), 0x34u) = tmp_64;
-            fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_65);
-            const u32 tmp_69 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-            auto* tmp_70 = rawPtr(fieldAt<gptr<void>>(self, 0x20u));
-            fieldAt<be<u32>>(local_buf.ptr(), 0x38u) = tmp_69;
-            botw::abi::call<void>(
-                0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_70, 0x0u))));
-        }
-    } else {
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_33);
-        if (!(static_cast<f64>(static_cast<f32>(
-                  ((static_cast<f64>(ftmp_35) * static_cast<f64>(ftmp_35)) +
-                   static_cast<f64>(static_cast<f32>(
-                       ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                        static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_33) *
-                                                          static_cast<f64>(ftmp_33))))))))) >
-              static_cast<f64>(0.0f))) {
-            const f32 ftmp_77 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x200u));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_77);
-            const u32 tmp_79 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-            const f32 ftmp_80 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_80);
-            const u32 tmp_82 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-            const f32 ftmp_83 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-            fieldAt<be<u32>>(local_buf.ptr(), 0x30u) = tmp_79;
-            fieldAt<be<u32>>(local_buf.ptr(), 0x34u) = tmp_82;
-            fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_83);
-            const u32 tmp_87 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-            auto* tmp_88 = rawPtr(fieldAt<gptr<void>>(self, 0x20u));
-            fieldAt<be<u32>>(local_buf.ptr(), 0x38u) = tmp_87;
-            botw::abi::call<void>(
-                0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_88, 0x0u))));
-        } else {
-            auto* tmp_92 = rawPtr(fieldAt<gptr<void>>(self, 0x20u));
-            const f32 ftmp_93 = static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(static_cast<f32>((-(
-                        (static_cast<f64>(static_cast<f32>(
-                             static_cast<f64>(
-                                 (1.0 /
-                                  std::sqrt(static_cast<f64>(static_cast<f32>(
-                                      ((static_cast<f64>(ftmp_35) * static_cast<f64>(ftmp_35)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_33) *
-                                               static_cast<f64>(ftmp_33)))))))))))) *
-                             static_cast<f64>(
-                                 (1.0 /
-                                  std::sqrt(static_cast<f64>(static_cast<f32>(
-                                      ((static_cast<f64>(ftmp_35) * static_cast<f64>(ftmp_35)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_33) *
-                                               static_cast<f64>(ftmp_33)))))))))))))) *
-                         static_cast<f64>(static_cast<f32>(
-                             ((static_cast<f64>(ftmp_35) * static_cast<f64>(ftmp_35)) +
-                              static_cast<f64>(static_cast<f32>(
-                                  ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                   static_cast<f64>(
-                                       static_cast<f32>(static_cast<f64>(ftmp_33) *
-                                                        static_cast<f64>(ftmp_33)))))))))) -
-                        static_cast<f64>(3.0f))))) *
-                    static_cast<f64>(static_cast<f32>(
-                        static_cast<f64>(
-                            (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_35) * static_cast<f64>(ftmp_35)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_33) *
-                                               static_cast<f64>(ftmp_33)))))))))))) *
-                        static_cast<f64>(0.5f))))));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_93);
-            const f32 ftmp_97 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x200u));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_97);
-            const u32 tmp_99 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-            const f32 ftmp_100 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_100);
-            const u32 tmp_102 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-            const f32 ftmp_103 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-            fieldAt<be<u32>>(local_buf.ptr(), 0x30u) = tmp_99;
-            fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_103);
-            const u32 tmp_105 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-            fieldAt<be<u32>>(local_buf.ptr(), 0x34u) = tmp_102;
-            fieldAt<be<u32>>(local_buf.ptr(), 0x38u) = tmp_105;
-            botw::abi::call<void>(
-                0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_92, 0x0u))));
-        }
-    }
-    return;
+// Whether the actor faces away from the target; a flag leaves the height out.
+bool helper_ai_02905924(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x2cu)), 0x0u);
+    sead::Vector3f direction = offsetBetween(actorPosition(actor), target);
+    if (aiParam<u8>(self, 0x28u) != 0u)
+        direction.y = 0.0f;
+    normalize(direction);
+    return isAngleAbove(actorFront(actor), direction, aiParam<f32>(self, 0x20u));
 }
 
 u32 helper_ai_02508544(void* self) {
@@ -5773,15 +2705,17 @@ void helper_ai_025c31b8(void* self) {
                             botw::abi::call<void>(
                                 0x031f9dc0u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u), 0u);
                             fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x80000beu;
-                            botw::abi::call<void>(0x030e0414u,
-                                                  (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
-                            botw::abi::call<void>(0x03799f3cu, tmp_2);
+                            auto* receiver = botw::abi::call<void*>(
+                                0x030e0414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                            botw::abi::call<void>(0x03799f3cu, tmp_2, receiver, local_buf.ptr(),
+                                                  0x0u, 0x1u);
                         } else {
                             const u32 res_22 = botw::abi::call<u32>(
                                 0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(loop_ptr_5, 0x4u)));
                             auto* ptr_res_23 = botw::abi::call<void*>(
                                 0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(loop_ptr_5, 0x4u)),
-                                static_cast<u32>(fieldAt<be<u32>>(loop_ptr_5, 0x8u)));
+                                static_cast<u32>(fieldAt<be<u32>>(loop_ptr_5, 0x8u)),
+                                static_cast<u32>(fieldAt<u8>(loop_ptr_5, 0xcu)));
                             if (!(ptr_res_23 == nullptr)) {
                                 if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) !=
                                       0u)) {
@@ -5800,15 +2734,17 @@ void helper_ai_025c31b8(void* self) {
                             }
                             if (res_22 == 0u) {
                                 fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x80000beu;
-                                botw::abi::call<void>(
+                                auto* receiver = botw::abi::call<void*>(
                                     0x030e0414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
-                                botw::abi::call<void>(0x03799f3cu, tmp_2);
+                                botw::abi::call<void>(0x03799f3cu, tmp_2, receiver, local_buf.ptr(),
+                                                      0x0u, 0x1u);
                             } else {
                                 botw::abi::call<void>(0x030bb69cu, res_22);
                                 fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x80000beu;
-                                botw::abi::call<void>(
+                                auto* receiver = botw::abi::call<void*>(
                                     0x030e0414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
-                                botw::abi::call<void>(0x03799f3cu, tmp_2);
+                                botw::abi::call<void>(0x03799f3cu, tmp_2, receiver, local_buf.ptr(),
+                                                      0x0u, 0x1u);
                             }
                         }
                         auto* ptr_res_30 = botw::abi::call<void*>(
@@ -5862,9 +2798,10 @@ void helper_ai_025c31b8(void* self) {
                                     0x031f9dc0u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
                                     0u);
                                 fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x80000beu;
-                                botw::abi::call<void>(
+                                auto* receiver = botw::abi::call<void*>(
                                     0x030e0414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
-                                botw::abi::call<void>(0x03799f3cu, tmp_31);
+                                botw::abi::call<void>(0x03799f3cu, tmp_31, receiver,
+                                                      local_buf.ptr(), 0x0u, 0x1u);
                             } else {
                                 const u32 res_51 = botw::abi::call<u32>(
                                     0x0378d87cu,
@@ -5872,7 +2809,8 @@ void helper_ai_025c31b8(void* self) {
                                 auto* ptr_res_52 = botw::abi::call<void*>(
                                     0x0378d8dcu,
                                     static_cast<u32>(fieldAt<be<u32>>(loop_ptr_34, 0x4u)),
-                                    static_cast<u32>(fieldAt<be<u32>>(loop_ptr_34, 0x8u)));
+                                    static_cast<u32>(fieldAt<be<u32>>(loop_ptr_34, 0x8u)),
+                                    static_cast<u32>(fieldAt<u8>(loop_ptr_34, 0xcu)));
                                 if (!(ptr_res_52 == nullptr)) {
                                     if (!(static_cast<u32>(
                                               botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
@@ -5892,17 +2830,19 @@ void helper_ai_025c31b8(void* self) {
                                 }
                                 if (res_51 == 0u) {
                                     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x80000beu;
-                                    botw::abi::call<void>(
+                                    auto* receiver = botw::abi::call<void*>(
                                         0x030e0414u,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
-                                    botw::abi::call<void>(0x03799f3cu, tmp_31);
+                                    botw::abi::call<void>(0x03799f3cu, tmp_31, receiver,
+                                                          local_buf.ptr(), 0x0u, 0x1u);
                                 } else {
                                     botw::abi::call<void>(0x030bb69cu, res_51);
                                     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x80000beu;
-                                    botw::abi::call<void>(
+                                    auto* receiver = botw::abi::call<void*>(
                                         0x030e0414u,
                                         (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
-                                    botw::abi::call<void>(0x03799f3cu, tmp_31);
+                                    botw::abi::call<void>(0x03799f3cu, tmp_31, receiver,
+                                                          local_buf.ptr(), 0x0u, 0x1u);
                                 }
                             }
                             auto* ptr_res_59 = botw::abi::call<void*>(
@@ -5928,474 +2868,58 @@ void helper_ai_025c31b8(void* self) {
     return;
 }
 
-void helper_ai_025395e8(void* self) {
-    botw::GuestLocal<LocalStorage<0x40u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x34u));
-    const u32 tmp_2 =
-        static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x34u)), 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_2;
-    const u32 tmp_3 = static_cast<u32>(fieldAt<be<u32>>(tmp_1, 0x4u));
-    auto* tmp_4 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_3;
-    const u32 tmp_5 = static_cast<u32>(fieldAt<be<u32>>(tmp_1, 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_5;
-    const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_6);
-    const f32 ftmp_8 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    const f32 ftmp_9 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    const f32 ftmp_10 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_10);
-    const u32 tmp_12 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x10u));
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_13);
-    const u32 tmp_15 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x14u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_12;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_15;
-    const u32 tmp_16 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xcu));
-    const f32 ftmp_17 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu));
-    const f32 ftmp_19 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_16;
-    const f32 ftmp_23 = static_cast<f32>(
-        static_cast<f64>(ftmp_8) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u))));
-    const f32 ftmp_24 = static_cast<f32>(
-        static_cast<f64>(ftmp_9) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_23);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_24);
-    const f32 ftmp_25 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17)));
-    if (static_cast<f64>(static_cast<f32>(
-            ((static_cast<f64>(ftmp_25) * static_cast<f64>(ftmp_25)) +
-             static_cast<f64>(static_cast<f32>(
-                 static_cast<f64>(
-                     static_cast<f32>(static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17))) *
-                 static_cast<f64>(
-                     static_cast<f32>(static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17)))))))) >
-        static_cast<f64>(0.0f)) {
-        auto* tmp_27 = rawPtr(fieldAt<gptr<void>>(self, 0x24u));
-        auto* tmp_28 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-        const f32 ftmp_29 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 /
-                              std::sqrt(static_cast<f64>(static_cast<f32>(
-                                  ((static_cast<f64>(ftmp_25) * static_cast<f64>(ftmp_25)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_19) -
-                                                            static_cast<f64>(ftmp_17))))))))))) *
-                         static_cast<f64>(
-                             (1.0 /
-                              std::sqrt(static_cast<f64>(static_cast<f32>(
-                                  ((static_cast<f64>(ftmp_25) * static_cast<f64>(ftmp_25)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_19) -
-                                                            static_cast<f64>(ftmp_17))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_25) * static_cast<f64>(ftmp_25)) +
-                          static_cast<f64>(static_cast<f32>(
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_19) -
-                                                                static_cast<f64>(ftmp_17))) *
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_19) -
-                                                                static_cast<f64>(ftmp_17))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                   (static_cast<f64>(ftmp_25) * static_cast<f64>(ftmp_25)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_19) -
-                                                            static_cast<f64>(ftmp_17))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_29);
-        const f32 ftmp_35 = static_cast<f32>(fieldAt<be<f32>>(tmp_28, 0x200u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_35);
-        const f32 ftmp_37 = static_cast<f32>(fieldAt<be<f32>>(tmp_28, 0x210u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_37);
-        const u32 tmp_39 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-        const f32 ftmp_40 = static_cast<f32>(fieldAt<be<f32>>(tmp_28, 0x220u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_40);
-        const u32 tmp_42 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-        const u32 tmp_43 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-        fieldAt<be<u32>>(local_buf.ptr(), 0x30u) = tmp_39;
-        fieldAt<be<u32>>(local_buf.ptr(), 0x34u) = tmp_42;
-        fieldAt<be<u32>>(local_buf.ptr(), 0x38u) = tmp_43;
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_27, 0x0u))));
-    } else {
-        const f32 ftmp_49 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x200u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_49);
-        const f32 ftmp_51 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x210u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_51);
-        const u32 tmp_55 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-        const u32 tmp_56 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-        const f32 ftmp_57 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x220u));
-        fieldAt<be<u32>>(local_buf.ptr(), 0x30u) = tmp_55;
-        fieldAt<be<u32>>(local_buf.ptr(), 0x34u) = tmp_56;
-        fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_57);
-        auto* tmp_61 = rawPtr(fieldAt<gptr<void>>(self, 0x24u));
-        const u32 tmp_62 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-        fieldAt<be<u32>>(local_buf.ptr(), 0x38u) = tmp_62;
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_61, 0x0u))));
-    }
-    return;
+// Whether the actor faces the target, seen from above.
+bool helper_ai_025395e8(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x34u)), 0x0u);
+    sead::Vector3f direction = offsetBetween(actorPosition(actor), target);
+    flatten(direction);
+    return !isAngleAbove(actorFront(actor), direction, aiParam<f32>(self, 0x24u));
 }
 
-void helper_ai_025b91a0(void* self) {
-    botw::GuestLocal<LocalStorage<0x40u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x28u));
-    const u32 tmp_2 =
-        static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x28u)), 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_2;
-    const u32 tmp_3 = static_cast<u32>(fieldAt<be<u32>>(tmp_1, 0x4u));
-    auto* tmp_4 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_3;
-    const u32 tmp_5 = static_cast<u32>(fieldAt<be<u32>>(tmp_1, 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_5;
-    const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_6);
-    const f32 ftmp_8 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    const f32 ftmp_9 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    const f32 ftmp_10 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_10);
-    const u32 tmp_12 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x10u));
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_13);
-    const u32 tmp_15 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x14u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_12;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_15;
-    const u32 tmp_16 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xcu));
-    const f32 ftmp_17 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu));
-    const f32 ftmp_19 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_16;
-    const f32 ftmp_23 = static_cast<f32>(
-        static_cast<f64>(ftmp_8) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u))));
-    const f32 ftmp_24 = static_cast<f32>(
-        static_cast<f64>(ftmp_9) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_23);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_24);
-    const f32 ftmp_25 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17)));
-    if (static_cast<f64>(static_cast<f32>(
-            ((static_cast<f64>(ftmp_25) * static_cast<f64>(ftmp_25)) +
-             static_cast<f64>(static_cast<f32>(
-                 static_cast<f64>(
-                     static_cast<f32>(static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17))) *
-                 static_cast<f64>(
-                     static_cast<f32>(static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17)))))))) >
-        static_cast<f64>(0.0f)) {
-        auto* tmp_27 = rawPtr(fieldAt<gptr<void>>(self, 0x20u));
-        auto* tmp_28 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-        const f32 ftmp_29 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 /
-                              std::sqrt(static_cast<f64>(static_cast<f32>(
-                                  ((static_cast<f64>(ftmp_25) * static_cast<f64>(ftmp_25)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_19) -
-                                                            static_cast<f64>(ftmp_17))))))))))) *
-                         static_cast<f64>(
-                             (1.0 /
-                              std::sqrt(static_cast<f64>(static_cast<f32>(
-                                  ((static_cast<f64>(ftmp_25) * static_cast<f64>(ftmp_25)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_19) -
-                                                            static_cast<f64>(ftmp_17))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_25) * static_cast<f64>(ftmp_25)) +
-                          static_cast<f64>(static_cast<f32>(
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_19) -
-                                                                static_cast<f64>(ftmp_17))) *
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_19) -
-                                                                static_cast<f64>(ftmp_17))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                   (static_cast<f64>(ftmp_25) * static_cast<f64>(ftmp_25)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_19) - static_cast<f64>(ftmp_17))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_19) -
-                                                            static_cast<f64>(ftmp_17))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_29);
-        const f32 ftmp_35 = static_cast<f32>(fieldAt<be<f32>>(tmp_28, 0x200u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_35);
-        const f32 ftmp_37 = static_cast<f32>(fieldAt<be<f32>>(tmp_28, 0x210u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_37);
-        const u32 tmp_39 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-        const f32 ftmp_40 = static_cast<f32>(fieldAt<be<f32>>(tmp_28, 0x220u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_40);
-        const u32 tmp_42 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-        const u32 tmp_43 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-        fieldAt<be<u32>>(local_buf.ptr(), 0x30u) = tmp_39;
-        fieldAt<be<u32>>(local_buf.ptr(), 0x34u) = tmp_42;
-        fieldAt<be<u32>>(local_buf.ptr(), 0x38u) = tmp_43;
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_27, 0x0u))));
-    } else {
-        const f32 ftmp_49 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x200u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_49);
-        const f32 ftmp_51 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x210u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_51);
-        const u32 tmp_55 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-        const u32 tmp_56 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-        const f32 ftmp_57 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x220u));
-        fieldAt<be<u32>>(local_buf.ptr(), 0x30u) = tmp_55;
-        fieldAt<be<u32>>(local_buf.ptr(), 0x34u) = tmp_56;
-        fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_57);
-        auto* tmp_61 = rawPtr(fieldAt<gptr<void>>(self, 0x20u));
-        const u32 tmp_62 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-        fieldAt<be<u32>>(local_buf.ptr(), 0x38u) = tmp_62;
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_61, 0x0u))));
-    }
-    return;
+// Whether the actor faces the target, seen from above.
+bool helper_ai_025b91a0(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x28u)), 0x0u);
+    sead::Vector3f direction = offsetBetween(actorPosition(actor), target);
+    flatten(direction);
+    return !isAngleAbove(actorFront(actor), direction, aiParam<f32>(self, 0x20u));
 }
 
-void helper_ai_027893e8(void* self, void* param_b) {
-    botw::GuestLocal<LocalStorage<0x58u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_2);
-    const u32 tmp_4 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-    const f32 ftmp_5 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_5);
-    const u32 tmp_7 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-    const f32 ftmp_8 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_8);
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x30u) = tmp_4;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x38u) = tmp_10;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x34u) = tmp_7;
-    const f32 ftmp_11 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_11);
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_13);
-    const f32 ftmp_15 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_15);
-    const u32 tmp_17 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xcu));
-    const u32 tmp_18 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x14u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x44u) = tmp_18;
-    const u32 tmp_19 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x10u));
-    const f32 ftmp_20 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x44u));
-    const f32 ftmp_22 = static_cast<f32>(fieldAt<be<f32>>(param_b, 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x3cu) = tmp_17;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x40u) = tmp_19;
-    const f32 ftmp_24 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x3cu));
-    const f32 ftmp_25 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x40u));
-    const f32 ftmp_26 = static_cast<f32>(fieldAt<be<f32>>(param_b, 0x0u));
-    const f32 ftmp_27 = static_cast<f32>(fieldAt<be<f32>>(param_b, 0x4u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x2cu) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_22) - static_cast<f64>(ftmp_20)));
-    const u32 tmp_28 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x2cu));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x24u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_26) - static_cast<f64>(ftmp_24)));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x28u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_27) - static_cast<f64>(ftmp_25)));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_28;
-    const u32 tmp_29 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x24u));
-    const f32 ftmp_30 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_29;
-    const u32 tmp_34 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x28u));
-    const f32 ftmp_35 = static_cast<f32>(
-        ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-          static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-         static_cast<f64>(ftmp_30)));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_34;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    if (static_cast<f64>(ftmp_35) > static_cast<f64>(0.0f)) {
-        const f32 ftmp_47 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))))) *
-                        static_cast<f64>(ftmp_35)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_48 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))))) *
-                        static_cast<f64>(ftmp_35)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_49 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))))) *
-                        static_cast<f64>(ftmp_35)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_47);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_48);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_49);
-        botw::abi::call<void>(0x03c6fc8cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x30u),
-                              local_buf.ptr(), (reinterpret_cast<u8*>(local_buf.ptr()) + 0x48u));
-        botw::abi::call<void>(0x03c6fcf0u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x48u));
-        botw::abi::call<void>(0x04210e90u);
-    } else {
-        botw::abi::call<void>(0x03c6fc8cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x30u),
-                              local_buf.ptr(), (reinterpret_cast<u8*>(local_buf.ptr()) + 0x48u));
-        botw::abi::call<void>(0x03c6fcf0u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x48u));
-        botw::abi::call<void>(0x04210e90u);
-    }
-    return;
+u32 helper_ai_027893e8(void* self, void* param_b) {
+    const void* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    botw::GuestLocal<sead::Vector3f> front;
+    front->x = fieldAt<be<f32>>(actor, 0x200u);
+    front->y = fieldAt<be<f32>>(actor, 0x210u);
+    front->z = fieldAt<be<f32>>(actor, 0x220u);
+    const f32 x =
+        static_cast<f32>(fieldAt<be<f32>>(param_b, 0x0u)) - fieldAt<be<f32>>(actor, 0x204u);
+    const f32 z =
+        static_cast<f32>(fieldAt<be<f32>>(param_b, 0x8u)) - fieldAt<be<f32>>(actor, 0x224u);
+    const f32 scale = horizontalScale(x, z);
+    botw::GuestLocal<sead::Vector3f> direction;
+    direction->x = x * scale;
+    direction->y = 0.0f * scale;
+    direction->z = z * scale;
+    return angleBetween(front.ptr(), direction.ptr()) < 0.0872664601f ? 1u : 0u;
 }
 
-void helper_ai_02797538(void* self, void* param_b) {
-    botw::GuestLocal<LocalStorage<0x58u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_2);
-    const u32 tmp_4 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-    const f32 ftmp_5 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_5);
-    const u32 tmp_7 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-    const f32 ftmp_8 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_8);
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x30u) = tmp_4;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x38u) = tmp_10;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x34u) = tmp_7;
-    const f32 ftmp_11 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_11);
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_13);
-    const f32 ftmp_15 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_15);
-    const u32 tmp_17 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0xcu));
-    const u32 tmp_18 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x14u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x44u) = tmp_18;
-    const u32 tmp_19 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x10u));
-    const f32 ftmp_20 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x44u));
-    const f32 ftmp_22 = static_cast<f32>(fieldAt<be<f32>>(param_b, 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x3cu) = tmp_17;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x40u) = tmp_19;
-    const f32 ftmp_24 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x3cu));
-    const f32 ftmp_25 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x40u));
-    const f32 ftmp_26 = static_cast<f32>(fieldAt<be<f32>>(param_b, 0x0u));
-    const f32 ftmp_27 = static_cast<f32>(fieldAt<be<f32>>(param_b, 0x4u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x2cu) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_22) - static_cast<f64>(ftmp_20)));
-    const u32 tmp_28 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x2cu));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x24u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_26) - static_cast<f64>(ftmp_24)));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x28u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_27) - static_cast<f64>(ftmp_25)));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_28;
-    const u32 tmp_29 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x24u));
-    const f32 ftmp_30 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_29;
-    const u32 tmp_34 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x28u));
-    const f32 ftmp_35 = static_cast<f32>(
-        ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-          static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-         static_cast<f64>(ftmp_30)));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_34;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    if (static_cast<f64>(ftmp_35) > static_cast<f64>(0.0f)) {
-        const f32 ftmp_47 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))))) *
-                        static_cast<f64>(ftmp_35)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_48 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))))) *
-                        static_cast<f64>(ftmp_35)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_49 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))))) *
-                        static_cast<f64>(ftmp_35)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_35)))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_47);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_48);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_49);
-        botw::abi::call<void>(0x03c6fc8cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x30u),
-                              local_buf.ptr(), (reinterpret_cast<u8*>(local_buf.ptr()) + 0x48u));
-        botw::abi::call<void>(0x03c6fcf0u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x48u));
-        botw::abi::call<void>(0x04210e90u);
-    } else {
-        botw::abi::call<void>(0x03c6fc8cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x30u),
-                              local_buf.ptr(), (reinterpret_cast<u8*>(local_buf.ptr()) + 0x48u));
-        botw::abi::call<void>(0x03c6fcf0u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x48u));
-        botw::abi::call<void>(0x04210e90u);
-    }
-    return;
+u32 helper_ai_02797538(void* self, void* param_b) {
+    const void* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    botw::GuestLocal<sead::Vector3f> front;
+    front->x = fieldAt<be<f32>>(actor, 0x200u);
+    front->y = fieldAt<be<f32>>(actor, 0x210u);
+    front->z = fieldAt<be<f32>>(actor, 0x220u);
+    const f32 x =
+        static_cast<f32>(fieldAt<be<f32>>(param_b, 0x0u)) - fieldAt<be<f32>>(actor, 0x204u);
+    const f32 z =
+        static_cast<f32>(fieldAt<be<f32>>(param_b, 0x8u)) - fieldAt<be<f32>>(actor, 0x224u);
+    const f32 scale = horizontalScale(x, z);
+    botw::GuestLocal<sead::Vector3f> direction;
+    direction->x = x * scale;
+    direction->y = 0.0f * scale;
+    direction->z = z * scale;
+    return angleBetween(front.ptr(), direction.ptr()) < 0.0872664601f ? 1u : 0u;
 }
 
 u32 helper_ai_02753638(void* self) {
@@ -6721,142 +3245,15 @@ u32 helper_ai_026e0008(void* self, void* param_b) {
     }
 }
 
-void helper_ai_02655350(void* self) {
-    botw::GuestLocal<LocalStorage<0x30u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_2);
-    const f32 ftmp_4 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-    const f32 ftmp_8 = static_cast<f32>(
-        ((static_cast<f64>(ftmp_2) * static_cast<f64>(ftmp_2)) +
-         static_cast<f64>(static_cast<f32>(
-             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u))) *
-             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u)))))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_4);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(0.0f);
-    void* ptr_val_17 = tmp_1;
-    if (!(!(static_cast<f64>(ftmp_8) > static_cast<f64>(0.0f)))) {
-        auto* tmp_10 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-        const f32 ftmp_11 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_8)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_8)))))) *
-                        static_cast<f64>(ftmp_8)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(
-                    static_cast<f32>(static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_8)))) *
-                                     static_cast<f64>(0.5f))))));
-        const f32 ftmp_12 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_8)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_8)))))) *
-                        static_cast<f64>(ftmp_8)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(
-                    static_cast<f32>(static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_8)))) *
-                                     static_cast<f64>(0.5f))))));
-        const f32 ftmp_15 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_8)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_8)))))) *
-                        static_cast<f64>(ftmp_8)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(
-                    static_cast<f32>(static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_8)))) *
-                                     static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_15);
-        fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_11);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_12);
-        ptr_val_17 = tmp_10;
-    }
-    auto* tmp_18 = rawPtr(fieldAt<gptr<void>>(self, 0x3cu));
-    const u32 tmp_19 =
-        static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x3cu)), 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_19;
-    const u32 tmp_20 = static_cast<u32>(fieldAt<be<u32>>(tmp_18, 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_20;
-    const u32 tmp_21 = static_cast<u32>(fieldAt<be<u32>>(tmp_18, 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_21;
-    const f32 ftmp_22 = static_cast<f32>(fieldAt<be<f32>>(ptr_val_17, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_22);
-    const u32 tmp_24 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-    const f32 ftmp_25 = static_cast<f32>(fieldAt<be<f32>>(ptr_val_17, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_25);
-    const u32 tmp_27 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-    const f32 ftmp_28 = static_cast<f32>(fieldAt<be<f32>>(ptr_val_17, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_28);
-    const u32 tmp_30 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_24;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_27;
-    const f32 ftmp_31 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    const f32 ftmp_32 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    const f32 ftmp_33 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u));
-    const f32 ftmp_34 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_30;
-    const f32 ftmp_37 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_31) - static_cast<f64>(ftmp_33)));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_32) - static_cast<f64>(ftmp_34)));
-    const f32 ftmp_39 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_37);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    if (static_cast<f64>(
-            static_cast<f32>(((static_cast<f64>(ftmp_39) * static_cast<f64>(ftmp_39)) +
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_37) *
-                                                                static_cast<f64>(ftmp_37)))))) >
-        static_cast<f64>(0.0f)) {
-        auto* tmp_41 = rawPtr(fieldAt<gptr<void>>(self, 0x38u));
-        const f32 ftmp_52 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 /
-                             std::sqrt(static_cast<f64>(static_cast<f32>((
-                                 (static_cast<f64>(ftmp_39) * static_cast<f64>(ftmp_39)) +
-                                 static_cast<f64>(static_cast<f32>(
-                                     static_cast<f64>(ftmp_37) * static_cast<f64>(ftmp_37))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_39) * static_cast<f64>(ftmp_39)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_37) *
-                                                              static_cast<f64>(ftmp_37))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_39) * static_cast<f64>(ftmp_39)) +
-                          static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_37) *
-                                                            static_cast<f64>(ftmp_37))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 /
-                         std::sqrt(static_cast<f64>(static_cast<f32>(
-                             ((static_cast<f64>(ftmp_39) * static_cast<f64>(ftmp_39)) +
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_37) *
-                                                                static_cast<f64>(ftmp_37))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_52);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_41, 0x0u))));
-    } else {
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(
-                                               rawPtr(fieldAt<gptr<void>>(self, 0x38u)), 0x0u))));
-    }
-    return;
+// Whether the actor faces the target, seen from above.
+bool helper_ai_02655350(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x3cu)), 0x0u);
+    sead::Vector3f front = actorFront(actor);
+    flatten(front);
+    sead::Vector3f direction = offsetBetween(actorPosition(actor), target);
+    flatten(direction);
+    return !isAngleAbove(front, direction, aiParam<f32>(self, 0x38u));
 }
 
 u32 helper_ai_0279b798(void* self) {
@@ -6893,8 +3290,8 @@ u32 helper_ai_0279b798(void* self) {
                 auto* ptr_res_21 = botw::abi::call<void*>(
                     0x0378d8dcu,
                     static_cast<u32>(fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0x9cu), 0x0u)),
-                    static_cast<u32>(
-                        fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0x9cu), 0x4u)));
+                    static_cast<u32>(fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0x9cu), 0x4u)),
+                    static_cast<u32>(fieldAt<u8>((reinterpret_cast<u8*>(self) + 0x9cu), 0x8u)));
                 u32 val_25 = 0u;
                 if (!(ptr_res_21 == nullptr)) {
                     if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
@@ -7041,7 +3438,10 @@ u32 helper_ai_0279b798(void* self) {
                         0x0u)),
                     static_cast<u32>(fieldAt<be<u32>>(
                         (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x9cu)) + loop_val_3),
-                        0x4u)));
+                        0x4u)),
+                    static_cast<u32>(fieldAt<u8>(
+                        (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x9cu)) + loop_val_3),
+                        0x8u)));
                 u32 val_35 = 0u;
                 if (!(ptr_res_31 == nullptr)) {
                     if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
@@ -7233,8 +3633,8 @@ u32 helper_ai_027c1384(void* self) {
                 auto* ptr_res_21 = botw::abi::call<void*>(
                     0x0378d8dcu,
                     static_cast<u32>(fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0xa4u), 0x0u)),
-                    static_cast<u32>(
-                        fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0xa4u), 0x4u)));
+                    static_cast<u32>(fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0xa4u), 0x4u)),
+                    static_cast<u32>(fieldAt<u8>((reinterpret_cast<u8*>(self) + 0xa4u), 0x8u)));
                 u32 val_25 = 0u;
                 if (!(ptr_res_21 == nullptr)) {
                     if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
@@ -7381,7 +3781,10 @@ u32 helper_ai_027c1384(void* self) {
                         0x0u)),
                     static_cast<u32>(fieldAt<be<u32>>(
                         (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0xa4u)) + loop_val_3),
-                        0x4u)));
+                        0x4u)),
+                    static_cast<u32>(fieldAt<u8>(
+                        (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0xa4u)) + loop_val_3),
+                        0x8u)));
                 u32 val_35 = 0u;
                 if (!(ptr_res_31 == nullptr)) {
                     if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
@@ -7539,399 +3942,34 @@ u32 helper_ai_027c1384(void* self) {
     }
 }
 
-void helper_ai_0273d394(void* self) {
-    botw::GuestLocal<LocalStorage<0x24u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_2);
-    const f32 ftmp_4 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_4);
-    const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_6);
-    auto* ptr_res_8 = botw::abi::call<void*>(0x0294e940u, tmp_1);
-    const u32 tmp_9 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_8, 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_9;
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_8, 0x4u));
-    const f32 ftmp_11 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_10;
-    const u32 tmp_13 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_8, 0x8u));
-    const f32 ftmp_14 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    const f32 ftmp_15 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_13;
-    const f32 ftmp_16 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) -
-        static_cast<f64>(ftmp_11));
-    const f32 ftmp_20 = static_cast<f32>(
-        static_cast<f64>(ftmp_14) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))));
-    const f32 ftmp_21 = static_cast<f32>(
-        static_cast<f64>(ftmp_15) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x1cu))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_20);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_21);
-    const f32 ftmp_22 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_16);
-    if (!(!(static_cast<f64>(
-                static_cast<f32>(((static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                                  static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_16) *
-                                                                    static_cast<f64>(ftmp_16)))))) >
-            static_cast<f64>(0.0f)))) {
-        const f32 ftmp_24 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 /
-                             std::sqrt(static_cast<f64>(static_cast<f32>((
-                                 (static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                                 static_cast<f64>(static_cast<f32>(
-                                     static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_16) *
-                                                              static_cast<f64>(ftmp_16))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                          static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_16) *
-                                                            static_cast<f64>(ftmp_16))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 /
-                         std::sqrt(static_cast<f64>(static_cast<f32>(
-                             ((static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_16) *
-                                                                static_cast<f64>(ftmp_16))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_25 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 /
-                             std::sqrt(static_cast<f64>(static_cast<f32>((
-                                 (static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                                 static_cast<f64>(static_cast<f32>(
-                                     static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_16) *
-                                                              static_cast<f64>(ftmp_16))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                          static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_16) *
-                                                            static_cast<f64>(ftmp_16))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 /
-                         std::sqrt(static_cast<f64>(static_cast<f32>(
-                             ((static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_16) *
-                                                                static_cast<f64>(ftmp_16))))))))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_28 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 /
-                             std::sqrt(static_cast<f64>(static_cast<f32>((
-                                 (static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                                 static_cast<f64>(static_cast<f32>(
-                                     static_cast<f64>(ftmp_16) * static_cast<f64>(ftmp_16))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_16) *
-                                                              static_cast<f64>(ftmp_16))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                          static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_16) *
-                                                            static_cast<f64>(ftmp_16))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 /
-                         std::sqrt(static_cast<f64>(static_cast<f32>(
-                             ((static_cast<f64>(ftmp_22) * static_cast<f64>(ftmp_22)) +
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_16) *
-                                                                static_cast<f64>(ftmp_16))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_28);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_24);
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_25);
-    }
-    auto* tmp_31 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_32 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_32);
-    const f32 ftmp_34 = static_cast<f32>(fieldAt<be<f32>>(tmp_31, 0x220u));
-    const f32 ftmp_36 =
-        static_cast<f32>(static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_31, 0x220u))) *
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_31, 0x220u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_34);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(0.0f);
-    if (static_cast<f64>(static_cast<f32>(((static_cast<f64>(ftmp_32) * static_cast<f64>(ftmp_32)) +
-                                           static_cast<f64>(ftmp_36)))) > static_cast<f64>(0.0f)) {
-        auto* tmp_38 = rawPtr(fieldAt<gptr<void>>(self, 0x30u));
-        const f32 ftmp_45 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_32) * static_cast<f64>(ftmp_32)) +
-                                         static_cast<f64>(ftmp_36))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_32) * static_cast<f64>(ftmp_32)) +
-                                         static_cast<f64>(ftmp_36))))))))) *
-                     static_cast<f64>(
-                         static_cast<f32>(((static_cast<f64>(ftmp_32) * static_cast<f64>(ftmp_32)) +
-                                           static_cast<f64>(ftmp_36))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_32) * static_cast<f64>(ftmp_32)) +
-                                    static_cast<f64>(ftmp_36))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_45);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_38, 0x0u))));
-    } else {
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(
-                                               rawPtr(fieldAt<gptr<void>>(self, 0x30u)), 0x0u))));
-    }
-    return;
+// Whether the actor faces its target, seen from above.
+bool helper_ai_0273d394(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const sead::Vector3f position = actorPosition(actor);
+    const auto* target = botw::abi::call<const sead::Vector3f*>(0x0294e940u, actor);
+    sead::Vector3f direction = offsetBetween(position, *target);
+    flatten(direction);
+    sead::Vector3f front = actorFront(rawPtr(fieldAt<gptr<void>>(self, 0x0u)));
+    flatten(front);
+    return !isAngleAbove(direction, front, aiParam<f32>(self, 0x30u));
 }
 
-void helper_ai_0255c060(void* self) {
-    botw::GuestLocal<LocalStorage<0x30u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_2);
-    auto* tmp_4 = rawPtr(fieldAt<gptr<void>>(self, 0x3cu));
-    const f32 ftmp_5 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_5);
-    const f32 ftmp_7 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_7);
-    const f32 ftmp_13 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x0u))));
-    const f32 ftmp_14 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x4u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_13);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_14);
-    const f32 ftmp_15 =
-        (-(static_cast<f32>(static_cast<f64>(ftmp_7) -
-                            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x8u))))));
-    const f32 ftmp_17 = (-(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))));
-    const f32 ftmp_19 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_15);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_17);
-    const u32 tmp_23 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>((-(ftmp_19)));
-    const u32 tmp_24 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-    const u32 tmp_25 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_24;
-    const f32 ftmp_26 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_23;
-    const f32 ftmp_28 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_25;
-    const f32 ftmp_30 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_28);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_30);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_26);
-    if (static_cast<f64>(static_cast<f32>(
-            ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-             static_cast<f64>(static_cast<f32>(
-                 ((static_cast<f64>(ftmp_28) * static_cast<f64>(ftmp_28)) +
-                  static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_26) *
-                                                    static_cast<f64>(ftmp_26))))))))) >
-        static_cast<f64>(0.0f)) {
-        const f32 ftmp_32 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_28) * static_cast<f64>(ftmp_28)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_26) *
-                                               static_cast<f64>(ftmp_26)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_28) * static_cast<f64>(ftmp_28)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_26) *
-                                               static_cast<f64>(ftmp_26)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_28) * static_cast<f64>(ftmp_28)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_28) * static_cast<f64>(ftmp_28)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_26) *
-                                                              static_cast<f64>(ftmp_26)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_32);
-        const f32 ftmp_40 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x200u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_40);
-        const f32 ftmp_42 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_42);
-        auto* tmp_44 = rawPtr(fieldAt<gptr<void>>(self, 0x30u));
-        const f32 ftmp_45 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_45);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_44, 0x0u))));
-    } else {
-        const f32 ftmp_56 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x200u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_56);
-        const f32 ftmp_60 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_60);
-        auto* tmp_62 = rawPtr(fieldAt<gptr<void>>(self, 0x30u));
-        const f32 ftmp_63 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_63);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_62, 0x0u))));
-    }
-    return;
+// Whether the actor faces away from the target.
+bool helper_ai_0255c060(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x3cu)), 0x0u);
+    sead::Vector3f direction = offsetBetween(actorPosition(actor), target);
+    normalize(direction);
+    return isAngleAbove(actorFront(actor), direction, aiParam<f32>(self, 0x30u));
 }
 
-void helper_ai_026ca800(void* self) {
-    botw::GuestLocal<LocalStorage<0x30u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_2);
-    auto* tmp_4 = rawPtr(fieldAt<gptr<void>>(self, 0x34u));
-    const f32 ftmp_5 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_5);
-    const f32 ftmp_7 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_7);
-    const f32 ftmp_13 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x0u))));
-    const f32 ftmp_14 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x4u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_13);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_14);
-    const f32 ftmp_15 =
-        (-(static_cast<f32>(static_cast<f64>(ftmp_7) -
-                            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x8u))))));
-    const f32 ftmp_17 = (-(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))));
-    const f32 ftmp_19 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_15);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_17);
-    const u32 tmp_23 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>((-(ftmp_19)));
-    const u32 tmp_24 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-    const u32 tmp_25 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_24;
-    const f32 ftmp_26 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_23;
-    const f32 ftmp_28 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_25;
-    const f32 ftmp_30 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_28);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_30);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_26);
-    if (static_cast<f64>(static_cast<f32>(
-            ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-             static_cast<f64>(static_cast<f32>(
-                 ((static_cast<f64>(ftmp_28) * static_cast<f64>(ftmp_28)) +
-                  static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_26) *
-                                                    static_cast<f64>(ftmp_26))))))))) >
-        static_cast<f64>(0.0f)) {
-        const f32 ftmp_32 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_28) * static_cast<f64>(ftmp_28)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_26) *
-                                               static_cast<f64>(ftmp_26)))))))))))) *
-                         static_cast<f64>((
-                             1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                       (static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                       static_cast<f64>(static_cast<f32>((
-                                           (static_cast<f64>(ftmp_28) * static_cast<f64>(ftmp_28)) +
-                                           static_cast<f64>(static_cast<f32>(
-                                               static_cast<f64>(ftmp_26) *
-                                               static_cast<f64>(ftmp_26)))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                          static_cast<f64>(static_cast<f32>(
-                              ((static_cast<f64>(ftmp_28) * static_cast<f64>(ftmp_28)) +
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(ftmp_26) * static_cast<f64>(ftmp_26)))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_28) * static_cast<f64>(ftmp_28)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_26) *
-                                                              static_cast<f64>(ftmp_26)))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_32);
-        const f32 ftmp_40 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x200u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_40);
-        const f32 ftmp_42 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_42);
-        auto* tmp_44 = rawPtr(fieldAt<gptr<void>>(self, 0x30u));
-        const f32 ftmp_45 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_45);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_44, 0x0u))));
-    } else {
-        const f32 ftmp_56 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x200u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_56);
-        const f32 ftmp_60 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_60);
-        auto* tmp_62 = rawPtr(fieldAt<gptr<void>>(self, 0x30u));
-        const f32 ftmp_63 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_63);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_62, 0x0u))));
-    }
-    return;
+// Whether the actor faces away from the target.
+bool helper_ai_026ca800(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x34u)), 0x0u);
+    sead::Vector3f direction = offsetBetween(actorPosition(actor), target);
+    normalize(direction);
+    return isAngleAbove(actorFront(actor), direction, aiParam<f32>(self, 0x30u));
 }
 
 u32 helper_ai_0274b998(void* self) {
@@ -8601,7 +4639,7 @@ u32 helper_ai_025ee570(void* self, u32 param_b) {
         if (ptr_val_6 == nullptr) {
             return 0u;
         } else {
-            const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u);
+            const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u, 0x104867b8u);
             if (res_7 == 0u) {
                 return 0u;
             } else {
@@ -9069,415 +5107,49 @@ u32 helper_ai_024ef114(void* self) {
             0x1u);
 }
 
-void helper_ai_0276ad94(void* self) {
-    botw::GuestLocal<LocalStorage<0x30u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_2);
-    auto* tmp_4 = rawPtr(fieldAt<gptr<void>>(self, 0x34u));
-    const f32 ftmp_5 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_5);
-    const f32 ftmp_7 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_7);
-    const u32 tmp_9 = static_cast<u32>(fieldAt<be<u32>>(tmp_4, 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_9;
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(tmp_4, 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_10;
-    const u32 tmp_11 = static_cast<u32>(fieldAt<be<u32>>(tmp_4, 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_11;
-    const f32 ftmp_12 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_12);
-    const u32 tmp_14 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-    const f32 ftmp_15 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_15);
-    const u32 tmp_17 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-    const f32 ftmp_18 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_18);
-    const u32 tmp_20 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_17;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_14;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_20;
-    const f32 ftmp_21 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u))));
-    const f32 ftmp_22 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u))));
-    const f32 ftmp_29 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_21);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_22);
-    const f32 ftmp_31 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_29);
-    if (static_cast<f64>(
-            static_cast<f32>(((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_29) *
-                                                                static_cast<f64>(ftmp_29)))))) >
-        static_cast<f64>(0.0f)) {
-        auto* tmp_33 = rawPtr(fieldAt<gptr<void>>(self, 0x38u));
-        const f32 ftmp_42 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 /
-                             std::sqrt(static_cast<f64>(static_cast<f32>((
-                                 (static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                                 static_cast<f64>(static_cast<f32>(
-                                     static_cast<f64>(ftmp_29) * static_cast<f64>(ftmp_29))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_29) *
-                                                              static_cast<f64>(ftmp_29))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                          static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_29) *
-                                                            static_cast<f64>(ftmp_29))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 /
-                         std::sqrt(static_cast<f64>(static_cast<f32>(
-                             ((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_29) *
-                                                                static_cast<f64>(ftmp_29))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_42);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_33, 0x0u))));
-    } else {
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(
-                                               rawPtr(fieldAt<gptr<void>>(self, 0x38u)), 0x0u))));
-    }
-    return;
+// Whether the actor faces the target, seen from above.
+bool helper_ai_0276ad94(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x34u)), 0x0u);
+    sead::Vector3f direction = offsetBetween(actorPosition(actor), target);
+    flatten(direction);
+    return !isAngleAbove(actorFront(actor), direction, aiParam<f32>(self, 0x38u));
 }
 
-void helper_ai_0276e530(void* self) {
-    botw::GuestLocal<LocalStorage<0x30u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_2);
-    auto* tmp_4 = rawPtr(fieldAt<gptr<void>>(self, 0x30u));
-    const f32 ftmp_5 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_5);
-    const f32 ftmp_7 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_7);
-    const u32 tmp_9 = static_cast<u32>(fieldAt<be<u32>>(tmp_4, 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_9;
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(tmp_4, 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_10;
-    const u32 tmp_11 = static_cast<u32>(fieldAt<be<u32>>(tmp_4, 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_11;
-    const f32 ftmp_12 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_12);
-    const u32 tmp_14 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-    const f32 ftmp_15 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_15);
-    const u32 tmp_17 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-    const f32 ftmp_18 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_18);
-    const u32 tmp_20 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_17;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_14;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_20;
-    const f32 ftmp_21 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u))));
-    const f32 ftmp_22 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u))));
-    const f32 ftmp_29 = static_cast<f32>(
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_21);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_22);
-    const f32 ftmp_31 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_29);
-    if (static_cast<f64>(
-            static_cast<f32>(((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_29) *
-                                                                static_cast<f64>(ftmp_29)))))) >
-        static_cast<f64>(0.0f)) {
-        auto* tmp_33 = rawPtr(fieldAt<gptr<void>>(self, 0x34u));
-        const f32 ftmp_42 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>((
-                             1.0 /
-                             std::sqrt(static_cast<f64>(static_cast<f32>((
-                                 (static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                                 static_cast<f64>(static_cast<f32>(
-                                     static_cast<f64>(ftmp_29) * static_cast<f64>(ftmp_29))))))))) *
-                         static_cast<f64>(
-                             (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                        ((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                                         static_cast<f64>(
-                                             static_cast<f32>(static_cast<f64>(ftmp_29) *
-                                                              static_cast<f64>(ftmp_29))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                          static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_29) *
-                                                            static_cast<f64>(ftmp_29))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 /
-                         std::sqrt(static_cast<f64>(static_cast<f32>(
-                             ((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_29) *
-                                                                static_cast<f64>(ftmp_29))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_42);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_33, 0x0u))));
-    } else {
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(
-                                               rawPtr(fieldAt<gptr<void>>(self, 0x34u)), 0x0u))));
-    }
-    return;
+// Whether the actor faces the target, seen from above.
+bool helper_ai_0276e530(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x30u)), 0x0u);
+    sead::Vector3f direction = offsetBetween(actorPosition(actor), target);
+    flatten(direction);
+    return !isAngleAbove(actorFront(actor), direction, aiParam<f32>(self, 0x34u));
 }
 
-void helper_ai_025f0560(void* self, void* param_b) {
-    botw::GuestLocal<LocalStorage<0x30u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const u32 tmp_2 = static_cast<u32>(fieldAt<be<u32>>(param_b, 0x0u));
-    const f32 ftmp_3 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_3);
-    const u32 tmp_5 = static_cast<u32>(fieldAt<be<u32>>(param_b, 0x4u));
-    const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_6);
-    const f32 ftmp_8 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_2;
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(param_b, 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_5;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_10;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_8);
-    const f32 ftmp_11 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x204u));
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_11);
-    const f32 ftmp_15 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    const f32 ftmp_17 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    const f32 ftmp_18 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_15);
-    const u32 tmp_19 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-    const f32 ftmp_20 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_20);
-    const u32 tmp_22 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-    const u32 tmp_23 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_23;
-    const f32 ftmp_24 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_22;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_19;
-    const f32 ftmp_28 = static_cast<f32>(
-        static_cast<f64>(ftmp_17) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u))));
-    const f32 ftmp_29 = static_cast<f32>(
-        static_cast<f64>(ftmp_18) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_28);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_29);
-    const f32 ftmp_30 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_13) - static_cast<f64>(ftmp_24)));
-    if (static_cast<f64>(static_cast<f32>(
-            ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-             static_cast<f64>(static_cast<f32>(
-                 static_cast<f64>(
-                     static_cast<f32>(static_cast<f64>(ftmp_13) - static_cast<f64>(ftmp_24))) *
-                 static_cast<f64>(
-                     static_cast<f32>(static_cast<f64>(ftmp_13) - static_cast<f64>(ftmp_24)))))))) >
-        static_cast<f64>(0.0f)) {
-        auto* tmp_32 = rawPtr(fieldAt<gptr<void>>(self, 0x130u));
-        const f32 ftmp_35 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 /
-                              std::sqrt(static_cast<f64>(static_cast<f32>(
-                                  ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_13) - static_cast<f64>(ftmp_24))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_13) -
-                                                            static_cast<f64>(ftmp_24))))))))))) *
-                         static_cast<f64>(
-                             (1.0 /
-                              std::sqrt(static_cast<f64>(static_cast<f32>(
-                                  ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_13) - static_cast<f64>(ftmp_24))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_13) -
-                                                            static_cast<f64>(ftmp_24))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                          static_cast<f64>(static_cast<f32>(
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_13) -
-                                                                static_cast<f64>(ftmp_24))) *
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_13) -
-                                                                static_cast<f64>(ftmp_24))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                   (static_cast<f64>(ftmp_30) * static_cast<f64>(ftmp_30)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_13) - static_cast<f64>(ftmp_24))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_13) -
-                                                            static_cast<f64>(ftmp_24))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_35);
-        botw::abi::call<void>(0x04210d48u,
-                              static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(tmp_32, 0x0u))));
-    } else {
-        botw::abi::call<void>(0x04210d48u, static_cast<f32>(static_cast<f32>(fieldAt<be<f32>>(
-                                               rawPtr(fieldAt<gptr<void>>(self, 0x130u)), 0x0u))));
-    }
-    return;
+// Whether the actor faces the target, seen from above.
+bool helper_ai_025f0560(void* self, void* param_b) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const auto& target = fieldAt<sead::Vector3f>(param_b, 0x0u);
+    sead::Vector3f direction = offsetBetween(actorPosition(actor), target);
+    flatten(direction);
+    return !isAngleAbove(actorFront(actor), direction, aiParam<f32>(self, 0x130u));
 }
 
-void helper_ai_028060cc(void* self) {
-    botw::GuestLocal<LocalStorage<0x34u>> local_buf;
-    auto* ptr_res_1 =
-        botw::abi::call<void*>(0x0294e940u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-    const u32 tmp_2 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_1, 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_2;
-    const u32 tmp_3 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_1, 0x4u));
-    auto* tmp_4 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_3;
-    const u32 tmp_5 = static_cast<u32>(fieldAt<be<u32>>(ptr_res_1, 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_5;
-    const f32 ftmp_6 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_6);
-    const f32 ftmp_8 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x214u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_8);
-    const f32 ftmp_10 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x224u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_10);
-    const f32 ftmp_12 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u));
-    const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u));
-    const f32 ftmp_14 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_14);
-    const f32 ftmp_16 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu));
-    const f32 ftmp_17 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x10u));
-    const f32 ftmp_18 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x210u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_18);
-    const f32 ftmp_20 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu));
-    const f32 ftmp_22 = static_cast<f32>(fieldAt<be<f32>>(tmp_4, 0x220u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_22);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_12) - static_cast<f64>(ftmp_16)));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_13) - static_cast<f64>(ftmp_17)));
-    const f32 ftmp_26 = static_cast<f32>(
-        ((static_cast<f64>(static_cast<f32>(
-              static_cast<f64>(ftmp_20) -
-              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))))) *
-          static_cast<f64>(static_cast<f32>(
-              static_cast<f64>(ftmp_20) -
-              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))))) +
-         static_cast<f64>(static_cast<f32>((
-             (static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-              static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-             static_cast<f64>(static_cast<f32>(
-                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                 static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))))))))));
-    const f32 ftmp_30 = static_cast<f32>(
-        static_cast<f64>(ftmp_20) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_30);
-    f32 fval_40 = static_cast<f32>(static_cast<f64>(ftmp_12) - static_cast<f64>(ftmp_16));
-    f32 fval_41 = ftmp_30;
-    if (!(!(static_cast<f64>(static_cast<f32>((
-                (static_cast<f64>(static_cast<f32>(
-                     static_cast<f64>(ftmp_20) - static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x14u))))) *
-                 static_cast<f64>(static_cast<f32>(
-                     static_cast<f64>(ftmp_20) - static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0x14u)))))) +
-                static_cast<f64>(static_cast<f32>(
-                    ((static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-                      static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u)))) +
-                     static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u))) *
-                         static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                             local_buf.ptr(), 0x4u))))))))))) > static_cast<f64>(0.0f)))) {
-        const f32 ftmp_36 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_26)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_26)))))) *
-                        static_cast<f64>(ftmp_26)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_26)))) *
-                    static_cast<f64>(0.5f))))));
-        const f32 ftmp_38 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_26)))) *
-                            static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_26)))))) *
-                        static_cast<f64>(ftmp_26)) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>((1.0 / std::sqrt(static_cast<f64>(ftmp_26)))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_38);
-        fval_40 = ftmp_36;
-        fval_41 = ftmp_38;
-    }
-    if (!(static_cast<f64>(static_cast<f32>((
-              (static_cast<f64>(fval_41) *
-               static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-              static_cast<f64>(static_cast<f32>(
-                  static_cast<f64>(static_cast<f32>(
-                      static_cast<f64>(fval_40) * static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0x18u))))) +
-                  static_cast<f64>(static_cast<f32>(
-                      static_cast<f64>(1.0f) * static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(
-                                                   local_buf.ptr(), 0x1cu)))))))))) <
-          static_cast<f64>(-0.999989986f))) {
-        if (!(!(static_cast<f64>(static_cast<f32>((
-                    (static_cast<f64>(fval_41) *
-                     static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x20u)))) +
-                    static_cast<f64>(static_cast<f32>(
-                        static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>(fval_40) *
-                            static_cast<f64>(
-                                static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x18u))))) +
-                        static_cast<f64>(
-                            static_cast<f32>(static_cast<f64>(1.0f) *
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0x1cu)))))))))) >
-                static_cast<f64>(0.999989986f)))) {
-        }
-        botw::abi::call<void>(0x04211114u);
-    } else {
-        botw::abi::call<void>(0x04211114u);
-    }
-    return;
+u32 helper_ai_028060cc(void* self) {
+    const auto* target = botw::abi::call<const sead::Vector3f*>(
+        0x0294e940u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    const void* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    sead::Vector3f direction;
+    direction.x = target->x - fieldAt<be<f32>>(actor, 0x204u);
+    direction.y = target->y - fieldAt<be<f32>>(actor, 0x214u);
+    direction.z = target->z - fieldAt<be<f32>>(actor, 0x224u);
+    normalize(direction);
+    sead::Vector3f front;
+    front.x = fieldAt<be<f32>>(actor, 0x200u);
+    front.y = fieldAt<be<f32>>(actor, 0x210u);
+    front.z = fieldAt<be<f32>>(actor, 0x220u);
+    const f32 cosine = clampAbs(dotProduct(&direction, &front), 0.99999f);
+    const f32 angle = botw::abi::call<f32>(0x04211114u, cosine);
+    return angle > 0.261799395f ? 0u : 1u;
 }
 
 u32 helper_ai_025f3d90(void* self) {
@@ -9905,8 +5577,8 @@ u32 helper_ai_0286d0c8(void* self) {
                 auto* ptr_res_7 = botw::abi::call<void*>(
                     0x0378d8dcu,
                     static_cast<u32>(fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0x20u), 0x0u)),
-                    static_cast<u32>(
-                        fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0x20u), 0x4u)));
+                    static_cast<u32>(fieldAt<be<u32>>((reinterpret_cast<u8*>(self) + 0x20u), 0x4u)),
+                    static_cast<u32>(fieldAt<u8>((reinterpret_cast<u8*>(self) + 0x20u), 0x8u)));
                 if (!(ptr_res_7 == nullptr)) {
                     if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                         botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
@@ -9978,7 +5650,10 @@ u32 helper_ai_0286d0c8(void* self) {
                         0x0u)),
                     static_cast<u32>(fieldAt<be<u32>>(
                         (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x20u)) + loop_val_2),
-                        0x4u)));
+                        0x4u)),
+                    static_cast<u32>(fieldAt<u8>(
+                        (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x20u)) + loop_val_2),
+                        0x8u)));
                 if (!(ptr_res_13 == nullptr)) {
                     if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                         botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
@@ -10345,317 +6020,26 @@ u32 helper_ai_025f6dfc(void* self) {
 }
 
 u32 helper_ai_027d3db8(void* self) {
-    botw::GuestLocal<LocalStorage<0x1cu>> local_buf;
-    auto* ptr_res_1 = virtualCall<void*>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0xe8u, 44u);
-    if (ptr_res_1 == nullptr) {
-        auto* ptr_res_2 = botw::abi::call<void*>(0x033a6198u);
-        auto* tmp_3 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-        const f32 ftmp_4 =
-            static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_4);
-        const u32 tmp_6 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
-        const f32 ftmp_7 = static_cast<f32>(fieldAt<be<f32>>(tmp_3, 0x214u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_7);
-        const u32 tmp_9 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x4u));
-        const f32 ftmp_10 = static_cast<f32>(fieldAt<be<f32>>(tmp_3, 0x224u));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_10);
-        const u32 tmp_12 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u));
-        fieldAt<be<u32>>(local_buf.ptr(), 0x10u) = tmp_9;
-        fieldAt<be<u32>>(local_buf.ptr(), 0x14u) = tmp_12;
-        const f32 ftmp_13 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u));
-        fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = tmp_6;
-        f32 fval_15 = 0.0f;
-        if (!(!(static_cast<f64>(static_cast<f32>(
-                    ((static_cast<f64>(static_cast<f32>(
-                          static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                          static_cast<f64>(
-                              static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                      static_cast<f64>(static_cast<f32>(
-                          static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                          static_cast<f64>(
-                              static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                     static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(static_cast<f32>(
-                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                             static_cast<f64>(ftmp_13))) *
-                         static_cast<f64>(static_cast<f32>(
-                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                             static_cast<f64>(ftmp_13)))))))) > static_cast<f64>(0.0f)))) {
-            fval_15 = static_cast<f32>(
-                static_cast<f64>(static_cast<f32>(
-                    (-((static_cast<f64>(static_cast<f32>(
-                            static_cast<f64>(
-                                (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                           ((static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                                            static_cast<f64>(static_cast<f32>(
-                                                static_cast<f64>(static_cast<f32>(
-                                                    static_cast<f64>(static_cast<f32>(
-                                                        fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                                                    static_cast<f64>(ftmp_13))) *
-                                                static_cast<f64>(static_cast<f32>(
-                                                    static_cast<f64>(static_cast<f32>(
-                                                        fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                                                    static_cast<f64>(ftmp_13))))))))))) *
-                            static_cast<f64>(
-                                (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                           ((static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                                            static_cast<f64>(static_cast<f32>(
-                                                static_cast<f64>(static_cast<f32>(
-                                                    static_cast<f64>(static_cast<f32>(
-                                                        fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                                                    static_cast<f64>(ftmp_13))) *
-                                                static_cast<f64>(static_cast<f32>(
-                                                    static_cast<f64>(static_cast<f32>(
-                                                        fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                                                    static_cast<f64>(ftmp_13))))))))))))) *
-                        static_cast<f64>(static_cast<f32>(
-                            ((static_cast<f64>(static_cast<f32>(
-                                  static_cast<f64>(
-                                      static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                                  static_cast<f64>(
-                                      static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                              static_cast<f64>(static_cast<f32>(
-                                  static_cast<f64>(
-                                      static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                                  static_cast<f64>(static_cast<f32>(
-                                      fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                             static_cast<f64>(static_cast<f32>(
-                                 static_cast<f64>(static_cast<f32>(
-                                     static_cast<f64>(
-                                         static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                                     static_cast<f64>(ftmp_13))) *
-                                 static_cast<f64>(
-                                     static_cast<f32>(static_cast<f64>(static_cast<f32>(
-                                                          fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                                                      static_cast<f64>(ftmp_13))))))))) -
-                       static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                   ((static_cast<f64>(static_cast<f32>(
-                                         static_cast<f64>(
-                                             static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                                         static_cast<f64>(static_cast<f32>(
-                                             fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                                     static_cast<f64>(static_cast<f32>(
-                                         static_cast<f64>(
-                                             static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                                         static_cast<f64>(static_cast<f32>(
-                                             fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                                    static_cast<f64>(static_cast<f32>(
-                                        static_cast<f64>(static_cast<f32>(
-                                            static_cast<f64>(static_cast<f32>(
-                                                fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                                            static_cast<f64>(ftmp_13))) *
-                                        static_cast<f64>(static_cast<f32>(
-                                            static_cast<f64>(static_cast<f32>(
-                                                fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                                            static_cast<f64>(ftmp_13))))))))))) *
-                    static_cast<f64>(0.5f))));
-        }
-        return (
-            (static_cast<f64>(static_cast<f32>(
-                 static_cast<f64>(fval_15) *
-                 static_cast<f64>(static_cast<f32>((
-                     (static_cast<f64>(static_cast<f32>(
-                          static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                          static_cast<f64>(
-                              static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                      static_cast<f64>(static_cast<f32>(
-                          static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x0u))) -
-                          static_cast<f64>(
-                              static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                     static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(static_cast<f32>(
-                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                             static_cast<f64>(ftmp_13))) *
-                         static_cast<f64>(static_cast<f32>(
-                             static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(ptr_res_2, 0x8u))) -
-                             static_cast<f64>(ftmp_13)))))))))) <
-             static_cast<f64>(static_cast<f32>(
-                 fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x50u)), 0x0u))))
-                ? 1u
-                : 0u);
-    } else {
-        botw::abi::call<void>(0x030bb668u, (reinterpret_cast<u8*>(ptr_res_1) + 0x198u));
-        const u32 tmp_16 = static_cast<u32>(fieldAt<u8>(ptr_res_1, 0x248u));
-        botw::abi::call<void>(0x030bb69cu, (reinterpret_cast<u8*>(ptr_res_1) + 0x198u));
-        if (static_cast<s32>(tmp_16) != 2) {
-            auto* ptr_res_17 = botw::abi::call<void*>(0x033a6198u);
-            auto* tmp_18 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-            const f32 ftmp_19 =
-                static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_19);
-            const u32 tmp_21 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
-            const f32 ftmp_22 = static_cast<f32>(fieldAt<be<f32>>(tmp_18, 0x214u));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_22);
-            const u32 tmp_24 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x4u));
-            const f32 ftmp_25 = static_cast<f32>(fieldAt<be<f32>>(tmp_18, 0x224u));
-            fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_25);
-            const u32 tmp_27 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x8u));
-            fieldAt<be<u32>>(local_buf.ptr(), 0x10u) = tmp_24;
-            fieldAt<be<u32>>(local_buf.ptr(), 0x14u) = tmp_27;
-            const f32 ftmp_28 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x14u));
-            fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = tmp_21;
-            f32 fval_30 = 0.0f;
-            if (!(!(static_cast<f64>(static_cast<f32>(
-                        ((static_cast<f64>(static_cast<f32>(
-                              static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                              static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                          static_cast<f64>(static_cast<f32>(
-                              static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                              static_cast<f64>(
-                                  static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                         static_cast<f64>(static_cast<f32>(
-                             static_cast<f64>(static_cast<f32>(
-                                 static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                 static_cast<f64>(ftmp_28))) *
-                             static_cast<f64>(static_cast<f32>(
-                                 static_cast<f64>(
-                                     static_cast<f32>(fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                 static_cast<f64>(ftmp_28)))))))) > static_cast<f64>(0.0f)))) {
-                fval_30 = static_cast<f32>(
-                    static_cast<f64>(static_cast<f32>((-(
-                        (static_cast<f64>(static_cast<f32>(
-                             static_cast<f64>(
-                                 (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                            ((static_cast<f64>(static_cast<f32>(
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     static_cast<f64>(static_cast<f32>(
-                                                         fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                                     static_cast<f64>(ftmp_28))) *
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     static_cast<f64>(static_cast<f32>(
-                                                         fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                                     static_cast<f64>(ftmp_28))))))))))) *
-                             static_cast<f64>(
-                                 (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                            ((static_cast<f64>(static_cast<f32>(
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                                              static_cast<f64>(static_cast<f32>(
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                                                  static_cast<f64>(static_cast<f32>(
-                                                      fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                                             static_cast<f64>(static_cast<f32>(
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     static_cast<f64>(static_cast<f32>(
-                                                         fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                                     static_cast<f64>(ftmp_28))) *
-                                                 static_cast<f64>(static_cast<f32>(
-                                                     static_cast<f64>(static_cast<f32>(
-                                                         fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                                     static_cast<f64>(ftmp_28))))))))))))) *
-                         static_cast<f64>(static_cast<f32>(
-                             ((static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                              static_cast<f64>(static_cast<f32>(
-                                  static_cast<f64>(static_cast<f32>(
-                                      static_cast<f64>(
-                                          static_cast<f32>(fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                      static_cast<f64>(ftmp_28))) *
-                                  static_cast<f64>(
-                                      static_cast<f32>(static_cast<f64>(static_cast<f32>(
-                                                           fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                                       static_cast<f64>(ftmp_28))))))))) -
-                        static_cast<f64>(3.0f))))) *
-                    static_cast<f64>(static_cast<f32>(
-                        static_cast<f64>(
-                            (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>(
-                                       ((static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                                         static_cast<f64>(static_cast<f32>(
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                                             static_cast<f64>(static_cast<f32>(
-                                                 fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                                        static_cast<f64>(static_cast<f32>(
-                                            static_cast<f64>(static_cast<f32>(
-                                                static_cast<f64>(static_cast<f32>(
-                                                    fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                                static_cast<f64>(ftmp_28))) *
-                                            static_cast<f64>(static_cast<f32>(
-                                                static_cast<f64>(static_cast<f32>(
-                                                    fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                                static_cast<f64>(ftmp_28))))))))))) *
-                        static_cast<f64>(0.5f))));
-            }
-            return ((static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(fval_30) *
-                         static_cast<f64>(static_cast<f32>(
-                             ((static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0xcu))))) *
-                               static_cast<f64>(static_cast<f32>(
-                                   static_cast<f64>(
-                                       static_cast<f32>(fieldAt<be<f32>>(ptr_res_17, 0x0u))) -
-                                   static_cast<f64>(static_cast<f32>(
-                                       fieldAt<be<f32>>(local_buf.ptr(), 0xcu)))))) +
-                              static_cast<f64>(static_cast<f32>(
-                                  static_cast<f64>(static_cast<f32>(
-                                      static_cast<f64>(
-                                          static_cast<f32>(fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                      static_cast<f64>(ftmp_28))) *
-                                  static_cast<f64>(
-                                      static_cast<f32>(static_cast<f64>(static_cast<f32>(
-                                                           fieldAt<be<f32>>(ptr_res_17, 0x8u))) -
-                                                       static_cast<f64>(ftmp_28)))))))))) <
-                     static_cast<f64>(static_cast<f32>(
-                         fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x50u)), 0x0u))))
-                        ? 1u
-                        : 0u);
-        } else {
+    auto* chemical = virtualCall<void*>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0xe8u, 44u);
+    if (chemical != nullptr) {
+        auto* lock = reinterpret_cast<u8*>(chemical) + 0x198u;
+        botw::abi::call<void>(0x030bb668u, lock);
+        const u8 state = fieldAt<u8>(chemical, 0x248u);
+        botw::abi::call<void>(0x030bb69cu, lock);
+        if (state == 2u) {
             return 1u;
         }
     }
+
+    auto* target = botw::abi::call<void*>(0x033a6198u,
+                                          static_cast<u32>(fieldAt<be<u32>>(self, 0x84u)) + 0x20u);
+    auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const f32 diff_x = fieldAt<be<f32>>(target, 0x0u) - fieldAt<be<f32>>(actor, 0x204u);
+    const f32 diff_z = fieldAt<be<f32>>(target, 0x8u) - fieldAt<be<f32>>(actor, 0x224u);
+    const f32 distance_squared = std::fma(diff_x, diff_x, diff_z * diff_z);
+    const f32 inv_distance = distance_squared > 0.0f ? invSqrt(distance_squared) : 0.0f;
+    const f32 radius = fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x50u)), 0x0u);
+    return inv_distance * distance_squared < radius ? 1u : 0u;
 }
 
 u32 helper_ai_025d8d40(void* self) {
@@ -10870,9 +6254,9 @@ u32 helper_ai_0265da70(void* self) {
     const u32 res_2 =
         botw::abi::call<u32>(0x02c1b5c4u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0u);
     if (res_2 != 0u) {
-        const u32 res_3 = botw::abi::call<u32>(0x02c1b788u);
+        const u32 res_3 = botw::abi::call<u32>(0x02c1b788u, tmp_1);
         if (static_cast<s32>(res_3) <= 0) {
-            const u32 res_4 = botw::abi::call<u32>(0x02c1b68cu);
+            const u32 res_4 = botw::abi::call<u32>(0x02c1b68cu, tmp_1);
             if (!(static_cast<s32>(res_4) <= 0)) {
                 u32 val_5 = res_4;
                 if (!(static_cast<s32>(res_4) > 0)) {
@@ -10947,7 +6331,7 @@ u32 helper_ai_0265da70(void* self) {
                     botw::abi::call<void>(0x0265d8c4u, self, out_val_35);
                 }
             } else {
-                const u32 res_48 = botw::abi::call<u32>(0x02c1b68cu);
+                const u32 res_48 = botw::abi::call<u32>(0x02c1b68cu, tmp_1);
                 if (!(static_cast<s32>(res_48) <= 0)) {
                     u32 val_49 = res_48;
                     if (!(static_cast<s32>(res_48) > 0)) {
@@ -10995,9 +6379,9 @@ u32 helper_ai_0265da70(void* self) {
         if (res_70 == 0u) {
             return 0u;
         } else {
-            const u32 res_71 = botw::abi::call<u32>(0x02c1b788u);
+            const u32 res_71 = botw::abi::call<u32>(0x02c1b788u, tmp_1);
             if (static_cast<s32>(res_71) <= 0) {
-                const u32 res_72 = botw::abi::call<u32>(0x02c1b68cu);
+                const u32 res_72 = botw::abi::call<u32>(0x02c1b68cu, tmp_1);
                 if (!(static_cast<s32>(res_72) <= 0)) {
                     u32 val_73 = res_72;
                     if (!(static_cast<s32>(res_72) > 0)) {
@@ -11073,7 +6457,7 @@ u32 helper_ai_0265da70(void* self) {
                         botw::abi::call<void>(0x0265d8c4u, self, out_val_103);
                     }
                 } else {
-                    const u32 res_116 = botw::abi::call<u32>(0x02c1b68cu);
+                    const u32 res_116 = botw::abi::call<u32>(0x02c1b68cu, tmp_1);
                     if (!(static_cast<s32>(res_116) <= 0)) {
                         u32 val_117 = res_116;
                         if (!(static_cast<s32>(res_116) > 0)) {
@@ -11134,7 +6518,7 @@ u32 helper_ai_02824aec(void* self) {
     if (ptr_val_2 == nullptr) {
         ptr_val_5 = nullptr;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0x0u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0x0u, 0u, 0x1048712cu);
         void* ptr_val_4 = ptr_val_2;
         if (!(res_3 != 0u)) {
             ptr_val_4 = nullptr;
@@ -11206,7 +6590,7 @@ u32 helper_ai_0283df74(void* self) {
     if (ptr_val_2 == nullptr) {
         ptr_val_5 = nullptr;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0x0u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0x0u, 0u, 0x1048712cu);
         void* ptr_val_4 = ptr_val_2;
         if (!(res_3 != 0u)) {
             ptr_val_4 = nullptr;
@@ -11406,107 +6790,14 @@ u32 helper_ai_0259a200(void* self) {
     }
 }
 
-void helper_ai_025a78dc(void* self) {
-    botw::GuestLocal<LocalStorage<0x30u>> local_buf;
-    auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
-    const f32 ftmp_2 =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x200u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0xcu) = static_cast<f32>(ftmp_2);
-    auto* tmp_4 = rawPtr(fieldAt<gptr<void>>(self, 0x20u));
-    const f32 ftmp_5 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x210u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x10u) = static_cast<f32>(ftmp_5);
-    const f32 ftmp_7 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x220u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x14u) = static_cast<f32>(ftmp_7);
-    const u32 tmp_9 = static_cast<u32>(fieldAt<be<u32>>(tmp_4, 0x0u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = tmp_9;
-    const u32 tmp_10 = static_cast<u32>(fieldAt<be<u32>>(tmp_4, 0x4u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = tmp_10;
-    const u32 tmp_11 = static_cast<u32>(fieldAt<be<u32>>(tmp_4, 0x8u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = tmp_11;
-    const f32 ftmp_12 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x18u) = static_cast<f32>(ftmp_12);
-    const f32 ftmp_14 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x214u));
-    const f32 ftmp_16 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x1cu) = static_cast<f32>(ftmp_14);
-    const f32 ftmp_18 = static_cast<f32>(fieldAt<be<f32>>(tmp_1, 0x224u));
-    const f32 ftmp_20 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    const f32 ftmp_21 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x4u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x20u) = static_cast<f32>(ftmp_18);
-    const u32 tmp_22 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x1cu));
-    const u32 tmp_23 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x20u));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x2cu) = tmp_23;
-    const u32 tmp_24 = static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x18u));
-    const f32 ftmp_25 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x2cu));
-    fieldAt<be<u32>>(local_buf.ptr(), 0x28u) = tmp_22;
-    fieldAt<be<u32>>(local_buf.ptr(), 0x24u) = tmp_24;
-    const f32 ftmp_27 = static_cast<f32>(
-        static_cast<f64>(ftmp_20) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x24u))));
-    const f32 ftmp_28 = static_cast<f32>(
-        static_cast<f64>(ftmp_21) -
-        static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x28u))));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(ftmp_27);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(ftmp_28);
-    const f32 ftmp_31 = static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x0u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(0.0f);
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) =
-        static_cast<f32>(static_cast<f32>(static_cast<f64>(ftmp_16) - static_cast<f64>(ftmp_25)));
-    if (static_cast<f64>(static_cast<f32>(
-            ((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-             static_cast<f64>(static_cast<f32>(
-                 static_cast<f64>(
-                     static_cast<f32>(static_cast<f64>(ftmp_16) - static_cast<f64>(ftmp_25))) *
-                 static_cast<f64>(
-                     static_cast<f32>(static_cast<f64>(ftmp_16) - static_cast<f64>(ftmp_25)))))))) >
-        static_cast<f64>(0.0f)) {
-        const f32 ftmp_37 = static_cast<f32>(
-            static_cast<f64>(static_cast<f32>(fieldAt<be<f32>>(local_buf.ptr(), 0x8u))) *
-            static_cast<f64>(static_cast<f32>(
-                static_cast<f64>(static_cast<f32>((-(
-                    (static_cast<f64>(static_cast<f32>(
-                         static_cast<f64>(
-                             (1.0 /
-                              std::sqrt(static_cast<f64>(static_cast<f32>(
-                                  ((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_16) - static_cast<f64>(ftmp_25))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_16) -
-                                                            static_cast<f64>(ftmp_25))))))))))) *
-                         static_cast<f64>(
-                             (1.0 /
-                              std::sqrt(static_cast<f64>(static_cast<f32>(
-                                  ((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_16) - static_cast<f64>(ftmp_25))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_16) -
-                                                            static_cast<f64>(ftmp_25))))))))))))) *
-                     static_cast<f64>(static_cast<f32>(
-                         ((static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                          static_cast<f64>(static_cast<f32>(
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_16) -
-                                                                static_cast<f64>(ftmp_25))) *
-                              static_cast<f64>(static_cast<f32>(static_cast<f64>(ftmp_16) -
-                                                                static_cast<f64>(ftmp_25))))))))) -
-                    static_cast<f64>(3.0f))))) *
-                static_cast<f64>(static_cast<f32>(
-                    static_cast<f64>(
-                        (1.0 / std::sqrt(static_cast<f64>(static_cast<f32>((
-                                   (static_cast<f64>(ftmp_31) * static_cast<f64>(ftmp_31)) +
-                                   static_cast<f64>(static_cast<f32>(
-                                       static_cast<f64>(static_cast<f32>(
-                                           static_cast<f64>(ftmp_16) - static_cast<f64>(ftmp_25))) *
-                                       static_cast<f64>(
-                                           static_cast<f32>(static_cast<f64>(ftmp_16) -
-                                                            static_cast<f64>(ftmp_25))))))))))) *
-                    static_cast<f64>(0.5f))))));
-        fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(ftmp_37);
-    } else {
-    }
-    return;
+// Whether the target is in front of the actor.
+bool helper_ai_025a78dc(void* self) {
+    const auto* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
+    const auto& target = fieldAt<sead::Vector3f>(rawPtr(fieldAt<gptr<void>>(self, 0x20u)), 0x0u);
+    sead::Vector3f direction = offsetBetween(actorPosition(actor), target);
+    flatten(direction);
+    const sead::Vector3f front = actorFront(actor);
+    return dotProduct(&front, &direction) > 0.0f;
 }
 
 u32 helper_ai_025db280(void* self) {
@@ -11962,7 +7253,8 @@ u32 helper_ai_0298cd1c(void* self, u32 param_b) {
     if (res_1 == 0u) {
         return 0u;
     } else {
-        const u32 res_2 = botw::abi::call<u32>(0x02c1b68cu);
+        const u32 res_2 =
+            botw::abi::call<u32>(0x02c1b68cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
         if (static_cast<s32>(res_2) <= 0) {
             return 0u;
         } else {
@@ -12093,7 +7385,7 @@ u32 helper_ai_02877214(void* self) {
     if (ptr_val_4 == nullptr) {
         return 0u;
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864a4u);
         if (res_5 == 0u) {
             return 0u;
         } else {
@@ -13041,10 +8333,12 @@ u32 helper_ai_027909d8(void* self, u32 param_b) {
             break;
         }
     }
-    botw::abi::call<void>(0x037988bcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-    botw::abi::call<void>(0x034c9df4u);
+    const u32 result =
+        botw::abi::call<u32>(0x037988bcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    botw::abi::call<void>(0x034c9df4u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x1cu), result,
+                          param_b);
     const u32 res_21 =
-        botw::abi::call<u32>(0x034cc2ccu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x1cu));
+        botw::abi::call<u32>(0x034cc2ccu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x1cu), 0x0u);
     botw::abi::call<void>(0x034cc278u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x1cu), 2u);
     return res_21;
 }
@@ -13059,7 +8353,7 @@ void helper_ai_0285843c(void* self, u32 param_b) {
     }
     u32 val_23 = 0u;
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0x0u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0x0u, 0u, 0x1048817cu);
         u32 val_22 = 0u;
         if (!(res_3 == 0u)) {
             u32 val_21 = 0u;
@@ -13349,106 +8643,20 @@ u32 helper_ai_025c8a60(void* self, void* param_b, u32 param_c) {
     }
 }
 
-void helper_ai_026ade14(void* self, void* param_b, void* param_c) {
-    auto* ptr_res_1 = botw::abi::call<void*>(0x025c8a60u, self, param_b, param_c);
-    if (ptr_res_1 == nullptr) {
-        fieldAt<be<u32>>(param_c, 0x0u) = 0xffffffffu;
-        if (static_cast<u32>(fieldAt<be<u32>>((reinterpret_cast<u8*>(param_b) + 0x1d0u), 0x0u)) ==
-            0u) {
-        } else {
-            const u32 res_2 = botw::abi::call<u32>(
-                0x03180344u,
-                static_cast<u32>(fieldAt<be<u32>>((reinterpret_cast<u8*>(param_b) + 0x1d0u), 0x0u)),
-                param_c);
-            if (res_2 == 0u) {
-            } else {
-                u32 loop_val_3 = res_2;
-                u32 loop_exit_4 = 0u;
-                while (true) {
-                    const u32 res_5 = virtualCall<u32>(self, 0xcu, 45u, (loop_val_3 + 0x7cu),
-                                                       (loop_val_3 + 0x4u));
-                    if (res_5 != 0u) {
-                        loop_exit_4 = 2u;
-                        break;
-                    } else {
-                        if (static_cast<u32>(fieldAt<be<u32>>(
-                                (reinterpret_cast<u8*>(param_b) + 0x1d0u), 0x0u)) != 0u) {
-                            const u32 res_6 = botw::abi::call<u32>(
-                                0x03180344u,
-                                static_cast<u32>(fieldAt<be<u32>>(
-                                    (reinterpret_cast<u8*>(param_b) + 0x1d0u), 0x0u)),
-                                param_c);
-                            if (res_6 != 0u) {
-                                loop_val_3 = res_6;
-                                continue;
-                            } else {
-                                loop_val_3 = res_6;
-                                loop_exit_4 = 2u;
-                                break;
-                            }
-                        } else {
-                            loop_exit_4 = 1u;
-                            break;
-                        }
-                    }
-                }
-                if (loop_exit_4 == 1u) {
-                } else {
-                }
-            }
-        }
-    } else {
-        if (static_cast<u32>(fieldAt<be<u32>>(ptr_res_1, 0x94u)) != 0u) {
-        } else {
-            fieldAt<be<u32>>(param_c, 0x0u) = 0xffffffffu;
-            if (static_cast<u32>(
-                    fieldAt<be<u32>>((reinterpret_cast<u8*>(param_b) + 0x1d0u), 0x0u)) == 0u) {
-            } else {
-                const u32 res_8 =
-                    botw::abi::call<u32>(0x03180344u,
-                                         static_cast<u32>(fieldAt<be<u32>>(
-                                             (reinterpret_cast<u8*>(param_b) + 0x1d0u), 0x0u)),
-                                         param_c);
-                if (res_8 == 0u) {
-                } else {
-                    u32 loop_val_9 = res_8;
-                    u32 loop_exit_10 = 0u;
-                    while (true) {
-                        const u32 res_11 = virtualCall<u32>(self, 0xcu, 45u, (loop_val_9 + 0x7cu),
-                                                            (loop_val_9 + 0x4u));
-                        if (res_11 != 0u) {
-                            loop_exit_10 = 2u;
-                            break;
-                        } else {
-                            if (static_cast<u32>(fieldAt<be<u32>>(
-                                    (reinterpret_cast<u8*>(param_b) + 0x1d0u), 0x0u)) != 0u) {
-                                const u32 res_12 = botw::abi::call<u32>(
-                                    0x03180344u,
-                                    static_cast<u32>(fieldAt<be<u32>>(
-                                        (reinterpret_cast<u8*>(param_b) + 0x1d0u), 0x0u)),
-                                    param_c);
-                                if (res_12 != 0u) {
-                                    loop_val_9 = res_12;
-                                    continue;
-                                } else {
-                                    loop_val_9 = res_12;
-                                    loop_exit_10 = 2u;
-                                    break;
-                                }
-                            } else {
-                                loop_exit_10 = 1u;
-                                break;
-                            }
-                        }
-                    }
-                    if (loop_exit_10 == 1u) {
-                    } else {
-                    }
-                }
-            }
-        }
+// Finds the next entry of the target list that the AI accepts, or the target it has already.
+void* helper_ai_026ade14(void* self, void* param_b, void* param_c) {
+    auto* target = botw::abi::call<u8*>(0x025c8a60u, self, param_b, param_c);
+    if (target != nullptr && fieldAt<be<u32>>(target, 0x94u) != 0u)
+        return target;
+    fieldAt<be<s32>>(param_c, 0x0u) = -1;
+    const auto& list = fieldAt<gptr<void>>(param_b, 0x1d0u);
+    while (rawPtr(list) != nullptr) {
+        target = botw::abi::call<u8*>(0x03180344u, rawPtr(list), param_c);
+        if (target == nullptr ||
+            virtualCall<u32>(self, 0xcu, 45u, target + 0x7cu, target + 0x4u) != 0u)
+            return target;
     }
-    return;
+    return nullptr;
 }
 
 u32 helper_ai_025f3874(void* self) {
@@ -14044,7 +9252,7 @@ void helper_ai_0327acc8(void* self) {
     if (ptr_val_4 == nullptr) {
         return;
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104864bcu);
         if (res_5 == 0u) {
             return;
         } else {
@@ -14299,50 +9507,19 @@ u32 helper_ai_02650df0(void* self) {
                 : 0u);
 }
 
-void helper_ai_0272ee28(void* self) {
-    if (static_cast<s32>(static_cast<u32>(fieldAt<be<u32>>(self, 0x58u))) <= 0) {
-        return;
-    } else {
-        u32 loop_val_1 = static_cast<u32>(fieldAt<be<u32>>(self, 0x58u));
-        u32 loop_val_2 = static_cast<u32>(fieldAt<be<u32>>(self, 0x58u));
-        u32 loop_val_3 = 0u;
-        u32 loop_val_4 = 0u;
-        u32 loop_exit_5 = 0u;
-        while (true) {
-            u32 val_6 = static_cast<u32>(fieldAt<be<u32>>(self, 0x5cu));
-            if (!(loop_val_4 >= loop_val_1)) {
-                val_6 = (static_cast<u32>(fieldAt<be<u32>>(self, 0x5cu)) + loop_val_3);
-            }
-            const u32 res_7 = botw::abi::call<u32>(0x0378da88u, (val_6 + 0x4u));
-            if (res_7 != 0u) {
-                if ((loop_val_2 + 0xffffffffu) == 0u) {
-                    loop_val_2 = (loop_val_2 + 0xffffffffu);
-                    loop_val_3 = (loop_val_3 + 0x10u);
-                    loop_val_4 = (loop_val_4 + 0x1u);
-                    loop_exit_5 = 2u;
-                    break;
-                } else {
-                    loop_val_1 = static_cast<u32>(fieldAt<be<u32>>(self, 0x58u));
-                    loop_val_2 = (loop_val_2 + 0xffffffffu);
-                    loop_val_3 = (loop_val_3 + 0x10u);
-                    loop_val_4 = (loop_val_4 + 0x1u);
-                    continue;
-                }
-            } else {
-                loop_exit_5 = 1u;
-                break;
-            }
-        }
-        if (loop_exit_5 == 1u) {
-            if (loop_val_4 >= static_cast<u32>(fieldAt<be<u32>>(self, 0x58u))) {
-                return;
-            } else {
-                return;
-            }
-        } else {
-            return;
+u32 helper_ai_0272ee28(void* self) {
+    // Finds the first of the 0x10 byte entries that 0x0378da88 rejects.
+    const s32 count = fieldAt<be<s32>>(self, 0x58u);
+    for (u32 i = 0u; static_cast<s32>(i) < count; ++i) {
+        u32 entry = fieldAt<be<u32>>(self, 0x5cu);
+        if (i < fieldAt<be<u32>>(self, 0x58u))
+            entry += i * 0x10u;
+        if (botw::abi::call<u32>(0x0378da88u, entry + 0x4u) == 0u) {
+            entry = fieldAt<be<u32>>(self, 0x5cu);
+            return i < fieldAt<be<u32>>(self, 0x58u) ? entry + i * 0x10u : entry;
         }
     }
+    return 0u;
 }
 
 u32 helper_ai_0277f83c(void* self, void* param_b, void* param_c) {
@@ -14482,7 +9659,7 @@ void helper_ai_027479d8(void* self, void* param_b, u32 param_c) {
     return;
 }
 
-void helper_ai_0278cd70(void* self) {
+bool helper_ai_0278cd70(void* self) {
     botw::GuestLocal<LocalStorage<0x1cu>> local_buf;
     auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
     const f32 ftmp_2 =
@@ -14499,14 +9676,10 @@ void helper_ai_0278cd70(void* self) {
     fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = tmp_4;
     fieldAt<be<u32>>(local_buf.ptr(), 0x14u) = tmp_10;
     const u32 res_11 = botw::abi::call<u32>(0x02b40034u, tmp_1);
-    if (res_11 == 0u) {
-        botw::abi::call<void>(0x03c6fd44u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
-                              static_cast<u32>(fieldAt<be<u32>>(self, 0x44u)));
-    } else {
-        botw::abi::call<void>(0x03c6fd44u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
-                              static_cast<u32>(fieldAt<be<u32>>(self, 0x44u)));
-    }
-    return;
+    const f32 distance =
+        botw::abi::call<f32>(0x03c6fd44u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu),
+                             static_cast<u32>(fieldAt<be<u32>>(self, 0x44u)));
+    return distance < (res_11 != 0u ? 3.0f : 2.5f);
 }
 
 u32 helper_ai_02845148(void* self) {
@@ -14516,7 +9689,7 @@ u32 helper_ai_02845148(void* self) {
     if (res_2 == 0u) {
         return 0u;
     } else {
-        const u32 res_3 = botw::abi::call<u32>(0x02c1b418u);
+        const u32 res_3 = botw::abi::call<u32>(0x02c1b418u, tmp_1);
         if (static_cast<s32>(res_3) <= 0) {
             return 0u;
         } else {
@@ -15770,98 +10943,16 @@ u32 helper_ai_027ad758(void* self) {
 }
 
 u32 helper_ai_027f2c24(u32 self) {
-    const u32 res_1 = botw::abi::call<u32>(0x027f109cu);
-    if (res_1 == 0u) {
+    if (botw::abi::call<u32>(0x027f109cu, self) == 0u)
         return 0u;
-    } else {
-        u32 loop_val_2 = 0u;
-        u32 out_val_3 = 0u;
-        u32 loop_exit_4 = 0u;
-        while (true) {
-            const u32 res_5 = botw::abi::call<u32>(0x027f2ba0u, self);
-            if (res_5 == 0u) {
-                if (static_cast<s32>((loop_val_2 + 0x1u)) >= 4) {
-                    loop_val_2 = (loop_val_2 + 0x1u);
-                    out_val_3 = res_5;
-                    loop_exit_4 = 2u;
-                    break;
-                } else {
-                    u32 loop_val_6 = (loop_val_2 + 0x1u);
-                    u32 loop_exit_7 = 0u;
-                    while (true) {
-                        if (static_cast<s32>(loop_val_6) == 1) {
-                            if (static_cast<s32>((loop_val_6 + 0x1u)) < 4) {
-                                loop_val_6 = (loop_val_6 + 0x1u);
-                                continue;
-                            } else {
-                                loop_val_6 = (loop_val_6 + 0x1u);
-                                loop_exit_7 = 2u;
-                                break;
-                            }
-                        } else {
-                            loop_exit_7 = 1u;
-                            break;
-                        }
-                    }
-                    if (loop_exit_7 == 1u) {
-                        loop_val_2 = loop_val_6;
-                        continue;
-                    } else {
-                        loop_val_2 = loop_val_6;
-                        out_val_3 = res_5;
-                        loop_exit_4 = 2u;
-                        break;
-                    }
-                }
-            } else {
-                const u32 res_8 = botw::abi::call<u32>(0x0378da88u, (res_5 + 0x4u));
-                if (res_8 == 0u) {
-                    if (static_cast<s32>((loop_val_2 + 0x1u)) >= 4) {
-                        loop_val_2 = (loop_val_2 + 0x1u);
-                        out_val_3 = res_5;
-                        loop_exit_4 = 2u;
-                        break;
-                    } else {
-                        u32 loop_val_9 = (loop_val_2 + 0x1u);
-                        u32 loop_exit_10 = 0u;
-                        while (true) {
-                            if (static_cast<s32>(loop_val_9) == 1) {
-                                if (static_cast<s32>((loop_val_9 + 0x1u)) < 4) {
-                                    loop_val_9 = (loop_val_9 + 0x1u);
-                                    continue;
-                                } else {
-                                    loop_val_9 = (loop_val_9 + 0x1u);
-                                    loop_exit_10 = 2u;
-                                    break;
-                                }
-                            } else {
-                                loop_exit_10 = 1u;
-                                break;
-                            }
-                        }
-                        if (loop_exit_10 == 1u) {
-                            loop_val_2 = loop_val_9;
-                            continue;
-                        } else {
-                            loop_val_2 = loop_val_9;
-                            out_val_3 = res_5;
-                            loop_exit_4 = 2u;
-                            break;
-                        }
-                    }
-                } else {
-                    out_val_3 = res_5;
-                    loop_exit_4 = 1u;
-                    break;
-                }
-            }
-        }
-        if (loop_exit_4 == 1u) {
-            return out_val_3;
-        } else {
-            return 0u;
-        }
+    for (u32 i = 0u; i < 4u; ++i) {
+        if (i == 1u)
+            continue;
+        const u32 entry = botw::abi::call<u32>(0x027f2ba0u, self, i, 0x1u);
+        if (entry != 0u && botw::abi::call<u32>(0x0378da88u, entry + 0x4u) != 0u)
+            return entry;
     }
+    return 0u;
 }
 
 u32 helper_ai_02539890(void* self) {
@@ -16068,7 +11159,7 @@ u32 helper_ai_026c46b4(void* self) {
     if (ptr_val_4 == nullptr) {
         return 1u;
     } else {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867b8u);
         if (res_5 == 0u) {
             return 1u;
         } else {
@@ -16194,11 +11285,11 @@ u32 helper_ai_024e1edc(void* self, void* param_b) {
 
 u32 helper_ai_02750b10(void* self) {
     const u32 tmp_1 = static_cast<u32>(fieldAt<be<u32>>(self, 0x0u));
-    const u32 res_2 = botw::abi::call<u32>(0x02c19788u);
+    const u32 res_2 = botw::abi::call<u32>(0x02c19788u, tmp_1);
     if (res_2 == 0u) {
         return 0u;
     } else {
-        const u32 res_3 = botw::abi::call<u32>(0x02c197d4u);
+        const u32 res_3 = botw::abi::call<u32>(0x02c197d4u, tmp_1);
         if (static_cast<s32>(res_3) <= 0) {
             return 0u;
         } else {
@@ -16742,81 +11833,18 @@ u32 helper_ai_0273d88c(void* self) {
             : 0u);
 }
 
-void helper_ai_027f2514(void* self, u32 param_b, u32 param_c) {
+u32 helper_ai_027f2514(void* self, u32 param_b, u32 param_c) {
     const u32 res_1 = botw::abi::call<u32>(0x027f0e4cu, self);
-    u32 loop_exit_3 = 0u;
     while (true) {
-        if (param_b >= 4u) {
-            if (static_cast<u32>(fieldAt<be<u32>>(
-                    (reinterpret_cast<u8*>(rawPtr(fieldAt<gptr<void>>(self, 0x70u))) + 0x1c4u),
-                    0x0u)) != 0u) {
-                void* ptr_val_4 =
-                    (reinterpret_cast<u8*>(rawPtr(fieldAt<gptr<void>>(self, 0x70u))) + 0x1c4u);
-                if (!(param_b >= 4u)) {
-                    ptr_val_4 =
-                        (reinterpret_cast<u8*>(
-                             (reinterpret_cast<u8*>(rawPtr(fieldAt<gptr<void>>(self, 0x70u))) +
-                              0x1c4u)) +
-                         (((param_b << 2u) | (param_b >> 30u)) & 0xfffffffcu));
-                }
-                const u32 res_5 = botw::abi::call<u32>(
-                    0x03180344u, static_cast<u32>(fieldAt<be<u32>>(ptr_val_4, 0x0u)), param_c);
-                if (res_5 == 0u) {
-                    loop_exit_3 = 2u;
-                    break;
-                } else {
-                    const u32 res_6 = botw::abi::call<u32>(0x0378daccu, (res_5 + 0x4u), res_1);
-                    if (res_6 != 0u) {
-                        continue;
-                    } else {
-                        loop_exit_3 = 2u;
-                        break;
-                    }
-                }
-            } else {
-                loop_exit_3 = 1u;
-                break;
-            }
-        } else {
-            if (static_cast<u32>(fieldAt<be<u32>>(
-                    (reinterpret_cast<u8*>(
-                         (reinterpret_cast<u8*>(rawPtr(fieldAt<gptr<void>>(self, 0x70u))) +
-                          0x1c4u)) +
-                     (((param_b << 2u) | (param_b >> 30u)) & 0xfffffffcu)),
-                    0x0u)) == 0u) {
-                loop_exit_3 = 1u;
-                break;
-            } else {
-                void* ptr_val_7 =
-                    (reinterpret_cast<u8*>(rawPtr(fieldAt<gptr<void>>(self, 0x70u))) + 0x1c4u);
-                if (!(param_b >= 4u)) {
-                    ptr_val_7 =
-                        (reinterpret_cast<u8*>(
-                             (reinterpret_cast<u8*>(rawPtr(fieldAt<gptr<void>>(self, 0x70u))) +
-                              0x1c4u)) +
-                         (((param_b << 2u) | (param_b >> 30u)) & 0xfffffffcu));
-                }
-                const u32 res_8 = botw::abi::call<u32>(
-                    0x03180344u, static_cast<u32>(fieldAt<be<u32>>(ptr_val_7, 0x0u)), param_c);
-                if (res_8 == 0u) {
-                    loop_exit_3 = 2u;
-                    break;
-                } else {
-                    const u32 res_9 = botw::abi::call<u32>(0x0378daccu, (res_8 + 0x4u), res_1);
-                    if (res_9 != 0u) {
-                        continue;
-                    } else {
-                        loop_exit_3 = 2u;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    if (loop_exit_3 == 1u) {
-        return;
-    } else {
-        return;
+        u8* slot = static_cast<u8*>(rawPtr(fieldAt<gptr<void>>(self, 0x70u))) + 0x1c4u;
+        if (param_b < 4u)
+            slot += param_b * 4u;
+        const u32 list = fieldAt<be<u32>>(slot, 0x0u);
+        if (list == 0u)
+            return 0u;
+        const u32 entry = botw::abi::call<u32>(0x03180344u, list, param_c);
+        if (entry == 0u || botw::abi::call<u32>(0x0378daccu, entry + 0x4u, res_1) == 0u)
+            return entry;
     }
 }
 
@@ -17463,7 +12491,7 @@ void helper_ai_027789b8(void* self) {
     if (!(static_cast<u32>(fieldAt<be<u32>>(self, 0x3c4u)) == 0u)) {
         botw::abi::call<void>(0x02b27174u, (reinterpret_cast<u8*>(self) + 0x258u));
     }
-    botw::abi::call<void>(0x0284ad50u);
+    botw::abi::call<void>(0x0284ad50u, self);
     return;
 }
 
@@ -17787,9 +12815,9 @@ u32 helper_ai_0252ed94(void* self) {
     const u32 res_1 = virtualCall<u32>(self, 0xcu, 37u);
     u32 val_4 = 0u;
     if (!(res_1 == 0u)) {
-        const u32 res_2 =
-            botw::abi::call<u32>(0x02b66890u, local_buf.ptr(),
-                                 (static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)) + 0x1f8u));
+        const u32 res_2 = botw::abi::call<u32>(
+            0x02b66890u, local_buf.ptr(), (static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)) + 0x1f8u),
+            static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x24u)), 0x0u)));
         u32 val_3 = 0u;
         if (!(res_2 == 0u)) {
             val_3 = 1u;

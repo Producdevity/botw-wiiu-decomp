@@ -36,7 +36,8 @@ void helper_ai_02859454(void* self) {
                 botw::abi::call<u32>(0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(tmp_1, 0x34u)));
             auto* ptr_res_13 = botw::abi::call<void*>(
                 0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(tmp_1, 0x34u)),
-                static_cast<u32>(fieldAt<be<u32>>(tmp_1, 0x38u)));
+                static_cast<u32>(fieldAt<be<u32>>(tmp_1, 0x38u)),
+                static_cast<u32>(fieldAt<u8>(tmp_1, 0x3cu)));
             if (!(ptr_res_13 == nullptr)) {
                 if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                     botw::global_at<be<u32>, 0x10485cdcu>() = 0x1014777cu;
@@ -111,7 +112,8 @@ void helper_ai_02859454(void* self) {
                 botw::abi::call<u32>(0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)));
             auto* ptr_res_44 =
                 botw::abi::call<void*>(0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)),
-                                       static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)));
+                                       static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)),
+                                       static_cast<u32>(fieldAt<u8>(self, 0x28u)));
             if (!(ptr_res_44 == nullptr)) {
                 if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                     botw::global_at<be<u32>, 0x10485cdcu>() = 0x1014777cu;
@@ -194,7 +196,8 @@ void helper_ai_02859454(void* self) {
                         0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)));
                     auto* ptr_res_78 = botw::abi::call<void*>(
                         0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)),
-                        static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)));
+                        static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)),
+                        static_cast<u32>(fieldAt<u8>(self, 0x28u)));
                     if (!(ptr_res_78 == nullptr)) {
                         if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                             botw::global_at<be<u32>, 0x10485cdcu>() = 0x1014777cu;
@@ -451,7 +454,8 @@ void helper_ai_02859454(void* self) {
                         0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)));
                     auto* ptr_res_149 = botw::abi::call<void*>(
                         0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)),
-                        static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)));
+                        static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)),
+                        static_cast<u32>(fieldAt<u8>(self, 0x28u)));
                     if (!(ptr_res_149 == nullptr)) {
                         if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                             botw::global_at<be<u32>, 0x10485cdcu>() = 0x1014777cu;
@@ -528,7 +532,8 @@ void helper_ai_02859454(void* self) {
                             0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)));
                         auto* ptr_res_167 = botw::abi::call<void*>(
                             0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)),
-                            static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)));
+                            static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)),
+                            static_cast<u32>(fieldAt<u8>(self, 0x28u)));
                         if (!(ptr_res_167 == nullptr)) {
                             if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) !=
                                   0u)) {
@@ -797,7 +802,8 @@ void helper_ai_02859454(void* self) {
                             0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)));
                         auto* ptr_res_238 = botw::abi::call<void*>(
                             0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)),
-                            static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)));
+                            static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)),
+                            static_cast<u32>(fieldAt<u8>(self, 0x28u)));
                         if (!(ptr_res_238 == nullptr)) {
                             if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) !=
                                   0u)) {
@@ -876,7 +882,8 @@ void helper_ai_02859454(void* self) {
                             0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)));
                         auto* ptr_res_258 = botw::abi::call<void*>(
                             0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)),
-                            static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)));
+                            static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)),
+                            static_cast<u32>(fieldAt<u8>(self, 0x28u)));
                         if (!(ptr_res_258 == nullptr)) {
                             if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) !=
                                   0u)) {
@@ -1145,7 +1152,8 @@ void helper_ai_02859454(void* self) {
                             0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)));
                         auto* ptr_res_329 = botw::abi::call<void*>(
                             0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)),
-                            static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)));
+                            static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)),
+                            static_cast<u32>(fieldAt<u8>(self, 0x28u)));
                         if (!(ptr_res_329 == nullptr)) {
                             if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) !=
                                   0u)) {
@@ -1244,7 +1252,7 @@ u32 helper_ai_0266be9c(void* self) {
                 botw::abi::call<void>(0x034677b0u, ptr_res_13,
                                       (reinterpret_cast<u8*>(local_buf.ptr()) + 0xb8u),
                                       (reinterpret_cast<u8*>(local_buf.ptr()) + 0x7cu),
-                                      (reinterpret_cast<u8*>(local_buf.ptr()) + 0x70u));
+                                      (reinterpret_cast<u8*>(local_buf.ptr()) + 0x70u), 5.0f);
                 const u32 res_14 = botw::abi::call<u32>(
                     0x03473414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xb8u));
                 botw::abi::call<void>(0x0347339cu, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xb8u),
@@ -1346,7 +1354,7 @@ u32 helper_ai_0266be9c(void* self) {
                         botw::abi::call<void>(0x034677b0u, ptr_res_13,
                                               (reinterpret_cast<u8*>(local_buf.ptr()) + 0x88u),
                                               (reinterpret_cast<u8*>(local_buf.ptr()) + 0x7cu),
-                                              local_buf.ptr());
+                                              local_buf.ptr(), 1.0f);
                         const u32 res_67 = botw::abi::call<u32>(
                             0x03473414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x88u));
                         if (res_67 == 0u) {
@@ -1439,8 +1447,9 @@ u32 helper_ai_0266be9c(void* self) {
                 }
             }
         } else {
-            const u32 res_90 = botw::abi::call<u32>(
-                0x03483b50u, static_cast<u32>(fieldAt<be<u32>>(tmp_12, 0x24u)));
+            const u32 res_90 =
+                botw::abi::call<u32>(0x03483b50u, static_cast<u32>(fieldAt<be<u32>>(tmp_12, 0x24u)),
+                                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0x70u));
             if (res_90 == 0u) {
                 return 0u;
             } else {
@@ -1452,7 +1461,7 @@ u32 helper_ai_0266be9c(void* self) {
                     botw::abi::call<void>(0x034677b0u, ptr_res_91,
                                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0xb8u),
                                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0x7cu),
-                                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x70u));
+                                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x70u), 5.0f);
                     const u32 res_92 = botw::abi::call<u32>(
                         0x03473414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xb8u));
                     botw::abi::call<void>(0x0347339cu,
@@ -1558,7 +1567,7 @@ u32 helper_ai_0266be9c(void* self) {
                             botw::abi::call<void>(0x034677b0u, ptr_res_91,
                                                   (reinterpret_cast<u8*>(local_buf.ptr()) + 0x88u),
                                                   (reinterpret_cast<u8*>(local_buf.ptr()) + 0x7cu),
-                                                  local_buf.ptr());
+                                                  local_buf.ptr(), 1.0f);
                             const u32 res_145 = botw::abi::call<u32>(
                                 0x03473414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x88u));
                             if (res_145 == 0u) {
@@ -1687,7 +1696,7 @@ u32 helper_ai_0266be9c(void* self) {
                     botw::abi::call<void>(0x034677b0u, ptr_res_181,
                                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0xb8u),
                                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0x7cu),
-                                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x70u));
+                                          (reinterpret_cast<u8*>(local_buf.ptr()) + 0x70u), 5.0f);
                     const u32 res_182 = botw::abi::call<u32>(
                         0x03473414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xb8u));
                     botw::abi::call<void>(0x0347339cu,
@@ -1793,7 +1802,7 @@ u32 helper_ai_0266be9c(void* self) {
                             botw::abi::call<void>(0x034677b0u, ptr_res_181,
                                                   (reinterpret_cast<u8*>(local_buf.ptr()) + 0x88u),
                                                   (reinterpret_cast<u8*>(local_buf.ptr()) + 0x7cu),
-                                                  local_buf.ptr());
+                                                  local_buf.ptr(), 1.0f);
                             const u32 res_235 = botw::abi::call<u32>(
                                 0x03473414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x88u));
                             if (res_235 == 0u) {
@@ -1896,7 +1905,8 @@ u32 helper_ai_0266be9c(void* self) {
                 }
             } else {
                 const u32 res_258 = botw::abi::call<u32>(
-                    0x03483b50u, static_cast<u32>(fieldAt<be<u32>>(tmp_180, 0x24u)));
+                    0x03483b50u, static_cast<u32>(fieldAt<be<u32>>(tmp_180, 0x24u)),
+                    (reinterpret_cast<u8*>(local_buf.ptr()) + 0x70u));
                 if (res_258 == 0u) {
                     return 0u;
                 } else {
@@ -1908,7 +1918,8 @@ u32 helper_ai_0266be9c(void* self) {
                         botw::abi::call<void>(0x034677b0u, ptr_res_259,
                                               (reinterpret_cast<u8*>(local_buf.ptr()) + 0xb8u),
                                               (reinterpret_cast<u8*>(local_buf.ptr()) + 0x7cu),
-                                              (reinterpret_cast<u8*>(local_buf.ptr()) + 0x70u));
+                                              (reinterpret_cast<u8*>(local_buf.ptr()) + 0x70u),
+                                              5.0f);
                         const u32 res_260 = botw::abi::call<u32>(
                             0x03473414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0xb8u));
                         botw::abi::call<void>(0x0347339cu,
@@ -2023,7 +2034,7 @@ u32 helper_ai_0266be9c(void* self) {
                                     0x034677b0u, ptr_res_259,
                                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0x88u),
                                     (reinterpret_cast<u8*>(local_buf.ptr()) + 0x7cu),
-                                    local_buf.ptr());
+                                    local_buf.ptr(), 1.0f);
                                 const u32 res_313 = botw::abi::call<u32>(
                                     0x03473414u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x88u));
                                 if (res_313 == 0u) {
@@ -2138,7 +2149,7 @@ u32 helper_ai_0266be9c(void* self) {
 
 void helper_ai_02bfc028(void* self) {
     botw::GuestLocal<LocalStorage<0x690u>> local_buf;
-    auto* ptr_res_1 = botw::abi::call<void*>(0x02c0378cu);
+    auto* ptr_res_1 = botw::abi::call<void*>(0x02c0378cu, (reinterpret_cast<u8*>(self) + 0x20u));
     if (ptr_res_1 == nullptr) {
         aiChangeChildRaw(reinterpret_cast<ksys::act::ai::Ai*>(self),
                          rodataStr<0x101bdb10u>("\343\202\250\343\203\251\343\203\274"), nullptr);
@@ -2493,14 +2504,15 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 ptr_val_10 = ptr_val_9;
                             }
                             if (param_b >= 4u) {
-                                botw::abi::call<void>(
-                                    0x0378dce8u, (reinterpret_cast<u8*>(self) + 0x40u), ptr_val_10);
+                                botw::abi::call<void>(0x0378dce8u,
+                                                      (reinterpret_cast<u8*>(self) + 0x40u),
+                                                      ptr_val_10, 0x0u);
                             } else {
                                 botw::abi::call<void>(
                                     0x0378dce8u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x40u)) +
                                      static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                    ptr_val_10);
+                                    ptr_val_10, 0x0u);
                             }
                         }
                     } else {
@@ -2544,14 +2556,15 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 ptr_val_19 = ptr_val_18;
                             }
                             if (param_b >= 4u) {
-                                botw::abi::call<void>(
-                                    0x0378dce8u, (reinterpret_cast<u8*>(self) + 0x40u), ptr_val_19);
+                                botw::abi::call<void>(0x0378dce8u,
+                                                      (reinterpret_cast<u8*>(self) + 0x40u),
+                                                      ptr_val_19, 0x0u);
                             } else {
                                 botw::abi::call<void>(
                                     0x0378dce8u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x40u)) +
                                      static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                    ptr_val_19);
+                                    ptr_val_19, 0x0u);
                             }
                         }
                     }
@@ -2600,14 +2613,14 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 if (param_b >= 4u) {
                                     botw::abi::call<void>(0x0378dce8u,
                                                           (reinterpret_cast<u8*>(self) + 0x40u),
-                                                          ptr_val_28);
+                                                          ptr_val_28, 0x0u);
                                 } else {
                                     botw::abi::call<void>(
                                         0x0378dce8u,
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x40u)) +
                                          static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                        ptr_val_28);
+                                        ptr_val_28, 0x0u);
                                 }
                             }
                         } else {
@@ -2654,14 +2667,14 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 if (param_b >= 4u) {
                                     botw::abi::call<void>(0x0378dce8u,
                                                           (reinterpret_cast<u8*>(self) + 0x40u),
-                                                          ptr_val_37);
+                                                          ptr_val_37, 0x0u);
                                 } else {
                                     botw::abi::call<void>(
                                         0x0378dce8u,
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x40u)) +
                                          static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                        ptr_val_37);
+                                        ptr_val_37, 0x0u);
                                 }
                             }
                         }
@@ -2718,14 +2731,14 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 if (param_b >= 4u) {
                                     botw::abi::call<void>(0x0378dce8u,
                                                           (reinterpret_cast<u8*>(self) + 0x40u),
-                                                          ptr_val_46);
+                                                          ptr_val_46, 0x0u);
                                 } else {
                                     botw::abi::call<void>(
                                         0x0378dce8u,
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x40u)) +
                                          static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                        ptr_val_46);
+                                        ptr_val_46, 0x0u);
                                 }
                             }
                         } else {
@@ -2772,14 +2785,14 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 if (param_b >= 4u) {
                                     botw::abi::call<void>(0x0378dce8u,
                                                           (reinterpret_cast<u8*>(self) + 0x40u),
-                                                          ptr_val_55);
+                                                          ptr_val_55, 0x0u);
                                 } else {
                                     botw::abi::call<void>(
                                         0x0378dce8u,
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x40u)) +
                                          static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                        ptr_val_55);
+                                        ptr_val_55, 0x0u);
                                 }
                             }
                         }
@@ -2824,14 +2837,15 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 ptr_val_64 = ptr_val_63;
                             }
                             if (param_b >= 4u) {
-                                botw::abi::call<void>(
-                                    0x0378dce8u, (reinterpret_cast<u8*>(self) + 0x40u), ptr_val_64);
+                                botw::abi::call<void>(0x0378dce8u,
+                                                      (reinterpret_cast<u8*>(self) + 0x40u),
+                                                      ptr_val_64, 0x0u);
                             } else {
                                 botw::abi::call<void>(
                                     0x0378dce8u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x40u)) +
                                      static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                    ptr_val_64);
+                                    ptr_val_64, 0x0u);
                             }
                         }
                     } else {
@@ -2875,14 +2889,15 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 ptr_val_73 = ptr_val_72;
                             }
                             if (param_b >= 4u) {
-                                botw::abi::call<void>(
-                                    0x0378dce8u, (reinterpret_cast<u8*>(self) + 0x40u), ptr_val_73);
+                                botw::abi::call<void>(0x0378dce8u,
+                                                      (reinterpret_cast<u8*>(self) + 0x40u),
+                                                      ptr_val_73, 0x0u);
                             } else {
                                 botw::abi::call<void>(
                                     0x0378dce8u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x40u)) +
                                      static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                    ptr_val_73);
+                                    ptr_val_73, 0x0u);
                             }
                         }
                     }
@@ -3045,13 +3060,13 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                             if (param_b >= 4u) {
                                 botw::abi::call<void>(0x0378dce8u,
                                                       (reinterpret_cast<u8*>(self) + 0x40u),
-                                                      ptr_val_106);
+                                                      ptr_val_106, 0x0u);
                             } else {
                                 botw::abi::call<void>(
                                     0x0378dce8u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x40u)) +
                                      static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                    ptr_val_106);
+                                    ptr_val_106, 0x0u);
                             }
                         }
                     } else {
@@ -3097,13 +3112,13 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                             if (param_b >= 4u) {
                                 botw::abi::call<void>(0x0378dce8u,
                                                       (reinterpret_cast<u8*>(self) + 0x40u),
-                                                      ptr_val_115);
+                                                      ptr_val_115, 0x0u);
                             } else {
                                 botw::abi::call<void>(
                                     0x0378dce8u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x40u)) +
                                      static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                    ptr_val_115);
+                                    ptr_val_115, 0x0u);
                             }
                         }
                     }
@@ -3152,14 +3167,14 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 if (param_b >= 4u) {
                                     botw::abi::call<void>(0x0378dce8u,
                                                           (reinterpret_cast<u8*>(self) + 0x40u),
-                                                          ptr_val_124);
+                                                          ptr_val_124, 0x0u);
                                 } else {
                                     botw::abi::call<void>(
                                         0x0378dce8u,
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x40u)) +
                                          static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                        ptr_val_124);
+                                        ptr_val_124, 0x0u);
                                 }
                             }
                         } else {
@@ -3206,14 +3221,14 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 if (param_b >= 4u) {
                                     botw::abi::call<void>(0x0378dce8u,
                                                           (reinterpret_cast<u8*>(self) + 0x40u),
-                                                          ptr_val_133);
+                                                          ptr_val_133, 0x0u);
                                 } else {
                                     botw::abi::call<void>(
                                         0x0378dce8u,
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x40u)) +
                                          static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                        ptr_val_133);
+                                        ptr_val_133, 0x0u);
                                 }
                             }
                         }
@@ -3270,14 +3285,14 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 if (param_b >= 4u) {
                                     botw::abi::call<void>(0x0378dce8u,
                                                           (reinterpret_cast<u8*>(self) + 0x40u),
-                                                          ptr_val_142);
+                                                          ptr_val_142, 0x0u);
                                 } else {
                                     botw::abi::call<void>(
                                         0x0378dce8u,
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x40u)) +
                                          static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                        ptr_val_142);
+                                        ptr_val_142, 0x0u);
                                 }
                             }
                         } else {
@@ -3324,14 +3339,14 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                                 if (param_b >= 4u) {
                                     botw::abi::call<void>(0x0378dce8u,
                                                           (reinterpret_cast<u8*>(self) + 0x40u),
-                                                          ptr_val_151);
+                                                          ptr_val_151, 0x0u);
                                 } else {
                                     botw::abi::call<void>(
                                         0x0378dce8u,
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x40u)) +
                                          static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                        ptr_val_151);
+                                        ptr_val_151, 0x0u);
                                 }
                             }
                         }
@@ -3378,13 +3393,13 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                             if (param_b >= 4u) {
                                 botw::abi::call<void>(0x0378dce8u,
                                                       (reinterpret_cast<u8*>(self) + 0x40u),
-                                                      ptr_val_160);
+                                                      ptr_val_160, 0x0u);
                             } else {
                                 botw::abi::call<void>(
                                     0x0378dce8u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x40u)) +
                                      static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                    ptr_val_160);
+                                    ptr_val_160, 0x0u);
                             }
                         }
                     } else {
@@ -3430,13 +3445,13 @@ void helper_ai_02643db0(void* self, u32 param_b) {
                             if (param_b >= 4u) {
                                 botw::abi::call<void>(0x0378dce8u,
                                                       (reinterpret_cast<u8*>(self) + 0x40u),
-                                                      ptr_val_169);
+                                                      ptr_val_169, 0x0u);
                             } else {
                                 botw::abi::call<void>(
                                     0x0378dce8u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x40u)) +
                                      static_cast<u32>(static_cast<s32>(param_b) * 12)),
-                                    ptr_val_169);
+                                    ptr_val_169, 0x0u);
                             }
                         }
                     }
@@ -4108,7 +4123,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_17 = ptr_val_11;
                                         ptr_val_18 = nullptr;
                                     } else {
-                                        const u32 res_12 = virtualCall<u32>(ptr_val_10, 0xe8u, 0u);
+                                        const u32 res_12 =
+                                            virtualCall<u32>(ptr_val_10, 0xe8u, 0u, 0x10485cdcu);
                                         void* ptr_val_15 = nullptr;
                                         void* ptr_val_16 = nullptr;
                                         if (res_12 == 0u) {
@@ -4141,7 +4157,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_17 = ptr_val_15;
                                         ptr_val_18 = ptr_val_16;
                                     }
-                                    botw::abi::call<void>(0x0378dce8u, ptr_val_17, ptr_val_18);
+                                    botw::abi::call<void>(0x0378dce8u, ptr_val_17, ptr_val_18,
+                                                          0x0u);
                                     return;
                                 }
                             } else {
@@ -4190,7 +4207,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_34 = ptr_val_28;
                                         ptr_val_35 = nullptr;
                                     } else {
-                                        const u32 res_29 = virtualCall<u32>(ptr_val_27, 0xe8u, 0u);
+                                        const u32 res_29 =
+                                            virtualCall<u32>(ptr_val_27, 0xe8u, 0u, 0x10485cdcu);
                                         void* ptr_val_32 = nullptr;
                                         void* ptr_val_33 = nullptr;
                                         if (res_29 == 0u) {
@@ -4223,7 +4241,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_34 = ptr_val_32;
                                         ptr_val_35 = ptr_val_33;
                                     }
-                                    botw::abi::call<void>(0x0378dce8u, ptr_val_34, ptr_val_35);
+                                    botw::abi::call<void>(0x0378dce8u, ptr_val_34, ptr_val_35,
+                                                          0x0u);
                                     return;
                                 }
                             }
@@ -4231,14 +4250,14 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                             if (param_c >= 2u) {
                                 botw::abi::call<void>(0x0378c840u,
                                                       (reinterpret_cast<u8*>(self) + 0x24u));
-                                botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                 return;
                             } else {
                                 botw::abi::call<void>(
                                     0x0378c840u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x24u)) +
                                      (((param_c << 3u) | (param_c >> 29u)) & 0xfffffff8u)));
-                                botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                 return;
                             }
                         }
@@ -4292,7 +4311,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_52 = ptr_val_46;
                                         ptr_val_53 = nullptr;
                                     } else {
-                                        const u32 res_47 = virtualCall<u32>(ptr_val_45, 0xe8u, 0u);
+                                        const u32 res_47 =
+                                            virtualCall<u32>(ptr_val_45, 0xe8u, 0u, 0x10485cdcu);
                                         void* ptr_val_50 = nullptr;
                                         void* ptr_val_51 = nullptr;
                                         if (res_47 == 0u) {
@@ -4325,7 +4345,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_52 = ptr_val_50;
                                         ptr_val_53 = ptr_val_51;
                                     }
-                                    botw::abi::call<void>(0x0378dce8u, ptr_val_52, ptr_val_53);
+                                    botw::abi::call<void>(0x0378dce8u, ptr_val_52, ptr_val_53,
+                                                          0x0u);
                                     return;
                                 }
                             } else {
@@ -4374,7 +4395,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_69 = ptr_val_63;
                                         ptr_val_70 = nullptr;
                                     } else {
-                                        const u32 res_64 = virtualCall<u32>(ptr_val_62, 0xe8u, 0u);
+                                        const u32 res_64 =
+                                            virtualCall<u32>(ptr_val_62, 0xe8u, 0u, 0x10485cdcu);
                                         void* ptr_val_67 = nullptr;
                                         void* ptr_val_68 = nullptr;
                                         if (res_64 == 0u) {
@@ -4407,7 +4429,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_69 = ptr_val_67;
                                         ptr_val_70 = ptr_val_68;
                                     }
-                                    botw::abi::call<void>(0x0378dce8u, ptr_val_69, ptr_val_70);
+                                    botw::abi::call<void>(0x0378dce8u, ptr_val_69, ptr_val_70,
+                                                          0x0u);
                                     return;
                                 }
                             }
@@ -4415,14 +4438,14 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                             if (param_c >= 2u) {
                                 botw::abi::call<void>(0x0378c840u,
                                                       (reinterpret_cast<u8*>(self) + 0x24u));
-                                botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                 return;
                             } else {
                                 botw::abi::call<void>(
                                     0x0378c840u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x24u)) +
                                      (((param_c << 3u) | (param_c >> 29u)) & 0xfffffff8u)));
-                                botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                 return;
                             }
                         }
@@ -4430,7 +4453,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                 } else {
                     if (static_cast<u32>(
                             fieldAt<u8>((reinterpret_cast<u8*>(self) + 0x24u), 0x4u)) == 0u) {
-                        botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                        botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                         return;
                     } else {
                         if (param_c >= 2u) {
@@ -4487,8 +4510,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_87 = ptr_val_81;
                                             ptr_val_88 = nullptr;
                                         } else {
-                                            const u32 res_82 =
-                                                virtualCall<u32>(ptr_val_80, 0xe8u, 0u);
+                                            const u32 res_82 = virtualCall<u32>(ptr_val_80, 0xe8u,
+                                                                                0u, 0x10485cdcu);
                                             void* ptr_val_85 = nullptr;
                                             void* ptr_val_86 = nullptr;
                                             if (res_82 == 0u) {
@@ -4523,7 +4546,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_87 = ptr_val_85;
                                             ptr_val_88 = ptr_val_86;
                                         }
-                                        botw::abi::call<void>(0x0378dce8u, ptr_val_87, ptr_val_88);
+                                        botw::abi::call<void>(0x0378dce8u, ptr_val_87, ptr_val_88,
+                                                              0x0u);
                                         return;
                                     }
                                 } else {
@@ -4579,8 +4603,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_104 = ptr_val_98;
                                             ptr_val_105 = nullptr;
                                         } else {
-                                            const u32 res_99 =
-                                                virtualCall<u32>(ptr_val_97, 0xe8u, 0u);
+                                            const u32 res_99 = virtualCall<u32>(ptr_val_97, 0xe8u,
+                                                                                0u, 0x10485cdcu);
                                             void* ptr_val_102 = nullptr;
                                             void* ptr_val_103 = nullptr;
                                             if (res_99 == 0u) {
@@ -4615,8 +4639,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_104 = ptr_val_102;
                                             ptr_val_105 = ptr_val_103;
                                         }
-                                        botw::abi::call<void>(0x0378dce8u, ptr_val_104,
-                                                              ptr_val_105);
+                                        botw::abi::call<void>(0x0378dce8u, ptr_val_104, ptr_val_105,
+                                                              0x0u);
                                         return;
                                     }
                                 }
@@ -4624,7 +4648,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                 if (param_c >= 2u) {
                                     botw::abi::call<void>(0x0378c840u,
                                                           (reinterpret_cast<u8*>(self) + 0x24u));
-                                    botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                    botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                     return;
                                 } else {
                                     botw::abi::call<void>(
@@ -4632,7 +4656,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x24u)) +
                                          (((param_c << 3u) | (param_c >> 29u)) & 0xfffffff8u)));
-                                    botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                    botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                     return;
                                 }
                             }
@@ -4692,8 +4716,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_122 = ptr_val_116;
                                             ptr_val_123 = nullptr;
                                         } else {
-                                            const u32 res_117 =
-                                                virtualCall<u32>(ptr_val_115, 0xe8u, 0u);
+                                            const u32 res_117 = virtualCall<u32>(ptr_val_115, 0xe8u,
+                                                                                 0u, 0x10485cdcu);
                                             void* ptr_val_120 = nullptr;
                                             void* ptr_val_121 = nullptr;
                                             if (res_117 == 0u) {
@@ -4728,8 +4752,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_122 = ptr_val_120;
                                             ptr_val_123 = ptr_val_121;
                                         }
-                                        botw::abi::call<void>(0x0378dce8u, ptr_val_122,
-                                                              ptr_val_123);
+                                        botw::abi::call<void>(0x0378dce8u, ptr_val_122, ptr_val_123,
+                                                              0x0u);
                                         return;
                                     }
                                 } else {
@@ -4785,8 +4809,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_139 = ptr_val_133;
                                             ptr_val_140 = nullptr;
                                         } else {
-                                            const u32 res_134 =
-                                                virtualCall<u32>(ptr_val_132, 0xe8u, 0u);
+                                            const u32 res_134 = virtualCall<u32>(ptr_val_132, 0xe8u,
+                                                                                 0u, 0x10485cdcu);
                                             void* ptr_val_137 = nullptr;
                                             void* ptr_val_138 = nullptr;
                                             if (res_134 == 0u) {
@@ -4821,8 +4845,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_139 = ptr_val_137;
                                             ptr_val_140 = ptr_val_138;
                                         }
-                                        botw::abi::call<void>(0x0378dce8u, ptr_val_139,
-                                                              ptr_val_140);
+                                        botw::abi::call<void>(0x0378dce8u, ptr_val_139, ptr_val_140,
+                                                              0x0u);
                                         return;
                                     }
                                 }
@@ -4830,7 +4854,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                 if (param_c >= 2u) {
                                     botw::abi::call<void>(0x0378c840u,
                                                           (reinterpret_cast<u8*>(self) + 0x24u));
-                                    botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                    botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                     return;
                                 } else {
                                     botw::abi::call<void>(
@@ -4838,7 +4862,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x24u)) +
                                          (((param_c << 3u) | (param_c >> 29u)) & 0xfffffff8u)));
-                                    botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                    botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                     return;
                                 }
                             }
@@ -4854,7 +4878,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                             (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x24u)) +
                              (((param_c << 3u) | (param_c >> 29u)) & 0xfffffff8u)),
                             0x4u)) == 0u) {
-                        botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                        botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                         return;
                     } else {
                         if (param_c >= 2u) {
@@ -4911,8 +4935,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_157 = ptr_val_151;
                                             ptr_val_158 = nullptr;
                                         } else {
-                                            const u32 res_152 =
-                                                virtualCall<u32>(ptr_val_150, 0xe8u, 0u);
+                                            const u32 res_152 = virtualCall<u32>(ptr_val_150, 0xe8u,
+                                                                                 0u, 0x10485cdcu);
                                             void* ptr_val_155 = nullptr;
                                             void* ptr_val_156 = nullptr;
                                             if (res_152 == 0u) {
@@ -4947,8 +4971,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_157 = ptr_val_155;
                                             ptr_val_158 = ptr_val_156;
                                         }
-                                        botw::abi::call<void>(0x0378dce8u, ptr_val_157,
-                                                              ptr_val_158);
+                                        botw::abi::call<void>(0x0378dce8u, ptr_val_157, ptr_val_158,
+                                                              0x0u);
                                         return;
                                     }
                                 } else {
@@ -5004,8 +5028,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_174 = ptr_val_168;
                                             ptr_val_175 = nullptr;
                                         } else {
-                                            const u32 res_169 =
-                                                virtualCall<u32>(ptr_val_167, 0xe8u, 0u);
+                                            const u32 res_169 = virtualCall<u32>(ptr_val_167, 0xe8u,
+                                                                                 0u, 0x10485cdcu);
                                             void* ptr_val_172 = nullptr;
                                             void* ptr_val_173 = nullptr;
                                             if (res_169 == 0u) {
@@ -5040,8 +5064,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_174 = ptr_val_172;
                                             ptr_val_175 = ptr_val_173;
                                         }
-                                        botw::abi::call<void>(0x0378dce8u, ptr_val_174,
-                                                              ptr_val_175);
+                                        botw::abi::call<void>(0x0378dce8u, ptr_val_174, ptr_val_175,
+                                                              0x0u);
                                         return;
                                     }
                                 }
@@ -5049,7 +5073,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                 if (param_c >= 2u) {
                                     botw::abi::call<void>(0x0378c840u,
                                                           (reinterpret_cast<u8*>(self) + 0x24u));
-                                    botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                    botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                     return;
                                 } else {
                                     botw::abi::call<void>(
@@ -5057,7 +5081,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x24u)) +
                                          (((param_c << 3u) | (param_c >> 29u)) & 0xfffffff8u)));
-                                    botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                    botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                     return;
                                 }
                             }
@@ -5117,8 +5141,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_192 = ptr_val_186;
                                             ptr_val_193 = nullptr;
                                         } else {
-                                            const u32 res_187 =
-                                                virtualCall<u32>(ptr_val_185, 0xe8u, 0u);
+                                            const u32 res_187 = virtualCall<u32>(ptr_val_185, 0xe8u,
+                                                                                 0u, 0x10485cdcu);
                                             void* ptr_val_190 = nullptr;
                                             void* ptr_val_191 = nullptr;
                                             if (res_187 == 0u) {
@@ -5153,8 +5177,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_192 = ptr_val_190;
                                             ptr_val_193 = ptr_val_191;
                                         }
-                                        botw::abi::call<void>(0x0378dce8u, ptr_val_192,
-                                                              ptr_val_193);
+                                        botw::abi::call<void>(0x0378dce8u, ptr_val_192, ptr_val_193,
+                                                              0x0u);
                                         return;
                                     }
                                 } else {
@@ -5210,8 +5234,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_209 = ptr_val_203;
                                             ptr_val_210 = nullptr;
                                         } else {
-                                            const u32 res_204 =
-                                                virtualCall<u32>(ptr_val_202, 0xe8u, 0u);
+                                            const u32 res_204 = virtualCall<u32>(ptr_val_202, 0xe8u,
+                                                                                 0u, 0x10485cdcu);
                                             void* ptr_val_207 = nullptr;
                                             void* ptr_val_208 = nullptr;
                                             if (res_204 == 0u) {
@@ -5246,8 +5270,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                             ptr_val_209 = ptr_val_207;
                                             ptr_val_210 = ptr_val_208;
                                         }
-                                        botw::abi::call<void>(0x0378dce8u, ptr_val_209,
-                                                              ptr_val_210);
+                                        botw::abi::call<void>(0x0378dce8u, ptr_val_209, ptr_val_210,
+                                                              0x0u);
                                         return;
                                     }
                                 }
@@ -5255,7 +5279,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                 if (param_c >= 2u) {
                                     botw::abi::call<void>(0x0378c840u,
                                                           (reinterpret_cast<u8*>(self) + 0x24u));
-                                    botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                    botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                     return;
                                 } else {
                                     botw::abi::call<void>(
@@ -5263,7 +5287,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         (reinterpret_cast<u8*>(
                                              (reinterpret_cast<u8*>(self) + 0x24u)) +
                                          (((param_c << 3u) | (param_c >> 29u)) & 0xfffffff8u)));
-                                    botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                    botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                     return;
                                 }
                             }
@@ -5319,7 +5343,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_228 = nullptr;
                                     } else {
                                         const u32 res_222 =
-                                            virtualCall<u32>(ptr_val_220, 0xe8u, 0u);
+                                            virtualCall<u32>(ptr_val_220, 0xe8u, 0u, 0x10485cdcu);
                                         void* ptr_val_225 = nullptr;
                                         void* ptr_val_226 = nullptr;
                                         if (res_222 == 0u) {
@@ -5352,7 +5376,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_227 = ptr_val_225;
                                         ptr_val_228 = ptr_val_226;
                                     }
-                                    botw::abi::call<void>(0x0378dce8u, ptr_val_227, ptr_val_228);
+                                    botw::abi::call<void>(0x0378dce8u, ptr_val_227, ptr_val_228,
+                                                          0x0u);
                                     return;
                                 }
                             } else {
@@ -5402,7 +5427,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_245 = nullptr;
                                     } else {
                                         const u32 res_239 =
-                                            virtualCall<u32>(ptr_val_237, 0xe8u, 0u);
+                                            virtualCall<u32>(ptr_val_237, 0xe8u, 0u, 0x10485cdcu);
                                         void* ptr_val_242 = nullptr;
                                         void* ptr_val_243 = nullptr;
                                         if (res_239 == 0u) {
@@ -5435,7 +5460,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_244 = ptr_val_242;
                                         ptr_val_245 = ptr_val_243;
                                     }
-                                    botw::abi::call<void>(0x0378dce8u, ptr_val_244, ptr_val_245);
+                                    botw::abi::call<void>(0x0378dce8u, ptr_val_244, ptr_val_245,
+                                                          0x0u);
                                     return;
                                 }
                             }
@@ -5443,14 +5469,14 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                             if (param_c >= 2u) {
                                 botw::abi::call<void>(0x0378c840u,
                                                       (reinterpret_cast<u8*>(self) + 0x24u));
-                                botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                 return;
                             } else {
                                 botw::abi::call<void>(
                                     0x0378c840u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x24u)) +
                                      (((param_c << 3u) | (param_c >> 29u)) & 0xfffffff8u)));
-                                botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                 return;
                             }
                         }
@@ -5505,7 +5531,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_263 = nullptr;
                                     } else {
                                         const u32 res_257 =
-                                            virtualCall<u32>(ptr_val_255, 0xe8u, 0u);
+                                            virtualCall<u32>(ptr_val_255, 0xe8u, 0u, 0x10485cdcu);
                                         void* ptr_val_260 = nullptr;
                                         void* ptr_val_261 = nullptr;
                                         if (res_257 == 0u) {
@@ -5538,7 +5564,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_262 = ptr_val_260;
                                         ptr_val_263 = ptr_val_261;
                                     }
-                                    botw::abi::call<void>(0x0378dce8u, ptr_val_262, ptr_val_263);
+                                    botw::abi::call<void>(0x0378dce8u, ptr_val_262, ptr_val_263,
+                                                          0x0u);
                                     return;
                                 }
                             } else {
@@ -5588,7 +5615,7 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_280 = nullptr;
                                     } else {
                                         const u32 res_274 =
-                                            virtualCall<u32>(ptr_val_272, 0xe8u, 0u);
+                                            virtualCall<u32>(ptr_val_272, 0xe8u, 0u, 0x10485cdcu);
                                         void* ptr_val_277 = nullptr;
                                         void* ptr_val_278 = nullptr;
                                         if (res_274 == 0u) {
@@ -5621,7 +5648,8 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                                         ptr_val_279 = ptr_val_277;
                                         ptr_val_280 = ptr_val_278;
                                     }
-                                    botw::abi::call<void>(0x0378dce8u, ptr_val_279, ptr_val_280);
+                                    botw::abi::call<void>(0x0378dce8u, ptr_val_279, ptr_val_280,
+                                                          0x0u);
                                     return;
                                 }
                             }
@@ -5629,14 +5657,14 @@ void helper_ai_028aa60c(void* self, u32 param_b, u32 param_c) {
                             if (param_c >= 2u) {
                                 botw::abi::call<void>(0x0378c840u,
                                                       (reinterpret_cast<u8*>(self) + 0x24u));
-                                botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                 return;
                             } else {
                                 botw::abi::call<void>(
                                     0x0378c840u,
                                     (reinterpret_cast<u8*>((reinterpret_cast<u8*>(self) + 0x24u)) +
                                      (((param_c << 3u) | (param_c >> 29u)) & 0xfffffff8u)));
-                                botw::abi::call<void>(0x028aa5b4u, self, param_b);
+                                botw::abi::call<void>(0x028aa5b4u, self, param_b, param_c);
                                 return;
                             }
                         }
@@ -7141,13 +7169,14 @@ u32 helper_ai_025ee938(void* self) {
                         0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x30u)));
                     auto* ptr_res_26 = botw::abi::call<void*>(
                         0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x30u)),
-                        static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)));
+                        static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)),
+                        static_cast<u32>(fieldAt<u8>(self, 0x38u)));
                     if (!(ptr_res_26 == nullptr)) {
                         if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) != 0u)) {
                             botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
                             botw::global_at<be<u32>, 0x10485cdcu>() = 0x100f1bb8u;
                         }
-                        const u32 res_28 = virtualCall<u32>(ptr_res_26, 0xe8u, 0u);
+                        const u32 res_28 = virtualCall<u32>(ptr_res_26, 0xe8u, 0u, 0x10485cdcu);
                         void* ptr_val_29 = ptr_res_26;
                         if (!(res_28 != 0u)) {
                             ptr_val_29 = nullptr;
@@ -7403,14 +7432,15 @@ u32 helper_ai_025ee938(void* self) {
                             0x0378d87cu, static_cast<u32>(fieldAt<be<u32>>(self, 0x30u)));
                         auto* ptr_res_84 = botw::abi::call<void*>(
                             0x0378d8dcu, static_cast<u32>(fieldAt<be<u32>>(self, 0x30u)),
-                            static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)));
+                            static_cast<u32>(fieldAt<be<u32>>(self, 0x34u)),
+                            static_cast<u32>(fieldAt<u8>(self, 0x38u)));
                         if (!(ptr_res_84 == nullptr)) {
                             if (!(static_cast<u32>(botw::global_at<be<u32>, 0x10485cd8u>()) !=
                                   0u)) {
                                 botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
                                 botw::global_at<be<u32>, 0x10485cdcu>() = 0x100f1bb8u;
                             }
-                            const u32 res_86 = virtualCall<u32>(ptr_res_84, 0xe8u, 0u);
+                            const u32 res_86 = virtualCall<u32>(ptr_res_84, 0xe8u, 0u, 0x10485cdcu);
                             void* ptr_val_87 = ptr_res_84;
                             if (!(res_86 != 0u)) {
                                 ptr_val_87 = nullptr;
@@ -7670,7 +7700,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_27);
                                         const u32 res_28 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_28 == 0u) {
                                             if ((loop_val_7 + 0xffffffffu) != 0u) {
                                                 loop_val_6 = (loop_val_6 + 0x1u);
@@ -7718,7 +7749,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_31);
                                         const u32 res_32 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_32 == 0u) {
                                             if ((loop_val_7 + 0xffffffffu) != 0u) {
                                                 loop_val_6 = (loop_val_6 + 0x1u);
@@ -7773,7 +7805,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_35);
                                         const u32 res_36 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_36 == 0u) {
                                             if ((loop_val_7 + 0xffffffffu) != 0u) {
                                                 loop_val_6 = (loop_val_6 + 0x1u);
@@ -7864,7 +7897,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_44);
                                         const u32 res_45 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_45 == 0u) {
                                             if ((loop_val_7 + 0xffffffffu) != 0u) {
                                                 loop_val_6 = (loop_val_6 + 0x1u);
@@ -7992,7 +8026,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_67);
                                         const u32 res_68 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_68 == 0u) {
                                             if ((loop_val_47 + 0xffffffffu) != 0u) {
                                                 loop_val_46 = (loop_val_46 + 0x1u);
@@ -8040,7 +8075,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_71);
                                         const u32 res_72 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_72 == 0u) {
                                             if ((loop_val_47 + 0xffffffffu) != 0u) {
                                                 loop_val_46 = (loop_val_46 + 0x1u);
@@ -8095,7 +8131,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_75);
                                         const u32 res_76 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_76 == 0u) {
                                             if ((loop_val_47 + 0xffffffffu) != 0u) {
                                                 loop_val_46 = (loop_val_46 + 0x1u);
@@ -8186,7 +8223,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_84);
                                         const u32 res_85 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_85 == 0u) {
                                             if ((loop_val_47 + 0xffffffffu) != 0u) {
                                                 loop_val_46 = (loop_val_46 + 0x1u);
@@ -8361,7 +8399,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_107);
                                         const u32 res_108 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_108 == 0u) {
                                             if ((loop_val_87 + 0xffffffffu) != 0u) {
                                                 loop_val_86 = (loop_val_86 + 0x1u);
@@ -8409,7 +8448,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_111);
                                         const u32 res_112 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_112 == 0u) {
                                             if ((loop_val_87 + 0xffffffffu) != 0u) {
                                                 loop_val_86 = (loop_val_86 + 0x1u);
@@ -8464,7 +8504,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_115);
                                         const u32 res_116 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_116 == 0u) {
                                             if ((loop_val_87 + 0xffffffffu) != 0u) {
                                                 loop_val_86 = (loop_val_86 + 0x1u);
@@ -8555,7 +8596,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_124);
                                         const u32 res_125 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_125 == 0u) {
                                             if ((loop_val_87 + 0xffffffffu) != 0u) {
                                                 loop_val_86 = (loop_val_86 + 0x1u);
@@ -8683,7 +8725,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_147);
                                         const u32 res_148 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_148 == 0u) {
                                             if ((loop_val_127 + 0xffffffffu) != 0u) {
                                                 loop_val_126 = (loop_val_126 + 0x1u);
@@ -8731,7 +8774,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_151);
                                         const u32 res_152 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_152 == 0u) {
                                             if ((loop_val_127 + 0xffffffffu) != 0u) {
                                                 loop_val_126 = (loop_val_126 + 0x1u);
@@ -8786,7 +8830,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_155);
                                         const u32 res_156 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_156 == 0u) {
                                             if ((loop_val_127 + 0xffffffffu) != 0u) {
                                                 loop_val_126 = (loop_val_126 + 0x1u);
@@ -8877,7 +8922,8 @@ u32 helper_ai_026b96a0(void* self, void* param_b, u32 param_c) {
                                         fieldAt<u8>(self, 0x109u) = static_cast<u8>(tmp_164);
                                         const u32 res_165 = botw::abi::call<u32>(
                                             0x026b8574u, self,
-                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u));
+                                            (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4u),
+                                            param_c);
                                         if (res_165 == 0u) {
                                             if ((loop_val_127 + 0xffffffffu) != 0u) {
                                                 loop_val_126 = (loop_val_126 + 0x1u);
@@ -8948,7 +8994,7 @@ u32 helper_ai_0253e718(void* self) {
     if (ptr_val_3 == nullptr) {
         return 0u;
     } else {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x104864a4u);
         if (res_4 == 0u) {
             return 0u;
         } else {
@@ -9773,7 +9819,7 @@ void helper_ai_02550db0(void* self) {
     if (!(static_cast<s32>((static_cast<u32>(fieldAt<be<u32>>(self, 0x78u)) + 0xffffffffu)) > 0)) {
         fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
         fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x100dd2c4u;
-        botw::abi::call<void>(0x0339bd38u, tmp_1);
+        botw::abi::call<void>(0x0339bd38u, tmp_1, local_buf.ptr());
     }
     virtualCall<void>(self, 0xcu, 34u);
     botw::abi::call<void>(0x0339a080u, tmp_1);
@@ -9991,7 +10037,7 @@ void helper_ai_0297de1c(void* self) {
     }
 }
 
-void helper_ai_029981cc(void* self) {
+f32 helper_ai_029981cc(void* self) {
     botw::GuestLocal<LocalStorage<0xcu>> local_buf;
     auto* tmp_1 = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
     auto* ptr_res_2 = virtualCall<void*>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0xe8u, 86u);
@@ -10004,7 +10050,7 @@ void helper_ai_029981cc(void* self) {
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x43300000u;
     const f64 ftmp_5 = static_cast<f64>(fieldAt<be<f64>>(local_buf.ptr(), 0x0u));
     fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = (val_3 ^ 0x80000000u);
-    botw::abi::call<void>(
+    return botw::abi::call<f32>(
         0x029980f4u,
         static_cast<f32>(static_cast<f32>(
             (static_cast<f64>(static_cast<f64>(fieldAt<be<f64>>(local_buf.ptr(), 0x0u))) -
@@ -10013,7 +10059,6 @@ void helper_ai_029981cc(void* self) {
         static_cast<f32>(
             static_cast<f32>((static_cast<f64>(ftmp_5) - static_cast<f64>(4503601774854144.0)))),
         static_cast<f32>(0.0900000036f));
-    return;
 }
 
 void helper_ai_026e7234(void* self, u32 param_b) {
@@ -10025,7 +10070,7 @@ void helper_ai_026e7234(void* self, u32 param_b) {
         ptr_val_4 = tmp_2;
     }
     if (!(ptr_val_4 == nullptr)) {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x104867b8u);
         if (!(res_5 == 0u)) {
             if (!(ptr_val_4 == nullptr)) {
                 if (!((reinterpret_cast<u8*>(ptr_val_4) + 0x934u) == nullptr)) {
@@ -10054,7 +10099,7 @@ void helper_ai_028a9d0c(void* self) {
             ptr_val_6 = tmp_3;
         }
         if (!(ptr_val_6 == nullptr)) {
-            const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u);
+            const u32 res_7 = virtualCall<u32>(ptr_val_6, 0xe8u, 0u, 0x10487aa0u);
             if (!(res_7 == 0u)) {
                 if (!(ptr_val_6 == nullptr)) {
                     if (!((reinterpret_cast<u8*>(ptr_val_6) + 0xf04u) == nullptr)) {
@@ -10080,13 +10125,13 @@ void helper_ai_0268498c(void* self) {
             botw::global_at<be<u32>, 0x1048646cu>() = 0x10108bf0u;
         }
         if (!(ptr_res_1 == nullptr)) {
-            const u32 res_2 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u);
+            const u32 res_2 = virtualCall<u32>(ptr_res_1, 0xe8u, 0u, 0x1048646cu);
             if (!(res_2 == 0u)) {
                 if (!(ptr_res_1 == nullptr)) {
                     botw::abi::call<void>(0x02002b4cu, ptr_res_1,
                                           static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
                     botw::abi::call<void>(0x0378dce8u, (reinterpret_cast<u8*>(ptr_res_1) + 0x850u),
-                                          static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+                                          static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
                 }
             }
         }
@@ -10104,7 +10149,7 @@ void helper_ai_028bf068(void* self) {
         ptr_val_4 = tmp_2;
     }
     if (!(ptr_val_4 == nullptr)) {
-        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u);
+        const u32 res_5 = virtualCall<u32>(ptr_val_4, 0xe8u, 0u, 0x10487aa0u);
         if (!(res_5 == 0u)) {
             if (!(ptr_val_4 == nullptr)) {
                 if (!((reinterpret_cast<u8*>(ptr_val_4) + 0xf04u) == nullptr)) {
@@ -10127,7 +10172,7 @@ void helper_ai_028bf114(void* self, u32 param_b, u32 param_c) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x10487aa0u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 if (!((reinterpret_cast<u8*>(ptr_val_2) + 0xf04u) == nullptr)) {
@@ -10151,7 +10196,7 @@ u32 helper_ai_028ccdac(void* self) {
     if (ptr_val_2 == nullptr) {
         return 0u;
     } else {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x10487aa0u);
         if (res_3 == 0u) {
             return 0u;
         } else {
@@ -10180,7 +10225,7 @@ void helper_ai_028ce3e4(void* self, u32 param_b, u32 param_c) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x10487aa0u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 if (!((reinterpret_cast<u8*>(ptr_val_2) + 0xf04u) == nullptr)) {
@@ -10225,7 +10270,7 @@ void helper_ai_028befd0(void* self) {
         ptr_val_3 = tmp_2;
     }
     if (!(ptr_val_3 == nullptr)) {
-        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u);
+        const u32 res_4 = virtualCall<u32>(ptr_val_3, 0xe8u, 0u, 0x10487aa0u);
         if (!(res_4 == 0u)) {
             if (!(ptr_val_3 == nullptr)) {
                 if (!((reinterpret_cast<u8*>(ptr_val_3) + 0xf04u) == nullptr)) {
@@ -10247,7 +10292,7 @@ void helper_ai_026e7aa8(void* self) {
         ptr_val_2 = tmp_1;
     }
     if (!(ptr_val_2 == nullptr)) {
-        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u);
+        const u32 res_3 = virtualCall<u32>(ptr_val_2, 0xe8u, 0u, 0x104867b8u);
         if (!(res_3 == 0u)) {
             if (!(ptr_val_2 == nullptr)) {
                 if (!((reinterpret_cast<u8*>(ptr_val_2) + 0x934u) == nullptr)) {

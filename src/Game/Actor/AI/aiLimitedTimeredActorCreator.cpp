@@ -21,7 +21,8 @@ void LimitedTimeredActorCreator::destroy(LimitedTimeredActorCreator* self, u32 f
             count = detail::readField<s32>(self, 0x58);
             buf = detail::readPtr<u8>(self, 0x5c);
         }
-        void* mgr = botw::abi::call<void*>(0x030a9eb8u, detail::readGlobal<u32>(0x1046c8b0u));
+        void* mgr = botw::abi::call<void*>(0x030a9eb8u, detail::readGlobal<u32>(0x1046c8b0u),
+                                           detail::readPtr<u8>(self, 0x5c));
         detail::vcallAt<void>(mgr, 0x0c, 0x3c, detail::readPtr<u8>(self, 0x5c));
         detail::writeField<u32>(self, 0x58, 0u);
         detail::writeField<u32>(self, 0x5c, 0u);

@@ -54,7 +54,7 @@ void enter_MetalObjectFixed_02763c64(ksys::act::ai::Ai* self,
             botw::abi::call<void>(0x02763bf4u, self);
             return;
         } else {
-            botw::abi::call<void>(0x02763b90u);
+            botw::abi::call<void>(0x02763b90u, self);
             return;
         }
     }
@@ -96,7 +96,7 @@ void enter_EnemyMimicrySelect_025bba6c(ksys::act::ai::Ai* self,
         botw::abi::call<void>(0x025bb990u, self, params);
         return;
     } else {
-        botw::abi::call<void>(0x025bb5dcu);
+        botw::abi::call<void>(0x025bb5dcu, self, params);
         return;
     }
 }
@@ -121,7 +121,7 @@ void enter_LynelWarp_02755cdc(ksys::act::ai::Ai* self, ksys::act::ai::InlinePara
              0xfff7ffffu);
         fieldAt<be<u32>>(tmp_2, 0x90u) = tmp_3;
     }
-    botw::abi::call<void>(0x02755cccu);
+    botw::abi::call<void>(0x02755cccu, self, params);
     return;
 }
 
@@ -130,17 +130,17 @@ void enter_GanonNearAttackOnFloorRoot_02642c90(ksys::act::ai::Ai* self,
     if (!(static_cast<u32>(fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(self, 0x28u)), 0x0u)) == 0u)) {
         fieldAt<be<u32>>(self, 0x30u) = 4u;
     }
-    botw::abi::call<void>(0x02642a48u);
+    botw::abi::call<void>(0x02642a48u, self);
     return;
 }
 
 void enter_InitFromInCarryBoxSelect_026d1b4c(ksys::act::ai::Ai* self,
                                              ksys::act::ai::InlineParamPack* params) {
     if (static_cast<u32>(fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(self, 0x24u)), 0x0u)) == 0u) {
-        botw::abi::call<void>(0x026d1b3cu);
+        botw::abi::call<void>(0x026d1b3cu, self, 0x0u);
         return;
     } else {
-        botw::abi::call<void>(0x026d1b10u);
+        botw::abi::call<void>(0x026d1b10u, self, 0x0u);
         return;
     }
 }
@@ -148,7 +148,7 @@ void enter_InitFromInCarryBoxSelect_026d1b4c(ksys::act::ai::Ai* self,
 void enter_LastBossShieldBash_02720fac(ksys::act::ai::Ai* self,
                                        ksys::act::ai::InlineParamPack* params) {
     if (static_cast<u32>(fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(self, 0x20u)), 0x0u)) == 0u) {
-        botw::abi::call<void>(0x02720f04u);
+        botw::abi::call<void>(0x02720f04u, self);
         return;
     } else {
         botw::abi::call<void>(0x02720e40u, self);
@@ -168,7 +168,7 @@ bool isChangeableMoveAroundTarget_027751cc(const ksys::act::ai::Ai* self) {
 void enter_GambleTreasureBoxRoot_0262b2b4(ksys::act::ai::Ai* self,
                                           ksys::act::ai::InlineParamPack* params) {
     if (static_cast<u32>(fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(self, 0x20u)), 0x0u)) == 0u) {
-        botw::abi::call<void>(0x0262b228u);
+        botw::abi::call<void>(0x0262b228u, self);
         return;
     } else {
         botw::abi::call<void>(0x0262b1c8u, self);
@@ -179,20 +179,20 @@ void enter_GambleTreasureBoxRoot_0262b2b4(ksys::act::ai::Ai* self,
 void enter_LastBossSwordWhirlSlash_02726068(ksys::act::ai::Ai* self,
                                             ksys::act::ai::InlineParamPack* params) {
     if (static_cast<u32>(fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(self, 0x24u)), 0x0u)) == 0u) {
-        botw::abi::call<void>(0x02725fc0u);
+        botw::abi::call<void>(0x02725fc0u, self);
         return;
     } else {
-        botw::abi::call<void>(0x02725f18u);
+        botw::abi::call<void>(0x02725f18u, self);
         return;
     }
 }
 
 void calc_DgnObj_DLC_Faucet_025627f0(ksys::act::ai::Ai* self) {
     if (static_cast<u32>(fieldAt<u8>(self, 0x40u)) == 0u) {
-        botw::abi::call<void>(0x02562650u);
+        botw::abi::call<void>(0x02562650u, self);
         return;
     } else {
-        botw::abi::call<void>(0x025622e8u);
+        botw::abi::call<void>(0x025622e8u, self);
         return;
     }
 }

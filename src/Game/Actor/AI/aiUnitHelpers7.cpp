@@ -106,11 +106,11 @@ void helper_MergedDungeonPartsRoot_02760e68(u32 self, u32 param_b) {
     botw::abi::call<void>(0x0308e6d0u, self);
 }
 
-void helper_MoriblinSpearNearBattle_0276e6ac(void* self) {
+u32 helper_MoriblinSpearNearBattle_0276e6ac(void* self) {
     if (static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)) == 0) {
-        return;
+        return 0u;
     }
-    botw::abi::call<void>(0x02b67054u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
+    return botw::abi::call<u32>(0x02b67054u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x0u);
 }
 
 void helper_MoveRemainsElectric_027798cc(u32 self, u32 param_b) {
@@ -900,11 +900,10 @@ void helper_RemainsWaterBulletController_0286808c(u32 self, u32 param_b) {
 }
 
 void helper_RemainsWaterNormal_0286a800(void* self) {
-    auto* res = botw::abi::call<void*>(0x0286a78cu, self, 0x0u,
-                                       static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)),
-                                       static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)));
-    botw::abi::call<void>(0x0286a78cu, res, 0x1u, static_cast<u32>(fieldAt<be<u32>>(res, 0x2cu)),
-                          static_cast<u32>(fieldAt<be<u32>>(res, 0x28u)));
+    botw::abi::call<void>(0x0286a78cu, self, 0x0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x24u)),
+                          static_cast<u32>(fieldAt<be<u32>>(self, 0x20u)));
+    botw::abi::call<void>(0x0286a78cu, self, 0x1u, static_cast<u32>(fieldAt<be<u32>>(self, 0x2cu)),
+                          static_cast<u32>(fieldAt<be<u32>>(self, 0x28u)));
 }
 
 void helper_SeqOctarockAttack_02892f64(void* self, u32 param_b) {

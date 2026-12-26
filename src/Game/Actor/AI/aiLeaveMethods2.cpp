@@ -44,8 +44,8 @@ void leave_PriestBossShadowCloneEnemyRoot(ksys::act::ai::Ai* self) {
 
 void leave_WizzrobeFindPlayer(ksys::act::ai::Ai* self) {
     virtualCall<void>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0xe8u, 92u, 0x0u, 0.0f);
-    botw::abi::call<void>(0x02950880u);
-    botw::abi::call<void>(0x0294c588u);
+    botw::abi::call<void>(0x02950880u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+    botw::abi::call<void>(0x0294c588u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
     fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(self, 0x2cu)), 0x0u) = static_cast<u8>(0x1u);
 }
 

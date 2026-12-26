@@ -38,7 +38,8 @@ bool CreateBgm::init_(void* heap) {
         return false;
 
     botw::GuestLocal<be<s32>> bgm_id(id);
-    botw::abi::call<void>(0x035122b0u, &mgr->mController, bgm_id.ptr());
+    botw::abi::call<void>(0x035122b0u, &mgr->mController, bgm_id.ptr(),
+                          static_cast<u32>(sound_mgr->mEnabled));
     mBgmId = id;
     return true;
 #else

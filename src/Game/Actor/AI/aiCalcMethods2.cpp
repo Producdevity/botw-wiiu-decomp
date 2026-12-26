@@ -86,7 +86,8 @@ void calc_SimpleKokkoRoot(ksys::act::ai::Ai* self) {
     auto* child_6 = self->vcallGetCurrentChild();
     const bool flag_7 = aiIsChildFinished(child_6);
     if (flag_7) {
-        botw::abi::call<void>(0x03797a04u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x1u);
+        botw::abi::call<void>(0x03797a04u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x1u,
+                              0x0u, 0x0u);
         if (!(static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x388u)) ==
               0)) {
             auto* res_8 = virtualCall<void*>(
@@ -97,8 +98,8 @@ void calc_SimpleKokkoRoot(ksys::act::ai::Ai* self) {
     } else {
         const bool flag_9 = aiIsChildFailed(child_6);
         if (flag_9) {
-            botw::abi::call<void>(0x03797a04u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
-                                  0x1u);
+            botw::abi::call<void>(0x03797a04u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x1u,
+                                  0x0u, 0x0u);
             if (!(static_cast<u32>(
                       fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x388u)) == 0)) {
                 auto* res_10 = virtualCall<void*>(
@@ -109,7 +110,7 @@ void calc_SimpleKokkoRoot(ksys::act::ai::Ai* self) {
         } else {
             if (!(static_cast<f32>(fieldAt<be<f32>>(self, 0x38u)) > 1.1920929e-07f)) {
                 botw::abi::call<void>(0x03797a04u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)),
-                                      0x1u);
+                                      0x1u, 0x0u, 0x0u);
                 if (!(static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)),
                                                         0x388u)) == 0)) {
                     auto* res_11 =
@@ -121,7 +122,8 @@ void calc_SimpleKokkoRoot(ksys::act::ai::Ai* self) {
             } else {
                 if ((static_cast<f32>(fieldAt<be<f32>>(self, 0x44u)) > 7.0f)) {
                     botw::abi::call<void>(0x03797a04u,
-                                          static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x1u);
+                                          static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x1u,
+                                          0x0u, 0x0u);
                     if (!(static_cast<u32>(fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)),
                                                             0x388u)) == 0)) {
                         auto* res_12 = virtualCall<void*>(
