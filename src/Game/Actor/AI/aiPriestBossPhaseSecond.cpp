@@ -1,8 +1,9 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiPriestBossPhaseSecond.h"
-#include "Game/Actor/actorHelpers.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiPriestBossPhase.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/actorHelpers.h"
 
 namespace uking::ai {
 
@@ -34,6 +35,32 @@ struct ActorRefBuf {
     u8 pad9[3]{};
 };
 BOTW_CHECK_SIZE(ActorRefBuf, 0x0c);
+
+struct RespawnSetupArg {
+    gptr<void> meta_unit{};
+    be<u32> val4{};
+    be<u32> val8{};
+    be<u32> valc{};
+    u8 flag10{};
+    u8 pad11[3]{};
+};
+BOTW_CHECK_SIZE(RespawnSetupArg, 0x14);
+
+struct DamageSetupArg {
+    gptr<void> meta_unit{};
+    be<u32> span{};
+    be<u16> val8{};
+    u8 flag_a{};
+    u8 pad_b{};
+};
+BOTW_CHECK_SIZE(DamageSetupArg, 0x0c);
+
+void clearMetaFlags100And200(void* meta_unit) {
+    u32 flags = detail::readField<u32>(meta_unit, 0x64) & ~0x100u;
+    if ((flags & 0x200u) != 0u)
+        flags &= ~0x200u;
+    detail::writeField<u32>(meta_unit, 0x64, flags);
+}
 
 } // namespace
 
@@ -161,6 +188,73 @@ bool PriestBossPhaseSecond::init_(sead::Heap* heap) {
     return true;
 }
 
+void PriestBossPhaseSecond::enter_(ksys::act::ai::InlineParamPack* params) {
+    reinterpret_cast<PriestBossPhase*>(this)->enter_(params);
+
+    void* meta_unit = botw::abi::call<void*>(0x0282feb4u, this);
+    detail::writeField<u32>(meta_unit, 0x30,
+                            detail::readField<u32>(rawPtr(mRespawnBaseSpace_s), 0));
+    detail::writeField<u32>(meta_unit, 0x34,
+                            detail::readField<u32>(rawPtr(mRespawnBaseMoveTime_s), 0));
+    detail::writeField<u32>(meta_unit, 0x38,
+                            detail::readField<u32>(rawPtr(mRespawnBaseInterval_s), 0));
+
+    for (u32 i = 0; i < 9u; ++i)
+        detail::writeField<u32>(this, 0xb0 + static_cast<s32>(i * 4u), 0u);
+
+    botw::GuestLocal<RespawnSetupArg> respawn_arg;
+    respawn_arg->meta_unit = botw::abi::call<void*>(0x0282feb4u, this);
+    respawn_arg->val4 = detail::readGlobal<u32>(0x10142314u);
+    respawn_arg->val8 = detail::readGlobal<u32>(0x10142318u);
+    respawn_arg->valc = detail::readGlobal<u32>(0x1014231cu);
+    respawn_arg->flag10 = 0u;
+    botw::abi::call<void>(0x02b4ec8cu, detail::fieldPtr(this, 0xd4), respawn_arg.ptr());
+
+    for (s32 i = 0; i < 9; ++i)
+        botw::abi::call<void>(0x02b4edf8u, detail::fieldPtr(this, 0xd4), i + 2);
+
+    botw::GuestLocal<DamageSetupArg> dmg_arg;
+    dmg_arg->meta_unit = botw::abi::call<void*>(0x0282feb4u, this);
+    dmg_arg->span = detail::readField<u32>(rawPtr(mRespawnSpan_s), 0);
+    dmg_arg->val8 = 1u;
+
+    botw::GuestLocal<gptr<const be<s32>>> param_out;
+    botw::GuestLocal<sead::SafeString> key(detail::globalPtr<const char>(0x10142324u));
+    u8 flag_a = 1u;
+    if (botw::abi::call<u32>(kGetMapUnitParamInt, this, param_out.ptr(), key.ptr()) != 0u)
+        flag_a = static_cast<s32>(**param_out) != 0 ? 1u : 0u;
+    dmg_arg->flag_a = flag_a;
+    botw::abi::call<void>(0x02b4e528u, detail::fieldPtr(this, 0x370), dmg_arg.ptr());
+
+    detail::writeField<u32>(this, 0x640, detail::readField<u32>(rawPtr(mCircleFormRange_s), 0));
+    detail::writeField<u32>(this, 0x854,
+                            detail::readField<u32>(rawPtr(mLineFormDistFromPlayer_s), 0));
+    detail::writeField<u32>(this, 0x850, detail::readField<u32>(rawPtr(mLineFormSpace_s), 0));
+
+    {
+        uking::actor::ActorAccess clone;
+        if (botw::abi::call<u32>(0x0282ff38u, this, 2, clone.ptr()) != 0u) {
+            if (botw::abi::call<u32>(0x030e0f04u, clone.ptr()) != 0u) {
+                botw::GuestLocal<LocalStorage<12>> pos_out;
+                botw::abi::call<void>(0x02b4631cu, detail::fieldPtr(this, 0x4ec), pos_out.ptr(), 2);
+                void* sub_a = botw::abi::call<void*>(0x030e3a9cu, clone.ptr());
+                botw::GuestLocal<uking::actor::Mtx34> mtx;
+                botw::abi::call<void>(0x03c6fe5cu, sub_a, mtx.ptr());
+                botw::abi::call<void>(0x030e0e24u, clone.ptr(), mtx.ptr(), 0u, 0u, 0u, 0u, 0u,
+                                      0xffffffffu);
+            }
+            detail::writeField<u32>(this, 0xb0, botw::abi::call<u32>(0x030e7914u, clone.ptr()));
+        }
+    }
+
+    void* meta_unit2 = botw::abi::call<void*>(0x0282feb4u, this);
+    detail::writeField<u32>(meta_unit2, 0x78, detail::readField<u32>(rawPtr(mSimAtkMax_s), 0));
+    detail::writeField<u32>(meta_unit2, 0x124, detail::readField<u32>(rawPtr(mBowEquipMax_s), 0));
+
+    botw::GuestLocal<be<u32>> formation(0u);
+    botw::abi::call<void>(0x028392e0u, this, formation.ptr());
+}
+
 void PriestBossPhaseSecond::loadParams_() {
     botw::abi::call<void>(0x028354c8u, this); // uking::ai::PriestBossPhase::loadParams_
     getStaticParam(&mModeChangeLife_s, "ModeChangeLife");
@@ -266,9 +360,95 @@ bool PriestBossPhaseSecond::handleMessage_(const ksys::Message* message) {
     return true;
 }
 
+void PriestBossPhaseSecond::calc_() {
+    botw::abi::call<void>(0x028351a8u, this);
+
+    void* meta_unit = botw::abi::call<void*>(0x0282feb4u, this);
+    const u32 phase_idx = vcallSelf<u32, 0x134u>(this);
+    const u32 entry_off = 0x1a8u + (phase_idx < 5u ? phase_idx * 3u : 0u);
+    if (detail::readField<u8>(meta_unit, static_cast<s32>(entry_off)) != 0u)
+        return;
+
+    meta_unit = botw::abi::call<void*>(0x0282feb4u, this);
+    if (botw::abi::call<u32>(0x02834890u, this) == 0u) {
+        if ((detail::readField<u32>(meta_unit, 0x64) & 0x200u) == 0u)
+            clearMetaFlags100And200(meta_unit);
+        detail::writeField<u32>(meta_unit, 0x64, detail::readField<u32>(meta_unit, 0x64) & ~0x80u);
+    } else {
+        detail::writeField<u32>(meta_unit, 0x64, detail::readField<u32>(meta_unit, 0x64) | 0x80u);
+    }
+
+    meta_unit = botw::abi::call<void*>(0x0282feb4u, this);
+    if ((detail::readField<u32>(meta_unit, 0x64) & 0x400u) == 0u) {
+        for (u32 i = 1; i < 9u; ++i) {
+            uking::actor::ActorAccess clone;
+            if (botw::abi::call<u32>(0x0282ff38u, this, i + 2u, clone.ptr()) != 0u) {
+                const s32 val = botw::abi::call<s32>(0x030e7854u, clone.ptr());
+                void* mu = botw::abi::call<void*>(0x0282feb4u, this);
+                const s32 slot_off = 0xb0 + (i < 9u ? static_cast<s32>(i * 4u) : 0);
+                if ((detail::readField<u32>(mu, 0x64) & 0x100u) != 0u &&
+                    val < detail::readField<s32>(this, slot_off)) {
+                    clearMetaFlags100And200(botw::abi::call<void*>(0x0282feb4u, this));
+                }
+                detail::writeField<s32>(this, slot_off, val);
+            }
+        }
+    }
+
+    const u32 req_flags = detail::readField<u32>(this, 0x8ac);
+    if ((req_flags & 1u) == 0u) {
+        detail::writeField<u32>(this, 0x8ac, req_flags | 1u);
+        meta_unit = botw::abi::call<void*>(0x0282feb4u, this);
+    } else {
+        uking::actor::ActorAccess main_clone;
+        if (botw::abi::call<u32>(0x0282ff38u, this, 2, main_clone.ptr()) != 0u) {
+            if ((detail::readField<u32>(this, 0x8ac) & 4u) == 0u &&
+                detail::readField<f32>(this, 0xa8) <
+                    detail::readField<f32>(rawPtr(mModeChangeBlockTime_s), 0)) {
+                auto* vfr = detail::readGlobalPtr<u8>(0x1047c258u);
+                const u32 core_id = botw::abi::call<u32>(0x04005070u);
+                const u32 slot = detail::readGlobal<u32>(0x1054aba0u + core_id * 4u);
+                const auto* dt_ptr =
+                    detail::readPtr<const be<f32>>(vfr, 0xd8 + (slot < 3u ? slot * 4 : 0));
+                detail::writeField<f32>(this, 0xa8,
+                                        detail::readField<f32>(this, 0xa8) +
+                                            detail::readField<f32>(dt_ptr, 0));
+            }
+            const u32 link_val = botw::abi::call<u32>(0x028396d8u, this, main_clone.ptr());
+            if ((detail::readField<u32>(this, 0x8ac) & 4u) == 0u &&
+                static_cast<s32>(*rawPtr(mModeChangeLife_s)) <=
+                    detail::readField<s32>(this, 0xac)) {
+                void* mu_a = botw::abi::call<void*>(0x0282feb4u, this);
+                if ((detail::readField<u32>(mu_a, 0x64) & 0x10u) == 0u) {
+                    void* mu_b = botw::abi::call<void*>(0x0282feb4u, this);
+                    if ((detail::readField<u32>(mu_b, 0x64) & 1u) == 0u) {
+                        botw::abi::call<void>(0x02839840u, this);
+                    } else {
+                        botw::GuestLocal<be<u32>> formation(1u);
+                        botw::abi::call<void>(0x028392e0u, this, formation.ptr());
+                    }
+                    detail::writeField<u32>(this, 0xb0,
+                                            botw::abi::call<u32>(0x030e7854u, main_clone.ptr()));
+                }
+            }
+            void* mu_c = botw::abi::call<void*>(0x0282feb4u, this);
+            if ((detail::readField<u32>(mu_c, 0x64) & 0x100u) != 0u && link_val != 0u) {
+                clearMetaFlags100And200(botw::abi::call<void*>(0x0282feb4u, this));
+            }
+        }
+        meta_unit = botw::abi::call<void*>(0x0282feb4u, this);
+    }
+
+    if ((detail::readField<u32>(meta_unit, 0x64) & 1u) != 0u)
+        botw::abi::call<void>(0x02839e38u, this);
+    else
+        vcallSelf<void, 0x14cu>(this);
+}
+
 BOTW_EXPORT(0x02838b54, &PriestBossPhaseSecond::construct);
 BOTW_EXPORT(0x02838dd8, &PriestBossPhaseSecond::destroy);
 BOTW_EXPORT(0x02839168, &PriestBossPhaseSecond::init_);
+BOTW_EXPORT(0x02839f00, &PriestBossPhaseSecond::calc_);
 BOTW_EXPORT(0x0283a558, &PriestBossPhaseSecond::loadParams_);
 
 BOTW_EXPORT(0x0283ab18, &aiHandlePendingChildChange);

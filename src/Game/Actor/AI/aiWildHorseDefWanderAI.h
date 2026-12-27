@@ -8,11 +8,12 @@ namespace uking::ai {
 class WildHorseDefWanderAI : public ksys::act::ai::Ai {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    BOTW_PAD(0x20, 0x04);
+    gptr<const be<f32>> mWanderRate_s{};
     gptr<const be<f32>> mMaxWaitTime_s{};
     gptr<const be<f32>> mMinWaitTime_s{};
     be<f32> mWaitTimer{};
@@ -22,6 +23,7 @@ class WildHorseDefWanderAI : public ksys::act::ai::Ai {
     BOTW_PAD(0x33, 0x01);
 
     static void checkOffsets_() {
+        BOTW_CHECK_OFFSET(WildHorseDefWanderAI, mWanderRate_s, 0x20);
         BOTW_CHECK_OFFSET(WildHorseDefWanderAI, mSlotOwner, 0x30);
         BOTW_CHECK_OFFSET(WildHorseDefWanderAI, mSlotIndex, 0x31);
         BOTW_CHECK_OFFSET(WildHorseDefWanderAI, mMaxWaitTime_s, 0x24);

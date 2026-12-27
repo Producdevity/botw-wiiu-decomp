@@ -1,12 +1,15 @@
 // Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
 #pragma once
 
+#include <array>
+
 #include "KingSystem/ActorSystem/actAiActionBase.h"
 
 namespace uking::ai {
 
 class PriestBossActorNormalMode : public ksys::act::ai::Ai {
   public:
+    void calc_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -27,6 +30,16 @@ class PriestBossActorNormalMode : public ksys::act::ai::Ai {
     gptr<be<bool>> mFromSyncMode_d{};
     gptr<be<s32>> mEquipWeaponBufIndex_a{};
     gptr<be<bool>> mReturnFromBananaMode_a{};
+    be<u32> mField5c{};
+    u8 mTimer60[0xc]{};
+    std::array<be<u32>, 3> mPos6c{};
+    std::array<be<u32>, 3> mPrevPos78{};
+    BOTW_PAD(0x84, 0x0c);
+    be<s32> mField90{};
+    BOTW_PAD(0x94, 0x3c);
+    be<u32> mState{};
+    be<u32> mNextState{};
+    be<u32> mFieldD8{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PriestBossActorNormalMode, mApproachWarpRate_s, 0x24);
@@ -43,8 +56,13 @@ class PriestBossActorNormalMode : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PriestBossActorNormalMode, mFromSyncMode_d, 0x50);
         BOTW_CHECK_OFFSET(PriestBossActorNormalMode, mEquipWeaponBufIndex_a, 0x54);
         BOTW_CHECK_OFFSET(PriestBossActorNormalMode, mReturnFromBananaMode_a, 0x58);
+        BOTW_CHECK_OFFSET(PriestBossActorNormalMode, mPos6c, 0x6c);
+        BOTW_CHECK_OFFSET(PriestBossActorNormalMode, mPrevPos78, 0x78);
+        BOTW_CHECK_OFFSET(PriestBossActorNormalMode, mField90, 0x90);
+        BOTW_CHECK_OFFSET(PriestBossActorNormalMode, mState, 0xd0);
+        BOTW_CHECK_OFFSET(PriestBossActorNormalMode, mNextState, 0xd4);
     }
 };
-BOTW_CHECK_SIZE(PriestBossActorNormalMode, 0x5c);
+BOTW_CHECK_SIZE(PriestBossActorNormalMode, 0xdc);
 
 } // namespace uking::ai

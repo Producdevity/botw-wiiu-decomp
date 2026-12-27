@@ -16,6 +16,8 @@ class EnemyRangeKeepMove : public ksys::act::ai::Ai {
 
     static void destroy(EnemyRangeKeepMove* self, u32 flags);
 
+    bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
     void leave_();

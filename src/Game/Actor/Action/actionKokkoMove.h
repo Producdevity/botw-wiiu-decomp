@@ -8,6 +8,7 @@ namespace uking::action {
 class KokkoMove : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
@@ -23,6 +24,7 @@ class KokkoMove : public ksys::act::ai::Action {
     gptr<const be<bool>> mUseLocalSteering_s{};
     sead::SafeString mASName_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    BOTW_PAD(0x3c, 0x1c);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(KokkoMove, mSpeed_s, 0x10);
@@ -37,6 +39,6 @@ class KokkoMove : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(KokkoMove, mTargetPos_d, 0x38);
     }
 };
-BOTW_CHECK_SIZE(KokkoMove, 0x3c);
+BOTW_CHECK_SIZE(KokkoMove, 0x58);
 
 } // namespace uking::action

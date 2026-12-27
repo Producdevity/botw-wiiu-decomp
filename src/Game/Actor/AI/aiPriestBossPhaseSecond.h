@@ -10,8 +10,10 @@ class PriestBossPhaseSecond : public ksys::act::ai::Ai {
     static PriestBossPhaseSecond* construct(PriestBossPhaseSecond* self, const InitArg* arg);
     static void destroy(PriestBossPhaseSecond* self, u32 flags);
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
+    void calc_();
     bool handleMessage_(const ksys::Message* message);
 
   protected:

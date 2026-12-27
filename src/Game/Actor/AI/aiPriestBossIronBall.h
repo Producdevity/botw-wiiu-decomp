@@ -9,6 +9,7 @@ class PriestBossIronBall : public ksys::act::ai::Ai {
   public:
     static PriestBossIronBall* construct(PriestBossIronBall* self, const InitArg* arg);
 
+    void calc_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
