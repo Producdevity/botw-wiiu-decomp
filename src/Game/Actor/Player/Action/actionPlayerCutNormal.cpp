@@ -3,6 +3,8 @@
 
 #include "Game/Actor/Action/actionCommon.h"
 #include <array>
+#include <bit>
+#include <cmath>
 
 namespace uking::action {
 
@@ -24,6 +26,23 @@ struct CutOffActionParam {
     u8 pad29[3]{};
 };
 BOTW_CHECK_SIZE(CutOffActionParam, 0x2c);
+
+struct CutNormalLinkBuf {
+    u8 mFlag0{};
+    u8 mPad1[3]{};
+    be<u32> mProc{};
+    u8 mFlag8{};
+    u8 mPad9[3]{};
+};
+BOTW_CHECK_SIZE(CutNormalLinkBuf, 0x0c);
+
+f32 invSqrtCutNormal(f32 x, f32 half, f32 three) {
+    if (std::isinf(x)) {
+        return std::bit_cast<f32>(0x7fc00000u);
+    }
+    const f32 est = static_cast<f32>(1.0 / std::sqrt(static_cast<f64>(x)));
+    return std::fmaf(-est * est, x, three) * (est * half);
+}
 
 u32 calcTargetAngle2D(f32 dx, f32 dz, f32 zero) {
     if (dz == zero && dx == zero) {
@@ -54,6 +73,224 @@ u32 calcTargetAngle2D(f32 dx, f32 dz, f32 zero) {
 }
 
 } // namespace
+
+void PlayerCutNormal::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02c64378u, this, params);
+
+    void* actor = detail::ptrOf(mActor);
+    detail::writeField<u32>(actor, 0x8dc, detail::readField<u32>(actor, 0x8dc) | 0x08000000u);
+    actor = detail::ptrOf(mActor);
+    detail::writeField<u32>(actor, 0x8dc, detail::readField<u32>(actor, 0x8dc) | 0x10000000u);
+    actor = detail::ptrOf(mActor);
+    detail::writeField<u32>(actor, 0x8e0, detail::readField<u32>(actor, 0x8e0) | 0x40u);
+    actor = detail::ptrOf(mActor);
+    detail::writeField<u32>(actor, 0x8e0, detail::readField<u32>(actor, 0x8e0) | 0x02000000u);
+    actor = detail::ptrOf(mActor);
+    detail::writeField<u32>(actor, 0x8e4, detail::readField<u32>(actor, 0x8e4) | 0x80000000u);
+
+    actor = detail::ptrOf(mActor);
+    if (detail::readField<u32>(actor, 0x16dc) == 0x54u) {
+        if (botw::abi::call<u32>(0x02d353e0u, actor) != 0u ||
+            botw::abi::call<u32>(0x02d43414u, actor) != 0u) {
+            botw::abi::call<void>(0x03073758u,
+                                  detail::readField<u32>(detail::ptrOf(mActor), 0x16dc));
+        }
+    }
+
+    const u32 zero_bits = detail::readGlobal<u32>(0x101cae10u);
+    const f32 zero_f = detail::readGlobal<f32>(0x101cae10u);
+    const u32 one_bits = detail::readGlobal<u32>(0x101cae14u);
+    auto finish_enter = [&]() {
+        void* actor_ptr = detail::ptrOf(mActor);
+        detail::writeField<u32>(actor_ptr, 0x12d4, zero_bits);
+        detail::writeField<u32>(actor_ptr, 0x12d8, detail::readGlobal<u32>(0x101cae04u));
+        detail::writeField<u32>(actor_ptr, 0x12dc, zero_bits);
+        void* actor_after = detail::ptrOf(mActor);
+        const s32 next_idx = detail::readField<s32>(actor_after, 0x19b8) - 1;
+        botw::abi::call<void>(0x02c72104u, this, static_cast<u32>(next_idx));
+    };
+    actor = detail::ptrOf(mActor);
+    detail::writeField<u32>(actor, 0x1ae4, zero_bits);
+    detail::writeField<u32>(actor, 0x1ae8, zero_bits);
+
+    actor = detail::ptrOf(mActor);
+    if (detail::readField<s32>(actor, 0x914) != 1) {
+        if ((detail::readField<u32>(actor, 0x844) & 0x00004000u) != 0u) {
+            detail::writeField<u8>(actor, 0x12a8, static_cast<u8>(1u));
+            detail::writeField<u8>(detail::ptrOf(mActor), 0x12a9, static_cast<u8>(0u));
+            actor = detail::ptrOf(mActor);
+            detail::writeField<u32>(actor, 0x12c8, detail::readField<u32>(actor, 0x1ba0));
+            detail::writeField<u32>(actor, 0x12d0, detail::readField<u32>(actor, 0x1ba8));
+            detail::writeField<u32>(actor, 0x12cc, detail::readField<u32>(actor, 0x1ba4));
+
+            actor = detail::ptrOf(mActor);
+            const u32 frame_bits = detail::readField<u32>(detail::ptrOf(mSwordSearchFrame_s), 0x0);
+            detail::writeField<u32>(actor, 0x1304, one_bits);
+            detail::writeField<u32>(actor, 0x1300, frame_bits);
+            detail::writeField<u32>(actor, 0x12fc, frame_bits);
+
+            const f32 angle_scale = detail::readGlobal<f32>(0x101cae44u);
+            const f32 angle_deg = detail::readField<f32>(detail::ptrOf(mSwordSearchAngle_s), 0x0);
+            const u64 conv =
+                botw::abi::call<u64>(0x0421184cu, static_cast<f64>(angle_deg * angle_scale));
+            actor = detail::ptrOf(mActor);
+            detail::writeField<u32>(actor, 0x12ec, static_cast<u32>(conv));
+
+            actor = detail::ptrOf(mActor);
+            botw::GuestLocal<sead::Vector3f> delta{};
+            delta->x =
+                detail::readField<f32>(actor, 0x12c8) - detail::readField<f32>(actor, 0x1238);
+            delta->y =
+                detail::readField<f32>(actor, 0x12cc) - detail::readField<f32>(actor, 0x123c);
+            delta->z =
+                detail::readField<f32>(actor, 0x12d0) - detail::readField<f32>(actor, 0x1240);
+            const f32 dist = botw::abi::call<f32>(0x03c6fcf0u, delta.ptr());
+            botw::abi::call<void>(0x03713060u, detail::readPtr(detail::ptrOf(mActor), 0x394), 0x10u,
+                                  0u, dist);
+            detail::writeField<u8>(detail::ptrOf(mActor), 0x12aa, static_cast<u8>(0u));
+        } else {
+            detail::writeField<u8>(actor, 0x12a8, static_cast<u8>(0u));
+            detail::writeField<u8>(detail::ptrOf(mActor), 0x12a9, static_cast<u8>(0u));
+            botw::abi::call<void>(0x03713060u, detail::readPtr(detail::ptrOf(mActor), 0x394), 0x10u,
+                                  0u, zero_f);
+            detail::writeField<u8>(detail::ptrOf(mActor), 0x12aa, static_cast<u8>(0u));
+        }
+        finish_enter();
+        return;
+    }
+
+    detail::writeField<u8>(actor, 0x12a8, static_cast<u8>(0u));
+    actor = detail::ptrOf(mActor);
+    const f32 search_thresh = detail::readGlobal<f32>(0x101cae40u);
+    bool set_12a9 = false;
+    if (detail::readField<f32>(actor, 0x1ac4) > search_thresh) {
+        if (botw::abi::call<u32>(0x02de4280u, detail::readPtr(actor, 0x1298), 0xdu) == 0u ||
+            detail::vcallAt<u32>(actor, 0xe8, 0x654) != 0u ||
+            ((detail::readField<u32>(actor, 0x840) >> 13u) & 1u) != 0u ||
+            detail::vcallAt<u32>(actor, 0xe8, 0x594) != 0u) {
+            set_12a9 = true;
+            detail::writeField<u8>(detail::ptrOf(mActor), 0x12a9, static_cast<u8>(1u));
+            actor = detail::ptrOf(mActor);
+            detail::writeField<u32>(actor, 0x12f0, detail::readField<u32>(actor, 0x16a0));
+        }
+    }
+    if (!set_12a9) {
+        detail::writeField<u8>(detail::ptrOf(mActor), 0x12a9, static_cast<u8>(0u));
+    }
+    actor = detail::ptrOf(mActor);
+    detail::writeField<u8>(actor, 0x12aa,
+                           static_cast<u8>(detail::readField<u32>(actor, 0x19b0) == 2u ? 1u : 0u));
+
+    void* target_mgr = detail::readGlobalPtr(0x1046ce48u);
+    if (botw::abi::call<u32>(0x031726fcu, target_mgr, 2u) != 0u) {
+        botw::abi::call<void>(0x03713060u, detail::readPtr(detail::ptrOf(mActor), 0x394), 0x10u, 0u,
+                              zero_f);
+        finish_enter();
+        return;
+    }
+
+    botw::GuestLocal<CutNormalLinkBuf> target_link{};
+    actor = detail::ptrOf(mActor);
+    if (detail::readField<u8>(actor, 0x900) != 0u ||
+        !(detail::readField<f32>(actor, 0x1ac4) > search_thresh)) {
+        botw::abi::call<void>(0x031727e4u, detail::readGlobalPtr(0x1046ce48u), 2u, 0u,
+                              target_link.ptr());
+        detail::writeField<u8>(detail::ptrOf(mActor), 0x12a8, static_cast<u8>(1u));
+        const void* pos_src = botw::abi::call<const void*>(0x030e425cu, target_link.ptr());
+        actor = detail::ptrOf(mActor);
+        detail::writeField<u32>(actor, 0x12c8, detail::readField<u32>(pos_src, 0x00));
+        detail::writeField<u32>(actor, 0x12cc, detail::readField<u32>(pos_src, 0x04));
+        detail::writeField<u32>(actor, 0x12d0, detail::readField<u32>(pos_src, 0x08));
+    } else {
+        const s32 count = botw::abi::call<s32>(0x031728f8u, detail::readGlobalPtr(0x1046ce48u), 2u);
+        const u32 angle_mask = detail::readGlobal<u32>(0x1031c9f4u);
+        for (s32 i = 0; i < count; ++i) {
+            actor = detail::ptrOf(mActor);
+            if (detail::readField<u8>(actor, 0x12a8) == 0u) {
+                botw::abi::call<void>(0x031727e4u, detail::readGlobalPtr(0x1046ce48u), 2u,
+                                      static_cast<u32>(i), target_link.ptr());
+                const void* target_mtx =
+                    botw::abi::call<const void*>(0x030e3a9cu, target_link.ptr());
+                actor = detail::ptrOf(mActor);
+                const f32 dx = detail::readField<f32>(target_mtx, 0x0c) -
+                               detail::readField<f32>(actor, 0x1238);
+                const f32 dz = detail::readField<f32>(target_mtx, 0x2c) -
+                               detail::readField<f32>(actor, 0x1240);
+                const u32 target_angle = calcTargetAngle2D(dx, dz, zero_f);
+                actor = detail::ptrOf(mActor);
+                const u32 actor_angle = detail::readField<u32>(actor, 0x16a0);
+                const u32 masked_diff = (target_angle - actor_angle) & angle_mask;
+                const s64 abs_diff = botw::abi::call<s64>(
+                    0x037cd5bcu, static_cast<s64>(static_cast<u64>(masked_diff)));
+                if (abs_diff < 0x40000000LL) {
+                    detail::writeField<u8>(detail::ptrOf(mActor), 0x12a8, static_cast<u8>(1u));
+                    detail::writeField<u8>(detail::ptrOf(mActor), 0x12a9, static_cast<u8>(0u));
+                }
+            }
+        }
+
+        actor = detail::ptrOf(mActor);
+        if (detail::readField<u8>(actor, 0x12a8) == 0u) {
+            botw::abi::call<void>(0x03713060u, detail::readPtr(actor, 0x394), 0x10u, 0u, zero_f);
+            botw::abi::call<void>(0x031f9d70u, target_link.ptr(), 2u);
+            finish_enter();
+            return;
+        }
+        const void* pos_src = botw::abi::call<const void*>(0x030e425cu, target_link.ptr());
+        actor = detail::ptrOf(mActor);
+        detail::writeField<u32>(actor, 0x12c8, detail::readField<u32>(pos_src, 0x00));
+        detail::writeField<u32>(actor, 0x12cc, detail::readField<u32>(pos_src, 0x04));
+        detail::writeField<u32>(actor, 0x12d0, detail::readField<u32>(pos_src, 0x08));
+    }
+
+    actor = detail::ptrOf(mActor);
+    const u32 frame_bits = detail::readField<u32>(detail::ptrOf(mSwordSearchFrame_s), 0x0);
+    detail::writeField<u32>(actor, 0x1304, one_bits);
+    detail::writeField<u32>(actor, 0x1300, frame_bits);
+    detail::writeField<u32>(actor, 0x12fc, frame_bits);
+
+    const f32 angle_scale = detail::readGlobal<f32>(0x101cae44u);
+    const f32 angle_deg = detail::readField<f32>(detail::ptrOf(mSwordSearchAngle_s), 0x0);
+    const u64 conv = botw::abi::call<u64>(0x0421184cu, static_cast<f64>(angle_deg * angle_scale));
+    actor = detail::ptrOf(mActor);
+    detail::writeField<u32>(actor, 0x12ec, static_cast<u32>(conv));
+
+    actor = detail::ptrOf(mActor);
+    botw::GuestLocal<sead::Vector3f> diff{};
+    diff->x = detail::readField<f32>(actor, 0x12c8) - detail::readField<f32>(actor, 0x1238);
+    diff->y = detail::readField<f32>(actor, 0x12cc) - detail::readField<f32>(actor, 0x123c);
+    diff->z = detail::readField<f32>(actor, 0x12d0) - detail::readField<f32>(actor, 0x1240);
+
+    const f32 base_dist = botw::abi::call<f32>(0x030e27d8u, target_link.ptr());
+    const f32 dist = botw::abi::call<f32>(0x03c6fcf0u, diff.ptr());
+    const f32 half = detail::readGlobal<f32>(0x101cae48u);
+    const f32 three = detail::readGlobal<f32>(0x101cae4cu);
+    const f32 dx = static_cast<f32>(diff->x);
+    const f32 dy = static_cast<f32>(diff->y);
+    const f32 dz = static_cast<f32>(diff->z);
+    const f32 sq_len = std::fmaf(dy, dy, dx * dx) + dz * dz;
+    if (sq_len > zero_f) {
+        const f32 inv = invSqrtCutNormal(sq_len, half, three);
+        diff->x = dx * inv;
+        diff->y = dy * inv;
+        diff->z = dz * inv;
+    }
+
+    const f32 nx = static_cast<f32>(diff->x);
+    const f32 ny = static_cast<f32>(diff->y);
+    const f32 nz = static_cast<f32>(diff->z);
+    const f32 xz_sq = nx * nx + nz * nz;
+    const f32 horiz =
+        (xz_sq > zero_f) ? (invSqrtCutNormal(xz_sq, half, three) * xz_sq) : (zero_f * xz_sq);
+    const f32 pitch = botw::abi::call<f32>(0x04210e90u, ny, horiz);
+    const f32 cos_pitch = botw::abi::call<f32>(0x04210d48u, pitch);
+    const f32 total_dist = dist + (base_dist / cos_pitch);
+
+    botw::abi::call<void>(0x03713060u, detail::readPtr(detail::ptrOf(mActor), 0x394), 0x10u, 0u,
+                          total_dist);
+    botw::abi::call<void>(0x031f9d70u, target_link.ptr(), 2u);
+    finish_enter();
+}
 
 void PlayerCutNormal::calc_() {
     botw::abi::call<void>(0x02da4a04u, detail::ptrOf(mActor));
@@ -237,6 +474,7 @@ bool PlayerCutNormal::isChangeable() const {
     return (val_1) != 0;
 }
 
+BOTW_EXPORT(0x02c7244c, &PlayerCutNormal::enter_);
 BOTW_EXPORT(0x02c72de4, &PlayerCutNormal::calc_);
 BOTW_EXPORT(0x02c73b5c, &PlayerCutNormal::isChangeable);
 BOTW_EXPORT(0x02c73530, &PlayerCutNormal::loadParams_);

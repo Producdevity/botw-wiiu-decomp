@@ -11,6 +11,7 @@ class MoveMainRidigBody : public ksys::act::ai::Action {
     bool isFinished() const;
     bool init_(sead::Heap* heap);
     void leave_();
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

@@ -12,6 +12,7 @@ class EnemyNoticeTerror : public ksys::act::ai::Ai {
 
     bool init_(sead::Heap* heap);
     void leave_();
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

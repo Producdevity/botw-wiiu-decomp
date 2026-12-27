@@ -8,6 +8,7 @@ namespace uking::ai {
 class IceMakerBlock : public ksys::act::ai::Ai {
   public:
     static IceMakerBlock* construct(IceMakerBlock* self, const InitArg* arg);
+    void calc_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class WizzrobeWeatherMagic : public ksys::act::ai::Ai {
   public:
+    void calc_();
     void leave_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

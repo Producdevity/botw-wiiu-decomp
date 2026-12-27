@@ -9,6 +9,7 @@ class DominoRoot : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     void loadParams_();
 
@@ -21,6 +22,10 @@ class DominoRoot : public ksys::act::ai::Ai {
     gptr<const be<bool>> mIsIgnoreWater_s{};
     gptr<const be<bool>> mIsBreakable_m{};
     gptr<const be<bool>> mEnableToEmitSpEffect_m{};
+    be<f32> mCheckHeight{};
+    be<s32> mCooldown{};
+    u8 mEffectEmitted{};
+    BOTW_PAD(0x49, 0x03);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DominoRoot, mPointVelTh_s, 0x20);
@@ -31,8 +36,11 @@ class DominoRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(DominoRoot, mIsIgnoreWater_s, 0x34);
         BOTW_CHECK_OFFSET(DominoRoot, mIsBreakable_m, 0x38);
         BOTW_CHECK_OFFSET(DominoRoot, mEnableToEmitSpEffect_m, 0x3c);
+        BOTW_CHECK_OFFSET(DominoRoot, mCheckHeight, 0x40);
+        BOTW_CHECK_OFFSET(DominoRoot, mCooldown, 0x44);
+        BOTW_CHECK_OFFSET(DominoRoot, mEffectEmitted, 0x48);
     }
 };
-BOTW_CHECK_SIZE(DominoRoot, 0x40);
+BOTW_CHECK_SIZE(DominoRoot, 0x4c);
 
 } // namespace uking::ai

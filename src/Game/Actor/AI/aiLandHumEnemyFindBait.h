@@ -8,6 +8,7 @@ namespace uking::ai {
 class LandHumEnemyFindBait : public ksys::act::ai::Ai {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void loadParams_();
 
     bool isChangeable() const;

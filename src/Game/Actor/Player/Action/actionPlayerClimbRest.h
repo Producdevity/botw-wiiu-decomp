@@ -10,6 +10,7 @@ class PlayerClimbRest : public ksys::act::ai::Action {
     bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
+    void calc_();
     void leave_();
     void loadParams_();
 

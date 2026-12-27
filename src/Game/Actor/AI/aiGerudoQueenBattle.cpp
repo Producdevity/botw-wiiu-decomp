@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGerudoQueenBattle.h"
 
+#include <cmath>
+
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
@@ -38,6 +40,13 @@ void copyMatrix34fIdent(void* base, s32 offset) {
 void fillVec3(void* base, s32 offset, u32 val) {
     for (s32 i = 0; i < 3; ++i)
         detail::writeField<u32>(base, offset + i * 4, val);
+}
+
+f32 invSqrtWithConstants(f32 x, f32 half_const, f32 three_const) {
+    const f64 estimate = 1.0 / std::sqrt(static_cast<f64>(x));
+    const f32 estimate_squared = static_cast<f32>(estimate * estimate);
+    const f32 half_estimate = static_cast<f32>(estimate * static_cast<f64>(half_const));
+    return std::fmaf(-estimate_squared, x, three_const) * half_estimate;
 }
 
 } // namespace
@@ -242,11 +251,243 @@ void GerudoQueenBattle::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x031f9d70u, handle.ptr(), 2u);
 }
 
+void GerudoQueenBattle::calc_() {
+    botw::abi::call<void>(0x0264f5bcu, this);
+
+    if (botw::abi::call<u32>(0x0378da88u, detail::fieldPtr(this, 0x38)) == 0u) {
+        void* boss_mgr = detail::readGlobalPtr(0x1047c244u);
+        if (boss_mgr == nullptr || botw::abi::call<u32>(0x0264ed54u, this, boss_mgr) == 0u)
+            return;
+    }
+
+    if (botw::abi::call<u32>(0x0378da88u, detail::fieldPtr(this, 0x44)) == 0u) {
+        if (void* boss_mgr = detail::readGlobalPtr(0x1047c244u))
+            botw::abi::call<void>(0x0264f170u, this, boss_mgr);
+    }
+
+    if (detail::readField<u8>(this, 0x55) != 0u) {
+        const u32 target_valid = botw::abi::call<u32>(0x0378db34u, detail::fieldPtr(this, 0x38));
+        void* tether = detail::readPtr(this, 0x50);
+        if (target_valid == 0u || detail::readField<u32>(tether, 0x18) == 0u) {
+            botw::abi::call<void>(0x03364334u, tether);
+            detail::writeField<u8>(this, 0x55, 0u);
+            return;
+        }
+    }
+
+    if (detail::readField<u8>(this, 0x54) == 0u) {
+        detail::writeField<u8>(this, 0x54, 1u);
+        void* actor = detail::ptrOf(mActor);
+        if (botw::abi::call<void*>(0x0378af4cu, actor) != nullptr)
+            return;
+
+        botw::GuestLocal<ActorAcquireHandle> handle;
+        handle->flag0 = 0u;
+        handle->ptr4 = 0u;
+        handle->flag8 = 0u;
+        if (detail::readField<s32>(this, 0x30) == -1) {
+            botw::abi::call<void*>(0x031f9dc0u, handle.ptr(), nullptr);
+        } else {
+            void* link_mgr = detail::readPtr(this, 0x2c);
+            void* lock = botw::abi::call<void*>(0x0378d87cu, link_mgr);
+            void* target = botw::abi::call<void*>(0x0378d8dcu, detail::readPtr(this, 0x2c),
+                                                  detail::readField<u32>(this, 0x30),
+                                                  detail::readField<u8>(this, 0x34));
+            if (target != nullptr) {
+                void* casted = dynamicCast<ActorTypeNode>(target, 0xe8u);
+                botw::abi::call<void*>(0x031f9dc0u, handle.ptr(), casted);
+            }
+            if (lock != nullptr)
+                botw::abi::call<void>(0x030bb69cu, lock);
+        }
+        botw::abi::call<void>(0x030e5958u, handle.ptr(), detail::ptrOf(mActor), 0u);
+        botw::abi::call<void>(0x031f9d70u, handle.ptr(), 2u);
+        return;
+    }
+
+    if (detail::readField<u8>(this, 0x55) == 0u) {
+        detail::writeField<u8>(this, 0x55, 1u);
+        botw::abi::call<void>(0x03363d20u, detail::readPtr(this, 0x50));
+    }
+    botw::abi::call<void>(0x033637f8u, detail::readPtr(this, 0x50),
+                          detail::readPtr(detail::ptrOf(mActor), 0x394), 1u);
+
+    void* phys = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    const f32 k_zero = detail::readGlobal<f32>(0x10100020u);
+    if (phys != nullptr) {
+        botw::GuestLocal<LocalStorage<0x30u>> target_mtx;
+        botw::abi::call<void>(0x03488a30u, detail::readPtr(detail::readPtr(this, 0x50), 0x08),
+                              target_mtx.ptr());
+        const f32 blend_t = detail::readField<f32>(this, 0xb8);
+        const f32 k_one = detail::readGlobal<f32>(0x1010001cu);
+        if (blend_t < k_one) {
+            botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0xb8));
+            const f32 updated_t = detail::readField<f32>(this, 0xb8);
+            botw::abi::call<void>(0x02054accu, detail::fieldPtr(this, 0x58),
+                                  detail::fieldPtr(this, 0x88), target_mtx.ptr(), updated_t);
+            const f32 base_x = detail::readField<f32>(this, 0x94);
+            const f32 base_y = detail::readField<f32>(this, 0xa4);
+            const f32 base_z = detail::readField<f32>(this, 0xb4);
+            const f32 dst_x = detail::readField<f32>(target_mtx.ptr(), 0x0c);
+            const f32 dst_y = detail::readField<f32>(target_mtx.ptr(), 0x1c);
+            const f32 dst_z = detail::readField<f32>(target_mtx.ptr(), 0x2c);
+            detail::writeField<f32>(this, 0x64, std::fmaf(dst_x - base_x, updated_t, base_x));
+            detail::writeField<f32>(this, 0x74, std::fmaf(dst_y - base_y, updated_t, base_y));
+            detail::writeField<f32>(this, 0x84, std::fmaf(dst_z - base_z, updated_t, base_z));
+        } else {
+            botw::abi::call<void>(0x03c6fe5cu, target_mtx.ptr(), detail::fieldPtr(this, 0x58));
+        }
+        botw::abi::call<void>(0x0344b07cu, phys, detail::fieldPtr(this, 0x58));
+
+        botw::GuestLocal<sead::Vector3f> dir_out;
+        botw::abi::call<void>(0x0344a890u, phys, dir_out.ptr());
+        const u32 dir_x_bits = detail::readField<u32>(dir_out.ptr(), 0x0);
+        const u32 dir_z_bits = detail::readField<u32>(dir_out.ptr(), 0x8);
+        const f32 target_yaw = botw::abi::call<f32>(0x04210e90u, detail::bitsToFloat(dir_x_bits),
+                                                    detail::bitsToFloat(dir_z_bits));
+
+        const f32 k_half = detail::readGlobal<f32>(0x10100028u);
+        const f32 k_three = detail::readGlobal<f32>(0x1010002cu);
+        void* actor_front_src = detail::ptrOf(mActor);
+        f32 fx = detail::readField<f32>(actor_front_src, 0x200);
+        f32 fy = detail::readField<f32>(actor_front_src, 0x210);
+        f32 fz = detail::readField<f32>(actor_front_src, 0x220);
+        const f32 front_sq_len = std::fmaf(fz, fz, std::fmaf(fx, fx, fy * fy));
+        if (front_sq_len > k_zero) {
+            const f32 inv_front = invSqrtWithConstants(front_sq_len, k_half, k_three);
+            fx *= inv_front;
+            fy *= inv_front;
+            fz *= inv_front;
+        }
+        const f32 horiz_sq_len = std::fmaf(fx, fx, fz * fz);
+        const f32 horiz_check =
+            (horiz_sq_len > k_zero)
+                ? (invSqrtWithConstants(horiz_sq_len, k_half, k_three) * horiz_sq_len)
+                : (k_zero * horiz_sq_len);
+
+        f32 current_yaw = 0.0f;
+        if (horiz_check == k_zero) {
+            void* actor_side_src = detail::ptrOf(mActor);
+            f32 rx = detail::readField<f32>(actor_side_src, 0x1fc);
+            f32 ry = detail::readField<f32>(actor_side_src, 0x20c);
+            f32 rz = detail::readField<f32>(actor_side_src, 0x21c);
+            const f32 side_sq_len = std::fmaf(rz, rz, std::fmaf(rx, rx, ry * ry));
+            if (side_sq_len > k_zero) {
+                const f32 inv_side = invSqrtWithConstants(side_sq_len, k_half, k_three);
+                rx *= inv_side;
+                ry *= inv_side;
+                rz *= inv_side;
+            }
+            current_yaw = botw::abi::call<f32>(0x04210e90u, rx, rz);
+        } else {
+            current_yaw = botw::abi::call<f32>(0x04210e90u, fx, fz);
+        }
+        const f32 yaw_scale = detail::readGlobal<f32>(0x101000e4u);
+        const f32 yaw_delta = (target_yaw - current_yaw) * yaw_scale;
+        botw::abi::call<void>(0x03713060u, detail::readPtr(detail::ptrOf(mActor), 0x394), 9u, 0u,
+                              yaw_delta);
+    }
+
+    const u32 timer_reset_bits = detail::readGlobal<u32>(0x101000e8u);
+    const u32 neg_one_bits = detail::readGlobal<u32>(0x101000b4u);
+    if (detail::readField<u8>(this, 0xc4) != 0u) {
+        const u32 cmd = detail::readField<u32>(this, 0xc8);
+        detail::writeField<u8>(this, 0xc4, 0u);
+        if (cmd >= 0x08000086u && cmd <= 0x0800008cu) {
+            const u32 table_entry = detail::readGlobal<u32>(0x10100100u + (cmd - 0x08000086u) * 4u);
+            aiChangeChildRaw(this, detail::globalPtr<const char>(table_entry), nullptr);
+        }
+        detail::writeField<u32>(this, 0xd0, timer_reset_bits);
+        detail::writeField<u32>(this, 0xcc, timer_reset_bits);
+        detail::writeField<u32>(this, 0xd4, neg_one_bits);
+        return;
+    }
+
+    botw::GuestLocal<sead::SafeString> child_key(sead::SafeString::fromGuestAddr(0x101000f8u));
+    if (botw::abi::call<u32>(0x037b82e8u, this, child_key.ptr()) != 1u) {
+        const f32 wait_timer = detail::readField<f32>(this, 0xcc);
+        const f32 wait_limit = detail::readGlobal<f32>(0x101000ecu);
+        if (wait_timer > wait_limit) {
+            botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0xcc));
+        } else {
+            if (botw::abi::call<u32>(0x0264f6f4u, this) == 0u) {
+                botw::abi::call<void>(0x0264f278u, this);
+                return;
+            }
+            aiChangeChildRaw(this, detail::globalPtr<const char>(0x1010011cu), nullptr);
+            detail::writeField<u32>(this, 0xd4, neg_one_bits);
+            detail::writeField<u32>(this, 0xcc, timer_reset_bits);
+            detail::writeField<u32>(this, 0xd0, timer_reset_bits);
+            return;
+        }
+    }
+
+    void* gdm = detail::readGlobalPtr(0x1046d5b0u);
+    if (gdm == nullptr)
+        return;
+
+    bool any_flag_set = false;
+    for (u32 i = 0u; i < 4u; ++i) {
+        const char* prefix_cstr = nullptr;
+        if (auto* prefix_str = detail::globalPtr<sead::SafeString>(0x104d95c4u)) {
+            prefix_str->callAssureTermination();
+            prefix_cstr = prefix_str->cstr();
+        }
+        const u32 suffix_addr = 0x104d95f0u + (i < 4u ? i * 8u : 0u);
+        const char* suffix_cstr = nullptr;
+        if (auto* suffix_str = detail::globalPtr<sead::SafeString>(suffix_addr)) {
+            suffix_str->callAssureTermination();
+            suffix_cstr = suffix_str->cstr();
+        }
+
+        botw::GuestLocal<sead::FixedSafeString<32>> flag_name;
+        botw::abi::call<void>(0x0265064cu, flag_name.ptr(),
+                              detail::globalPtr<const char>(0x101000f0u), prefix_cstr, suffix_cstr);
+        botw::GuestLocal<be<u32>> flag_value;
+        *flag_value = 0u;
+        void* flag_mgr = detail::readPtr(detail::readPtr(gdm, 0x710), 0x0);
+        const u8 flag_mode = detail::readField<u8>(gdm, 0x714);
+        botw::abi::call<void>(0x0320fadcu, flag_mgr, flag_value.ptr(), flag_name.ptr(), flag_mode,
+                              1u);
+        if (static_cast<u32>(*flag_value) != 0u) {
+            any_flag_set = true;
+            break;
+        }
+    }
+    if (!any_flag_set)
+        return;
+
+    botw::GuestLocal<ActorAcquireHandle> player_handle;
+    player_handle->flag8 = 0u;
+    player_handle->flag0 = 0u;
+    player_handle->ptr4 = 0u;
+    botw::abi::call<void>(0x02d41c94u, player_handle.ptr());
+    const u32 player_flag_set = botw::abi::call<u32>(0x02d3e344u, player_handle.ptr());
+    botw::abi::call<void>(0x031f9d70u, player_handle.ptr(), 2u);
+
+    if (player_flag_set == 0u) {
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0xd8));
+        if (botw::abi::call<u32>(0x0379253cu, detail::fieldPtr(this, 0xd8), k_zero) != 0u)
+            botw::abi::call<void>(0x0339a080u, detail::ptrOf(mActor));
+    } else {
+        const f32 retire = static_cast<f32>(*detail::ptrOf(mRetireFrame_s));
+        const f32 cur_retire_timer = detail::readField<f32>(this, 0xd8);
+        if (cur_retire_timer < retire) {
+            const u32 retire_bits = detail::readField<u32>(detail::ptrOf(mRetireFrame_s), 0x0);
+            detail::writeField<u32>(this, 0xdc, retire_bits);
+            detail::writeField<u32>(this, 0xd8, retire_bits);
+            detail::writeField<u32>(this, 0xe0, neg_one_bits);
+        }
+        botw::abi::call<void>(0x0339a0c4u, detail::ptrOf(mActor));
+    }
+}
+
 void GerudoQueenBattle::loadParams_() { getStaticParam(&mRetireFrame_s, "RetireFrame"); }
 
 BOTW_EXPORT(0x0264e2b0, &GerudoQueenBattle::construct);
 BOTW_EXPORT(0x0264e6ac, &GerudoQueenBattle::init_);
 BOTW_EXPORT(0x0264f288, &GerudoQueenBattle::enter_);
+BOTW_EXPORT(0x0264f818, &GerudoQueenBattle::calc_);
 BOTW_EXPORT(0x0265012c, &GerudoQueenBattle::loadParams_);
 BOTW_EXPORT(0x02650ad4, &GerudoQueenBattle::checkDerivedRuntimeTypeInfo);
 

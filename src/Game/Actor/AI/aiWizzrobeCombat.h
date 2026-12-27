@@ -12,6 +12,7 @@ class WizzrobeCombat : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void loadParams_();
 
   protected:
@@ -32,7 +33,7 @@ class WizzrobeCombat : public ksys::act::ai::Ai {
     be<u32> mField58{};
     u8 mPad5c[0x2b4]{};
     be<u32> mField310{};
-    u8 mPad314[4]{};
+    be<s32> mField314{};
     be<u8> mFlag318{};
     be<u8> mFlag319{};
     u8 mPad31a[2]{};
@@ -53,6 +54,7 @@ class WizzrobeCombat : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(WizzrobeCombat, mFlag54, 0x54);
         BOTW_CHECK_OFFSET(WizzrobeCombat, mField58, 0x58);
         BOTW_CHECK_OFFSET(WizzrobeCombat, mField310, 0x310);
+        BOTW_CHECK_OFFSET(WizzrobeCombat, mField314, 0x314);
         BOTW_CHECK_OFFSET(WizzrobeCombat, mFlag318, 0x318);
         BOTW_CHECK_OFFSET(WizzrobeCombat, mFlag319, 0x319);
     }
