@@ -2,6 +2,7 @@
 #include "Game/Actor/Action/actionDragonMoveTo.h"
 
 #include "Game/Actor/Action/actionGuestHelpers.h"
+#include "Game/Actor/Action/actionMath.h"
 
 namespace uking::action {
 
@@ -79,6 +80,34 @@ bool DragonMoveTo::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100344f0u>>(type);
 }
 
+void DragonMoveTo::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::vcallAt<void>(detail::addOffset(this, 0x30), 0x04, 0x1c);
+    const u32 init_f_bits = detail::readGlobal<u32>(0x10034570u);
+    const f32 init_f = detail::bitsToFloat(init_f_bits);
+    botw::abi::call<void>(0x037946f0u, this, detail::readPtr(this, 0x30), 1u, 0u, 0u, init_f);
+    if (detail::readGlobal<u32>(0x104867c4u) == 0u) {
+        detail::writeGlobal<u32>(0x104867c4u, 1u);
+        detail::writeGlobal<u32>(0x104867c0u, 0x10034560u);
+    }
+    void* actor = detail::ptrOf(mActor);
+    if (!actor || detail::vcallAt<u32>(actor, 0xe8, 0x0c, detail::globalPtr(0x104867c0u)) == 0u) {
+        return;
+    }
+    for (u32 i = 0; i < 3u; ++i) {
+        detail::writeField<u32>(&mTargetItems[i], 0x10, init_f_bits);
+        detail::writeField<u8>(&mTargetItems[i], 0x14, 0u);
+    }
+    void* mtx = botw::abi::call<void*>(0x0200fa54u, actor);
+    botw::abi::call<void>(0x03c6fe5cu, mtx, &mMtx90);
+    void* mtx2 = botw::abi::call<void*>(0x0200fa54u, actor);
+    detail::writeField<u32>(this, 0xc0, detail::readField<u32>(mtx2, 0x04));
+    detail::writeField<u32>(this, 0xc4, detail::readField<u32>(mtx2, 0x14));
+    detail::writeField<u32>(this, 0xc8, detail::readField<u32>(mtx2, 0x24));
+    if (botw::abi::call<u32>(0x037966a8u, detail::ptrOf(mActor)) != 0u)
+        mFlags.set(Flag_Changeable);
+}
+
 void DragonMoveTo::leave_() {
     for (s32 i = 0; i < 3; ++i)
         botw::abi::call<void>(0x0383f67cu, &mTargetItems[i]);
@@ -100,6 +129,7 @@ void DragonMoveTo::loadParams_() {
 
 BOTW_EXPORT(0x0216c24c, &DragonMoveTo::construct);
 BOTW_EXPORT(0x0216c3c8, &DragonMoveTo::destroy);
+BOTW_EXPORT(0x0216c5d0, &DragonMoveTo::enter_);
 BOTW_EXPORT(0x0216e5a4, &DragonMoveTo::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0216db7c, &DragonMoveTo::leave_);
 BOTW_EXPORT(0x0216dbe4, &DragonMoveTo::loadParams_);

@@ -10,6 +10,7 @@ class StalEnemyBlownOff : public ksys::act::ai::Action {
     static StalEnemyBlownOff* construct(StalEnemyBlownOff* self, const InitArg* arg);
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void calc_();
     bool handleMessage_(const ksys::Message& message);
     bool isChangeable() const;
     void loadParams_();

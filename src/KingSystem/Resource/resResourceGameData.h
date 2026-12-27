@@ -3,6 +3,7 @@
 
 #include "botw/abi.h"
 #include "botw/types.h"
+#include "prim/seadSafeString.h"
 
 namespace al {
 class ByamlIter;
@@ -16,6 +17,15 @@ namespace ksys::res {
 
 class GameData {
   public:
+    struct DebugData {
+        sead::SafeString save_data_format{};
+        be<s32> data_num{};
+    };
+    BOTW_CHECK_SIZE(DebugData, 0x0c);
+    BOTW_CHECK_OFFSET(DebugData, save_data_format, 0x00);
+    BOTW_CHECK_OFFSET(DebugData, data_num, 0x08);
+
+    static bool loadDebugData(DebugData* data, const al::ByamlIter& iter);
     static bool loadFlagProperties(gdt::FlagProperties* properties, const al::ByamlIter& iter);
 };
 

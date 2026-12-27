@@ -1,6 +1,9 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "KingSystem/Utils/Byaml/Byaml.h"
+#include "KingSystem/Utils/Byaml/ByamlHashIter.h"
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
+#include "botw/globals.h"
 #include "container/seadBuffer.h"
 #include "prim/seadSafeString.h"
 
@@ -33,8 +36,38 @@ class AIClassDef {
     BOTW_CHECK_OFFSET(Data, mField50, 0x50);
     BOTW_CHECK_OFFSET(Data, mRootIter, 0x54);
 
+    struct Def {
+        static constexpr u32 kNumParametersMax = 64;
+
+        union Value {
+            u8 raw[12];
+            gptr<const char> str;
+            be<s32> i;
+            be<u32> bits;
+            be<u32> vec_bits[3];
+        };
+
+        gptr<const char> param_names[kNumParametersMax];
+        u8 param_types[kNumParametersMax];
+        be<s32> num_params;
+        be<s32> calc_timing;
+        be<bool> no_stop;
+        be<bool> trigger_action;
+        be<bool> dynamic_param_child;
+        u8 _14b;
+        Value param_values[kNumParametersMax];
+    };
+    BOTW_CHECK_SIZE(Def, 0x44c);
+    BOTW_CHECK_OFFSET(Def, num_params, 0x140);
+    BOTW_CHECK_OFFSET(Def, calc_timing, 0x144);
+    BOTW_CHECK_OFFSET(Def, no_stop, 0x148);
+    BOTW_CHECK_OFFSET(Def, trigger_action, 0x149);
+    BOTW_CHECK_OFFSET(Def, dynamic_param_child, 0x14a);
+    BOTW_CHECK_OFFSET(Def, param_values, 0x14c);
+
     void init(const sead::SafeString& file_name, sead::Heap* heap);
     bool isSystemQuery(const sead::SafeString& name) const;
+    void doGetDef(Def* def, const al::ByamlIter& iter, s32 type, s32 kind, s32 key_idx) const;
 
     BOTW_PAD(0x00, 0x10);
     gptr<Data> mData;
@@ -270,8 +303,227 @@ bool AIClassDef::Data::load(sead::Heap* heap) {
 #endif
 }
 
+namespace {
+
+#if BOTW_GUEST_LAYOUT
+bool safeStringEqualsGuest(const sead::SafeString& lhs, u32 rhs_addr) {
+    botw::GuestLocal<sead::SafeString> rhs(sead::SafeString::fromGuestAddr(rhs_addr));
+    lhs.callAssureTermination();
+    lhs.callAssureTermination();
+    const char* const lhs_str = lhs.cstr();
+    rhs->callAssureTermination();
+    const char* const rhs_str = rhs->cstr();
+    if (lhs_str == rhs_str)
+        return true;
+    const u8 nul = botw::global_at<u8, 0x10263a00u>();
+    for (s32 i = 0; i <= sead::SafeString::kMaxLength; ++i) {
+        const u8 c1 = static_cast<u8>(lhs_str[i]);
+        const u8 c2 = static_cast<u8>(rhs_str[i]);
+        if (c1 != c2)
+            return false;
+        if (c1 == nul)
+            return true;
+    }
+    return false;
+}
+#endif
+
+} // namespace
+
+void AIClassDef::doGetDef(Def* def, const al::ByamlIter& iter, s32 type, s32 kind,
+                          s32 key_idx) const {
+#if BOTW_GUEST_LAYOUT
+    constexpr u32 kByamlTryGetBoolByKey = 0x0396c6c8u;
+    constexpr u32 kByamlTryGetIntByKey = 0x0396c450u;
+    constexpr u32 kByamlTryGetFloatByKey = 0x0396c600u;
+    constexpr u32 kByamlTryGetIterByKey = 0x0396c2bcu;
+    constexpr u32 kByamlTryGetIterByIndex = 0x0396c904u;
+    constexpr u32 kByamlTryGetFloatByIndex = 0x0396cd04u;
+    constexpr u32 kByamlIterCtor = 0x0396bd98u;
+    constexpr u32 kByamlIterCtorData = 0x0396bec8u;
+    constexpr u32 kByamlDataCtor = 0x0396cf14u;
+    constexpr u32 kByamlHashIterCtor = 0x0396d1f8u;
+    constexpr u32 kKeyTriggerAction = 0x1031b914u;
+    constexpr u32 kKeyDynamicParamChild = 0x1031b924u;
+    constexpr u32 kKeyCalcTiming = 0x1031b950u;
+    constexpr u32 kKeyNoStop = 0x1031b8c8u;
+    constexpr u32 kKeyName = 0x1031b8d0u;
+    constexpr u32 kKeyType = 0x1031b8d8u;
+    constexpr u32 kKeyValue = 0x1031b8a4u;
+    constexpr u32 kEmptyStr = 0x1031b8c4u;
+    constexpr u32 kDefaultFloatAddr = 0x1031b89cu;
+    constexpr u32 kCalcTimingNamesAddr = 0x105802dcu;
+
+    def->trigger_action = false;
+    def->_14b = 0u;
+    def->calc_timing = 0;
+    def->no_stop = false;
+    def->dynamic_param_child = false;
+    def->num_params = 0;
+
+    if (type == 0) {
+        if (kind == 1) {
+            botw::abi::call<bool>(kByamlTryGetBoolByKey, &iter, &def->trigger_action,
+                                  botw::guest_to_host<const char>(kKeyTriggerAction));
+        } else if (kind == 0) {
+            botw::abi::call<bool>(kByamlTryGetBoolByKey, &iter, &def->trigger_action,
+                                  botw::guest_to_host<const char>(kKeyTriggerAction));
+            botw::abi::call<bool>(kByamlTryGetBoolByKey, &iter, &def->dynamic_param_child,
+                                  botw::guest_to_host<const char>(kKeyDynamicParamChild));
+        } else if (kind == 2) {
+            botw::GuestLocal<gptr<const char>> timing_str(nullptr);
+            if (iter.tryGetStringByKey(reinterpret_cast<const char**>(timing_str.ptr()),
+                                       botw::guest_to_host<const char>(kKeyCalcTiming))) {
+                botw::GuestLocal<sead::SafeString> timing(timing_str->get());
+                for (u32 i = 0; i < 3u; ++i) {
+                    const u32 count =
+                        static_cast<u32>(*botw::guest_to_host<const be<u32>>(kCalcTimingNamesAddr));
+                    const u32 buf = static_cast<u32>(
+                        *botw::guest_to_host<const be<u32>>(kCalcTimingNamesAddr + 4u));
+                    const u32 entry_addr = (i < count) ? (buf + i * 4u) : buf;
+                    const u32 cand_addr =
+                        static_cast<u32>(*botw::guest_to_host<const be<u32>>(entry_addr));
+                    if (safeStringEqualsGuest(*timing, cand_addr)) {
+                        def->calc_timing = static_cast<s32>(i);
+                        break;
+                    }
+                }
+            }
+            botw::abi::call<bool>(kByamlTryGetBoolByKey, &iter, &def->no_stop,
+                                  botw::guest_to_host<const char>(kKeyNoStop));
+        }
+    }
+
+    const auto* iter_words = reinterpret_cast<const be<u32>*>(&iter);
+    const u32 root_node = static_cast<u32>(iter_words[1]);
+    if (root_node == 0u)
+        return;
+
+    botw::GuestLocal<al::ByamlHashIter> hash_iter;
+    botw::abi::call<void>(kByamlHashIterCtor, hash_iter.ptr(), root_node);
+    botw::GuestLocal<al::ByamlData> data;
+    botw::abi::call<void>(kByamlDataCtor, data.ptr());
+    if (!hash_iter->getDataByKey(data.ptr(), key_idx))
+        return;
+
+    const u32 iter_data = static_cast<u32>(iter_words[0]);
+    botw::GuestLocal<al::ByamlIter> params_iter;
+    botw::abi::call<void>(kByamlIterCtorData, params_iter.ptr(), iter_data,
+                          iter_data + static_cast<u32>(data->mValue));
+    if (!params_iter->isValid())
+        return;
+
+    const bool load_defaults = (type == 2 || type == 3);
+    const s32 count = params_iter->getSize();
+    const u32 default_float_bits = botw::global_at<be<u32>, kDefaultFloatAddr>();
+    const char* const key_value = botw::guest_to_host<const char>(kKeyValue);
+
+    for (s32 i = 0; i < count; ++i) {
+        botw::GuestLocal<al::ByamlIter> param_iter;
+        botw::abi::call<void>(kByamlIterCtor, param_iter.ptr());
+        if (!botw::abi::call<bool>(kByamlTryGetIterByIndex, params_iter.ptr(), param_iter.ptr(), i))
+            continue;
+
+        const s32 name_idx = static_cast<s32>(def->num_params);
+        if (!param_iter->tryGetStringByKey(
+                reinterpret_cast<const char**>(&def->param_names[name_idx]),
+                botw::guest_to_host<const char>(kKeyName))) {
+            const s32 idx = static_cast<s32>(def->num_params);
+            def->param_names[idx] = nullptr;
+            def->param_types[idx] = 12u;
+            def->num_params = idx + 1;
+            continue;
+        }
+
+        botw::GuestLocal<gptr<const char>> type_str_ptr(nullptr);
+        if (!param_iter->tryGetStringByKey(reinterpret_cast<const char**>(type_str_ptr.ptr()),
+                                           botw::guest_to_host<const char>(kKeyType))) {
+            const s32 idx = static_cast<s32>(def->num_params);
+            def->param_types[idx] = 12u;
+            def->num_params = idx + 1;
+            continue;
+        }
+
+        botw::GuestLocal<sead::SafeString> type_str(type_str_ptr->get());
+        type_str->callAssureTermination();
+
+        const s32 idx = static_cast<s32>(def->num_params);
+        if (safeStringEqualsGuest(*type_str, 0x1031b8a0u)) {
+            def->param_types[idx] = 1u;
+            def->param_values[idx].i = 0;
+            if (load_defaults) {
+                botw::abi::call<bool>(kByamlTryGetIntByKey, param_iter.ptr(),
+                                      &def->param_values[idx], key_value);
+            }
+        } else if (safeStringEqualsGuest(*type_str, 0x1031b8acu) ||
+                   safeStringEqualsGuest(*type_str, 0x1031b8b4u)) {
+            def->param_types[idx] = 2u;
+            def->param_values[idx].bits = default_float_bits;
+            if (load_defaults) {
+                botw::abi::call<bool>(kByamlTryGetFloatByKey, param_iter.ptr(),
+                                      &def->param_values[idx], key_value);
+            }
+        } else if (safeStringEqualsGuest(*type_str, 0x1031b8e0u)) {
+            def->param_types[idx] = 4u;
+            def->param_values[idx].raw[0] = 0u;
+            if (load_defaults) {
+                botw::abi::call<bool>(kByamlTryGetBoolByKey, param_iter.ptr(),
+                                      &def->param_values[idx], key_value);
+            }
+        } else if (safeStringEqualsGuest(*type_str, 0x1031b8e8u) ||
+                   safeStringEqualsGuest(*type_str, 0x1031b8f0u)) {
+            def->param_types[idx] = 3u;
+            botw::GuestLocal<al::ByamlIter> vec_iter;
+            botw::abi::call<void>(kByamlIterCtor, vec_iter.ptr());
+            def->param_values[idx].vec_bits[0] = default_float_bits;
+            def->param_values[idx].vec_bits[1] = default_float_bits;
+            def->param_values[idx].vec_bits[2] = default_float_bits;
+            if (load_defaults && botw::abi::call<bool>(kByamlTryGetIterByKey, param_iter.ptr(),
+                                                       vec_iter.ptr(), key_value)) {
+                botw::abi::call<bool>(kByamlTryGetFloatByIndex, vec_iter.ptr(),
+                                      &def->param_values[idx].vec_bits[0], 0);
+                botw::abi::call<bool>(kByamlTryGetFloatByIndex, vec_iter.ptr(),
+                                      &def->param_values[idx].vec_bits[1], 1);
+                botw::abi::call<bool>(kByamlTryGetFloatByIndex, vec_iter.ptr(),
+                                      &def->param_values[idx].vec_bits[2], 2);
+            }
+        } else if (safeStringEqualsGuest(*type_str, 0x1031b8f8u) ||
+                   safeStringEqualsGuest(*type_str, 0x1031b900u)) {
+            def->param_types[idx] = 0u;
+            def->param_values[idx].str = gptr<const char>::from_raw(kEmptyStr);
+            if (load_defaults) {
+                param_iter->tryGetStringByKey(
+                    reinterpret_cast<const char**>(&def->param_values[idx].str), key_value);
+            }
+        } else if (safeStringEqualsGuest(*type_str, 0x1031b904u)) {
+            def->param_types[idx] = 5u;
+        } else if (safeStringEqualsGuest(*type_str, 0x1031b8bcu)) {
+            def->param_types[idx] = 8u;
+        } else if (safeStringEqualsGuest(*type_str, 0x1031b95cu)) {
+            def->param_types[idx] = 9u;
+        } else if (safeStringEqualsGuest(*type_str, 0x1031b970u)) {
+            def->param_types[idx] = 10u;
+        } else if (safeStringEqualsGuest(*type_str, 0x1031b938u)) {
+            def->param_types[idx] = 6u;
+        } else if (safeStringEqualsGuest(*type_str, 0x1031b90cu)) {
+            def->param_types[idx] = 11u;
+        } else {
+            def->param_types[idx] = 12u;
+        }
+        def->num_params = static_cast<s32>(def->num_params) + 1;
+    }
+#else
+    (void)def;
+    (void)iter;
+    (void)type;
+    (void)kind;
+    (void)key_idx;
+#endif
+}
+
 BOTW_EXPORT(0x037b9f70, &AIClassDef::Data::load);
 BOTW_EXPORT(0x037ba2e8, &AIClassDef::init);
 BOTW_EXPORT(0x037ba510, &AIClassDef::isSystemQuery);
+BOTW_EXPORT(0x037ba63c, &AIClassDef::doGetDef);
 
 } // namespace ksys

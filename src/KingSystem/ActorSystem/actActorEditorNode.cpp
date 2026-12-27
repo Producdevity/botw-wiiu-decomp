@@ -122,7 +122,6 @@ void ActorEditorNode::onAiEnter() {
     if (static_cast<u8>(mIsConnected) != 1u)
         return;
 
-    constexpr u32 kBufferedSafeStringInit = 0x030b0fbcu;
     constexpr u32 kBufferedSafeStringFormat = 0x030b0e10u;
     constexpr u32 kSendEditorMsg = 0x03823df4u;
     constexpr u32 kEditorMgrInstance = 0x1047c448u;
@@ -133,7 +132,7 @@ void ActorEditorNode::onAiEnter() {
     ai_info->mStringTop = ai_info->mBuffer;
     ai_info->mVtable = gptr<const void>::from_raw(0x10263950u);
     ai_info->mBufferSize = 512;
-    botw::abi::call<void>(kBufferedSafeStringInit, ai_info.ptr());
+    ai_info->assureTerminationImpl_();
     ai_info->mBuffer[0] = static_cast<char>(nul);
     ai_info->mVtable = gptr<const void>::from_raw(0x10325b8cu);
 
@@ -148,7 +147,7 @@ void ActorEditorNode::onAiEnter() {
     msg->mStringTop = msg->mBuffer;
     msg->mVtable = gptr<const void>::from_raw(0x10263950u);
     msg->mBufferSize = 768;
-    botw::abi::call<void>(kBufferedSafeStringInit, msg.ptr());
+    msg->assureTerminationImpl_();
     msg->mBuffer[0] = static_cast<char>(nul);
     msg->mVtable = gptr<const void>::from_raw(0x10325bc4u);
 
@@ -167,5 +166,6 @@ void ActorEditorNode::onAiEnter() {
 
 BOTW_EXPORT(0x038404b0, &ActorEditorNode::disconnect);
 BOTW_EXPORT(0x03840640, &ActorEditorNode::connect);
+BOTW_EXPORT(0x03840778, &ActorEditorNode::onAiEnter);
 
 } // namespace ksys::act

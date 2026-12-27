@@ -44,6 +44,35 @@ bool LimitedTimeredActorCreator::checkDerivedRuntimeTypeInfo(
 
 void LimitedTimeredActorCreator::leave_() { botw::abi::tail_call<void>(0x0272e8e0u, this); }
 
+bool LimitedTimeredActorCreator::init_(sead::Heap* heap) {
+    const s32 limit = static_cast<s32>(*detail::ptrOf(mCreateLimit_m));
+    if (limit > 0) {
+        void* alloc_heap = heap;
+        if (alloc_heap == nullptr) {
+            alloc_heap = botw::abi::call<void*>(0x030aa1acu, detail::readGlobalPtr(0x1046c8b0u));
+        }
+        u8* buf = detail::vcallAt<u8*>(alloc_heap, 0x0c, 0x34, static_cast<u32>(limit) << 4, 4);
+        if (buf != nullptr) {
+            for (s32 i = 0; i < limit; ++i) {
+                void* elem = detail::addOffset(buf, i * 0x10);
+                if (elem != nullptr) {
+                    detail::writeGuestPtr(elem, 0x00, 0x1011f644u);
+                    botw::abi::call<void>(0x0378dca0u, detail::addOffset(elem, 0x04));
+                    detail::writeGuestPtr(elem, 0x00, 0x1011f664u);
+                }
+            }
+            detail::writePtr(this, 0x5c, buf);
+            detail::writeField<s32>(this, 0x58, limit);
+        }
+    }
+    const u32 val_44 = detail::readGlobal<u32>(0x1011f6b4u);
+    const u32 val_4c = detail::readGlobal<u32>(0x1011f6bcu);
+    detail::writeField<u32>(this, 0x44, val_44);
+    detail::writeField<u32>(this, 0x4c, val_4c);
+    detail::writeField<u32>(this, 0x48, val_44);
+    return true;
+}
+
 void LimitedTimeredActorCreator::loadParams_() {
     getStaticParam(&mCreateTimer_s, "CreateTimer");
     getStaticParam(&mCreateTimerRand_s, "CreateTimerRand");
@@ -54,6 +83,7 @@ void LimitedTimeredActorCreator::loadParams_() {
 }
 
 BOTW_EXPORT(0x0272e8f0, &LimitedTimeredActorCreator::destroy);
+BOTW_EXPORT(0x0272e9f0, &LimitedTimeredActorCreator::init_);
 BOTW_EXPORT(0x0272f61c, &LimitedTimeredActorCreator::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0272f1b8, &LimitedTimeredActorCreator::leave_);
 BOTW_EXPORT(0x0272f1bc, &LimitedTimeredActorCreator::loadParams_);

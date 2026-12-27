@@ -9,6 +9,7 @@ class PriestBossWalkAttack : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:
@@ -24,6 +25,8 @@ class PriestBossWalkAttack : public ksys::act::ai::Ai {
     gptr<const be<f32>> mAngleNeedTurn_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<void> mPriestBossMetaAIUnit_a{};
+    be<bool> mFlag50{};
+    BOTW_PAD(0x51, 0x03);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PriestBossWalkAttack, mAtDirType_s, 0x20);
@@ -38,8 +41,9 @@ class PriestBossWalkAttack : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PriestBossWalkAttack, mAngleNeedTurn_s, 0x44);
         BOTW_CHECK_OFFSET(PriestBossWalkAttack, mTargetPos_d, 0x48);
         BOTW_CHECK_OFFSET(PriestBossWalkAttack, mPriestBossMetaAIUnit_a, 0x4c);
+        BOTW_CHECK_OFFSET(PriestBossWalkAttack, mFlag50, 0x50);
     }
 };
-BOTW_CHECK_SIZE(PriestBossWalkAttack, 0x50);
+BOTW_CHECK_SIZE(PriestBossWalkAttack, 0x54);
 
 } // namespace uking::ai

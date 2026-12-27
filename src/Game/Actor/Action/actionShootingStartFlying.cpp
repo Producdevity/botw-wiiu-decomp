@@ -1,9 +1,11 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionShootingStartFlying.h"
 
+#include <bit>
 #include <cmath>
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 #include "Game/Actor/Action/actionMath.h"
 #include "math/seadVector.h"
 
@@ -29,6 +31,58 @@ using detail::rsqrtFast;
 }
 
 } // namespace
+
+void ShootingStartFlying::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    const f32 k_zero = detail::readGlobal<f32>(0x1009de0cu);
+    detail::writeField<f32>(this, 0x38, k_zero);
+    detail::writeField<f32>(this, 0x3c, k_zero);
+    detail::writeField<f32>(this, 0x40, k_zero);
+
+    botw::GuestLocal<sead::Vector3f> dir{};
+    botw::abi::call<void>(0x03192054u, dir.ptr());
+    dir->y = k_zero;
+    const f32 dx = static_cast<f32>(dir->x);
+    const f32 dz = static_cast<f32>(dir->z);
+    const f32 len_sq = std::fmaf(dx, dx, dz * dz);
+    const f32 k_half = detail::readGlobal<f32>(0x1009de04u);
+    if (len_sq > k_zero) {
+        const f32 inv = rsqrtFast(len_sq);
+        dir->x = dx * inv;
+        dir->y = static_cast<f32>(dir->y) * inv;
+        dir->z = dz * inv;
+    }
+
+    const f32 min_vel = static_cast<f32>(*detail::ptrOf(mInitialVelocityMin_s));
+    const f32 max_vel = static_cast<f32>(*detail::ptrOf(mInitialVelocityMax_s));
+    const f32 diff = max_vel - min_vel;
+    void* rng = detail::readGlobalPtr(0x1046c948u);
+    const u32 rand_u1 = botw::abi::call<u32>(0x030c499cu, rng);
+    const f32 k_one = detail::readGlobal<f32>(0x1009de08u);
+    const f32 k_scale = detail::readGlobal<f32>(0x1009de44u);
+    const f32 rf1 = std::bit_cast<f32>((rand_u1 >> 9u) | 0x3f800000u) - k_one;
+    const f32 speed = std::fmaf(rf1, diff, min_vel) * k_scale;
+
+    botw::GuestLocal<sead::Vector3f> vel{};
+    vel->x = static_cast<f32>(dir->x) * speed;
+    vel->y = static_cast<f32>(dir->y) * speed;
+    vel->z = static_cast<f32>(dir->z) * speed;
+
+    botw::GuestLocal<detail::LocalStorage<0x30u>> mtx{};
+    detail::copyWords(mtx.ptr(), detail::globalPtr(0x10549864u), 12u);
+
+    const f32 half_range = static_cast<f32>(*detail::ptrOf(mInitialAngleRange_s)) * k_half;
+    const f32 neg_half = -half_range;
+    const f32 range_span = half_range - neg_half;
+    const u32 rand_u2 = botw::abi::call<u32>(0x030c499cu, detail::readGlobalPtr(0x1046c948u));
+    const f32 rf2 = std::bit_cast<f32>((rand_u2 >> 9u) | 0x3f800000u) - k_one;
+    const f32 angle = std::fmaf(rf2, range_span, neg_half);
+
+    botw::abi::call<void>(0x02017804u, mtx.ptr(), detail::globalPtr(0x10549de8u), angle);
+    botw::abi::call<void>(0x03c6fe08u, mtx.ptr(), vel.ptr(), vel.ptr());
+    botw::abi::call<void>(0x03799990u, detail::ptrOf(mActor), vel.ptr(),
+                          detail::globalPtr(0x10549dd0u));
+}
 
 void ShootingStartFlying::calc_() {
     if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u)
@@ -186,6 +240,7 @@ void ShootingStartFlying::loadParams_() {
     getStaticParam(&mGravity_s, "Gravity");
 }
 
+BOTW_EXPORT(0x023b1e54, &ShootingStartFlying::enter_);
 BOTW_EXPORT(0x023b25e0, &ShootingStartFlying::calc_);
 BOTW_EXPORT(0x023b2de0, &ShootingStartFlying::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023b1df8, &ksys::act::ai::ActionBase::destroyActionDefault);

@@ -12,6 +12,7 @@ class AnimalMoveGuidedBase : public ksys::act::ai::Action {
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
+    void calc_();
 
   protected:
     gptr<const be<s32>> mMinUseGear_s{};

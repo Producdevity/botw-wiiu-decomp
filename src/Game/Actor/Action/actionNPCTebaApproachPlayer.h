@@ -12,6 +12,7 @@ class NPCTebaApproachPlayer : public ksys::act::ai::Action {
     bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void calc_();
     void loadParams_();
 
   protected:

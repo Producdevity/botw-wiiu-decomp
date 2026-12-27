@@ -48,6 +48,45 @@ void WizzrobeCombat::destroy(WizzrobeCombat* self, u32 flags) {
 #endif
 }
 
+bool WizzrobeCombat::init_(sead::Heap* heap) {
+    if (botw::global_at<be<u32>, 0x104867bcu>() == 0u) {
+        botw::global_at<be<u32>, 0x104867bcu>() = 1u;
+        botw::global_at<be<u32>, 0x104867b8u>() = 0x10173d00u;
+    }
+
+    auto* actor = rawPtr(mActor);
+    if (actor == nullptr ||
+        virtualCall<u32>(actor, 0xe8u, 0u, botw::global_ptr_at<u8, 0x104867b8u>()) == 0u) {
+        return false;
+    }
+
+    botw::GuestLocal<sead::FixedSafeString<64>> buf(sead::SafeString::NoInitTag{});
+    buf->mStringTop = buf->mBuffer;
+#if BOTW_GUEST_LAYOUT
+    buf->mVtable = gptr<const void>::from_raw(0x10263950u);
+#endif
+    buf->mBufferSize = 0x40;
+    buf->assureTerminationImpl_();
+    buf->mBuffer[0] = static_cast<char>(botw::global_at<u8, 0x10263a00u>());
+#if BOTW_GUEST_LAYOUT
+    buf->mVtable = gptr<const void>::from_raw(0x10173c88u);
+#endif
+
+    for (s32 i = 0; i < static_cast<s32>(*rawPtr(mSummonBufferSize_s)); ++i) {
+        mSummonBufferKey_s.callAssureTermination();
+        botw::abi::call<s32>(0x030b0e10u, buf.ptr(), rodataStr<0x10173d1cu>(""),
+                             rawPtr(mSummonBufferKey_s.mStringTop), i);
+        if (botw::abi::call<u32>(0x03126af4u, &fieldAt<u8>(actor, 0xbf0u), buf.ptr(), heap) == 0u) {
+            return false;
+        }
+    }
+
+    mField310 = 0u;
+    mField58 = 0u;
+    botw::abi::call<void>(0x02980780u, this);
+    return true;
+}
+
 void WizzrobeCombat::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
     mFlag318 = 0u;
@@ -97,6 +136,7 @@ void WizzrobeCombat::loadParams_() {
 }
 
 BOTW_EXPORT(0x029805f4, &WizzrobeCombat::destroy);
+BOTW_EXPORT(0x02980e64, &WizzrobeCombat::init_);
 BOTW_EXPORT(0x029818c4, &WizzrobeCombat::enter_);
 BOTW_EXPORT(0x029837e0, &WizzrobeCombat::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02982dec, &WizzrobeCombat::loadParams_);

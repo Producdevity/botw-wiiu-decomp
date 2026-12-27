@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiWillBallOperated.h"
 
+#include <array>
+
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
@@ -27,6 +29,56 @@ bool WillBallOperated::checkDerivedRuntimeTypeInfo(
 }
 
 bool WillBallOperated::init_(sead::Heap* heap) { return true; }
+
+void WillBallOperated::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    mTimer3c = static_cast<f32>(static_cast<s32>(*rawPtr(mWaitTime_d)));
+    mFlag5c = 0u;
+    botw::abi::call<void>(0x0378da14u, mReceiver40);
+    detail::vcallWithThis<void>(this, 0x60, 0x1c, mReceiver40);
+
+    const u32 cmd = static_cast<u32>(static_cast<s32>(*rawPtr(mCommand_d)));
+    switch (cmd) {
+    case 0:
+        botw::abi::call<void>(0x02977348u, this);
+        break;
+    case 2:
+        botw::abi::call<void>(0x0297740cu, this);
+        break;
+    case 3:
+        botw::abi::call<void>(0x029774fcu, this);
+        break;
+    case 5:
+        botw::abi::call<void>(0x02977610u, this);
+        break;
+    case 6:
+        botw::abi::call<void>(0x029776d4u, this);
+        break;
+    case 7:
+        botw::abi::call<void>(0x02977798u, this);
+        break;
+    case 8:
+        botw::abi::call<void>(0x029777b8u, this);
+        break;
+    default: {
+        void* actor = rawPtr(mActor);
+        botw::GuestLocal<std::array<be<u32>, 3>> pos{};
+        (*pos)[0] = detail::readField<u32>(actor, 0x204);
+        (*pos)[1] = detail::readField<u32>(actor, 0x214);
+        (*pos)[2] = detail::readField<u32>(actor, 0x224);
+        const f32 dist = botw::abi::call<f32>(0x03c6fd44u, rawPtr(mBasePos_d), pos.ptr()->data());
+        if (dist > static_cast<f32>(*rawPtr(mWarpDist_s))) {
+            botw::abi::call<void>(0x029778a8u, this);
+        } else {
+            botw::abi::call<void>(0x02977960u, this);
+        }
+        break;
+    }
+    }
+
+    auto* actor = reinterpret_cast<WillBallActorView*>(rawPtr(mActor));
+    actor->flags364 = static_cast<u32>(actor->flags364) | 0x02000000u;
+}
 
 void WillBallOperated::loadParams_() {
     getDynamicParam(&mWaitTime_d, "WaitTime");
@@ -85,6 +137,7 @@ WillBallOperated* WillBallOperated::construct(WillBallOperated* self, const Init
 BOTW_EXPORT(0x02976f50, &WillBallOperated::construct);
 BOTW_EXPORT(0x02979a08, &WillBallOperated::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x029771f4, &WillBallOperated::init_);
+BOTW_EXPORT(0x02977a18, &WillBallOperated::enter_);
 BOTW_EXPORT(0x02978b64, &WillBallOperated::loadParams_);
 BOTW_EXPORT(0x02979060, &WillBallOperated::handleMessage_);
 

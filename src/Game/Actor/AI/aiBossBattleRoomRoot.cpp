@@ -183,11 +183,44 @@ bool BossBattleRoomRoot::init_(sead::Heap* heap) {
     return true;
 }
 
+void BossBattleRoomRoot::enter_(ksys::act::ai::InlineParamPack* /*params*/) {
+    void* body = detail::ptrOf(mBody);
+    if (body == nullptr)
+        return;
+    void* main_body = detail::ptrOf(mMainBody);
+    if (main_body == nullptr)
+        return;
+
+    botw::abi::call<void>(0x02520d40u, this, 1u);
+    botw::abi::call<void>(0x03488a30u, main_body, detail::addOffset(this, 0x44));
+
+    detail::writeField<u32>(this, 0x13c, detail::readField<u32>(this, 0x60));
+    detail::writeField<u32>(this, 0x170, detail::readGlobal<u32>(0x100d6094u));
+    detail::writeField<u32>(this, 0x15c, 0u);
+    detail::writeField<u32>(this, 0x140, detail::readField<u32>(this, 0x70));
+    detail::writeField<u32>(this, 0x138, detail::readField<u32>(this, 0x50));
+
+    botw::abi::call<void>(0x03485e4cu, body);
+    botw::abi::call<void>(0x03487920u, body);
+    botw::GuestLocal<be<u32>> mode(4u);
+    botw::abi::call<void>(0x0348792cu, body, mode.ptr());
+
+    detail::writeField<u32>(body, 0x50, detail::readField<u32>(body, 0x50) | 0x200u);
+
+    const u32 delay_bits =
+        static_cast<u32>(*reinterpret_cast<const be<u32>*>(detail::ptrOf(mFramesDelayRoll_s)));
+    mIsFirstCalc = 1;
+    detail::writeField<u32>(this, 0x148, delay_bits);
+    detail::writeField<u32>(this, 0x144, delay_bits);
+    detail::writeField<u32>(this, 0x15c, detail::readField<u32>(this, 0x15c) | 0x20u);
+}
+
 BOTW_EXPORT(0x025207c0, &BossBattleRoomRoot::construct);
 BOTW_EXPORT(0x0252366c, &BossBattleRoomRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025232e8, &BossBattleRoomRoot::loadParams_);
 BOTW_EXPORT(0x0252323c, &BossBattleRoomRoot::leave_);
 BOTW_EXPORT(0x0252343c, &BossBattleRoomRoot::handleMessage_);
 BOTW_EXPORT(0x02522014, &BossBattleRoomRoot::init_);
+BOTW_EXPORT(0x02522180, &BossBattleRoomRoot::enter_);
 
 } // namespace uking::ai

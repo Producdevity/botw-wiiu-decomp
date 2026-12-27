@@ -16,6 +16,7 @@ class ForkGanonAscendingCreateManage : public ksys::act::ai::Action {
     bool updateForPreDelete();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     void loadParams_();
 
   protected:
@@ -25,6 +26,7 @@ class ForkGanonAscendingCreateManage : public ksys::act::ai::Action {
     struct Grudge {
         u8 mState[0x44];
     };
+    static_assert(sizeof(Grudge) == 0x44);
 
     sead::Buffer<Grudge> mGrudges{};
     u8 mPad24[0x5c]{};

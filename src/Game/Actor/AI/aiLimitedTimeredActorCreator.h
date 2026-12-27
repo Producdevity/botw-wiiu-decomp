@@ -10,6 +10,7 @@ class LimitedTimeredActorCreator : public ksys::act::ai::Ai {
     static void destroy(LimitedTimeredActorCreator* self, u32 flags);
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
 

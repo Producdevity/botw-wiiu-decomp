@@ -144,6 +144,36 @@ void IgnitedThrown::enter_(ksys::act::ai::InlineParamPack* params) {
     mFlag5d = 1;
 }
 
+void IgnitedThrown::calc_() {
+    if (mFlag38 != 0u) {
+        mFlag38 = 0u;
+    } else if (detail::readBool(*detail::ptrOf(mIsScaling_s))) {
+        void* actor = detail::ptrOf(mActor);
+        const f32 c_cec = detail::readGlobal<f32>(0x10070cecu);
+        const f32 c_cf0 = detail::readGlobal<f32>(0x10070cf0u);
+        for (s32 i = 0; i < 3; ++i) {
+            const u32 mgr = detail::readGlobal<u32>(0x1047c258u);
+            const u32 core = botw::abi::call<u32>(0x020077c4u);
+            const u32 slot = detail::readGlobal<u32>(0x1054aba0u + core * 4u);
+            const u32 entry_addr = mgr + 0xc0u + (slot < 3u ? slot * 4u : 0u);
+            const u32 val_ptr = detail::readGlobal<u32>(entry_addr);
+            const f32 dt = detail::readGlobal<f32>(val_ptr);
+            botw::abi::call<void>(0x02034490u, detail::fieldPtr(actor, 0x274 + i * 4), c_cf0,
+                                  c_cec * dt);
+        }
+    }
+
+    if (mFlag39 != 0u) {
+        if (static_cast<f32>(mTimer) > detail::readGlobal<f32>(0x10070cfcu)) {
+            botw::abi::call<void>(0x037924b4u, &mTimer);
+        } else {
+            botw::abi::call<void>(0x02b74ac8u, detail::ptrOf(mActor));
+        }
+    }
+
+    botw::abi::call<void>(0x022a2b4cu, this);
+}
+
 void IgnitedThrown::leave_() {
     void* actor = detail::ptrOf(mActor);
     botw::abi::call<void>(0x0295163cu, actor);
@@ -209,6 +239,7 @@ BOTW_EXPORT(0x022a3258, &IgnitedThrown::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022a2524, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x022a2704, &IgnitedThrown::init_);
 BOTW_EXPORT(0x022a27fc, &IgnitedThrown::enter_);
+BOTW_EXPORT(0x022a2d80, &IgnitedThrown::calc_);
 BOTW_EXPORT(0x022a2f3c, &IgnitedThrown::leave_);
 BOTW_EXPORT(0x022a301c, &IgnitedThrown::loadParams_);
 

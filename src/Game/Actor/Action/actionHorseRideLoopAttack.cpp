@@ -5,6 +5,27 @@
 
 namespace uking::action {
 
+namespace {
+
+struct HorseRideLoopAttackOffParam {
+    be<u32> field00{};
+    be<u32> field04{};
+    be<f32> field08{};
+    be<f32> field0c{};
+    be<s32> field10{};
+    be<u8> flag14{};
+    u8 pad15[3]{};
+    be<u32> field18{};
+    be<u32> field1c{};
+    be<u32> field20{};
+    be<u32> field24{};
+    be<u8> flag28{};
+    u8 pad29[3]{};
+};
+BOTW_CHECK_SIZE(HorseRideLoopAttackOffParam, 0x2c);
+
+} // namespace
+
 bool HorseRideLoopAttack::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -53,7 +74,60 @@ void HorseRideLoopAttack::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::writeField<f32>(this, 0x38, 0.0f);
 }
 
+void HorseRideLoopAttack::calc_() {
+    botw::abi::call<void>(0x02296ad8u, this);
+    void* actor = detail::ptrOf(mActor);
+    botw::GuestLocal<sead::SafeString> event_name(detail::globalPtr<const char>(0x10263a00u));
+    const u32 active = botw::abi::call<u32>(0x02953430u, actor, event_name.ptr(), 0u, 0u);
+    const f32 k_f = detail::readGlobal<f32>(0x1006e57cu);
+    if (active != 0u) {
+        const bool no_rod = detail::readBool(*detail::ptrOf(mIsNoRodAttack_s));
+        const s32 weapon_idx = static_cast<s32>(*detail::ptrOf(mWeaponIdx_s));
+        if (no_rod) {
+            botw::abi::call<void>(0x0294d2d4u, actor, weapon_idx, 1u, event_name.ptr(), 0u, 1u, k_f,
+                                  k_f);
+        } else {
+            botw::abi::call<void>(0x0294d048u, actor, weapon_idx, 1u, event_name.ptr(), 0u, 1u, 1u,
+                                  0u, 1u, k_f, k_f);
+        }
+    } else if (botw::abi::call<u32>(0x02953484u, actor, 0u, 0u, 0u) != 0u) {
+        const s32 weapon_idx = static_cast<s32>(*detail::ptrOf(mWeaponIdx_s));
+        botw::GuestLocal<HorseRideLoopAttackOffParam> off{};
+        off->field00 = 1u;
+        off->field04 = 0u;
+        off->field08 = k_f;
+        off->field0c = k_f;
+        off->field10 = -1;
+        off->flag14 = 0u;
+        off->field18 = 1u;
+        off->field1c = 1u;
+        off->field20 = 0u;
+        off->field24 = 1u;
+        off->flag28 = 0u;
+        botw::abi::call<void>(0x0294cbccu, actor, weapon_idx, off.ptr());
+    }
+
+    const s32 state = detail::readField<s32>(this, 0x44);
+    if (state == 0) {
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x38));
+        const f32 loop_time = static_cast<f32>(static_cast<s32>(*detail::ptrOf(mLoopAttackTime_s)));
+        const f32 elapsed = detail::readField<f32>(this, 0x38);
+        if (elapsed > loop_time ||
+            (detail::readBool(*detail::ptrOf(mIsFinishByAtHit_s)) &&
+             (botw::abi::call<u32>(0x02c19940u, detail::ptrOf(mActor)) != 0u ||
+              botw::abi::call<u32>(0x02299290u, this) != 0u ||
+              botw::abi::call<u32>(0x02299364u, this) != 0u))) {
+            botw::abi::call<void>(0x02299208u, this);
+        }
+    } else if (state == 1) {
+        if (botw::abi::call<u32>(0x02296aa0u, this) != 0u) {
+            detail::setFinished(this);
+        }
+    }
+}
+
 BOTW_EXPORT(0x02299170, &HorseRideLoopAttack::enter_);
+BOTW_EXPORT(0x02299374, &HorseRideLoopAttack::calc_);
 BOTW_EXPORT(0x0229982c, &HorseRideLoopAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02299118, &ksys::act::ai::ActionBase::destroyBaseDefault<0x02296800u>);
 BOTW_EXPORT(0x0229916c, &HorseRideLoopAttack::init_);

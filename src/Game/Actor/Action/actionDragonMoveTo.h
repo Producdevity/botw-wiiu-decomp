@@ -9,6 +9,7 @@ class DragonMoveTo : public ksys::act::ai::Action {
   public:
     static DragonMoveTo* construct(DragonMoveTo* self, const InitArg* arg);
     static void destroy(DragonMoveTo* self, u32 flags);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

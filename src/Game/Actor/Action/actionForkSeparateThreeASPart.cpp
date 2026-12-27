@@ -35,9 +35,51 @@ void ForkSeparateThreeASPart::loadParams_() {
     getStaticParam(&mSlot2StartNode_s, "Slot2StartNode");
 }
 
+void ForkSeparateThreeASPart::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    auto getPart = [](void* comp, u32 idx) -> void* {
+        const u32 count = detail::readField<u32>(comp, 0x94);
+        u32 addr = detail::readField<u32>(comp, 0x98);
+        if (idx < count)
+            addr += idx * 0x34u;
+        return detail::globalPtr(addr);
+    };
+
+    if (static_cast<s16>(mRootSlot.mIdxA) != -1 && static_cast<s16>(mRootSlot.mIdxB) != -1) {
+        void* as_comp = detail::readPtr(detail::ptrOf(mActor), 0x394);
+        botw::abi::call<void>(0x037114d0u, as_comp, 0u);
+        void* part0 = detail::readPtr(as_comp, 0x98);
+        botw::abi::call<void>(0x03718858u, part0, &mRootSlot, 0u, 1u);
+        for (s32 i = 0; i < 2; ++i) {
+            botw::abi::call<void>(0x03718858u, detail::readPtr(as_comp, 0x98), &mExtraSlots[i], 3u,
+                                  1u);
+        }
+        botw::abi::call<void>(0x03717e4cu, detail::readPtr(as_comp, 0x98), 0u);
+    }
+
+    for (u32 slot_idx = 0; slot_idx < 2u; ++slot_idx) {
+        const u32 part_idx = slot_idx + 1u;
+        void* as_comp = detail::readPtr(detail::ptrOf(mActor), 0x394);
+        botw::abi::call<void>(0x037114d0u, as_comp, part_idx);
+        botw::abi::call<void>(0x03718858u, getPart(as_comp, part_idx), &mRootSlot, 3u, 1u);
+        for (u32 j = 0; j < 2u; ++j) {
+            if (static_cast<s16>(mExtraSlots[j].mIdxA) != -1 &&
+                static_cast<s16>(mExtraSlots[j].mIdxB) != -1) {
+                const u32 mode = (slot_idx == j) ? 0u : 3u;
+                botw::abi::call<void>(0x03718858u, getPart(as_comp, part_idx), &mExtraSlots[j],
+                                      mode, 1u);
+            }
+        }
+        botw::abi::call<void>(0x03717e4cu, getPart(as_comp, part_idx), 0u);
+    }
+
+    mFlags.set(ksys::act::ai::ActionBase::Flag_Changeable);
+}
+
 void ForkSeparateThreeASPart::calc_() {}
 
 BOTW_EXPORT(0x0221bfa8, &ForkSeparateThreeASPart::init_);
+BOTW_EXPORT(0x0221c054, &ForkSeparateThreeASPart::enter_);
 BOTW_EXPORT(0x0221c438, &ForkSeparateThreeASPart::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0221c2c4, &ForkSeparateThreeASPart::loadParams_);
 

@@ -9,6 +9,7 @@ class ItemAmiiboSelectDropTable : public ksys::act::ai::Action {
   public:
     static ItemAmiiboSelectDropTable* construct(ItemAmiiboSelectDropTable* self,
                                                 const InitArg* arg);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();

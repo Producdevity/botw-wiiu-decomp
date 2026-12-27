@@ -74,11 +74,26 @@ void ForkGanonAscendingCreateManage::calc_() {
     botw::abi::tail_call<void>(0x02b864d8u, detail::fieldPtr(this, 0x1c));
 }
 
+void ForkGanonAscendingCreateManage::leave_() {
+#if BOTW_GUEST_LAYOUT
+    u32 it = mGrudges.mBuffer.raw();
+    while (it != mGrudges.mBuffer.raw() + static_cast<u32>(static_cast<s32>(mGrudges.mSize)) *
+                                              static_cast<u32>(sizeof(Grudge))) {
+        botw::abi::call<void>(0x02b86014u, botw::guest_to_host<Grudge>(it));
+        it += static_cast<u32>(sizeof(Grudge));
+    }
+#else
+    for (s32 i = 0; i < mGrudges.size(); ++i)
+        botw::abi::call<void>(0x02b86014u, &mGrudges[static_cast<u32>(i)]);
+#endif
+}
+
 BOTW_EXPORT(0x022070d8, &ForkGanonAscendingCreateManage::construct);
 BOTW_EXPORT(0x02207330, &ForkGanonAscendingCreateManage::init_);
 BOTW_EXPORT(0x02207398, &ForkGanonAscendingCreateManage::calc_);
 BOTW_EXPORT(0x022075e4, &ForkGanonAscendingCreateManage::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02207394, &ForkGanonAscendingCreateManage::enter_);
+BOTW_EXPORT(0x022073a0, &ForkGanonAscendingCreateManage::leave_);
 BOTW_EXPORT(0x0220740c, &ForkGanonAscendingCreateManage::loadParams_);
 
 BOTW_EXPORT(0x022076a0, &ForkGanonAscendingCreateManage::updateForPreDelete);

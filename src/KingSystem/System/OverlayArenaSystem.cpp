@@ -226,21 +226,21 @@ void OverlayArenaSystem::createJpegHeap() {
 void OverlayArenaSystem::createTeraWorkHeap() {
 #if BOTW_GUEST_LAYOUT
     botw::abi::call<void>(kCheckMem);
-    if (!botw::abi::call<void*>(kGetTerrainMgr))
-        return;
-    if (mTeraWorkHeap)
-        return;
-    botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(0x102cf904u));
-    auto* heap = botw::abi::call<sead::Heap*>(kExpHeapTryCreate, 0u, name.ptr(),
-                                              static_cast<sead::Heap*>(mHeap), 4u, 1u, 0u);
-    mTeraWorkHeap = heap;
-    if (!heap)
-        return;
-    void* mgr = botw::abi::call<void*>(kGetTerrainMgr);
-    botw::abi::call<void>(kTerrainMgrSetHeap, mgr, static_cast<sead::Heap*>(mTeraWorkHeap));
-    auto* h = reinterpret_cast<HeapWithVtable*>(static_cast<sead::Heap*>(mTeraWorkHeap));
-    const u32 adjust_fn = *botw::guest_to_host<be<u32>>(h->mVtable.raw() + 0x2cu);
-    botw::abi::call<void>(adjust_fn, h);
+    if (botw::abi::call<void*>(kGetTerrainMgr)) {
+        if (mTeraWorkHeap)
+            return;
+        botw::GuestLocal<sead::SafeString> name(sead::SafeString::fromGuestAddr(0x102cf904u));
+        auto* heap = botw::abi::call<sead::Heap*>(kExpHeapTryCreate, 0u, name.ptr(),
+                                                  static_cast<sead::Heap*>(mHeap), 4u, 1u, 0u);
+        mTeraWorkHeap = heap;
+        if (!heap)
+            return;
+        void* mgr = botw::abi::call<void*>(kGetTerrainMgr);
+        botw::abi::call<void>(kTerrainMgrSetHeap, mgr, static_cast<sead::Heap*>(mTeraWorkHeap));
+        auto* h = reinterpret_cast<HeapWithVtable*>(static_cast<sead::Heap*>(mTeraWorkHeap));
+        const u32 adjust_fn = *botw::guest_to_host<be<u32>>(h->mVtable.raw() + 0x2cu);
+        botw::abi::call<void>(adjust_fn, h);
+    }
     botw::abi::call<void>(kCheckMem);
 #endif
 }
@@ -286,6 +286,7 @@ BOTW_EXPORT(0x034ecf10, &OverlayArenaSystem::createArena);
 BOTW_EXPORT(0x034ed034, &OverlayArenaSystem::createTeraSzsWorkArena);
 BOTW_EXPORT(0x034ed158, &OverlayArenaSystem::createAudioArena);
 BOTW_EXPORT(0x034ed384, &OverlayArenaSystem::createJpegHeap);
+BOTW_EXPORT(0x034ed408, &OverlayArenaSystem::createTeraWorkHeap);
 BOTW_EXPORT(0x034ed4b0, &OverlayArenaSystem::createPlacementTreeHeap);
 BOTW_EXPORT(0x034ed524, &OverlayArenaSystem::createHeaps);
 
