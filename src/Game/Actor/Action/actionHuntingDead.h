@@ -8,6 +8,7 @@ namespace uking::action {
 class HuntingDead : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void calc_();
     void leave_();
     void loadParams_();
 

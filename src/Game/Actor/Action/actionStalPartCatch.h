@@ -9,6 +9,7 @@ class StalPartCatch : public ksys::act::ai::Action {
   public:
     static StalPartCatch* construct(StalPartCatch* self, const InitArg* arg);
     void calc_();
+    void calcPartCatch_();
     bool isFinished() const;
     bool isFailed() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

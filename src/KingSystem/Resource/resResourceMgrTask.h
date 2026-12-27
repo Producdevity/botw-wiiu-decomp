@@ -5,7 +5,9 @@
 #include "botw/types.h"
 
 namespace sead {
+class BufferedSafeString;
 class Heap;
+class SafeString;
 } // namespace sead
 
 namespace ksys::res {
@@ -23,6 +25,9 @@ BOTW_CHECK_OFFSET(ResourceUnitView, mTask3, 0x174);
 
 class ResourceMgrTask {
   public:
+    void* makeResourceLoadingThread(sead::Heap* heap, s32 is_control);
+    bool dropSFromExtensionIfNeeded(const sead::SafeString& path, sead::BufferedSafeString* out,
+                                    s32 ext_pos, const sead::SafeString& ext);
     void systemCalc_();
     void requestDeleteUnit(gptr<ResourceUnitView>* p_unit);
     void requestClearCacheForSync(gptr<ResourceUnitView>* p_unit, bool clear_immediately,
@@ -43,7 +48,11 @@ class ResourceMgrTask {
     u8 mUnitPool[0x20];
     BOTW_PAD(0x2e4, 0x486c4);
     gptr<void> mTexHandleMgr;
+    BOTW_PAD(0x489ac, 0x43fd70);
+    u8 mUncompressedExtensions[0x0c];
+    BOTW_PAD(0x488728, 0x3f0);
 };
+BOTW_CHECK_SIZE(ResourceMgrTask, 0x488b18);
 BOTW_CHECK_OFFSET(ResourceMgrTask, mResourceControlThread, 0xe4);
 BOTW_CHECK_OFFSET(ResourceMgrTask, mResourceMemoryThread, 0xe8);
 BOTW_CHECK_OFFSET(ResourceMgrTask, mTask1, 0x100);
@@ -53,5 +62,6 @@ BOTW_CHECK_OFFSET(ResourceMgrTask, mClearCachesFn, 0x23c);
 BOTW_CHECK_OFFSET(ResourceMgrTask, mUnitDeleteFn, 0x2b4);
 BOTW_CHECK_OFFSET(ResourceMgrTask, mUnitPool, 0x2c4);
 BOTW_CHECK_OFFSET(ResourceMgrTask, mTexHandleMgr, 0x489a8);
+BOTW_CHECK_OFFSET(ResourceMgrTask, mUncompressedExtensions, 0x48871c);
 
 } // namespace ksys::res

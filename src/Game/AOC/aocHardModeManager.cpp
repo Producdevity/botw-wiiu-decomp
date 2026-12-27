@@ -366,6 +366,7 @@ BOTW_EXPORT(0x030f25fc, &safeStringEquals);
 BOTW_EXPORT(0x030fe4bc, &safeStringEquals);
 BOTW_EXPORT(0x0310940c, &safeStringEquals);
 BOTW_EXPORT(0x03148690, &safeStringEquals);
+BOTW_EXPORT(0x03169d70, &HardModeManager::isTestOfStrengthShrine);
 BOTW_EXPORT(0x0316a00c, &HardModeManager::rankUpEnemy);
 BOTW_EXPORT(0x0316bee8, &HardModeManager::shouldApplyMasterModeDamageMultiplier);
 BOTW_EXPORT(0x0316e188, &destroyHardModeSafeString);

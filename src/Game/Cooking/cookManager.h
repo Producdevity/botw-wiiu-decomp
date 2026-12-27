@@ -98,11 +98,14 @@ class CookingMgr {
     };
     BOTW_CHECK_SIZE(BoostArg, 0x02);
 
+    void init(sead::Heap* heap);
+    bool cook(const CookArg& arg, CookItem& cook_item, const BoostArg* boost_arg);
     void cookFail(CookItem& cook_item);
     void cookHandleMonsterExtract(const IngredientArray& ingredients, CookItem& cook_item) const;
     void cookHandleCrit(const IngredientArray& ingredients, CookItem& cook_item) const;
     void cookCalcCritBoost(const IngredientArray& ingredients, CookItem& cook_item,
                            const BoostArg* boost_arg) const;
+    void cookCalcSpiceBoost(const IngredientArray& ingredients, CookItem& cook_item) const;
     void cookCalcItemPrice(const IngredientArray& ingredients, CookItem& cook_item) const;
     void cookCalcIngredientsBoost(const IngredientArray& ingredients, CookItem& cook_item) const;
     void cookCalcRecipeBoost(const al::ByamlIter& recipe_iter, CookItem& cook_item) const;
@@ -133,7 +136,12 @@ class CookingMgr {
 
     struct EffectTreeMap {
         gptr<EffectTreeMapNode> root;
+        gptr<EffectTreeMapNode> free_list;
+        be<u32> alloc_ptr_or_unused;
+        be<s32> size;
+        be<s32> capacity;
     };
+    BOTW_CHECK_SIZE(EffectTreeMap, 0x14);
 
     BOTW_PAD(0x00, 0x10);
     gptr<al::ByamlIter> mConfig;

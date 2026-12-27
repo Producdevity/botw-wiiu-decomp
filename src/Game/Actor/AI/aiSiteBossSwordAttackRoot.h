@@ -9,6 +9,7 @@ class SiteBossSwordAttackRoot : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 

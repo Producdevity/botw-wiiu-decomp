@@ -69,6 +69,78 @@ void StalPartCatch::loadParams_() {
     getStaticParam(&mThirdUniteRotOffset_s, "ThirdUniteRotOffset");
 }
 
+void StalPartCatch::calcPartCatch_() {
+    if (const s32 count = detail::readField<s32>(this, 0x9c); count > 0) {
+        const s32 next = count - 1;
+        detail::writeField<s32>(this, 0x9c, next);
+        if (next == 0) {
+            void* obj = botw::abi::call<void*>(0x02b5bb34u, detail::ptrOf(mActor));
+            botw::abi::call<void>(0x02b5dab8u, obj);
+        }
+    }
+
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u ||
+        detail::vcallAt<u32>(this, 0x0c, 0x24) != 0u) {
+        return;
+    }
+
+    const f32 zero = detail::readGlobal<f32>(0x100a8c00u);
+    const f32 neg_one = detail::readGlobal<f32>(0x100a8c04u);
+    const f32 clamp_min = detail::readGlobal<f32>(0x100a8bf4u);
+    const f32 clamp_max = detail::readGlobal<f32>(0x100a8bf8u);
+
+    const u32 state = detail::readField<u32>(this, 0x7c);
+    u32 finished = 0u;
+    if (state == 0u) {
+        const f32 duration = static_cast<f32>(*detail::ptrOf(mInputWeightTimer_s));
+        detail::writeField<u32>(this, 0x7c, 1u);
+        detail::writeField<f32>(this, 0x78, neg_one);
+        detail::writeField<f32>(this, 0x74, duration);
+        detail::writeField<f32>(this, 0x70, duration);
+        finished = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
+    } else if (state == 1u) {
+        if (detail::readField<f32>(this, 0x70) > zero)
+            botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x70));
+        f32 ratio = detail::readField<f32>(this, 0x70) /
+                    static_cast<f32>(*detail::ptrOf(mInputWeightTimer_s));
+        if (ratio < clamp_min)
+            ratio = clamp_min;
+        else if (ratio > clamp_max)
+            ratio = clamp_max;
+        botw::abi::call<void>(0x023f5e60u, this, static_cast<f32>(clamp_max - ratio));
+        if (!(detail::readField<f32>(this, 0x70) > zero)) {
+            const f32 duration = static_cast<f32>(*detail::ptrOf(mBlendWeightTimer_s));
+            detail::writeField<u32>(this, 0x7c, 2u);
+            detail::writeField<f32>(this, 0x78, neg_one);
+            detail::writeField<f32>(this, 0x74, duration);
+            detail::writeField<f32>(this, 0x70, duration);
+        }
+        finished = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
+    } else if (state == 2u) {
+        if (detail::readField<f32>(this, 0x70) > zero)
+            botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x70));
+        f32 ratio = detail::readField<f32>(this, 0x70) /
+                    static_cast<f32>(*detail::ptrOf(mBlendWeightTimer_s));
+        if (ratio < clamp_min)
+            ratio = clamp_min;
+        else if (ratio > clamp_max)
+            ratio = clamp_max;
+        botw::abi::call<void>(0x023f6340u, this, static_cast<f32>(clamp_max - ratio));
+        if (!(detail::readField<f32>(this, 0x70) > zero)) {
+            botw::abi::call<void>(0x023f56d4u, this, 1u, 0u, 1u);
+            detail::writeField<u32>(this, 0x7c, 3u);
+        }
+        finished = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
+    } else {
+        finished = botw::abi::call<u32>(0x03794838u, this, 0u, 0u);
+    }
+
+    if (finished != 0u) {
+        botw::abi::call<void>(0x023f5db4u, this, clamp_max);
+        setFinished();
+    }
+}
+
 void StalPartCatch::calc_() {
     u32 res_1 = detail::vcallAt<u32>(this, 0xc, 0x2c);
     if (res_1 != 0) {
@@ -118,6 +190,7 @@ bool StalPartCatch::isFailed() const {
 }
 
 BOTW_EXPORT(0x023f533c, &StalPartCatch::construct);
+BOTW_EXPORT(0x023f7174, &StalPartCatch::calcPartCatch_);
 BOTW_EXPORT(0x028fc34c, &StalPartCatch::calc_);
 BOTW_EXPORT(0x028fc78c, &StalPartCatch::isFinished);
 BOTW_EXPORT(0x028fc7f0, &StalPartCatch::isFailed);

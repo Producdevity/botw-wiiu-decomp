@@ -21,6 +21,13 @@ struct ActorAcquireHandle {
     u8 pad9[3]{};
 };
 
+struct GerudoSpawnPack {
+    be<u32> header{};
+    u8 inner[0xc4]{};
+    gptr<const char> tail_str{};
+};
+BOTW_CHECK_SIZE(GerudoSpawnPack, 0xcc);
+
 void copyMatrix34fIdent(void* base, s32 offset) {
     for (u32 i = 0; i < 12u; ++i) {
         detail::writeField<u32>(base, offset + static_cast<s32>(i * 4u),
@@ -78,6 +85,90 @@ bool GerudoQueenBattle::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x1048903cu, 0x1048c1c0u, 0x100fff60u>,
         sead::RuntimeTypeInfo::TypeNode<0x10485ed8u, 0x10486e88u, 0x100ffee8u>,
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ffed8u>>(type);
+}
+
+bool GerudoQueenBattle::init_(sead::Heap* heap) {
+    const u32 global_obj = botw::global_at<be<u32>, 0x104809b8u>();
+    const u32 alloc_res =
+        botw::abi::call<u32>(0x0308e5b4u, ptrFromGuest<void>(global_obj + 0x15cu), heap, 4u);
+    if (alloc_res == 0u) {
+        fieldAt<be<u32>>(this, 0xe4u) = 0u;
+        botw::abi::call<void>(0x02b2c200u, nullptr);
+    } else {
+        const u32 base = alloc_res + static_cast<u32>(botw::global_at<be<u32>, 0x104809b8u>());
+        void* arr = botw::abi::call<void*>(0x0420cb94u, ptrFromGuest<void>(base), 3u, 0x74u,
+                                           0x0312496cu, 0u);
+        fieldAt<gptr<void>>(this, 0xe4u) = arr;
+        botw::abi::call<void>(0x02b2c200u, arr);
+    }
+
+    for (u32 i = 0; i < 3u; ++i) {
+        const u32 elem_addr = static_cast<u32>(fieldAt<be<u32>>(this, 0xe4u)) + i * 0x74u;
+        botw::abi::call<void>(0x0379888cu, rawPtr(mActor), ptrFromGuest<void>(elem_addr), 0u);
+    }
+
+    botw::abi::call<void>(0x02b2c298u, rawPtr(fieldAt<gptr<void>>(rawPtr(mActor), 0x330u)),
+                          rawPtr(fieldAt<gptr<void>>(this, 0xe4u)), 1u);
+    auto& actor_flags = fieldAt<be<u32>>(rawPtr(mActor), 0x364u);
+    actor_flags = static_cast<u32>(actor_flags) | 0x2000u;
+
+    if (botw::abi::call<u32>(0x0294ba8cu) == 0u) {
+        botw::GuestLocal<GerudoSpawnPack> pack;
+        pack->header = 0u;
+        pack->tail_str = rodataStr<0x100fff80u>("");
+        botw::abi::call<void>(0x031f9818u, pack->inner);
+
+        botw::GuestLocal<sead::Vector3f> scale;
+        const u32 scale_xz = botw::global_at<be<u32>, 0x1010001cu>();
+        const u32 scale_y = botw::global_at<be<u32>, 0x1010002cu>();
+        fieldAt<be<u32>>(scale.ptr(), 0x0u) = scale_xz;
+        fieldAt<be<u32>>(scale.ptr(), 0x4u) = scale_y;
+        fieldAt<be<u32>>(scale.ptr(), 0x8u) = scale_xz;
+        botw::GuestLocal<sead::SafeString> key_scale(sead::SafeString::fromGuestAddr(0x10100038u));
+        botw::abi::call<void>(0x031f9870u, pack->inner, scale.ptr(), key_scale.ptr(), 12u, 4u);
+
+        botw::GuestLocal<sead::Vector3f> pos;
+        const void* actor = rawPtr(mActor);
+        fieldAt<be<u32>>(pos.ptr(), 0x0u) = fieldAt<be<u32>>(actor, 0x204u);
+        fieldAt<be<u32>>(pos.ptr(), 0x4u) = fieldAt<be<u32>>(actor, 0x214u);
+        fieldAt<be<u32>>(pos.ptr(), 0x8u) = fieldAt<be<u32>>(actor, 0x224u);
+        botw::GuestLocal<sead::SafeString> key_pos(sead::SafeString::fromGuestAddr(0x1010003bu));
+        botw::abi::call<void>(0x031f9870u, pack->inner, pos.ptr(), key_pos.ptr(), 12u, 4u);
+
+        botw::GuestLocal<sead::SafeString> key_name(sead::SafeString::fromGuestAddr(0x10100034u));
+        botw::GuestLocal<sead::SafeString> actor_name(sead::SafeString::fromGuestAddr(0x10100050u));
+        actor_name->callAssureTermination();
+        const char* const name_str = actor_name->cstr();
+        actor_name->callAssureTermination();
+        const u8 term = botw::global_at<u8, 0x10263a00u>();
+        s32 len = 0;
+        const char* p = actor_name->cstr();
+        while (static_cast<u8>(*p) != term) {
+            ++len;
+            ++p;
+            if (len > 0x80000) {
+                len = 0;
+                break;
+            }
+        }
+        botw::abi::call<void>(0x031f9870u, pack->inner, name_str, key_name.ptr(),
+                              static_cast<u32>(len + 1), 5u);
+
+        void* mgr = rawPtr(botw::global_at<gptr<void>, 0x1047c2b8u>());
+        void* ctx = rawPtr(botw::global_at<gptr<void>, 0x10463f6cu>());
+        void* sub_ctx = rawPtr(fieldAt<gptr<void>>(ctx, 0x10u));
+        void* spawned = botw::abi::call<void*>(0x037b5cb8u, mgr, rodataStr<0x10100040u>(""),
+                                               sub_ctx, pack.ptr(), 1u, 0u);
+        botw::abi::call<void>(0x0378dce8u, &fieldAt<u8>(this, 0x2cu), spawned, 0u);
+        if (botw::abi::call<u32>(0x0378da88u, &fieldAt<u8>(this, 0x2cu)) == 0u) {
+            return false;
+        }
+    }
+
+    void* cloth = botw::abi::call<void*>(0x03362fccu,
+                                         rawPtr(fieldAt<gptr<void>>(rawPtr(mActor), 0x3a0u)), heap);
+    fieldAt<gptr<void>>(this, 0x50u) = cloth;
+    return cloth != nullptr;
 }
 
 void GerudoQueenBattle::enter_(ksys::act::ai::InlineParamPack* params) {
@@ -154,6 +245,7 @@ void GerudoQueenBattle::enter_(ksys::act::ai::InlineParamPack* params) {
 void GerudoQueenBattle::loadParams_() { getStaticParam(&mRetireFrame_s, "RetireFrame"); }
 
 BOTW_EXPORT(0x0264e2b0, &GerudoQueenBattle::construct);
+BOTW_EXPORT(0x0264e6ac, &GerudoQueenBattle::init_);
 BOTW_EXPORT(0x0264f288, &GerudoQueenBattle::enter_);
 BOTW_EXPORT(0x0265012c, &GerudoQueenBattle::loadParams_);
 BOTW_EXPORT(0x02650ad4, &GerudoQueenBattle::checkDerivedRuntimeTypeInfo);

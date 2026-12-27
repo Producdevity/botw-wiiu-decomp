@@ -1,7 +1,11 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Cooking/cookManager.h"
 
+#include "codec/seadHashCRC32.h"
+
+#include <array>
 #include <cmath>
+#include <cstring>
 #include <limits>
 
 namespace uking {
@@ -12,25 +16,63 @@ namespace {
 constexpr u32 kInfoDataInstance = 0x1046ca84u;
 constexpr u32 kInfoDataHasTagByIter = 0x0310e678u;
 constexpr u32 kInfoDataHasTagByName = 0x0310e844u;
+constexpr u32 kByamlCtorEmpty = 0x0396bd98u;
+constexpr u32 kByamlCtorData = 0x0396bdd8u;
+constexpr u32 kByamlTryGetIterByKey = 0x0396c2bcu;
 constexpr u32 kByamlTryGetStringByKey = 0x0396c384u;
 constexpr u32 kByamlTryGetIntByKey = 0x0396c450u;
+constexpr u32 kByamlTryGetUIntByKey = 0x0396c540u;
+constexpr u32 kByamlTryGetFloatByKey = 0x0396c600u;
+constexpr u32 kByamlTryGetIterByIndex = 0x0396c904u;
+constexpr u32 kByamlTryGetIntByIndex = 0x0396cbccu;
+constexpr u32 kByamlTryGetUIntByIndex = 0x0396cc68u;
+constexpr u32 kByamlTryGetFloatByIndex = 0x0396cd04u;
+constexpr u32 kByamlGetSize = 0x0396ce3cu;
+constexpr u32 kInfoDataGetActorIter = 0x0311093cu;
 constexpr u32 kGlobalRandomInstance = 0x1046c948u;
 constexpr u32 kRandomGetU32 = 0x030c499cu;
 constexpr u32 kHashCrc32CalcStringHash = 0x030c5d30u;
+constexpr u32 kTreeMapDeleterInit = 0x02dbbff4u;
+constexpr u32 kTreeMapDestroySubtree = 0x02dbc09cu;
 constexpr u32 kTreeMapFind = 0x02dbc15cu;
+constexpr u32 kTreeMapInsert = 0x02dbc19cu;
 constexpr u32 kOSBlockMove = 0x04004fd0u;
+constexpr u32 kMemMove = 0x04004fd0u;
 constexpr u32 kNullCharAddr = 0x10263a00u;
+constexpr u32 kSafeStringAssign = 0x030b0cb8u;
+constexpr u32 kBufferedSafeStringFormat = 0x030b0e10u;
+constexpr u32 kBufferedSafeStringAssure = 0x030b0fbcu;
+constexpr u32 kResLoadArgCtor = 0x037e5bfcu;
+constexpr u32 kResLoadArgDtor = 0x037e5be8u;
+constexpr u32 kResHandleLoad = 0x037e6210u;
+constexpr u32 kHeapAlloc = 0x0308e5a0u;
+constexpr u32 kVecNew = 0x0420cbd8u;
+constexpr u32 kIngredientCtor = 0x02dbbdb4u;
 
+constexpr u32 kBufferedSafeStringVtable = 0x10263950u;
+constexpr u32 kFixedSafeString128Vtable = 0x101ea35cu;
+constexpr u32 kTreeMapNodeBaseVtable = 0x101ea394u;
+constexpr u32 kTreeMapNodeVtable = 0x101ea3acu;
+constexpr u32 kEffectNameTableAddr = 0x10527d14u;
 constexpr u32 kCrc32TableBase = 0x10527b9cu;
 
 constexpr u32 kTagCookEnemy = 0xeb6cd85eu;
+constexpr u32 kTagCookSpice = 0x37921275u;
 constexpr u32 kTagCookEMedicine = 0xefb9041du;
 constexpr u32 kTagCookFailure = 0x79d08644u;
 constexpr u32 kTagCookLowPrice = 0xd91ead02u;
 
+constexpr u32 kResetCookItem = 0x02db73e4u;
+constexpr u32 kFindIngredientByName = 0x02db73ecu;
+constexpr u32 kFindIngredientByTag = 0x02db7480u;
+constexpr u32 kCalcIngredientsBoost = 0x02db7714u;
 constexpr u32 kHasMonsterExtract = 0x02db81ccu;
 constexpr u32 kCookHandleMonsterExtract = 0x02db8354u;
 constexpr u32 kCookHandleCrit = 0x02db85acu;
+
+inline void copyBeF32Bits(be<f32>& dst, const be<f32>& src) {
+    std::memcpy(&dst, &src, sizeof(u32));
+}
 #endif
 
 s32 ppcFctiwz(f32 x) {
@@ -104,6 +146,56 @@ void bufferedStringCopyFrom(sead::BufferedSafeString& dst, const sead::SafeStrin
     }
     if (assure_dst_after)
         dst.callAssureTermination();
+}
+
+void bufferedStringCopyViaMemMove(sead::BufferedSafeString& dst, const sead::SafeString& src) {
+    src.callAssureTermination();
+    char* dst_buf = const_cast<char*>(dst.cstr());
+    const char* src_buf = src.cstr();
+    if (dst_buf != src_buf) {
+        src.callAssureTermination();
+        const u8 null_ch = static_cast<u8>(guestNullChar());
+        const char* p = src.cstr();
+        s32 len = 0;
+        if (static_cast<u8>(p[0]) != null_ch) {
+            for (;;) {
+                ++len;
+                if (len > 0x80000) {
+                    len = 0;
+                    break;
+                }
+                if (static_cast<u8>(p[len]) == null_ch)
+                    break;
+            }
+        }
+        const s32 buf_size = static_cast<s32>(dst.mBufferSize);
+        if (len >= buf_size)
+            len = buf_size - 1;
+        botw::abi::call<void>(kMemMove, dst_buf, src_buf, static_cast<u32>(len), 0);
+        dst_buf[len] = static_cast<char>(null_ch);
+    }
+}
+
+void assignNameAndHash(sead::BufferedSafeString& dst, be<u32>& out_hash,
+                       const sead::SafeString& src) {
+    bufferedStringCopyViaMemMove(dst, src);
+    dst.callAssureTermination();
+    out_hash = sead::HashCRC32::calcStringHash(dst.cstr());
+}
+
+void finalizeMatchedCook(CookingMgr& mgr, CookingMgr::IngredientArray& ingredients,
+                         CookItem& cook_item, const al::ByamlIter& recipe_iter,
+                         const CookingMgr::BoostArg* boost_arg) {
+    botw::abi::call<void>(kCalcIngredientsBoost, &mgr, &ingredients, &cook_item);
+    if (mgr.isCookFailure(cook_item)) {
+        mgr.cookFail(cook_item);
+        return;
+    }
+    mgr.cookCalcCritBoost(ingredients, cook_item, boost_arg);
+    mgr.cookCalcSpiceBoost(ingredients, cook_item);
+    mgr.cookCalcRecipeBoost(recipe_iter, cook_item);
+    mgr.cookAdjustItem(cook_item);
+    mgr.cookCalcItemPrice(ingredients, cook_item);
 }
 #endif
 
@@ -787,7 +879,630 @@ void CookingMgr::cookCalcCritBoost(const IngredientArray& ingredients, CookItem&
 #endif
 }
 
+void CookingMgr::init(sead::Heap* heap) {
+#if BOTW_GUEST_LAYOUT
+    botw::GuestLocal<std::array<u8, 0x50>> load_arg;
+    botw::abi::call<void>(kResLoadArgCtor, load_arg.ptr());
+
+    botw::GuestLocal<sead::SafeString> ext_str(sead::SafeString::fromGuestAddr(0x101ea488u));
+    botw::abi::call<void>(kSafeStringAssign, load_arg.ptr()->data() + 0x08u, ext_str.ptr());
+    load_arg.ptr()->data()[0x16u] = 0u;
+
+    botw::GuestLocal<sead::FixedSafeString<128>> path;
+    path->mStringTop = path->mBuffer;
+    path->mVtable = botw::guest_to_host<const void>(kBufferedSafeStringVtable);
+    path->mBufferSize = 128;
+    botw::abi::call<void>(kBufferedSafeStringAssure, path.ptr());
+    path->mBuffer[0] = guestNullChar();
+    path->mVtable = botw::guest_to_host<const void>(kFixedSafeString128Vtable);
+    botw::abi::call<void>(kBufferedSafeStringFormat, path.ptr(),
+                          botw::guest_to_host<const char>(0x101ea470u));
+
+    void* res = botw::abi::call<void*>(kResHandleLoad, reinterpret_cast<u8*>(this) + 0x14u,
+                                       path.ptr(), load_arg.ptr(), 0);
+
+    auto* guard = botw::guest_to_host<be<u32>>(0x10485eecu);
+    if (*guard == 0u) {
+        *guard = 1u;
+        *botw::guest_to_host<be<u32>>(0x104868ecu) = 0x101ea31cu;
+    }
+
+    bool valid = false;
+    if (res != nullptr) {
+        const u32 vtbl = static_cast<u32>(*reinterpret_cast<const be<u32>*>(res));
+        const u32 fn = static_cast<u32>(*botw::guest_to_host<be<u32>>(vtbl + 0x0cu));
+        valid = botw::abi::call<s32>(fn, res) != 0;
+    }
+
+    if (valid && res != nullptr) {
+        const auto raw_data =
+            *reinterpret_cast<const gptr<const u8>*>(reinterpret_cast<const u8*>(res) + 0x04u);
+        al::ByamlIter* cfg = mConfig;
+        if (cfg == nullptr) {
+            void* mem = botw::abi::call<void*>(kHeapAlloc, 8u, heap, 4u);
+            if (mem != nullptr)
+                cfg = botw::abi::call<al::ByamlIter*>(kByamlCtorData, mem, raw_data.get());
+        } else {
+            cfg = botw::abi::call<al::ByamlIter*>(kByamlCtorData, cfg, raw_data.get());
+        }
+        mConfig = cfg;
+
+        botw::GuestLocal<std::array<be<u32>, 2>> fn_obj;
+        fn_obj->data()[0] = *botw::guest_to_host<be<u32>>(0x101ea298u);
+        fn_obj->data()[1] = *botw::guest_to_host<be<u32>>(0x101ea29cu);
+        botw::GuestLocal<std::array<u8, 0x10>> deleter;
+        botw::abi::call<void>(kTreeMapDeleterInit, deleter.ptr(), &mCookingEffectNameIdMap,
+                              fn_obj.ptr());
+        if (static_cast<const void*>(mCookingEffectNameIdMap.root) != nullptr) {
+            botw::abi::call<void>(kTreeMapDestroySubtree,
+                                  static_cast<EffectTreeMapNode*>(mCookingEffectNameIdMap.root),
+                                  deleter.ptr());
+        }
+
+        mCookingEffectNameIdMap.size = 0;
+        mCookingEffectNameIdMap.root = nullptr;
+
+        for (s32 i = 0; i < NumEffects; ++i) {
+            auto* entry = botw::guest_to_host<u8>(kEffectNameTableAddr + static_cast<u32>(i) * 12u);
+            auto* name_str = reinterpret_cast<sead::SafeString*>(entry);
+            name_str->callAssureTermination();
+            const u32 hash = sead::HashCRC32::calcStringHash(name_str->cstr());
+            const u32 effect_val = static_cast<u32>(*reinterpret_cast<const be<u32>*>(entry + 8u));
+
+            if (static_cast<s32>(mCookingEffectNameIdMap.size) <
+                static_cast<s32>(mCookingEffectNameIdMap.capacity)) {
+                auto* node = reinterpret_cast<u8*>(
+                    static_cast<EffectTreeMapNode*>(mCookingEffectNameIdMap.free_list));
+                if (node != nullptr) {
+                    mCookingEffectNameIdMap.free_list =
+                        *reinterpret_cast<gptr<EffectTreeMapNode>*>(node);
+                    *reinterpret_cast<be<u32>*>(node + 0x00u) = 0u;
+                    *reinterpret_cast<be<u32>*>(node + 0x04u) = 0u;
+                    *reinterpret_cast<be<u32>*>(node + 0x08u) = 0u;
+                    *reinterpret_cast<be<u32>*>(node + 0x10u) = kTreeMapNodeBaseVtable;
+                    *reinterpret_cast<be<u32>*>(node + 0x10u) = kTreeMapNodeVtable;
+                    *reinterpret_cast<be<u32>*>(node + 0x14u) = effect_val;
+                    *reinterpret_cast<be<u32>*>(node + 0x18u) =
+                        botw::host_to_guest(&mCookingEffectNameIdMap);
+                    *reinterpret_cast<be<u32>*>(node + 0x0cu) = hash;
+                }
+                mCookingEffectNameIdMap.size = static_cast<s32>(mCookingEffectNameIdMap.size) + 1;
+                auto* new_root = botw::abi::call<EffectTreeMapNode*>(
+                    kTreeMapInsert, &mCookingEffectNameIdMap,
+                    static_cast<EffectTreeMapNode*>(mCookingEffectNameIdMap.root), node);
+                mCookingEffectNameIdMap.root = new_root;
+                *reinterpret_cast<be<u32>*>(reinterpret_cast<u8*>(new_root) + 0x08u) = 1u;
+            } else {
+                botw::GuestLocal<be<u32>> key{hash};
+                auto* found = botw::abi::call<EffectTreeMapNode*>(
+                    kTreeMapFind, &mCookingEffectNameIdMap,
+                    static_cast<EffectTreeMapNode*>(mCookingEffectNameIdMap.root), key.ptr());
+                if (found != nullptr)
+                    found->value = static_cast<CookEffectId>(effect_val);
+            }
+        }
+
+        const be<f32>& one_f = *botw::guest_to_host<be<f32>>(0x101ea3f4u);
+        for (s32 i = 0; i < NumEffectSlots; ++i) {
+            CookingEffectEntry& e = mCookingEffectEntries[i];
+            e.boost_time = 0;
+            e.max = 0;
+            e.min = 0;
+            copyBeF32Bits(e.multiplier, one_f);
+            e.ssa = 0;
+        }
+        for (s32 i = 0; i < NumIngredientsMax; ++i) {
+            copyBeF32Bits(mIngredientNumMultipliers[i], one_f);
+        }
+        for (s32 i = 0; i < NumIngredientsMax; ++i) {
+            mIngredientNumSuccessRates[i] = i * 5;
+        }
+
+        {
+            botw::GuestLocal<sead::SafeString> fairy(sead::SafeString::fromGuestAddr(0x101ea494u));
+            assignNameAndHash(mFairyTonicName, mFairyTonicNameHash, *fairy);
+            botw::GuestLocal<sead::SafeString> fail(sead::SafeString::fromGuestAddr(0x101ea4a4u));
+            assignNameAndHash(mFailActorName, mFailActorNameHash, *fail);
+            botw::GuestLocal<sead::SafeString> monster(
+                sead::SafeString::fromGuestAddr(0x101ea4b4u));
+            assignNameAndHash(mMonsterExtractName, mMonsterExtractNameHash, *monster);
+        }
+
+        mStoneFoodActorLifeRecover = 1;
+        mFailActorLifeRecover = 4;
+        mCritEffectTime = 300;
+        copyBeF32Bits(mLifeRecoverMultiplier, one_f);
+        copyBeF32Bits(mFailActorLifeRecoverMultiplier, one_f);
+
+        botw::GuestLocal<al::ByamlIter> sys_iter;
+        botw::GuestLocal<al::ByamlIter> arr_iter;
+        botw::GuestLocal<al::ByamlIter> elem_iter;
+        botw::abi::call<void>(kByamlCtorEmpty, sys_iter.ptr());
+        botw::abi::call<void>(kByamlCtorEmpty, arr_iter.ptr());
+        botw::abi::call<void>(kByamlCtorEmpty, elem_iter.ptr());
+        botw::GuestLocal<gptr<const char>> str_val{nullptr};
+
+        if (botw::abi::call<bool>(kByamlTryGetIterByKey, static_cast<const al::ByamlIter*>(mConfig),
+                                  sys_iter.ptr(), botw::guest_to_host<const char>(0x101ea438u))) {
+            if (botw::abi::call<bool>(kByamlTryGetStringByKey, sys_iter.ptr(), str_val.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea440u))) {
+                botw::GuestLocal<sead::SafeString> s(static_cast<const char*>(*str_val));
+                assignNameAndHash(mFailActorName, mFailActorNameHash, *s);
+            }
+            if (botw::abi::call<bool>(kByamlTryGetStringByKey, sys_iter.ptr(), str_val.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea40cu))) {
+                botw::GuestLocal<sead::SafeString> s(static_cast<const char*>(*str_val));
+                assignNameAndHash(mFairyTonicName, mFairyTonicNameHash, *s);
+            }
+            if (botw::abi::call<bool>(kByamlTryGetStringByKey, sys_iter.ptr(), str_val.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea410u))) {
+                botw::GuestLocal<sead::SafeString> s(static_cast<const char*>(*str_val));
+                assignNameAndHash(mMonsterExtractName, mMonsterExtractNameHash, *s);
+            }
+
+            const be<f32>& zero_f_be = *botw::guest_to_host<be<f32>>(0x101ea3f8u);
+            const f32 zero_f = static_cast<f32>(zero_f_be);
+            botw::GuestLocal<be<f32>> f_val{0.0f};
+            botw::GuestLocal<be<s32>> i_val{0};
+
+            if (botw::abi::call<bool>(kByamlTryGetFloatByKey, sys_iter.ptr(), f_val.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea444u)) &&
+                !(static_cast<f32>(*f_val) < zero_f)) {
+                copyBeF32Bits(mLifeRecoverMultiplier, *f_val);
+            }
+            if (botw::abi::call<bool>(kByamlTryGetFloatByKey, sys_iter.ptr(), f_val.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea44cu)) &&
+                !(static_cast<f32>(*f_val) < zero_f)) {
+                copyBeF32Bits(mFailActorLifeRecoverMultiplier, *f_val);
+            }
+            if (botw::abi::call<bool>(kByamlTryGetIntByKey, sys_iter.ptr(), i_val.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea454u)) &&
+                !(static_cast<f32>(static_cast<s32>(*i_val)) < zero_f)) {
+                mFailActorLifeRecover = static_cast<s32>(*i_val);
+            }
+            if (botw::abi::call<bool>(kByamlTryGetIntByKey, sys_iter.ptr(), i_val.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea41cu)) &&
+                !(static_cast<f32>(static_cast<s32>(*i_val)) < zero_f)) {
+                mStoneFoodActorLifeRecover = static_cast<s32>(*i_val);
+            }
+            if (botw::abi::call<bool>(kByamlTryGetIntByKey, sys_iter.ptr(), i_val.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea424u)) &&
+                !(static_cast<f32>(static_cast<s32>(*i_val)) < zero_f)) {
+                mCritEffectTime = static_cast<s32>(*i_val);
+            }
+
+            if (botw::abi::call<bool>(kByamlTryGetIterByKey, sys_iter.ptr(), arr_iter.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea414u))) {
+                const s32 count = botw::abi::call<s32>(kByamlGetSize, arr_iter.ptr());
+                for (s32 i = 0; i < count; ++i) {
+                    if (!botw::abi::call<bool>(kByamlTryGetIterByIndex, arr_iter.ptr(),
+                                               elem_iter.ptr(), i)) {
+                        continue;
+                    }
+                    botw::GuestLocal<be<u32>> eff_hash{0u};
+                    if (!botw::abi::call<bool>(kByamlTryGetUIntByKey, elem_iter.ptr(),
+                                               eff_hash.ptr(),
+                                               botw::guest_to_host<const char>(0x101ea42cu))) {
+                        continue;
+                    }
+                    const CookEffectId id = getCookEffectId(static_cast<u32>(*eff_hash));
+                    if (static_cast<s32>(id) < 0)
+                        continue;
+
+                    const u32 idx = static_cast<u32>(id) < static_cast<u32>(NumEffectSlots)
+                                        ? static_cast<u32>(id)
+                                        : 0u;
+                    CookingEffectEntry& e = mCookingEffectEntries[idx];
+
+                    if (botw::abi::call<bool>(kByamlTryGetIntByKey, elem_iter.ptr(), i_val.ptr(),
+                                              botw::guest_to_host<const char>(0x101ea45cu))) {
+                        e.boost_time = static_cast<s32>(*i_val);
+                    }
+                    if (botw::abi::call<bool>(kByamlTryGetIntByKey, elem_iter.ptr(), i_val.ptr(),
+                                              botw::guest_to_host<const char>(0x101ea45fu))) {
+                        e.max = static_cast<s32>(*i_val);
+                    }
+                    if (botw::abi::call<bool>(kByamlTryGetIntByKey, elem_iter.ptr(), i_val.ptr(),
+                                              botw::guest_to_host<const char>(0x101ea462u))) {
+                        e.min = static_cast<s32>(*i_val);
+                    }
+                    if (botw::abi::call<bool>(kByamlTryGetFloatByKey, elem_iter.ptr(), f_val.ptr(),
+                                              botw::guest_to_host<const char>(0x101ea465u))) {
+                        copyBeF32Bits(e.multiplier, *f_val);
+                    }
+                    if (botw::abi::call<bool>(kByamlTryGetIntByKey, elem_iter.ptr(), i_val.ptr(),
+                                              botw::guest_to_host<const char>(0x101ea418u))) {
+                        e.ssa = static_cast<s32>(*i_val);
+                    }
+                }
+            }
+
+            if (botw::abi::call<bool>(kByamlTryGetIterByKey, sys_iter.ptr(), arr_iter.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea468u))) {
+                const s32 count = botw::abi::call<s32>(kByamlGetSize, arr_iter.ptr());
+                const be<f32>& max_mult_be = *botw::guest_to_host<be<f32>>(0x101ea408u);
+                const f32 max_mult = static_cast<f32>(max_mult_be);
+                for (s32 i = 0; i < count; ++i) {
+                    if (botw::abi::call<bool>(kByamlTryGetFloatByIndex, arr_iter.ptr(), f_val.ptr(),
+                                              i) &&
+                        i < NumIngredientsMax) {
+                        be<f32>& slot = mIngredientNumMultipliers[static_cast<u32>(i) < 5u ? i : 0];
+                        const f32 v = static_cast<f32>(*f_val);
+                        if (v < zero_f)
+                            copyBeF32Bits(slot, zero_f_be);
+                        else if (max_mult < v)
+                            copyBeF32Bits(slot, max_mult_be);
+                        else
+                            copyBeF32Bits(slot, *f_val);
+                    }
+                }
+            }
+
+            if (botw::abi::call<bool>(kByamlTryGetIterByKey, sys_iter.ptr(), arr_iter.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea430u))) {
+                const s32 count = botw::abi::call<s32>(kByamlGetSize, arr_iter.ptr());
+                for (s32 i = 0; i < count; ++i) {
+                    if (botw::abi::call<bool>(kByamlTryGetIntByIndex, arr_iter.ptr(), i_val.ptr(),
+                                              i) &&
+                        i < NumIngredientsMax) {
+                        s32 v = static_cast<s32>(*i_val);
+                        if (v < -100)
+                            v = -100;
+                        else if (v > 100)
+                            v = 100;
+                        mIngredientNumSuccessRates[static_cast<u32>(i) < 5u ? i : 0] = v;
+                    }
+                }
+            }
+        }
+    }
+
+    botw::abi::call<void>(kResLoadArgDtor, load_arg.ptr(), 0);
+#else
+    (void)heap;
+#endif
+}
+
+void CookingMgr::cookCalcSpiceBoost(const IngredientArray& ingredients, CookItem& cook_item) const {
+#if BOTW_GUEST_LAYOUT
+    botw::GuestLocal<be<s32>> int_val{0};
+
+    for (s32 i = 0; i < NumIngredientsMax; ++i) {
+        const Ingredient& ing = ingredients.mBuffer[i];
+        if (!static_cast<const void*>(ing.arg))
+            continue;
+
+        const auto actor_data_at = [&ingredients](s32 idx) -> const al::ByamlIter* {
+            const u32 clamped = static_cast<u32>(idx) < static_cast<u32>(NumIngredientsMax)
+                                    ? static_cast<u32>(idx)
+                                    : 0u;
+            return &ingredients.mBuffer[clamped].actor_data;
+        };
+
+        void* info = *botw::guest_to_host<gptr<void>>(kInfoDataInstance);
+        if (botw::abi::call<bool>(kInfoDataHasTagByIter, info, actor_data_at(i), kTagCookEnemy))
+            continue;
+
+        info = *botw::guest_to_host<gptr<void>>(kInfoDataInstance);
+        if (!botw::abi::call<bool>(kInfoDataHasTagByIter, info, actor_data_at(i), kTagCookSpice))
+            continue;
+
+        if (botw::abi::call<bool>(kByamlTryGetIntByKey, actor_data_at(i), int_val.ptr(),
+                                  botw::guest_to_host<const char>(0x101ea5b8u)) &&
+            static_cast<s32>(*int_val) > 0) {
+            cook_item.life_recover = static_cast<f32>(cook_item.life_recover) +
+                                     static_cast<f32>(static_cast<s32>(*int_val));
+        }
+
+        if (botw::abi::call<bool>(kByamlTryGetIntByKey, actor_data_at(i), int_val.ptr(),
+                                  botw::guest_to_host<const char>(0x101ea580u)) &&
+            static_cast<s32>(*int_val) > 0) {
+            cook_item.effect_time =
+                static_cast<s32>(cook_item.effect_time) + static_cast<s32>(*int_val);
+        }
+
+        // Matches Wii U v208 reusing outer loop index i in both loops below.
+        if (botw::abi::call<bool>(kByamlTryGetIntByKey, actor_data_at(i), int_val.ptr(),
+                                  botw::guest_to_host<const char>(0x101ea59cu)) &&
+            static_cast<s32>(*int_val) > 0) {
+            const f32 boost = static_cast<f32>(static_cast<s32>(*int_val));
+            for (; i < 1; ++i) {
+                if (static_cast<CookEffectId>(cook_item.effect_id) == CookEffectId::LifeMaxUp) {
+                    cook_item.vitality_boost = static_cast<f32>(cook_item.vitality_boost) + boost;
+                }
+            }
+        }
+
+        if (botw::abi::call<bool>(kByamlTryGetIntByKey, actor_data_at(i), int_val.ptr(),
+                                  botw::guest_to_host<const char>(0x101ea5d8u)) &&
+            static_cast<s32>(*int_val) > 0) {
+            const f32 boost = static_cast<f32>(static_cast<s32>(*int_val));
+            for (; i < 1; ++i) {
+                const CookEffectId effect_id = static_cast<CookEffectId>(cook_item.effect_id);
+                if (effect_id == CookEffectId::GutsRecover ||
+                    effect_id == CookEffectId::ExGutsMaxUp) {
+                    cook_item.vitality_boost = static_cast<f32>(cook_item.vitality_boost) + boost;
+                }
+            }
+        }
+    }
+#else
+    (void)ingredients;
+    (void)cook_item;
+#endif
+}
+
+bool CookingMgr::cook(const CookArg& arg, CookItem& cook_item, const BoostArg* boost_arg) {
+#if BOTW_GUEST_LAYOUT
+    void* info_data = *botw::guest_to_host<gptr<void>>(kInfoDataInstance);
+
+    botw::GuestLocal<al::ByamlIter> recipes_iter;
+    botw::abi::call<void>(kByamlCtorEmpty, recipes_iter.ptr());
+
+    botw::GuestLocal<IngredientArray> ingredients;
+    botw::abi::call<void>(kVecNew, ingredients.ptr(), NumIngredientsMax,
+                          static_cast<s32>(sizeof(Ingredient)), kIngredientCtor);
+
+    if (!static_cast<const void*>(mConfig) || info_data == nullptr) {
+        botw::abi::call<void>(kResetCookItem, this, &cook_item);
+        return false;
+    }
+
+    s32 num_ingredients = 0;
+    for (s32 i = 0; i < NumIngredientsMax; ++i) {
+        const u32 src_idx =
+            static_cast<u32>(i) < static_cast<u32>(NumIngredientsMax) ? static_cast<u32>(i) : 0u;
+        const CookIngredient& src = arg.ingredients[src_idx];
+        if (safeStringIsEmpty(src.name))
+            continue;
+
+        src.name.callAssureTermination();
+        const u32 hash = sead::HashCRC32::calcStringHash(src.name.cstr());
+        const u32 dst_idx = static_cast<u32>(num_ingredients) < static_cast<u32>(NumIngredientsMax)
+                                ? static_cast<u32>(num_ingredients)
+                                : 0u;
+        Ingredient& dst = ingredients->mBuffer[dst_idx];
+        if (botw::abi::call<bool>(kInfoDataGetActorIter, info_data, &dst.actor_data, hash, 1)) {
+            dst.name_hash = hash;
+            dst.arg = &src;
+            ++num_ingredients;
+        }
+    }
+
+    if (num_ingredients == 0) {
+        botw::abi::call<void>(kResetCookItem, this, &cook_item);
+        return false;
+    }
+
+    if (num_ingredients >= 2 &&
+        botw::abi::call<bool>(kByamlTryGetIterByKey, static_cast<const al::ByamlIter*>(mConfig),
+                              recipes_iter.ptr(), botw::guest_to_host<const char>(0x101ea630u))) {
+        const s32 num_recipes = botw::abi::call<s32>(kByamlGetSize, recipes_iter.ptr());
+        botw::GuestLocal<gptr<const char>> result_name{nullptr};
+        botw::GuestLocal<be<u32>> result_hash{0u};
+        botw::GuestLocal<al::ByamlIter> recipe_iter;
+        botw::GuestLocal<al::ByamlIter> item_iter;
+        botw::GuestLocal<al::ByamlIter> actors_iter;
+        botw::GuestLocal<al::ByamlIter> tags_iter;
+        botw::abi::call<void>(kByamlCtorEmpty, recipe_iter.ptr());
+        botw::abi::call<void>(kByamlCtorEmpty, item_iter.ptr());
+        botw::abi::call<void>(kByamlCtorEmpty, actors_iter.ptr());
+        botw::abi::call<void>(kByamlCtorEmpty, tags_iter.ptr());
+
+        for (s32 r = 0; r < num_recipes; ++r) {
+            if (!botw::abi::call<bool>(kByamlTryGetIterByIndex, recipes_iter.ptr(),
+                                       recipe_iter.ptr(), r)) {
+                continue;
+            }
+            botw::abi::call<bool>(kByamlTryGetStringByKey, recipe_iter.ptr(), result_name.ptr(),
+                                  botw::guest_to_host<const char>(0x101ea63cu));
+            botw::abi::call<bool>(kByamlTryGetUIntByKey, recipe_iter.ptr(), result_hash.ptr(),
+                                  botw::guest_to_host<const char>(0x101ea644u));
+
+            s32 num_actors = 0;
+            if (botw::abi::call<bool>(kByamlTryGetIterByKey, recipe_iter.ptr(), actors_iter.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea64cu))) {
+                num_actors = botw::abi::call<s32>(kByamlGetSize, actors_iter.ptr());
+            }
+
+            s32 num_tags = 0;
+            if (botw::abi::call<bool>(kByamlTryGetIterByKey, recipe_iter.ptr(), tags_iter.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea654u))) {
+                num_tags = botw::abi::call<s32>(kByamlGetSize, tags_iter.ptr());
+            }
+
+            if (num_actors + num_tags > num_ingredients || (num_actors == 0 && num_tags == 0))
+                continue;
+
+            for (s32 i = 0; i < NumIngredientsMax; ++i) {
+                ingredients->mBuffer[i].used_in_recipe = false;
+            }
+
+            bool matched = true;
+            botw::GuestLocal<be<u32>> hash_val{0u};
+            for (s32 a = 0; a < num_actors; ++a) {
+                if (!botw::abi::call<bool>(kByamlTryGetIterByIndex, actors_iter.ptr(),
+                                           item_iter.ptr(), a)) {
+                    continue;
+                }
+                const s32 count = botw::abi::call<s32>(kByamlGetSize, item_iter.ptr());
+                s32 j = 0;
+                for (; j < count; ++j) {
+                    botw::abi::call<bool>(kByamlTryGetUIntByIndex, item_iter.ptr(), hash_val.ptr(),
+                                          j);
+                    if (botw::abi::call<bool>(kFindIngredientByName, this, ingredients.ptr(),
+                                              static_cast<u32>(*hash_val), num_ingredients)) {
+                        break;
+                    }
+                }
+                if (j == count) {
+                    matched = false;
+                    break;
+                }
+            }
+
+            if (matched) {
+                for (s32 t = 0; t < num_tags; ++t) {
+                    if (!botw::abi::call<bool>(kByamlTryGetIterByIndex, tags_iter.ptr(),
+                                               item_iter.ptr(), t)) {
+                        continue;
+                    }
+                    const s32 count = botw::abi::call<s32>(kByamlGetSize, item_iter.ptr());
+                    s32 j = 0;
+                    for (; j < count; ++j) {
+                        botw::abi::call<bool>(kByamlTryGetUIntByIndex, item_iter.ptr(),
+                                              hash_val.ptr(), j);
+                        if (botw::abi::call<bool>(kFindIngredientByTag, this, ingredients.ptr(),
+                                                  static_cast<u32>(*hash_val), num_ingredients)) {
+                            break;
+                        }
+                    }
+                    if (j == count) {
+                        matched = false;
+                        break;
+                    }
+                }
+            }
+
+            if (!matched)
+                continue;
+
+            botw::GuestLocal<al::ByamlIter> result_iter;
+            botw::abi::call<void>(kByamlCtorEmpty, result_iter.ptr());
+            if (!botw::abi::call<bool>(kInfoDataGetActorIter, info_data, result_iter.ptr(),
+                                       static_cast<u32>(*result_hash), 1)) {
+                continue;
+            }
+
+            botw::abi::call<bool>(kByamlTryGetStringByKey, result_iter.ptr(), result_name.ptr(),
+                                  botw::guest_to_host<const char>(0x101ea65cu));
+            botw::GuestLocal<sead::SafeString> res_str(static_cast<const char*>(*result_name));
+            bufferedStringCopyViaMemMove(cook_item.actor_name, *res_str);
+            finalizeMatchedCook(*this, *ingredients, cook_item, *recipe_iter, boost_arg);
+            return true;
+        }
+    }
+
+    Ingredient* single_ing = nullptr;
+    if (num_ingredients == 1) {
+        single_ing = &ingredients->mBuffer[0];
+    } else {
+        for (s32 i = 0; i < num_ingredients; ++i) {
+            const u32 idx = static_cast<u32>(i) < static_cast<u32>(NumIngredientsMax)
+                                ? static_cast<u32>(i)
+                                : 0u;
+            Ingredient& ing = ingredients->mBuffer[idx];
+            void* info = *botw::guest_to_host<gptr<void>>(kInfoDataInstance);
+            if (!botw::abi::call<bool>(kInfoDataHasTagByIter, info, &ing.actor_data,
+                                       kTagCookSpice)) {
+                if (single_ing != nullptr) {
+                    single_ing = nullptr;
+                    break;
+                }
+                single_ing = &ing;
+            }
+        }
+    }
+
+    if (single_ing != nullptr &&
+        botw::abi::call<bool>(kByamlTryGetIterByKey, static_cast<const al::ByamlIter*>(mConfig),
+                              recipes_iter.ptr(), botw::guest_to_host<const char>(0x101ea664u))) {
+        const s32 num_single = botw::abi::call<s32>(kByamlGetSize, recipes_iter.ptr());
+        botw::GuestLocal<gptr<const char>> result_name{nullptr};
+        botw::GuestLocal<be<u32>> result_hash{0u};
+        botw::GuestLocal<al::ByamlIter> recipe_iter;
+        botw::GuestLocal<al::ByamlIter> actors_iter;
+        botw::GuestLocal<al::ByamlIter> tags_iter;
+        botw::abi::call<void>(kByamlCtorEmpty, recipe_iter.ptr());
+        botw::abi::call<void>(kByamlCtorEmpty, actors_iter.ptr());
+        botw::abi::call<void>(kByamlCtorEmpty, tags_iter.ptr());
+        botw::GuestLocal<be<s32>> num_req{0};
+        botw::GuestLocal<be<u32>> hash_val{0u};
+
+        for (s32 r = 0; r < num_single; ++r) {
+            if (!botw::abi::call<bool>(kByamlTryGetIterByIndex, recipes_iter.ptr(),
+                                       recipe_iter.ptr(), r)) {
+                continue;
+            }
+            botw::abi::call<bool>(kByamlTryGetStringByKey, recipe_iter.ptr(), result_name.ptr(),
+                                  botw::guest_to_host<const char>(0x101ea63cu));
+            botw::abi::call<bool>(kByamlTryGetUIntByKey, recipe_iter.ptr(), result_hash.ptr(),
+                                  botw::guest_to_host<const char>(0x101ea644u));
+
+            if (!botw::abi::call<bool>(kByamlTryGetIntByKey, recipe_iter.ptr(), num_req.ptr(),
+                                       botw::guest_to_host<const char>(0x101ea638u)) ||
+                num_ingredients < static_cast<s32>(*num_req)) {
+                continue;
+            }
+
+            s32 num_actors = 0;
+            if (botw::abi::call<bool>(kByamlTryGetIterByKey, recipe_iter.ptr(), actors_iter.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea64cu))) {
+                num_actors = botw::abi::call<s32>(kByamlGetSize, actors_iter.ptr());
+            }
+
+            s32 num_tags = 0;
+            if (botw::abi::call<bool>(kByamlTryGetIterByKey, recipe_iter.ptr(), tags_iter.ptr(),
+                                      botw::guest_to_host<const char>(0x101ea654u))) {
+                num_tags = botw::abi::call<s32>(kByamlGetSize, tags_iter.ptr());
+            }
+
+            bool matched = false;
+            for (s32 a = 0; a < num_actors; ++a) {
+                if (botw::abi::call<bool>(kByamlTryGetUIntByIndex, actors_iter.ptr(),
+                                          hash_val.ptr(), a) &&
+                    static_cast<u32>(single_ing->name_hash) == static_cast<u32>(*hash_val)) {
+                    matched = true;
+                    break;
+                }
+            }
+
+            if (!matched) {
+                for (s32 t = 0; t < num_tags; ++t) {
+                    if (botw::abi::call<bool>(kByamlTryGetUIntByIndex, tags_iter.ptr(),
+                                              hash_val.ptr(), t) &&
+                        botw::abi::call<bool>(kInfoDataHasTagByIter, info_data,
+                                              &single_ing->actor_data,
+                                              static_cast<u32>(*hash_val))) {
+                        matched = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!matched)
+                continue;
+
+            botw::GuestLocal<al::ByamlIter> result_iter;
+            botw::abi::call<void>(kByamlCtorEmpty, result_iter.ptr());
+            if (!botw::abi::call<bool>(kInfoDataGetActorIter, info_data, result_iter.ptr(),
+                                       static_cast<u32>(*result_hash), 1)) {
+                continue;
+            }
+
+            botw::abi::call<bool>(kByamlTryGetStringByKey, result_iter.ptr(), result_name.ptr(),
+                                  botw::guest_to_host<const char>(0x101ea65cu));
+            botw::GuestLocal<sead::SafeString> res_str(static_cast<const char*>(*result_name));
+            bufferedStringCopyViaMemMove(cook_item.actor_name, *res_str);
+            finalizeMatchedCook(*this, *ingredients, cook_item, *recipe_iter, boost_arg);
+            return true;
+        }
+    }
+
+    bufferedStringCopyViaMemMove(cook_item.actor_name, mFailActorName);
+    botw::abi::call<void>(kCalcIngredientsBoost, this, ingredients.ptr(), &cook_item);
+    cookFail(cook_item);
+    return true;
+#else
+    (void)arg;
+    (void)cook_item;
+    (void)boost_arg;
+    return false;
+#endif
+}
+
 BOTW_EXPORT(0x02db61d8, &CookingMgr::getCookEffectId);
+BOTW_EXPORT(0x02db62fc, &CookingMgr::init);
 BOTW_EXPORT(0x02db7568, &CookingMgr::isMedicine);
 BOTW_EXPORT(0x02db75ec, &CookingMgr::getCookEffectIdFromTreeMap);
 BOTW_EXPORT(0x02db7634, &CookingMgr::getCookEffectIdByName);
@@ -796,9 +1511,11 @@ BOTW_EXPORT(0x02db7fa4, &CookingMgr::cookFail);
 BOTW_EXPORT(0x02db8354, &CookingMgr::cookHandleMonsterExtract);
 BOTW_EXPORT(0x02db85ac, &CookingMgr::cookHandleCrit);
 BOTW_EXPORT(0x02db88bc, &CookingMgr::cookCalcCritBoost);
+BOTW_EXPORT(0x02db8a44, &CookingMgr::cookCalcSpiceBoost);
 BOTW_EXPORT(0x02db8df4, &CookingMgr::cookCalcRecipeBoost);
 BOTW_EXPORT(0x02db8eac, &CookingMgr::cookAdjustItem);
 BOTW_EXPORT(0x02db90c8, &CookingMgr::cookCalcItemPrice);
+BOTW_EXPORT(0x02db94ec, &CookingMgr::cook);
 BOTW_EXPORT(0x02db9f78, &CookItem::reset);
 
 } // namespace uking

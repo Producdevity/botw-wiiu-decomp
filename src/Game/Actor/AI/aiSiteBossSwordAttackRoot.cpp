@@ -87,9 +87,70 @@ bool SiteBossSwordAttackRoot::init_(sead::Heap* heap) {
     return true;
 }
 
+void SiteBossSwordAttackRoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    botw::abi::call<void>(0x028ddbe4u, this, 1u);
+    fieldAt<be<u32>>(this, 0x80u) = 0u;
+    void* target_pos = detail::fieldPtr(this, 0x84);
+    botw::abi::call<void>(0x028dddacu, this, target_pos);
+    if (botw::global_at<u8, 0x104633f8u>() != 0u) {
+        botw::abi::call<void>(0x028de91cu, this);
+        return;
+    }
+
+    using SiteBossType = sead::RuntimeTypeInfo::TypeNode<0x10487aa4u, 0x10487aa0u, 0x1015a5d0u>;
+    void* boss = dynamicCast<SiteBossType>(rawPtr(mActor), 0xe8u);
+    if (boss == nullptr) {
+        mField90 = static_cast<u16>(static_cast<u16>(mField90) | 2u);
+    } else {
+        const f32 hp_rate = static_cast<f32>(*rawPtr(mChemicalPlusHPRate_s));
+        if ((static_cast<u32>(fieldAt<be<u32>>(boss, 0xf00u)) & (1u << 19)) == 0u) {
+            if (botw::abi::call<u32>(0x02b7a89cu, hp_rate, rawPtr(mActor)) != 0u) {
+                botw::abi::call<void>(0x028de91cu, this);
+                return;
+            }
+        }
+        if ((static_cast<u32>(fieldAt<be<u32>>(boss, 0xf00u)) & (1u << 19)) != 0u &&
+            botw::abi::call<u32>(0x02b7a89cu, static_cast<f32>(*rawPtr(mChemicalPlusHPRate_s)),
+                                 rawPtr(mActor)) != 0u) {
+            mField90 = static_cast<u16>(static_cast<u16>(mField90) & ~2u);
+        } else {
+            mField90 = static_cast<u16>(static_cast<u16>(mField90) | 2u);
+        }
+    }
+
+    if (botw::abi::call<u32>(0x028ded10u, this) != 0u) {
+        if (boss != nullptr && (static_cast<u16>(fieldAt<be<u16>>(boss, 0xea4u)) & 4u) != 0u) {
+            if ((static_cast<u16>(mField90) & 0x80u) == 0u) {
+                mElectricCounter = 0;
+                mField90 = static_cast<u16>(static_cast<u16>(mField90) | 0x80u);
+                botw::abi::call<void>(0x028de4d4u, this, target_pos);
+                return;
+            }
+            if (static_cast<s32>(mElectricCounter) <
+                static_cast<s32>(*rawPtr(mElectricCounterMax_s))) {
+                botw::abi::call<void>(0x028de4d4u, this, target_pos);
+                return;
+            }
+            botw::abi::call<void>(0x028dedc0u, this, target_pos);
+            return;
+        }
+    } else if (botw::abi::call<u32>(0x028dee80u, this) != 0u) {
+        if ((static_cast<u16>(mField90) & 2u) != 0u) {
+            botw::abi::call<void>(0x028de648u, this, target_pos, 0u);
+            return;
+        }
+        botw::abi::call<void>(0x028df040u, this);
+        return;
+    }
+
+    botw::abi::call<void>(0x028de91cu, this);
+}
+
 BOTW_EXPORT(0x028e1114, &SiteBossSwordAttackRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x028dfe50, &SiteBossSwordAttackRoot::leave_);
 BOTW_EXPORT(0x028dff38, &SiteBossSwordAttackRoot::loadParams_);
 BOTW_EXPORT(0x028ddca4, &SiteBossSwordAttackRoot::init_);
+BOTW_EXPORT(0x028df08c, &SiteBossSwordAttackRoot::enter_);
 
 } // namespace uking::ai

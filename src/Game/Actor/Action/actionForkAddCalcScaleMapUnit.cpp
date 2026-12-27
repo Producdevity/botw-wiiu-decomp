@@ -1,6 +1,11 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionForkAddCalcScaleMapUnit.h"
 
+#include <cmath>
+
+#include "Game/Actor/Action/actionMath.h"
+#include "Game/Actor/actorHelpers.h"
+
 namespace uking::action {
 
 bool ForkAddCalcScaleMapUnit::checkDerivedRuntimeTypeInfo(
@@ -16,6 +21,54 @@ bool ForkAddCalcScaleMapUnit::init_(sead::Heap* heap) {
     return botw::abi::tail_call<bool>(0x0221d9ecu, this, heap);
 }
 
+void ForkAddCalcScaleMapUnit::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x0221d9f4u, this, params);
+
+    auto* actor = actor::actorView(mActor);
+    const f32 base_scale = static_cast<f32>(actor->mScale.x);
+    mBaseScale = base_scale;
+    mScaleSpeed = base_scale / static_cast<f32>(*actor::detail::ptrOf(mScaleTime_m));
+
+    f32 min_scale = base_scale * static_cast<f32>(*actor::detail::ptrOf(mMinAddScaleRate_s));
+    if (min_scale < 0.0f) {
+        min_scale = 0.0f;
+    } else if (min_scale > 1.0f) {
+        min_scale = 1.0f;
+    }
+    mMinScale = min_scale;
+
+    f32 result = static_cast<f32>(*actor::detail::ptrOf(mStartRate_s)) * base_scale;
+    if (!(result > 0.0f)) {
+        const f32 add_rate = static_cast<f32>(*actor::detail::ptrOf(mAddRate_s));
+        const f32 dt1 = detail::getWorldDelta(botw::abi::call<u32>(0x020077c4u));
+        const f32 factor = 1.0f - botw::abi::call<f32>(0x0202356cu, 1.0f - add_rate, dt1);
+        const f32 dt2 = detail::getWorldDelta(botw::abi::call<u32>(0x020077c4u));
+        const f32 max_step = static_cast<f32>(mScaleSpeed) * dt2;
+        const f32 dt3 = detail::getWorldDelta(botw::abi::call<u32>(0x020077c4u));
+        const f32 min_step = static_cast<f32>(mMinScale) * dt3;
+
+        const f32 base = static_cast<f32>(mBaseScale);
+        const f32 abs_base = std::fabs(base);
+        if (abs_base > min_step) {
+            const f32 add_step = abs_base * factor;
+            if (add_step > max_step) {
+                result = (base < 0.0f) ? -max_step : max_step;
+            } else if (add_step < min_step) {
+                result = (base < 0.0f) ? -min_step : min_step;
+            } else {
+                result = base * factor;
+            }
+        } else {
+            result = base;
+        }
+        actor = actor::actorView(mActor);
+    }
+
+    actor->mScale.y = result;
+    actor->mScale.z = result;
+    actor->mScale.x = result;
+}
+
 void ForkAddCalcScaleMapUnit::leave_() { botw::abi::tail_call<void>(0x0221da18u, this); }
 
 void ForkAddCalcScaleMapUnit::loadParams_() {
@@ -29,6 +82,7 @@ void ForkAddCalcScaleMapUnit::loadParams_() {
 BOTW_EXPORT(0x021e272c, &ForkAddCalcScaleMapUnit::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x021e2058, &ksys::act::ai::ActionBase::destroyBaseDefault<0x0221d998u>);
 BOTW_EXPORT(0x021e20ac, &ForkAddCalcScaleMapUnit::init_);
+BOTW_EXPORT(0x021e20b0, &ForkAddCalcScaleMapUnit::enter_);
 BOTW_EXPORT(0x021e258c, &ForkAddCalcScaleMapUnit::leave_);
 BOTW_EXPORT(0x021e2590, &ForkAddCalcScaleMapUnit::loadParams_);
 

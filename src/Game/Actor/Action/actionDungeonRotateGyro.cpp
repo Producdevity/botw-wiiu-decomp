@@ -31,6 +31,15 @@ struct Quatf {
 };
 BOTW_CHECK_SIZE(Quatf, 0x10);
 
+struct GyroActorRef {
+    u8 mFlag0{};
+    u8 mPad1[3]{};
+    be<u32> mVal4{};
+    u8 mFlag8{};
+    u8 mPad9[3]{};
+};
+BOTW_CHECK_SIZE(GyroActorRef, 0x0c);
+
 // Starts from the largest of the four components, so that no small value is divided by.
 void matrixToQuat(Quatf& q, const be<f32> (*m)[3]) {
     const f32 xx = m[0][0];
@@ -376,6 +385,79 @@ bool DungeonRotateGyro::init_(sead::Heap* heap) {
     return true;
 }
 
+void DungeonRotateGyro::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    void* actor = detail::ptrOf(mActor);
+    mCtrlArg24 = detail::readField<u32>(actor, 0x3b8);
+    mCtrlArg20 = static_cast<u32>(*detail::ptrOf(mInitDgnPriority_m));
+
+    botw::GuestLocal<Matrix34f> actor_mtx{};
+    botw::abi::call<void>(0x037985e0u, actor, actor_mtx.ptr());
+
+    for (s32 r = 0; r < 3; ++r)
+        std::memcpy(&mCurRotMtx[r][0], &actor_mtx->m[r][0], sizeof(be<f32>) * 3u);
+
+    botw::GuestLocal<GyroActorRef> player_handle{};
+    botw::abi::call<void>(0x02d41c94u, player_handle.ptr());
+    const auto* player_mtx = botw::abi::call<const Matrix34f*>(0x030e3a9cu, player_handle.ptr());
+
+    botw::GuestLocal<Matrix34f> cam_mtx{};
+    std::memcpy(cam_mtx.ptr(), player_mtx, sizeof(Matrix34f));
+
+    const f32 vx = static_cast<f32>(cam_mtx->m[0][2]);
+    const f32 vz = static_cast<f32>(cam_mtx->m[2][2]);
+    botw::GuestLocal<sead::Vector3f> cam_fwd{};
+    cam_fwd->x = vx;
+    cam_fwd->y = 0.0f;
+    cam_fwd->z = vz;
+    const f32 len_sq = std::fmaf(vx, vx, vz * vz);
+    if (len_sq > 0.0f) {
+        const f32 inv = detail::invSqrt(len_sq);
+        cam_fwd->x = vx * inv;
+        cam_fwd->z = vz * inv;
+    }
+
+    botw::GuestLocal<sead::Vector3f> up_vec{};
+    std::memcpy(up_vec.ptr(), detail::globalPtr(0x10549de8u), sizeof(sead::Vector3f));
+
+    botw::GuestLocal<sead::Vector3f> cam_right{};
+    botw::abi::call<void>(0x03c6fc8cu, up_vec.ptr(), cam_fwd.ptr(), cam_right.ptr());
+
+    const f32 r_len_sq = lengthSq(*cam_right);
+    if (r_len_sq > 0.0f) {
+        const f32 inv = detail::invSqrt(r_len_sq);
+        cam_right->x = static_cast<f32>(cam_right->x) * inv;
+        cam_right->y = static_cast<f32>(cam_right->y) * inv;
+        cam_right->z = static_cast<f32>(cam_right->z) * inv;
+    }
+
+    std::memcpy(&mInitCamMtx[0][0], &cam_right->x, sizeof(be<f32>));
+    std::memcpy(&mInitCamMtx[0][1], &up_vec->x, sizeof(be<f32>));
+    std::memcpy(&mInitCamMtx[0][2], &cam_fwd->x, sizeof(be<f32>));
+    std::memcpy(&mInitCamMtx[1][0], &cam_right->y, sizeof(be<f32>));
+    std::memcpy(&mInitCamMtx[1][1], &up_vec->y, sizeof(be<f32>));
+    std::memcpy(&mInitCamMtx[1][2], &cam_fwd->y, sizeof(be<f32>));
+    std::memcpy(&mInitCamMtx[2][0], &cam_right->z, sizeof(be<f32>));
+    std::memcpy(&mInitCamMtx[2][1], &up_vec->z, sizeof(be<f32>));
+    std::memcpy(&mInitCamMtx[2][2], &cam_fwd->z, sizeof(be<f32>));
+
+    for (s32 col = 0; col < 3; ++col) {
+        std::memcpy(&mCachedAxes[col].x, &actor_mtx->m[0][col], sizeof(be<f32>));
+        std::memcpy(&mCachedAxes[col].y, &actor_mtx->m[1][col], sizeof(be<f32>));
+        std::memcpy(&mCachedAxes[col].z, &actor_mtx->m[2][col], sizeof(be<f32>));
+    }
+
+    if (const void* pad_info = botw::abi::call<const void*>(0x02da9ff8u))
+        std::memcpy(mBaseGyroMtx, detail::fieldPtr(pad_info, 0x34), sizeof(mBaseGyroMtx));
+
+    botw::abi::call<void>(0x031f9d70u, player_handle.ptr(), 2u);
+
+    std::memcpy(mPrevRotMtx, mCurRotMtx, sizeof(mPrevRotMtx));
+    for (s32 i = 0; i < 6; ++i)
+        mSpeedHistory[i] = 0.0f;
+    mSpeedHistoryIdx = 0;
+}
+
 void DungeonRotateGyro::leave_() {
     constexpr u32 kFadeLog = 0x10036624u;
     if (const auto* sound = static_cast<const actor::LinkHandle*>(detail::ptrOf(mSoundHandle)))
@@ -383,6 +465,7 @@ void DungeonRotateGyro::leave_() {
 }
 
 BOTW_EXPORT(0x021781ac, &DungeonRotateGyro::init_);
+BOTW_EXPORT(0x021781fc, &DungeonRotateGyro::enter_);
 BOTW_EXPORT(0x0217852c, &DungeonRotateGyro::calc_);
 BOTW_EXPORT(0x021794bc, &DungeonRotateGyro::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02179114, &DungeonRotateGyro::loadParams_);

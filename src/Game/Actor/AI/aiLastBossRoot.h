@@ -9,6 +9,7 @@ class LastBossRoot : public ksys::act::ai::Ai {
   public:
     static LastBossRoot* construct(LastBossRoot* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 

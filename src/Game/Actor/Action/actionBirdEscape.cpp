@@ -33,6 +33,80 @@ f32 randUnitF32() {
 
 using detail::rotateVecByQuat;
 
+void normalizeVec3(sead::Vector3f& v, f32 k_zero) {
+    const f32 vx = static_cast<f32>(v.x);
+    const f32 vy = static_cast<f32>(v.y);
+    const f32 vz = static_cast<f32>(v.z);
+    const f32 len_sq = std::fmaf(vz, vz, std::fmaf(vx, vx, vy * vy));
+    if (len_sq > k_zero) {
+        const f32 inv = detail::invSqrt(len_sq);
+        v.x = vx * inv;
+        v.y = vy * inv;
+        v.z = vz * inv;
+    }
+}
+
+void rotateDirToward(sead::Vector3f& dir, const sead::Vector3f& target, f32 max_angle, f32 k_zero,
+                     f32 k_half, f32 k_one, f32 k_eps) {
+    botw::GuestLocal<sead::Vector3f> cross{};
+    botw::abi::call<void>(0x03c6fc8cu, &dir, &target, cross.ptr());
+
+    const f32 dot = std::fmaf(static_cast<f32>(dir.z), static_cast<f32>(target.z),
+                              static_cast<f32>(dir.x) * static_cast<f32>(target.x) +
+                                  static_cast<f32>(dir.y) * static_cast<f32>(target.y));
+    const f32 one_plus_dot = dot + k_one;
+
+    f32 qx = k_zero;
+    f32 qy = k_zero;
+    f32 qz = k_zero;
+    f32 qw = k_one;
+    if (one_plus_dot > k_eps) {
+        const f32 cos_max = botw::abi::call<f32>(0x0205495cu, max_angle);
+        if (cos_max > dot) {
+            const f32 s2 = (cos_max + k_one) + (cos_max + k_one);
+            const f32 inv_s = s2 > k_zero ? detail::invSqrt(s2) : k_zero;
+            const f32 sin_max = botw::abi::call<f32>(0x02034470u, max_angle);
+            const f32 sin_cur_sq = detail::nmsub(dot, dot, k_one);
+            const f32 inv_sin_cur = sin_cur_sq > k_zero ? detail::invSqrt(sin_cur_sq) : k_zero;
+            const f32 k = inv_s * (sin_max * inv_sin_cur);
+            qx = static_cast<f32>(cross->x) * k;
+            qy = static_cast<f32>(cross->y) * k;
+            qz = static_cast<f32>(cross->z) * k;
+            qw = (s2 * inv_s) * k_half;
+        } else {
+            const f32 s2 = one_plus_dot + one_plus_dot;
+            const f32 inv_s = s2 > k_zero ? detail::invSqrt(s2) : k_zero;
+            qx = static_cast<f32>(cross->x) * inv_s;
+            qy = static_cast<f32>(cross->y) * inv_s;
+            qz = static_cast<f32>(cross->z) * inv_s;
+            qw = (s2 * inv_s) * k_half;
+        }
+    }
+    rotateVecByQuat(dir, qx, qy, qz, qw);
+}
+
+bool isCurrentASEqual(const void* actor, u32 rodata_addr) {
+    const auto* as_name = botw::abi::call<const sead::SafeString*>(
+        0x0370e458u, detail::readPtr(actor, 0x394), 0u, 0u);
+    const botw::GuestLocal<sead::SafeString> target_str(
+        sead::SafeString::fromGuestAddr(rodata_addr));
+    return as_name->isEqual(*target_str);
+}
+
+void copyRawVec3(sead::Vector3f& dst, const void* src, s32 off_x, s32 off_y, s32 off_z) {
+    const be<u32> rx(detail::readField<u32>(src, off_x));
+    const be<u32> ry(detail::readField<u32>(src, off_y));
+    const be<u32> rz(detail::readField<u32>(src, off_z));
+    std::memcpy(&dst.x, &rx, sizeof(rx));
+    std::memcpy(&dst.y, &ry, sizeof(ry));
+    std::memcpy(&dst.z, &rz, sizeof(rz));
+}
+
+void copyRawF32(be<f32>& dst, u32 raw_bits) {
+    const be<u32> val(raw_bits);
+    std::memcpy(&dst, &val, sizeof(val));
+}
+
 } // namespace
 
 void BirdEscape::enter_(ksys::act::ai::InlineParamPack* params) {
@@ -249,6 +323,184 @@ void BirdEscape::leave_() {
     botw::abi::call<void>(0x02b616bcu, detail::fieldPtr(this, 0x44), res_1);
 }
 
+void BirdEscape::calc_() {
+    const void* actor = detail::ptrOf(mActor);
+    void* rb = botw::abi::call<void*>(0x037966a8u, actor);
+    if (rb == nullptr) {
+        setFailed();
+        return;
+    }
+
+    if (botw::abi::call<u32>(0x0370e3bcu, detail::readPtr(actor, 0x394), 0u, 0u) != 0u) {
+        const f32 blend = detail::readGlobal<f32>(0x10026364u);
+        botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x10026398u), 1u, 0u, 0u, blend);
+    }
+
+    botw::abi::call<void>(0x037924b4u, &mFieldA0);
+    if (!(static_cast<f32>(mFieldA0) > detail::readGlobal<f32>(0x10026370u)) &&
+        botw::abi::call<u32>(0x0344a50cu, rb) != 0u) {
+        setFailed();
+        return;
+    }
+
+    const f32 k_zero = detail::readGlobal<f32>(0x10026340u);
+    const f32 k_one = detail::readGlobal<f32>(0x10026344u);
+    const f32 k_half = detail::readGlobal<f32>(0x10026348u);
+    const f32 k_eps = detail::readGlobal<f32>(0x10026358u);
+
+    const f32 pos_x = detail::readField<f32>(actor, 0x204);
+    const f32 pos_y = detail::readField<f32>(actor, 0x214);
+    const f32 pos_z = detail::readField<f32>(actor, 0x224);
+
+    const f32 dx = pos_x - static_cast<f32>(mStartPos.x);
+    const f32 dy = pos_y - static_cast<f32>(mStartPos.y);
+    const f32 dz = pos_z - static_cast<f32>(mStartPos.z);
+
+    const f32 side_dist =
+        std::fmaf(dz, static_cast<f32>(mSideDir.z),
+                  dx * static_cast<f32>(mSideDir.x) + dy * static_cast<f32>(mSideDir.y));
+    if (std::fabs(side_dist) > static_cast<f32>(mTargetWidth)) {
+        const auto* target_pos = botw::abi::call<const sead::Vector3f*>(0x02b62a40u);
+        const f32 tx = static_cast<f32>(target_pos->x) - pos_x;
+        (void)*reinterpret_cast<const volatile u32*>(&target_pos->y);
+        const f32 tz = static_cast<f32>(target_pos->z) - pos_z;
+        const f32 dist_sq_xz = std::fmaf(tx, tx, tz * tz);
+        const f32 inv = dist_sq_xz > k_zero ? detail::invSqrt(dist_sq_xz) : k_zero;
+        const f32 dist_xz = inv * dist_sq_xz;
+        if (dist_xz < static_cast<f32>(*detail::ptrOf(mContinueEscapeDistanceXZ_s))) {
+            mTargetWidth = static_cast<f32>(mTargetWidth) +
+                           static_cast<f32>(*detail::ptrOf(mAdditionalWidth_s));
+            return;
+        }
+        setFinished();
+        return;
+    }
+
+    const f32 reduce_height = static_cast<f32>(mTargetHeight) *
+                              static_cast<f32>(*detail::ptrOf(mStartReduceHeightRate_s));
+    if (dy > reduce_height) {
+        f32 ey = static_cast<f32>(mEscapeDir.y);
+        if (ey > detail::readGlobal<f32>(0x10026374u)) {
+            const f32 neg_ey = -ey;
+            const f32 abs_ey = std::fabs(neg_ey);
+            const f32 k_thresh = detail::readGlobal<f32>(0x10026378u);
+            if (!(abs_ey > k_thresh)) {
+                mEscapeDir.y = k_zero;
+                const f32 ex = static_cast<f32>(mEscapeDir.x);
+                const f32 ez = static_cast<f32>(mEscapeDir.z);
+                const f32 len_sq = std::fmaf(ez, ez, std::fmaf(ex, ex, k_zero * k_zero));
+                if (len_sq > k_zero) {
+                    const f32 inv = detail::invSqrt(len_sq);
+                    mEscapeDir.z = ez * inv;
+                    mEscapeDir.x = ex * inv;
+                    mEscapeDir.y = k_zero * inv;
+                }
+            } else {
+                const f32 k_scale = detail::readGlobal<f32>(0x1002637cu);
+                const f32 k_max = detail::readGlobal<f32>(0x10026380u);
+                const f32 scaled = abs_ey * k_scale;
+                if (scaled > k_max) {
+                    const f32 k_neg_max = detail::readGlobal<f32>(0x10026384u);
+                    ey += neg_ey >= 0.0f ? k_max : k_neg_max;
+                } else if (scaled < k_thresh) {
+                    const f32 k_neg_thresh = detail::readGlobal<f32>(0x10026388u);
+                    ey += neg_ey >= 0.0f ? k_thresh : k_neg_thresh;
+                } else {
+                    ey = std::fmaf(neg_ey, k_scale, ey);
+                }
+                mEscapeDir.y = ey;
+                normalizeVec3(mEscapeDir, k_zero);
+            }
+        }
+    }
+
+    const f32 interp_frames = static_cast<f32>(*detail::ptrOf(mInterpolateFrameForMaxSpeed_s));
+    f32 speed_step = static_cast<f32>(mMoveSpeed) / interp_frames;
+    if (static_cast<u8>(mNeedTurnBack) != 0u) {
+        botw::abi::call<void>(0x037924b4u, &mTakeOffRate0);
+        if (!isCurrentASEqual(actor, 0x10026398u)) {
+            const f32 remain = static_cast<f32>(mTakeOffRate3) - static_cast<f32>(mTakeOffRate0);
+            const f32 frac = remain / static_cast<f32>(mTakeOffRate3);
+            const f32 tmp = frac * detail::readGlobal<f32>(0x1002638cu);
+            const f32 curve = std::fmaf(tmp, tmp, detail::readGlobal<f32>(0x10026390u));
+            speed_step *= curve;
+        }
+    }
+
+    botw::abi::call<void>(0x037945e8u, &mField88, &mMoveSpeed, speed_step);
+    botw::abi::call<void>(0x03448b44u, rb, static_cast<f32>(mField88));
+
+    const f32 turn_step = static_cast<f32>(*detail::ptrOf(mTurnSpeed_s)) / interp_frames;
+    botw::abi::call<void>(0x037945e8u, &mField94, detail::ptrOf(mTurnSpeed_s), turn_step);
+
+    botw::GuestLocal<sead::Vector3f> cur_dir{};
+    copyRawVec3(*cur_dir, rb, 0x34, 0x38, 0x3c);
+
+    (void)isCurrentASEqual(actor, 0x10026398u);
+    rotateDirToward(*cur_dir, mEscapeDir, static_cast<f32>(mField94), k_zero, k_half, k_one, k_eps);
+    normalizeVec3(*cur_dir, k_zero);
+    botw::abi::call<void>(0x02b63230u, rb, cur_dir.ptr());
+
+    const u32 fwd_x_bits = detail::readField<u32>(actor, 0x200);
+    const u32 fwd_y_bits = detail::readField<u32>(actor, 0x210);
+    const u32 fwd_z_bits = detail::readField<u32>(actor, 0x220);
+
+    botw::GuestLocal<sead::Vector3f> saved_fwd{};
+    copyRawF32(saved_fwd->x, fwd_x_bits);
+    copyRawF32(saved_fwd->y, fwd_y_bits);
+    copyRawF32(saved_fwd->z, fwd_z_bits);
+
+    botw::GuestLocal<sead::Vector3f> fwd_xz{};
+    copyRawF32(fwd_xz->x, fwd_x_bits);
+    fwd_xz->y = k_zero;
+    copyRawF32(fwd_xz->z, fwd_z_bits);
+
+    const f32 fx = static_cast<f32>(fwd_xz->x);
+    const f32 fz = static_cast<f32>(fwd_xz->z);
+    const f32 fwd_len_sq = std::fmaf(fx, fx, fz * fz);
+    if (fwd_len_sq > k_zero) {
+        const f32 inv = detail::invSqrt(fwd_len_sq);
+        fwd_xz->x = fx * inv;
+        fwd_xz->y = k_zero * inv;
+        fwd_xz->z = fz * inv;
+    }
+
+    if (!isCurrentASEqual(actor, 0x10026398u)) {
+        botw::abi::call<void>(0x0344b2bcu, rb, fwd_xz.ptr());
+        return;
+    }
+
+    const f32 pitch_step = detail::readGlobal<f32>(0x10026394u);
+    rotateDirToward(*saved_fwd, *fwd_xz, pitch_step, k_zero, k_half, k_one, k_eps);
+    normalizeVec3(*saved_fwd, k_zero);
+
+    const f32 target_angle = static_cast<f32>(*detail::ptrOf(mTargetUpperAngle_s));
+    f32 cur_angle = static_cast<f32>(mFieldBC);
+    const f32 diff = target_angle - cur_angle;
+    const f32 abs_diff = std::fabs(diff);
+    const f32 k_min_step = detail::readGlobal<f32>(0x1049fbacu);
+    const f32 k_max_step = detail::readGlobal<f32>(0x1049fba8u);
+    if (!(abs_diff > k_min_step)) {
+        cur_angle = target_angle;
+    } else {
+        const f32 k_rate = detail::readGlobal<f32>(0x10026380u);
+        const f32 step = abs_diff * k_rate;
+        if (step > k_max_step) {
+            cur_angle += diff >= k_zero ? k_max_step : -k_max_step;
+        } else if (step < k_min_step) {
+            cur_angle += diff >= k_zero ? k_min_step : -k_min_step;
+        } else {
+            cur_angle = std::fmaf(diff, k_rate, cur_angle);
+        }
+    }
+    mFieldBC = cur_angle;
+
+    rotateDirToward(*saved_fwd, *cur_dir, cur_angle, k_zero, k_half, k_one, k_eps);
+    normalizeVec3(*saved_fwd, k_zero);
+    botw::abi::call<void>(0x0344b2bcu, rb, saved_fwd.ptr());
+}
+
+BOTW_EXPORT(0x0211a09c, &BirdEscape::calc_);
 BOTW_EXPORT(0x0211b644, &BirdEscape::leave_);
 BOTW_EXPORT(0x0211b96c, &BirdEscape::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0211974c, &BirdEscape::init_);

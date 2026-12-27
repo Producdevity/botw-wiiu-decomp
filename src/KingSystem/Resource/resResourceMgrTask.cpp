@@ -7,6 +7,19 @@ namespace ksys::res {
 
 namespace {
 #if BOTW_GUEST_LAYOUT
+static constexpr u32 kOperatorNewHeap = 0x0308e5a0u;
+static constexpr u32 kAppendWithFormat = 0x030b0f34u;
+static constexpr u32 kMakeControlThread = 0x037d7cf0u;
+static constexpr u32 kMakeMemoryThread = 0x037d6ef4u;
+static constexpr u32 kCompareExtension = 0x037f4204u;
+static constexpr u32 kBlockMove = 0x04004fd0u;
+static constexpr u32 kEmptyCharAddr = 0x10263a00u;
+static constexpr u32 kResMgrThreadNameAddr = 0x1031fadcu;
+static constexpr u32 kExtCompressed1Addr = 0x1031fd70u;
+static constexpr u32 kExtCompressed2Addr = 0x1031fd7cu;
+static constexpr u32 kExtCompressed3Addr = 0x1031fd88u;
+static constexpr u32 kExtAppendFmtAddr = 0x1031fd78u;
+
 static constexpr u32 kTaskCanSubmitRequest = 0x037d8324u;
 static constexpr u32 kTaskSubmitRequest = 0x037d8690u;
 static constexpr u32 kSafeStringCopy = 0x030b0cb8u;
@@ -107,6 +120,91 @@ void initControlTaskRequest(ControlTaskRequestBuf& req) {
 }
 #endif
 } // namespace
+
+void* ResourceMgrTask::makeResourceLoadingThread(sead::Heap* heap, s32 is_control) {
+#if BOTW_GUEST_LAYOUT
+    const u32 size = is_control != 0 ? 0x138u : 0x130u;
+    void* mem = botw::abi::call<void*>(kOperatorNewHeap, size, heap, 4u);
+    if (!mem)
+        return nullptr;
+    const botw::GuestLocal<sead::SafeString> name(
+        sead::SafeString::fromGuestAddr(kResMgrThreadNameAddr));
+    // 0x030bcb98 is an identity `blr` on Wii U, but seadInlineVirtuals.cpp exports it as void
+    // noopVirtual (leaving ret_r3 == 0 under --follow all).
+    constexpr u32 priority = 0x13u;
+    const u32 ctor = is_control != 0 ? kMakeControlThread : kMakeMemoryThread;
+    return botw::abi::call<void*>(ctor, mem, name.ptr(), heap, priority, 0u, 0x7fffffffu, 0xa000u,
+                                  0x20u);
+#else
+    (void)heap;
+    (void)is_control;
+    return nullptr;
+#endif
+}
+
+bool ResourceMgrTask::dropSFromExtensionIfNeeded(const sead::SafeString& path,
+                                                 sead::BufferedSafeString* out, s32 ext_pos,
+                                                 const sead::SafeString& ext) {
+#if BOTW_GUEST_LAYOUT
+    const botw::GuestLocal<sead::SafeString> ext1(
+        sead::SafeString::fromGuestAddr(kExtCompressed1Addr));
+    const botw::GuestLocal<sead::SafeString> ext2(
+        sead::SafeString::fromGuestAddr(kExtCompressed2Addr));
+    const botw::GuestLocal<sead::SafeString> ext3(
+        sead::SafeString::fromGuestAddr(kExtCompressed3Addr));
+
+    const bool is_compressed = ext.isEqual(*ext1) || ext.isEqual(*ext2) || ext.isEqual(*ext3);
+    if (is_compressed) {
+        const u32 dst_raw = out->mStringTop.raw();
+        s32 copy_len = ext_pos;
+        if (copy_len < 0)
+            copy_len = path.calcLength();
+        const s32 buf_size = static_cast<s32>(out->mBufferSize);
+        if (copy_len >= buf_size)
+            copy_len = buf_size - 1;
+        const u8 nul = *botw::guest_to_host<u8>(kEmptyCharAddr);
+        if (copy_len > 0) {
+            path.callAssureTermination();
+            botw::abi::call<void>(kBlockMove, dst_raw, path.mStringTop.raw(),
+                                  static_cast<u32>(copy_len), 0u);
+            *botw::guest_to_host<u8>(dst_raw + static_cast<u32>(copy_len)) = nul;
+        }
+        const s32 ext_len = ext.calcLength();
+        const u32 tail_addr = ext_len > 0 ? ext.mStringTop.raw() + 1u : kEmptyCharAddr;
+        botw::abi::call<void>(kAppendWithFormat, out, kExtAppendFmtAddr, tail_addr);
+        return true;
+    }
+
+    const auto* ext_arr = reinterpret_cast<const sead::PtrArrayImpl*>(mUncompressedExtensions);
+    const s32 count = static_cast<s32>(ext_arr->mPtrNum);
+    if (count == 0)
+        return false;
+
+    s32 low = 0;
+    s32 high = count - 1;
+    while (low < high) {
+        const s32 mid = static_cast<s32>(static_cast<u32>(low) + static_cast<u32>(high)) / 2;
+        const s32 cmp =
+            botw::abi::call<s32>(kCompareExtension, static_cast<void*>(ext_arr->mPtrs[mid]), &ext);
+        if (cmp < 0)
+            low = mid + 1;
+        else if (cmp > 0)
+            high = mid;
+        else
+            return mid != -1;
+    }
+
+    if (botw::abi::call<s32>(kCompareExtension, static_cast<void*>(ext_arr->mPtrs[low]), &ext) == 0)
+        return low != -1;
+    return false;
+#else
+    (void)path;
+    (void)out;
+    (void)ext_pos;
+    (void)ext;
+    return false;
+#endif
+}
 
 ResourceUnitView* ResourceMgrTask::clearCachesAndGetUnit(const void* arg) {
 #if BOTW_GUEST_LAYOUT
@@ -339,9 +437,11 @@ void ResourceMgrTask::requestClearCacheForSync(gptr<ResourceUnitView>* p_unit,
 #endif
 }
 
+BOTW_EXPORT(0x037ea588, &ResourceMgrTask::makeResourceLoadingThread);
 BOTW_EXPORT(0x037ec2f0, &ResourceMgrTask::systemCalc_);
 BOTW_EXPORT(0x037eefac, &ResourceMgrTask::requestDeleteUnit);
 BOTW_EXPORT(0x037ef144, &ResourceMgrTask::requestClearCacheForSync);
+BOTW_EXPORT(0x037f050c, &ResourceMgrTask::dropSFromExtensionIfNeeded);
 BOTW_EXPORT(0x037f24e0, &ResourceMgrTask::clearCachesAndGetUnit);
 
 } // namespace ksys::res

@@ -4,6 +4,8 @@
 
 #include "Game/Actor/Action/actionCommon.h"
 
+#include <array>
+
 namespace uking::action {
 
 namespace {
@@ -86,6 +88,65 @@ void SandwormASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+void SandwormASPlay::calc_() {
+    botw::abi::call<void>(0x023fe96cu, this);
+
+    const f32 zero = detail::readGlobal<f32>(0x10097484u);
+    auto* actor = reinterpret_cast<SandwormActorView*>(detail::ptrOf(mActor));
+    if (static_cast<s32>(*detail::ptrOf(mChangeOffsetDelay_s)) > 0 &&
+        static_cast<f32>(mDelayTimer) > zero) {
+        botw::abi::call<void>(0x037924b4u, &mDelayTimer);
+        if (!(static_cast<f32>(mDelayTimer) > zero))
+            applySandOffset(actor, mTargetSandOffset_s, mSandOffsetSpeed_s);
+    }
+
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) == 0u &&
+        detail::vcallAt<u32>(this, 0x0c, 0x24) == 0u &&
+        botw::abi::call<u32>(0x0239226cu, this) != 0u) {
+        setFinished();
+    }
+
+    void* as_list = detail::ptrOf(actor->mSub394);
+    if (detail::readBool(*detail::ptrOf(mIsUseAtEvent_s)) && as_list != nullptr) {
+        botw::GuestLocal<sead::SafeString> empty_str(sead::SafeString::fromGuestAddr(0x10263a00u));
+        botw::GuestLocal<std::array<be<u32>, 2>> key_a;
+        (*key_a)[0] = detail::readGlobal<u32>(0x100973c8u);
+        (*key_a)[1] = detail::readGlobal<u32>(0x100973ccu);
+        if (botw::abi::call<u32>(0x0370f324u, as_list, 3u, empty_str.ptr(), 0u, 0u, key_a.ptr(),
+                                 1u) != 0u) {
+            botw::abi::call<void>(0x02b54174u, actor);
+            botw::abi::call<void>(0x02b542b8u, actor);
+            botw::abi::call<void>(0x02b54b50u, actor);
+        }
+
+        botw::GuestLocal<std::array<be<u32>, 2>> key_b;
+        (*key_b)[0] = detail::readGlobal<u32>(0x100973c0u);
+        (*key_b)[1] = detail::readGlobal<u32>(0x100973c4u);
+        if (botw::abi::call<u32>(0x0370f324u, as_list, 3u, empty_str.ptr(), 0u, 0u, key_b.ptr(),
+                                 1u) != 0u) {
+            botw::abi::call<void>(0x02b5413cu, actor);
+            const s32 toss_at =
+                static_cast<s32>(detail::readField<u8>(detail::ptrOf(mIsUseTossAt_s), 0));
+            botw::abi::call<void>(0x02b541acu, actor, toss_at, 1u);
+            const u32 mode = botw::abi::call<u32>(0x02b542ecu, empty_str.ptr());
+            botw::abi::call<void>(0x02b54a58u, actor, mode);
+        }
+    }
+
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    if (static_cast<u8>(detail::ptrOf(mTransBoneName_s.mStringTop)[0]) != nul &&
+        as_list != nullptr) {
+        const void* vec = botw::abi::call<const void*>(0x0370eda4u, as_list);
+        botw::GuestLocal<std::array<be<u32>, 3>> vec_copy;
+        detail::writeField<u32>(vec_copy.ptr(), 0x0, detail::readField<u32>(vec, 0x0));
+        detail::writeField<u32>(vec_copy.ptr(), 0x4, detail::readField<u32>(vec, 0x4));
+        detail::writeField<u32>(vec_copy.ptr(), 0x8, detail::readField<u32>(vec, 0x8));
+        botw::abi::call<void>(0x03c6fe08u, actor->mMtx1f8, vec_copy.ptr(), vec_copy.ptr());
+        if (void* sub = botw::abi::call<void*>(0x037966a8u, actor); sub != nullptr)
+            botw::abi::call<void>(0x02b738c8u, sub, vec_copy.ptr());
+    }
+}
+
 void SandwormASPlay::loadParams_() {
     botw::abi::call<void>(0x023fea2cu, this); // base::loadParams_
     getStaticParam(&mChangeOffsetDelay_s, "ChangeOffsetDelay");
@@ -135,6 +196,7 @@ BOTW_EXPORT(0x02392b84, &SandwormASPlay::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02392034, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02392088, &SandwormASPlay::init_);
 BOTW_EXPORT(0x02392090, &SandwormASPlay::enter_);
+BOTW_EXPORT(0x02392360, &SandwormASPlay::calc_);
 BOTW_EXPORT(0x02392740, &SandwormASPlay::loadParams_);
 BOTW_EXPORT(0x02392618, &SandwormASPlay::leave_);
 

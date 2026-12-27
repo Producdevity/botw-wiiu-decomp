@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAppearMagneForce.h"
 
+#include <array>
+
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
@@ -243,9 +245,59 @@ void AppearMagneForce::leave_() {
     mFlags.setDirect(static_cast<u8>(mFlags.getDirect() & ~4u));
 }
 
+void AppearMagneForce::calc_() {
+    void* mgr = detail::readGlobalPtr(0x10467be0u);
+    if (detail::readField<u8>(this, 0x9d) != 0u) {
+        botw::abi::call<void>(0x02e2a178u, mgr);
+        return;
+    }
+
+    detail::writeField<u8>(this, 0xc0, 0u);
+    if (botw::abi::call<u32>(0x02e29840u, mgr) != 0u) {
+        botw::abi::call<void>(0x020d72d0u, this);
+    } else if (detail::readField<u8>(this, 0x9c) == 0u) {
+        botw::abi::call<void>(0x020d7a2cu, this);
+    } else {
+        botw::abi::call<void>(0x02e2a178u, mgr);
+    }
+
+    botw::abi::call<void>(0x02e2a240u, mgr,
+                          static_cast<f32>(*detail::ptrOf(mMaxMagneForceRange_s)));
+    botw::abi::call<void>(0x02e2a1b8u, mgr, static_cast<f32>(*detail::ptrOf(mMagneForceRadius_s)),
+                          detail::fieldPtr(this, 0x68));
+    botw::GuestLocal<std::array<be<u32>, 2>> damp_vel{};
+    (*damp_vel)[0] = detail::readField<u32>(detail::ptrOf(mMagneForceDamp_s), 0);
+    (*damp_vel)[1] = detail::readField<u32>(detail::ptrOf(mMagneForceVelRate_s), 0);
+    botw::abi::call<void>(0x02e2a224u, mgr, damp_vel.ptr());
+    botw::abi::call<void>(0x02e2a258u, mgr, static_cast<f32>(*detail::ptrOf(mObjectTerror_s)));
+
+    if (botw::abi::call<u32>(0x02ddf560u) != 0u) {
+        botw::abi::call<void>(0x02e2a178u, mgr);
+        releaseMagneEffect(this, 0x58, 0x5c);
+    }
+
+    botw::GuestLocal<MagneProcLink> link{};
+    link->mFlag0 = 0u;
+    link->mFlag8 = 0u;
+    link->mWord4 = 0u;
+    botw::abi::call<void>(0x02d41c94u, link.ptr());
+    if (static_cast<u32>(link->mWord4) != 0u) {
+        if (botw::abi::call<u32>(0x02d3e93cu, link.ptr()) != 0u) {
+            botw::abi::call<void>(0x02e2a77cu, mgr);
+            detail::writeField<u8>(this, 0xc0, 0u);
+        }
+        void* cam_pos = botw::abi::call<void*>(0x02d39084u, link.ptr());
+        detail::writeField<u32>(this, 0x80, detail::readField<u32>(cam_pos, 0));
+        detail::writeField<u32>(this, 0x84, detail::readField<u32>(cam_pos, 4));
+        detail::writeField<u32>(this, 0x88, detail::readField<u32>(cam_pos, 8));
+    }
+    botw::abi::call<void>(0x031f9d70u, link.ptr(), 2u);
+}
+
 BOTW_EXPORT(0x020d5f58, &AppearMagneForce::construct);
 BOTW_EXPORT(0x020d6214, &AppearMagneForce::init_);
 BOTW_EXPORT(0x020d6224, &AppearMagneForce::enter_);
+BOTW_EXPORT(0x020d8530, &AppearMagneForce::calc_);
 BOTW_EXPORT(0x020d87d4, &AppearMagneForce::leave_);
 BOTW_EXPORT(0x020d99b0, &AppearMagneForce::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020d89ec, &AppearMagneForce::loadParams_);

@@ -3,8 +3,120 @@
 #include "Game/Actor/actorHelpers.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "KingSystem/Utils/Byaml/Byaml.h"
 
 namespace uking::action {
+
+void WarpPlayerToAnchorGimmickReset::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    void* warp_mgr = detail::readGlobalPtr(0x10463ee8u);
+    if (warp_mgr == nullptr) {
+        setFailed();
+        return;
+    }
+
+    const auto* stage_name = botw::abi::call<const sead::SafeString*>(0x02c4fe8cu);
+    void* res_handle = botw::abi::call<void*>(0x033217f4u, stage_name);
+    if (res_handle == nullptr || botw::abi::call<s32>(0x037e6128u, res_handle) == 0) {
+        setFailed();
+        return;
+    }
+
+    void* res = botw::abi::call<void*>(0x037e61a8u, res_handle);
+    if (detail::readGlobal<u32>(0x10485eecu) == 0u) {
+        detail::writeGlobal<u32>(0x10485eecu, 1u);
+        detail::writeGlobal<u32>(0x104868ecu, 0x100b944cu);
+    }
+    if (res == nullptr ||
+        detail::vcallAt<u32>(res, 0x00, 0x0c, detail::globalPtr(0x104868ecu)) == 0u) {
+        setFailed();
+        return;
+    }
+
+    const u8* byml_data = detail::readPtr<const u8>(res, 0x04);
+    botw::GuestLocal<al::ByamlIter> root_iter;
+    botw::abi::call<void>(0x0396bdd8u, root_iter.ptr(), byml_data);
+    if (!root_iter->isValid()) {
+        setFailed();
+        return;
+    }
+
+    botw::GuestLocal<al::ByamlIter> list_iter;
+    mAnchorName_m.callAssureTermination();
+    if (botw::abi::call<s32>(0x0396c2bcu, root_iter.ptr(), list_iter.ptr(), mAnchorName_m.cstr()) ==
+        0) {
+        setFailed();
+        return;
+    }
+
+    botw::GuestLocal<sead::Vector3f> pos(sead::Vector3f::zero());
+    botw::GuestLocal<sead::Vector3f> rot(sead::Vector3f::zero());
+    const s32 count = list_iter->getSize();
+    if (count >= 0) {
+        if (count == 0) {
+            setFailed();
+            return;
+        }
+        bool found = false;
+        const u32 rot_fallback_bits = detail::readGlobal<u32>(0x100b945cu);
+        for (s32 i = 0; i < count; ++i) {
+            botw::GuestLocal<al::ByamlIter> entry_iter;
+            if (botw::abi::call<s32>(0x0396c904u, list_iter.ptr(), entry_iter.ptr(), i) == 0) {
+                continue;
+            }
+
+            botw::GuestLocal<gptr<const char>> entry_name{nullptr};
+            bool matched = false;
+            if (entry_iter->tryGetStringByKey(reinterpret_cast<const char**>(entry_name.ptr()),
+                                              detail::globalPtr<const char>(0x100b9484u))) {
+                botw::GuestLocal<sead::SafeString> name_str(detail::ptrOf(*entry_name));
+                matched = name_str->isEqual(mAnchorUniqueName_m);
+            }
+            if (!matched &&
+                entry_iter->tryGetStringByKey(reinterpret_cast<const char**>(entry_name.ptr()),
+                                              detail::globalPtr<const char>(0x100b9464u))) {
+                botw::GuestLocal<sead::SafeString> name_str(detail::ptrOf(*entry_name));
+                matched = name_str->isEqual(mAnchorUniqueName_m);
+            }
+            if (!matched) {
+                continue;
+            }
+
+            if (botw::abi::call<s32>(0x0396d888u, pos.ptr(), entry_iter.ptr(),
+                                     detail::globalPtr(0x100b9478u)) == 0) {
+                setFailed();
+                return;
+            }
+            if (botw::abi::call<s32>(0x0396d888u, rot.ptr(), entry_iter.ptr(),
+                                     detail::globalPtr(0x100b9470u)) == 0) {
+                detail::writeField<u32>(rot.ptr(), 0x0, rot_fallback_bits);
+                detail::writeField<u32>(rot.ptr(), 0x4, rot_fallback_bits);
+                detail::writeField<u32>(rot.ptr(), 0x8, rot_fallback_bits);
+            }
+            found = true;
+            break;
+        }
+        if (!found) {
+            setFailed();
+            return;
+        }
+    }
+
+    botw::GuestLocal<be<s32>> warp_type(0);
+    botw::GuestLocal<be<s32>> warp_mode(1);
+    botw::GuestLocal<sead::SafeString> empty_str(detail::globalPtr<const char>(0x100b946cu));
+    if (botw::abi::call<s32>(0x02c585b8u, warp_mgr, warp_type.ptr(), warp_mode.ptr(), pos.ptr(),
+                             rot.ptr(), &mPlayerScale, empty_str.ptr(), 0u) == 0) {
+        setFailed();
+        return;
+    }
+
+    void* game_data = detail::readGlobalPtr(0x1047c318u);
+    detail::writeField<u32>(game_data, 0x188, 1u);
+    detail::writeField<u32>(game_data, 0x17c, detail::readField<u32>(pos.ptr(), 0x0));
+    detail::writeField<u32>(game_data, 0x180, detail::readField<u32>(pos.ptr(), 0x4));
+    detail::writeField<u32>(game_data, 0x184, detail::readField<u32>(pos.ptr(), 0x8));
+}
 
 void WarpPlayerToAnchorGimmickReset::calc_() {
     if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u ||
@@ -75,6 +187,7 @@ bool WarpPlayerToAnchorGimmickReset::init_(sead::Heap* heap) {
     return true;
 }
 
+BOTW_EXPORT(0x02451718, &WarpPlayerToAnchorGimmickReset::enter_);
 BOTW_EXPORT(0x02451ffc, &WarpPlayerToAnchorGimmickReset::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024515f8, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x02451b1c, &WarpPlayerToAnchorGimmickReset::calc_);

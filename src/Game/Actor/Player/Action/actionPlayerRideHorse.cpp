@@ -2,6 +2,7 @@
 #include "Game/Actor/Player/Action/actionPlayerRideHorse.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/actorHelpers.h"
 
 namespace uking::action {
 
@@ -36,6 +37,47 @@ void PlayerRideHorse::loadParams_() {
     getDynamicParam(&mHasToPlayRidingOnAS_d, "HasToPlayRidingOnAS");
 }
 
+void PlayerRideHorse::calc_() {
+    const s32 count = detail::readField<s32>(this, 0x78) + 1;
+    detail::writeField<s32>(this, 0x78, count);
+    if (count <= 1)
+        return;
+    if (count == 2)
+        botw::abi::call<void>(0x02cc2b10u, this);
+
+    void* mount = botw::abi::call<void*>(0x0330c2b0u, detail::ptrOf(mActor));
+    void* player =
+        actor::dynamicCast<void, actor::RuntimeType{0x10486320u, 0x10486324u, 0x101d6768u}>(
+            detail::ptrOf(mActor));
+    detail::vcallAt<void>(detail::ptrOf(mActor), 0xe8, 0x414);
+
+    if (mount == nullptr) {
+        setFailed();
+        return;
+    }
+    if (player == nullptr)
+        return;
+
+    void* sub = detail::vcallAt<void*>(mount, 0xe8, 0x42c);
+    if (sub == nullptr) {
+        setFailed();
+        return;
+    }
+
+    if (detail::vcallAt<u32>(sub, 0x24, 0x24, 0u) == 0u) {
+        botw::abi::call<void>(0x02cc60e8u, this);
+        return;
+    }
+
+    botw::GuestLocal<sead::SafeString> pattern(sead::SafeString::fromGuestAddr(0x101d68e8u));
+    const auto* mount_name = detail::fieldPtr<const sead::SafeString>(mount, 4);
+    if (mount_name->findIndex(*pattern) == -1) {
+        botw::abi::call<void>(0x02cc44b8u, this);
+        return;
+    }
+    botw::abi::call<void>(0x02cc60e8u, this);
+}
+
 void PlayerRideHorse::leave_() {
     u32 res_1 = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x414);
     if (res_1 == 0) {
@@ -65,6 +107,7 @@ void PlayerRideHorse::leave_() {
     }
 }
 
+BOTW_EXPORT(0x02cc6fc0, &PlayerRideHorse::calc_);
 BOTW_EXPORT(0x02cc729c, &PlayerRideHorse::leave_);
 BOTW_EXPORT(0x02cc86d0, &PlayerRideHorse::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02cc2a14, &ksys::act::ai::ActionBase::destroyActionDefault);

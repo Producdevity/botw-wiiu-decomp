@@ -9,6 +9,7 @@ class GerudoQueenBattle : public ksys::act::ai::Ai {
   public:
     static GerudoQueenBattle* construct(GerudoQueenBattle* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 

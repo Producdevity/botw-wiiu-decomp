@@ -56,6 +56,36 @@ void ForkMultiSleep::loadParams_() {
 
 void ForkMultiSleep::calc_() {}
 
+void ForkMultiSleep::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    constexpr actor::RuntimeType kEnemyType{0x104867bcu, 0x104867b8u, 0x10056250u};
+    constexpr actor::RuntimeType kActorType{0x10485cd8u, 0x10485cdcu, 0x10056220u};
+    constexpr u32 kPartsNameVtable = 0x100561e8u;
+    constexpr u32 kPartsNameFormat = 0x10056270u;
+    constexpr s32 kPartsMgr = 0xbf0;
+
+    auto* enemy = actor::dynamicCast<void, kEnemyType>(detail::ptrOf(mActor));
+    if (enemy != nullptr) {
+        botw::GuestLocal<sead::FixedSafeString<32>> part_name(kPartsNameVtable);
+        for (s32 i = 0; i < static_cast<s32>(*detail::ptrOf(mNum_s)); ++i) {
+            mPartsBaseName_s.callAssureTermination();
+            botw::abi::call<void>(0x030b0e10u, part_name.ptr(),
+                                  detail::globalPtr<const char>(kPartsNameFormat),
+                                  mPartsBaseName_s.cstr(), i);
+            part_name->callAssureTermination();
+            botw::GuestLocal<sead::SafeString> key_str(part_name->cstr());
+            auto* link = botw::abi::call<actor::ProcLink*>(
+                0x031271f0u, detail::addOffset(enemy, kPartsMgr), key_str.ptr());
+            if (botw::abi::call<u32>(0x0378db34u, link) != 0u) {
+                actor::ActorAccess access;
+                access.acquire<kActorType>(*link);
+                botw::abi::call<u32>(0x030e0bd0u, access.ptr(), 0u);
+            }
+        }
+    }
+    setFinished();
+}
+
 bool ForkMultiSleep::init_(sead::Heap* heap) {
     constexpr actor::RuntimeType kEnemyType{0x104867bcu, 0x104867b8u, 0x10056250u};
     constexpr u32 kPartsNameVtable = 0x100561e8u;
@@ -82,6 +112,7 @@ BOTW_EXPORT(0x02214000, &ForkMultiSleep::leave_);
 BOTW_EXPORT(0x02214004, &ForkMultiSleep::loadParams_);
 
 BOTW_EXPORT(0x02213ffc, &ForkMultiSleep::calc_);
+BOTW_EXPORT(0x02213da8, &ForkMultiSleep::enter_);
 BOTW_EXPORT(0x02213c74, &ForkMultiSleep::init_);
 
 } // namespace uking::action

@@ -87,6 +87,13 @@ struct LastBossMgrView {
 BOTW_CHECK_OFFSET(LastBossMgrView, mCount, 0x45c);
 BOTW_CHECK_OFFSET(LastBossMgrView, mItems, 0x464);
 
+struct RawVec3 {
+    be<u32> x{};
+    be<u32> y{};
+    be<u32> z{};
+};
+BOTW_CHECK_SIZE(RawVec3, 0x0c);
+
 } // namespace
 
 LastBossRoot* LastBossRoot::construct(LastBossRoot* self, const InitArg* arg) {
@@ -118,6 +125,96 @@ LastBossRoot* LastBossRoot::construct(LastBossRoot* self, const InitArg* arg) {
     initVec3Word(self, 0x7c, f_val);
     detail::writeField<u32>(self, 0x88, 0u);
     return self;
+}
+
+void LastBossRoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    aiChangeChildRaw(this, rodataStr<0x1011d4f0u>("通常"), nullptr);
+
+    if (auto* mgr = rawPtr(botw::global_at<gptr<LastBossMgrView>, 0x1047be88u>())) {
+        if (static_cast<u32>(mgr->mCount) > 8u) {
+            auto* item = rawPtr(rawPtr(mgr->mItems)[8]);
+            if (item != nullptr) {
+                auto* item2 =
+                    static_cast<u32>(mgr->mCount) > 8u ? rawPtr(rawPtr(mgr->mItems)[8]) : nullptr;
+                item2->mFlags5C4 = static_cast<u32>(item2->mFlags5C4) & ~8u;
+            }
+        }
+    }
+
+    auto* boss =
+        reinterpret_cast<LastBossView*>(dynamicCast<LastBossActorTypeNode>(rawPtr(mActor), 0xe8u));
+    if (boss != nullptr) {
+        botw::GuestLocal<RawVec3> pos;
+        botw::abi::call<void>(0x0379864cu, boss, pos.ptr());
+        detail::writeField<u32>(boss, 0xe94, static_cast<u32>(pos->x));
+        detail::writeField<u32>(boss, 0xe98, static_cast<u32>(pos->y));
+        detail::writeField<u32>(boss, 0xe9c, static_cast<u32>(pos->z));
+
+        botw::abi::call<void>(0x024763a0u, boss, 1u);
+        botw::abi::call<void>(0x02477278u, boss);
+        botw::abi::call<void>(0x02477394u, boss);
+
+        const s32 extra = botw::abi::call<s32>(0x024865a8u);
+        detail::writeField<s32>(boss, 0xed8,
+                                static_cast<s32>(*detail::ptrOf(mForceRecoverHitMax_s)) +
+                                    extra *
+                                        static_cast<s32>(*detail::ptrOf(mAddForceRecoverHitNum_s)));
+        detail::writeField<s32>(boss, 0xee0,
+                                static_cast<s32>(*detail::ptrOf(mForceRecoverDamageMax_s)) +
+                                    extra *
+                                        static_cast<s32>(*detail::ptrOf(mAddForceRecoverDamage_s)));
+
+        if (botw::abi::call<bool>(0x02b7a89cu, boss, 0.5f) &&
+            detail::readField<s32>(boss, 0xfc) == 0) {
+            const auto* flags4fc = detail::readPtr<const be<u32>>(boss, 0x4fc);
+            if ((flags4fc == nullptr || ((static_cast<u32>(*flags4fc) >> 17) & 1u) == 0u) &&
+                (static_cast<u32>(boss->mFlagsEA4) & 1u) != 0u) {
+                boss->mFlagsEA4 = static_cast<u32>(boss->mFlagsEA4) | 0x20u;
+            }
+        }
+    }
+
+    if (void* ctrl = botw::abi::call<void*>(0x037966a8u, rawPtr(mActor))) {
+        botw::abi::call<void>(0x03448a68u, ctrl, 0u);
+        botw::abi::call<void>(0x0344e9e0u, ctrl, 0u);
+        botw::GuestLocal<be<u32>> part0(0u);
+        botw::abi::call<void>(0x0344ba94u, ctrl, part0.ptr());
+        botw::GuestLocal<be<u32>> part1(4u);
+        botw::abi::call<void>(0x0344ba94u, ctrl, part1.ptr());
+        botw::GuestLocal<be<u32>> part2(13u);
+        botw::abi::call<void>(0x0344ba94u, ctrl, part2.ptr());
+        detail::writeField<u32>(ctrl, 0xe8, detail::readField<u32>(ctrl, 0xe8) | 0xc00u);
+    }
+
+    detail::writeField<u8>(this, 0x61, 0u);
+    detail::writeField<f32>(this, 0x64, 30.0f);
+    detail::writeField<f32>(this, 0x68, 30.0f);
+    detail::writeField<f32>(this, 0x6c, -1.0f);
+    detail::writeField<f32>(this, 0x70, 0.0f);
+    detail::writeField<f32>(this, 0x74, 0.0f);
+    detail::writeField<f32>(this, 0x78, -1.0f);
+    detail::writeField<f32>(this, 0x7c, 30.0f);
+    detail::writeField<f32>(this, 0x80, 30.0f);
+    detail::writeField<f32>(this, 0x84, -1.0f);
+    detail::writeField<u32>(this, 0x88, 0u);
+
+    const u16 root_flags = detail::readField<u16>(rawPtr(actorView(rawPtr(mActor))->mRootAi), 0xd0);
+    if ((static_cast<u32>(root_flags) & 0x80u) != 0u) {
+        botw::abi::call<void>(0x02c1a484u);
+        botw::abi::call<void>(0x02b7580cu, rawPtr(mActor));
+        botw::abi::call<void>(0x0294c588u, rawPtr(mActor));
+
+        if (void* xlink = detail::readPtr(rawPtr(mActor), 0x394)) {
+            const auto* cur_as =
+                botw::abi::call<const sead::SafeString*>(0x0370e458u, xlink, 1u, 0u);
+            botw::GuestLocal<sead::SafeString> target_name(rodataStr<0x1011d4f8u>("ResetMaterial"));
+            if (cur_as->isEqual(*target_name)) {
+                botw::abi::call<void>(0x037b8798u, this,
+                                      rodataStr<0x1011d508u>("Wait_Battle_Material"), 0u, 1u, 0u);
+            }
+        }
+    }
 }
 
 void LastBossRoot::leave_() {
@@ -218,6 +315,7 @@ bool LastBossRoot::hasPreDeleteCb() { return true; }
 BOTW_EXPORT(0x0271ebe8, &LastBossRoot::construct);
 BOTW_EXPORT(0x02720c04, &LastBossRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02720cc8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
+BOTW_EXPORT(0x0271ee14, &LastBossRoot::enter_);
 BOTW_EXPORT(0x02720388, &LastBossRoot::leave_);
 BOTW_EXPORT(0x027206d8, &LastBossRoot::loadParams_);
 

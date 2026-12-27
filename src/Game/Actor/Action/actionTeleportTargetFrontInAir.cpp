@@ -2,8 +2,91 @@
 #include "Game/Actor/Action/actionTeleportTargetFrontInAir.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/actorHelpers.h"
 
 namespace uking::action {
+
+void TeleportTargetFrontInAir::calc_() {
+    const f32 dist_threshold = detail::readGlobal<f32>(0x100b0d30u);
+    const f32 timer_threshold = detail::readGlobal<f32>(0x100b0d2cu);
+    const u32 timer_init_a_bits = detail::readGlobal<u32>(0x100b0d28u);
+    const u32 timer_init_b_bits = detail::readGlobal<u32>(0x100b0d24u);
+    const u32 state = detail::readField<u32>(this, 0x34);
+
+    if (state == 0u) {
+        botw::abi::call<void>(0x02423080u, this);
+        detail::writeField<u32>(this, 0x34, 1u);
+        return;
+    }
+
+    if (state == 1u) {
+        if (botw::abi::call<u32>(0x024230d8u, this) != 0u) {
+            detail::writeField<u32>(this, 0x34, 5u);
+            botw::abi::call<void>(0x024231d4u, this);
+            setFailed();
+            return;
+        }
+        botw::abi::call<void>(0x02423080u, this);
+        if (botw::abi::call<u32>(0x02423280u, this, detail::fieldPtr(this, 0x38)) != 0u) {
+            detail::writeField<u32>(this, 0x44, timer_init_a_bits);
+            detail::writeField<u32>(this, 0x4c, timer_init_b_bits);
+            detail::writeField<u32>(this, 0x34, 2u);
+            detail::writeField<u32>(this, 0x48, timer_init_a_bits);
+        }
+        return;
+    }
+
+    if (state == 2u) {
+        botw::abi::call<void>(0x024235e8u, this, detail::fieldPtr(this, 0x38));
+        botw::abi::call<void>(0x02423628u, this);
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x44));
+        const auto* av = actor::actorView(mActor);
+        botw::GuestLocal<sead::Vector3f> actor_pos;
+        detail::writeField<u32>(actor_pos.ptr(), 0x0, detail::readField<u32>(av, 0x204));
+        detail::writeField<u32>(actor_pos.ptr(), 0x4, detail::readField<u32>(av, 0x214));
+        detail::writeField<u32>(actor_pos.ptr(), 0x8, detail::readField<u32>(av, 0x224));
+        const f32 dist =
+            botw::abi::call<f32>(0x03c6fd44u, detail::fieldPtr(this, 0x38), actor_pos.ptr());
+        if (!(dist > dist_threshold) || !(detail::readField<f32>(this, 0x44) > timer_threshold)) {
+            const auto* cur_av = actor::actorView(mActor);
+            detail::writeField<u32>(this, 0x38, detail::readField<u32>(cur_av, 0x204));
+            const f32 actor_y = detail::readField<f32>(cur_av, 0x214);
+            detail::writeField<f32>(this, 0x3c, actor_y);
+            detail::writeField<u32>(this, 0x40, detail::readField<u32>(cur_av, 0x224));
+            const f32 height_offset = static_cast<f32>(*detail::ptrOf(mHeightOffset_s));
+            detail::writeField<u32>(this, 0x4c, timer_init_b_bits);
+            detail::writeField<u32>(this, 0x44, timer_init_a_bits);
+            detail::writeField<u32>(this, 0x48, timer_init_a_bits);
+            detail::writeField<f32>(this, 0x3c, actor_y + height_offset);
+            detail::writeField<u32>(this, 0x34, 3u);
+        }
+        return;
+    }
+
+    if (state == 3u) {
+        botw::abi::call<void>(0x024235e8u, this, detail::fieldPtr(this, 0x38));
+        botw::abi::call<void>(0x02423628u, this);
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x44));
+        const auto* av = actor::actorView(mActor);
+        botw::GuestLocal<sead::Vector3f> actor_pos;
+        detail::writeField<u32>(actor_pos.ptr(), 0x0, detail::readField<u32>(av, 0x204));
+        detail::writeField<u32>(actor_pos.ptr(), 0x4, detail::readField<u32>(av, 0x214));
+        detail::writeField<u32>(actor_pos.ptr(), 0x8, detail::readField<u32>(av, 0x224));
+        const f32 dist =
+            botw::abi::call<f32>(0x03c6fd44u, detail::fieldPtr(this, 0x38), actor_pos.ptr());
+        if (!(dist > dist_threshold) || !(detail::readField<f32>(this, 0x44) > timer_threshold)) {
+            detail::writeField<u32>(this, 0x34, 4u);
+        }
+        return;
+    }
+
+    if (state == 4u) {
+        botw::abi::call<void>(0x02b741a4u, detail::ptrOf(mActor),
+                              detail::readGlobal<f32>(0x100b0d14u));
+        botw::abi::call<void>(0x02423628u, this);
+        setFinished();
+    }
+}
 
 bool TeleportTargetFrontInAir::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -85,6 +168,7 @@ void TeleportTargetFrontInAir::leave_() {
 }
 
 BOTW_EXPORT(0x02422fd0, &TeleportTargetFrontInAir::enter_);
+BOTW_EXPORT(0x0242376c, &TeleportTargetFrontInAir::calc_);
 BOTW_EXPORT(0x02423b30, &TeleportTargetFrontInAir::leave_);
 BOTW_EXPORT(0x02423d8c, &TeleportTargetFrontInAir::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02422f74, &ksys::act::ai::ActionBase::destroyActionDefault);

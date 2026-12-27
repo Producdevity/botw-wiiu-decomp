@@ -51,6 +51,75 @@ bool GolemReaction::checkDerivedRuntimeTypeInfo(
 
 bool GolemReaction::init_(sead::Heap* heap) { return true; }
 
+void GolemReaction::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    fieldAt<u8>(this, 0x94u) = 1u;
+    const f32 val_2f7c = static_cast<f32>(botw::global_at<be<f32>, 0x10102f7cu>());
+    const f32 val_2fa8 = static_cast<f32>(botw::global_at<be<f32>, 0x10102fa8u>());
+    fieldAt<be<f32>>(this, 0xa0u) = val_2f7c;
+    fieldAt<be<f32>>(this, 0x9cu) = val_2f7c;
+    fieldAt<be<f32>>(this, 0xa4u) = val_2fa8;
+
+    auto* actor = rawPtr(mActor);
+    fieldAt<be<u32>>(actor, 0x364u) =
+        static_cast<u32>(fieldAt<be<u32>>(actor, 0x364u)) | 0x80000000u;
+
+    f32 climbed_time = static_cast<f32>(*rawPtr(mGolemClimbedTime_a));
+    if (climbed_time > val_2f7c) {
+        const s32 diff = static_cast<s32>(*rawPtr(mClimbLimitTime_s)) -
+                         static_cast<s32>(*rawPtr(mClampRestClimbTime_s));
+        const f32 min_time = static_cast<f32>(static_cast<f64>(diff));
+        if (climbed_time < min_time)
+            climbed_time = min_time;
+        *rawPtr(mGolemClimbedTime_a) = climbed_time;
+    }
+
+    if (const auto* hp = virtualCall<const be<s32>*>(actor, 0xe8u, 86u);
+        hp != nullptr && static_cast<s32>(*hp) <= 0) {
+        botw::abi::call<void>(0x0265e848u, this);
+        return;
+    }
+
+    if (botw::abi::call<u32>(0x0265e868u, this) != 0u) {
+        if (botw::abi::call<u32>(0x0265e880u, this) != 0u) {
+            botw::GuestLocal<u8> flag_right(0u);
+            botw::GuestLocal<u8> flag_left(0u);
+            botw::abi::call<void>(0x0265e8e8u, this, flag_right.ptr(), flag_left.ptr());
+            if (*flag_left != 0u) {
+                botw::GuestLocal<sead::SafeString> key_l(
+                    sead::SafeString::fromGuestAddr(0x10102ec0u));
+                botw::abi::call<void>(0x0265ea68u, this, &mBodyArmLName1_s, &mBodyArmLName2_s,
+                                      key_l.ptr(), &mLeftArmTgtBodyName_s, &mChmArmLName_s,
+                                      &mArmLMaterialName_s, &mBreakArmLXLinkKey_s);
+            }
+            if (*flag_right != 0u) {
+                botw::GuestLocal<sead::SafeString> key_r(
+                    sead::SafeString::fromGuestAddr(0x10102ec1u));
+                botw::abi::call<void>(0x0265ea68u, this, &mBodyArmRName1_s, &mBodyArmRName2_s,
+                                      key_r.ptr(), &mRightArmTgtBodyName_s, &mChmArmRName_s,
+                                      &mArmRMaterialName_s, &mBreakArmRXLinkKey_s);
+            }
+        }
+        botw::abi::call<void>(0x0265ed34u, this);
+        return;
+    }
+
+    auto* comp = virtualCall<void*>(actor, 0xe8u, 126u);
+    using CompType = sead::RuntimeTypeInfo::TypeNode<0x10486254u, 0x10486510u, 0x10102f24u>;
+    if (dynamicCast<CompType>(comp, 0x1cu) != nullptr) {
+        if (botw::abi::call<u32>(0x0265eff0u, this) != 0u)
+            return;
+        if (botw::abi::call<u32>(0x0265f0acu, this) != 0u ||
+            (botw::abi::call<u32>(0x0265f154u, this) == 0u &&
+             botw::abi::call<u32>(0x0265f254u, this) == 0u)) {
+            botw::abi::call<void>(0x0265f144u, this);
+            return;
+        }
+    }
+
+    botw::abi::call<void>(0x0265f1ccu, this);
+}
+
 void GolemReaction::loadParams_() {
     getStaticParam(&mClimbLimitTime_s, "ClimbLimitTime");
     getStaticParam(&mClampRestClimbTime_s, "ClampRestClimbTime");
@@ -74,6 +143,7 @@ void GolemReaction::loadParams_() {
 BOTW_EXPORT(0x0265e570, &GolemReaction::construct);
 BOTW_EXPORT(0x026601b8, &GolemReaction::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0265e840, &GolemReaction::init_);
+BOTW_EXPORT(0x0265f368, &GolemReaction::enter_);
 BOTW_EXPORT(0x0265fc90, &GolemReaction::loadParams_);
 
 } // namespace uking::ai

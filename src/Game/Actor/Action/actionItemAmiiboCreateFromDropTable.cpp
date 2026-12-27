@@ -1,10 +1,167 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionItemAmiiboCreateFromDropTable.h"
 
+#include <cmath>
+#include <cstring>
+
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
+#include "math/seadVector.h"
+#include "prim/seadSafeString.h"
+#include "random/seadRandom.h"
 
 namespace uking::action {
+
+namespace {
+
+struct AmiiboInitDesc {
+    u8 bytes[0xc0];
+};
+BOTW_CHECK_SIZE(AmiiboInitDesc, 0xc0);
+
+struct AmiiboDropInfo {
+    be<u32> words[0x39];
+    sead::FixedSafeString<0x30> name;
+};
+BOTW_CHECK_SIZE(AmiiboDropInfo, 0x120);
+BOTW_CHECK_OFFSET(AmiiboDropInfo, name, 0xe4);
+
+struct AmiiboDebugColor {
+    be<f32> r;
+    be<f32> g;
+    be<f32> b;
+    be<f32> a;
+};
+BOTW_CHECK_SIZE(AmiiboDebugColor, 0x10);
+
+struct AmiiboDebugParams {
+    be<u32> words[4];
+};
+BOTW_CHECK_SIZE(AmiiboDebugParams, 0x10);
+
+s32 calcBoundedLength(const char* str) {
+    s32 len = 0;
+    while (str[len] != '\0') {
+        ++len;
+        if (len > sead::SafeString::kMaxLength)
+            return 0;
+    }
+    return len;
+}
+
+void initFixedString64(sead::FixedSafeString<0x40>& str, u32 vtable) {
+    str.mStringTop = str.mBuffer;
+    str.mBufferSize = 0x40;
+#if BOTW_GUEST_LAYOUT
+    str.mVtable = gptr<const void>::from_raw(vtable);
+#else
+    (void)vtable;
+#endif
+    str.assureTerminationImpl_();
+}
+
+void setStringVtable(sead::SafeString& str, u32 vtable) {
+#if BOTW_GUEST_LAYOUT
+    str.mVtable = gptr<const void>::from_raw(vtable);
+#else
+    (void)str;
+    (void)vtable;
+#endif
+}
+
+void copySafeString(sead::BufferedSafeString& dst, const sead::SafeString& src) {
+    src.callAssureTermination();
+#if BOTW_GUEST_LAYOUT
+    const u32 dst_raw = dst.mStringTop.raw();
+    const u32 src_raw = src.mStringTop.raw();
+    if (dst_raw == src_raw)
+        return;
+#else
+    char* const dst_ptr = const_cast<char*>(static_cast<const char*>(dst.mStringTop));
+    const char* const src_ptr = src.mStringTop;
+    if (dst_ptr == src_ptr)
+        return;
+#endif
+    src.callAssureTermination();
+    s32 len = calcBoundedLength(src.mStringTop);
+    const s32 buf_size = static_cast<s32>(dst.mBufferSize);
+    if (len >= buf_size)
+        len = static_cast<s32>(static_cast<u32>(buf_size) - 1u);
+#if BOTW_GUEST_LAYOUT
+    botw::abi::call<void>(0x0200bfccu, dst_raw, src_raw, len, 0);
+    *botw::guest_to_host<char>(dst_raw + static_cast<u32>(len)) = '\0';
+#else
+    if (len > 0)
+        std::memmove(dst_ptr, src_ptr, static_cast<size_t>(len));
+    dst_ptr[len] = '\0';
+#endif
+}
+
+void appendGuestString(sead::BufferedSafeString& dst, u32 rodata_addr) {
+    botw::GuestLocal<sead::SafeString> src(sead::SafeString::fromGuestAddr(rodata_addr));
+    dst.assureTerminationImpl_();
+    const s32 dst_len = calcBoundedLength(dst.mStringTop);
+    const s32 write_pos = dst_len < 0 ? 0 : dst_len;
+    src->callAssureTermination();
+    s32 src_len = calcBoundedLength(src->mStringTop);
+    const s32 avail = static_cast<s32>(dst.mBufferSize) - write_pos;
+    if (src_len >= avail)
+        src_len = avail - 1;
+    if (src_len <= 0)
+        return;
+    src->callAssureTermination();
+#if BOTW_GUEST_LAYOUT
+    const u32 dst_raw = dst.mStringTop.raw() + static_cast<u32>(write_pos);
+    botw::abi::call<void>(0x0200bfccu, dst_raw, src->mStringTop.raw(), src_len, 0);
+    if (write_pos + src_len > dst_len)
+        *botw::guest_to_host<char>(dst.mStringTop.raw() + static_cast<u32>(write_pos + src_len)) =
+            '\0';
+#else
+    char* const dst_buf = const_cast<char*>(dst.cstr());
+    std::memmove(dst_buf + write_pos, src->cstr(), static_cast<size_t>(src_len));
+    if (write_pos + src_len > dst_len)
+        dst_buf[write_pos + src_len] = '\0';
+#endif
+}
+
+f32 u8ToF32(u8 value, f64 bias) {
+    const u64 bits = 0x4330000000000000ull | static_cast<u32>(value);
+    return static_cast<f32>(detail::bitsToDouble(bits) - bias);
+}
+
+s32 readDropEntryCount(const void* self, u32 idx) {
+    return detail::readField<s32>(self, 0x98 + static_cast<s32>(idx * 0x0cu) + 0x08);
+}
+
+u32 lookupRegionKey(u32 lang_idx) {
+    if (detail::readGlobal<u32>(0x10486860u) == 0u) {
+        detail::writeGlobal<u32>(0x104896e0u, 0u);
+        detail::writeGlobal<u32>(0x104896e4u, 0u);
+        detail::writeGlobal<u32>(0x10486860u, 1u);
+        void* lock_ctx = botw::abi::call<void*>(0x030ac77cu);
+        botw::abi::call<void>(0x030bb668u, lock_ctx);
+        if (detail::readGlobal<u32>(0x104896e4u) == 0u) {
+            if (detail::readGlobal<u32>(0x1048685cu) == 0u) {
+                static constexpr u32 kTableValues[13] = {
+                    0x00ffffffu, 0x00010000u, 0x00010001u, 0x00010100u, 0x00010101u,
+                    0x00010201u, 0x00010300u, 0x00010500u, 0x00010800u, 0x00010700u,
+                    0x00010600u, 0x00014000u, 0x00014100u,
+                };
+                for (u32 i = 0; i < 13u; ++i)
+                    detail::writeGlobal<u32>(0x104896f8u + i * 4u, kTableValues[i]);
+                detail::writeGlobal<u32>(0x1048685cu, 1u);
+            }
+            detail::writeGlobal<u32>(0x104896e0u, 13u);
+            detail::writeGlobal<u32>(0x104896e4u, 0x104896f8u);
+        }
+        botw::abi::call<void>(0x030bb69cu, lock_ctx);
+    }
+    const u32 count = detail::readGlobal<u32>(0x104896e0u);
+    const u32 table_addr = detail::readGlobal<u32>(0x104896e4u);
+    return detail::readGlobal<u32>(table_addr + (lang_idx < count ? lang_idx * 4u : 0u));
+}
+
+} // namespace
 
 ItemAmiiboCreateFromDropTable*
 ItemAmiiboCreateFromDropTable::construct(ItemAmiiboCreateFromDropTable* self, const InitArg* arg) {
@@ -56,6 +213,295 @@ ItemAmiiboCreateFromDropTable::construct(ItemAmiiboCreateFromDropTable* self, co
     return self;
 }
 
+bool ItemAmiiboCreateFromDropTable::init_(sead::Heap* heap) {
+    botw::GuestLocal<AmiiboInitDesc> desc{};
+    const u32 k_2e10 = detail::readGlobal<u32>(0x10072e10u);
+    const u32 k_2e18 = detail::readGlobal<u32>(0x10072e18u);
+    const u32 k_2e20 = detail::readGlobal<u32>(0x10072e20u);
+    const u32 k_2e24 = detail::readGlobal<u32>(0x10072e24u);
+    const u32 k_2e28 = detail::readGlobal<u32>(0x10072e28u);
+    const u32 k_2e2c = detail::readGlobal<u32>(0x10072e2cu);
+
+    const u32 g_dd0 = detail::readGlobal<u32>(0x10549dd0u);
+    const u32 g_dd4 = detail::readGlobal<u32>(0x10549dd4u);
+    const u32 g_dd8 = detail::readGlobal<u32>(0x10549dd8u);
+    const u32 g_e00 = detail::readGlobal<u32>(0x10549e00u);
+    const u32 g_e04 = detail::readGlobal<u32>(0x10549e04u);
+    const u32 g_e08 = detail::readGlobal<u32>(0x10549e08u);
+
+    detail::writeGuestPtr(desc.ptr(), 0x00, 0x10072c08u);
+    detail::writeField<u32>(desc.ptr(), 0x04, 2u);
+    detail::writeField<u32>(desc.ptr(), 0x08, 0u);
+    detail::writeField<u32>(desc.ptr(), 0x0c, k_2e10);
+    detail::writeField<u32>(desc.ptr(), 0x10, g_e00);
+    detail::writeField<u32>(desc.ptr(), 0x14, g_e04);
+    detail::writeField<u32>(desc.ptr(), 0x18, g_e08);
+    detail::writeField<u32>(desc.ptr(), 0x1c, g_dd0);
+    detail::writeField<u32>(desc.ptr(), 0x20, g_dd4);
+    detail::writeField<u32>(desc.ptr(), 0x24, g_dd8);
+    detail::writeField<u32>(desc.ptr(), 0x28, k_2e20);
+    detail::writeField<u32>(desc.ptr(), 0x2c, k_2e24);
+    detail::writeField<u32>(desc.ptr(), 0x30, k_2e10);
+    detail::writeField<u32>(desc.ptr(), 0x34, k_2e10);
+    detail::writeField<u32>(desc.ptr(), 0x38, k_2e28);
+    detail::writeField<u32>(desc.ptr(), 0x3c, k_2e28);
+    detail::writeField<u32>(desc.ptr(), 0x40, k_2e18);
+    detail::writeField<u32>(desc.ptr(), 0x44, k_2e10);
+    detail::writeField<u32>(desc.ptr(), 0x48, k_2e10);
+    detail::writeField<u32>(desc.ptr(), 0x4c, k_2e10);
+    detail::writeField<u32>(desc.ptr(), 0x50, k_2e10);
+    detail::writeField<u32>(desc.ptr(), 0x54, k_2e10);
+    detail::writeField<u32>(desc.ptr(), 0x58, k_2e10);
+    detail::writeField<u8>(desc.ptr(), 0x5c, 1u);
+    detail::writeField<u8>(desc.ptr(), 0x5d, 0u);
+    detail::writeField<u8>(desc.ptr(), 0x5e, 0u);
+    detail::writeField<u32>(desc.ptr(), 0x60, 0u);
+    detail::writeField<u32>(desc.ptr(), 0x64, 0u);
+    detail::writeField<u32>(desc.ptr(), 0x68, 15u);
+    detail::writeField<u32>(desc.ptr(), 0x6c, 0u);
+    detail::writeField<u32>(desc.ptr(), 0x70, 0u);
+    detail::writeField<u32>(desc.ptr(), 0x74, 0x80000000u);
+    detail::writeField<u8>(desc.ptr(), 0x78, 0u);
+    detail::writeField<u8>(desc.ptr(), 0x79, 0u);
+    detail::writeField<u8>(desc.ptr(), 0x7a, 0u);
+    detail::writeField<u8>(desc.ptr(), 0x7b, 0u);
+    detail::writeField<u8>(desc.ptr(), 0x7c, 0u);
+    detail::writeGuestPtr(desc.ptr(), 0x80, 0x10072d30u);
+    detail::writeField<u32>(desc.ptr(), 0x84, k_2e2c);
+    detail::writeField<u32>(desc.ptr(), 0x88, k_2e2c);
+    detail::writeField<u32>(desc.ptr(), 0x8c, k_2e2c);
+    detail::writeField<u32>(desc.ptr(), 0x90, g_dd0);
+    detail::writeField<u32>(desc.ptr(), 0x94, g_dd4);
+    detail::writeField<u32>(desc.ptr(), 0x98, g_dd8);
+    detail::writeField<u32>(desc.ptr(), 0x9c, g_dd0);
+    detail::writeField<u32>(desc.ptr(), 0xa0, g_dd4);
+    detail::writeField<u32>(desc.ptr(), 0xa4, g_dd8);
+    detail::writeField<u32>(desc.ptr(), 0xa8, k_2e24);
+    detail::writeField<u32>(desc.ptr(), 0xac, 0u);
+
+    constexpr u32 kGlobalStrAddr = 0x10549fecu;
+    detail::vcallAt<void>(detail::globalPtr(kGlobalStrAddr), 0x04, 0x1c);
+
+    detail::writeField<u32>(desc.ptr(), 0x90, k_2e20);
+    detail::writeField<u32>(desc.ptr(), 0x94, detail::readGlobal<u32>(0x10072e30u));
+    detail::writeField<u32>(desc.ptr(), 0x98, k_2e20);
+    detail::writeField<u8>(desc.ptr(), 0xbc, 0u);
+    detail::writeField<u32>(desc.ptr(), 0xb0, detail::readGlobal<u32>(kGlobalStrAddr));
+    detail::writeField<u32>(desc.ptr(), 0x08, 1u);
+    detail::writeField<u32>(desc.ptr(), 0x0c, detail::readGlobal<u32>(0x10072e38u));
+    detail::writeField<u32>(desc.ptr(), 0xac, 0x21u);
+    detail::writeField<u8>(desc.ptr(), 0x79, 1u);
+    detail::writeField<u32>(desc.ptr(), 0x84, detail::readGlobal<u32>(0x10072e34u));
+    detail::writeField<u32>(desc.ptr(), 0xb8, 0u);
+    detail::writeField<u32>(desc.ptr(), 0x64, 8u);
+    detail::writeGuestPtr(desc.ptr(), 0x80, 0x10072d58u);
+    detail::writeField<u32>(desc.ptr(), 0x8c, detail::readGlobal<u32>(0x10072e34u));
+    detail::writeField<u32>(desc.ptr(), 0x68, 15u);
+    detail::writeField<u8>(desc.ptr(), 0x5d, 1u);
+    detail::writeField<u32>(desc.ptr(), 0x88, k_2e10);
+    detail::writeField<u32>(desc.ptr(), 0xb4, 0u);
+    detail::writeField<u32>(desc.ptr(), 0x1c, k_2e20);
+    detail::writeField<u32>(desc.ptr(), 0x20, k_2e20);
+    detail::writeField<u32>(desc.ptr(), 0x24, k_2e20);
+
+    const u32 handle = botw::abi::call<u32>(0x03490d7cu, desc.ptr(), heap);
+    detail::writeField<u32>(this, 0x8b4, handle);
+    return handle != 0u;
+}
+
+void ItemAmiiboCreateFromDropTable::calc_() {
+    const f32 k_one = detail::readGlobal<f32>(0x10072e10u);
+    if (detail::readGlobal<u8>(0x10463088u) != 0u) {
+        const f64 bias = detail::readGlobal<f64>(0x10073048u);
+        const f32 scale = detail::readGlobal<f32>(0x10073040u);
+        botw::GuestLocal<AmiiboDebugColor> color{};
+        color->r = u8ToF32(detail::readGlobal<u8>(0x1054a598u), bias) / scale;
+        color->g = u8ToF32(detail::readGlobal<u8>(0x1054a599u), bias) / scale;
+        color->b = u8ToF32(detail::readGlobal<u8>(0x1054a59au), bias) / scale;
+        color->a = u8ToF32(detail::readGlobal<u8>(0x1054a59bu), bias) / scale;
+
+        botw::GuestLocal<AmiiboDebugParams> dbg_params{};
+        dbg_params->words[0] = detail::readGlobal<u32>(0x10072e10u);
+        dbg_params->words[1] = detail::readGlobal<u32>(0x10072e20u);
+        dbg_params->words[2] = detail::readGlobal<u32>(0x10072e20u);
+        dbg_params->words[3] = detail::readGlobal<u32>(0x10073050u);
+        botw::abi::call<void>(0x03490c8cu, detail::readField<u32>(this, 0x8b4), color.ptr(),
+                              dbg_params.ptr(), 1u);
+    }
+
+    void* const timer = detail::fieldPtr(this, 0x8a8);
+    if (botw::abi::call<u32>(0x0378c788u, timer) != 0u &&
+        detail::readField<u8>(this, 0x8b0) != 0u && detail::readField<u8>(this, 0x8b1) == 0u) {
+        botw::GuestLocal<sead::SafeString> msg(sead::SafeString::fromGuestAddr(0x1007305cu));
+        botw::abi::call<void>(0x0359bd24u, msg.ptr(), 0u);
+        detail::writeField<u8>(this, 0x8b1, 1u);
+    }
+
+    const bool done = detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u ||
+                      detail::vcallAt<u32>(this, 0x0c, 0x24) != 0u;
+    if (done) {
+        if (detail::readField<u8>(this, 0x8be) == 0u)
+            return;
+
+        bool ready_to_release = false;
+        if (botw::abi::call<u32>(0x0378c788u, timer) != 0u &&
+            (detail::readField<u32>(this, 0x8a8) != 0u ||
+             detail::readField<u8>(this, 0x8ac) != 0u)) {
+            botw::abi::call<void>(0x0378c980u, timer);
+            detail::writeField<u8>(this, 0x8bc, 1u);
+            botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x8b8), k_one);
+            ready_to_release =
+                detail::readField<f32>(this, 0x8b8) > detail::readGlobal<f32>(0x10073054u);
+        } else if (detail::readField<u8>(this, 0x8bc) != 0u) {
+            botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x8b8), k_one);
+            ready_to_release =
+                detail::readField<f32>(this, 0x8b8) > detail::readGlobal<f32>(0x10073054u);
+        }
+
+        if (ready_to_release) {
+            if (botw::abi::call<u32>(0x0348ec20u, detail::readField<u32>(this, 0x8b4)) == 0u) {
+                detail::writeField<u8>(this, 0x8bd, 1u);
+                return;
+            }
+            detail::writeField<u8>(this, 0x8bd, 1u);
+            botw::abi::call<void>(0x0378a374u, detail::ptrOf(mActor), 0u);
+            detail::writeField<u8>(this, 0x8be, 0u);
+        }
+        return;
+    }
+
+    const u32 table_mgr =
+        detail::readField<u32>(detail::readPtr(detail::ptrOf(mActor), 0x39c), 0xac);
+    const u32 interval = detail::readField<u32>(detail::readPtr(this, 0x10), 0);
+    const u32 table_idx = detail::readField<u32>(this, 0x0f8);
+    const u32 item_idx = detail::readField<u32>(this, 0x0fc);
+    const u32 entry_idx = table_idx < 8u ? table_idx : 0u;
+    const u32 entry_count = static_cast<u32>(readDropEntryCount(this, entry_idx));
+    if (item_idx >= entry_count) {
+        detail::writeField<u32>(this, 0x0fc, 0u);
+        detail::writeField<u32>(this, 0x100, 0u);
+        const u32 next_table = table_idx + 1u;
+        detail::writeField<u32>(this, 0x0f8, next_table);
+        if (next_table >= 8u) {
+            setFinished();
+            detail::writeField<u8>(this, 0x0b,
+                                   static_cast<u8>(detail::readField<u8>(this, 0x0b) | 4u));
+        }
+        return;
+    }
+
+    if ((detail::readField<u32>(this, 0x8a8) != 0u || detail::readField<u8>(this, 0x8ac) != 0u) &&
+        botw::abi::call<u32>(0x0378c788u, timer) == 0u) {
+        return;
+    }
+
+    const u32 frame = detail::readField<u32>(this, 0x100);
+    detail::writeField<u32>(this, 0x100, frame + 1u);
+    if (interval == 0u) {
+        if (frame != 0u)
+            return;
+    } else if (frame != (frame / interval) * interval) {
+        return;
+    }
+
+    if (detail::readField<u32>(this, 0x8a8) != 0u || detail::readField<u8>(this, 0x8ac) != 0u)
+        botw::abi::call<void>(0x0378c980u, timer);
+
+    const auto* const entry_str =
+        detail::fieldPtr<const sead::SafeString>(this, 0x98 + static_cast<s32>(entry_idx * 0x0cu));
+    botw::GuestLocal<sead::FixedSafeString<0x40>> table_name(
+        sead::FixedSafeString<0x40>::NoInitTag{});
+    initFixedString64(*table_name, 0x10263950u);
+    setStringVtable(*table_name, 0x10072c40u);
+    copySafeString(*table_name, *entry_str);
+    setStringVtable(*table_name, 0x10072c70u);
+
+    if (table_idx >= 4u) {
+        const u32 mode = detail::readField<u32>(this, 0x10c);
+        if (mode == 0u)
+            appendGuestString(*table_name, 0x10073068u);
+        else if (mode == 1u)
+            appendGuestString(*table_name, 0x10073074u);
+        else if (mode == 2u)
+            appendGuestString(*table_name, 0x10073080u);
+    }
+
+    if (detail::readField<u32>(this, 0x10c) == 2u && detail::readField<u8>(this, 0x112) != 0u &&
+        detail::readField<u32>(this, 0x0f8) == 6u && detail::readField<u32>(this, 0x0fc) == 0u) {
+        botw::GuestLocal<sead::SafeString> special_name(
+            sead::SafeString::fromGuestAddr(0x10073058u));
+        const u32 lang_idx = detail::readField<u32>(detail::readGlobalPtr(0x104634acu), 0xe0);
+        const u32 region_key = lookupRegionKey(lang_idx);
+        if (region_key == 0x00010500u) {
+            botw::GuestLocal<sead::SafeString> s(sead::SafeString::fromGuestAddr(0x100730acu));
+            botw::abi::call<void>(0x030b0cb8u, special_name.ptr(), s.ptr());
+        } else if (region_key == 0x00010600u) {
+            botw::GuestLocal<sead::SafeString> s(sead::SafeString::fromGuestAddr(0x100730bcu));
+            botw::abi::call<void>(0x030b0cb8u, special_name.ptr(), s.ptr());
+        } else if (region_key == 0x00010700u) {
+            botw::GuestLocal<sead::SafeString> s(sead::SafeString::fromGuestAddr(0x1007308cu));
+            botw::abi::call<void>(0x030b0cb8u, special_name.ptr(), s.ptr());
+        } else if (region_key == 0x00010800u) {
+            botw::GuestLocal<sead::SafeString> s(sead::SafeString::fromGuestAddr(0x1007309cu));
+            botw::abi::call<void>(0x030b0cb8u, special_name.ptr(), s.ptr());
+        }
+
+        if (special_name->cstr()[0] != '\0') {
+            botw::GuestLocal<be<u8>> flag{};
+            *flag.ptr() = 1u;
+            special_name->callAssureTermination();
+            botw::GuestLocal<sead::FixedSafeString<0x40>> fmt_str(
+                sead::FixedSafeString<0x40>::NoInitTag{});
+            botw::abi::call<void>(0x022b4b28u, fmt_str.ptr(), detail::globalPtr(0x100730ccu),
+                                  special_name->cstr());
+            void* const mgr = detail::readGlobalPtr(0x1046d5b0u);
+            void* const mgr_obj = detail::readPtr(detail::readPtr(mgr, 0x710), 0);
+            const u8 mgr_flag = detail::readField<u8>(mgr, 0x714);
+            const u32 ok =
+                botw::abi::call<u32>(0x0320fa14u, mgr_obj, flag.ptr(), fmt_str.ptr(), mgr_flag, 1u);
+            if (ok != 0u && static_cast<u8>(*flag.ptr()) == 0u) {
+                botw::abi::call<void>(0x022b1278u, this, special_name.ptr(), timer,
+                                      detail::globalPtr(0x10549dd0u));
+                detail::writeField<u32>(this, 0x0fc, detail::readField<u32>(this, 0x0fc) + 1u);
+                return;
+            }
+        }
+    }
+
+    const auto* const item_name =
+        botw::abi::call<const sead::SafeString*>(0x022afca4u, this, table_mgr, table_name.ptr());
+    botw::abi::call<void>(0x022b1278u, this, item_name, timer, detail::globalPtr(0x10549dd0u));
+
+    const f32 k_scale = detail::readGlobal<f32>(0x10072e34u);
+    const auto* const g_vec = detail::globalPtr<const sead::Vector3f>(0x10549ddcu);
+    for (u32 i = 0; i < 3u; ++i) {
+        const s32 entry_off = 0x114 + static_cast<s32>(i * 0x98u);
+        const auto* const first_str = detail::fieldPtr<const sead::SafeString>(this, entry_off);
+        if (item_name->isEqual(*first_str)) {
+            botw::GuestLocal<sead::Vector3f> scaled{};
+            scaled->x = static_cast<f32>(g_vec->x) * k_scale;
+            scaled->y = static_cast<f32>(g_vec->y) * k_scale;
+            scaled->z = static_cast<f32>(g_vec->z) * k_scale;
+            botw::abi::call<void>(0x022b1278u, this, detail::fieldPtr(this, entry_off + 0x4c),
+                                  nullptr, scaled.ptr());
+            break;
+        }
+        const auto* const second_str =
+            detail::fieldPtr<const sead::SafeString>(this, entry_off + 0x4c);
+        if (item_name->isEqual(*second_str)) {
+            botw::GuestLocal<sead::Vector3f> scaled{};
+            scaled->x = static_cast<f32>(g_vec->x) * k_scale;
+            scaled->y = static_cast<f32>(g_vec->y) * k_scale;
+            scaled->z = static_cast<f32>(g_vec->z) * k_scale;
+            botw::abi::call<void>(0x022b1278u, this, detail::fieldPtr(this, entry_off), nullptr,
+                                  scaled.ptr());
+            break;
+        }
+    }
+
+    detail::writeField<u32>(this, 0x0fc, detail::readField<u32>(this, 0x0fc) + 1u);
+}
+
 bool ItemAmiiboCreateFromDropTable::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -74,6 +520,8 @@ void ItemAmiiboCreateFromDropTable::leave_() {
 }
 
 BOTW_EXPORT(0x022adf20, &ItemAmiiboCreateFromDropTable::construct);
+BOTW_EXPORT(0x022ae2c8, &ItemAmiiboCreateFromDropTable::init_);
+BOTW_EXPORT(0x022b2744, &ItemAmiiboCreateFromDropTable::calc_);
 BOTW_EXPORT(0x022b3704, &ItemAmiiboCreateFromDropTable::leave_);
 BOTW_EXPORT(0x022b5370, &ItemAmiiboCreateFromDropTable::checkDerivedRuntimeTypeInfo);
 
