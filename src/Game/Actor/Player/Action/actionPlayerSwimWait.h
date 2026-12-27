@@ -10,6 +10,7 @@ class PlayerSwimWait : public ksys::act::ai::Action {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     bool isFinished() const;
+    void calc_();
     void leave_();
     void loadParams_();
 

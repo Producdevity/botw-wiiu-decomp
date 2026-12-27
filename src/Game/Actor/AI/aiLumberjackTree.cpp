@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiLumberjackTree.h"
 
+#include <cmath>
+
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::ai {
@@ -444,6 +446,308 @@ void LumberjackTree::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x02b70518u, actor, detail::readPtr(this, 0x1cc), out_pos.ptr());
 }
 
+void LumberjackTree::calc_() {
+    void* actor = detail::ptrOf(mActor);
+    s8 tree_type = static_cast<s8>(detail::readField<u8>(this, 0x18c));
+    detail::writeField<u32>(this, 0x58, detail::readField<u32>(actor, 0x214));
+
+    if (tree_type == 0) {
+        botw::abi::call<void>(0x0379c1b4u, actor, 19u, 1u);
+        tree_type = static_cast<s8>(detail::readField<u8>(this, 0x18c));
+        if (tree_type == 0) {
+            void* obj = detail::readPtr(this, 0x20);
+            if (obj != nullptr && ((detail::readField<u16>(obj, 0x04) >> 10) & 1u) != 0u &&
+                detail::readField<u8>(this, 0x198) == 0u) {
+                const f32 px = detail::readField<f32>(actor, 0x204);
+                const f32 pz = detail::readField<f32>(actor, 0x224);
+                void* player_pos = detail::readGlobalPtr(0x1046cd00u);
+                const f32 dz = pz - detail::readField<f32>(player_pos, 0xa4);
+                const f32 dx = px - detail::readField<f32>(player_pos, 0x9c);
+                const f32 dist_sq = std::fmaf(dx, dx, dz * dz);
+                const f32 thresh = detail::readGlobal<f32>(0x10120928u);
+                const u32 flags_364 = detail::readField<u32>(actor, 0x364);
+                if (dist_sq < thresh)
+                    detail::writeField<u32>(actor, 0x364, flags_364 | 0x2000u);
+                else
+                    detail::writeField<u32>(actor, 0x364, flags_364 & 0xffffdfffu);
+                botw::abi::call<void>(0x0379c1b4u, actor, 19u, 1u);
+                if (void* comp = detail::readPtr(actor, 0x3b0))
+                    detail::writeField<u32>(comp, 0x10, detail::readField<u32>(comp, 0x10) | 0x40u);
+                tree_type = static_cast<s8>(detail::readField<u8>(this, 0x18c));
+            }
+        }
+    }
+
+    if (tree_type == 0 || tree_type == -1) {
+        botw::abi::call<void>(0x027366f0u, this);
+        tree_type = static_cast<s8>(detail::readField<u8>(this, 0x18c));
+    }
+
+    const u32 one_bits = detail::readGlobal<u32>(0x1012088cu);
+    const f32 one_f = detail::readGlobal<f32>(0x1012088cu);
+    if (tree_type == 1) {
+        void* fade_obj = detail::readPtr(this, 0x1f8);
+        if (fade_obj == nullptr || (detail::readField<u16>(fade_obj, 0x24) & 1u) == 0u)
+            return;
+        botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x1fc), one_f);
+        void* cur_actor = detail::ptrOf(mActor);
+        void* rigid_body = detail::readPtr(cur_actor, 0xf4);
+        if (detail::readGlobal<u32>(0x10486440u) == 0u) {
+            detail::writeGlobal<u32>(0x10486440u, 1u);
+            detail::writeGlobal<u32>(0x104864a4u, 0x101207fcu);
+        }
+        bool is_special = false;
+        if (cur_actor != nullptr &&
+            detail::vcallAt<u32>(cur_actor, 0xe8, 0x0c, detail::globalPtr(0x104864a4u)) != 0u &&
+            cur_actor != nullptr) {
+            is_special = detail::vcallAt<u32>(cur_actor, 0xe8, 0x4ac) != 0u;
+        }
+        if (is_special ||
+            detail::readGlobal<f32>(0x10463288u) < detail::readField<f32>(this, 0x1fc)) {
+            botw::abi::call<void>(0x03458474u, detail::readPtr(this, 0x1f8));
+        } else if (rigid_body != nullptr) {
+            const f32 damp = detail::readGlobal<f32>(0x1012092cu);
+            void* zero_vec = detail::globalPtr(0x10549dd0u);
+            botw::abi::call<void>(0x03489708u, rigid_body, zero_vec, damp);
+            botw::abi::call<void>(0x03489868u, rigid_body, zero_vec, damp);
+            botw::GuestLocal<detail::LocalStorage<0x14>> com_buf;
+            botw::abi::call<void>(0x0348957cu, rigid_body, com_buf.ptr());
+
+            botw::GuestLocal<detail::LocalStorage<0x18>> bounds;
+            const u32 min_bits = detail::readGlobal<u32>(0x10120894u);
+            const u32 max_bits = detail::readGlobal<u32>(0x10120898u);
+            detail::writeField<u32>(bounds.ptr(), 0x00, min_bits);
+            detail::writeField<u32>(bounds.ptr(), 0x04, min_bits);
+            detail::writeField<u32>(bounds.ptr(), 0x08, min_bits);
+            detail::writeField<u32>(bounds.ptr(), 0x0c, max_bits);
+            detail::writeField<u32>(bounds.ptr(), 0x10, max_bits);
+            detail::writeField<u32>(bounds.ptr(), 0x14, max_bits);
+            botw::abi::call<void>(0x0348c6c4u, rigid_body, bounds.ptr());
+
+            const f32 height = detail::readField<f32>(bounds.ptr(), 0x10) -
+                               detail::readField<f32>(bounds.ptr(), 0x04);
+            detail::writeField<f32>(com_buf.ptr(), 0x04,
+                                    detail::readField<f32>(com_buf.ptr(), 0x04) + height);
+            const f32 imp_scale = detail::readGlobal<f32>(0x10463284u);
+            void* move_dir = detail::readPtr(this, 0x1d0);
+            botw::GuestLocal<detail::LocalStorage<0x0c>> impulse;
+            detail::writeField<f32>(impulse.ptr(), 0x00,
+                                    detail::readField<f32>(move_dir, 0x00) * imp_scale);
+            detail::writeField<f32>(impulse.ptr(), 0x04,
+                                    detail::readField<f32>(move_dir, 0x04) * imp_scale);
+            detail::writeField<f32>(impulse.ptr(), 0x08,
+                                    detail::readField<f32>(move_dir, 0x08) * imp_scale);
+            const f32 mass = botw::abi::call<f32>(0x0348cd20u, rigid_body);
+            detail::writeField<f32>(impulse.ptr(), 0x00,
+                                    detail::readField<f32>(impulse.ptr(), 0x00) * mass);
+            detail::writeField<f32>(impulse.ptr(), 0x04,
+                                    detail::readField<f32>(impulse.ptr(), 0x04) * mass);
+            detail::writeField<f32>(impulse.ptr(), 0x08,
+                                    detail::readField<f32>(impulse.ptr(), 0x08) * mass);
+            botw::abi::call<void>(0x0348c8fcu, rigid_body, impulse.ptr(), com_buf.ptr());
+        }
+        tree_type = static_cast<s8>(detail::readField<u8>(this, 0x18c));
+    }
+
+    if (tree_type != 0)
+        return;
+
+    if (void* obj = detail::readPtr(this, 0x20)) {
+        if (detail::readField<u8>(this, 0x78) != 0u) {
+            if (botw::abi::call<u32>(0x0326ff08u, obj) == 0u) {
+                detail::vcallAt<void>(detail::fieldPtr(this, 0x140), 0x04, 0x1c);
+                const u32 arg_140 = detail::readField<u32>(this, 0x140);
+                detail::vcallAt<void>(detail::fieldPtr(this, 0xf4), 0x04, 0x1c);
+                botw::abi::call<void>(0x0326ffd8u, detail::readPtr(this, 0x20), arg_140,
+                                      detail::readField<u32>(this, 0xf4));
+            }
+            if (botw::abi::call<u32>(0x0326ff48u, detail::readPtr(this, 0x20)) != 0u) {
+                botw::abi::call<void>(0x02b38a6cu, detail::fieldPtr(this, 0x90),
+                                      detail::fieldPtr(this, 0x80), 1u);
+                detail::writeField<u8>(this, 0x78, 0u);
+                botw::abi::call<void>(0x0378da14u, detail::fieldPtr(this, 0x5c));
+                detail::vcallAt<void>(detail::fieldPtr(this, 0x5c), 0x20, 0x1c);
+            }
+        }
+    }
+
+    if (detail::readField<u8>(this, 0xbc) != 0u) {
+        detail::writeField<u8>(this, 0x1f0, 1u);
+        botw::abi::call<void>(0x02736b38u, this);
+    } else {
+        const u32 can_hit = detail::vcallAt<u32>(actor, 0xe8, 0x3ec);
+        void* hit = botw::abi::call<void*>(0x02b62bc8u, actor);
+        const u32 zero_bits = detail::readGlobal<u32>(0x10120884u);
+        const f32 zero_f = detail::readGlobal<f32>(0x10120884u);
+        u32 hit_power = 0xffffffffu;
+        s32 hit_type = -1;
+        f32 dmg_val = zero_f;
+        u32 has_hit_info = 0u;
+
+        botw::GuestLocal<detail::LocalStorage<0x0c>> hit_pos;
+        botw::GuestLocal<detail::LocalStorage<0x0c>> hit_dir;
+        botw::GuestLocal<detail::LocalStorage<0x30>> hit_mtx;
+        detail::copyWords(hit_pos.ptr(), detail::globalPtr(0x10549dd0u), 3u);
+        detail::copyWords(hit_dir.ptr(), detail::globalPtr(0x10549dd0u), 3u);
+        detail::copyWords(hit_mtx.ptr(), detail::globalPtr(0x10549860u), 12u);
+
+        if (hit != nullptr) {
+            hit_power = detail::vcallAt<u32>(hit, 0x1c, 0x24);
+            hit_type = detail::vcallAt<s32>(hit, 0x1c, 0x44);
+            detail::vcallAt<void>(hit, 0x1c, 0x104, hit_pos.ptr());
+            dmg_val = botw::abi::call<f32>(0x03c6fcf0u, hit_pos.ptr());
+            has_hit_info = detail::vcallAt<u32>(hit, 0x1c, 0x11c, hit_mtx.ptr());
+            detail::vcallAt<void>(hit, 0x1c, 0xdc, hit_dir.ptr());
+        }
+
+        if (can_hit != 0u && hit_type != -1 &&
+            ((static_cast<u32>(hit_type) - 0x1du) < 3u ||
+             detail::vcallAt<u32>(hit, 0x1c, 0x4c, 5u) != 0u)) {
+            detail::writeField<u8>(this, 0x1f0, 1u);
+            botw::GuestLocal<detail::LocalStorage<0x0c>> actor_pos;
+            detail::writeField<u32>(actor_pos.ptr(), 0x0, detail::readField<u32>(actor, 0x204));
+            detail::writeField<u32>(actor_pos.ptr(), 0x4, detail::readField<u32>(actor, 0x214));
+            detail::writeField<u32>(actor_pos.ptr(), 0x8, detail::readField<u32>(actor, 0x224));
+
+            botw::GuestLocal<detail::LocalStorage<0x0c>> mtx_col3;
+            detail::writeField<u32>(mtx_col3.ptr(), 0x0,
+                                    detail::readField<u32>(hit_mtx.ptr(), 0x0c));
+            detail::writeField<u32>(mtx_col3.ptr(), 0x4,
+                                    detail::readField<u32>(hit_mtx.ptr(), 0x1c));
+            detail::writeField<u32>(mtx_col3.ptr(), 0x8,
+                                    detail::readField<u32>(hit_mtx.ptr(), 0x2c));
+
+            void* move_dir = detail::readPtr(this, 0x1d0);
+            if (has_hit_info == 0u) {
+                detail::copyWords(move_dir, hit_pos.ptr(), 3u);
+            } else {
+                botw::abi::call<void>(0x02736b50u, this, move_dir, mtx_col3.ptr(), actor_pos.ptr());
+            }
+
+            if (hit != nullptr) {
+                const u32 attacker = detail::vcallAt<u32>(hit, 0x1c, 0x12c);
+                if (botw::abi::call<u32>(0x02b71cf8u, attacker, 0u) != 0u) {
+                    botw::GuestLocal<detail::LocalStorage<0xa0>> effect_arg;
+                    detail::copyWords(effect_arg.ptr(), detail::globalPtr(0x10549860u), 12u);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x30, zero_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x34, one_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x38, zero_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x3c, one_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x40, one_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x44, one_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x48, zero_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x4c, zero_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x50, zero_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x54, zero_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x58, zero_bits);
+                    botw::abi::call<void>(0x0333b900u, detail::fieldPtr(effect_arg.ptr(), 0x5c),
+                                          0u);
+                    botw::abi::call<void>(0x0333b900u, detail::fieldPtr(effect_arg.ptr(), 0x68),
+                                          0u);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x0c,
+                                            detail::readField<u32>(mtx_col3.ptr(), 0x0));
+                    detail::writeField<u32>(effect_arg.ptr(), 0x1c,
+                                            detail::readField<u32>(mtx_col3.ptr(), 0x4));
+                    detail::writeField<u32>(effect_arg.ptr(), 0x2c,
+                                            detail::readField<u32>(mtx_col3.ptr(), 0x8));
+                    detail::writeField<u32>(effect_arg.ptr(), 0x74, 10u);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x78, 0u);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x7c, 0u);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x80, zero_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x84, zero_bits);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x88, 0u);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x8c, 0u);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x90, 0u);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x94, 0u);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x98, 2u);
+                    detail::writeField<u8>(effect_arg.ptr(), 0x9c, 6u);
+                    detail::writeField<u32>(effect_arg.ptr(), 0x90,
+                                            detail::vcallAt<u32>(hit, 0x1c, 0x12c));
+                    detail::writeField<u8>(
+                        effect_arg.ptr(), 0x9c,
+                        static_cast<u8>(detail::readField<u8>(effect_arg.ptr(), 0x9c) & 0xfbu));
+                    botw::abi::call<void>(0x0336b958u, detail::readGlobalPtr(0x1046dd70u),
+                                          effect_arg.ptr());
+                    botw::abi::call<void>(0x0333bcecu, detail::fieldPtr(effect_arg.ptr(), 0x68),
+                                          2u);
+                    botw::abi::call<void>(0x0333bcecu, detail::fieldPtr(effect_arg.ptr(), 0x5c),
+                                          2u);
+                }
+            }
+            botw::abi::call<void>(0x02736a50u, this);
+        }
+
+        void* comp_488 = detail::readPtr(actor, 0x488);
+        if ((comp_488 != nullptr && detail::readField<f32>(comp_488, 0x14) > zero_f) ||
+            dmg_val > zero_f) {
+            detail::writeField<s32>(this, 0x1ec, detail::floatToS32(static_cast<f64>(dmg_val)));
+            botw::abi::call<void>(0x0379a0d0u, actor, 1u, 2u, 0x0800001cu,
+                                  detail::fieldPtr(this, 0x1ec), 0u);
+        }
+
+        if (can_hit != 0u && hit_type != -1) {
+            const f32 hit_power_f = static_cast<f32>(static_cast<f64>(hit_power));
+            const u32 max_hp = detail::vcallAt<u32>(actor, 0xe8, 0xf4);
+            const f32 max_hp_f = static_cast<f32>(static_cast<f64>(max_hp));
+            const f32 ratio = hit_power_f / max_hp_f;
+            if (static_cast<s8>(detail::readField<u8>(this, 0x18c)) == 0) {
+                if (hit_power_f > zero_f) {
+                    botw::GuestLocal<detail::LocalStorage<0x0c>> out_dir;
+                    detail::vcallAt<void>(hit, 0x1c, 0xdc, out_dir.ptr());
+                    void* obj = detail::readPtr(this, 0x20);
+                    if (obj != nullptr && detail::readField<u32>(actor, 0x43c) == 0u) {
+                        detail::vcallAt<void>(detail::fieldPtr(this, 0x140), 0x04, 0x1c);
+                        const u32 arg_140 = detail::readField<u32>(this, 0x140);
+                        detail::vcallAt<void>(detail::fieldPtr(this, 0xf4), 0x04, 0x1c);
+                        const u32 arg_f4 = detail::readField<u32>(this, 0xf4);
+                        const u32 attacker = detail::vcallAt<u32>(hit, 0x1c, 0x12c);
+                        botw::abi::call<void>(0x0327048cu, detail::readPtr(this, 0x20),
+                                              out_dir.ptr(), 0u, arg_140, arg_f4, attacker, 1u,
+                                              ratio);
+                    }
+                }
+                void* hp_ptr = detail::vcallAt<void*>(actor, 0xe8, 0x2bc);
+                if (hp_ptr != nullptr && detail::readField<s32>(hp_ptr, 0x0) < 1) {
+                    botw::GuestLocal<detail::LocalStorage<0x0c>> actor_pos;
+                    detail::writeField<u32>(actor_pos.ptr(), 0x0,
+                                            detail::readField<u32>(actor, 0x204));
+                    detail::writeField<u32>(actor_pos.ptr(), 0x4,
+                                            detail::readField<u32>(actor, 0x214));
+                    detail::writeField<u32>(actor_pos.ptr(), 0x8,
+                                            detail::readField<u32>(actor, 0x224));
+                    botw::GuestLocal<detail::LocalStorage<0x0c>> mtx_col3;
+                    detail::writeField<u32>(mtx_col3.ptr(), 0x0,
+                                            detail::readField<u32>(hit_mtx.ptr(), 0x0c));
+                    detail::writeField<u32>(mtx_col3.ptr(), 0x4,
+                                            detail::readField<u32>(hit_mtx.ptr(), 0x1c));
+                    detail::writeField<u32>(mtx_col3.ptr(), 0x8,
+                                            detail::readField<u32>(hit_mtx.ptr(), 0x2c));
+                    void* move_dir = detail::readPtr(this, 0x1d0);
+                    if (has_hit_info == 0u) {
+                        detail::copyWords(move_dir, hit_pos.ptr(), 3u);
+                    } else {
+                        botw::abi::call<void>(0x02736b50u, this, move_dir, mtx_col3.ptr(),
+                                              actor_pos.ptr());
+                    }
+                    botw::abi::call<void>(0x02736a50u, this);
+                }
+            }
+        }
+    }
+
+    if (void* obj = detail::readPtr(this, 0x20))
+        botw::abi::call<void>(0x03270a9cu, obj);
+    botw::abi::call<void>(0x02736f9cu, this);
+
+    if (detail::readField<u8>(this, 0x197) != 0u || detail::readField<u8>(this, 0x198) != 0u) {
+        if (void* comp = detail::readPtr(actor, 0x3b0)) {
+            detail::writeField<u32>(comp, 0x54, 0u);
+            detail::writeField<u32>(comp, 0x08, detail::readField<u32>(comp, 0x08));
+            detail::writeField<u32>(comp, 0x0c, detail::readField<u32>(comp, 0x0c) & 0xffffffbfu);
+        }
+    }
+}
+
 void LumberjackTree::loadParams_() {
     getStaticParam(&mFallInterval_s, "FallInterval");
     getStaticParam(&mFellImpRate_s, "FellImpRate");
@@ -465,6 +769,7 @@ bool LumberjackTree::hasPreDeleteCb() { return true; }
 BOTW_EXPORT(0x02734640, &LumberjackTree::construct);
 BOTW_EXPORT(0x02735190, &LumberjackTree::init_);
 BOTW_EXPORT(0x027361f8, &LumberjackTree::enter_);
+BOTW_EXPORT(0x027373a8, &LumberjackTree::calc_);
 BOTW_EXPORT(0x02738ae8, &LumberjackTree::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02737df8, &LumberjackTree::loadParams_);
 

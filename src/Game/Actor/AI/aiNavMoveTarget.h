@@ -17,6 +17,7 @@ class NavMoveTarget : public ksys::act::ai::Ai {
 
     bool isChangeable() const;
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

@@ -9,6 +9,7 @@ class ChuchuNavMoveTarget : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
     void leave_();
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

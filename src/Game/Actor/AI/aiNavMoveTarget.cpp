@@ -2,6 +2,9 @@
 #include "Game/Actor/AI/aiNavMoveTarget.h"
 #include "Game/Actor/actorHelpers.h"
 
+#include <cstdint>
+#include <limits>
+
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
@@ -19,6 +22,50 @@ namespace {
     }
     const f32 v = static_cast<f32>(botw::global_at<be<f32>, 0x10486b1cu>());
     return static_cast<f32>(static_cast<f64>(v));
+}
+
+inline u32 navIsCurrentChild(const NavMoveTarget* self, const char* guest_name) {
+    botw::GuestLocal<sead::SafeString> key(guest_name);
+    return botw::abi::call<u32>(kAiIsCurrentChild, self, key.ptr());
+}
+
+inline void navResetRepathTimer(NavMoveTarget* self, const void* repath_param) {
+    const u32 repath_bits = detail::readField<u32>(repath_param, 0);
+    detail::writeField<f32>(self, 0x268, -1.0f);
+    detail::writeField<u32>(self, 0x260, repath_bits);
+    detail::writeField<u32>(self, 0x264, repath_bits);
+}
+
+inline void navPropagateTargetPos(ksys::act::ai::ActionBase* child, void* pos_ptr) {
+    botw::GuestLocal<sead::SafeString> key_target(rodataStr<0x1012bbccu>("TargetPos"));
+    botw::GuestLocal<ksys::act::ai::GhsPmf> setter{};
+    setter->delta = 0;
+    setter->index = -1;
+    setter->fn_or_vptr_off = 0x02783b78u;
+    child->setDynamicParamImpl<0x02783ec8u>(pos_ptr, key_target.ptr(), setter.ptr());
+}
+
+inline void navHandleNonMovingChild(NavMoveTarget* self, const be<bool>* last_line_check) {
+    const char* look_str =
+        rodataStr<0x1012bbe8u>("\xe8\xa6\x8b\xe3\x81\xbe\xe3\x82\x8f\xe3\x81\x99");
+    if (navIsCurrentChild(self, look_str) != 0u) {
+        botw::GuestLocal<std::array<be<u32>, 3>> next_pos{};
+        if (botw::abi::call<u32>(0x0278184cu, self, next_pos.ptr()) != 0u) {
+            if (botw::abi::call<u32>(0x02781928u, self) == 0u) {
+                botw::abi::call<void>(0x027819f4u, self, next_pos.ptr());
+                return;
+            }
+            detail::setFailed(self);
+        }
+        return;
+    }
+
+    const char* wait_str = rodataStr<0x1012bbc4u>("\xe5\xbe\x85\xe6\xa9\x9f");
+    if (navIsCurrentChild(self, wait_str) != 0u && botw::abi::call<u32>(0x027827b8u, self) != 0u) {
+        if (!detail::readBool(*last_line_check) || detail::vcallAt<u32>(self, 0x0c, 0x124) != 0u) {
+            detail::setFinished(self);
+        }
+    }
 }
 
 } // namespace
@@ -279,9 +326,184 @@ void NavMoveTarget::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(kStartMove, this);
 }
 
+void NavMoveTarget::calc_() {
+    if (detail::ptrOf(mNavMeshRequest) == nullptr) {
+        detail::setFailed(this);
+        return;
+    }
+
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u ||
+        detail::vcallAt<u32>(this, 0x0c, 0x24) != 0u) {
+        return;
+    }
+
+    const char* straight_str = rodataStr<0x1012bbacu>("\xe7\x9b\xb4\xe9\x80\xb2");
+    const char* move_str = rodataStr<0x1012bbb4u>("\xe7\xa7\xbb\xe5\x8b\x95");
+    const char* look_str =
+        rodataStr<0x1012bbe8u>("\xe8\xa6\x8b\xe3\x81\xbe\xe3\x82\x8f\xe3\x81\x99");
+
+    const bool is_moving =
+        (navIsCurrentChild(this, straight_str) != 0u) || (navIsCurrentChild(this, move_str) != 0u);
+    if (is_moving) {
+        botw::abi::call<void>(0x02782314u, this);
+        if (botw::abi::call<u32>(0x02782550u, this) != 0u) {
+            detail::setFailed(this);
+        }
+    }
+
+    auto* cur_child = vcallGetCurrentChild();
+    const bool child_done = (detail::vcallAt<u32>(cur_child, 0x0c, 0x2c) != 0u) ||
+                            (detail::vcallAt<u32>(cur_child, 0x0c, 0x24) != 0u);
+
+    if (child_done) {
+        const char* jump_str =
+            rodataStr<0x1012bbd8u>("\xe3\x82\xb8\xe3\x83\xa3\xe3\x83\xb3\xe3\x83\x97");
+        const char* escape_str = rodataStr<0x1012bbbcu>("\xe8\x84\xb1\xe5\x87\xba");
+        if (navIsCurrentChild(this, jump_str) != 0u || navIsCurrentChild(this, escape_str) != 0u) {
+            botw::abi::call<void>(0x02781d38u, this);
+            return;
+        }
+        if (navIsCurrentChild(this, look_str) != 0u) {
+            void* req = detail::ptrOf(mNavMeshRequest);
+            if (req != nullptr && detail::readField<s32>(req, 4) == 0) {
+                botw::abi::call<void>(0x02781470u, this);
+                return;
+            }
+            detail::setFailed(this);
+            return;
+        }
+        if (!is_moving) {
+            navHandleNonMovingChild(this, detail::ptrOf(mIsLastLineReachCheck_s));
+            return;
+        }
+
+        if (botw::abi::call<u32>(0x027827b8u, this) != 0u) {
+            if (!detail::readBool(*detail::ptrOf(mIsLastLineReachCheck_s)) ||
+                detail::vcallAt<u32>(this, 0x0c, 0x124) != 0u) {
+                if (botw::abi::call<u32>(0x0278218cu, this) != 0u) {
+                    detail::setFinished(this);
+                    return;
+                }
+            }
+            botw::GuestLocal<std::array<u8, 0x10u>> reach_buf{};
+            if (botw::abi::call<u32>(0x02781adcu, this, reach_buf.ptr()) == 0u) {
+                detail::setFailed(this);
+                return;
+            }
+        }
+
+        auto* child_after = vcallGetCurrentChild();
+        if (detail::vcallAt<u32>(child_after, 0x0c, 0x24) != 0u &&
+            detail::readField<s32>(detail::ptrOf(mNavMeshRequest), 4) == -1) {
+            if (navIsCurrentChild(this, straight_str) != 0u) {
+                navResetRepathTimer(this, detail::ptrOf(mRepathTime_s));
+                botw::abi::call<void>(0x02781bb0u, this);
+                botw::abi::call<void>(0x02781470u, this);
+                return;
+            }
+            botw::abi::call<void>(0x02781d38u, this);
+            return;
+        }
+
+        bool restart_move = false;
+        auto* child_fin = vcallGetCurrentChild();
+        if (detail::vcallAt<u32>(child_fin, 0x0c, 0x2c) != 0u &&
+            navIsCurrentChild(this, move_str) != 0u &&
+            botw::abi::call<u32>(0x027827b8u, this) == 0u) {
+            restart_move = true;
+        }
+        if (!restart_move) {
+            detail::setFailed(this);
+            return;
+        }
+
+        if (detail::readField<s32>(detail::ptrOf(mNavMeshRequest), 4) != 0) {
+            navResetRepathTimer(this, detail::ptrOf(mRepathTime_s));
+            botw::abi::call<void>(0x02781bb0u, this);
+            void* target_pos = detail::vcallAt<void*>(this, 0x0c, 0x114);
+            botw::abi::call<void>(0x027819f4u, this, target_pos);
+            auto* prop_child = vcallGetCurrentChild();
+            void* prop_pos = detail::vcallAt<void*>(this, 0x0c, 0x114);
+            navPropagateTargetPos(prop_child, prop_pos);
+        }
+        return;
+    }
+
+    if (!is_moving) {
+        navHandleNonMovingChild(this, detail::ptrOf(mIsLastLineReachCheck_s));
+        return;
+    }
+
+    auto* active_child = vcallGetCurrentChild();
+    if (detail::vcallAt<u32>(active_child, 0x0c, 0x34) != 0u &&
+        botw::abi::call<u32>(0x027827b8u, this) != 0u) {
+        const u32 reached = botw::abi::call<u32>(0x0278218cu, this);
+        if ((!detail::readBool(*detail::ptrOf(mIsLastLineReachCheck_s)) ||
+             detail::vcallAt<u32>(this, 0x0c, 0x124) != 0u) &&
+            reached != 0u) {
+            detail::setFinished(this);
+            return;
+        }
+        botw::GuestLocal<std::array<u8, 0x10u>> reach_buf{};
+        if (botw::abi::call<u32>(0x02781adcu, this, reach_buf.ptr()) == 0u) {
+            detail::setFailed(this);
+            return;
+        }
+        void* req = detail::ptrOf(mNavMeshRequest);
+        if (detail::readField<s32>(req, 4) == 3) {
+            detail::setFinished(this);
+            return;
+        }
+        if (detail::readField<s32>(req, 4) == -1) {
+            botw::abi::call<void>(0x02781d38u, this);
+            return;
+        }
+    }
+
+    auto* stuck_child = vcallGetCurrentChild();
+    if (detail::vcallAt<u32>(stuck_child, 0x0c, 0x34) != 0u &&
+        botw::abi::call<u32>(0x02781928u, this) != 0u && navIsCurrentChild(this, move_str) != 0u) {
+        detail::setFailed(this);
+        return;
+    }
+
+    if (detail::readField<s32>(detail::ptrOf(mNavMeshRequest), 8) == 1) {
+        botw::abi::call<void>(0x0278296cu, this);
+        return;
+    }
+
+    botw::GuestLocal<std::array<be<u32>, 3>> next_pos{};
+    if (botw::abi::call<u32>(0x0278184cu, this, next_pos.ptr()) != 0u) {
+        if (navIsCurrentChild(this, move_str) != 1u) {
+            botw::abi::call<void>(0x027819f4u, this, next_pos.ptr());
+            return;
+        }
+        detail::writeField<s32>(detail::ptrOf(mNavMeshRequest), 4, -1);
+        navResetRepathTimer(this, detail::ptrOf(mRepathTime_s));
+        auto* prop_child = vcallGetCurrentChild();
+        navPropagateTargetPos(prop_child, next_pos.ptr());
+        return;
+    }
+
+    if (detail::readField<s32>(detail::ptrOf(mNavMeshRequest), 4) == 2) {
+        botw::abi::call<void>(0x02781470u, this);
+        return;
+    }
+
+    if (detail::readField<f32>(this, 0x260) > std::numeric_limits<f32>::epsilon()) {
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x260));
+        if (navIsCurrentChild(this, straight_str) != 0u) {
+            auto* prop_child = vcallGetCurrentChild();
+            void* prop_pos = detail::vcallAt<void*>(this, 0x0c, 0x114);
+            navPropagateTargetPos(prop_child, prop_pos);
+        }
+    }
+}
+
 BOTW_EXPORT(0x02780660, &NavMoveTarget::construct);
 BOTW_EXPORT(0x02780ac4, &NavMoveTarget::loadParams_);
 BOTW_EXPORT(0x02780d50, &NavMoveTarget::init_);
+BOTW_EXPORT(0x02782b4c, &NavMoveTarget::calc_);
 BOTW_EXPORT(0x02783620, &NavMoveTarget::leave_);
 
 BOTW_EXPORT(0x02780a88, &NavMoveTarget::isChangeable);

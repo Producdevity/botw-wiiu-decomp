@@ -10,6 +10,7 @@ class GiantDoubleGroundPunch : public ksys::act::ai::Action {
     static GiantDoubleGroundPunch* construct(GiantDoubleGroundPunch* self,
                                              const ksys::act::ai::ActionBase::InitArg& arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

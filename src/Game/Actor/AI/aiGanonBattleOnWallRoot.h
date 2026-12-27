@@ -9,6 +9,7 @@ class GanonBattleOnWallRoot : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
+    void calc_();
 
   protected:
     gptr<const be<f32>> mGuardianActivateHP_s{};

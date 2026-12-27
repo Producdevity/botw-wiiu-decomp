@@ -1,12 +1,54 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianMiniBattle.h"
 
+#include <bit>
+
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionCommon.h"
+
+namespace uking {
+
+void initAIWaitStateAndEmit_0267e450(u8* self);
+
+} // namespace uking
 
 namespace uking::ai {
 
+namespace detail = uking::action::detail;
+
+f32 helper_ai_0267f9c8(void* self, u32 slot_idx);
+void helper_ai_02680294(void* self, u32 hit_a, u32 slot_idx, u32 hit_c, u32 mode);
+void helperStack_GuardianMiniBattle_02680664(void* self, u32 slot_idx);
+void helper_GuardianMiniBattle_0267e3d4(void* self);
+void helper_ai_02596b9c(void* self);
+void helper_ai_0267e668(void* self);
+
 namespace {
+
+inline bool isCurrentChildRawAddr(const ksys::act::ai::Ai* self, u32 name_addr) {
+    botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(name_addr));
+    return botw::abi::call<u32>(kAiIsCurrentChild, self, key.ptr()) != 0u;
+}
+
+inline bool isChildFinishedOrFailed(const ksys::act::ai::ActionBase* child) {
+    return detail::vcallAt<u32>(child, 0x0c, 0x2c) != 0u ||
+           detail::vcallAt<u32>(child, 0x0c, 0x24) != 0u;
+}
+
+inline bool isChildChangeable(const ksys::act::ai::ActionBase* child) {
+    return detail::vcallAt<u32>(child, 0x0c, 0x34) != 0u;
+}
+
+inline bool checkGuardianActorType(void* actor) {
+    if (detail::readGlobal<u32>(0x104867bcu) == 0u) {
+        detail::writeGlobal<u32>(0x104867bcu, 1u);
+        detail::writeGlobal<u32>(0x104867b8u, 0x101082d8u);
+    }
+    return actor != nullptr &&
+           detail::vcallAt<u32>(actor, 0xe8, 0x0c, detail::globalPtr(0x104867b8u)) != 0u &&
+           actor != nullptr;
+}
 
 struct BattleActorFlagsView {
     BOTW_PAD(0x00, 0x364);
@@ -104,6 +146,182 @@ void GuardianMiniBattle::enter_(ksys::act::ai::InlineParamPack* params) {
     mCounterTimerC = -1.0f;
 }
 
+void GuardianMiniBattle::calc_() {
+    if (botw::abi::call<u32>(0x0267e9f8u, this) != 0u) {
+        setFailed();
+        return;
+    }
+
+    {
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x101084c8u));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, key.ptr()) != 1u) {
+            botw::abi::call<void>(0x037924b4u, &mCounterTimerA);
+        }
+    }
+
+    ActionBase* child = vcallGetCurrentChild();
+    if (!isChildFinishedOrFailed(child)) {
+        botw::abi::call<void>(0x0267ebb4u, this);
+    }
+
+    child = vcallGetCurrentChild();
+    if (isChildFinishedOrFailed(child) && isCurrentChildRawAddr(this, 0x10108514u)) {
+        vcallSelf<void, 0x12cu>(this);
+    } else {
+        auto finish_attack_branch = [&]() {
+            if (vcallSelf<u32, 0x16cu>(this) != 0u) {
+                initAIWaitStateAndEmit_0267e450(reinterpret_cast<u8*>(this));
+                return;
+            }
+            helper_GuardianMiniBattle_0267e3d4(this);
+            ActionBase* cur = vcallGetCurrentChild();
+            if (detail::vcallAt<u32>(cur, 0x0c, 0x24) != 0u) {
+                setFailed();
+                return;
+            }
+            helper_ai_02596b9c(this);
+            if (botw::abi::call<u32>(0x0267e568u, this) == 0u) {
+                vcallSelf<void, 0x12cu>(this);
+                botw::abi::call<void>(0x0267ebb4u, this);
+                return;
+            }
+            helper_ai_0267e668(this);
+        };
+
+        child = vcallGetCurrentChild();
+        if (isChildFinishedOrFailed(child) &&
+            (isCurrentChildRawAddr(this, 0x10108524u) ||
+             isCurrentChildRawAddr(this, 0x101084d0u)) &&
+            botw::abi::call<u32>(0x0267f750u, this) != 0u) {
+            if (vcallSelf<u32, 0x16cu>(this) != 0u) {
+                initAIWaitStateAndEmit_0267e450(reinterpret_cast<u8*>(this));
+                return;
+            }
+            botw::GuestLocal<be<u32>> slot_a{};
+            botw::GuestLocal<be<u32>> slot_b{};
+            botw::GuestLocal<be<u32>> slot_c{};
+            *slot_c = 0xffffffffu;
+            botw::abi::call<void>(0x02b32b50u, detail::ptrOf(mActor), slot_a.ptr(), slot_b.ptr(),
+                                  slot_c.ptr());
+            const u32 target_slot = static_cast<u32>(*slot_b);
+            if (detail::readField<u8>(detail::ptrOf(mIsIgnoreArmCondition_s), 0) == 0u &&
+                botw::abi::call<u32>(0x0267f888u, this, target_slot) != 0u &&
+                helper_ai_0267f9c8(this, target_slot) != detail::readGlobal<f32>(0x10108308u)) {
+                mFlagA5 = 0u;
+                helper_ai_02680294(this, static_cast<u32>(*slot_a), target_slot,
+                                   static_cast<u32>(*slot_c), 1u);
+                if (mFlagA5 == 0u) {
+                    botw::abi::call<void>(0x02680720u, this, target_slot);
+                    return;
+                }
+                helperStack_GuardianMiniBattle_02680664(this, target_slot);
+                return;
+            }
+            helper_GuardianMiniBattle_0267e3d4(this);
+            ActionBase* cur = vcallGetCurrentChild();
+            if (detail::vcallAt<u32>(cur, 0x0c, 0x24) != 0u) {
+                setFailed();
+                return;
+            }
+            helper_ai_02596b9c(this);
+            if (botw::abi::call<u32>(0x0267e568u, this) == 0u) {
+                vcallSelf<void, 0x12cu>(this);
+                botw::abi::call<void>(0x0267ebb4u, this);
+                return;
+            }
+            helper_ai_0267e668(this);
+            return;
+        }
+
+        child = vcallGetCurrentChild();
+        if (isChildFinishedOrFailed(child) &&
+            (isCurrentChildRawAddr(this, 0x10108534u) ||
+             isCurrentChildRawAddr(this, 0x101084ecu)) &&
+            botw::abi::call<u32>(0x0267f750u, this) != 0u) {
+            finish_attack_branch();
+            return;
+        }
+
+        child = vcallGetCurrentChild();
+        if (isChildFinishedOrFailed(child) && (isCurrentChildRawAddr(this, 0x10108544u) ||
+                                               isCurrentChildRawAddr(this, 0x101084c8u))) {
+            const u32 interval_raw = detail::readField<u32>(detail::ptrOf(mRollingInterval_s), 0);
+            const u64 interval_bits =
+                (0x43300000ull << 32) | static_cast<u64>(interval_raw ^ 0x80000000u);
+            const f32 rolling_time = static_cast<f32>(std::bit_cast<f64>(interval_bits) -
+                                                      detail::readGlobal<f64>(0x10108310u));
+            const u32 timer_neg = detail::readGlobal<u32>(0x1010830cu);
+            mRollingTimerA = rolling_time;
+            mRollingTimerB = rolling_time;
+            detail::writeField<u32>(this, 0xe0, timer_neg);
+            helper_ai_02596b9c(this);
+            if (botw::abi::call<u32>(0x0267e568u, this) == 0u) {
+                vcallSelf<void, 0x12cu>(this);
+                return;
+            }
+            helper_ai_0267e668(this);
+            return;
+        }
+
+        child = vcallGetCurrentChild();
+        if (isChildChangeable(child) && isCurrentChildRawAddr(this, 0x10108554u)) {
+            void* actor = detail::ptrOf(mActor);
+            if (checkGuardianActorType(actor) &&
+                (vcallSelf<u32, 0x13cu>(this) == 0u || vcallSelf<u32, 0x14cu>(this) == 0u) &&
+                vcallSelf<u32, 0x16cu>(this) != 0u) {
+                initAIWaitStateAndEmit_0267e450(reinterpret_cast<u8*>(this));
+                return;
+            }
+            botw::abi::call<void>(0x02596facu, this);
+        } else {
+            child = vcallGetCurrentChild();
+            if (isChildChangeable(child) && isCurrentChildRawAddr(this, 0x10108514u)) {
+                botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0xe4));
+                const f32 turn_timer = detail::readField<f32>(this, 0xe4);
+                if (!(turn_timer > detail::readGlobal<f32>(0x10108340u))) {
+                    vcallSelf<void, 0x12cu>(this);
+                    return;
+                }
+                ActionBase* target_action = vcallGetCurrentChild();
+                auto* target_pos =
+                    botw::abi::call<sead::Vector3f*>(0x0294e940u, detail::ptrOf(mActor));
+                botw::GuestLocal<sead::SafeString> param_key(
+                    sead::SafeString::fromGuestAddr(0x10108508u));
+                botw::GuestLocal<ksys::act::ai::GhsPmf> setter_pmf(
+                    ksys::act::ai::GhsPmf{0, -1, 0x02681d74u});
+                target_action->setDynamicParamImpl<0x02681f2cu>(target_pos, param_key.ptr(),
+                                                                setter_pmf.ptr());
+            }
+        }
+    }
+
+    if (!(isCurrentChildRawAddr(this, 0x10108524u) || isCurrentChildRawAddr(this, 0x10108534u) ||
+          isCurrentChildRawAddr(this, 0x101084d0u) || isCurrentChildRawAddr(this, 0x101084ecu))) {
+        return;
+    }
+
+    if (botw::abi::call<u32>(0x0268d458u, detail::ptrOf(mActor)) != 0u) {
+        return;
+    }
+
+    void* actor = detail::ptrOf(mActor);
+    const f32 pos_x = detail::readField<f32>(actor, 0x204);
+    const f32 pos_y = detail::readField<f32>(actor, 0x214);
+    const f32 pos_z = detail::readField<f32>(actor, 0x224);
+    const f32 front_x = detail::readField<f32>(actor, 0x200);
+    const f32 front_y = detail::readField<f32>(actor, 0x210);
+    const f32 front_z = detail::readField<f32>(actor, 0x220);
+    const f32 offset_scale = detail::readGlobal<f32>(0x1010833cu);
+    const f32 scaled_x = front_x * offset_scale;
+    const f32 scaled_y = front_y * offset_scale;
+    const f32 scaled_z = front_z * offset_scale;
+    botw::GuestLocal<sead::Vector3f> dest_pos{};
+    dest_pos->x = pos_x + scaled_x;
+    dest_pos->y = pos_y + scaled_y;
+    dest_pos->z = pos_z + scaled_z;
+    botw::abi::call<void>(0x02950718u, actor, dest_pos.ptr());
+}
+
 void GuardianMiniBattle::loadParams_() {
     botw::abi::call<void>(0x025964c4u, this); // uking::ai::EnemyBattle::loadParams_
     getStaticParam(&mRootNodeName_s, "RootNodeName");
@@ -137,6 +355,7 @@ bool GuardianMiniBattle::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x0267e05c, &GuardianMiniBattle::construct);
 BOTW_EXPORT(0x0267e758, &GuardianMiniBattle::enter_);
+BOTW_EXPORT(0x026807d4, &GuardianMiniBattle::calc_);
 BOTW_EXPORT(0x026812d0, &GuardianMiniBattle::loadParams_);
 
 BOTW_EXPORT(0x02682078, &aiHandlePendingChildChange);

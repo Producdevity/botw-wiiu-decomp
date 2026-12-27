@@ -9,6 +9,7 @@ class NPCTargetMove : public ksys::act::ai::Action {
   public:
     static NPCTargetMove* construct(NPCTargetMove* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

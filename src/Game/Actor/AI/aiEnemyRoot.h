@@ -9,6 +9,7 @@ class EnemyRoot : public ksys::act::ai::Ai {
   public:
     static EnemyRoot* construct(EnemyRoot* self, const InitArg* arg);
     void loadParams_();
+    void calc_();
 
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

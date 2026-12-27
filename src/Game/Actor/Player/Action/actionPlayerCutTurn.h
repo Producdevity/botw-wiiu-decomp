@@ -10,6 +10,7 @@ class PlayerCutTurn : public ksys::act::ai::Action {
     bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
+    void calc_();
 
   protected:
     u8 mStatePad[0x4]{};

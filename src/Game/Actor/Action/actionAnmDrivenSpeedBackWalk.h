@@ -7,6 +7,7 @@ namespace uking::action {
 
 class AnmDrivenSpeedBackWalk : public ksys::act::ai::Action {
   public:
+    void calc_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
@@ -17,6 +18,14 @@ class AnmDrivenSpeedBackWalk : public ksys::act::ai::Action {
     gptr<const be<f32>> mRotAddRatio_s{};
     gptr<const be<f32>> mFinishDist_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    be<f32> mCurRotSpd{};
+    u8 mTurnState[0x24]{};
+    be<f32> mTimer50{};
+    be<f32> mTimer54{};
+    be<f32> mTimer58{};
+    be<f32> mTimer5C{};
+    be<f32> mTimer60{};
+    be<f32> mTimer64{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mTime_s, 0x10);
@@ -25,8 +34,16 @@ class AnmDrivenSpeedBackWalk : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mRotAddRatio_s, 0x1c);
         BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mFinishDist_s, 0x20);
         BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mTargetPos_d, 0x24);
+        BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mCurRotSpd, 0x28);
+        BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mTurnState, 0x2c);
+        BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mTimer50, 0x50);
+        BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mTimer54, 0x54);
+        BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mTimer58, 0x58);
+        BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mTimer5C, 0x5c);
+        BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mTimer60, 0x60);
+        BOTW_CHECK_OFFSET(AnmDrivenSpeedBackWalk, mTimer64, 0x64);
     }
 };
-BOTW_CHECK_SIZE(AnmDrivenSpeedBackWalk, 0x28);
+BOTW_CHECK_SIZE(AnmDrivenSpeedBackWalk, 0x68);
 
 } // namespace uking::action
