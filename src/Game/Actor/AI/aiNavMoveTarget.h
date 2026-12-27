@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
 #pragma once
 
+#include <array>
+
 #include "KingSystem/ActorSystem/actAiActionBase.h"
 #include "container/seadObjList.h"
 
@@ -9,6 +11,7 @@ namespace uking::ai {
 class NavMoveTarget : public ksys::act::ai::Ai {
   public:
     static NavMoveTarget* construct(NavMoveTarget* self, const InitArg* arg);
+    bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
 

@@ -9,6 +9,7 @@ class EnemyTreeWeaponSearchOrBattle : public ksys::act::ai::Ai {
   public:
     static EnemyTreeWeaponSearchOrBattle* construct(EnemyTreeWeaponSearchOrBattle* self,
                                                     const InitArg* arg);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

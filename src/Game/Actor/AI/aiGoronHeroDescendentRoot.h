@@ -10,6 +10,7 @@ class GoronHeroDescendentRoot : public ksys::act::ai::Ai {
     static GoronHeroDescendentRoot* construct(GoronHeroDescendentRoot* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void enter_(ksys::act::ai::InlineParamPack* params);
+    bool handleMessage_(const ksys::Message& message);
     void leave_();
     void loadParams_();
 

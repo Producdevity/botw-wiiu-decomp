@@ -11,6 +11,7 @@ class WaitNearTargetAwarenessRange : public ksys::act::ai::Ai {
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
+    void calc_();
     void loadParams_();
 
   protected:

@@ -9,6 +9,7 @@ class GanonThrowActorRoot : public ksys::act::ai::Ai {
   public:
     static void destroy(GanonThrowActorRoot* self, u32 flags);
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     void loadParams_();
 
@@ -26,6 +27,8 @@ class GanonThrowActorRoot : public ksys::act::ai::Ai {
     sead::SafeString mRegisterPartsName_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<sead::Vector3f> mViewPos_d{};
+    u8 mFlag54{};
+    BOTW_PAD(0x55, 3);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GanonThrowActorRoot, mAttackDamage_s, 0x20);
@@ -39,8 +42,9 @@ class GanonThrowActorRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GanonThrowActorRoot, mRegisterPartsName_s, 0x44);
         BOTW_CHECK_OFFSET(GanonThrowActorRoot, mTargetPos_d, 0x4c);
         BOTW_CHECK_OFFSET(GanonThrowActorRoot, mViewPos_d, 0x50);
+        BOTW_CHECK_OFFSET(GanonThrowActorRoot, mFlag54, 0x54);
     }
 };
-BOTW_CHECK_SIZE(GanonThrowActorRoot, 0x54);
+BOTW_CHECK_SIZE(GanonThrowActorRoot, 0x58);
 
 } // namespace uking::ai

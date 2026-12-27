@@ -10,6 +10,7 @@ class PriestBossCloneBananaMode : public ksys::act::ai::Ai {
     void loadParams_();
     bool init_(sead::Heap* heap);
     void leave_();
+    void calc_();
 };
 
 } // namespace uking::ai

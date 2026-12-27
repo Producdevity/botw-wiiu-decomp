@@ -10,6 +10,7 @@ class Horse : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message& message);
 
   protected:
     gptr<const be<f32>> mDistanceFall_s{};

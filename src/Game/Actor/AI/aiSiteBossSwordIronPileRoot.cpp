@@ -162,6 +162,79 @@ void SiteBossSwordIronPileRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     mFlag45 = 0u;
 }
 
+void SiteBossSwordIronPileRoot::calc_() {
+    if (mFlag44 != 0u) {
+        mFlag45 = 0u;
+        if (botw::abi::call<bool>(0x0378da88u, &fieldAt<u8>(this, 0x74u))) {
+            void* actor = rawPtr(mActor);
+            if (botw::abi::call<bool>(0x0378af4cu, actor))
+                botw::abi::call<void>(0x0378b19cu, actor, 0);
+            botw::GuestLocal<ActorLinkLocal> link_holder;
+            acquireIronPileLink(this, link_holder.ptr());
+            if (botw::abi::call<bool>(0x030e0facu, link_holder.ptr()))
+                botw::abi::call<void>(0x030e0bd0u, link_holder.ptr(), 0);
+            botw::abi::call<void>(0x031f9d70u, link_holder.ptr(), 2u);
+        }
+        botw::abi::call<void>(0x028e13a4u, this);
+        aiChangeChildRaw(this, rodataStr<0x1015ad38u>(""));
+        return;
+    }
+
+    const f32 threshold = static_cast<f32>(botw::global_at<be<f32>, 0x1015acfcu>());
+    if (mFlag46 != 0u && botw::abi::call<bool>(0x0378da88u, &fieldAt<u8>(this, 0x74u))) {
+        botw::GuestLocal<ActorLinkLocal> link_holder;
+        acquireIronPileLink(this, link_holder.ptr());
+        if (botw::abi::call<bool>(0x030e0facu, link_holder.ptr())) {
+            void* obj = virtualCall<void*>(rawPtr(mActor), 0xe8u, 127u);
+            if (obj != nullptr && virtualCall<bool>(obj, 0u, 2u)) {
+                if (botw::abi::call<bool>(0x0378af4cu, rawPtr(mActor)))
+                    botw::abi::call<void>(0x028e17d8u, this);
+            } else {
+                botw::abi::call<void>(0x028e13a4u, this);
+            }
+            botw::abi::call<void>(0x031f9d70u, link_holder.ptr(), 2u);
+        } else {
+            botw::abi::call<void>(0x028e13a4u, this);
+            void* obj = virtualCall<void*>(rawPtr(mActor), 0xe8u, 127u);
+            if (obj == nullptr || virtualCall<bool>(obj, 0u, 2u)) {
+                const u32 val_68 = static_cast<u32>(botw::global_at<be<u32>, 0x1015ad1cu>());
+                const u32 val_70 = static_cast<u32>(botw::global_at<be<u32>, 0x1015acf4u>());
+                fieldAt<be<u32>>(this, 0x68u) = val_68;
+                fieldAt<be<u32>>(this, 0x70u) = val_70;
+                fieldAt<be<u32>>(this, 0x6cu) = val_68;
+                botw::abi::call<void>(0x031f9d70u, link_holder.ptr(), 2u);
+            } else {
+                botw::abi::call<void>(0x037924b4u, &fieldAt<u8>(this, 0x68u));
+                if (!(static_cast<f32>(fieldAt<be<f32>>(this, 0x68u)) > threshold)) {
+                    aiChangeChildRaw(this, rodataStr<0x1015ad38u>(""));
+                    botw::abi::call<void>(0x031f9d70u, link_holder.ptr(), 2u);
+                    return;
+                }
+                botw::abi::call<void>(0x031f9d70u, link_holder.ptr(), 2u);
+            }
+        }
+    }
+
+    if (aiIsCurrentChildRaw(this, rodataStr<0x1015ad50u>("")) && mFlag45 != 0u) {
+        mFlag45 = 0u;
+        botw::abi::call<void>(0x028e182cu, this);
+    }
+    if (aiIsCurrentChildRaw(this, rodataStr<0x1015ad40u>(""))) {
+        botw::abi::call<void>(0x037924b4u, &mWaitTimer0);
+        if (!(static_cast<f32>(mWaitTimer0) > threshold)) {
+            botw::abi::call<void>(0x028e1a5cu, this);
+            aiChangeChildRaw(this, rodataStr<0x1015ad48u>(""));
+        }
+    } else if (aiIsCurrentChildRaw(this, rodataStr<0x1015ad48u>(""))) {
+        botw::abi::call<void>(0x028e1a6cu, this);
+        botw::GuestLocal<sead::Vector3f> fall_pos;
+        if (botw::abi::call<bool>(0x028e1d38u, this, fall_pos.ptr())) {
+            botw::abi::call<void>(0x028e1ef0u, this, fall_pos.ptr());
+            aiChangeChildRaw(this, rodataStr<0x1015ad50u>(""));
+        }
+    }
+}
+
 void SiteBossSwordIronPileRoot::leave_() {
     if (!botw::abi::call<bool>(0x0378af4cu, rawPtr(mActor)))
         return;
@@ -207,6 +280,7 @@ bool SiteBossSwordIronPileRoot::handleMessage_(const ksys::Message* message) {
 BOTW_EXPORT(0x028e11d0, &SiteBossSwordIronPileRoot::construct);
 BOTW_EXPORT(0x028e1560, &SiteBossSwordIronPileRoot::init_);
 BOTW_EXPORT(0x028e16bc, &SiteBossSwordIronPileRoot::enter_);
+BOTW_EXPORT(0x028e1fdc, &SiteBossSwordIronPileRoot::calc_);
 BOTW_EXPORT(0x028e24a4, &SiteBossSwordIronPileRoot::leave_);
 BOTW_EXPORT(0x028e25f0, &SiteBossSwordIronPileRoot::loadParams_);
 BOTW_EXPORT(0x028e291c, &SiteBossSwordIronPileRoot::checkDerivedRuntimeTypeInfo);

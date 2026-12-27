@@ -74,6 +74,118 @@ NavMoveTarget* NavMoveTarget::construct(NavMoveTarget* self, const InitArg* arg)
 #endif
 }
 
+bool NavMoveTarget::init_(sead::Heap* heap) {
+    botw::abi::call<void>(0x0295ab5cu, rawPtr(mActor));
+    const f32 threshold = detail::readGlobal<f32>(0x1012baf4u);
+    const u32 threshold_bits = detail::readGlobal<u32>(0x1012baf4u);
+
+    if (static_cast<s32>(fieldAt<be<s32>>(rawPtr(mVibrateCheckTime_s), 0u)) > 0) {
+        auto* pos_slot = static_cast<gptr<void>*>(rawPtr(mRefPosVibrateCheckerForAI_a));
+        fieldAt<be<u32>>(this, 0x230u) = 0u;
+        if (pos_slot == nullptr)
+            return false;
+
+        using PosCheckerType =
+            sead::RuntimeTypeInfo::TypeNode<0x104877e8u, 0x104877e4u, 0x1012b96cu>;
+        void* existing = rawPtr(*pos_slot);
+        if (existing == nullptr) {
+            u8* mem = botw::abi::call<u8*>(0x0308e5a0u, 0xb0u, heap, 4u);
+            if (mem == nullptr)
+                return false;
+            fieldAt<be<u32>>(mem, 0x0u) = 0x1012b98cu;
+            u8* inner = mem + 0x4u;
+            botw::abi::call<void>(0x0420cbd8u, inner, 10u, 0xcu, 0x02783b08u);
+            fieldAt<u8>(inner, 0x8cu) = 0u;
+            fieldAt<be<u32>>(inner, 0x7cu) = 0u;
+
+            const u32 g_baf8 = detail::readGlobal<u32>(0x1012baf8u);
+            const u32 g_ba1c = detail::readGlobal<u32>(0x1012ba1cu);
+            const u32 g_bafc = detail::readGlobal<u32>(0x1012bafcu);
+            fieldAt<be<u32>>(inner, 0x78u) = g_baf8;
+            fieldAt<be<u32>>(inner, 0x80u) = g_ba1c;
+            fieldAt<be<u32>>(inner, 0x84u) = g_bafc;
+            fieldAt<be<u32>>(inner, 0x88u) = g_baf8;
+
+            u8* sub = inner + 0x90u;
+            const u32 g_bb04 = detail::readGlobal<u32>(0x1012bb04u);
+            const u32 g_bb00 = detail::readGlobal<u32>(0x1012bb00u);
+            fieldAt<be<u32>>(sub, 0x0cu) = g_bb04;
+            fieldAt<be<u32>>(sub, 0x00u) = g_bb00;
+            fieldAt<be<u32>>(sub, 0x10u) = g_bb04;
+            fieldAt<be<u32>>(sub, 0x14u) = g_bb04;
+            fieldAt<be<u32>>(sub, 0x04u) = g_bb00;
+            fieldAt<be<u32>>(sub, 0x08u) = g_bb00;
+
+            fieldAt<be<u32>>(mem, 0xacu) = 1u;
+            fieldAt<be<u32>>(mem, 0x0u) = 0x1012b9acu;
+            *pos_slot = mem;
+            fieldAt<gptr<void>>(this, 0x230u) = pos_slot;
+        } else {
+            void* casted = dynamicCast<PosCheckerType>(existing, 0u);
+            if (casted == nullptr)
+                return false;
+            fieldAt<be<s32>>(casted, 0xacu) = static_cast<s32>(fieldAt<be<s32>>(casted, 0xacu)) + 1;
+            fieldAt<gptr<void>>(this, 0x230u) = pos_slot;
+        }
+
+        void* pos_obj = dynamicCast<PosCheckerType>(rawPtr(*pos_slot), 0u);
+        void* pos_inner = (pos_obj != nullptr) ? (static_cast<u8*>(pos_obj) + 0x4u) : nullptr;
+        fieldAt<be<u32>>(pos_inner, 0x84u) = threshold_bits;
+
+        auto* cur_pos_slot = static_cast<gptr<void>*>(rawPtr(fieldAt<gptr<void>>(this, 0x230u)));
+        void* pos_obj2 = dynamicCast<PosCheckerType>(rawPtr(*cur_pos_slot), 0u);
+        void* pos_inner2 = (pos_obj2 != nullptr) ? (static_cast<u8*>(pos_obj2) + 0x4u) : nullptr;
+        const f32 check_time_f =
+            static_cast<f32>(static_cast<s32>(fieldAt<be<s32>>(rawPtr(mVibrateCheckTime_s), 0u)));
+        if (check_time_f > detail::readGlobal<f32>(0x1012ba1cu))
+            fieldAt<be<f32>>(pos_inner2, 0x88u) = check_time_f;
+    }
+
+    if (static_cast<s32>(fieldAt<be<s32>>(rawPtr(mRotVibrateCheckTime_s), 0u)) > 0) {
+        auto* rot_slot = static_cast<gptr<void>*>(rawPtr(mRefVelRotVibrateCheckerforAI_a));
+        fieldAt<be<u32>>(this, 0x234u) = 0u;
+        if (rot_slot == nullptr)
+            return false;
+
+        using RotCheckerType =
+            sead::RuntimeTypeInfo::TypeNode<0x1048b3d0u, 0x1048b3d4u, 0x1012b9ccu>;
+        void* existing = rawPtr(*rot_slot);
+        if (existing == nullptr) {
+            u8* mem = botw::abi::call<u8*>(0x0308e5a0u, 0x1cu, heap, 4u);
+            if (mem == nullptr)
+                return false;
+            fieldAt<be<u32>>(mem, 0x0u) = 0x1012b9dcu;
+            u8* inner = mem + 0x4u;
+            fieldAt<u8>(inner, 0x10u) = 0u;
+            fieldAt<be<u32>>(inner, 0x08u) = 5u;
+
+            const u32 g_bb10 = detail::readGlobal<u32>(0x1012bb10u);
+            fieldAt<be<u32>>(inner, 0x0cu) = g_bb10;
+            fieldAt<be<u32>>(inner, 0x04u) = g_bb10;
+            fieldAt<be<u32>>(inner, 0x00u) = g_bb10;
+
+            fieldAt<be<u32>>(mem, 0x18u) = 1u;
+            fieldAt<be<u32>>(mem, 0x0u) = 0x1012b9fcu;
+            *rot_slot = mem;
+            fieldAt<gptr<void>>(this, 0x234u) = rot_slot;
+        } else {
+            void* casted = dynamicCast<RotCheckerType>(existing, 0u);
+            if (casted == nullptr)
+                return false;
+            fieldAt<be<s32>>(casted, 0x18u) = static_cast<s32>(fieldAt<be<s32>>(casted, 0x18u)) + 1;
+            fieldAt<gptr<void>>(this, 0x234u) = rot_slot;
+        }
+
+        void* rot_obj = dynamicCast<RotCheckerType>(rawPtr(*rot_slot), 0u);
+        void* rot_inner = (rot_obj != nullptr) ? (static_cast<u8*>(rot_obj) + 0x4u) : nullptr;
+        botw::abi::call<void>(
+            0x02b52dfcu, rot_inner,
+            static_cast<s32>(fieldAt<be<s32>>(rawPtr(mRotVibrateCheckTime_s), 0u)), threshold);
+    }
+
+    return true;
+}
+
 void NavMoveTarget::leave_() {
     void* holder = rawPtr(fieldAt<gptr<void>>(this, 0x25cu));
     if (holder == nullptr)
@@ -169,6 +281,7 @@ void NavMoveTarget::enter_(ksys::act::ai::InlineParamPack* params) {
 
 BOTW_EXPORT(0x02780660, &NavMoveTarget::construct);
 BOTW_EXPORT(0x02780ac4, &NavMoveTarget::loadParams_);
+BOTW_EXPORT(0x02780d50, &NavMoveTarget::init_);
 BOTW_EXPORT(0x02783620, &NavMoveTarget::leave_);
 
 BOTW_EXPORT(0x02780a88, &NavMoveTarget::isChangeable);

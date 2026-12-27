@@ -133,6 +133,96 @@ bool GanonThrowActorRoot::init_(sead::Heap* heap) {
     return true;
 }
 
+void GanonThrowActorRoot::calc_() {
+    auto* child = vcallGetCurrentChild();
+    void* target_pos = rawPtr(mTargetPos_d);
+    botw::GuestLocal<sead::SafeString> target_pos_key(sead::SafeString::fromGuestAddr(0x100ff144u));
+    botw::GuestLocal<ksys::act::ai::GhsPmf> setter_pmf;
+    setter_pmf->delta = 0;
+    setter_pmf->index = -1;
+    setter_pmf->fn_or_vptr_off = 0x0264925cu;
+    child->setDynamicParamImpl<0x026495a0u>(target_pos, target_pos_key.ptr(), setter_pmf.ptr());
+    botw::abi::call<void>(0x0294c4d4u, rawPtr(mActor), target_pos, 1u, 1u);
+
+    botw::GuestLocal<sead::SafeString> state_wait(sead::SafeString::fromGuestAddr(0x100ff15cu));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, state_wait.ptr()) != 0u) {
+        using GanonActorType =
+            sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x100ff060u>;
+        using ChildActorType =
+            sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x100ff020u>;
+
+        auto* ganon = reinterpret_cast<GanonThrowActorView*>(
+            dynamicCast<GanonActorType>(rawPtr(mActor), 0xe8u));
+        if (ganon == nullptr)
+            return;
+
+        botw::GuestLocal<GanonThrowActorRefLocal> ref;
+        ref->mFlag0 = 0u;
+        ref->mVal4 = 0u;
+        ref->mFlag8 = 0u;
+
+        auto* link = botw::abi::call<GanonThrowLinkData*>(0x031271f0u, ganon->mPartsMgr,
+                                                          &mRegisterPartsName_s);
+        if (static_cast<s32>(link->mIndex) == -1) {
+            botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+        } else {
+            void* mgr = botw::abi::call<void*>(0x0378d87cu, rawPtr(link->mBase));
+            void* target = botw::abi::call<void*>(0x0378d8dcu, rawPtr(link->mBase),
+                                                  static_cast<s32>(link->mIndex), link->mFlag8);
+            if (target != nullptr) {
+                target = dynamicCast<ChildActorType>(target, 0xe8u);
+                botw::abi::call<void>(0x031f9dc0u, ref.ptr(), target);
+            }
+            if (mgr != nullptr)
+                botw::abi::call<void>(0x030bb69cu, mgr);
+        }
+
+        if (static_cast<u32>(ref->mVal4) == 0u ||
+            botw::abi::call<u32>(0x030e0f04u, ref.ptr()) == 0u) {
+            setFailed();
+            botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+            return;
+        }
+
+        if (readRawBool(mIsThrowQuick_s) != 0u) {
+            vcallSelf<void, 0x124u>(this);
+        } else {
+            botw::abi::call<void>(0x02647d80u, this);
+        }
+        botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+        return;
+    }
+
+    botw::GuestLocal<sead::SafeString> state_prepare(sead::SafeString::fromGuestAddr(0x100ff12cu));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, state_prepare.ptr()) != 0u) {
+        auto* cur_child = vcallGetCurrentChild();
+        if (aiIsChildFinished(cur_child) || aiIsChildFailed(cur_child))
+            vcallSelf<void, 0x124u>(this);
+        return;
+    }
+
+    botw::GuestLocal<sead::SafeString> state_throw(sead::SafeString::fromGuestAddr(0x100ff150u));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, state_throw.ptr()) != 0u) {
+        auto* cur_child = vcallGetCurrentChild();
+        if (!aiIsChildFinished(cur_child) && !aiIsChildFailed(cur_child))
+            return;
+        mFlag54 = 1u;
+        if (readRawBool(mIsWaitBulletDelete_s) != 0u) {
+            botw::abi::call<void>(kAiChangeChildByName, this, rodataStr<0x100ff134u>(""), 0u);
+            return;
+        }
+        setFinished();
+        return;
+    }
+
+    botw::GuestLocal<sead::SafeString> state_delete_wait(
+        sead::SafeString::fromGuestAddr(0x100ff134u));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, state_delete_wait.ptr()) != 0u) {
+        if (vcallSelf<u32, 0x11cu>(this) != 0u)
+            setFinished();
+    }
+}
+
 void GanonThrowActorRoot::loadParams_() {
     getStaticParam(&mAttackDamage_s, "AttackDamage");
     getStaticParam(&mAtMinDamage_s, "AtMinDamage");
@@ -157,6 +247,7 @@ bool GanonThrowActorRoot::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x02647460, &GanonThrowActorRoot::destroy);
 BOTW_EXPORT(0x02647c58, &GanonThrowActorRoot::init_);
+BOTW_EXPORT(0x02647fd8, &GanonThrowActorRoot::calc_);
 BOTW_EXPORT(0x026484a8, &GanonThrowActorRoot::leave_);
 BOTW_EXPORT(0x026485a4, &GanonThrowActorRoot::loadParams_);
 

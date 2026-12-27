@@ -2,6 +2,7 @@
 #include "Game/Actor/AI/aiGoronHeroDescendentRoot.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionCommon.h"
 
 namespace uking::ai {
 
@@ -238,6 +239,112 @@ void GoronHeroDescendentRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
 }
 
+bool GoronHeroDescendentRoot::handleMessage_(const ksys::Message& message) {
+    namespace action_detail = uking::action::detail;
+
+    botw::GuestLocal<GoronMtx48> msg_mtx;
+    const u32 msg_res = botw::abi::call<u32>(0x02b385a4u, action_detail::fieldPtr(this, 0x170),
+                                             msg_mtx.ptr(), &message);
+
+    const bool should_update = !aiIsCurrentChildRaw(this, rodataStr<0x1010520cu>("")) &&
+                               !aiIsCurrentChildRaw(this, rodataStr<0x10105220u>("")) &&
+                               action_detail::readField<u8>(this, 0x18c) != 0u;
+    if (should_update) {
+        mFieldC0 = msg_res;
+        botw::abi::call<void>(0x03c6fe5cu, msg_mtx.ptr(), action_detail::fieldPtr(this, 0x50));
+        const void* payload = virtualCall<const void*>(&message, 0u, 1u);
+        for (u32 i = 0u; i < 4u; ++i) {
+            action_detail::writeField<u32>(
+                this, static_cast<s32>(0xe8u + i * 4u),
+                action_detail::readField<u32>(payload, static_cast<s32>(i * 4u)));
+        }
+
+        if (aiIsCurrentChildRaw(this, rodataStr<0x10105200u>("")) &&
+            static_cast<u32>(mFieldC0) == 0x08000064u) {
+            void* actor = action_detail::ptrOf(mActor);
+            const f32 target_x = action_detail::readField<f32>(this, 0x5c);
+            const f32 target_z = action_detail::readField<f32>(this, 0x7c);
+            const f32 actor_x = action_detail::readField<f32>(actor, 0x204);
+            const f32 actor_y = action_detail::readField<f32>(actor, 0x214);
+            const f32 actor_z = action_detail::readField<f32>(actor, 0x224);
+
+            const f32 dx = target_x - actor_x;
+            const f32 dz = target_z - actor_z;
+            const f32 sq_dist = std::fma(dx, dx, dz * dz);
+            const f32 zero = action_detail::readGlobal<f32>(0x101048e0u);
+            f32 norm_x = dx;
+            f32 norm_z = dz;
+            if (sq_dist > zero) {
+                const f32 inv_len = invSqrt(sq_dist);
+                norm_x = dx * inv_len;
+                norm_z = dz * inv_len;
+            }
+            const f32 angle = botw::abi::call<f32>(0x04210e90u, norm_x, norm_z);
+
+            actor = action_detail::ptrOf(mActor);
+            botw::GuestLocal<GoronMtx48> actor_mtx;
+            for (u32 i = 0u; i < 12u; ++i) {
+                action_detail::writeField<u32>(
+                    actor_mtx.ptr(), static_cast<s32>(i * 4u),
+                    action_detail::readField<u32>(actor, static_cast<s32>(0x1f8u + i * 4u)));
+            }
+
+            botw::GuestLocal<GoronMtx48> trans_mtx;
+            botw::abi::call<void>(0x03c7006cu, trans_mtx.ptr(), actor_x, actor_y, actor_z);
+
+            botw::GuestLocal<sead::Vector3f> rot_vec;
+            rot_vec->x = zero;
+            rot_vec->y = angle;
+            rot_vec->z = zero;
+            botw::GuestLocal<GoronMtx48> rot_mtx;
+            botw::abi::call<void>(0x020225b4u, rot_mtx.ptr(), rot_vec.ptr());
+            botw::abi::call<void>(0x03c6fe90u, trans_mtx.ptr(), rot_mtx.ptr(), actor_mtx.ptr());
+
+            actor = action_detail::ptrOf(mActor);
+            virtualCall<void>(actor, 0xe8u, 84, actor_mtx.ptr(), 1u, 1u);
+            botw::abi::call<void>(0x037b4ddcu, actor);
+            botw::abi::call<void>(0x03c6fe5cu, actor_mtx.ptr(),
+                                  action_detail::fieldPtr(this, 0x80));
+
+            actor = action_detail::ptrOf(mActor);
+            botw::GuestLocal<be<u32>> msg_type(0x08000060u);
+            virtualCallThis<void>(actor, 0x3dcu, 2u, action_detail::fieldPtr(actor, 0x3d4),
+                                  action_detail::fieldPtr(this, 0xe8), msg_type.ptr(),
+                                  static_cast<void*>(nullptr), 1u);
+        }
+    }
+
+    action_detail::writeField<u8>(this, 0x18c, 0u);
+    botw::abi::call<void>(0x0378da14u, action_detail::fieldPtr(this, 0x170));
+    virtualCall<void>(action_detail::fieldPtr(this, 0x170), 0x20u, 2u);
+
+    const u32 type1 = static_cast<u32>(*virtualCall<const be<u32>*>(&message, 0u, 3u));
+    if (type1 == 0x08000045u) {
+        mFlag144 = 1u;
+        const void* data = virtualCall<const void*>(&message, 0u, 1u);
+        for (u32 i = 0u; i < 4u; ++i) {
+            action_detail::writeField<u32>(
+                this, static_cast<s32>(0x134u + i * 4u),
+                action_detail::readField<u32>(data, static_cast<s32>(i * 4u)));
+        }
+        return true;
+    }
+
+    const u32 type2 = static_cast<u32>(*virtualCall<const be<u32>*>(&message, 0u, 3u));
+    if (type2 == 0x08000046u) {
+        mFlag168 = 1u;
+        const void* data = virtualCall<const void*>(&message, 0u, 1u);
+        for (u32 i = 0u; i < 4u; ++i) {
+            action_detail::writeField<u32>(
+                this, static_cast<s32>(0x158u + i * 4u),
+                action_detail::readField<u32>(data, static_cast<s32>(i * 4u)));
+        }
+        return true;
+    }
+
+    return false;
+}
+
 bool GoronHeroDescendentRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -274,6 +381,7 @@ void GoronHeroDescendentRoot::loadParams_() {
 BOTW_EXPORT(0x0266a044, &GoronHeroDescendentRoot::construct);
 BOTW_EXPORT(0x0266f7a4, &GoronHeroDescendentRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0266ae14, &GoronHeroDescendentRoot::enter_);
+BOTW_EXPORT(0x0266dbf4, &GoronHeroDescendentRoot::handleMessage_);
 BOTW_EXPORT(0x0266da60, &GoronHeroDescendentRoot::leave_);
 BOTW_EXPORT(0x0266daa0, &GoronHeroDescendentRoot::loadParams_);
 

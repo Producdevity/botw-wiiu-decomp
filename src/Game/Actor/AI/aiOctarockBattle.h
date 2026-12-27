@@ -9,13 +9,16 @@ class OctarockBattle : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
 
   protected:
     u8 mStatePad0[0x3c]{};
     be<u32> mBaseTimer{};
-    u8 mStatePad1[0x10]{};
+    u8 mFlag60{};
+    u8 mStatePad1[0x03]{};
+    sead::Vector3f mTargetOffset{};
     gptr<const be<f32>> mActorDisplayRadius_s{};
     gptr<const be<f32>> mAttackDistMin_s{};
     gptr<const be<bool>> mIsAttackOnlyOutScreen_s{};
@@ -28,6 +31,8 @@ class OctarockBattle : public ksys::act::ai::Ai {
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(OctarockBattle, mBaseTimer, 0x5c);
+        BOTW_CHECK_OFFSET(OctarockBattle, mFlag60, 0x60);
+        BOTW_CHECK_OFFSET(OctarockBattle, mTargetOffset, 0x64);
         BOTW_CHECK_OFFSET(OctarockBattle, mActorDisplayRadius_s, 0x70);
         BOTW_CHECK_OFFSET(OctarockBattle, mAttackDistMin_s, 0x74);
         BOTW_CHECK_OFFSET(OctarockBattle, mIsAttackOnlyOutScreen_s, 0x78);

@@ -1,19 +1,19 @@
 // Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "Game/Actor/Player/Action/actionPlayerAction.h"
 
 namespace uking::action {
 
-class PlayerStopInAir : public ksys::act::ai::Action {
+class PlayerStopInAir : public PlayerAction {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     void loadParams_();
 
   protected:
-    u8 mStatePad[0x4]{};
     gptr<be<bool>> mNoFixed_d{};
 
     static void checkOffsets_() { BOTW_CHECK_OFFSET(PlayerStopInAir, mNoFixed_d, 0x14); }

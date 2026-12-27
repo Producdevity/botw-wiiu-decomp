@@ -9,6 +9,7 @@ class LastBossShootGaleArrowRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

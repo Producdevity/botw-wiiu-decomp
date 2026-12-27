@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
 #pragma once
 
+#include <array>
+
 #include "KingSystem/ActorSystem/actAiActionBase.h"
 
 namespace uking::action {
@@ -8,6 +10,7 @@ namespace uking::action {
 class PriestBossBeamMove : public ksys::act::ai::Action {
   public:
     bool isFinished();
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
@@ -20,9 +23,14 @@ class PriestBossBeamMove : public ksys::act::ai::Action {
     gptr<const be<s32>> mAttackPower_m{};
     gptr<const be<s32>> mAttackPowerForPlayer_m{};
     gptr<const sead::Vector3f> mPosOffset_m{};
-    u8 mPad2c[0x60]{};
+    u8 mPad2c[0x0c]{};
+    sead::Vector3f mDir{};
+    u8 mPad44[0x30]{};
+    std::array<be<f32>, 4> mHitPos{};
+    be<f32> mSpeed{};
+    be<s32> mContactWaitCounter{};
     gptr<void> mBeamBody{};
-    u8 mPad90[0x4]{};
+    gptr<void> mSensorBody{};
     gptr<void> mAttackBody{};
     u8 mIsHit{};
     u8 mPad99[0x2]{};
@@ -38,7 +46,12 @@ class PriestBossBeamMove : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(PriestBossBeamMove, mAttackPower_m, 0x20);
         BOTW_CHECK_OFFSET(PriestBossBeamMove, mAttackPowerForPlayer_m, 0x24);
         BOTW_CHECK_OFFSET(PriestBossBeamMove, mPosOffset_m, 0x28);
+        BOTW_CHECK_OFFSET(PriestBossBeamMove, mDir, 0x38);
+        BOTW_CHECK_OFFSET(PriestBossBeamMove, mHitPos, 0x74);
+        BOTW_CHECK_OFFSET(PriestBossBeamMove, mSpeed, 0x84);
+        BOTW_CHECK_OFFSET(PriestBossBeamMove, mContactWaitCounter, 0x88);
         BOTW_CHECK_OFFSET(PriestBossBeamMove, mBeamBody, 0x8c);
+        BOTW_CHECK_OFFSET(PriestBossBeamMove, mSensorBody, 0x90);
         BOTW_CHECK_OFFSET(PriestBossBeamMove, mAttackBody, 0x94);
         BOTW_CHECK_OFFSET(PriestBossBeamMove, mIsHit, 0x98);
         BOTW_CHECK_OFFSET(PriestBossBeamMove, mIsAttackOver, 0x9b);
