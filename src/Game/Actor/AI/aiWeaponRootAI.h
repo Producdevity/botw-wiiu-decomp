@@ -8,8 +8,10 @@ namespace uking::ai {
 class WeaponRootAI : public ksys::act::ai::Ai {
   public:
     static WeaponRootAI* construct(WeaponRootAI* self, const InitArg* arg);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message* message);
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

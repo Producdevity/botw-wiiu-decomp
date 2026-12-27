@@ -8,6 +8,9 @@ namespace uking::ai {
 class PriestBossGiantEnemyRoot : public ksys::act::ai::Ai {
   public:
     static PriestBossGiantEnemyRoot* construct(PriestBossGiantEnemyRoot* self, const InitArg* arg);
+    bool handleMessage_(const ksys::Message& message);
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
 

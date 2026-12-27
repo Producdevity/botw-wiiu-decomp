@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionEquipDisplayCreate.h"
 
+#include <array>
+
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
@@ -101,8 +103,131 @@ void EquipDisplayCreate::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+void EquipDisplayCreate::calc_() {
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u)
+        return;
+    if (detail::vcallAt<u32>(this, 0x0c, 0x24) != 0u)
+        return;
+
+    const u32 state = detail::readField<u32>(this, 0x54);
+    if (state == 2u)
+        return;
+
+    if (state == 0u) {
+        if (botw::abi::call<u32>(0x0378c7b0u, detail::fieldPtr(this, 0x58)) != 0u) {
+            botw::abi::call<void>(0x0378c840u, detail::fieldPtr(this, 0x58));
+            const u32 slot = detail::readField<u32>(detail::ptrOf(mEquipStandSlot_m), 0x0);
+            botw::abi::call<u32>(0x02b26754u, detail::fieldPtr(this, 0x58),
+                                 detail::fieldPtr(detail::ptrOf(mActor), 0x1f8), slot);
+            return;
+        }
+        if (botw::abi::call<u32>(0x0378c788u, detail::fieldPtr(this, 0x58)) == 0u)
+            return;
+
+        const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+        if (detail::readField<u8>(detail::readPtr<u8>(this, 0x3c), 0x0) != nul) {
+            detail::vcallAt<void>(detail::fieldPtr(this, 0x3c), 0x04, 0x1c);
+            botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor),
+                                  detail::readPtr<u8>(this, 0x3c), 2u, 0u);
+        }
+
+        const f32 delay = detail::readField<f32>(detail::ptrOf(mDelayTimer_s), 0x0);
+        const f32 min_delay = detail::readGlobal<f32>(0x1003a408u);
+        detail::writeField<u32>(this, 0x54, 1u);
+        if (delay > min_delay) {
+            const u32 delay_bits = detail::readField<u32>(detail::ptrOf(mDelayTimer_s), 0x0);
+            const u32 init_6c_bits = detail::readGlobal<u32>(0x1003a40cu);
+            detail::writeField<u32>(this, 0x64, delay_bits);
+            detail::writeField<u32>(this, 0x68, delay_bits);
+            detail::writeField<u32>(this, 0x6c, init_6c_bits);
+            return;
+        }
+    } else {
+        if (state != 1u)
+            return;
+        botw::abi::call<void>(0x03125264u, detail::fieldPtr(this, 0x60));
+        if (detail::readField<f32>(this, 0x64) > detail::readGlobal<f32>(0x1003a410u))
+            return;
+    }
+
+    auto* const actor = detail::ptrOf(mActor);
+    u8* const stand_actor = botw::abi::call<u8*>(0x0378c980u, detail::fieldPtr(this, 0x58));
+    if (detail::readGlobal<u32>(0x10485cd8u) == 0u) {
+        detail::writeGlobal<u32>(0x10485cd8u, 1u);
+        detail::writeGlobal<u32>(0x10485cdcu, 0x1003a3c8u);
+    }
+    if (stand_actor == nullptr ||
+        detail::vcallAt<u32>(stand_actor, 0xe8, 0x0c, botw::global_ptr_at<u8, 0x10485cdcu>()) ==
+            0u) {
+        const u32 slot = detail::readField<u32>(detail::ptrOf(mEquipStandSlot_m), 0x0);
+        botw::abi::call<u32>(0x02b26754u, detail::fieldPtr(this, 0x58),
+                             detail::fieldPtr(actor, 0x1f8), slot);
+        detail::writeField<u32>(this, 0x54, 0u);
+        return;
+    }
+
+    u8* display_child = detail::readPtr<u8>(detail::ptrOf(mEquipDisplayChild_a), 0x0);
+    if (detail::readGlobal<u32>(0x10487c50u) == 0u) {
+        detail::writeGlobal<u32>(0x10487c50u, 1u);
+        detail::writeGlobal<u32>(0x10487c54u, 0x1003a3f8u);
+    }
+    if (display_child != nullptr &&
+        detail::vcallAt<u32>(display_child, 0x0, 0x0c, botw::global_ptr_at<u8, 0x10487c54u>()) ==
+            0u) {
+        display_child = nullptr;
+    }
+
+    if (detail::readGlobal<u32>(0x10486440u) == 0u) {
+        detail::writeGlobal<u32>(0x10486440u, 1u);
+        detail::writeGlobal<u32>(0x104864a4u, 0x1003a3e8u);
+    }
+    if (detail::vcallAt<u32>(stand_actor, 0xe8, 0x0c, botw::global_ptr_at<u8, 0x104864a4u>()) ==
+        0u) {
+        setFailed();
+        return;
+    }
+    if (display_child == nullptr) {
+        botw::abi::call<void>(0x0378a374u, stand_actor, 0u);
+        setFailed();
+        return;
+    }
+
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    auto tryAttachNode = [this, actor, stand_actor, display_child, nul](s32 str_offset) -> bool {
+        if (detail::readField<u8>(detail::readPtr<u8>(this, str_offset), 0x0) == nul)
+            return false;
+        if (botw::abi::call<u32>(0x02b26c60u, actor, detail::fieldPtr(this, str_offset)) == 0u)
+            return false;
+        detail::vcallAt<void>(detail::fieldPtr(this, str_offset), 0x04, 0x1c);
+        detail::vcallAt<void>(stand_actor, 0xe8, 0x56c, -1, actor,
+                              detail::readPtr<u8>(this, str_offset),
+                              botw::global_ptr_at<u8, 0x1003a414u>(), 0u, 0u);
+        botw::abi::call<void>(0x0378dce8u, detail::addOffset(display_child, 4), stand_actor, 0u);
+        detail::writeField<u32>(this, 0x54, 2u);
+        setFinished();
+        return true;
+    };
+
+    if (tryAttachNode(0x48))
+        return;
+
+    static constexpr std::array<s32, 5> kEquipNodeOffsets{0x14, 0x1c, 0x24, 0x2c, 0x34};
+    const s32 equip_slot = detail::readField<s32>(stand_actor, 0x938);
+    if (equip_slot >= 0 && equip_slot < 5 &&
+        tryAttachNode(kEquipNodeOffsets[static_cast<size_t>(equip_slot)]))
+        return;
+
+    detail::vcallAt<void>(stand_actor, 0xe8, 0x56c, -1, actor,
+                          botw::global_ptr_at<u8, 0x1003a418u>(),
+                          botw::global_ptr_at<u8, 0x1003a414u>(), 0u, 0u);
+    botw::abi::call<void>(0x0378dce8u, detail::addOffset(display_child, 4), stand_actor, 0u);
+    detail::writeField<u32>(this, 0x54, 2u);
+    setFinished();
+}
+
 BOTW_EXPORT(0x0218c928, &EquipDisplayCreate::construct);
 BOTW_EXPORT(0x0218cb48, &EquipDisplayCreate::enter_);
+BOTW_EXPORT(0x0218cbe4, &EquipDisplayCreate::calc_);
 BOTW_EXPORT(0x0218d2ec, &EquipDisplayCreate::loadParams_);
 BOTW_EXPORT(0x0218d728, &EquipDisplayCreate::checkDerivedRuntimeTypeInfo);
 

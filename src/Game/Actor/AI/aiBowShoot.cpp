@@ -1,5 +1,7 @@
 #include "Game/Actor/AI/aiBowShoot.h"
 
+#include <cstring>
+
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
@@ -16,6 +18,15 @@ struct FixedSafeString32 {
     char buf[32]{};
 };
 BOTW_CHECK_SIZE(FixedSafeString32, 0x2c);
+
+struct PlayerHandleStorage {
+    u8 flag0{};
+    u8 pad[3]{};
+    gptr<void> proc{};
+    u8 flag8{};
+    u8 pad9[3]{};
+};
+BOTW_CHECK_SIZE(PlayerHandleStorage, 0x0c);
 
 } // namespace
 
@@ -139,6 +150,117 @@ void BowShoot::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void BowShoot::leave_() { botw::abi::call<void>(0x0252af5cu, this); }
 
+void BowShoot::calc_() {
+    void* weapon_user = dynamicCast<WeaponUserTypeNode>(rawPtr(mActor), 0xe8u);
+    if (weapon_user != nullptr && virtualCall<u32>(weapon_user, 0xe8u, 187u) != 0u) {
+        botw::abi::call<void>(0x037970d4u, weapon_user, 0u);
+        return;
+    }
+
+    fieldAt<u8>(this, 0x21u) = botw::abi::call<u8>(0x02527344u, this);
+    if (botw::abi::call<u32>(0x02527440u, this) != 0u) {
+        if (botw::abi::call<u32>(0x02527344u, this) != 0u) {
+            botw::abi::call<void>(0x02527de0u, this);
+            return;
+        }
+        if (botw::abi::call<u32>(0x02526a04u, this) != 0u) {
+            botw::abi::call<void>(0x02527f98u, this);
+            return;
+        }
+        if (botw::abi::call<u32>(0x02526b5cu, this) != 0u) {
+            botw::abi::call<void>(0x02528288u, this);
+            return;
+        }
+        botw::abi::call<void>(0x02528548u, this);
+        return;
+    }
+
+    if (botw::abi::call<u32>(0x0252869cu, this) != 0u)
+        botw::abi::call<void>(0x025289b4u, this);
+
+    auto* current_child = vcallGetCurrentChild();
+    if (aiIsChildFinished(current_child) || aiIsChildFailed(current_child)) {
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100d6d48u>(""))) {
+            botw::abi::call<void>(0x02528de8u, this);
+            return;
+        }
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100d6d2cu>("")) ||
+            aiIsCurrentChildRaw(this, rodataStr<0x100d6d3cu>(""))) {
+            setFinished();
+            return;
+        }
+    } else if (aiIsChildChangeable(vcallGetCurrentChild())) {
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100d6d48u>(""))) {
+            if (botw::abi::call<u32>(0x02528e24u, this) != 0u) {
+                botw::abi::call<void>(0x02528de8u, this);
+                return;
+            }
+        } else if (aiIsCurrentChildRaw(this, rodataStr<0x100d6d34u>(""))) {
+            if (botw::abi::call<u32>(0x02528e24u, this) == 0u) {
+                botw::abi::call<void>(0x025269c8u, this);
+                return;
+            }
+        }
+    }
+
+    auto updateAimOffset = [&]() {
+        if (weapon_user != nullptr && virtualCall<u32>(weapon_user, 0xe8u, 156u) != 0u) {
+            botw::GuestLocal<PlayerHandleStorage> handle{};
+            botw::abi::call<void>(0x02d41c94u, handle.ptr());
+            const f32 dist = botw::abi::call<f32>(0x02d3d370u, handle.ptr());
+            botw::abi::call<void>(0x031f9d70u, handle.ptr(), 2u);
+            fieldAt<be<f32>>(this, 0xccu) = -dist;
+        }
+    };
+
+    const u32 is_b5c = botw::abi::call<u32>(0x02526b5cu, this);
+    const f32 c_b9c = static_cast<f32>(botw::global_at<be<f32>, 0x100d6b9cu>());
+    const f32 c_d28 = static_cast<f32>(botw::global_at<be<f32>, 0x100d6d28u>());
+
+    if (is_b5c != 0u) {
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100d6d2cu>("")) &&
+            static_cast<s32>(fieldAt<be<s32>>(this, 0xd0u)) <
+                static_cast<s32>(fieldAt<be<s32>>(this, 0xd4u))) {
+            updateAimOffset();
+            botw::abi::call<void>(0x037924b4u, reinterpret_cast<u8*>(this) + 0xc4u);
+            if (!(static_cast<f32>(fieldAt<be<f32>>(this, 0xc4u)) > c_d28)) {
+                botw::abi::call<void>(0x02529020u, this, c_b9c);
+                return;
+            }
+        }
+        return;
+    }
+
+    if (botw::abi::call<u32>(0x02526a04u, this) == 0u)
+        return;
+
+    if (!aiIsCurrentChildRaw(this, rodataStr<0x100d6d2cu>("")) ||
+        static_cast<s32>(fieldAt<be<s32>>(this, 0xd0u)) >=
+            static_cast<s32>(fieldAt<be<s32>>(this, 0xd4u))) {
+        return;
+    }
+
+    updateAimOffset();
+    botw::abi::call<void>(0x037924b4u, reinterpret_cast<u8*>(this) + 0xc4u);
+    if (static_cast<f32>(fieldAt<be<f32>>(this, 0xc4u)) > c_d28)
+        return;
+
+    if (weapon_user != nullptr && virtualCall<u32>(weapon_user, 0xe8u, 156u) != 0u &&
+        botw::abi::call<u32>(0x02529a48u, this) == 0u) {
+        const be<u32> c_b98_bits = botw::global_at<be<u32>, 0x100d6b98u>();
+        const be<u32> c_b9c_bits = botw::global_at<be<u32>, 0x100d6b9cu>();
+        fieldAt<be<u32>>(this, 0xccu) = c_b9c_bits;
+        fieldAt<be<u32>>(this, 0xc8u) = c_b98_bits;
+        fieldAt<be<u32>>(this, 0xc4u) = c_b98_bits;
+        botw::abi::call<void>(0x03072524u, 1u);
+        return;
+    }
+
+    botw::abi::call<void>(0x02529aecu, this, c_b9c);
+    if (fieldAt<be<u32>>(this, 0xd0u) == fieldAt<be<u32>>(this, 0xd4u))
+        botw::abi::call<void>(0x02526cb4u, this, 0u);
+}
+
 bool BowShoot::handleMessage_(const ksys::Message& msg) {
     if (msgType(msg) == 0x080000c4u &&
         (botw::abi::call<bool>(0x02529a48u, this) || botw::abi::call<bool>(0x0252b12cu, this))) {
@@ -157,6 +279,7 @@ bool BowShoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interfac
 BOTW_EXPORT(0x02526438, &BowShoot::construct);
 BOTW_EXPORT(0x025267d0, &BowShoot::isChangeable);
 BOTW_EXPORT(0x02527094, &BowShoot::enter_);
+BOTW_EXPORT(0x0252a86c, &BowShoot::calc_);
 BOTW_EXPORT(0x0252b128, &BowShoot::leave_);
 BOTW_EXPORT(0x0252b1c4, &BowShoot::handleMessage_);
 BOTW_EXPORT(0x0252b97c, &aiHandlePendingChildChange);

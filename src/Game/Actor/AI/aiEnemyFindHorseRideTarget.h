@@ -12,6 +12,7 @@ class EnemyFindHorseRideTarget : public ksys::act::ai::Ai {
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
+    void calc_();
 
   protected:
     gptr<const be<s32>> mSurpriseAttackPer_s{};
@@ -31,7 +32,8 @@ class EnemyFindHorseRideTarget : public ksys::act::ai::Ai {
     be<s32> mLostTimeMin{};
     be<s32> mLostTimeMax{};
     be<f32> mChaseTimer{};
-    u8 mPad64[0x8]{};
+    be<f32> mTimer64{};
+    be<u32> mFlags68{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mSurpriseAttackPer_s, 0x20);
@@ -51,6 +53,8 @@ class EnemyFindHorseRideTarget : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mLostTimeMin, 0x58);
         BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mLostTimeMax, 0x5c);
         BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mChaseTimer, 0x60);
+        BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mTimer64, 0x64);
+        BOTW_CHECK_OFFSET(EnemyFindHorseRideTarget, mFlags68, 0x68);
     }
 };
 BOTW_CHECK_SIZE(EnemyFindHorseRideTarget, 0x6c);

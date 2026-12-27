@@ -2,6 +2,8 @@
 #include "Game/Actor/Action/actionEquipedRod.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include <bit>
+#include <cstring>
 
 namespace uking::action {
 
@@ -38,6 +40,24 @@ struct RodActorView {
     gptr<RodParamHolderView> mParamHolder;
 };
 BOTW_CHECK_OFFSET(RodActorView, mParamHolder, 0x39c);
+
+struct RodMatrix34f {
+    u8 data[0x30]{};
+};
+
+inline f32 u32ToFloatViaGlobal(u32 value, u32 bias_addr) {
+    const u64 bits = (0x43300000ULL << 32) | static_cast<u64>(value ^ 0x80000000u);
+    return static_cast<f32>(std::bit_cast<f64>(bits) - detail::readGlobal<f64>(bias_addr));
+}
+
+inline void copyFloatBits(be<f32>& dst, u32 src_guest_addr) {
+#if BOTW_GUEST_LAYOUT
+    std::memcpy(&dst, detail::globalPtr(src_guest_addr), sizeof(dst));
+#else
+    (void)src_guest_addr;
+    dst = 0.0f;
+#endif
+}
 
 } // namespace
 
@@ -98,7 +118,155 @@ bool EquipedRod::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interf
 
 void EquipedRod::leave_() { botw::abi::tail_call<void>(0x03267a58u, this); }
 
+void EquipedRod::calc_() {
+    botw::abi::call<void>(0x032679b8u, this);
+    if (detail::readGlobal<u32>(0x10486440u) == 0u) {
+        detail::writeGlobal<u32>(0x10486440u, 1u);
+        detail::writeGlobal<u32>(0x104864a4u, 0x1003b170u);
+    }
+
+    auto* actor = reinterpret_cast<RodActorView*>(detail::ptrOf(mActor));
+    if (actor == nullptr ||
+        detail::vcallAt<u32>(actor, 0xe8, 0x0c, detail::globalPtr(0x104864a4u)) == 0u) {
+        return;
+    }
+
+    botw::GuestLocal<sead::Vector3f> pos{};
+    botw::GuestLocal<RodMatrix34f> mtx{};
+
+    if (static_cast<u8>(mFlag5c) != 0u) {
+        botw::abi::call<void>(0x037924b4u, &mField4c);
+        bool spawned_next = false;
+        if (botw::abi::call<u32>(0x0219156cu, this) != 0u &&
+            botw::abi::call<u32>(0x021917b8u, this, mtx.ptr()) != 0u &&
+            botw::abi::call<u32>(0x0219231cu, this, pos.ptr(), mtx.ptr()) != 0u) {
+            const f32 timer = u32ToFloatViaGlobal(static_cast<u32>(mField60), 0x1003b1c8u);
+            mField58 = static_cast<u32>(mField58) + 1u;
+            mField4c = timer;
+            mField50 = timer;
+            copyFloatBits(mField54, 0x1003b1b4u);
+            void* sub970 = detail::readPtr(actor, 0x970);
+            if (sub970 != nullptr && (detail::readField<u8>(sub970, 0x10) & 1u) != 0u) {
+                detail::writeField<u8>(sub970, 0x10, detail::readField<u8>(sub970, 0x10) | 4u);
+            } else {
+                botw::abi::call<void>(0x0219272cu, this, mtx.ptr(), pos.ptr(),
+                                      static_cast<u32>(mField58) - 1u);
+            }
+            spawned_next = true;
+        }
+
+        if (!spawned_next && static_cast<s32>(mField58) >= static_cast<s32>(mField64)) {
+            void* sub970 = detail::readPtr(actor, 0x970);
+            if (sub970 != nullptr && (detail::readField<u8>(sub970, 0x10) & 1u) == 0u)
+                botw::abi::call<void>(0x024b3048u, sub970);
+        }
+
+        if (detail::vcallAt<u32>(actor, 0xe8, 0x5c4) == 0u)
+            return;
+
+        if (static_cast<s32>(mField58) < static_cast<s32>(mField64) &&
+            botw::abi::call<u32>(0x021917b8u, this, mtx.ptr()) != 0u &&
+            botw::abi::call<u32>(0x0219231cu, this, pos.ptr(), mtx.ptr()) != 0u) {
+            const f32 timer = u32ToFloatViaGlobal(static_cast<u32>(mField60), 0x1003b1c8u);
+            mField58 = static_cast<u32>(mField58) + 1u;
+            mField4c = timer;
+            mField50 = timer;
+            copyFloatBits(mField54, 0x1003b1b4u);
+            void* sub970 = detail::readPtr(actor, 0x970);
+            if (sub970 == nullptr || (detail::readField<u8>(sub970, 0x10) & 1u) == 0u) {
+                botw::abi::call<void>(0x0219272cu, this, mtx.ptr(), pos.ptr(),
+                                      static_cast<u32>(mField58) - 1u);
+                if (void* sub970_after = detail::readPtr(actor, 0x970))
+                    botw::abi::call<void>(0x024b3048u, sub970_after);
+            }
+        }
+        mField58 = 0u;
+        mFlag5c = 0u;
+        mFlag5d = 0u;
+        return;
+    }
+
+    if (botw::abi::call<u32>(0x02193138u, this) != 0u) {
+        mFlag5d = botw::abi::call<u8>(0x02193254u, this);
+        mFlag5c = 1u;
+        if (botw::abi::call<u32>(0x021917b8u, this, mtx.ptr()) == 0u ||
+            botw::abi::call<u32>(0x0219231cu, this, pos.ptr(), mtx.ptr()) == 0u) {
+            return;
+        }
+        if (detail::readField<u8>(actor, 0x8a0) != 0u)
+            mField68 = detail::readField<u32>(actor, 0x898);
+        else
+            mField68 = detail::readField<u32>(actor, 0x95c);
+
+        const f32 timer = u32ToFloatViaGlobal(static_cast<u32>(mField60), 0x1003b1c8u);
+        mField58 = 1u;
+        mField4c = timer;
+        mField50 = timer;
+        copyFloatBits(mField54, 0x1003b1b4u);
+        void* sub970 = detail::readPtr(actor, 0x970);
+        if (sub970 != nullptr && (detail::readField<u8>(sub970, 0x10) & 1u) != 0u) {
+            detail::writeField<u8>(sub970, 0x10, detail::readField<u8>(sub970, 0x10) | 4u);
+            return;
+        }
+        if (sub970 != nullptr) {
+            const f32 val = botw::abi::call<f32>(0x024a29ecu, sub970);
+            detail::writeField<f32>(sub970, 0x0c, val);
+            detail::writeField<u8>(sub970, 0x10, detail::readField<u8>(sub970, 0x10) & 0xfeu);
+        }
+        botw::abi::call<void>(0x0219272cu, this, mtx.ptr(), pos.ptr(),
+                              static_cast<u32>(mField58) - 1u);
+        return;
+    }
+
+    const u32 ready = botw::abi::call<u32>(0x021933a0u, this);
+    const f32 c_limit = detail::readGlobal<f32>(0x1003b1b8u);
+    if ((ready != 0u || botw::abi::call<u32>(0x02191660u, this) != 0u) &&
+        botw::abi::call<u32>(0x021917b8u, this, mtx.ptr()) != 0u &&
+        botw::abi::call<u32>(0x0219231cu, this, pos.ptr(), mtx.ptr()) != 0u) {
+        if (detail::readField<u8>(actor, 0x8a0) != 0u)
+            mField68 = detail::readField<u32>(actor, 0x898);
+        else
+            mField68 = detail::readField<u32>(actor, 0x95c);
+
+        if (botw::abi::call<u32>(0x021933a0u, this) != 0u) {
+            const u32 val = botw::abi::call<u32>(0x0219353cu, this);
+            const f32 timer = u32ToFloatViaGlobal(val, 0x1003b1c8u);
+            mField40 = timer;
+            mField44 = timer;
+            copyFloatBits(mField48, 0x1003b1b4u);
+        }
+        if (!(static_cast<f32>(mField40) > c_limit))
+            botw::abi::call<void>(0x021935d8u, this, mtx.ptr(), pos.ptr());
+        return;
+    }
+
+    if (static_cast<f32>(mField40) > c_limit) {
+        botw::abi::call<void>(0x037924b4u, &mField40);
+        if (!(static_cast<f32>(mField40) > c_limit) &&
+            botw::abi::call<u32>(0x021917b8u, this, mtx.ptr()) != 0u &&
+            botw::abi::call<u32>(0x0219231cu, this, pos.ptr(), mtx.ptr()) != 0u) {
+            botw::abi::call<void>(0x021935d8u, this, mtx.ptr(), pos.ptr());
+        }
+        return;
+    }
+
+    if (botw::abi::call<u32>(0x021942e8u, this) != 0u) {
+        if (void* sub970 = detail::readPtr(actor, 0x970))
+            botw::abi::call<void>(0x024b3048u, sub970);
+        return;
+    }
+
+    void* sub970 = detail::readPtr(actor, 0x970);
+    if (sub970 != nullptr && (detail::readField<u8>(sub970, 0x10) & 1u) != 0u &&
+        botw::abi::call<u32>(0x021943c4u, this) != 0u) {
+        if (void* sub970_after = detail::readPtr(actor, 0x970))
+            detail::writeField<u8>(sub970_after, 0x10,
+                                   detail::readField<u8>(sub970_after, 0x10) | 4u);
+    }
+}
+
 BOTW_EXPORT(0x02191464, &EquipedRod::enter_);
+BOTW_EXPORT(0x02194480, &EquipedRod::calc_);
 BOTW_EXPORT(0x02194b68, &EquipedRod::leave_);
 BOTW_EXPORT(0x02194b6c, &EquipedRod::loadParams_);
 

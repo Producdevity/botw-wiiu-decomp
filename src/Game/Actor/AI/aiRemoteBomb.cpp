@@ -1,5 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiRemoteBomb.h"
+
+#include <bit>
+
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
@@ -32,6 +35,34 @@ struct WindParamView {
     be<f32> ratio;
 };
 BOTW_CHECK_OFFSET(WindParamView, ratio, 0x114);
+
+void acquireGuestSpinLock(void* lock_addr) {
+#if BOTW_GUEST_LAYOUT
+    auto* atomic_word = reinterpret_cast<u32*>(lock_addr);
+    constexpr u32 kBeOne = std::endian::native == std::endian::little ? 0x01000000u : 0x00000001u;
+    u32 expected = 0u;
+    while (!__atomic_compare_exchange_n(atomic_word, &expected, kBeOne, false, __ATOMIC_ACQUIRE,
+                                        __ATOMIC_RELAXED)) {
+        expected = 0u;
+    }
+#else
+    (void)lock_addr;
+#endif
+}
+
+void releaseGuestSpinLock(void* lock_addr) {
+#if BOTW_GUEST_LAYOUT
+    auto* atomic_word = reinterpret_cast<u32*>(lock_addr);
+    constexpr u32 kBeOne = std::endian::native == std::endian::little ? 0x01000000u : 0x00000001u;
+    u32 expected = kBeOne;
+    while (!__atomic_compare_exchange_n(atomic_word, &expected, 0u, false, __ATOMIC_RELEASE,
+                                        __ATOMIC_RELAXED)) {
+        expected = kBeOne;
+    }
+#else
+    (void)lock_addr;
+#endif
+}
 
 #if BOTW_GUEST_LAYOUT
 void initLinkSlot(void* base, u32 offset, u32 derived_vtable) {
@@ -162,6 +193,176 @@ bool RemoteBomb::init_(sead::Heap* heap) {
     return true;
 }
 
+void RemoteBomb::calc_() {
+    auto* actor = reinterpret_cast<BombActorView*>(rawPtr(mActor));
+    if (void* body = rawPtr(actor->bodyF4)) {
+        botw::abi::call<void>(0x0348e0e0u, body, 0u);
+        actor = reinterpret_cast<BombActorView*>(rawPtr(mActor));
+    }
+
+    {
+        botw::GuestLocal<sead::SafeString> child_die(sead::SafeString::fromGuestAddr(0x1014a90cu));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, child_die.ptr()) != 0u) {
+            actor->flags364 = static_cast<u32>(actor->flags364) | 0x20u;
+            return;
+        }
+    }
+
+    if (static_cast<u8>(mFlag9c) != 0u) {
+        botw::abi::call<void>(0x0383e968u, actor, ptrFromGuest<const char>(0x1014a914u), 2u, 0u);
+        botw::abi::call<void>(0x0378a374u, actor, 0u);
+        return;
+    }
+
+    const u32 handle = botw::abi::call<u32>(0x02871cfcu, this);
+    if (handle != 0u) {
+        void* const handle_ptr = ptrFromGuest<void>(handle);
+        if (fieldAt<u8>(handle_ptr, 0x88u) == 4u) {
+            botw::abi::call<void>(0x028721b4u, this);
+            return;
+        }
+
+        {
+            botw::GuestLocal<sead::SafeString> child_hold(
+                sead::SafeString::fromGuestAddr(0x1014a91cu));
+            if (botw::abi::call<u32>(kAiIsCurrentChild, this, child_hold.ptr()) != 0u)
+                return;
+        }
+
+        if (static_cast<u8>(mFlag78) != 0u ||
+            botw::abi::call<u32>(0x0295a9fcu, rawPtr(mActor)) != 0u) {
+            if (botw::abi::call<u32>(0x02b173f8u, handle_ptr) == 0u) {
+                botw::abi::call<void>(0x02b17548u, handle_ptr);
+            }
+            botw::abi::call<void>(0x03197c64u, handle_ptr);
+            botw::abi::call<void>(0x02871d5cu, this);
+            return;
+        }
+    }
+
+    {
+        botw::GuestLocal<sead::SafeString> child_hold(sead::SafeString::fromGuestAddr(0x1014a91cu));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, child_hold.ptr()) != 0u)
+            return;
+    }
+
+    ksys::act::ai::ActionBase* const cur_child = vcallGetCurrentChild();
+    if (aiIsChildFinished(cur_child) || aiIsChildFailed(cur_child)) {
+        botw::GuestLocal<sead::SafeString> child_die(sead::SafeString::fromGuestAddr(0x1014a90cu));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, child_die.ptr()) == 0u) {
+            botw::abi::call<void>(0x02871ef8u, this);
+        } else {
+            botw::abi::call<void>(0x0378a374u, actor, 0u);
+        }
+        return;
+    }
+
+    if (!aiIsChildChangeable(cur_child))
+        return;
+
+    if (void* body = rawPtr(reinterpret_cast<BombActorView*>(rawPtr(mActor))->bodyF4);
+        body != nullptr && botw::abi::call<u32>(0x0348609cu, body) == 2u) {
+        botw::abi::call<void>(0x0339bd58u, actor);
+        mFlag104 = 1u;
+    } else {
+        void* const sub = virtualCall<void*>(actor, 0xe8u, 99u);
+        if (sub != nullptr && botw::abi::call<u8>(0x032c6494u, sub) != 0u) {
+            botw::abi::call<void>(0x0339bd70u, actor);
+        } else {
+            botw::abi::call<void>(0x0339bd58u, actor);
+        }
+    }
+
+    if (static_cast<u8>(mFlag4c) != 0u) {
+        botw::abi::call<void>(0x02871e14u, this);
+    }
+}
+
+bool RemoteBomb::handleMessage_(const ksys::Message& message) {
+    if (botw::abi::call<u32>(0x02b37f70u, &mLinkA4) != 0u) {
+        mBombMgr = fieldAt<gptr<void>>(this, 0xc8u);
+        void* const mgr = rawPtr(mBombMgr);
+        if (mgr == nullptr)
+            return false;
+        botw::abi::call<void>(0x02a3a3e4u, mgr, rawPtr(mActor), 0u, 1u);
+        return true;
+    }
+
+    if (botw::abi::call<u32>(0x02b349b4u, &fieldAt<u8>(this, 0x5cu), &message) != 0u) {
+        if (void* const mgr = rawPtr(mBombMgr)) {
+            botw::abi::call<void>(0x02a3a3e4u, mgr, rawPtr(mActor), 0u, 0u);
+            botw::abi::call<void>(0x02a3a3e4u, rawPtr(mBombMgr), rawPtr(mActor), 3u, 1u);
+        }
+        botw::abi::call<void>(0x0379c1b4u, rawPtr(mActor), 0x1cu, 1u);
+        return true;
+    }
+
+    {
+        botw::GuestLocal<sead::SafeString> child_78(sead::SafeString::fromGuestAddr(0x1014a95cu));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, child_78.ptr()) != 1u &&
+            botw::abi::call<u32>(0x02b35df4u, &fieldAt<u8>(this, 0x80u), &message) != 0u) {
+            return true;
+        }
+    }
+
+    auto accept_payload = [&](void* msg_data) -> bool {
+        void* const msg_lock = static_cast<u8*>(msg_data) + 0x0cu;
+        acquireGuestSpinLock(msg_lock);
+        botw::abi::call<void>(0x0378dc60u, mPadF0, msg_data);
+        botw::abi::call<void>(0x04005140u);
+        releaseGuestSpinLock(msg_lock);
+
+        mLinkCc.mFlag = 1u;
+        const void* const sender = msgSender(message);
+        for (u32 i = 0; i < 4u; ++i) {
+            fieldAt<be<u32>>(this, 0xd8u + i * 4u) = fieldAt<be<u32>>(sender, i * 4u);
+        }
+        if (void* const mgr = rawPtr(mBombMgr)) {
+            botw::abi::call<void>(0x02a3a258u, mgr, rawPtr(mActor), mPadF0);
+        }
+        return true;
+    };
+
+    {
+        botw::GuestLocal<sead::SafeString> child_wait(sead::SafeString::fromGuestAddr(0x1014a964u));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, child_wait.ptr()) != 0u) {
+            auto* const actor = reinterpret_cast<BombActorView*>(rawPtr(mActor));
+            if (((static_cast<u32>(actor->flags364) >> 30) & 1u) != 0u)
+                return false;
+            if (static_cast<u8>(mFlag4c) != 0u)
+                return false;
+            if (static_cast<u8>(mLinkCc.mFlag) != 0u)
+                return false;
+            if (botw::abi::call<u32>(0x02b35f3cu, &fieldAt<u8>(this, 0x30u), &message) != 0u) {
+                botw::abi::call<void>(0x02b36050u, &fieldAt<u8>(this, 0x30u), rawPtr(mActor));
+                return true;
+            }
+            if (msgType(message) == 0x05800000u) {
+                if (void* const msg_data = msgData(message))
+                    return accept_payload(msg_data);
+            }
+        }
+    }
+
+    {
+        botw::GuestLocal<sead::SafeString> child_carry(
+            sead::SafeString::fromGuestAddr(0x1014a96cu));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, child_carry.ptr()) == 0u)
+            return false;
+        auto* const actor = reinterpret_cast<BombActorView*>(rawPtr(mActor));
+        if (((static_cast<u32>(actor->flags364) >> 30) & 1u) != 0u)
+            return false;
+        if (static_cast<u8>(mLinkCc.mFlag) != 0u)
+            return false;
+        if (msgType(message) != 0x05800000u)
+            return false;
+        void* const msg_data = msgData(message);
+        if (msg_data == nullptr)
+            return false;
+        return accept_payload(msg_data);
+    }
+}
+
 void RemoteBomb::leave_() {
     if (void* obj = fieldAt<gptr<void>>(this, 0x100)) {
         void* actor = mActor;
@@ -184,6 +385,8 @@ BOTW_EXPORT(0x02871800, &RemoteBomb::construct);
 BOTW_EXPORT(0x02872b70, &RemoteBomb::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02871cec, &RemoteBomb::init_);
 BOTW_EXPORT(0x02871f08, &RemoteBomb::enter_);
+BOTW_EXPORT(0x0287225c, &RemoteBomb::calc_);
 BOTW_EXPORT(0x02872564, &RemoteBomb::leave_);
 BOTW_EXPORT(0x028725f0, &RemoteBomb::loadParams_);
+BOTW_EXPORT(0x02872684, &RemoteBomb::handleMessage_);
 } // namespace uking::ai

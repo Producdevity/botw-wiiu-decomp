@@ -7,6 +7,7 @@ namespace uking::action {
 
 class ReviveEnemies : public ksys::act::ai::Action {
   public:
+    bool oneShot_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 BOTW_CHECK_SIZE(ReviveEnemies, 0x10);

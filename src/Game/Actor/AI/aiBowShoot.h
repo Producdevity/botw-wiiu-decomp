@@ -10,6 +10,7 @@ class BowShoot : public ksys::act::ai::Ai {
     static BowShoot* construct(BowShoot* self, const InitArg* arg);
     bool isChangeable() const;
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     bool handleMessage_(const ksys::Message& msg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

@@ -10,6 +10,7 @@ class AssassinBossBattle : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     bool handleMessage_(const ksys::Message& message);
     void loadParams_();

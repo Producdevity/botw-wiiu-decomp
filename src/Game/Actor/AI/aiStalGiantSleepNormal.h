@@ -10,6 +10,8 @@ class StalGiantSleepNormal : public ksys::act::ai::Ai {
     static StalGiantSleepNormal* construct(StalGiantSleepNormal* self, const InitArg* arg);
 
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
+    bool handleMessage_(const ksys::Message& msg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

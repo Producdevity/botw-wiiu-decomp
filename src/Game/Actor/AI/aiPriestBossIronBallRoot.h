@@ -10,6 +10,7 @@ class PriestBossIronBallRoot : public ksys::act::ai::Ai {
     static PriestBossIronBallRoot* construct(PriestBossIronBallRoot* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
@@ -32,15 +33,27 @@ class PriestBossIronBallRoot : public ksys::act::ai::Ai {
     be<u16> mField48{};
     u8 mPad4a[0x0e]{};
     ActorLinkSlot mLink58{};
-    u8 mPad7c[0x4c]{};
+    u8 mPad7c[0x40]{};
+    be<s32> mLink58State{};
+    u8 mPadC0[0x8]{};
     ActorLinkSlot mLinkC8{};
-    u8 mPadEc[0xb4]{};
+    u8 mPadEc[0x10]{};
+    ActorLinkSlot mLinkFc{};
+    be<s32> mLinkFcState{};
+    u8 mPad124[0x20]{};
+    u8 mSub144[0x10]{};
+    be<u32> mField154{};
+    sead::Vector3f mVec158{};
+    be<u32> mLock164{};
+    u8 mPad168[0x4]{};
+    u8 mSub16c[0x34]{};
     be<u32> mSub1a0{};
     u8 mPad1a4[0xc]{};
     be<f32> mField1b0{};
     u8 mFlag1b4{};
     u8 mPad1b5[3]{};
-    BOTW_PAD(0x1b8, 0x10);
+    sead::Vector3f mVec1b8{};
+    be<u32> mField1c4{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mParam24, 0x24);
@@ -48,10 +61,19 @@ class PriestBossIronBallRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mSub3c, 0x3c);
         BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mField48, 0x48);
         BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mLink58, 0x58);
+        BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mLink58State, 0xbc);
         BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mLinkC8, 0xc8);
+        BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mLinkFc, 0xfc);
+        BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mLinkFcState, 0x120);
+        BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mSub144, 0x144);
+        BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mField154, 0x154);
+        BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mVec158, 0x158);
+        BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mLock164, 0x164);
+        BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mSub16c, 0x16c);
         BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mSub1a0, 0x1a0);
         BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mField1b0, 0x1b0);
         BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mFlag1b4, 0x1b4);
+        BOTW_CHECK_OFFSET(PriestBossIronBallRoot, mVec1b8, 0x1b8);
     }
 };
 BOTW_CHECK_SIZE(PriestBossIronBallRoot, 0x1c8);

@@ -1,13 +1,41 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include <cstring>
+
+#include "Game/Actor/Action/actionCommon.h"
 #include "KingSystem/ActorSystem/actAiActionBase.h"
 
 namespace ksys::snd {
+
+namespace {
+
+namespace detail = uking::action::detail;
 
 struct EnvSeInsectHandle {
     be<u32> mEvent;
     be<u32> mEventId;
 };
 BOTW_CHECK_SIZE(EnvSeInsectHandle, 0x08);
+
+void fadeInsectHandle(EnvSeInsectHandle* handle, s32 fade_frames) {
+    if (auto* ev = detail::globalPtr<u8>(static_cast<u32>(handle->mEvent))) {
+        if (detail::readField<u32>(ev, 0x0c) == static_cast<u32>(handle->mEventId)) {
+            void* user_inst = detail::readPtr<void>(ev, 0x10);
+            auto* key_holder = detail::readPtr<u8>(ev, 0x14);
+            const char* key_name = detail::readPtr<const char>(key_holder, 0x00);
+            botw::abi::call<void>(0x03b9f470u, user_inst,
+                                  detail::globalPtr<const char>(0x102d14ecu), key_name);
+            auto* ev2 = detail::globalPtr<u8>(static_cast<u32>(handle->mEvent));
+            auto* key_holder2 = detail::readPtr<u8>(ev2, 0x14);
+            const char* key_name2 = detail::readPtr<const char>(key_holder2, 0x00);
+            botw::abi::call<void>(0x03ba12a8u, user_inst, ev2,
+                                  detail::globalPtr<const char>(0x102d14ecu), key_name2);
+            auto* ev3 = detail::globalPtr<u8>(static_cast<u32>(handle->mEvent));
+            botw::abi::call<void>(0x03b95ad8u, ev3, fade_frames);
+        }
+    }
+}
+
+} // namespace
 
 class EnvSeEmitPointInsectPlayAction : public act::ai::ActionBase {
   public:
@@ -17,6 +45,7 @@ class EnvSeEmitPointInsectPlayAction : public act::ai::ActionBase {
     static constexpr u32 kActionBaseCtor = 0x0379468cu;
     static constexpr u32 kActionBaseDtor = 0x030eb73cu;
     static constexpr u32 kOSGetTime = 0x040050a8u;
+    static constexpr u32 kOSGetTimeCalc = 0x040050a8u;
     static constexpr u32 kXLinkUserInstanceLog1 = 0x03b9f470u;
     static constexpr u32 kXLinkUserInstanceLog2 = 0x03ba12a8u;
     static constexpr u32 kXLinkEventFade = 0x03b95ad8u;
@@ -26,6 +55,7 @@ class EnvSeEmitPointInsectPlayAction : public act::ai::ActionBase {
     static void destroy(EnvSeEmitPointInsectPlayAction* self, s32 flags);
     bool init_(void* heap);
     void enter_();
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const void* type_info) const;
 
@@ -128,6 +158,136 @@ void EnvSeEmitPointInsectPlayAction::enter_() {
 #endif
 }
 
+void EnvSeEmitPointInsectPlayAction::calc_() {
+    auto* handle = detail::ptrOf(mHandle);
+    if (handle == nullptr)
+        return;
+
+    auto* world_mgr = detail::readGlobalPtr<u8>(0x1047be88u);
+    u8* time_mgr = (detail::readField<u32>(world_mgr, 0x45c) != 0u)
+                       ? detail::readPtr<u8>(detail::readPtr<u8>(world_mgr, 0x464), 0x00)
+                       : nullptr;
+    f32 cur_time = detail::readField<f32>(time_mgr, 0x98);
+    u32 weather_state = botw::abi::call<u32>(0x0365e214u, time_mgr);
+
+    const f32 min_active = detail::readGlobal<f32>(0x102d150cu);
+    const f32 mid_high = detail::readGlobal<f32>(0x102d1510u);
+    const f32 mid_low = detail::readGlobal<f32>(0x102d1514u);
+    const u32 default_timer_bits = detail::readGlobal<u32>(0x102d1504u);
+
+    auto* env_mgr = detail::readGlobalPtr<u8>(0x1047c390u);
+    if (auto* env = detail::readPtr<u8>(env_mgr, 0x1c)) {
+        const f32 override_time = detail::readField<f32>(env, 0xe4);
+        if (!(override_time < min_active)) {
+            detail::writeField<u32>(this, 0x14, default_timer_bits);
+            mState = 0;
+            weather_state = 0u;
+            cur_time = override_time;
+            if (mid_low > cur_time || !(cur_time < mid_high))
+                mField18 = 2u;
+            else
+                mField18 = 1u;
+        }
+    }
+
+    const f32 one_f = detail::readGlobal<f32>(0x102d1518u);
+    auto* rng = detail::readGlobalPtr<u8>(0x1046c948u);
+    const auto nextRand01 = [rng, one_f]() -> f32 {
+        const u32 r = botw::abi::call<u32>(0x030c499cu, rng);
+        const u32 bits = (r >> 9) | 0x3f800000u;
+        f32 f{};
+        std::memcpy(&f, &bits, sizeof(f));
+        return f - one_f;
+    };
+
+    if (weather_state != static_cast<u32>(mState)) {
+        if (mid_low > cur_time || !(cur_time < mid_high)) {
+            if (static_cast<u32>(mField18) != 2u) {
+                f32 span;
+                const f32 max_time = detail::readGlobal<f32>(0x102d1524u);
+                if (!(mid_high > cur_time) && !(cur_time > max_time)) {
+                    const f32 delta = max_time - cur_time;
+                    span = (cur_time + delta) - cur_time;
+                } else {
+                    span = (cur_time + min_active) - cur_time;
+                }
+                mTimer = nextRand01() * span + cur_time;
+            }
+            mField18 = 2u;
+        } else {
+            if (static_cast<u32>(mField18) != 1u) {
+                const f32 rem = detail::readGlobal<f32>(0x102d151cu) - cur_time;
+                f32 span;
+                if (rem < min_active) {
+                    span = (cur_time + min_active) - cur_time;
+                } else {
+                    const f32 max_dur = detail::readGlobal<f32>(0x102d1520u);
+                    const f32 clamped = (rem > max_dur) ? max_dur : rem;
+                    span = (cur_time + clamped) - cur_time;
+                }
+                mTimer = nextRand01() * span + cur_time;
+            }
+            mField18 = 1u;
+        }
+    }
+
+    const f32 target_time = static_cast<f32>(mTimer);
+    mState = static_cast<s32>(weather_state);
+
+    if (!(min_active > target_time) && !(cur_time < target_time)) {
+        fadeInsectHandle(handle, 120);
+        detail::writeField<u32>(this, 0x14, default_timer_bits);
+        mFlag28 = 0;
+        mStartTick = botw::abi::call<u64>(kOSGetTimeCalc);
+    } else if (static_cast<u32>(mField18) == 0u || botw::abi::call<u32>(0x034ff8acu, this) == 0u) {
+        fadeInsectHandle(handle, 45);
+        mFlag28 = 0;
+        mStartTick = botw::abi::call<u64>(kOSGetTimeCalc);
+    } else if (auto* ev = detail::globalPtr<u8>(static_cast<u32>(handle->mEvent));
+               ev != nullptr &&
+               detail::readField<u32>(ev, 0x0c) == static_cast<u32>(handle->mEventId)) {
+        mFlag28 = 0;
+        mStartTick = botw::abi::call<u64>(kOSGetTimeCalc);
+    } else if (mFlag28 == 0) {
+        const f32 sec = (nextRand01() * detail::readGlobal<f32>(0x102d1528u)) *
+                        detail::readGlobal<f32>(0x102d152cu);
+        const u64 ms = botw::abi::call<u64>(0x0421184cu, sec);
+        const u64 freq = detail::readGlobal<u64>(0x1054ab18u);
+        const u64 delay_ticks = botw::abi::call<u64>(0x04211df0u, ms * freq, 1000ULL);
+        mStartTick = delay_ticks + botw::abi::call<u64>(kOSGetTimeCalc);
+        mFlag28 = 1;
+    } else {
+        const u64 now = botw::abi::call<u64>(kOSGetTimeCalc);
+        if (static_cast<u64>(mStartTick) < now) {
+            const u32 asset_addr = (static_cast<u32>(mField18) == 1u) ? 0x102d153cu : 0x102d1530u;
+            const u64 handle_val = botw::abi::call<u64>(
+                0x0359baa8u, detail::ptrOf(mActor), detail::globalPtr<const char>(asset_addr), 0u);
+            handle->mEvent = static_cast<u32>(handle_val >> 32);
+            handle->mEventId = static_cast<u32>(handle_val & 0xffffffffu);
+            if (auto* new_ev = detail::globalPtr<u8>(static_cast<u32>(handle->mEvent));
+                new_ev != nullptr &&
+                detail::readField<u32>(new_ev, 0x0c) == static_cast<u32>(handle->mEventId)) {
+                detail::writeField<u32>(new_ev, 0x00, detail::readField<u32>(new_ev, 0x00) & ~2u);
+            }
+            mFlag28 = 0;
+            mStartTick = botw::abi::call<u64>(kOSGetTimeCalc);
+        }
+    }
+
+    if (detail::readGlobal<u32>(0x10493fe0u) == 0u) {
+        detail::writeGlobal<u32>(0x10493fe0u, 1u);
+        detail::writeGlobal<u32>(0x10493fe4u, 0x102d14dcu);
+    }
+    if (auto* actor = detail::ptrOf(mActor)) {
+        if (detail::vcallAt<u32>(actor, 0xe8, 0x0c, detail::globalPtr<u8>(0x10493fe4u)) != 0u) {
+            auto* cur_ev = detail::globalPtr<u8>(static_cast<u32>(handle->mEvent));
+            const bool active = cur_ev != nullptr && detail::readField<u32>(cur_ev, 0x0c) ==
+                                                         static_cast<u32>(handle->mEventId);
+            detail::writeField<u8>(actor, 0x545, active ? 1u : 0u);
+        }
+    }
+}
+
 void EnvSeEmitPointInsectPlayAction::leave_() {
 #if BOTW_GUEST_LAYOUT
     if (EnvSeInsectHandle* h = mHandle.get()) {
@@ -179,6 +339,7 @@ BOTW_EXPORT(0x034ff690, &EnvSeEmitPointInsectPlayAction::construct);
 BOTW_EXPORT(0x034ff724, &EnvSeEmitPointInsectPlayAction::destroy);
 BOTW_EXPORT(0x034ff800, &EnvSeEmitPointInsectPlayAction::init_);
 BOTW_EXPORT(0x034ff850, &EnvSeEmitPointInsectPlayAction::enter_);
+BOTW_EXPORT(0x034ff9b8, &EnvSeEmitPointInsectPlayAction::calc_);
 BOTW_EXPORT(0x035001d8, &EnvSeEmitPointInsectPlayAction::checkDerivedRuntimeTypeInfo);
 
 } // namespace ksys::snd

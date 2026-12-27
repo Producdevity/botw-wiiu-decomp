@@ -7,6 +7,7 @@ namespace uking::action {
 
 class SiteBossSpearAttackBase : public ksys::act::ai::Action {
   public:
+    void calc_();
     void leave_();
     bool isFinished() const;
     bool init_(sead::Heap* heap);

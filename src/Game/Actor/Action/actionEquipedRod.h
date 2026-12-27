@@ -8,6 +8,7 @@ namespace uking::action {
 class EquipedRod : public ksys::act::ai::Action {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
@@ -34,6 +35,7 @@ class EquipedRod : public ksys::act::ai::Action {
     BOTW_PAD(0x5e, 0x02);
     be<u32> mField60{};
     be<u32> mField64{};
+    be<u32> mField68{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(EquipedRod, mMagicCreateYOffset_s, 0x20);
@@ -46,8 +48,9 @@ class EquipedRod : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(EquipedRod, mMagicRange, 0x3c);
         BOTW_CHECK_OFFSET(EquipedRod, mField60, 0x60);
         BOTW_CHECK_OFFSET(EquipedRod, mField64, 0x64);
+        BOTW_CHECK_OFFSET(EquipedRod, mField68, 0x68);
     }
 };
-BOTW_CHECK_SIZE(EquipedRod, 0x68);
+BOTW_CHECK_SIZE(EquipedRod, 0x6c);
 
 } // namespace uking::action
