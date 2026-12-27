@@ -10,6 +10,7 @@ class SiteBossSwordCreateIronPile : public ksys::act::ai::Action {
     static void destroy(SiteBossSwordCreateIronPile* self, u32 flags);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
     void loadParams_();

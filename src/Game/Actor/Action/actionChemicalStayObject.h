@@ -9,6 +9,7 @@ class ChemicalStayObject : public ksys::act::ai::Action {
   public:
     static ChemicalStayObject* construct(ChemicalStayObject* self, const InitArg* arg);
     static void destroy(ChemicalStayObject* self, u32 flags);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

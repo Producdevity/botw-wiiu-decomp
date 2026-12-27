@@ -11,6 +11,7 @@ class BowChildArrowRain : public ksys::act::ai::Action {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
     bool handleMessage_(const ksys::Message* message);
@@ -38,7 +39,7 @@ class BowChildArrowRain : public ksys::act::ai::Action {
     be<s32> mState5c{};
     be<f32> mField60{};
     be<f32> mField64{};
-    BOTW_PAD(0x68, 0x04);
+    be<f32> mField68{};
     be<f32> mRand6c{};
     be<f32> mRand70{};
     be<u8> mFlag74{};
@@ -48,7 +49,9 @@ class BowChildArrowRain : public ksys::act::ai::Action {
     be<s32> mId7c{};
     BOTW_PAD(0x80, 0x24);
     be<s32> mArrA4[5]{};
-    u8 mPadb8[0x3d8]{};
+    BOTW_PAD(0xb8, 0x0c);
+    sead::Vector3f mPosC4{};
+    BOTW_PAD(0xd0, 0x3c0);
     be<f32> mOpenTimer{};
     be<f32> mOpenTime{};
     be<f32> mOpenTimerStep{};
@@ -83,11 +86,13 @@ class BowChildArrowRain : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(BowChildArrowRain, mState5c, 0x5c);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mField60, 0x60);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mField64, 0x64);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mField68, 0x68);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mRand6c, 0x6c);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mRand70, 0x70);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mFlag74, 0x74);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mId7c, 0x7c);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mArrA4, 0xa4);
+        BOTW_CHECK_OFFSET(BowChildArrowRain, mPosC4, 0xc4);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mTimer49c, 0x49c);
         BOTW_CHECK_OFFSET(BowChildArrowRain, mBytePairs4a8, 0x4a8);
     }

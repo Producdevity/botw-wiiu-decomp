@@ -9,6 +9,7 @@ class StalEnemyDie : public ksys::act::ai::Action {
   public:
     static StalEnemyDie* construct(StalEnemyDie* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void loadParams_();

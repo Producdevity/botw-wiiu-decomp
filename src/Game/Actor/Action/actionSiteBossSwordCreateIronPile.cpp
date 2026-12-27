@@ -1,7 +1,10 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSiteBossSwordCreateIronPile.h"
 
+#include <cmath>
+
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionMath.h"
 
 namespace uking::action {
 
@@ -263,6 +266,167 @@ void SiteBossSwordCreateIronPile::enter_(ksys::act::ai::InlineParamPack* params)
     detail::writeField<u8>(this, 0x6e, 0u);
 }
 
+void SiteBossSwordCreateIronPile::calc_() {
+    void* body = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    if (body == nullptr) {
+        setFailed();
+        return;
+    }
+
+    const f32 neg_one = detail::readGlobal<f32>(0x100a50c0u);
+    if (detail::readBool(*detail::ptrOf(mIsGuard_s))) {
+        void* ai = botw::abi::call<void*>(0x02b62bc8u, detail::ptrOf(mActor));
+        if (ai != nullptr && detail::vcallAt<s32>(ai, 0x1c, 0x44) == 12) {
+            botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor),
+                                  detail::globalPtr(0x100a5110u), 2u, 0u);
+            botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x100a5120u), 0u, 0u, 0u,
+                                  neg_one);
+        }
+    }
+
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    if (detail::readField<u8>(this, 0x6e) != 0u &&
+        botw::abi::call<s32>(0x03794838u, this, 0u, 0u) != 0) {
+        if (detail::readField<u8>(this, 0x6c) == 0u) {
+            if (detail::readField<u8>(detail::readPtr(&mWaitAS_s, 0), 0) != nul) {
+                mWaitAS_s.callAssureTermination();
+                botw::abi::call<void>(0x037946f0u, this, detail::readPtr(&mWaitAS_s, 0), 0u, 0u, 0u,
+                                      neg_one);
+            }
+        } else {
+            if (detail::readField<u8>(detail::readPtr(&mCreatePileAS_s, 0), 0) != nul) {
+                mCreatePileAS_s.callAssureTermination();
+                botw::abi::call<void>(0x037946f0u, this, detail::readPtr(&mCreatePileAS_s, 0), 0u,
+                                      0u, 0u, neg_one);
+            }
+        }
+        detail::writeField<u8>(this, 0x6e, 0u);
+    }
+
+    botw::abi::call<void>(0x0344ae90u, body, detail::globalPtr(0x10549dd0u));
+
+    if (detail::readBool(*detail::ptrOf(mIsRotate_s))) {
+        botw::GuestLocal<sead::Vector3f> ey{};
+        detail::writeField<u32>(ey.ptr(), 0x0, detail::readGlobal<u32>(0x10549de8u));
+        detail::writeField<u32>(ey.ptr(), 0x4, detail::readGlobal<u32>(0x10549decu));
+        detail::writeField<u32>(ey.ptr(), 0x8, detail::readGlobal<u32>(0x10549df0u));
+
+        botw::abi::call<void>(0x02b7f8a0u, detail::fieldPtr(this, 0x84), detail::ptrOf(mActor));
+
+        void* actor = detail::ptrOf(mActor);
+        botw::GuestLocal<sead::Vector3f> dir{};
+        dir->x = static_cast<f32>(mTargetPos_d->x) - detail::readField<f32>(actor, 0x204);
+        dir->y = static_cast<f32>(mTargetPos_d->y) - detail::readField<f32>(actor, 0x214);
+        dir->z = static_cast<f32>(mTargetPos_d->z) - detail::readField<f32>(actor, 0x224);
+
+        const f32 len_sq =
+            std::fmaf(static_cast<f32>(dir->z), static_cast<f32>(dir->z),
+                      std::fmaf(static_cast<f32>(dir->x), static_cast<f32>(dir->x),
+                                static_cast<f32>(dir->y) * static_cast<f32>(dir->y)));
+        const f32 eps = detail::readGlobal<f32>(0x100a5004u);
+        if (len_sq > eps) {
+            const f32 inv = detail::invSqrt(len_sq);
+            dir->x = static_cast<f32>(dir->x) * inv;
+            dir->y = static_cast<f32>(dir->y) * inv;
+            dir->z = static_cast<f32>(dir->z) * inv;
+        }
+
+        botw::abi::call<void>(0x037cfcc4u, dir.ptr(), dir.ptr(), ey.ptr());
+        botw::abi::call<void>(0x02b7fe28u, detail::fieldPtr(this, 0x84), dir.ptr(), ey.ptr(), 1u,
+                              detail::readGlobal<f32>(0x100a5104u),
+                              detail::readGlobal<f32>(0x100a5108u), eps);
+        botw::abi::call<void>(0x02b81480u, detail::fieldPtr(this, 0x84), body);
+    }
+
+    const f32 zero = detail::readGlobal<f32>(0x100a510cu);
+    if (detail::readField<u8>(this, 0x6c) != 0u) {
+        if (detail::readField<u32>(this, 0x70) >= static_cast<u32>(*detail::ptrOf(mCreateNum_s))) {
+            setFinished();
+            return;
+        }
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0xb4));
+        if (detail::readField<f32>(this, 0xb4) > zero)
+            return;
+
+        botw::abi::call<void>(0x023dd6e0u, this, detail::readField<u32>(this, 0x70));
+        const u32 next_idx = detail::readField<u32>(this, 0x70) + 1u;
+        detail::writeField<u32>(this, 0x70, next_idx);
+        if (next_idx < static_cast<u32>(*detail::ptrOf(mCreateNum_s))) {
+            const u32 interval_bits =
+                detail::readField<u32>(detail::ptrOf(mIgnitionInterval_s), 0x0);
+            detail::writeField<f32>(this, 0xbc, neg_one);
+            detail::writeField<u32>(this, 0xb8, interval_bits);
+            detail::writeField<u32>(this, 0xb4, interval_bits);
+        }
+        return;
+    }
+
+    botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0xa8));
+    void* actor = detail::ptrOf(mActor);
+    if (!checkIronPileDynamicCast(actor, 0x104867bcu, 0x104867b8u, 0x100a4facu))
+        return;
+
+    for (s32 i = 0; i < static_cast<s32>(*detail::ptrOf(mCreateNum_s)); ++i) {
+        if (i == detail::readField<s32>(this, 0x74))
+            continue;
+        botw::GuestLocal<IronPileNameBuf> name_buf{};
+        botw::abi::call<void>(0x023ded4cu, name_buf.ptr(), detail::globalPtr(0x100a512cu), i);
+        void* part_mgr = detail::fieldPtr(actor, 0xbf0);
+        void* ref_check = botw::abi::call<void*>(0x031271f0u, part_mgr, name_buf.ptr());
+        if (botw::abi::call<u32>(0x0378da88u, ref_check) == 0u)
+            continue;
+
+        botw::GuestLocal<IronPileProcLink> link{};
+        link->mFlag0 = 0u;
+        link->mWord4 = 0u;
+        link->mFlag8 = 0u;
+        void* ref = botw::abi::call<void*>(0x031271f0u, part_mgr, name_buf.ptr());
+        const s32 proc_id = detail::readField<s32>(ref, 4);
+        if (proc_id == -1) {
+            botw::abi::call<void>(0x031f9dc0u, link.ptr(), nullptr);
+        } else {
+            void* link_obj = detail::readPtr(ref, 0);
+            void* lock = botw::abi::call<void*>(0x0378d87cu, link_obj);
+            const u8 link_flag = detail::readField<u8>(ref, 8);
+            void* proc =
+                botw::abi::call<void*>(0x0378d8dcu, link_obj, proc_id, static_cast<u32>(link_flag));
+            if (proc != nullptr) {
+                void* target = checkIronPileDynamicCast(proc, 0x10485cd8u, 0x10485cdcu, 0x100a4f6cu)
+                                   ? proc
+                                   : nullptr;
+                botw::abi::call<void>(0x031f9dc0u, link.ptr(), target);
+            }
+            if (lock != nullptr)
+                botw::abi::call<void>(0x030bb69cu, lock);
+        }
+
+        const s32 active = botw::abi::call<s32>(0x030e0f04u, link.ptr());
+        botw::abi::call<void>(0x031f9d70u, link.ptr(), 2u);
+        if (active == 0)
+            return;
+    }
+
+    if (detail::readField<f32>(this, 0xa8) > zero)
+        return;
+
+    detail::writeField<u8>(this, 0x6c, 1u);
+    if (detail::readField<u8>(detail::readPtr(&mCreatePileAS_s, 0), 0) != nul) {
+        mCreatePileAS_s.callAssureTermination();
+        botw::abi::call<void>(0x037946f0u, this, detail::readPtr(&mCreatePileAS_s, 0), 0u, 0u, 0u,
+                              neg_one);
+    }
+    const u32 interval_bits = detail::readField<u32>(detail::ptrOf(mIgnitionInterval_s), 0x0);
+    detail::writeField<f32>(this, 0xbc, neg_one);
+    detail::writeField<u32>(this, 0xb4, interval_bits);
+    detail::writeField<u32>(this, 0xb8, interval_bits);
+    detail::writeField<u32>(this, 0x70, 0u);
+    detail::writeField<u32>(this, 0x78, detail::readField<u32>(detail::ptrOf(mTargetPos_d), 0x0));
+    detail::writeField<u32>(this, 0x7c, detail::readField<u32>(detail::ptrOf(mTargetPos_d), 0x4));
+    detail::writeField<u32>(this, 0x80, detail::readField<u32>(detail::ptrOf(mTargetPos_d), 0x8));
+    botw::abi::call<void>(0x023dd6e0u, this, 0u);
+    detail::writeField<s32>(this, 0x70, detail::readField<s32>(this, 0x70) + 1);
+}
+
 bool SiteBossSwordCreateIronPile::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -299,6 +463,7 @@ void SiteBossSwordCreateIronPile::loadParams_() {
 BOTW_EXPORT(0x023dcdc0, &SiteBossSwordCreateIronPile::destroy);
 BOTW_EXPORT(0x023dcfe0, &SiteBossSwordCreateIronPile::init_);
 BOTW_EXPORT(0x023dd420, &SiteBossSwordCreateIronPile::enter_);
+BOTW_EXPORT(0x023de0d4, &SiteBossSwordCreateIronPile::calc_);
 BOTW_EXPORT(0x023df314, &SiteBossSwordCreateIronPile::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023de75c, &SiteBossSwordCreateIronPile::leave_);
 BOTW_EXPORT(0x023de760, &SiteBossSwordCreateIronPile::loadParams_);

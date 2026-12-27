@@ -10,7 +10,9 @@ class JumpMainRigidBody : public ksys::act::ai::Action {
     static void destroy(JumpMainRigidBody* self, u32 flags);
 
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
+    void calc_();
     bool isFinished() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

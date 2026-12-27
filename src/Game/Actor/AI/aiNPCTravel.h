@@ -10,6 +10,7 @@ class NPCTravel : public ksys::act::ai::Ai {
     static NPCTravel* construct(NPCTravel* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
 

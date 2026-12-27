@@ -13,6 +13,7 @@ class GanonChemicalPillarAttack : public ksys::act::ai::Action {
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
+    void calc_();
 
   protected:
     gptr<const be<s32>> mAttackPower_s{};

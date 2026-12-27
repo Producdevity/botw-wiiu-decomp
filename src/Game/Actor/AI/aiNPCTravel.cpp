@@ -2,6 +2,7 @@
 #include "Game/Actor/AI/aiNPCTravel.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
 
 namespace uking::ai {
 
@@ -29,6 +30,15 @@ f32 quietCopyF32(be<f32> src) { return static_cast<f32>(static_cast<f64>(static_
 void fillVec3(void* base, s32 offset, u32 val) {
     for (s32 i = 0; i < 3; ++i)
         detail::writeField<u32>(base, offset + i * 4, val);
+}
+
+void initParamPack(ksys::act::ai::InlineParamPack* pack) {
+    botw::abi::call<void>(0x0420cbd8u, pack, 0x20u, 0x34u, 0x027d01e4u);
+    detail::writeField<u32>(pack, 0x680, 0u);
+}
+
+void finalizeParamPack(ksys::act::ai::InlineParamPack* pack) {
+    botw::abi::call<void>(0x0420cd64u, pack, 0x20u, 0x34u, 0x027d0280u, 0u, 0u);
 }
 
 } // namespace
@@ -101,6 +111,121 @@ bool NPCTravel::init_(sead::Heap* heap) {
     return true;
 }
 
+void NPCTravel::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    const u32 f_c5c = detail::readGlobal<u32>(0x10132c5cu);
+    const u32 f_c60 = detail::readGlobal<u32>(0x10132c60u);
+    detail::writeField<u32>(this, 0x170, f_c5c);
+    detail::writeField<u32>(this, 0x174, f_c5c);
+    detail::writeField<u32>(this, 0x178, f_c60);
+
+    auto* npc = reinterpret_cast<NpcTravelActorView*>(rawPtr(mNpcActor));
+    if (!npc || rawPtr(npc->mTravelData53C) == nullptr) {
+        aiChangeChildRaw(this, detail::globalPtr<const char>(0x10132c70u), nullptr);
+        return;
+    }
+
+    botw::abi::call<void>(0x027c4c98u, this);
+    botw::abi::call<void>(0x027ccc80u, this);
+    botw::abi::call<void>(0x027c4d04u, this, 1, 0);
+    botw::abi::call<void>(0x027c4eb0u, this, 1, 0);
+    const u8 flag = botw::abi::call<u8>(0x02b40030u, 0u);
+    detail::writeField<u8>(this, 0x8d, static_cast<u8>(flag ^ 1u));
+
+    botw::GuestLocal<ksys::act::ai::InlineParamPack> param_pack;
+    initParamPack(param_pack.ptr());
+
+    u32 travel_state = 0u;
+    if (detail::readField<u8>(this, 0x8d) != 0) {
+        if (detail::readField<u8>(this, 0x8e) != 0) {
+            detail::writeField<u8>(this, 0x8e, 0u);
+            detail::writeField<u8>(this, 0x8f, 0u);
+            void* ref_ptr = detail::readPtr(this, 0xcc);
+            if (ref_ptr) {
+                void* target = detail::readPtr(ref_ptr, 0x0);
+                if (target &&
+                    detail::readField<u32>(this, 0xc0) == detail::readField<u32>(target, 0x0) &&
+                    detail::readField<u32>(this, 0xc4) == detail::readField<u32>(target, 0x4)) {
+                    botw::GuestLocal<be<u32>> msg(0x8000076u);
+                    botw::abi::call<void>(0x03799f3cu, rawPtr(mActor),
+                                          detail::addOffset(this, 0xc0), msg.ptr(), 0u, 1u);
+                    void* npc_after = detail::readPtr(this, 0x54);
+                    detail::writeField<u32>(npc_after, 0xb34,
+                                            detail::readField<u32>(npc_after, 0xb34) & 0xfffbffffu);
+                }
+            }
+        }
+        botw::GuestLocal<sead::Vector3f> pos;
+        botw::abi::call<void>(0x027ccb64u, pos.ptr(), this);
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x10132c80u));
+        param_pack->addVec3(*pos, *key, -1);
+        aiChangeChildRaw(this, detail::globalPtr<const char>(0x10132c8cu), param_pack.ptr());
+        travel_state = botw::abi::call<u32>(0x0378da88u,
+                                            detail::addOffset(detail::readPtr(this, 0x54), 0xaecu));
+    } else if (detail::readField<u8>(this, 0x8e) == 0) {
+        botw::GuestLocal<sead::Vector3f> pos;
+        botw::abi::call<void>(0x027ccb64u, pos.ptr(), this);
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x10132c80u));
+        param_pack->addVec3(*pos, *key, -1);
+        aiChangeChildRaw(this, detail::globalPtr<const char>(0x10132cdcu), param_pack.ptr());
+        travel_state = botw::abi::call<u32>(0x0378da88u,
+                                            detail::addOffset(detail::readPtr(this, 0x54), 0xaecu));
+    } else {
+        botw::GuestLocal<sead::Vector3f> target_pos;
+        botw::abi::call<void>(0x027ccb64u, target_pos.ptr(), this);
+        const auto* actor = reinterpret_cast<const NpcTravelActorView*>(rawPtr(mActor));
+        botw::GuestLocal<sead::Vector3f> actor_pos;
+        actor_pos->x = quietCopyF32(actor->mPosX);
+        actor_pos->y = quietCopyF32(actor->mPosY);
+        actor_pos->z = quietCopyF32(actor->mPosZ);
+        const f32 dist = botw::abi::call<f32>(0x03c6fd44u, actor_pos.ptr(), target_pos.ptr());
+        if (dist < detail::readGlobal<f32>(0x10132c64u)) {
+            botw::abi::call<void>(0x027ccf88u, this);
+            travel_state = botw::abi::call<u32>(
+                0x0378da88u, detail::addOffset(detail::readPtr(this, 0x54), 0xaecu));
+        } else {
+            botw::GuestLocal<sead::SafeString> child_param(
+                sead::SafeString::fromGuestAddr(0x10132ca4u));
+            if (detail::readField<u8>(this, 0x8f) != 0 &&
+                botw::abi::call<u32>(0x02b40030u, 0u) == 0u) {
+                botw::GuestLocal<sead::SafeString> alt(
+                    sead::SafeString::fromGuestAddr(0x10132c68u));
+                botw::abi::call<void>(0x030b0cb8u, child_param.ptr(), alt.ptr());
+            }
+            botw::GuestLocal<ksys::act::ai::InlineParamPack> inner_pack;
+            initParamPack(inner_pack.ptr());
+            botw::GuestLocal<sead::SafeString> pos_key(
+                sead::SafeString::fromGuestAddr(0x10132c80u));
+            inner_pack->addVec3(*target_pos, *pos_key, -1);
+            botw::GuestLocal<sead::SafeString> str_key(
+                sead::SafeString::fromGuestAddr(0x10132cb0u));
+            child_param->callAssureTermination();
+            inner_pack->addPointer(const_cast<char*>(child_param->cstr()), *str_key,
+                                   ksys::act::ai::AIDefParamType::String, -1);
+            aiChangeChildRaw(this, detail::globalPtr<const char>(0x10132cc0u), inner_pack.ptr());
+            finalizeParamPack(inner_pack.ptr());
+            travel_state = botw::abi::call<u32>(
+                0x0378da88u, detail::addOffset(detail::readPtr(this, 0x54), 0xaecu));
+        }
+    }
+
+    if (travel_state != 0u) {
+        void* actor_sub = detail::readPtr(rawPtr(mActor), 0x39c);
+        void* data_78 = detail::readPtr(actor_sub, 0x78);
+        const u32 count = detail::readField<u32>(data_78, 0x240);
+        void* buf = detail::readPtr(data_78, 0x244);
+        if (count > 41u) {
+            buf = detail::addOffset(buf, 41 * 4);
+        }
+        void* entry = detail::readPtr(buf, 0x0);
+        if (detail::readField<u8>(entry, 0x7c) != 0) {
+            botw::abi::call<void>(0x027cd114u, this, 0u, detail::readGlobal<f32>(0x10132c10u));
+        }
+    }
+
+    finalizeParamPack(param_pack.ptr());
+}
+
 void NPCTravel::leave_() {}
 
 void NPCTravel::loadParams_() {
@@ -113,6 +238,7 @@ bool NPCTravel::hasPreDeleteCb() { return true; }
 
 BOTW_EXPORT(0x027cc7b4, &NPCTravel::construct);
 BOTW_EXPORT(0x027cca64, &NPCTravel::init_);
+BOTW_EXPORT(0x027cd2d0, &NPCTravel::enter_);
 BOTW_EXPORT(0x027d04bc, &NPCTravel::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x027d05b8, &NPCTravel::leave_);
 BOTW_EXPORT(0x027cfd24, &NPCTravel::loadParams_);

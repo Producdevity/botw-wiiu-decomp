@@ -125,6 +125,101 @@ bool MultiVacuumBase::init_(sead::Heap* heap) {
     return true;
 }
 
+void MultiVacuumBase::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    if (static_cast<s32>(*detail::ptrOf(mChangeableTiming_s)) == 0) {
+        mFlags.set(Flag_Changeable);
+    } else {
+        mFlags.reset(Flag_Changeable);
+    }
+    mFlag115 = 0;
+    mFlag114 = 0;
+    detail::writeField<u32>(this, 0x118, detail::readField<u32>(detail::ptrOf(mTime_s), 0));
+    detail::writeField<u32>(this, 0xa4, detail::readField<u32>(detail::ptrOf(mBaseWeight_s), 0));
+    detail::writeField<u32>(this, 0xa0, detail::readField<u32>(detail::ptrOf(mTargetSpeed_s), 0));
+    detail::writeField<u32>(this, 0x9c, detail::readField<u32>(detail::ptrOf(mTargetAccRate_s), 0));
+    botw::abi::call<void>(0x0378da14u, detail::fieldPtr(this, 0x80));
+    detail::writeField<u32>(this, 0x94, 0u);
+    mField100 = 0;
+
+    if (0 < static_cast<s32>(*detail::ptrOf(mVacuumNum_s))) {
+        for (s32 i = 0;;) {
+            formatVacuumBoneName(detail::fieldPtr(this, 0xb4), i);
+            if (botw::abi::call<u32>(0x02b7d22cu, detail::fieldPtr(this, 0x5c)) != 0u) {
+                break;
+            }
+            i = static_cast<s32>(mField100) + 1;
+            mField100 = i;
+            if (!(i < static_cast<s32>(*detail::ptrOf(mVacuumNum_s)))) {
+                break;
+            }
+        }
+    }
+
+    mState = 0;
+    mStartAS_s.callAssureTermination();
+    botw::abi::call<void>(0x037946f0u, this, detail::ptrOf(mStartAS_s.mStringTop), 0u, 0u, 0u,
+                          detail::readGlobal<f32>(0x1007eb00u));
+}
+
+void MultiVacuumBase::calc_() {
+    const u32 state = static_cast<u32>(static_cast<s32>(mState));
+    const f32 as_blend = detail::readGlobal<f32>(0x1007eb00u);
+    if (state == 0u) {
+        if (botw::abi::call<u32>(0x03794838u, this, 0u, 0u) == 0u) {
+            return;
+        }
+        mLoopAS_s.callAssureTermination();
+        botw::abi::call<void>(0x037946f0u, this, detail::ptrOf(mLoopAS_s.mStringTop), 0u, 0u, 0u,
+                              as_blend);
+        mState = 1;
+        detail::writeField<u32>(this, 0x110, detail::readGlobal<u32>(0x1007eb18u));
+        const u32 timer_init = detail::readGlobal<u32>(0x1007eaf4u);
+        detail::writeField<u32>(this, 0x108, timer_init);
+        detail::writeField<u32>(this, 0x10c, timer_init);
+        const s32 timing = static_cast<s32>(*detail::ptrOf(mChangeableTiming_s));
+        if (timing == 0 || timing == 1) {
+            mFlags.set(Flag_Changeable);
+        } else {
+            mFlags.reset(Flag_Changeable);
+        }
+        return;
+    }
+
+    if (state == 1u) {
+        botw::abi::call<void>(0x02302924u, this);
+        if (static_cast<s32>(mField100) < static_cast<s32>(*detail::ptrOf(mVacuumNum_s))) {
+            if (botw::abi::call<u32>(0x02302f14u, this) == 0u ||
+                (botw::abi::call<u32>(0x02b7d22cu, detail::fieldPtr(this, 0x5c)) == 0u &&
+                 botw::abi::call<u32>(0x02b7d284u, detail::fieldPtr(this, 0x5c)) == 0u)) {
+                botw::abi::call<void>(0x037924b4u, &mTimer108);
+                return;
+            }
+        }
+        if (static_cast<u8>(detail::ptrOf(mEndAS_s.mStringTop)[0]) ==
+            detail::readGlobal<u8>(0x10263a00u)) {
+            setFinished();
+        } else {
+            mEndAS_s.callAssureTermination();
+            botw::abi::call<void>(0x037946f0u, this, detail::ptrOf(mEndAS_s.mStringTop), 0u, 0u, 0u,
+                                  as_blend);
+        }
+        if (static_cast<s32>(*detail::ptrOf(mChangeableTiming_s)) == 0) {
+            mFlags.set(Flag_Changeable);
+        } else {
+            mFlags.reset(Flag_Changeable);
+        }
+        mState = 2;
+        return;
+    }
+
+    if (state == 2u) {
+        if (botw::abi::call<u32>(0x03794838u, this, 0u, 0u) != 0u) {
+            setFinished();
+        }
+    }
+}
+
 void MultiVacuumBase::leave_() {
 #if BOTW_NATIVE_LAYOUT
     const char* src = "Vacuum0";
@@ -169,6 +264,8 @@ void MultiVacuumBase::loadParams_() {
 
 BOTW_EXPORT(0x02303b9c, &MultiVacuumBase::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023024d8, &MultiVacuumBase::init_);
+BOTW_EXPORT(0x0230274c, &MultiVacuumBase::enter_);
+BOTW_EXPORT(0x02302f58, &MultiVacuumBase::calc_);
 BOTW_EXPORT(0x02303220, &MultiVacuumBase::leave_);
 BOTW_EXPORT(0x02303300, &MultiVacuumBase::loadParams_);
 

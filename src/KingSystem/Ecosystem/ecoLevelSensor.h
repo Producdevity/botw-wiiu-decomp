@@ -3,11 +3,19 @@
 
 #include "basis/seadTypes.h"
 
+namespace sead {
+class SafeString;
+} // namespace sead
+
 namespace ksys::eco {
 
 class LevelSensor {
   public:
     void init(void* heap);
+    bool scaleWeapon(const sead::SafeString* weapon_name, s32 modifier, gptr<const char>* out_name,
+                     be<s32>* out_modifier, const void* actor);
+    bool scaleActor(const sead::SafeString* name, const void* actor_data,
+                    gptr<const char>* out_name, void* param_pack, const void* pos);
     void calculatePoints();
 
     BOTW_PAD(0x00, 0x04);

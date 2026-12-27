@@ -39,8 +39,10 @@ class Manager {
                              const map::MubinIter* mubin_iter) const;
     void allocParam1();
     void allocRetryBuffer(sead::Heap* heap);
+    void syncStart();
     void startSyncOnLoadEnd();
     void fixQuestFlags();
+    void fixQuestFlagsDlc2();
 
     gptr<const void> mVtable;
     BOTW_PAD(0x04, 0x1c);

@@ -5,7 +5,12 @@
 #include "botw/abi.h"
 #include "container/seadBuffer.h"
 #include "utility/aglParameter.h"
+#include "utility/aglParameterIO.h"
 #include "utility/aglParameterList.h"
+
+namespace sead {
+class Heap;
+}
 
 namespace ksys::phys {
 
@@ -35,6 +40,8 @@ struct ParamSet : public agl::utl::ParameterList {
     ParamSet();
 
     static ParamSet* construct(ParamSet* self);
+    bool doParse(agl::utl::IParameterList* parent, const agl::utl::ResParameterArchive& archive,
+                 sead::Heap* heap);
 
     sead::Buffer<RigidBodySetParam> rigid_body_sets{};
     gptr<CharacterControllerParam> character_controller{};

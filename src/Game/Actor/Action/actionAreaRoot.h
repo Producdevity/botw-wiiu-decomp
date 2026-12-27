@@ -10,6 +10,7 @@ class AreaRoot : public ksys::act::ai::Action {
     static AreaRoot* construct(AreaRoot* self, const InitArg* arg);
 
     bool init_(sead::Heap* heap);
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

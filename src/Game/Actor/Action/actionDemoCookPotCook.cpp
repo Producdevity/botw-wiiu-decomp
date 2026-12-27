@@ -131,6 +131,85 @@ void DemoCookPotCook::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+void DemoCookPotCook::calc_() {
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u ||
+        detail::vcallAt<u32>(this, 0x0c, 0x24) != 0u) {
+        return;
+    }
+
+    auto* cook_mgr = detail::readGlobalPtr<CookMgrView>(0x104636b0u);
+    auto* actor = reinterpret_cast<CookActorView*>(detail::ptrOf(mActor));
+    if (!cook_mgr) {
+        return;
+    }
+
+    const u32 step = static_cast<u32>(static_cast<s32>(mCookStep));
+    const f32 min_val = detail::readGlobal<f32>(0x1002fc80u);
+    if (step == 0u) {
+        mCookStep = 1;
+        botw::abi::call<void>(0x02155590u, this, 0x1002fcd4u, 0x1002fca8u);
+        cook_mgr->mField88 = min_val;
+        botw::abi::call<void>(0x02a10bf8u, cook_mgr);
+        return;
+    }
+
+    if (step == 1u) {
+        botw::abi::call<void>(0x0215563cu, this);
+        const u32 done = botw::abi::call<u32>(0x02155c18u, this);
+        const f32 max_val = detail::readGlobal<f32>(0x1002fc8cu);
+        if (done != 0u) {
+            mCookStep = 2;
+            cook_mgr->mField88 = max_val;
+            if (detail::readField<u8>(detail::ptrOf(mIsSuccess_d), 0x0) != 0) {
+                botw::abi::call<void>(0x02155590u, this, 0x1002fc90u, 0x1002fce0u);
+            } else {
+                botw::abi::call<void>(0x02155590u, this, 0x1002fcb8u, 0u);
+            }
+            return;
+        }
+
+        if (void* model = detail::ptrOf(actor->mModel394)) {
+            botw::GuestLocal<SafeStringRaw> s1;
+            const auto* src1 = detail::globalPtr<SafeStringRaw>(0x1002fb08u);
+            s1->mWord0 = src1->mWord0;
+            s1->mWord1 = src1->mWord1;
+            const f32 num = botw::abi::call<f32>(0x03712cfcu, model, 0u, 0u, s1.ptr());
+
+            botw::GuestLocal<SafeStringRaw> s2;
+            const auto* src2 = detail::globalPtr<SafeStringRaw>(0x1002fb18u);
+            s2->mWord0 = src2->mWord0;
+            s2->mWord1 = src2->mWord1;
+            const f32 den = botw::abi::call<f32>(0x03712cfcu, model, 0u, 0u, s2.ptr());
+
+            f32 ratio = num / den;
+            if (ratio < min_val) {
+                cook_mgr->mField88 = min_val;
+                return;
+            }
+            if (ratio > max_val) {
+                ratio = max_val;
+            }
+            cook_mgr->mField88 = ratio;
+            return;
+        }
+    } else if (step == 2u) {
+        botw::abi::call<void>(0x0215563cu, this);
+        if (botw::abi::call<u32>(0x02155c18u, this) != 0u) {
+            if (detail::readField<u8>(detail::ptrOf(mIsSuccess_d), 0x0) == 0) {
+                botw::abi::call<void>(0x0383e968u, actor, detail::globalPtr(0x1002fca0u), 2u, 0u);
+            } else if (mIsGreatSuccess == 0) {
+                botw::abi::call<void>(0x0383e968u, actor, detail::globalPtr(0x1002fc98u), 2u, 0u);
+            } else {
+                botw::abi::call<void>(0x0383e968u, actor, detail::globalPtr(0x1002fc98u), 0u, 0u);
+                botw::abi::call<void>(0x0383e968u, actor, detail::globalPtr(0x1002fcc4u), 1u, 0u);
+            }
+            mCookStep = 3;
+            botw::abi::call<void>(0x02a10c80u, cook_mgr);
+            setFinished();
+        }
+    }
+}
+
 void DemoCookPotCook::leave_() {
     mSlotA0 = -1;
     mSlotA1 = -1;
@@ -209,6 +288,7 @@ void DemoCookPotCook::loadParams_() {
 BOTW_EXPORT(0x02156acc, &DemoCookPotCook::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02155210, &DemoCookPotCook::init_);
 BOTW_EXPORT(0x02155218, &DemoCookPotCook::enter_);
+BOTW_EXPORT(0x02155c60, &DemoCookPotCook::calc_);
 BOTW_EXPORT(0x0215607c, &DemoCookPotCook::leave_);
 BOTW_EXPORT(0x021562b4, &DemoCookPotCook::loadParams_);
 

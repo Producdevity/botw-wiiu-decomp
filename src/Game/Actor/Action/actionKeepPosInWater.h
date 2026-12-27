@@ -7,6 +7,7 @@ namespace uking::action {
 
 class KeepPosInWater : public ksys::act::ai::Action {
   public:
+    void calc_();
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);

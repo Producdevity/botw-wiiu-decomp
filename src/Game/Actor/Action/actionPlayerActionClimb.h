@@ -10,6 +10,8 @@ class PlayerActionClimb : public ksys::act::ai::Action {
     static PlayerActionClimb* construct(PlayerActionClimb* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void calc_();
+    void leave_();
     void loadParams_();
 
   protected:

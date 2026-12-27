@@ -9,10 +9,15 @@ namespace {
 
 #if BOTW_GUEST_LAYOUT
 static constexpr u32 kKingEditorInstanceAddr = 0x1047c448u;
+static constexpr u32 kAocManagerInstanceAddr = 0x1046cd60u;
 static constexpr u32 kEmptyStringAddr = 0x10549fecu;
 
 static constexpr u32 kCreateDualHeap = 0x03624108u;
+static constexpr u32 kGetActiveHeap = 0x037d36acu;
+static constexpr u32 kAllocHeapBlock = 0x030a5e24u;
 static constexpr u32 kOperatorNewHeap = 0x0308e5a0u;
+static constexpr u32 kOperatorNewArrayHeap = 0x0308e5b4u;
+static constexpr u32 kOperatorDeleteArray = 0x0308e6d4u;
 static constexpr u32 kTriggerParamCtor = 0x03208ee8u;
 static constexpr u32 kTriggerParamAllocCopyRetry = 0x0320e294u;
 static constexpr u32 kTriggerParamGetBoolIdxInner = 0x03208cd4u;
@@ -36,6 +41,7 @@ static constexpr u32 kByamlArrayIterCtor = 0x0396d0ecu;
 static constexpr u32 kByamlArrayIterGetDataTable = 0x0396d14cu;
 
 static constexpr u32 kSetBool = 0x032002d4u;
+static constexpr u32 kSetStr64Array = 0x032035ecu;
 static constexpr u32 kSafeStringCtorLocal = 0x03205188u;
 static constexpr u32 kSafeStringDtorLocal = 0x032051d8u;
 static constexpr u32 kFlagBufGetArg = 0x032052a8u;
@@ -43,6 +49,7 @@ static constexpr u32 kFlagBufSetBool = 0x032052b0u;
 static constexpr u32 kSafeStringArray9At = 0x0320587cu;
 static constexpr u32 kBoolArray9At = 0x03205890u;
 static constexpr u32 kTriggerParamGetBool = 0x0320fa14u;
+static constexpr u32 kTriggerParamGetStr64Array = 0x0320ffc0u;
 static constexpr u32 kTriggerParamSetBool = 0x032163ccu;
 static constexpr u32 kVecDelete = 0x0420cd64u;
 
@@ -335,6 +342,75 @@ void Manager::allocRetryBuffer(sead::Heap* parent_heap) {
     adjustHeapVirtual(heap);
 #else
     (void)parent_heap;
+#endif
+}
+
+void Manager::syncStart() {
+#if BOTW_GUEST_LAYOUT
+    void* editor = *botw::guest_to_host<gptr<void>>(kKingEditorInstanceAddr);
+    if (*reinterpret_cast<const be<u32>*>(reinterpret_cast<const u8*>(editor) + 0x64u) == 0u)
+        return;
+
+    if (botw::abi::call<sead::Heap*>(kGetActiveHeap) == nullptr)
+        return;
+
+    constexpr u32 kSyncBufSize = 0x1a000u;
+    auto* com_heap = static_cast<HeapView*>(static_cast<void*>(mComHeap));
+    if (com_heap == nullptr) {
+        botw::GuestLocal<sead::SafeString> heap_name(sead::SafeString::fromGuestAddr(0x10296bfcu));
+        sead::Heap* parent = botw::abi::call<sead::Heap*>(kGetActiveHeap);
+        mComHeap = botw::abi::call<sead::Heap*>(kAllocHeapBlock, kSyncBufSize + 0x400u,
+                                                heap_name.ptr(), parent, 4u, 1, 0u);
+        com_heap = static_cast<HeapView*>(static_cast<void*>(mComHeap));
+        if (com_heap == nullptr)
+            return;
+    } else {
+        const u32 get_free_size_fn = *botw::guest_to_host<be<u32>>(com_heap->mVtable.raw() + 0x7cu);
+        if (botw::abi::call<u32>(get_free_size_fn, com_heap) < kSyncBufSize)
+            return;
+    }
+
+    void* buf = botw::abi::call<void*>(kOperatorNewArrayHeap, kSyncBufSize, com_heap, 4);
+    u8* flag_buf = reinterpret_cast<u8*>(static_cast<TriggerParam*>(mFlagBuffer));
+    const s32 step = static_cast<s32>(mSyncStep);
+
+    struct SyncStepDesc {
+        u32 fn_addr;
+        u32 buf_offset;
+        u32 str_addr;
+        u32 count;
+    };
+    static constexpr SyncStepDesc kSteps[18] = {
+        {0x03206488u, 0x04u, 0x10296c48u, 0u},   {0x0320665cu, 0x10u, 0x10296d34u, 0u},
+        {0x03206830u, 0x1cu, 0x10296d50u, 0u},   {0x03206a98u, 0x28u, 0x10296c08u, 32u},
+        {0x03206d08u, 0x34u, 0x10296c64u, 64u},  {0x03206f78u, 0x40u, 0x10296d6cu, 256u},
+        {0x03207170u, 0x4cu, 0x10296c84u, 2u},   {0x03207368u, 0x58u, 0x10296ca4u, 3u},
+        {0x03207560u, 0x64u, 0x10296cc4u, 4u},   {0x0320776cu, 0x70u, 0x10296d8cu, 0u},
+        {0x03207928u, 0x7cu, 0x10296ce4u, 0u},   {0x03207ae4u, 0x88u, 0x10296d04u, 0u},
+        {0x03207d40u, 0x94u, 0x10296dacu, 32u},  {0x03207fa4u, 0xa0u, 0x10296dd0u, 64u},
+        {0x03208208u, 0xacu, 0x10296c24u, 256u}, {0x032083ecu, 0xb8u, 0x10296df4u, 2u},
+        {0x032085d0u, 0xc4u, 0x10296e18u, 3u},   {0x032087b4u, 0xd0u, 0x10296e3cu, 4u},
+    };
+
+    if (static_cast<u32>(step) <= 17u) {
+        const auto& desc = kSteps[step];
+        u8* buf_field = flag_buf + desc.buf_offset;
+        const char* label = botw::guest_to_host<const char>(desc.str_addr);
+        if (desc.count != 0u)
+            botw::abi::call<void>(desc.fn_addr, this, buf_field, buf, label, desc.count);
+        else
+            botw::abi::call<void>(desc.fn_addr, this, buf_field, buf, label);
+        mSyncStep = step + 1;
+    } else {
+        const u32 get_name_fn = *botw::guest_to_host<be<u32>>(mVtable.raw() + 0x14u);
+        const char* name = botw::abi::call<const char*>(get_name_fn, this);
+        void* log_editor = *botw::guest_to_host<gptr<void>>(kKingEditorInstanceAddr);
+        botw::abi::call<void>(kKingEditorLog, log_editor, name,
+                              botw::guest_to_host<const char>(0x10296d24u), nullptr, 0u);
+        mBitFlags = (static_cast<u32>(mBitFlags) | SyncFlags) & ~SyncOnLoadEnd;
+    }
+
+    botw::abi::call<void>(kOperatorDeleteArray, buf);
 #endif
 }
 
@@ -705,8 +781,67 @@ void Manager::fixQuestFlags() {
 #endif
 }
 
+void Manager::fixQuestFlagsDlc2() {
+#if BOTW_GUEST_LAYOUT
+    const u8* aoc_mgr = botw::global_at<gptr<u8>, kAocManagerInstanceAddr>();
+    if ((*reinterpret_cast<const be<u32>*>(aoc_mgr + 0x78u) >> 8) >= 3u)
+        return;
+
+    botw::GuestLocal<SafeStringArray<8>> flags;
+    flags->items[0] = sead::SafeString::fromGuestAddr(0x1029743cu);
+    flags->items[1] = sead::SafeString::fromGuestAddr(0x10297394u);
+    flags->items[2] = sead::SafeString::fromGuestAddr(0x10297454u);
+    flags->items[3] = sead::SafeString::fromGuestAddr(0x102973b4u);
+    flags->items[4] = sead::SafeString::fromGuestAddr(0x102973d4u);
+    flags->items[5] = sead::SafeString::fromGuestAddr(0x102973f4u);
+    flags->items[6] = sead::SafeString::fromGuestAddr(0x1029746cu);
+    flags->items[7] = sead::SafeString::fromGuestAddr(0x1029748cu);
+
+    botw::GuestLocal<BoolArray<8>> values;
+    bool all_ok = true;
+    for (u32 i = 0; i < 8u; ++i) {
+        if (!getParam1Bool(this, &values->items[i], &flags->items[i])) {
+            all_ok = false;
+            break;
+        }
+    }
+
+    if (all_ok && values->items[2] != 0u && values->items[7] == 0u) {
+        const bool flag6_set = values->items[6] != 0u;
+        botw::abi::call<bool>(kSetBool, this, 0u, &flags->items[6]);
+        botw::abi::call<bool>(kSetBool, this, 0u, &flags->items[5]);
+        botw::abi::call<bool>(kSetBool, this, 0u, &flags->items[4]);
+        botw::abi::call<bool>(kSetBool, this, 0u, &flags->items[3]);
+        botw::abi::call<bool>(kSetBool, this, 0u, &flags->items[2]);
+        if (!flag6_set)
+            botw::abi::call<bool>(kSetBool, this, 0u, &flags->items[1]);
+        botw::abi::call<bool>(kSetBool, this, 1u, &flags->items[0]);
+
+        botw::GuestLocal<gptr<const char>> out_cstr(nullptr);
+        botw::GuestLocal<sead::SafeString> arr_flag(sead::SafeString::fromGuestAddr(0x10297414u));
+        if (botw::abi::call<bool>(kTriggerParamGetStr64Array,
+                                  static_cast<TriggerParam*>(*mFlagBufferPtr1), out_cstr.ptr(),
+                                  arr_flag.ptr(), 5, mParam1Flag, 1u)) {
+            botw::GuestLocal<sead::SafeString> lhs(static_cast<const char*>(*out_cstr));
+            botw::GuestLocal<sead::SafeString> rhs(sead::SafeString::fromGuestAddr(0x10297424u));
+            if (safeStringEqualsVirtual(lhs.ptr(), rhs.ptr())) {
+                botw::GuestLocal<sead::SafeString> arr_flag_set(
+                    sead::SafeString::fromGuestAddr(0x10297414u));
+                botw::abi::call<bool>(kSetStr64Array, this,
+                                      botw::guest_to_host<const char>(0x10297390u),
+                                      arr_flag_set.ptr(), 5);
+            }
+        }
+    }
+
+    botw::abi::call<void>(kVecDelete, flags.ptr(), 8u, 8u, kSafeStringDtorLocal, 0u, 0u);
+#endif
+}
+
+BOTW_EXPORT(0x031ffdf0, &Manager::syncStart);
 BOTW_EXPORT(0x03200c5c, &Manager::allocParam1);
 BOTW_EXPORT(0x032023a0, &Manager::fixQuestFlags);
+BOTW_EXPORT(0x032036b8, &Manager::fixQuestFlagsDlc2);
 BOTW_EXPORT(0x03204e14, &Manager::startSyncOnLoadEnd);
 
 } // namespace ksys::gdt

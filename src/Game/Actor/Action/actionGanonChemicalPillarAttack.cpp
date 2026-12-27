@@ -286,9 +286,119 @@ void GanonChemicalPillarAttack::leave_() {
     botw::abi::tail_call<void>(0x0294c588u, detail::ptrOf(mActor));
 }
 
+void GanonChemicalPillarAttack::calc_() {
+    if (detail::readField<u8>(this, 0x5c) != 0u) {
+        detail::writeField<u8>(this, 0x5c, 0u);
+        return;
+    }
+
+    void* body = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    if (!body) {
+        setFailed();
+        return;
+    }
+
+    void* zero_vec = detail::globalPtr(0x10549dd0u);
+    botw::abi::call<void>(0x0344ae90u, body, zero_vec);
+    botw::abi::call<void>(0x0344afc8u, body, zero_vec);
+    botw::abi::call<void>(0x0294c4d4u, detail::ptrOf(mActor), detail::ptrOf(mTargetPos_d), 1u, 1u);
+
+    const f32 one = detail::readGlobal<f32>(0x1005fb40u);
+    u32 ret_47 = 0u;
+    bool checked_47 = false;
+    if (detail::readField<u8>(this, 0x5d) != 0u) {
+        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x88));
+        if (!(detail::readField<f32>(this, 0x88) > detail::readGlobal<f32>(0x1005fba4u))) {
+            botw::abi::call<void>(0x022411d0u, this, detail::readField<s32>(this, 0x60));
+            s32 idx = detail::readField<s32>(this, 0x60) + 1;
+            detail::writeField<s32>(this, 0x60, idx);
+            s32 num = static_cast<s32>(*detail::ptrOf(mPillarNum_s));
+            if (idx < num / 2) {
+                mASName_s.callAssureTermination();
+                botw::abi::call<void>(0x037946f0u, this, mASName_s.cstr(), 1u, 0u, 0u, one);
+                idx = detail::readField<s32>(this, 0x60);
+                num = static_cast<s32>(*detail::ptrOf(mPillarNum_s));
+            }
+            if (idx >= num) {
+                detail::writeField<u8>(this, 0x5d, 0u);
+            } else {
+                const u32 interval_bits =
+                    detail::readField<u32>(detail::ptrOf(mIgnitionInterval_s), 0);
+                detail::writeField<u32>(this, 0x88, interval_bits);
+                detail::writeField<u32>(this, 0x8c, interval_bits);
+                detail::writeField<f32>(this, 0x90, one);
+                ret_47 =
+                    botw::abi::call<u32>(0x02953498u, detail::ptrOf(mActor), 0x47u, 0u, 0u, 0u);
+                checked_47 = true;
+            }
+        }
+    }
+    if (!checked_47)
+        ret_47 = botw::abi::call<u32>(0x02953498u, detail::ptrOf(mActor), 0x47u, 0u, 0u, 0u);
+
+    if (ret_47 != 0u) {
+        const s32 interval = static_cast<s32>(*detail::ptrOf(mPillarInterval_s));
+        detail::writeField<u8>(this, 0x5e, 1u);
+        detail::writeField<f32>(this, 0x74, static_cast<f32>(interval));
+        return;
+    }
+
+    if (detail::readField<u8>(this, 0x5e) == 0u)
+        return;
+
+    if (botw::abi::call<u32>(0x03794838u, this, 0u, 0u) != 0u) {
+        mWaitASName_s.callAssureTermination();
+        botw::abi::call<void>(0x037946f0u, this, mWaitASName_s.cstr(), 0u, 0u, 0u, one);
+    }
+
+    const f32 prev_t = detail::readField<f32>(this, 0x74);
+    botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x74), one);
+    const f32 cur_t = detail::readField<f32>(this, 0x74);
+    const f32 eps = detail::readGlobal<f32>(0x1005fa8cu);
+    if (cur_t > eps)
+        return;
+
+    if (prev_t > eps) {
+        const f32 step_dt = detail::readGlobal<f32>(0x1005fba8u);
+        const u32 finish_time_bits = detail::readGlobal<u32>(0x1005fb44u);
+        for (s32 i = 0; i < detail::readGlobal<s32>(0x10463074u); ++i) {
+            botw::abi::call<void>(0x02240f58u, this);
+            if (botw::abi::call<u32>(0x022419ecu, this, detail::readField<s32>(this, 0x64)) == 0u) {
+                botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x78), step_dt);
+                if (detail::readField<f32>(this, 0x78) < eps)
+                    setFinished();
+            } else {
+                const s32 next_ign = detail::readField<s32>(this, 0x64) + 1;
+                detail::writeField<s32>(this, 0x64, next_ign);
+                detail::writeField<u32>(this, 0x78, finish_time_bits);
+                if (next_ign >= detail::readField<s32>(this, 0x68)) {
+                    botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x78), one);
+                    if (botw::abi::call<u32>(0x02241ac0u, this) != 0u ||
+                        detail::readField<f32>(this, 0x78) < eps) {
+                        setFinished();
+                    }
+                    return;
+                }
+            }
+        }
+        if (detail::readField<s32>(this, 0x64) < detail::readField<s32>(this, 0x68)) {
+            const s32 interval = static_cast<s32>(*detail::ptrOf(mPillarInterval_s));
+            detail::writeField<f32>(this, 0x74, static_cast<f32>(interval));
+            return;
+        }
+    } else if (detail::readField<s32>(this, 0x64) < detail::readField<s32>(this, 0x68)) {
+        return;
+    }
+
+    botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x78), one);
+    if (botw::abi::call<u32>(0x02241ac0u, this) != 0u || detail::readField<f32>(this, 0x78) < eps)
+        setFinished();
+}
+
 BOTW_EXPORT(0x022405e4, &GanonChemicalPillarAttack::destroy);
 BOTW_EXPORT(0x02240804, &GanonChemicalPillarAttack::init_);
 BOTW_EXPORT(0x02240bec, &GanonChemicalPillarAttack::enter_);
+BOTW_EXPORT(0x02241cb0, &GanonChemicalPillarAttack::calc_);
 BOTW_EXPORT(0x022421b4, &GanonChemicalPillarAttack::leave_);
 BOTW_EXPORT(0x02242cd0, &GanonChemicalPillarAttack::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x022421bc, &GanonChemicalPillarAttack::loadParams_);

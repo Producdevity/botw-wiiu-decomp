@@ -8,6 +8,8 @@ namespace uking::action {
 class CreateEpona : public ksys::act::ai::Action {
   public:
     static CreateEpona* construct(CreateEpona* self, const InitArg* arg);
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);

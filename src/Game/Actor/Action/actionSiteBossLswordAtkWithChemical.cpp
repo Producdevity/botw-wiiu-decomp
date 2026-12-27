@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSiteBossLswordAtkWithChemical.h"
 
+#include <bit>
 #include <cstring>
 
 #include "Game/Actor/Action/actionCommon.h"
@@ -23,6 +24,13 @@ struct PartNameBuf {
     char mData[0x2c]{};
 };
 BOTW_CHECK_SIZE(PartNameBuf, 0x2c);
+
+struct SpawnPackBuf {
+    be<u32> mFlags{};
+    u8 mPack[0xc4]{};
+    be<u32> mVtable{};
+};
+BOTW_CHECK_SIZE(SpawnPackBuf, 0xcc);
 
 void initEmptySafeString(sead::SafeString& str) {
 #if BOTW_GUEST_LAYOUT
@@ -171,6 +179,128 @@ void SiteBossLswordAtkWithChemical::destroy(SiteBossLswordAtkWithChemical* self,
         botw::abi::call<void>(kOperatorDelete, self);
 }
 
+bool SiteBossLswordAtkWithChemical::init_(sead::Heap* heap) {
+    if (!botw::abi::call<bool>(0x023c6a80u, this, heap))
+        return false;
+
+    if (botw::abi::call<u32>(0x0294ba8cu) == 0u) {
+        botw::GuestLocal<SpawnPackBuf> spawn_pack{};
+        spawn_pack->mFlags = 0u;
+        spawn_pack->mVtable = 0x100a173cu;
+        botw::abi::call<void>(0x031f9818u, spawn_pack->mPack);
+
+        s32 mult = botw::abi::call<s32>(0x02485dd8u);
+        if (detail::readGlobal<u32>(0x10487aa4u) == 0u) {
+            detail::writeGlobal<u32>(0x10487aa4u, 1u);
+            detail::writeGlobal<u32>(0x10487aa0u, 0x100a177cu);
+        }
+
+        void* actor = detail::ptrOf(mActor);
+        s32 atk_dmg = 0;
+        s32 min_dmg = 0;
+        const s32 add_dmg = detail::readField<s32>(detail::readPtr(this, 0x18), 0);
+        if (actor != nullptr &&
+            detail::vcallAt<u32>(actor, 0xe8, 0x0c, detail::globalPtr(0x10487aa0u)) != 0u) {
+            const u32 rank = detail::readField<u32>(actor, 0xedc);
+            if ((rank - 4u) < 4u) {
+                mult = 3;
+            } else if ((rank - 8u) < 4u) {
+                mult = 4;
+            }
+        }
+        atk_dmg = static_cast<s32>(*mEmitAttackDamage_s) + add_dmg * mult;
+        min_dmg = static_cast<s32>(*mEmitActorMinDamage_s) + add_dmg * mult;
+
+        botw::GuestLocal<be<s32>> min_dmg_val(min_dmg);
+        botw::GuestLocal<sead::SafeString> key_min(sead::SafeString::fromGuestAddr(0x100a17d8u));
+        botw::abi::call<void>(0x031f9870u, spawn_pack->mPack, min_dmg_val.ptr(), key_min.ptr(), 4u,
+                              0u);
+
+        botw::GuestLocal<be<f32>> scale_time_val{};
+        if (const void* scale_ptr = detail::ptrOf(mScaleTime_s))
+            std::memcpy(scale_time_val.ptr(), scale_ptr, sizeof(f32));
+        botw::GuestLocal<sead::SafeString> key_scale(sead::SafeString::fromGuestAddr(0x100a17f0u));
+        botw::abi::call<void>(0x031f9870u, spawn_pack->mPack, scale_time_val.ptr(), key_scale.ptr(),
+                              4u, 2u);
+
+        botw::GuestLocal<be<s32>> atk_dmg_val(atk_dmg);
+        botw::GuestLocal<sead::SafeString> key_atk(sead::SafeString::fromGuestAddr(0x100a17e4u));
+        botw::abi::call<void>(0x031f9870u, spawn_pack->mPack, atk_dmg_val.ptr(), key_atk.ptr(), 4u,
+                              0u);
+
+        if (detail::readGlobal<u32>(0x104867bcu) == 0u) {
+            detail::writeGlobal<u32>(0x104867bcu, 1u);
+            detail::writeGlobal<u32>(0x104867b8u, 0x100a176cu);
+        }
+
+        void* actor_parts = detail::ptrOf(mActor);
+        if (actor_parts != nullptr &&
+            detail::vcallAt<u32>(actor_parts, 0xe8, 0x0c, detail::globalPtr(0x104867b8u)) != 0u) {
+            const s32 total =
+                static_cast<s32>(static_cast<u32>(static_cast<s32>(*mEmitNum_s)) << 1u);
+            for (s32 i = 0; i < total; ++i) {
+                mEmitPartsName_s.callAssureTermination();
+                botw::GuestLocal<PartNameBuf> part_name{};
+                botw::abi::call<void>(0x023c6418u, part_name.ptr(), detail::globalPtr(0x100a17d0u),
+                                      mEmitPartsName_s.cstr(), i);
+                mEmitActorName_s.callAssureTermination();
+                void* actor_mgr = detail::readGlobalPtr(0x1047c2b8u);
+                void* mgr_heap = detail::readPtr(detail::readGlobalPtr(0x10463f6cu), 0x10);
+                void* spawned =
+                    botw::abi::call<void*>(0x037b5cb8u, actor_mgr, mEmitActorName_s.cstr(),
+                                           mgr_heap, spawn_pack.ptr(), 1u, 0u);
+                if (detail::readGlobal<u32>(0x10485cd8u) == 0u) {
+                    detail::writeGlobal<u32>(0x10485cd8u, 1u);
+                    detail::writeGlobal<u32>(0x10485cdcu, 0x100a171cu);
+                }
+                if (spawned != nullptr &&
+                    detail::vcallAt<u32>(spawned, 0xe8, 0x0c, detail::globalPtr(0x10485cdcu)) !=
+                        0u) {
+                    void* part_mgr = detail::fieldPtr(actor_parts, 0xbf0);
+                    botw::abi::call<void>(0x03126af4u, part_mgr, part_name.ptr(), heap);
+                    botw::abi::call<void>(0x03126e5cu, part_mgr, part_name.ptr(), spawned);
+                }
+            }
+        }
+    }
+
+    if (detail::ptrOf(mBoneHandle) == nullptr) {
+        void* actor = detail::ptrOf(mActor);
+        auto* bone_str = botw::abi::call<sead::SafeString*>(0x02c1961cu);
+        bone_str->callAssureTermination();
+        mBoneHandle = botw::abi::call<void*>(0x037a7f44u, actor, bone_str->cstr(),
+                                             detail::globalPtr(0x100a17fcu));
+    }
+
+    const s32 emit_num_flags = static_cast<s32>(*mEmitNum_s);
+    if (emit_num_flags > 0) {
+        void* alloc_heap = heap;
+        if (alloc_heap == nullptr)
+            alloc_heap = botw::abi::call<void*>(0x030aa1acu, detail::readGlobalPtr(0x1046c8b0u));
+        void* buf =
+            detail::vcallAt<void*>(alloc_heap, 0x0c, 0x34, static_cast<u32>(emit_num_flags), 4u);
+        if (buf != nullptr) {
+            mEmitActiveFlags.mBuffer = static_cast<be<u8>*>(buf);
+            mEmitActiveFlags.mSize = emit_num_flags;
+        }
+    }
+
+    const s32 emit_num_pos = static_cast<s32>(*mEmitNum_s);
+    if (emit_num_pos > 0) {
+        void* alloc_heap = heap;
+        if (alloc_heap == nullptr)
+            alloc_heap = botw::abi::call<void*>(0x030aa1acu, detail::readGlobalPtr(0x1046c8b0u));
+        void* buf =
+            detail::vcallAt<void*>(alloc_heap, 0x0c, 0x34, static_cast<u32>(emit_num_pos * 12), 4u);
+        if (buf != nullptr) {
+            mEmitPositions.mBuffer = static_cast<sead::Vector3f*>(buf);
+            mEmitPositions.mSize = emit_num_pos;
+        }
+    }
+
+    return true;
+}
+
 bool SiteBossLswordAtkWithChemical::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -220,10 +350,98 @@ void SiteBossLswordAtkWithChemical::enter_(ksys::act::ai::InlineParamPack* param
         mEmitPositions.mBuffer[i] = sead::Vector3f::zero();
 }
 
+void SiteBossLswordAtkWithChemical::calc_() {
+    botw::abi::call<void>(0x023c6ea4u, this);
+
+    void* actor = detail::ptrOf(mActor);
+    if (botw::abi::call<u32>(0x02953498u, actor, 0x3bu, 0u, 0u, 0u) != 0u &&
+        botw::abi::call<u32>(0x023c5260u, this) != 0u) {
+        botw::abi::call<void>(0x0359baa8u, detail::ptrOf(mActor), detail::globalPtr(0x100a1838u),
+                              0u);
+    }
+
+    if (detail::readGlobal<u32>(0x10487aa4u) == 0u) {
+        detail::writeGlobal<u32>(0x10487aa4u, 1u);
+        detail::writeGlobal<u32>(0x10487aa0u, 0x100a177cu);
+    }
+
+    void* checked_actor = detail::ptrOf(mActor);
+    if (checked_actor == nullptr ||
+        detail::vcallAt<u32>(checked_actor, 0xe8, 0x0c, detail::globalPtr(0x10487aa0u)) == 0u ||
+        (detail::readField<u32>(checked_actor, 0xf00) & 1u) == 0u) {
+        return;
+    }
+
+    botw::GuestLocal<sead::SafeString> empty_str(sead::SafeString::fromGuestAddr(0x10263a00u));
+    const u32 trigger_hit =
+        botw::abi::call<u32>(0x02953430u, detail::ptrOf(mActor), empty_str.ptr(), 0u, 0u);
+    const f32 rate_init = detail::readGlobal<f32>(0x100a1814u);
+
+    if (trigger_hit != 0u && static_cast<u8>(mIsEmitting) == 0u) {
+        mIsEmitting = 1u;
+        const f32 start_frame = static_cast<f32>(*mEmitStartFrame_s);
+        mEmitTimerCurrent = start_frame;
+        mEmitTimerDuration = start_frame;
+        mEmitTimerRate = rate_init;
+
+        u32 any_active = 0u;
+        const s32 emit_num = static_cast<s32>(*mEmitNum_s);
+        for (s32 i = 0; i < emit_num; ++i) {
+            const u32 ok = botw::abi::call<u32>(0x023c4eccu, this, i);
+            mEmitActiveFlags[static_cast<u32>(i)] = static_cast<u8>(ok);
+            any_active |= ok;
+        }
+        if (any_active != 0u) {
+            botw::abi::call<void>(0x023c5294u, this);
+        }
+    }
+
+    if (static_cast<u8>(mIsEmitting) != 0u) {
+        bool should_play = botw::abi::call<u32>(0x02b628fcu) != 0u;
+        if (!should_play) {
+            const s32 atk_count = botw::abi::call<s32>(0x02c1998cu, detail::ptrOf(mActor));
+            for (s32 i = 0; i < atk_count; ++i) {
+                void* atk_info = botw::abi::call<void*>(0x02c19904u, detail::ptrOf(mActor), i);
+                if (atk_info != nullptr &&
+                    ((detail::readField<u32>(atk_info, 0x18) >> 1u) & 1u) != 0u) {
+                    should_play = true;
+                    break;
+                }
+            }
+        }
+        if (should_play) {
+            mHasPlayedSE = 1u;
+            botw::abi::call<void>(0x023c536cu, this);
+        }
+    }
+
+    botw::abi::call<void>(0x037924b4u, &mEmitTimerCurrent);
+    if (static_cast<f32>(mEmitTimerCurrent) > detail::readGlobal<f32>(0x100a182cu))
+        return;
+
+    if (static_cast<s32>(mEmitCount) < static_cast<s32>(*mEmitNum_s)) {
+        if (static_cast<s32>(*mEmitInterval_s) > 0) {
+            botw::abi::call<void>(0x023c5570u, this);
+            const u32 interval = static_cast<u32>(static_cast<s32>(*mEmitInterval_s));
+            const u64 bits = (static_cast<u64>(0x43300000u) << 32u) | (interval ^ 0x80000000u);
+            const f32 interval_f =
+                static_cast<f32>(std::bit_cast<f64>(bits) - detail::readGlobal<f64>(0x100a1830u));
+            mEmitCount = static_cast<s32>(mEmitCount) + 1;
+            mEmitTimerCurrent = interval_f;
+            mEmitTimerDuration = interval_f;
+            mEmitTimerRate = rate_init;
+        } else {
+            botw::abi::call<void>(0x023c5b8cu, this);
+        }
+    }
+}
+
 BOTW_EXPORT(0x023c4520, &SiteBossLswordAtkWithChemical::construct);
 BOTW_EXPORT(0x023c46f4, &SiteBossLswordAtkWithChemical::destroy);
+BOTW_EXPORT(0x023c49a8, &SiteBossLswordAtkWithChemical::init_);
 BOTW_EXPORT(0x023c6814, &SiteBossLswordAtkWithChemical::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x023c5f48, &SiteBossLswordAtkWithChemical::loadParams_);
 BOTW_EXPORT(0x023c4e04, &SiteBossLswordAtkWithChemical::enter_);
+BOTW_EXPORT(0x023c5bf0, &SiteBossLswordAtkWithChemical::calc_);
 
 } // namespace uking::action

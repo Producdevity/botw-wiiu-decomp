@@ -1,12 +1,41 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPlayerActionClimb.h"
 
+#include <cmath>
+
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
+#include "Game/Actor/Action/actionMath.h"
 
 namespace uking::action {
 
 namespace {
+
+bool safeStringEqual(const sead::SafeString& lhs, const sead::SafeString& rhs) {
+    lhs.callAssureTermination();
+    lhs.callAssureTermination();
+    const char* a = lhs.cstr();
+    rhs.callAssureTermination();
+    const char* b = rhs.cstr();
+    if (a == b)
+        return true;
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    for (u32 i = 0; i < 0x80001u; ++i) {
+        const u8 ca = static_cast<u8>(a[i]);
+        const u8 cb = static_cast<u8>(b[i]);
+        if (ca != cb)
+            return false;
+        if (ca == nul)
+            return true;
+    }
+    return false;
+}
+
+bool isCurrentAS(void* as_list, u32 str_addr) {
+    const auto* cur_as = botw::abi::call<const sead::SafeString*>(0x0370e458u, as_list, 0u, 0u);
+    botw::GuestLocal<sead::SafeString> target(sead::SafeString::fromGuestAddr(str_addr));
+    return safeStringEqual(*cur_as, *target);
+}
 
 void copyVec3Global(void* base, s32 offset, u32 global_addr) {
     detail::writeField<u32>(base, offset + 0x0, detail::readGlobal<u32>(global_addr + 0x0u));
@@ -125,6 +154,101 @@ bool PlayerActionClimb::checkDerivedRuntimeTypeInfo(
 
 bool PlayerActionClimb::init_(sead::Heap* heap) { return true; }
 
+void PlayerActionClimb::calc_() {
+    void* state_78 = detail::fieldPtr(this, 0x78);
+    void* sub80 = detail::readPtr(this, 0x80);
+    detail::writeField<u32>(sub80, 0x34, detail::readField<u32>(sub80, 0x34) | 0x01000000u);
+
+    if (((detail::readField<u32>(detail::readPtr(this, 0x80), 0x34) >> 23) & 1u) != 0u) {
+        detail::setFailed(this);
+        void* sub80_end = detail::readPtr(state_78, 0x08);
+        detail::writeField<u32>(sub80_end, 0x34,
+                                detail::readField<u32>(sub80_end, 0x34) & 0xfeffffffu);
+        return;
+    }
+
+    if (detail::readField<u8>(this, 0x12d) == 0u) {
+        botw::abi::call<void>(0x03343494u, this, state_78);
+        botw::abi::call<void>(0x03344078u, this, state_78);
+        botw::abi::call<void>(0x03344accu, this, state_78);
+        const u32 r_271c = botw::abi::call<u32>(0x0334271cu, this, state_78);
+        const u32 r_31d0 = botw::abi::call<u32>(0x033431d0u, this, state_78, r_271c);
+        botw::abi::call<void>(0x03345410u, this, state_78, r_31d0);
+        botw::abi::call<void>(0x033454ecu, this, state_78);
+        botw::abi::call<void>(0x03346064u, this,
+                              static_cast<u32>(detail::readField<u8>(this, 0x99)));
+        botw::abi::call<void>(0x03346204u, this, state_78);
+        botw::abi::call<void>(0x033477dcu, this, state_78);
+    } else {
+        botw::abi::call<void>(0x03346418u, this, state_78, 1u);
+        bool should_fail = false;
+        if (!(detail::readField<f32>(this, 0x130) < detail::readGlobal<f32>(0x102b3fd8u))) {
+            void* as_list = detail::readPtr(detail::ptrOf(mActor), 0x394);
+            if (isCurrentAS(as_list, 0x102b4184u) || isCurrentAS(as_list, 0x102b418cu) ||
+                isCurrentAS(as_list, 0x102b419cu)) {
+                if (botw::abi::call<u32>(0x0370e3bcu, as_list, 0u, 0u) != 0u)
+                    should_fail = true;
+            }
+        }
+        if (should_fail)
+            detail::setFailed(this);
+    }
+
+    void* sub80_end = detail::readPtr(state_78, 0x08);
+    detail::writeField<u32>(sub80_end, 0x34, detail::readField<u32>(sub80_end, 0x34) & 0xfeffffffu);
+}
+
+void PlayerActionClimb::leave_() {
+    void* actor = detail::ptrOf(mActor);
+    void* ctrl = detail::vcallAt<void*>(actor, 0xe8, 0x40c);
+    void* phys = botw::abi::call<void*>(0x037966a8u, actor);
+    void* ctrl_sub74 = detail::vcallAt<void*>(ctrl, 0x00, 0x74);
+    void* sub68 = detail::readPtr(ctrl_sub74, 0x68);
+    void* sub38 = detail::readPtr(sub68, 0x38);
+
+    detail::writeField<u32>(sub68, 0x34, detail::readField<u32>(sub68, 0x34) | 0x01000000u);
+    botw::GuestLocal<detail::LocalStorage<0x34>> buf50{};
+    botw::abi::call<void>(0x03488a30u, sub38, buf50.ptr());
+
+    const u32 changeable = detail::vcallAt<u32>(this, 0x0c, 0x2c);
+    void* ctrl_sub74_2 = detail::vcallAt<void*>(ctrl, 0x00, 0x74);
+    botw::abi::call<void>(0x0335d628u, ctrl_sub74_2, (changeable ^ 1u) & 0xffu);
+
+    botw::GuestLocal<sead::Vector3f> vec_8c{};
+    botw::abi::call<void>(0x0344a890u, phys, vec_8c.ptr());
+    botw::GuestLocal<be<u32>> flag_90(static_cast<u32>(detail::readField<u8>(this, 0x12d)));
+    botw::abi::call<void>(0x0344a898u, phys, flag_90.ptr());
+    detail::writeField<u32>(phys, 0xe8, detail::readField<u32>(phys, 0xe8) | 8u);
+    if (detail::readField<u8>(this, 0x19c) != 0u)
+        botw::abi::call<void>(0x0344ae90u, phys, vec_8c.ptr());
+
+    botw::abi::call<void>(0x033518e8u, sub68);
+    botw::abi::call<void>(0x0348d10cu, sub38, 0u);
+    botw::abi::call<void>(0x0344e9e0u, phys, 1u);
+
+    botw::GuestLocal<detail::LocalStorage<0x30>> mtx_80{};
+    botw::abi::call<void>(0x0344e6a0u, phys, mtx_80.ptr());
+    botw::GuestLocal<sead::Vector3f> vec_a8{};
+    detail::writeField<u32>(vec_a8.ptr(), 0x0, detail::readField<u32>(mtx_80.ptr(), 0x08));
+    detail::writeField<u32>(vec_a8.ptr(), 0x4, detail::readField<u32>(mtx_80.ptr(), 0x18));
+    detail::writeField<u32>(vec_a8.ptr(), 0x8, detail::readField<u32>(mtx_80.ptr(), 0x28));
+    botw::abi::call<void>(0x0344a29cu, phys, vec_a8.ptr());
+    botw::abi::call<void>(0x0344bafcu, phys);
+    botw::abi::call<void>(0x0344ec48u, phys, detail::globalPtr(0x10549dd0u));
+
+    if (detail::vcallAt<u32>(this, 0x0c, 0x24) != 0u) {
+        botw::GuestLocal<sead::Vector3f> vec_9c{};
+        botw::abi::call<void>(0x0344a890u, phys, vec_9c.ptr());
+        const u32 g_402c = detail::readGlobal<u32>(0x102b402cu);
+        detail::writeField<u32>(vec_9c.ptr(), 0x0, g_402c);
+        detail::writeField<u32>(vec_9c.ptr(), 0x8, g_402c);
+        botw::abi::call<void>(0x0344ae90u, phys, vec_9c.ptr());
+    }
+
+    botw::abi::call<void>(0x03351794u, sub68);
+    botw::abi::call<void>(0x03347c64u, this);
+}
+
 void PlayerActionClimb::loadParams_() {
     getStaticParam(&mLockingAfterJumpCnt_s, "LockingAfterJumpCnt");
     getStaticParam(&mChargeJumpLevel1Frame_s, "ChargeJumpLevel1Frame");
@@ -178,6 +302,8 @@ BOTW_EXPORT(0x03340bf0, &PlayerActionClimb::construct);
 BOTW_EXPORT(0x033489e0, &PlayerActionClimb::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x03348a9c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x03341004, &PlayerActionClimb::init_);
+BOTW_EXPORT(0x033478e0, &PlayerActionClimb::calc_);
+BOTW_EXPORT(0x03347ca0, &PlayerActionClimb::leave_);
 BOTW_EXPORT(0x03347e58, &PlayerActionClimb::loadParams_);
 
 } // namespace uking::action
