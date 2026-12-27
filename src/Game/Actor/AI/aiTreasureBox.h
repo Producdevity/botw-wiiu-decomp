@@ -8,6 +8,8 @@ namespace uking::ai {
 class TreasureBox : public ksys::act::ai::Ai {
   public:
     static TreasureBox* construct(TreasureBox* self, const InitArg* arg);
+    bool init_(sead::Heap* heap);
+    void calc_();
     void loadParams_();
     bool handleMessage_(const ksys::Message& message);
 

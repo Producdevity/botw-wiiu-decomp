@@ -8,6 +8,8 @@ namespace uking::action {
 class PriestBossMove : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
 
@@ -33,6 +35,21 @@ class PriestBossMove : public ksys::act::ai::Action {
     gptr<const be<bool>> mIgnoreMoveDirCoHit_s{};
     sead::SafeString mASName_s{};
     gptr<sead::Vector3f> mMoveTargetPos_d{};
+    be<f32> mSpeed{};
+    be<f32> mRotSpd{};
+    be<f32> mWallHitTimer{};
+    be<f32> mMoveAngCliffTimer{};
+    be<f32> mField78{};
+    be<f32> mField7c{};
+    be<f32> mField80{};
+    be<f32> mField84{};
+    u8 mSub88[0x24]{};
+    sead::Vector3f mPrevPos{};
+    sead::Vector3f mTargetDir{};
+    be<f32> mMaxRotSpd{};
+    u8 mFirstCalc{};
+    u8 mIsWeapon5{};
+    BOTW_PAD(0xca, 0x02);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PriestBossMove, mWeaponIdx_s, 0x10);
@@ -56,8 +73,17 @@ class PriestBossMove : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(PriestBossMove, mIgnoreMoveDirCoHit_s, 0x58);
         BOTW_CHECK_OFFSET(PriestBossMove, mASName_s, 0x5c);
         BOTW_CHECK_OFFSET(PriestBossMove, mMoveTargetPos_d, 0x64);
+        BOTW_CHECK_OFFSET(PriestBossMove, mSpeed, 0x68);
+        BOTW_CHECK_OFFSET(PriestBossMove, mRotSpd, 0x6c);
+        BOTW_CHECK_OFFSET(PriestBossMove, mWallHitTimer, 0x70);
+        BOTW_CHECK_OFFSET(PriestBossMove, mSub88, 0x88);
+        BOTW_CHECK_OFFSET(PriestBossMove, mPrevPos, 0xac);
+        BOTW_CHECK_OFFSET(PriestBossMove, mTargetDir, 0xb8);
+        BOTW_CHECK_OFFSET(PriestBossMove, mMaxRotSpd, 0xc4);
+        BOTW_CHECK_OFFSET(PriestBossMove, mFirstCalc, 0xc8);
+        BOTW_CHECK_OFFSET(PriestBossMove, mIsWeapon5, 0xc9);
     }
 };
-BOTW_CHECK_SIZE(PriestBossMove, 0x68);
+BOTW_CHECK_SIZE(PriestBossMove, 0xcc);
 
 } // namespace uking::action

@@ -8,6 +8,8 @@ namespace uking::ai {
 class SandwormRoot : public ksys::act::ai::Ai {
   public:
     static SandwormRoot* construct(SandwormRoot* self, const InitArg* arg);
+    void calc_();
+    bool handleMessage_(const ksys::Message* message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:

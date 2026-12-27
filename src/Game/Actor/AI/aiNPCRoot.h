@@ -8,7 +8,10 @@ namespace uking::ai {
 class NPCRoot : public ksys::act::ai::Ai {
   public:
     static NPCRoot* construct(NPCRoot* self, const InitArg* arg);
+    bool handleMessage_(const ksys::Message& message);
     void onPreDelete();
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void leave_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

@@ -8,6 +8,9 @@ namespace uking::ai {
 class DragonIceRoot : public ksys::act::ai::Ai {
   public:
     static DragonIceRoot* construct(DragonIceRoot* self, const InitArg* arg);
+    static void destroy(DragonIceRoot* self, u32 flags);
+    bool init_(sead::Heap* heap);
+    void calc_();
     bool reenter_(ksys::act::ai::ActionBase* other);
     void loadParams_();
 

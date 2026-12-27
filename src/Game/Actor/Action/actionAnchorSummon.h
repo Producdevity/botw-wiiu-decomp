@@ -8,7 +8,11 @@ namespace uking::action {
 class AnchorSummon : public ksys::act::ai::Action {
   public:
     static AnchorSummon* construct(AnchorSummon* self, const InitArg* arg);
+    static void destroy(AnchorSummon* self, u32 flags);
 
+    bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();

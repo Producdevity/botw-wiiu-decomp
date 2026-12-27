@@ -9,8 +9,11 @@ class NPCHorseRide : public ksys::act::ai::Ai {
   public:
     static NPCHorseRide* construct(NPCHorseRide* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message* message);
+    void onPreDelete();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
     bool hasPreDeleteCb();

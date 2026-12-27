@@ -7,6 +7,56 @@ namespace uking::ai {
 
 namespace detail = uking::action::detail;
 
+void SiteBossSwordAttackRoot::destroy(SiteBossSwordAttackRoot* self, u32 flags) {
+    if (self == nullptr)
+        return;
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x1015ab58u);
+#endif
+    constexpr uking::actor::RuntimeType kEnemyType{0x104867bcu, 0x104867b8u, 0x1015a5c0u};
+    constexpr uking::actor::RuntimeType kActorType{0x10485cd8u, 0x10485cdcu, 0x1015a590u};
+    void* actor = detail::ptrOf(self->mActor);
+    auto* enemy = uking::actor::dynamicCast<void, kEnemyType>(actor);
+    if (enemy != nullptr && rawPtr(self->mElectricCounterMax_s) != nullptr) {
+        for (s32 i = 0; i < static_cast<s32>(*rawPtr(self->mElectricCounterMax_s)); ++i) {
+            botw::GuestLocal<sead::FixedSafeString<32>> name(sead::SafeString::NoInitTag{});
+            botw::abi::call<void>(0x028e0544u, name.ptr(),
+                                  detail::globalPtr<const char>(0x1015a650u), i);
+            void* link =
+                botw::abi::call<void*>(0x031271f0u, detail::fieldPtr(enemy, 0xbf0), name.ptr());
+            if (botw::abi::call<u32>(0x0378da88u, link) != 0u) {
+                botw::GuestLocal<LocalStorage<0x0c>> ref{};
+                detail::writeField<u8>(ref.ptr(), 0x00, 0u);
+                detail::writeField<u32>(ref.ptr(), 0x04, 0u);
+                detail::writeField<u8>(ref.ptr(), 0x08, 0u);
+                link =
+                    botw::abi::call<void*>(0x031271f0u, detail::fieldPtr(enemy, 0xbf0), name.ptr());
+                if (const s32 id = detail::readField<s32>(link, 0x04); id == -1) {
+                    botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+                } else {
+                    void* mgr = detail::readPtr(link, 0x00);
+                    void* lock = botw::abi::call<void*>(0x0378d87cu, mgr);
+                    const u8 flag = detail::readField<u8>(link, 0x08);
+                    if (void* proc =
+                            botw::abi::call<void*>(0x0378d8dcu, mgr, id, static_cast<u32>(flag));
+                        proc != nullptr) {
+                        void* target = uking::actor::dynamicCast<void, kActorType>(proc);
+                        botw::abi::call<void>(0x031f9dc0u, ref.ptr(), target);
+                    }
+                    if (lock != nullptr)
+                        botw::abi::call<void>(0x030bb69cu, lock);
+                }
+                botw::abi::call<void>(0x030e0984u, ref.ptr(), 0u);
+                botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+            }
+            botw::abi::call<void>(0x03126cb0u, detail::fieldPtr(enemy, 0xbf0), name.ptr());
+        }
+    }
+    botw::abi::call<void>(0x037b7d90u, self, 0u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(0x0308e6d0u, self);
+}
+
 bool SiteBossSwordAttackRoot::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -147,10 +197,138 @@ void SiteBossSwordAttackRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x028de91cu, this);
 }
 
+void SiteBossSwordAttackRoot::calc_() {
+    auto* child = vcallGetCurrentChild();
+    if (child == nullptr) {
+        aiSetFailed(this);
+        return;
+    }
+
+    botw::abi::call<void>(0x028dd9dcu, this);
+    botw::abi::call<void>(0x028df30cu, this);
+
+    using SiteBossType = sead::RuntimeTypeInfo::TypeNode<0x10487aa4u, 0x10487aa0u, 0x1015a5d0u>;
+    if (botw::abi::call<u32>(0x028df40cu, this) != 0u && (static_cast<u16>(mField90) & 4u) == 0u) {
+        mField90 = static_cast<u16>(static_cast<u16>(mField90) | 4u);
+        if (void* boss = dynamicCast<SiteBossType>(rawPtr(mActor), 0xe8u); boss != nullptr) {
+            const u32 repair_time = detail::readField<u32>(rawPtr(mShieldRepairTime_s), 0x00);
+            const u32 val_94c = detail::readGlobal<u32>(0x1015a94cu);
+            detail::writeField<u32>(boss, 0xef8, val_94c);
+            detail::writeField<u32>(boss, 0xef4, repair_time);
+            detail::writeField<u32>(boss, 0xef0, repair_time);
+        }
+    }
+
+    botw::GuestLocal<sead::Vector3f> target_pos{};
+    botw::abi::call<void>(0x028dddacu, this, target_pos.ptr());
+
+    {
+        botw::GuestLocal<sead::SafeString> key_960(sead::SafeString::fromGuestAddr(0x1015a960u));
+        botw::GuestLocal<ksys::act::ai::GhsPmf> pmf(ksys::act::ai::GhsPmf{0, -1, 0x028e0c30u});
+        child->setDynamicParamImpl<0x028e0f80u>(target_pos.ptr(), key_960.ptr(), pmf.ptr());
+    }
+    {
+        botw::GuestLocal<sead::SafeString> key_998(sead::SafeString::fromGuestAddr(0x1015a998u));
+        botw::GuestLocal<ksys::act::ai::GhsPmf> pmf(ksys::act::ai::GhsPmf{0, -1, 0x028e0c30u});
+        child->setDynamicParamImpl<0x028e0f80u>(detail::fieldPtr(this, 0x84), key_998.ptr(),
+                                                pmf.ptr());
+    }
+
+    const auto finishWithBoss = [this, &target_pos]() {
+        if (void* boss = dynamicCast<SiteBossType>(rawPtr(mActor), 0xe8u); boss != nullptr) {
+            botw::abi::call<void>(0x02485fb4u, boss, 0u);
+        }
+        for (u32 i = 0u; i < 3u; ++i) {
+            detail::writeField<u32>(
+                this, static_cast<s32>(0x84u + i * 4u),
+                detail::readField<u32>(target_pos.ptr(), static_cast<s32>(i * 4u)));
+        }
+    };
+
+    if (!aiIsChildFinished(child) && !aiIsChildFailed(child)) {
+        finishWithBoss();
+        return;
+    }
+
+    const bool is_attack_child =
+        aiIsCurrentChildRaw(this, detail::globalPtr<const char>(0x1015a9a8u)) ||
+        aiIsCurrentChildRaw(this, detail::globalPtr<const char>(0x1015a96cu)) ||
+        aiIsCurrentChildRaw(this, detail::globalPtr<const char>(0x1015a97cu));
+
+    if (is_attack_child) {
+        if (aiIsChildFailed(vcallGetCurrentChild()) ||
+            detail::readBool(*rawPtr(mIsCancelAttack_d))) {
+            mField90 = static_cast<u16>(static_cast<u16>(mField90) | 1u);
+            botw::abi::call<void>(0x028df4bcu, this, target_pos.ptr());
+            finishWithBoss();
+            return;
+        }
+        if (aiIsCurrentChildRaw(this, detail::globalPtr<const char>(0x1015a97cu))) {
+            if (void* boss = dynamicCast<SiteBossType>(rawPtr(mActor), 0xe8u);
+                boss != nullptr && (detail::readField<u32>(boss, 0xf00) & (1u << 4)) != 0u) {
+                mField90 = static_cast<u16>(static_cast<u16>(mField90) | 8u);
+            }
+        }
+        botw::abi::call<void>(0x028df4bcu, this, target_pos.ptr());
+        finishWithBoss();
+        return;
+    }
+
+    if (aiIsCurrentChildRaw(this, detail::globalPtr<const char>(0x1015a950u))) {
+        if (void* boss = dynamicCast<SiteBossType>(rawPtr(mActor), 0xe8u); boss != nullptr) {
+            if ((static_cast<u16>(mField90) & 0x80u) != 0u &&
+                static_cast<s32>(mElectricCounter) <
+                    static_cast<s32>(*rawPtr(mElectricCounterMax_s))) {
+                botw::abi::call<void>(0x028de4d4u, this, target_pos.ptr());
+                return;
+            }
+            if ((detail::readField<u16>(boss, 0xea4) & 4u) != 0u) {
+                botw::abi::call<void>(0x028dedc0u, this, target_pos.ptr());
+                return;
+            }
+            if ((detail::readField<u32>(boss, 0xf00) & (1u << 4)) != 0u) {
+                mField90 = static_cast<u16>(static_cast<u16>(mField90) | 8u);
+            }
+        }
+        botw::abi::call<void>(0x028df4bcu, this, target_pos.ptr());
+        finishWithBoss();
+        return;
+    }
+
+    if (aiIsCurrentChildRaw(this, detail::globalPtr<const char>(0x1015a98cu))) {
+        if (void* boss = dynamicCast<SiteBossType>(rawPtr(mActor), 0xe8u);
+            boss != nullptr && (detail::readField<u32>(boss, 0xf00) & (1u << 4)) != 0u) {
+            mField90 = static_cast<u16>(static_cast<u16>(mField90) | 8u);
+        }
+        botw::abi::call<void>(0x028df4bcu, this, target_pos.ptr());
+        finishWithBoss();
+        return;
+    }
+
+    if (!aiIsCurrentChildRaw(this, detail::globalPtr<const char>(0x1015a9b8u)) &&
+        botw::abi::call<u32>(0x028df66cu, this) != 0u) {
+        botw::abi::call<void>(0x028dedc0u, this, target_pos.ptr());
+        mField90 = static_cast<u16>(static_cast<u16>(mField90) & ~1u);
+        finishWithBoss();
+        return;
+    }
+
+    if (detail::readBool(*rawPtr(mIsCancelAttack_d))) {
+        aiSetFailed(this);
+        return;
+    }
+
+    botw::abi::call<void>(0x028de91cu, this);
+    mField90 = static_cast<u16>(static_cast<u16>(mField90) & ~1u);
+    finishWithBoss();
+}
+
+BOTW_EXPORT(0x028dd308, &SiteBossSwordAttackRoot::destroy);
 BOTW_EXPORT(0x028e1114, &SiteBossSwordAttackRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x028dfe50, &SiteBossSwordAttackRoot::leave_);
 BOTW_EXPORT(0x028dff38, &SiteBossSwordAttackRoot::loadParams_);
 BOTW_EXPORT(0x028ddca4, &SiteBossSwordAttackRoot::init_);
 BOTW_EXPORT(0x028df08c, &SiteBossSwordAttackRoot::enter_);
+BOTW_EXPORT(0x028df738, &SiteBossSwordAttackRoot::calc_);
 
 } // namespace uking::ai

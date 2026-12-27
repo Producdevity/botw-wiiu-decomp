@@ -1,10 +1,12 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiNPCHorseRide.h"
 
+#include <bit>
 #include <cmath>
 
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
 
 namespace uking::ai {
 
@@ -53,6 +55,70 @@ BOTW_CHECK_OFFSET(RideActorView, sub390, 0x390);
 BOTW_CHECK_OFFSET(RideActorView, sub4fc, 0x4fc);
 
 using ActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x1012ef6cu>;
+
+struct InlineParamPackStorage {
+    u8 mEntries[0x680]{};
+    be<s32> mCount{};
+};
+BOTW_CHECK_SIZE(InlineParamPackStorage, 0x684);
+
+void clearHorseRideLink(NPCHorseRide* self) {
+    auto* self_ref = rawPtr(fieldAt<gptr<gptr<be<u32>>>>(self, 0x104u));
+    if (self_ref == nullptr)
+        return;
+    auto* target_id = rawPtr(*self_ref);
+    if (target_id == nullptr)
+        return;
+    if (static_cast<u32>(fieldAt<be<u32>>(self, 0xf8u)) != static_cast<u32>(target_id[0]) ||
+        static_cast<u32>(fieldAt<be<u32>>(self, 0xfcu)) != static_cast<u32>(target_id[1])) {
+        return;
+    }
+
+    botw::GuestLocal<be<u32>> msg_id(0x08000076u);
+    botw::abi::call<void>(0x03799f3cu, rawPtr(self->mActor), reinterpret_cast<u8*>(self) + 0xf8u,
+                          msg_id.ptr(), nullptr, 1u);
+    if (void* npc = rawPtr(fieldAt<gptr<void>>(self, 0xb4u))) {
+        fieldAt<be<u32>>(npc, 0xb34u) =
+            static_cast<u32>(fieldAt<be<u32>>(npc, 0xb34u)) & ~0x00040000u;
+    }
+}
+
+void* acquireHorseActorLink(void* actor, HorseLinkHolder* out_link) {
+    out_link->flag0 = 0;
+    out_link->ptr4 = 0;
+    out_link->flag8 = 0;
+
+    auto* owner = virtualCall<HorseLinkOwner*>(actor, 0xe8u, 129);
+    if (static_cast<s32>(owner->handleId) == -1) {
+        botw::abi::call<void>(0x031f9dc0u, out_link, nullptr);
+        return nullptr;
+    }
+
+    void* lock = botw::abi::call<void*>(0x0378d87cu, rawPtr(owner->mgr));
+    void* target =
+        botw::abi::call<void*>(0x0378d8dcu, rawPtr(owner->mgr), static_cast<s32>(owner->handleId),
+                               static_cast<u32>(owner->handleFlag));
+    void* linked = nullptr;
+    if (target != nullptr) {
+        target = dynamicCast<ActorTypeNode>(target, 0xe8u);
+        linked = botw::abi::call<void*>(0x031f9dc0u, out_link, target);
+    }
+    if (lock != nullptr)
+        botw::abi::call<void>(0x030bb69cu, lock);
+    return linked;
+}
+
+void changeChildWithFloat(NPCHorseRide* self, const char* child_name, f32 value) {
+    botw::GuestLocal<InlineParamPackStorage> pack;
+    botw::abi::call<void>(0x0420cbd8u, pack.ptr(), 0x20u, 0x34u, 0x027a42ccu);
+    pack->mCount = 0;
+
+    botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x1012f04cu));
+    reinterpret_cast<ksys::act::ai::InlineParamPack*>(pack.ptr())->addFloat(value, *key, -1);
+    aiChangeChildRaw(self, child_name,
+                     reinterpret_cast<ksys::act::ai::InlineParamPack*>(pack.ptr()));
+    botw::abi::call<void>(0x0420cd64u, pack.ptr(), 0x20u, 0x34u, 0x027a4368u, 0u, 0u);
+}
 
 } // namespace
 
@@ -104,6 +170,104 @@ NPCHorseRide* NPCHorseRide::construct(NPCHorseRide* self, const InitArg* arg) {
     (void)arg;
     return self;
 #endif
+}
+
+void NPCHorseRide::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x032dd830u, this, params);
+
+    const u32 val_f030 = static_cast<u32>(botw::global_at<be<u32>, 0x1012f030u>());
+    const u32 val_efdc = static_cast<u32>(botw::global_at<be<u32>, 0x1012efdcu>());
+    const f32 val_efdc_f = static_cast<f32>(botw::global_at<be<f32>, 0x1012efdcu>());
+    const u32 val_f034 = static_cast<u32>(botw::global_at<be<u32>, 0x1012f034u>());
+    fieldAt<be<u32>>(this, 0xd0u) = val_f030;
+    fieldAt<be<u32>>(this, 0xd4u) = val_f030;
+    fieldAt<be<u32>>(this, 0xd8u) = val_efdc;
+    fieldAt<be<u32>>(this, 0xdcu) = val_f034;
+    fieldAt<be<u32>>(this, 0xe0u) = val_f034;
+    fieldAt<be<u32>>(this, 0xe4u) = val_f030;
+
+    fieldAt<u8>(this, 0xa2u) = 1u;
+    fieldAt<u8>(this, 0xa0u) = 0u;
+    fieldAt<u8>(this, 0xa1u) = 0u;
+    fieldAt<u8>(this, 0xa4u) = 0u;
+    fieldAt<u8>(this, 0xa5u) = 0u;
+    fieldAt<u8>(this, 0xe9u) = 0u;
+    fieldAt<u8>(this, 0xa6u) = 0u;
+
+    botw::abi::call<void>(0x027a10b4u, this);
+
+    void* actor = rawPtr(mActor);
+    if (void* sub404 = rawPtr(fieldAt<gptr<void>>(actor, 0x404u))) {
+        botw::abi::call<void>(0x0370ee34u, rawPtr(fieldAt<gptr<void>>(actor, 0x394u)), 0x37u,
+                              reinterpret_cast<u8*>(sub404) + 0x160u, 0u);
+    }
+
+    if (void* mgr = botw::abi::call<void*>(0x0294c9c8u, rawPtr(mActor))) {
+        botw::GuestLocal<HorseLinkHolder> link{};
+        acquireHorseActorLink(rawPtr(mActor), link.ptr());
+        botw::abi::call<void>(0x027a13bcu, this, rawPtr(fieldAt<gptr<void>>(mgr, 0x1cu)));
+        botw::abi::call<void>(0x031f9d70u, link.ptr(), 2u);
+    }
+
+    if (fieldAt<u8>(this, 0xe8u) != 0u) {
+        if (botw::abi::call<u32>(0x02b40030u, 1u) != 0u) {
+            void* cur_actor = rawPtr(mActor);
+            botw::GuestLocal<sead::Vector3f> pos;
+            fieldAt<be<u32>>(pos.ptr(), 0x0u) = fieldAt<be<u32>>(cur_actor, 0x204u);
+            fieldAt<be<u32>>(pos.ptr(), 0x4u) = fieldAt<be<u32>>(cur_actor, 0x214u);
+            fieldAt<be<u32>>(pos.ptr(), 0x8u) = fieldAt<be<u32>>(cur_actor, 0x224u);
+
+            const f32 dx = pos->x - static_cast<f32>(fieldAt<be<f32>>(this, 0xecu));
+            const f32 dz = pos->z - static_cast<f32>(fieldAt<be<f32>>(this, 0xf4u));
+            const f32 dist_sq = std::fmaf(dx, dx, dz * dz);
+            f32 dist{};
+            if (dist_sq > val_efdc_f) {
+                const f32 half = static_cast<f32>(botw::global_at<be<f32>, 0x1012f038u>());
+                const f32 three = static_cast<f32>(botw::global_at<be<f32>, 0x1012f03cu>());
+                const f32 est = static_cast<f32>(1.0 / std::sqrt(static_cast<f64>(dist_sq)));
+                const f32 inv = -std::fmaf(est * est, dist_sq, -three) * (est * half);
+                dist = inv * dist_sq;
+            } else {
+                dist = val_efdc_f * dist_sq;
+            }
+            if (dist > static_cast<f32>(botw::global_at<be<f32>, 0x1012f040u>())) {
+                botw::abi::call<void>(0x027a1704u, this);
+                return;
+            }
+
+            botw::GuestLocal<HorseLinkHolder> link{};
+            void* linked = acquireHorseActorLink(rawPtr(mActor), link.ptr());
+            if (linked != nullptr) {
+                botw::GuestLocal<be<u32>> msg_id(0x03800007u);
+                void* dst = botw::abi::call<void*>(0x030e0414u, link.ptr());
+                botw::abi::call<void>(0x03799f3cu, rawPtr(mActor), dst, msg_id.ptr(), nullptr, 1u);
+            }
+            changeChildWithFloat(this, rodataStr<0x1012f058u>(""), val_efdc_f);
+            botw::abi::call<void>(0x031f9d70u, link.ptr(), 2u);
+            return;
+        }
+        fieldAt<u8>(this, 0xe8u) = 0u;
+        clearHorseRideLink(this);
+        return;
+    }
+
+    auto* cur_actor = reinterpret_cast<const RideActorView*>(rawPtr(mActor));
+    if ((static_cast<u16>(rawPtr(cur_actor->sub390)->flagsD0) & 0x80u) != 0u) {
+        void* global_mgr = rawPtr(botw::global_at<gptr<void>, 0x1046d6d8u>());
+        void* sub14 =
+            global_mgr != nullptr ? rawPtr(fieldAt<gptr<void>>(global_mgr, 0x14u)) : nullptr;
+        const u32 raw_val = static_cast<u32>(fieldAt<be<u32>>(sub14, 0x3bcu));
+        const u64 bits = (static_cast<u64>(0x43300000u) << 32) | (raw_val ^ 0x80000000u);
+        const f32 val = static_cast<f32>(std::bit_cast<f64>(bits) -
+                                         static_cast<f64>(botw::global_at<be<f64>, 0x1012f000u>()));
+        fieldAt<be<f32>>(this, 0xd0u) = val;
+        fieldAt<be<f32>>(this, 0xd4u) = val;
+        fieldAt<be<u32>>(this, 0xd8u) = val_f030;
+        changeChildWithFloat(this, rodataStr<0x1012f044u>(""), val_efdc_f);
+        return;
+    }
+
+    vcallSelf<void, 0x124u>(this);
 }
 
 void NPCHorseRide::leave_() {
@@ -168,6 +332,112 @@ void NPCHorseRide::loadParams_() {
     getAITreeVariable(&mEventBindUnit_a, "EventBindUnit");
 }
 
+bool NPCHorseRide::handleMessage_(const ksys::Message* message) {
+    if (message == nullptr)
+        return false;
+
+    if (msgType(*message) == 0x08000075u) {
+        bool ok = false;
+        if (botw::abi::call<u32>(0x02b40030u, 1u) != 0u) {
+            botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x1012f118u));
+            if (botw::abi::call<u32>(kAiIsCurrentChild, this, key.ptr()) != 0u)
+                ok = true;
+        }
+        if (!ok)
+            return false;
+
+        void* data = msgData(*message);
+        if (data == nullptr)
+            return false;
+
+        fieldAt<u8>(this, 0xe8u) = 1u;
+        const auto* sender = static_cast<const be<u32>*>(msgSender(*message));
+        fieldAt<be<u32>>(this, 0xf8u) = sender[0];
+        fieldAt<be<u32>>(this, 0xfcu) = sender[1];
+        fieldAt<be<u32>>(this, 0x100u) = sender[2];
+        fieldAt<be<u32>>(this, 0x104u) = sender[3];
+
+        if (void* npc = rawPtr(fieldAt<gptr<void>>(this, 0xb4u))) {
+            fieldAt<be<u32>>(npc, 0xb34u) =
+                static_cast<u32>(fieldAt<be<u32>>(npc, 0xb34u)) | 0x00040000u;
+        }
+
+        const u32 pos_x = static_cast<u32>(fieldAt<be<u32>>(data, 0x0cu));
+        const u32 pos_y = static_cast<u32>(fieldAt<be<u32>>(data, 0x1cu));
+        const u32 pos_z = static_cast<u32>(fieldAt<be<u32>>(data, 0x2cu));
+        fieldAt<be<u32>>(this, 0xecu) = pos_x;
+        fieldAt<be<u32>>(this, 0x148u) = pos_y;
+        fieldAt<be<u32>>(this, 0x14cu) = pos_z;
+        fieldAt<be<u32>>(this, 0xf0u) = pos_y;
+        fieldAt<be<u32>>(this, 0xf4u) = pos_z;
+        fieldAt<be<u32>>(this, 0x144u) = pos_x;
+
+        const u32 front_x = static_cast<u32>(fieldAt<be<u32>>(data, 0x08u));
+        const u32 front_y = static_cast<u32>(fieldAt<be<u32>>(data, 0x18u));
+        const u32 front_z = static_cast<u32>(fieldAt<be<u32>>(data, 0x28u));
+        fieldAt<u8>(this, 0xe9u) = 1u;
+        fieldAt<be<u32>>(this, 0x194u) = front_z;
+        fieldAt<be<u32>>(this, 0x190u) = front_y;
+        fieldAt<be<u32>>(this, 0x18cu) = front_x;
+        return true;
+    }
+
+    if (msgType(*message) == 0x03800023u) {
+        fieldAt<u8>(this, 0xa5u) = 1u;
+        return true;
+    }
+    if (msgType(*message) == 0x03800024u) {
+        fieldAt<u8>(this, 0xa6u) = 1u;
+        return true;
+    }
+    if (msgType(*message) == 0x03800027u) {
+        fieldAt<u8>(this, 0xa4u) = 1u;
+        return true;
+    }
+    if (msgType(*message) != 0x03800028u)
+        return false;
+
+    botw::GuestLocal<HorseLinkHolder> link{};
+    fieldAt<u8>(this, 0xa4u) = 0u;
+    acquireHorseActorLink(rawPtr(mActor), link.ptr());
+
+    if (fieldAt<u8>(this, 0xe8u) != 0u) {
+        if (botw::abi::call<u32>(0x02b40030u, 1u) != 0u) {
+            fieldAt<u8>(this, 0xe9u) = 1u;
+            botw::abi::call<void>(0x031f9d70u, link.ptr(), 2u);
+            return true;
+        }
+        fieldAt<u8>(this, 0xe8u) = 0u;
+        clearHorseRideLink(this);
+        botw::abi::call<void>(0x031f9d70u, link.ptr(), 2u);
+        return true;
+    }
+
+    void* mgr = botw::abi::call<void*>(0x0294c9c8u, rawPtr(mActor));
+    if (mgr == nullptr) {
+        botw::abi::call<void>(0x031f9d70u, link.ptr(), 2u);
+        return false;
+    }
+
+    void* actor = rawPtr(mActor);
+    botw::GuestLocal<sead::Vector3f> pos;
+    fieldAt<be<u32>>(pos.ptr(), 0x0u) = fieldAt<be<u32>>(actor, 0x204u);
+    fieldAt<be<u32>>(pos.ptr(), 0x4u) = fieldAt<be<u32>>(actor, 0x214u);
+    fieldAt<be<u32>>(pos.ptr(), 0x8u) = fieldAt<be<u32>>(actor, 0x224u);
+
+    const s8 flag52 = fieldAt<s8>(mgr, 0x52u);
+    botw::abi::call<void>(0x033aa248u, mgr, pos.ptr(), static_cast<s32>(flag52));
+    void* sub20 = botw::abi::call<void*>(0x033a6198u, reinterpret_cast<u8*>(mgr) + 0x20u);
+    botw::abi::call<void>(0x027a1540u, this, sub20, 0u, 1u);
+    botw::abi::call<void>(0x031f9d70u, link.ptr(), 2u);
+    return true;
+}
+
+void NPCHorseRide::onPreDelete() {
+    vcallSelf<void, 0x114u>(this);
+    clearHorseRideLink(this);
+}
+
 bool NPCHorseRide::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048ce5cu, 0x1048ce58u, 0x1012efccu>,
@@ -180,8 +450,11 @@ bool NPCHorseRide::hasPreDeleteCb() { return true; }
 
 BOTW_EXPORT(0x027a0ce0, &NPCHorseRide::construct);
 BOTW_EXPORT(0x027a0fe8, &NPCHorseRide::init_);
+BOTW_EXPORT(0x027a1928, &NPCHorseRide::enter_);
 BOTW_EXPORT(0x027a38ac, &NPCHorseRide::leave_);
 BOTW_EXPORT(0x027a3a7c, &NPCHorseRide::loadParams_);
+BOTW_EXPORT(0x027a3b30, &NPCHorseRide::handleMessage_);
+BOTW_EXPORT(0x027a40a4, &NPCHorseRide::onPreDelete);
 BOTW_EXPORT(0x027a455c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x027a461c, &NPCHorseRide::checkDerivedRuntimeTypeInfo);
 

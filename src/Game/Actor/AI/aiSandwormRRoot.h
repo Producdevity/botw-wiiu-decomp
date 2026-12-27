@@ -9,6 +9,8 @@ class SandwormRRoot : public ksys::act::ai::Ai {
   public:
     static SandwormRRoot* construct(SandwormRRoot* self, const InitArg* arg);
     void loadParams_();
+    void calc_();
+    bool handleMessage_(const ksys::Message& message);
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

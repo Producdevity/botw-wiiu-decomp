@@ -34,6 +34,12 @@ void initFixedString32(FixedString32* str) {
     str->vtable = 0x1001e0a0u;
 }
 
+void* resolveHeap(sead::Heap* heap) {
+    if (heap != nullptr)
+        return heap;
+    return botw::abi::call<void*>(0x030aa1acu, detail::readGlobalPtr(0x1046c8b0u));
+}
+
 } // namespace
 
 AssassinBossIronBallAttack* AssassinBossIronBallAttack::construct(AssassinBossIronBallAttack* self,
@@ -124,8 +130,214 @@ void AssassinBossIronBallAttack::enter_(ksys::act::ai::InlineParamPack* params) 
     botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x100ce764u), params);
 }
 
+bool AssassinBossIronBallAttack::init_(sead::Heap* heap) {
+    s32 iron_ball_num = detail::readField<s32>(detail::ptrOf(mIronBallNum_s), 0x0);
+    if (iron_ball_num > 0) {
+        void* alloc_heap = resolveHeap(heap);
+        void* buf = detail::vcallAt<void*>(alloc_heap, 0x0c, 0x34,
+                                           static_cast<u32>(iron_ball_num) * 0x5cu, 4u);
+        if (buf != nullptr) {
+            const s32 count = iron_ball_num > 0 ? iron_ball_num : 1;
+            for (s32 i = 0; i < count; ++i) {
+                void* elem = detail::fieldPtr(buf, i * 0x5c);
+                detail::writeField<u32>(elem, 0x00, 0u);
+                detail::writeField<u8>(elem, 0x08, 0u);
+                detail::writeField<u32>(elem, 0x0c, 0x1001e0e8u);
+                detail::writeField<u32>(elem, 0x04, 0x08000037u);
+                detail::writeField<u32>(elem, 0x0c, 0x1001e100u);
+
+                void* sub = detail::fieldPtr(elem, 0x10);
+                botw::abi::call<void>(0x0378dca0u, detail::fieldPtr(sub, 0x00));
+                botw::abi::call<void>(0x0378dca0u, detail::fieldPtr(sub, 0x0c));
+                detail::writeField<u32>(sub, 0x18, detail::readGlobal<u32>(0x10549dd0u));
+                detail::writeField<u32>(sub, 0x1c, detail::readGlobal<u32>(0x10549dd4u));
+                detail::writeField<u32>(sub, 0x20, detail::readGlobal<u32>(0x10549dd8u));
+                detail::writeField<u32>(sub, 0x40, 0u);
+                detail::writeField<u32>(sub, 0x44, 0u);
+                detail::writeField<u32>(sub, 0x3c, 0u);
+                detail::writeField<u32>(sub, 0x48, 0u);
+            }
+            mIronBalls.mSize = iron_ball_num;
+            mIronBalls.mBuffer = static_cast<IronBallSlot*>(buf);
+        }
+    }
+    if (detail::ptrOf(mIronBalls.mBuffer) == nullptr)
+        return false;
+
+    iron_ball_num = detail::readField<s32>(detail::ptrOf(mIronBallNum_s), 0x0);
+    if (iron_ball_num > 0) {
+        void* alloc_heap = resolveHeap(heap);
+        void* buf =
+            detail::vcallAt<void*>(alloc_heap, 0x0c, 0x34, static_cast<u32>(iron_ball_num), 4u);
+        if (buf != nullptr) {
+            mSpawnedFlags.mSize = iron_ball_num;
+            mSpawnedFlags.mBuffer = static_cast<be<u8>*>(buf);
+        }
+    }
+    if (detail::ptrOf(mSpawnedFlags.mBuffer) == nullptr)
+        return false;
+
+    void* actor = detail::ptrOf(mActor);
+    if (isAssassinBossActor(actor)) {
+        botw::GuestLocal<FixedString32> name;
+        initFixedString32(&*name);
+
+        for (s32 i = 0; i < detail::readField<s32>(detail::ptrOf(mIronBallNum_s), 0x0); ++i) {
+            detail::vcallAt<void>(detail::fieldPtr(this, 0x18), 0x4, 0x1c);
+            botw::abi::call<void>(0x030b0e10u, &*name, detail::globalPtr(0x1001e160u),
+                                  detail::readPtr(this, 0x18), i);
+            botw::abi::call<u32>(0x03126af4u, detail::fieldPtr(actor, 0xbf0), &*name, heap);
+        }
+    }
+
+    for (s32 i = 0; i < detail::readField<s32>(detail::ptrOf(mIronBallNum_s), 0x0); ++i) {
+        IronBallSlot& slot = mIronBalls[static_cast<u32>(i)];
+#if BOTW_GUEST_LAYOUT
+        detail::writeField<u32>(&slot, 0x0, mActor.raw() + 0x3d4u);
+#else
+        detail::writeField<u32>(&slot, 0x0, 0x3d4u);
+#endif
+    }
+    return true;
+}
+
+void AssassinBossIronBallAttack::enterImpl_(ksys::act::ai::InlineParamPack*) {
+    mField30 = 0u;
+    mFlags.set(Flag_Changeable);
+    const s32 count = static_cast<s32>(mSpawnedFlags.mSize);
+    for (s32 i = 0; i < count; ++i)
+        detail::writeField<u8>(detail::ptrOf(mSpawnedFlags.mBuffer), i, 0u);
+}
+
+void AssassinBossIronBallAttack::calc_() {
+    botw::GuestLocal<sead::SafeString> key;
+    detail::writeField<u32>(&*key, 0x0, detail::readGlobal<u32>(0x1001e048u));
+    detail::writeField<u32>(&*key, 0x4, detail::readGlobal<u32>(0x1001e04cu));
+
+    void* as_ctrl = detail::readPtr(detail::ptrOf(mActor), 0x394);
+    if (botw::abi::call<u32>(0x0370f324u, as_ctrl, 0x47u, 0u, 0u, 0u, key.ptr(), 1u) == 0u)
+        return;
+
+    void* actor = detail::ptrOf(mActor);
+    if (!isAssassinBossActor(actor))
+        return;
+
+    botw::GuestLocal<FixedString32> name;
+    initFixedString32(&*name);
+
+    s32 iron_ball_num = detail::readField<s32>(detail::ptrOf(mIronBallNum_s), 0x0);
+    f32 min_dist = detail::readGlobal<f32>(0x1001e168u);
+    s32 best_idx = -1;
+    void* link_target = nullptr;
+
+    if (iron_ball_num <= 0) {
+        detail::vcallAt<void>(detail::fieldPtr(this, 0x18), 0x4, 0x1c);
+        botw::abi::call<void>(0x030b0e10u, &*name, detail::globalPtr(0x1001e16cu),
+                              detail::readPtr(this, 0x18), -1);
+        link_target = botw::abi::call<void*>(0x031271f0u, detail::fieldPtr(actor, 0xbf0), &*name);
+    } else {
+        for (s32 i = 0; i < iron_ball_num; ++i) {
+            if (static_cast<u8>(mSpawnedFlags[static_cast<u32>(i)]) == 0u) {
+                detail::vcallAt<void>(detail::fieldPtr(this, 0x18), 0x4, 0x1c);
+                botw::abi::call<void>(0x030b0e10u, &*name, detail::globalPtr(0x1001e16cu),
+                                      detail::readPtr(this, 0x18), i);
+                void* link_info =
+                    botw::abi::call<void*>(0x031271f0u, detail::fieldPtr(actor, 0xbf0), &*name);
+
+                botw::GuestLocal<detail::LocalStorage<0x0c>> actor_ref;
+                detail::writeField<u8>(actor_ref.ptr(), 0x0, 0u);
+                detail::writeField<u32>(actor_ref.ptr(), 0x4, 0u);
+                detail::writeField<u8>(actor_ref.ptr(), 0x8, 0u);
+
+                const s32 link_id = detail::readField<s32>(link_info, 0x4);
+                if (link_id == -1) {
+                    botw::abi::call<void>(0x031f9dc0u, actor_ref.ptr(), 0u);
+                } else {
+                    void* link_mgr = detail::readPtr(link_info, 0x0);
+                    void* handle = botw::abi::call<void*>(0x0378d87cu, link_mgr);
+                    void* target = botw::abi::call<void*>(0x0378d8dcu, link_mgr, link_id,
+                                                          detail::readField<u8>(link_info, 0x8));
+                    if (target != nullptr) {
+                        if (detail::readGlobal<u32>(0x10485cd8u) == 0u) {
+                            detail::writeGlobal<u32>(0x10485cd8u, 1u);
+                            detail::writeGlobal<u32>(0x10485cdcu, 0x1001e0d8u);
+                        }
+                        if (detail::vcallAt<u32>(target, 0xe8, 0x0c,
+                                                 detail::globalPtr(0x10485cdcu)) == 0u) {
+                            target = nullptr;
+                        }
+                        botw::abi::call<void>(0x031f9dc0u, actor_ref.ptr(), target);
+                    }
+                    if (handle != nullptr)
+                        botw::abi::call<void>(0x030bb69cu, handle);
+                }
+
+                void* mtx = botw::abi::call<void*>(0x030e3a9cu, actor_ref.ptr());
+                botw::GuestLocal<sead::Vector3f> pos;
+                detail::writeField<u32>(pos.ptr(), 0x0, detail::readField<u32>(mtx, 0x0c));
+                detail::writeField<u32>(pos.ptr(), 0x4, detail::readField<u32>(mtx, 0x1c));
+                detail::writeField<u32>(pos.ptr(), 0x8, detail::readField<u32>(mtx, 0x2c));
+                const f32 dist =
+                    botw::abi::call<f32>(0x03c6fd44u, pos.ptr(), detail::fieldPtr(actor, 0x850));
+                if (min_dist > dist) {
+                    min_dist = dist;
+                    best_idx = i;
+                }
+                botw::abi::call<void>(0x031f9d70u, actor_ref.ptr(), 2u);
+            }
+            iron_ball_num = detail::readField<s32>(detail::ptrOf(mIronBallNum_s), 0x0);
+        }
+        detail::vcallAt<void>(detail::fieldPtr(this, 0x18), 0x4, 0x1c);
+        botw::abi::call<void>(0x030b0e10u, &*name, detail::globalPtr(0x1001e16cu),
+                              detail::readPtr(this, 0x18), best_idx);
+        link_target = botw::abi::call<void*>(0x031271f0u, detail::fieldPtr(actor, 0xbf0), &*name);
+    }
+
+    botw::GuestLocal<sead::Vector3f> vec_a;
+    botw::GuestLocal<sead::Vector3f> vec_b;
+    detail::vcallAt<void>(this, 0x0c, 0x104, vec_a.ptr());
+    detail::vcallAt<void>(this, 0x0c, 0x10c, vec_b.ptr());
+
+    void* base_actor = detail::ptrOf(mActor);
+    const u32 pos_x = detail::readField<u32>(base_actor, 0x204);
+    const u32 pos_y = detail::readField<u32>(base_actor, 0x214);
+    const u32 pos_z = detail::readField<u32>(base_actor, 0x224);
+    const u32 attack_type = detail::readField<u32>(detail::ptrOf(mAttackType_s), 0x0);
+
+    IronBallSlot& slot = mIronBalls[static_cast<u32>(best_idx)];
+    while (detail::readField<u32>(&slot, 0x58) == 1u) {
+    }
+    while (detail::readField<u32>(&slot, 0x58) != 0u) {
+    }
+    detail::writeField<u32>(&slot, 0x58, 1u);
+
+    botw::abi::call<void>(0x0378dce8u, detail::fieldPtr(&slot, 0x10), base_actor, 0u);
+    botw::abi::call<void>(0x0378dc60u, detail::fieldPtr(&slot, 0x1c),
+                          detail::fieldPtr(actor, 0x844));
+
+    detail::writeField<u32>(&slot, 0x4c, 0u);
+    detail::writeField<u32>(&slot, 0x28, pos_x);
+    detail::writeField<u32>(&slot, 0x2c, pos_y);
+    detail::writeField<u32>(&slot, 0x30, pos_z);
+    detail::copyWords(detail::fieldPtr(&slot, 0x34), vec_a.ptr(), 3u);
+    detail::writeField<u32>(&slot, 0x50, attack_type);
+    detail::copyWords(detail::fieldPtr(&slot, 0x40), vec_b.ptr(), 3u);
+    detail::writeField<u32>(&slot, 0x54, 0u);
+
+    botw::abi::call<void>(0x02022594u);
+
+    while (detail::readField<u32>(&slot, 0x58) != 1u) {
+    }
+    detail::writeField<u32>(&slot, 0x58, 0u);
+
+    IronBallSlot& slot_after = mIronBalls[static_cast<u32>(best_idx)];
+    botw::abi::call<u32>(0x02b38a6cu, &slot_after, link_target, 1u);
+    mSpawnedFlags[static_cast<u32>(best_idx)] = 1u;
+}
+
 BOTW_EXPORT(0x020ef940, &AssassinBossIronBallAttack::construct);
 BOTW_EXPORT(0x020efa3c, &AssassinBossIronBallAttack::destroy);
+BOTW_EXPORT(0x020efc48, &AssassinBossIronBallAttack::init_);
 BOTW_EXPORT(0x024f1cb0, &AssassinBossIronBallAttack::enter_);
 BOTW_EXPORT(0x020f0540, &AssassinBossIronBallAttack::loadParams_);
 BOTW_EXPORT(0x020f0ad8, &AssassinBossIronBallAttack::checkDerivedRuntimeTypeInfo);

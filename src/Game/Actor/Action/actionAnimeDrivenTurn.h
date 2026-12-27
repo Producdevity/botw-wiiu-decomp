@@ -8,6 +8,8 @@ namespace uking::action {
 class AnimeDrivenTurn : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
@@ -22,6 +24,11 @@ class AnimeDrivenTurn : public ksys::act::ai::Action {
     sead::SafeString mASKeyName_s{};
     sead::SafeString mTargetBone_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    be<f32> mTimerValue{};
+    be<f32> mTimerPrev{};
+    be<f32> mTimerReset{};
+    u8 mIsReachedFinishAngle{};
+    u8 mPad49[3]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(AnimeDrivenTurn, mAllowChangeableFrame_s, 0x10);
@@ -33,8 +40,12 @@ class AnimeDrivenTurn : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(AnimeDrivenTurn, mASKeyName_s, 0x28);
         BOTW_CHECK_OFFSET(AnimeDrivenTurn, mTargetBone_s, 0x30);
         BOTW_CHECK_OFFSET(AnimeDrivenTurn, mTargetPos_d, 0x38);
+        BOTW_CHECK_OFFSET(AnimeDrivenTurn, mTimerValue, 0x3c);
+        BOTW_CHECK_OFFSET(AnimeDrivenTurn, mTimerPrev, 0x40);
+        BOTW_CHECK_OFFSET(AnimeDrivenTurn, mTimerReset, 0x44);
+        BOTW_CHECK_OFFSET(AnimeDrivenTurn, mIsReachedFinishAngle, 0x48);
     }
 };
-BOTW_CHECK_SIZE(AnimeDrivenTurn, 0x3c);
+BOTW_CHECK_SIZE(AnimeDrivenTurn, 0x4c);
 
 } // namespace uking::action

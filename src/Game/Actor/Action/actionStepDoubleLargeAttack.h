@@ -15,4 +15,7 @@ class StepDoubleLargeAttack : public ksys::act::ai::Action {
 };
 BOTW_CHECK_SIZE(StepDoubleLargeAttack, 0x8c);
 
+void enterStick(ksys::act::ai::Action* self, ksys::act::ai::InlineParamPack* params);
+void calcStick(ksys::act::ai::Action* self);
+
 } // namespace uking::action

@@ -11,4 +11,7 @@ class OptionalWeaponAI : public ksys::act::ai::Ai {
 };
 BOTW_CHECK_SIZE(OptionalWeaponAI, 0x20);
 
+bool initSignalFlowchartRootAI(ksys::act::ai::Ai* self, sead::Heap* heap);
+void destroySignalFlowchartRootAI(ksys::act::ai::Ai* self, u32 flags);
+
 } // namespace uking::ai

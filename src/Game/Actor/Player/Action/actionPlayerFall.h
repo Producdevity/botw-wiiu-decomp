@@ -1,19 +1,20 @@
 // Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "Game/Actor/Player/Action/actionPlayerAction.h"
 
 namespace uking::action {
 
-class PlayerFall : public ksys::act::ai::Action {
+class PlayerFall : public PlayerAction {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     void loadParams_();
 
   protected:
-    u8 mStatePad[0x4]{};
     gptr<const be<f32>> mNoClimbTime_s{};
     gptr<const be<f32>> mNoClimbTimeTired_s{};
     gptr<const be<f32>> mNoDispDisableAppTime_s{};
