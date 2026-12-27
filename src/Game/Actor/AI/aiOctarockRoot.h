@@ -9,8 +9,10 @@ class OctarockRoot : public ksys::act::ai::Ai {
   public:
     static OctarockRoot* construct(OctarockRoot* self, const InitArg* arg);
     static void destroy(OctarockRoot* self, u32 flags);
+    bool init_(sead::Heap* heap);
     void calc_();
     void leave_();
+    bool handleMessage_(const ksys::Message& message);
 
   protected:
     struct OctarockEntry18C {

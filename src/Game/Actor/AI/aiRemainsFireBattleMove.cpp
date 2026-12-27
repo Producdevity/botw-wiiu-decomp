@@ -51,6 +51,83 @@ bool RemainsFireBattleMove::reenter_(ksys::act::ai::ActionBase* other) {
     return true;
 }
 
+void RemainsFireBattleMove::handlePendingChildChange_() {
+    auto* child = aiGetChild(this, static_cast<u16>(mPendingChildIdx));
+    botw::GuestLocal<sead::SafeString> child_name(child->getName());
+    botw::GuestLocal<sead::SafeString> attack_name(sead::SafeString::fromGuestAddr(0x101480fcu));
+    if (child_name->isEqual(*attack_name)) {
+        botw::abi::call<void>(0x0285ce18u, this);
+        return;
+    }
+    botw::GuestLocal<sead::SafeString> wait_name(sead::SafeString::fromGuestAddr(0x10148104u));
+    if (child_name->isEqual(*wait_name)) {
+        botw::abi::call<void>(0x0285cee0u, this);
+        return;
+    }
+    botw::abi::call<void>(0x0285cca4u, this);
+}
+
+void RemainsFireBattleMove::calc_() {
+    bool should_wait = false;
+    {
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x1014810cu));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, key.ptr()) != 0u &&
+            botw::abi::call<u32>(0x0285d0dcu, this) != 0u) {
+            should_wait = true;
+        }
+    }
+    if (should_wait) {
+        botw::abi::call<void>(0x0285cee0u, this);
+        return;
+    }
+
+    void* actor = detail::ptrOf(mActor);
+    ksys::act::ai::ActionBase* child = nullptr;
+    bool child_finished = false;
+    if (botw::abi::call<u32>(0x0339a0d0u, actor) == 0u) {
+        child = vcallGetCurrentChild();
+        child_finished = child->callVirtual<u32>(0x2cu) != 0u;
+    } else {
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x10148114u));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, key.ptr()) != 1u) {
+            botw::abi::call<void>(0x0285ce18u, this);
+            return;
+        }
+        child = vcallGetCurrentChild();
+        child_finished = child->callVirtual<u32>(0x2cu) != 0u;
+    }
+
+    if (child_finished || child->callVirtual<u32>(0x24u) != 0u) {
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x10148114u));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, key.ptr()) != 0u) {
+            botw::abi::call<void>(0x0285cca4u, this);
+            void* actor_cur = detail::ptrOf(mActor);
+            void* comp = detail::readPtr(actor_cur, 0x3b0);
+            detail::writeField<u32>(comp, 0x10, detail::readField<u32>(comp, 0x10) & ~0x40u);
+            if (static_cast<u8>(mFlag50) == 0u) {
+                botw::abi::call<void>(0x0285cb80u, this);
+            }
+            botw::abi::call<void>(0x02957330u, detail::ptrOf(mActor), detail::fieldPtr(this, 0x20),
+                                  0u);
+            return;
+        }
+        botw::GuestLocal<sead::SafeString> key_other(sead::SafeString::fromGuestAddr(0x1014811cu));
+        botw::abi::call<u32>(kAiIsCurrentChild, this, key_other.ptr());
+    }
+
+    botw::GuestLocal<sead::SafeString> key_check(sead::SafeString::fromGuestAddr(0x10148114u));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_check.ptr()) == 0u) {
+        return;
+    }
+
+    ksys::act::ai::ActionBase* cur_child = vcallGetCurrentChild();
+    botw::GuestLocal<sead::Vector3f> pos;
+    botw::abi::call<void>(0x0285cdd4u, pos.ptr(), this);
+    botw::GuestLocal<sead::SafeString> key_pos(sead::SafeString::fromGuestAddr(0x10148124u));
+    botw::GuestLocal<ksys::act::ai::GhsPmf> pmf(ksys::act::ai::GhsPmf{0, -1, 0x0285d5a8u});
+    cur_child->setDynamicParamImpl<0x0285d760u>(pos.ptr(), key_pos.ptr(), pmf.ptr());
+}
+
 bool RemainsFireBattleMove::handleAck_(const ksys::MessageAck& ack) {
     if (botw::abi::call<u32>(0x02b38decu, reinterpret_cast<u8*>(this) + 0x30, &ack) == 0u)
         return false;
@@ -69,6 +146,8 @@ bool RemainsFireBattleMove::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x0285c9a8, &RemainsFireBattleMove::construct);
 BOTW_EXPORT(0x0285cd08, &RemainsFireBattleMove::reenter_);
+BOTW_EXPORT(0x0285cef0, &RemainsFireBattleMove::handlePendingChildChange_);
+BOTW_EXPORT(0x0285d174, &RemainsFireBattleMove::calc_);
 BOTW_EXPORT(0x0285d4ec, &RemainsFireBattleMove::handleAck_);
 BOTW_EXPORT(0x0285d8dc, &aiPostLeave);
 BOTW_EXPORT(0x0285d940, &RemainsFireBattleMove::checkDerivedRuntimeTypeInfo);

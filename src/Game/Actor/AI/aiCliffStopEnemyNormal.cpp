@@ -1,7 +1,13 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiCliffStopEnemyNormal.h"
 
+#include <bit>
+
+#include "Game/Actor/Action/actionCommon.h"
+
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -33,6 +39,109 @@ bool CliffStopEnemyNormal::checkDerivedRuntimeTypeInfo(
 }
 
 bool CliffStopEnemyNormal::init_(sead::Heap* heap) { return true; }
+
+void CliffStopEnemyNormal::calc_() {
+    botw::abi::call<void>(0x0254c448u, this);
+    botw::abi::call<void>(0x0254c780u, this);
+
+    const f32 zero_threshold = detail::readGlobal<f32>(0x100dc6b8u);
+    if (detail::readField<f32>(this, 0x48) > zero_threshold) {
+        botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x48),
+                              detail::readGlobal<f32>(0x100dc7a4u));
+    }
+
+    auto* child = vcallGetCurrentChild();
+    if (detail::vcallAt<u32>(child, 0x0c, 0x2c) != 0u ||
+        detail::vcallAt<u32>(child, 0x0c, 0x24) != 0u) {
+        botw::abi::call<void>(0x0254bfe4u, this);
+        return;
+    }
+
+    if (detail::vcallAt<u32>(child, 0x0c, 0x34) == 0u)
+        return;
+
+    botw::GuestLocal<sead::SafeString> primary_state(sead::SafeString::fromGuestAddr(0x100dc7bcu));
+    if (botw::abi::call<u32>(0x037b82e8u, this, primary_state.ptr()) != 0u) {
+        if (botw::abi::call<u32>(0x0254c9f4u, this) != 0u)
+            return;
+
+        botw::GuestLocal<sead::Vector3f> sound_pos;
+        if (botw::abi::call<u32>(0x0254cb10u, this, sound_pos.ptr()) == 0u) {
+            if (!(detail::readField<f32>(this, 0x48) > zero_threshold))
+                botw::abi::call<void>(0x0254bfe4u, this);
+            return;
+        }
+
+        detail::writeField<u32>(this, 0x40, detail::readField<u32>(sound_pos.ptr(), 0x04));
+        detail::writeField<u32>(this, 0x44, detail::readField<u32>(sound_pos.ptr(), 0x08));
+        detail::writeField<u32>(this, 0x3c, detail::readField<u32>(sound_pos.ptr(), 0x00));
+
+        botw::GuestLocal<sead::SafeString> target_pos_key(
+            sead::SafeString::fromGuestAddr(0x100dc7b0u));
+        botw::GuestLocal<ksys::act::ai::GhsPmf> setter_pmf(
+            ksys::act::ai::GhsPmf{0, -1, 0x0254d674u});
+        child->setDynamicParamImpl<0x0254d834u>(detail::fieldPtr(this, 0x3c), target_pos_key.ptr(),
+                                                setter_pmf.ptr());
+
+        const s32 notice_time = static_cast<s32>(*detail::ptrOf(mNoticeSoundTime_s));
+        detail::writeField<f32>(this, 0x48, static_cast<f32>(notice_time));
+        return;
+    }
+
+    botw::GuestLocal<sead::SafeString> secondary_state(
+        sead::SafeString::fromGuestAddr(0x100dc7a8u));
+    if (botw::abi::call<u32>(0x037b82e8u, this, secondary_state.ptr()) == 0u)
+        return;
+
+    if (static_cast<s8>(detail::readField<u8>(this, 0x13c)) == -1) {
+        void* actor = detail::ptrOf(mActor);
+        botw::GuestLocal<sead::Vector3f> actor_pos;
+        detail::writeField<u32>(actor_pos.ptr(), 0x00, detail::readField<u32>(actor, 0x204));
+        detail::writeField<u32>(actor_pos.ptr(), 0x04, detail::readField<u32>(actor, 0x214));
+        detail::writeField<u32>(actor_pos.ptr(), 0x08, detail::readField<u32>(actor, 0x224));
+
+        void* world_mgr = detail::readGlobalPtr(0x1047c318u);
+        if (botw::abi::call<u32>(0x037c25f0u, world_mgr, actor_pos.ptr(), 0u) != 0u) {
+            void* actor_mtx = detail::ptrOf(mActor);
+            const f32 scale = detail::readGlobal<f32>(0x100dc734u);
+            const f32 neg_up_x =
+                std::bit_cast<f32>(detail::readField<u32>(actor_mtx, 0x1fc) ^ 0x80000000u);
+            const f32 neg_up_y =
+                std::bit_cast<f32>(detail::readField<u32>(actor_mtx, 0x20c) ^ 0x80000000u);
+            const f32 neg_up_z =
+                std::bit_cast<f32>(detail::readField<u32>(actor_mtx, 0x21c) ^ 0x80000000u);
+
+            botw::GuestLocal<sead::Vector3f> ray_dir;
+            ray_dir->x = neg_up_x * scale;
+            ray_dir->y = neg_up_y * scale;
+            ray_dir->z = neg_up_z * scale;
+
+            if (botw::abi::call<u32>(0x02952c2cu, detail::fieldPtr(this, 0x4c), actor_mtx,
+                                     ray_dir.ptr(), 1u) != 0u) {
+                botw::abi::call<void>(0x02953000u, detail::ptrOf(mActor),
+                                      detail::readField<u32>(this, 0x4c),
+                                      detail::readGlobal<f32>(0x100dc738u));
+                *detail::ptrOf(mMimicryMaterial_a) = detail::readField<s32>(this, 0x4c);
+                detail::writeField<u8>(this, 0x13c, 0u);
+            } else {
+                detail::writeField<u8>(this, 0x13c, 1u);
+            }
+        }
+    }
+
+    botw::abi::call<void>(0x02953114u, detail::ptrOf(mActor), 0u);
+    if (botw::abi::call<u32>(0x0254c9f4u, this) != 0u)
+        return;
+
+    botw::GuestLocal<sead::Vector3f> sound_pos;
+    if (botw::abi::call<u32>(0x0254cb10u, this, sound_pos.ptr()) == 0u)
+        return;
+
+    detail::writeField<u32>(this, 0x40, detail::readField<u32>(sound_pos.ptr(), 0x04));
+    detail::writeField<u32>(this, 0x44, detail::readField<u32>(sound_pos.ptr(), 0x08));
+    detail::writeField<u32>(this, 0x3c, detail::readField<u32>(sound_pos.ptr(), 0x00));
+    botw::abi::call<void>(0x0254cc08u, this);
+}
 
 void CliffStopEnemyNormal::leave_() {
     auto* saved_actor = reinterpret_cast<CliffStopActorView*>(rawPtr(mActor));
@@ -84,6 +193,7 @@ void CliffStopEnemyNormal::loadParams_() {
 
 BOTW_EXPORT(0x0254d9c8, &CliffStopEnemyNormal::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x0254bfac, &CliffStopEnemyNormal::init_);
+BOTW_EXPORT(0x0254cce0, &CliffStopEnemyNormal::calc_);
 BOTW_EXPORT(0x0254d1fc, &CliffStopEnemyNormal::leave_);
 BOTW_EXPORT(0x0254d338, &CliffStopEnemyNormal::loadParams_);
 

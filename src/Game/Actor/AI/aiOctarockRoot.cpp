@@ -1,5 +1,8 @@
 #include "Game/Actor/AI/aiOctarockRoot.h"
 
+#include <bit>
+#include <cstring>
+
 #include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
@@ -37,6 +40,48 @@ struct OctarockActorRefLocal {
     u8 mPad9[3]{};
 };
 BOTW_CHECK_SIZE(OctarockActorRefLocal, 0xc);
+
+struct OctarockSpawnParamPack {
+    be<u32> header0{};
+    u8 body[0xc4]{};
+    be<u32> tailC8{};
+};
+BOTW_CHECK_SIZE(OctarockSpawnParamPack, 0xcc);
+
+struct OctarockSpawnVec3 {
+    be<u32> xBits{};
+    be<f32> y{};
+    be<u32> zBits{};
+};
+BOTW_CHECK_SIZE(OctarockSpawnVec3, 0xc);
+
+void acquireGuestSpinLock(void* lock_addr) {
+#if BOTW_GUEST_LAYOUT
+    auto* atomic_word = reinterpret_cast<u32*>(lock_addr);
+    constexpr u32 kBeOne = std::endian::native == std::endian::little ? 0x01000000u : 0x00000001u;
+    u32 expected = 0u;
+    while (!__atomic_compare_exchange_n(atomic_word, &expected, kBeOne, false, __ATOMIC_ACQUIRE,
+                                        __ATOMIC_RELAXED)) {
+        expected = 0u;
+    }
+#else
+    (void)lock_addr;
+#endif
+}
+
+void releaseGuestSpinLock(void* lock_addr) {
+#if BOTW_GUEST_LAYOUT
+    auto* atomic_word = reinterpret_cast<u32*>(lock_addr);
+    constexpr u32 kBeOne = std::endian::native == std::endian::little ? 0x01000000u : 0x00000001u;
+    u32 expected = kBeOne;
+    while (!__atomic_compare_exchange_n(atomic_word, &expected, 0u, false, __ATOMIC_RELEASE,
+                                        __ATOMIC_RELAXED)) {
+        expected = kBeOne;
+    }
+#else
+    (void)lock_addr;
+#endif
+}
 
 u8 guestNullChar() {
 #if BOTW_GUEST_LAYOUT
@@ -168,6 +213,104 @@ void OctarockRoot::destroy(OctarockRoot* self, u32 flags) {
         botw::abi::call<void>(ksys::act::ai::ActionBase::kOperatorDelete, self);
 }
 
+bool OctarockRoot::init_(sead::Heap* heap) {
+    if (botw::abi::call<u32>(0x0295bbb8u, this) == 0u)
+        return false;
+
+    void* link_mgr = virtualCall<void*>(rawPtr(mActor), 0xe8u, 100u);
+    if (!link_mgr)
+        return false;
+
+    botw::abi::call<void>(0x02b437ecu, &mSub1ec);
+
+    botw::GuestLocal<sead::SafeString> wig_key(rodataStr<0x101348bcu>("Wig"));
+    if (botw::abi::call<u32>(0x03126af4u, link_mgr, wig_key.ptr(), heap) != 1u)
+        return false;
+
+    for (s32 i = 0; i < 3; ++i) {
+        if (botw::abi::call<u32>(0x03126af4u, link_mgr, &mItemKeys154[i], heap) == 0u)
+            return false;
+    }
+
+    const u8 nul = guestNullChar();
+    if (static_cast<u8>(*mExtraKey174.cstr()) != nul) {
+        if (botw::abi::call<u32>(0x03126af4u, link_mgr, &mExtraKey174, heap) == 0u)
+            return false;
+    }
+
+    void* actor = rawPtr(mActor);
+    const be<u32> pos_x_bits = fieldAt<be<u32>>(actor, 0x204u);
+    const f32 pos_y = static_cast<f32>(fieldAt<be<f32>>(actor, 0x214u));
+    const be<u32> pos_z_bits = fieldAt<be<u32>>(actor, 0x224u);
+
+    sead::SafeString* wig_name =
+        (static_cast<u8>(*mWigName17C.cstr()) == nul) ? &mDefaultWigName134 : &mWigName17C;
+
+    if (botw::abi::call<u32>(0x0294ba8cu) == 0u && static_cast<u8>(*wig_name->cstr()) != nul &&
+        botw::abi::call<u32>(0x0378af4cu, actor) == 0u) {
+        botw::GuestLocal<sead::Vector3f> rot_vec;
+        botw::abi::call<void>(0x020227f0u, rot_vec.ptr(), reinterpret_cast<u8*>(actor) + 0x1f8u);
+
+        botw::GuestLocal<OctarockSpawnVec3> pos{};
+        pos->xBits = pos_x_bits;
+        pos->y = pos_y + static_cast<f32>(botw::global_at<be<f32>, 0x101348b8u>());
+        pos->zBits = pos_z_bits;
+
+        botw::GuestLocal<OctarockSpawnParamPack> pack{};
+        pack->header0 = 0u;
+        pack->tailC8 = 0x10134840u;
+        botw::abi::call<void>(0x031f9818u, pack->body);
+
+        botw::GuestLocal<sead::SafeString> key_pos(rodataStr<0x101348c0u>("Pos"));
+        botw::abi::call<void>(0x031f9870u, pack->body, pos.ptr(), key_pos.ptr(), 0xcu, 4u);
+
+        botw::GuestLocal<sead::SafeString> key_rot(rodataStr<0x101348c3u>("Rot"));
+        botw::abi::call<void>(0x031f9870u, pack->body, rot_vec.ptr(), key_rot.ptr(), 0xcu, 4u);
+
+        virtualCall<void>(wig_name, 0x4u, 2u);
+        auto* mgr = rawPtr(botw::global_at<gptr<void>, 0x1047c2b8u>());
+        auto* ctx = rawPtr(botw::global_at<gptr<void>, 0x10463f6cu>());
+        void* wig =
+            botw::abi::call<void*>(0x037b5cb8u, mgr, wig_name->cstr(),
+                                   rawPtr(fieldAt<gptr<void>>(ctx, 0x10u)), pack.ptr(), 1u, 0u);
+        if (!wig)
+            return false;
+
+        botw::GuestLocal<sead::SafeString> wig_bind_key(rodataStr<0x101348bcu>("Wig"));
+        botw::abi::call<void>(0x03126e5cu, link_mgr, wig_bind_key.ptr(), wig);
+        botw::abi::call<void>(0x0378af8cu, actor, wig, 0u);
+        auto* wig_view = reinterpret_cast<OctarockActorView*>(wig);
+        wig_view->flags364 = static_cast<u32>(wig_view->flags364) | 0x40000000u;
+        botw::abi::call<void>(0x029517e8u, actor, wig, 0u);
+        botw::abi::call<void>(0x02951a88u, wig);
+    }
+
+    if (botw::abi::call<u32>(0x0294ba8cu) == 0u && static_cast<u8>(*mExtraActor16C.cstr()) != nul &&
+        static_cast<u8>(*mExtraKey174.cstr()) != nul) {
+        botw::GuestLocal<OctarockSpawnParamPack> pack{};
+        pack->header0 = 0u;
+        pack->tailC8 = 0x10134840u;
+        botw::abi::call<void>(0x031f9818u, pack->body);
+
+        botw::GuestLocal<sead::SafeString> key_mtx(rodataStr<0x101348c6u>("Mtx"));
+        botw::abi::call<void>(0x031f9870u, pack->body, reinterpret_cast<u8*>(actor) + 0x1f8u,
+                              key_mtx.ptr(), 0x30u, 7u);
+
+        virtualCall<void>(&mExtraActor16C, 0x4u, 2u);
+        auto* mgr = rawPtr(botw::global_at<gptr<void>, 0x1047c2b8u>());
+        auto* ctx = rawPtr(botw::global_at<gptr<void>, 0x10463f6cu>());
+        void* extra =
+            botw::abi::call<void*>(0x037b5cb8u, mgr, mExtraActor16C.cstr(),
+                                   rawPtr(fieldAt<gptr<void>>(ctx, 0x10u)), pack.ptr(), 1u, 0u);
+        if (extra != nullptr)
+            botw::abi::call<void>(0x03126e5cu, link_mgr, &mExtraKey174, extra);
+    }
+
+    *rawPtr(mVarPtr184) = mSub220;
+    *rawPtr(mVarPtr188) = &mSub1ec;
+    return true;
+}
+
 void OctarockRoot::calc_() {
     botw::abi::call<void>(0x025e75c4u, this);
     auto* saved_actor = rawPtr(mActor);
@@ -244,8 +387,43 @@ void OctarockRoot::leave_() {
     botw::abi::call<void>(0x0295bbc4u, this);
 }
 
+bool OctarockRoot::handleMessage_(const ksys::Message& message) {
+    if (msgType(message) != 0x08000042u)
+        return botw::abi::call<bool>(0x025e85f0u, this, &message);
+
+    void* data = msgData(message);
+    if (data == nullptr)
+        return botw::abi::call<bool>(0x025e85f0u, this, &message);
+
+    void* lock = reinterpret_cast<u8*>(data) + 0xcu;
+    acquireGuestSpinLock(lock);
+    botw::abi::call<void>(0x0378dc60u, reinterpret_cast<u8*>(this) + 0x1ccu, data);
+    botw::abi::call<void>(0x04005140u);
+    releaseGuestSpinLock(lock);
+
+    fieldAt<u8>(this, 0x1c4u) = 1u;
+    const void* sender = msgSender(message);
+    for (u32 i = 0; i < 4u; ++i)
+        fieldAt<be<u32>>(this, 0x1b4u + i * 4u) = fieldAt<be<u32>>(sender, i * 4u);
+
+    botw::abi::call<void>(0x0378dc60u, reinterpret_cast<u8*>(this) + 0x224u,
+                          reinterpret_cast<u8*>(this) + 0x1ccu);
+    fieldAt<u8>(this, 0x1c4u) = 0u;
+    botw::abi::call<void>(0x0378da14u, reinterpret_cast<u8*>(this) + 0x1a8u);
+    virtualCallThis<void>(this, 0x1c8u, 2u, reinterpret_cast<u8*>(this) + 0x1a8u);
+
+    const be<u32> val_a = botw::global_at<be<u32>, 0x101349d4u>();
+    const be<u32> val_b = botw::global_at<be<u32>, 0x101348d4u>();
+    fieldAt<be<u32>>(this, 0x1e4u) = val_a;
+    fieldAt<be<u32>>(this, 0x1e8u) = val_b;
+    fieldAt<u8>(this, 0x1dcu) = 1u;
+    fieldAt<be<u32>>(this, 0x1e0u) = val_a;
+    return true;
+}
+
 BOTW_EXPORT(0x027db490, &OctarockRoot::construct);
 BOTW_EXPORT(0x027db780, &OctarockRoot::destroy);
+BOTW_EXPORT(0x027dba74, &OctarockRoot::init_);
 BOTW_EXPORT(0x027dc600, &OctarockRoot::calc_);
 BOTW_EXPORT(0x027dc82c, &OctarockRoot::leave_);
 BOTW_EXPORT(0x027dd420, &aiHandlePendingChildChange);

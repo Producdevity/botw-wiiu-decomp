@@ -107,6 +107,88 @@ void RemainsWaterChaseBulletRoot::enter_(ksys::act::ai::InlineParamPack* params)
         botw::abi::call<void>(0x02868914u, this);
 }
 
+void RemainsWaterChaseBulletRoot::calc_() {
+    auto* child = vcallGetCurrentChild();
+    if (aiIsChildFinished(child) || aiIsChildFailed(child)) {
+        botw::GuestLocal<sead::SafeString> key_9700(botw::global_ptr_at<const char, 0x10149700u>());
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_9700.ptr()) != 0u) {
+            botw::abi::call<void>(0x02868914u, this);
+            return;
+        }
+
+        bool any_9708_9710 = true;
+        botw::GuestLocal<sead::SafeString> key_9708_a(
+            botw::global_ptr_at<const char, 0x10149708u>());
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_9708_a.ptr()) == 0u) {
+            botw::GuestLocal<sead::SafeString> key_9710_a(
+                botw::global_ptr_at<const char, 0x10149710u>());
+            if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_9710_a.ptr()) == 0u)
+                any_9708_9710 = false;
+        }
+        if (any_9708_9710) {
+            botw::abi::call<void>(0x02868b9cu, this);
+            return;
+        }
+
+        botw::GuestLocal<sead::SafeString> key_9718(botw::global_ptr_at<const char, 0x10149718u>());
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_9718.ptr()) != 0u) {
+            botw::abi::call<void>(0x0378a24cu, rawPtr(mActor), 0u);
+            return;
+        }
+
+        botw::GuestLocal<sead::SafeString> key_9720_a(
+            botw::global_ptr_at<const char, 0x10149720u>());
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_9720_a.ptr()) != 0u) {
+            botw::abi::call<void>(0x02868ca8u, this);
+            return;
+        }
+    }
+
+    bool any_active = true;
+    botw::GuestLocal<sead::SafeString> key_9708_b(botw::global_ptr_at<const char, 0x10149708u>());
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_9708_b.ptr()) == 0u) {
+        botw::GuestLocal<sead::SafeString> key_9710_b(
+            botw::global_ptr_at<const char, 0x10149710u>());
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_9710_b.ptr()) == 0u) {
+            botw::GuestLocal<sead::SafeString> key_9720_b(
+                botw::global_ptr_at<const char, 0x10149720u>());
+            if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_9720_b.ptr()) == 0u)
+                any_active = false;
+        }
+    }
+
+    if (any_active) {
+        if (botw::abi::call<u32>(0x02868cf8u, this) != 0u) {
+            botw::abi::call<void>(0x02868b9cu, this);
+            return;
+        }
+        botw::abi::call<void>(0x02868e78u, this);
+        botw::abi::call<void>(0x02869148u, this);
+        if (static_cast<u8>(mFlag21) != 0u)
+            botw::abi::call<void>(0x02868ca8u, this);
+        if (static_cast<u8>(mFlag23) != 0u) {
+            botw::GuestLocal<sead::SafeString> key_9720_c(
+                botw::global_ptr_at<const char, 0x10149720u>());
+            if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_9720_c.ptr()) == 0u)
+                botw::abi::call<void>(0x0286955cu, this);
+        }
+    }
+
+    botw::GuestLocal<sead::SafeString> key_9708_c(botw::global_ptr_at<const char, 0x10149708u>());
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_9708_c.ptr()) != 0u &&
+        botw::abi::call<u32>(0x02869570u, this) != 0u) {
+        botw::abi::call<void>(0x02868b9cu, this);
+        return;
+    }
+
+    if (static_cast<u8>(mFlag22) != 0u) {
+        botw::GuestLocal<sead::SafeString> key_9710_c(
+            botw::global_ptr_at<const char, 0x10149710u>());
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_9710_c.ptr()) != 0u)
+            botw::abi::call<void>(0x0286987cu, this);
+    }
+}
+
 void RemainsWaterChaseBulletRoot::leave_() { botw::abi::tail_call<void>(0x02868b0cu, this); }
 
 void RemainsWaterChaseBulletRoot::loadParams_() {
@@ -118,10 +200,37 @@ void RemainsWaterChaseBulletRoot::loadParams_() {
     getStaticParam(&mResetASName_s, "ResetASName");
 }
 
+bool RemainsWaterChaseBulletRoot::handleMessage_(const ksys::Message& message) {
+    if (msgType(message) == 0x080000b6u) {
+        botw::abi::call<void>(0x037ad824u, rawPtr(mActor), 0x80u);
+        return true;
+    }
+    if (msgType(message) == 0x080000b7u) {
+        botw::abi::call<void>(0x037afdc0u, rawPtr(mActor), 0x80u);
+        return true;
+    }
+    if (msgType(message) == 0x08000004u) {
+        mFlag21 = 1u;
+        return true;
+    }
+    if (msgType(message) == 0x0800006bu) {
+        mFlag22 = 1u;
+        return true;
+    }
+    if (msgType(message) == 0x03000003u) {
+        botw::abi::call<void>(0x028686e4u, this, 1u);
+    } else if (msgType(message) == 0x03000004u) {
+        botw::abi::call<void>(0x028686e4u, this, 0u);
+    }
+    return false;
+}
+
 BOTW_EXPORT(0x0286a5c8, &RemainsWaterChaseBulletRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02868650, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x028686a4, &RemainsWaterChaseBulletRoot::init_);
 BOTW_EXPORT(0x02868964, &RemainsWaterChaseBulletRoot::enter_);
+BOTW_EXPORT(0x02869be0, &RemainsWaterChaseBulletRoot::calc_);
 BOTW_EXPORT(0x02869f08, &RemainsWaterChaseBulletRoot::leave_);
 BOTW_EXPORT(0x02869f0c, &RemainsWaterChaseBulletRoot::loadParams_);
+BOTW_EXPORT(0x0286a000, &RemainsWaterChaseBulletRoot::handleMessage_);
 } // namespace uking::ai

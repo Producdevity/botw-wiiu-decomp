@@ -8,6 +8,7 @@ namespace uking::action {
 class NpcSwimNavMove : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
   protected:
@@ -27,6 +28,7 @@ class NpcSwimNavMove : public ksys::act::ai::Action {
     sead::SafeString mASName_s{};
     gptr<const sead::Vector3f> mAddCalcStickX_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    BOTW_PAD(0x64, 0x5c);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NpcSwimNavMove, mUpdateTargetPosInterval_s, 0x24);
@@ -46,6 +48,6 @@ class NpcSwimNavMove : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(NpcSwimNavMove, mTargetPos_d, 0x60);
     }
 };
-BOTW_CHECK_SIZE(NpcSwimNavMove, 0x64);
+BOTW_CHECK_SIZE(NpcSwimNavMove, 0xc0);
 
 } // namespace uking::action

@@ -2,6 +2,7 @@
 #include "Game/Actor/Player/Action/actionPlayerParashawlGlide.h"
 
 #include "Game/Actor/Action/actionCommon.h"
+#include <array>
 
 namespace uking::action {
 
@@ -153,6 +154,118 @@ void PlayerParashawlGlide::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+void PlayerParashawlGlide::calc_() {
+    botw::abi::call<void>(0x02cb806cu, this);
+
+    auto* player = reinterpret_cast<ParashawlPlayerView*>(detail::ptrOf(mActor));
+    if (((static_cast<u32>(player->mFlags8e0) >> 23) & 1u) != 0u) {
+        const u32 idx = botw::abi::call<u32>(0x02d95b74u, player);
+        u8* sub_base = detail::vcallAt<u8*>(player, 0xe8, 0x314);
+        if (idx < 6u) {
+            sub_base += idx * 0x10u;
+        }
+        if (botw::abi::call<u32>(0x0378da88u, sub_base) == 0u) {
+            botw::abi::call<void>(0x02d976ecu, detail::ptrOf(mActor));
+            botw::GuestLocal<sead::SafeString> msg_name(
+                reinterpret_cast<const char*>(detail::globalPtr(0x101d4e84u)));
+            botw::abi::call<void>(0x03572ce4u, detail::readGlobalPtr(0x10470628u), msg_name.ptr(),
+                                  detail::ptrOf(player->mSub398));
+            player = reinterpret_cast<ParashawlPlayerView*>(detail::ptrOf(mActor));
+            player->mFlags8e0 = static_cast<u32>(player->mFlags8e0) & ~0x00800000u;
+        }
+    }
+    botw::abi::call<void>(0x02d90a54u, detail::ptrOf(mActor), 0u,
+                          static_cast<f32>(*detail::ptrOf(mEnergyGlide_s)));
+
+    player = reinterpret_cast<ParashawlPlayerView*>(detail::ptrOf(mActor));
+    botw::GuestLocal<sead::SafeString> target_as(
+        reinterpret_cast<const char*>(detail::globalPtr(0x101d4e8cu)));
+    const auto* cur_as = botw::abi::call<const sead::SafeString*>(
+        0x0370e458u, detail::ptrOf(player->mSub394), 0u, 0u);
+    if (safeStringsEqual(cur_as, target_as.ptr())) {
+        const u32 zero_bits = detail::readGlobal<u32>(0x101d4e7cu);
+        detail::writeField<u32>(detail::ptrOf(mActor), 0x12bc, zero_bits);
+        detail::writeField<u32>(detail::ptrOf(mActor), 0x12c0, zero_bits);
+
+        player = reinterpret_cast<ParashawlPlayerView*>(detail::ptrOf(mActor));
+        if (botw::abi::call<u32>(0x0370e3bcu, detail::ptrOf(player->mSub394), 0u, 0u) != 0u) {
+            const f32 blend = detail::readGlobal<f32>(0x101d4e5cu);
+            botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor),
+                                  detail::globalPtr(0x101d4e98u), 1u, blend);
+            mChangeable = 1;
+        } else {
+            botw::GuestLocal<std::array<be<u32>, 2>> as_param{};
+            detail::writeField<u32>(as_param.ptr(), 0x0, detail::readGlobal<u32>(0x101d4de4u));
+            detail::writeField<u32>(as_param.ptr(), 0x4, detail::readGlobal<u32>(0x101d4de8u));
+            if (botw::abi::call<u32>(0x0370f324u, detail::ptrOf(player->mSub394), 2u, 0u, 0u, 0u,
+                                     as_param.ptr(), 1u) == 0u) {
+                detail::writeField<u32>(detail::ptrOf(mActor), 0x1af8,
+                                        detail::readField<u32>(detail::ptrOf(mActor), 0x123c));
+                return;
+            }
+        }
+    }
+
+    player = reinterpret_cast<ParashawlPlayerView*>(detail::ptrOf(mActor));
+    if (static_cast<f32>(player->mTimer12fc) > detail::readGlobal<f32>(0x101d4e80u)) {
+        botw::abi::call<void>(0x037924b4u, &player->mTimer12fc);
+    } else if (botw::abi::call<u32>(0x02d8f970u, player) != 0u) {
+        mNoEnergyFinished = 1;
+    }
+}
+
+void PlayerParashawlGlide::leave_() {
+    botw::abi::call<void>(0x02cb89ecu, this);
+
+    auto* player = reinterpret_cast<ParashawlPlayerView*>(detail::ptrOf(mActor));
+    void* sub_obj = botw::abi::call<void*>(0x0378de50u, player->mSub234c, 0u, 0u);
+    if (detail::readGlobal<u32>(0x10485cd8u) == 0u) {
+        detail::writeGlobal<u32>(0x10485cd8u, 1u);
+        detail::writeGlobal<u32>(0x10485cdcu, 0x101d4e1cu);
+    }
+    if (sub_obj != nullptr &&
+        detail::vcallAt<u32>(sub_obj, 0xe8, 0x0c, detail::globalPtr(0x10485cdcu)) != 0u) {
+        botw::abi::call<void>(0x0378a24cu, sub_obj, 0u);
+    }
+
+    player = reinterpret_cast<ParashawlPlayerView*>(detail::ptrOf(mActor));
+    if (((static_cast<u32>(player->mFlags8e0) >> 23) & 1u) != 0u) {
+        botw::abi::call<void>(0x02d976ecu, player);
+        player = reinterpret_cast<ParashawlPlayerView*>(detail::ptrOf(mActor));
+    }
+
+    const u32 sub1298_res =
+        botw::abi::call<u32>(0x02de42bcu, detail::ptrOf(player->mSub1298), 0xeu);
+    const f32 blend = detail::readGlobal<f32>(0x101d4e5cu);
+    if (sub1298_res != 0u || botw::abi::call<u32>(0x02d82148u, detail::ptrOf(mActor)) != 0u) {
+        botw::abi::call<void>(0x02d4b14cu, detail::ptrOf(mActor), detail::globalPtr(0x101d4eb0u),
+                              0u, blend);
+    }
+
+    const auto* res_700 = detail::vcallAt<const be<s32>*>(detail::ptrOf(mActor), 0xe8, 700);
+    if (res_700 != nullptr && static_cast<s32>(*res_700) < 1) {
+        botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), detail::globalPtr(0x101d4ea8u),
+                              1u, blend);
+    }
+
+    void* comp = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    if (comp != nullptr) {
+        botw::GuestLocal<sead::Vector3f> vel{};
+        botw::abi::call<void>(0x0344a890u, comp, vel.ptr());
+        const f32 max_vy = detail::readGlobal<f32>(0x101d4e7cu);
+        if (static_cast<f32>(vel->y) > max_vy) {
+            botw::GuestLocal<sead::Vector3f> clamped_vel{};
+            detail::writeField<u32>(clamped_vel.ptr(), 0x0, detail::readField<u32>(vel.ptr(), 0x0));
+            clamped_vel->y = max_vy;
+            detail::writeField<u32>(clamped_vel.ptr(), 0x8, detail::readField<u32>(vel.ptr(), 0x8));
+            botw::abi::call<void>(0x0344ae90u, comp, clamped_vel.ptr());
+        }
+    }
+
+    void* cam = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x83c);
+    botw::abi::call<void>(0x0335d74cu, cam);
+}
+
 void PlayerParashawlGlide::loadParams_() {
     botw::abi::call<void>(0x02cb8a48u, this);
     getStaticParam(&mEnergyGlide_s, "EnergyGlide");
@@ -174,6 +287,8 @@ bool PlayerParashawlGlide::isChangeable() const { return static_cast<u8>(mChange
 
 BOTW_EXPORT(0x02cb6c80, &PlayerParashawlGlide::isFinished);
 BOTW_EXPORT(0x02cb6cd8, &PlayerParashawlGlide::enter_);
+BOTW_EXPORT(0x02cb6fe8, &PlayerParashawlGlide::calc_);
+BOTW_EXPORT(0x02cb7308, &PlayerParashawlGlide::leave_);
 BOTW_EXPORT(0x02cb79e4, &PlayerParashawlGlide::isChangeable);
 BOTW_EXPORT(0x02cb74dc, &PlayerParashawlGlide::loadParams_);
 BOTW_EXPORT(0x02cb7810, &PlayerParashawlGlide::checkDerivedRuntimeTypeInfo);

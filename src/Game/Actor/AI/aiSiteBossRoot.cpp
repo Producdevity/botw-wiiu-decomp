@@ -448,6 +448,129 @@ bool SiteBossRoot::init_(sead::Heap* heap) {
     return true;
 }
 
+void SiteBossRoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    if (void* rb = botw::abi::call<void*>(0x037966a8u, rawPtr(mActor))) {
+        botw::GuestLocal<be<s32>> mode(3);
+        botw::abi::call<void>(0x0344a898u, rb, mode.ptr());
+    }
+
+    if (mFlag71 == 0u) {
+        botw::abi::call<void>(0x0339a0c4u, rawPtr(mActor));
+        botw::abi::call<void>(0x0339a1acu, rawPtr(mActor));
+        mFlag71 = 1u;
+    }
+
+    botw::abi::call<void>(0x03078afcu, 1);
+    void* actor = rawPtr(mActor);
+    botw::GuestLocal<sead::Vector3f> pos;
+    std::memcpy(&pos->x, static_cast<const u8*>(actor) + 0x204u, sizeof(u32));
+    std::memcpy(&pos->y, static_cast<const u8*>(actor) + 0x214u, sizeof(u32));
+    std::memcpy(&pos->z, static_cast<const u8*>(actor) + 0x224u, sizeof(u32));
+    botw::abi::call<void>(0x03078ad0u, pos.ptr());
+
+    void* site_boss = dynamicCast<SiteBossTypeNode>(rawPtr(mActor), 0xe8u);
+    const f32 half_hp = botw::global_at<be<f32>, 0x10158054u>();
+
+    if (site_boss != nullptr) {
+        void* p0fc = rawPtr(fieldAt<gptr<void>>(site_boss, 0xfcu));
+        void* p4fc = rawPtr(fieldAt<gptr<void>>(site_boss, 0x4fcu));
+        if (p0fc == nullptr &&
+            (p4fc == nullptr ||
+             ((static_cast<u32>(fieldAt<be<u32>>(p4fc, 0x0u)) >> 17) & 1u) == 0u)) {
+            botw::abi::call<void>(0x024890b8u, site_boss);
+        }
+
+        fieldAt<be<u32>>(site_boss, 0xa18u) = 1u;
+        const s32 below_half = botw::abi::call<s32>(0x02b7a89cu, site_boss, half_hp);
+        u32 flags_f00 = static_cast<u32>(fieldAt<be<u32>>(site_boss, 0xf00u));
+        p0fc = rawPtr(fieldAt<gptr<void>>(site_boss, 0xfcu));
+        p4fc = rawPtr(fieldAt<gptr<void>>(site_boss, 0x4fcu));
+        if (below_half != 0 && p0fc == nullptr &&
+            (p4fc == nullptr ||
+             ((static_cast<u32>(fieldAt<be<u32>>(p4fc, 0x0u)) >> 17) & 1u) == 0u)) {
+            if ((flags_f00 & 0x100u) != 0u)
+                flags_f00 = (flags_f00 & ~0x80u) | 0x200u;
+        }
+        fieldAt<be<u32>>(site_boss, 0xf00u) = flags_f00 & ~0x04000000u;
+
+        if (void* ctrl = virtualCall<void*>(site_boss, 0xe8u, 126u)) {
+            if (fieldAt<gptr<void>>(site_boss, 0xe94u) == nullptr)
+                virtualCall<void>(ctrl, 0x1cu, 10u, 4u, static_cast<u8*>(site_boss) + 0xe8cu);
+        }
+
+        const s32 off_idx = static_cast<s32>(*mOffFlagIndexAtClipping_s);
+        if (off_idx != -1)
+            fieldAt<be<s32>>(site_boss, 0xeecu) = off_idx;
+
+        if (botw::global_at<u8, 0x104633d2u>() != 0u) {
+            fieldAt<be<u32>>(site_boss, 0xf00u) =
+                static_cast<u32>(fieldAt<be<u32>>(site_boss, 0xf00u)) | 0x400u;
+        } else {
+            fieldAt<be<u32>>(site_boss, 0xf00u) =
+                static_cast<u32>(fieldAt<be<u32>>(site_boss, 0xf00u)) & ~0x400u;
+        }
+    }
+
+    mFlag70 = 0u;
+    mFlag72 = 1u;
+    std::memcpy(&mField74, botw::global_ptr_at<u8, 0x10158058u>(), sizeof(mField74));
+    std::memcpy(&mField78, botw::global_ptr_at<u8, 0x10158058u>(), sizeof(mField78));
+    std::memcpy(&mField7c, botw::global_ptr_at<u8, 0x1015805cu>(), sizeof(mField7c));
+    std::memcpy(&mField80, botw::global_ptr_at<u8, 0x1015801cu>(), sizeof(mField80));
+    std::memcpy(&mField84, botw::global_ptr_at<u8, 0x1015801cu>(), sizeof(mField84));
+    std::memcpy(&mField88, botw::global_ptr_at<u8, 0x10158060u>(), sizeof(mField88));
+    mField8c = 0u;
+
+    if (static_cast<u8>(mIsPlayed_DemoFlagName_s.cstr()[0]) != botw::global_at<u8, 0x10263a00u>()) {
+        if (rawPtr(fieldAt<gptr<void>>(rawPtr(mActor), 0x4fcu)) != nullptr &&
+            botw::abi::call<s32>(0x02e1cc84u, &mIsPlayed_DemoFlagName_s, 0) == 0) {
+            aiChangeChildRaw(this, rodataStr<0x10158074u>(""));
+            return;
+        }
+    }
+
+    actor = rawPtr(mActor);
+    const u16 flags_d0 =
+        static_cast<u16>(fieldAt<be<u16>>(rawPtr(fieldAt<gptr<void>>(actor, 0x390u)), 0xd0u));
+    if (((flags_d0 >> 7) & 1u) != 0u) {
+        botw::abi::call<void>(0x02c1a484u, actor);
+        actor = rawPtr(mActor);
+        if (((static_cast<u16>(
+                  fieldAt<be<u16>>(rawPtr(fieldAt<gptr<void>>(actor, 0x390u)), 0xd0u)) >>
+              7) &
+             1u) != 0u) {
+            if (botw::abi::call<s32>(0x02b7a89cu, actor, half_hp) == 0) {
+                if (void* ctrl = rawPtr(fieldAt<gptr<void>>(rawPtr(mActor), 0x394u))) {
+                    botw::GuestLocal<sead::SafeString> key(rodataStr<0x10158064u>(""));
+                    botw::abi::call<void>(0x0370e85cu, ctrl, key.ptr());
+                }
+                aiChangeChildRaw(this, rodataStr<0x10158088u>(""));
+                botw::abi::call<void>(0x02b7580cu, rawPtr(mActor));
+                return;
+            }
+            actor = rawPtr(mActor);
+        }
+    }
+
+    if (rawPtr(fieldAt<gptr<void>>(actor, 0xfcu)) == nullptr) {
+        void* p4fc = rawPtr(fieldAt<gptr<void>>(actor, 0x4fcu));
+        if (p4fc == nullptr ||
+            ((static_cast<u32>(fieldAt<be<u32>>(p4fc, 0x0u)) >> 17) & 1u) == 0u) {
+            if (void* ctrl = rawPtr(fieldAt<gptr<void>>(actor, 0x394u))) {
+                botw::abi::call<void>(0x0370ea10u, ctrl);
+                actor = rawPtr(mActor);
+            }
+        }
+    }
+
+    const auto* count_ptr = virtualCall<const be<s32>*>(actor, 0xe8u, 86u);
+    if (count_ptr == nullptr || static_cast<s32>(*count_ptr) > 0)
+        aiChangeChildRaw(this, rodataStr<0x1015806cu>(""));
+    else
+        aiChangeChildRaw(this, rodataStr<0x101580a4u>(""));
+}
+
 void SiteBossRoot::leave_() {
     void* site_boss = dynamicCast<SiteBossTypeNode>(rawPtr(mActor), 0xE8u);
     if (!site_boss)
@@ -515,6 +638,7 @@ bool SiteBossRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
 bool SiteBossRoot::hasPreDeleteCb() { return true; }
 
 BOTW_EXPORT(0x028c5430, &SiteBossRoot::init_);
+BOTW_EXPORT(0x028c573c, &SiteBossRoot::enter_);
 BOTW_EXPORT(0x028c63c0, &SiteBossRoot::leave_);
 BOTW_EXPORT(0x028c65a8, &SiteBossRoot::loadParams_);
 BOTW_EXPORT(0x028c67bc, &SiteBossRoot::handleMessage_);

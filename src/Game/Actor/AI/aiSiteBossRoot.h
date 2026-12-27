@@ -8,6 +8,7 @@ namespace uking::ai {
 class SiteBossRoot : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
     bool handleMessage_(const ksys::Message& message);
@@ -32,9 +33,17 @@ class SiteBossRoot : public ksys::act::ai::Ai {
     sead::SafeString mAtDownEntryName_s{};
     sead::SafeString mIsPlayed_DemoFlagName_s{};
     sead::SafeString mUniqueNameMessageLabel_m{};
-    u8 mPad70{};
+    u8 mFlag70{};
     u8 mFlag71{};
-    u8 mPad72[2]{};
+    u8 mFlag72{};
+    u8 mPad73{};
+    be<f32> mField74{};
+    be<f32> mField78{};
+    be<f32> mField7c{};
+    be<f32> mField80{};
+    be<f32> mField84{};
+    be<f32> mField88{};
+    be<u32> mField8c{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossRoot, mOffFlagIndexAtClipping_s, 0x20);
@@ -52,9 +61,13 @@ class SiteBossRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(SiteBossRoot, mAtDownEntryName_s, 0x58);
         BOTW_CHECK_OFFSET(SiteBossRoot, mIsPlayed_DemoFlagName_s, 0x60);
         BOTW_CHECK_OFFSET(SiteBossRoot, mUniqueNameMessageLabel_m, 0x68);
+        BOTW_CHECK_OFFSET(SiteBossRoot, mFlag70, 0x70);
         BOTW_CHECK_OFFSET(SiteBossRoot, mFlag71, 0x71);
+        BOTW_CHECK_OFFSET(SiteBossRoot, mFlag72, 0x72);
+        BOTW_CHECK_OFFSET(SiteBossRoot, mField74, 0x74);
+        BOTW_CHECK_OFFSET(SiteBossRoot, mField8c, 0x8c);
     }
 };
-BOTW_CHECK_SIZE(SiteBossRoot, 0x74);
+BOTW_CHECK_SIZE(SiteBossRoot, 0x90);
 
 } // namespace uking::ai

@@ -10,6 +10,8 @@ class PlayerParashawlGlide : public ksys::act::ai::Action {
     bool isFinished() const;
     bool isChangeable() const;
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
+    void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 

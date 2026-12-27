@@ -11,6 +11,7 @@ class RailMoveRemains : public ksys::act::ai::Ai {
 
     bool init_(sead::Heap* heap);
     bool reenter_(ksys::act::ai::ActionBase* other);
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
 
