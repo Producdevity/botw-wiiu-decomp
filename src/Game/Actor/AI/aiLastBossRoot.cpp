@@ -127,6 +127,189 @@ LastBossRoot* LastBossRoot::construct(LastBossRoot* self, const InitArg* arg) {
     return self;
 }
 
+void LastBossRoot::calc_() {
+    const u8 prev_flag62 = detail::readField<u8>(this, 0x62);
+    const u8 flag62 = botw::abi::call<u8>(0x037b88c4u, this, 1u, 0u);
+    detail::writeField<u8>(this, 0x62, flag62);
+
+    auto* const boss =
+        reinterpret_cast<LastBossView*>(dynamicCast<LastBossActorTypeNode>(rawPtr(mActor), 0xe8u));
+    if (boss == nullptr) {
+        setFailed();
+        return;
+    }
+
+    void* const hit_info = botw::abi::call<void*>(0x02b62bc8u, rawPtr(mActor));
+    if (hit_info == nullptr) {
+        setFailed();
+        return;
+    }
+
+    const s32 hit_state = virtualCall<s32>(hit_info, 0x1cu, 6u);
+    if (hit_state == 3) {
+        detail::writeField<u32>(boss, 0xeac, detail::readGlobal<u32>(0x1011d4e0u));
+    } else {
+        botw::abi::call<void>(0x0379241cu, detail::fieldPtr(boss, 0xeac),
+                              detail::readGlobal<f32>(0x1011d5e8u));
+    }
+
+    const u32 flags_ea4 = static_cast<u32>(boss->mFlagsEA4);
+    bool should_reset_timer = false;
+    bool skip_clear_364 = false;
+
+    if (((flags_ea4 >> 1) & 1u) != 0u) {
+        if (((flags_ea4 >> 10) & 1u) != 0u || ((flags_ea4 >> 11) & 1u) != 0u) {
+            should_reset_timer = true;
+        } else {
+            const auto* hp = virtualCall<const be<s32>*>(boss, 0xe8u, 86u);
+            const f32 zero = detail::readGlobal<f32>(0x1011d5ecu);
+            if (hp != nullptr && static_cast<s32>(*hp) == 0) {
+                const u32 cur_flags = static_cast<u32>(boss->mFlagsEA4);
+                should_reset_timer =
+                    (((cur_flags >> 10) & 1u) != 0u || ((cur_flags >> 11) & 1u) != 0u);
+            } else {
+                if (detail::readField<f32>(this, 0x70) > zero)
+                    botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x70));
+                const s32 has_effect = botw::abi::call<s32>(0x02b628fcu);
+                const u16 flags_ec8 = detail::readField<u16>(boss, 0xec8);
+                const u32 bit0_ec8 = static_cast<u32>(flags_ec8) & 1u;
+
+                auto checkGuardReset = [&]() {
+                    const s32 check1 =
+                        botw::abi::call<s32>(0x029534d8u, rawPtr(mActor), 8u, 0u, 0u, 0u);
+                    if (check1 != 0 && detail::readField<u8>(this, 0x61) != 0u)
+                        return;
+                    const s32 check2 =
+                        botw::abi::call<s32>(0x029534d8u, rawPtr(mActor), 8u, 0u, 0u, 0u);
+                    if (check2 == 0 && detail::readField<u8>(this, 0x61) != 0u)
+                        should_reset_timer = true;
+                };
+
+                auto clearBarrier = [&]() {
+                    const u32 cur_flags = static_cast<u32>(boss->mFlagsEA4);
+                    if (((cur_flags >> 2) & 1u) != 0u)
+                        boss->mFlagsEA4 = cur_flags & ~4u;
+                    detail::writeField<u16>(
+                        boss, 0xec8,
+                        static_cast<u16>(detail::readField<u16>(boss, 0xec8) & 0xfffeu));
+                    botw::abi::call<void>(0x02476628u, boss);
+                };
+
+                if (has_effect == 0) {
+                    if (bit0_ec8 == 0u) {
+                        if (detail::readField<u8>(this, 0x61) == 0u &&
+                            !(detail::readField<f32>(this, 0x70) > zero)) {
+                            const u32 cur_flags = static_cast<u32>(boss->mFlagsEA4);
+                            u16 cur_ec8 = flags_ec8;
+                            if (((cur_flags >> 2) & 1u) == 0u) {
+                                cur_ec8 = detail::readField<u16>(boss, 0xec8);
+                                boss->mFlagsEA4 = cur_flags | 4u;
+                            }
+                            detail::writeField<u16>(boss, 0xec8, static_cast<u16>(cur_ec8 | 1u));
+                            botw::abi::call<void>(0x024764b8u, boss);
+                            detail::writeField<u32>(
+                                boss, 0x364, detail::readField<u32>(boss, 0x364) & 0xefffffffu);
+                            skip_clear_364 = true;
+                        } else {
+                            checkGuardReset();
+                        }
+                    } else if (botw::abi::call<s32>(0x029534d8u, rawPtr(mActor), 8u, 0u, 0u, 0u) !=
+                                   0 &&
+                               detail::readField<u8>(this, 0x61) == 0u) {
+                        detail::writeField<u8>(this, 0x61, 1u);
+                        clearBarrier();
+                    } else {
+                        checkGuardReset();
+                    }
+                } else if (bit0_ec8 == 0u) {
+                    if (detail::readField<u8>(this, 0x61) != 0u) {
+                        detail::writeField<u8>(this, 0x61, 0u);
+                        botw::abi::call<void>(0x02476628u, boss);
+                    } else {
+                        checkGuardReset();
+                    }
+                } else {
+                    clearBarrier();
+                }
+            }
+        }
+    } else {
+        should_reset_timer = (((flags_ea4 >> 10) & 1u) != 0u || ((flags_ea4 >> 11) & 1u) != 0u);
+    }
+
+    if (should_reset_timer) {
+        detail::writeField<u8>(this, 0x61, 0u);
+        const u32 timer_zero = detail::readGlobal<u32>(0x1011d5f0u);
+        const u32 timer_neg1 = detail::readGlobal<u32>(0x1011d4e8u);
+        detail::writeField<u32>(this, 0x70, timer_zero);
+        detail::writeField<u32>(this, 0x78, timer_neg1);
+        detail::writeField<u32>(this, 0x74, timer_zero);
+    }
+
+    if (!skip_clear_364) {
+        detail::writeField<u32>(boss, 0x364, detail::readField<u32>(boss, 0x364) & 0xefffffffu);
+    }
+
+    if (((static_cast<u32>(boss->mFlagsEA4) >> 6) & 1u) != 0u &&
+        botw::abi::call<s32>(0x02b62774u) != 0) {
+        botw::abi::call<void>(0x024762c0u, boss, 1u);
+    }
+
+    vcallGetCurrentChild();
+
+    bool is_battle_child = true;
+    botw::GuestLocal<sead::SafeString> child_a(sead::SafeString::fromGuestAddr(0x1011d5f4u));
+    if (botw::abi::call<s32>(0x037b82e8u, this, child_a.ptr()) == 0) {
+        botw::GuestLocal<sead::SafeString> child_b(sead::SafeString::fromGuestAddr(0x1011d5fcu));
+        if (botw::abi::call<s32>(0x037b82e8u, this, child_b.ptr()) == 0)
+            is_battle_child = false;
+    }
+
+    if (is_battle_child && detail::readField<u8>(this, 0x60) == 0u) {
+        bool enter_demo_state = ((detail::readField<u16>(boss, 0xec8) >> 8) & 1u) != 0u;
+        if (!enter_demo_state && detail::readField<u32>(boss, 0xea0) != 0u) {
+            const auto* hp = virtualCall<const be<s32>*>(boss, 0xe8u, 86u);
+            if (hp != nullptr && static_cast<s32>(*hp) == 0)
+                enter_demo_state = true;
+        }
+        if (enter_demo_state) {
+            botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x1011d610u), nullptr);
+            return;
+        }
+    }
+
+    botw::abi::call<void>(0x0271f7b8u, this, boss, prev_flag62);
+    botw::abi::call<void>(0x0271fd58u, this, boss);
+    const s32 ret_f1ac = botw::abi::call<s32>(0x0271f1acu, this, boss);
+    const s32 ret_f6f4 = botw::abi::call<s32>(0x0271f6f4u, this);
+
+    if (ret_f6f4 != 0 && ((detail::readField<u16>(boss, 0xec8) >> 4) & 1u) == 0u) {
+        if (((static_cast<u32>(boss->mFlagsEA4) >> 14) & 1u) == 0u) {
+            botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x1011d5fcu), nullptr);
+        }
+        return;
+    }
+
+    void* const actor = rawPtr(mActor);
+    if (detail::readField<u32>(actor, 0xfc) == 0u) {
+        const auto* flags4fc = detail::readPtr<const be<u32>>(actor, 0x4fc);
+        if (flags4fc == nullptr || ((static_cast<u32>(*flags4fc) >> 17) & 1u) == 0u) {
+            auto* const child = vcallGetCurrentChild();
+            if (ret_f1ac != 0) {
+                botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x1011d5fcu), nullptr);
+                return;
+            }
+            if (aiIsChildFinished(child) || aiIsChildFailed(child)) {
+                botw::GuestLocal<sead::SafeString> child_b(
+                    sead::SafeString::fromGuestAddr(0x1011d5fcu));
+                if (botw::abi::call<s32>(0x037b82e8u, this, child_b.ptr()) != 0)
+                    detail::writeField<u8>(this, 0x61, 0u);
+                botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x1011d5f4u), nullptr);
+            }
+        }
+    }
+}
+
 void LastBossRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
     aiChangeChildRaw(this, rodataStr<0x1011d4f0u>("通常"), nullptr);
@@ -316,6 +499,7 @@ BOTW_EXPORT(0x0271ebe8, &LastBossRoot::construct);
 BOTW_EXPORT(0x02720c04, &LastBossRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02720cc8, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x0271ee14, &LastBossRoot::enter_);
+BOTW_EXPORT(0x0271fdd4, &LastBossRoot::calc_);
 BOTW_EXPORT(0x02720388, &LastBossRoot::leave_);
 BOTW_EXPORT(0x027206d8, &LastBossRoot::loadParams_);
 

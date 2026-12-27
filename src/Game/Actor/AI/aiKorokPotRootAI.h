@@ -12,6 +12,7 @@ class KorokPotRootAI : public ksys::act::ai::Ai {
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
+    void calc_();
 
   protected:
     gptr<const be<f32>> mCrayLaunchSpeedRate_s{};

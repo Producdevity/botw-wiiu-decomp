@@ -8,6 +8,7 @@ namespace uking::ai {
 class SiteBossSpearAttackRoot : public ksys::act::ai::Ai {
   public:
     void loadParams_();
+    void calc_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
@@ -30,6 +31,11 @@ class SiteBossSpearAttackRoot : public ksys::act::ai::Ai {
     gptr<const sead::Vector3f> mChaseDist_s{};
     gptr<const sead::Vector3f> mChaseDistOffset_s{};
     gptr<be<bool>> mIsAttackPatternFixed_d{};
+    BOTW_PAD(0x70, 0x03);
+    u8 mFlag73{};
+    BOTW_PAD(0x74, 0x04);
+    be<s32> mCounter78{};
+    BOTW_PAD(0x7c, 0x34);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossSpearAttackRoot, mThrowSpearRate_s, 0x20);
@@ -50,8 +56,10 @@ class SiteBossSpearAttackRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(SiteBossSpearAttackRoot, mChaseDist_s, 0x64);
         BOTW_CHECK_OFFSET(SiteBossSpearAttackRoot, mChaseDistOffset_s, 0x68);
         BOTW_CHECK_OFFSET(SiteBossSpearAttackRoot, mIsAttackPatternFixed_d, 0x6c);
+        BOTW_CHECK_OFFSET(SiteBossSpearAttackRoot, mFlag73, 0x73);
+        BOTW_CHECK_OFFSET(SiteBossSpearAttackRoot, mCounter78, 0x78);
     }
 };
-BOTW_CHECK_SIZE(SiteBossSpearAttackRoot, 0x70);
+BOTW_CHECK_SIZE(SiteBossSpearAttackRoot, 0xb0);
 
 } // namespace uking::ai

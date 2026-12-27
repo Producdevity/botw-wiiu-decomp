@@ -11,6 +11,7 @@ class LynelBattle : public ksys::act::ai::Ai {
 
     bool init_(sead::Heap* heap);
     void leave_();
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
@@ -30,6 +31,9 @@ class LynelBattle : public ksys::act::ai::Ai {
     sead::SafeString mBreathPartsKey1_s{};
     sead::SafeString mBreathPartsKey2_s{};
     gptr<be<s32>> mLynelAIFlags_a{};
+    be<s32> mCloseBattleRepeatCount{};
+    be<s32> mThroughAttackRepeatCount{};
+    BOTW_PAD(0x78, 0x08);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(LynelBattle, mWeaponIdx_s, 0x20);
@@ -48,8 +52,10 @@ class LynelBattle : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(LynelBattle, mBreathPartsKey1_s, 0x5c);
         BOTW_CHECK_OFFSET(LynelBattle, mBreathPartsKey2_s, 0x64);
         BOTW_CHECK_OFFSET(LynelBattle, mLynelAIFlags_a, 0x6c);
+        BOTW_CHECK_OFFSET(LynelBattle, mCloseBattleRepeatCount, 0x70);
+        BOTW_CHECK_OFFSET(LynelBattle, mThroughAttackRepeatCount, 0x74);
     }
 };
-BOTW_CHECK_SIZE(LynelBattle, 0x70);
+BOTW_CHECK_SIZE(LynelBattle, 0x80);
 
 } // namespace uking::ai

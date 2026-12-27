@@ -9,6 +9,7 @@ class KeeseHangOnCeil : public ksys::act::ai::Ai {
   public:
     static KeeseHangOnCeil* construct(KeeseHangOnCeil* self, const InitArg* arg);
 
+    void calc_();
     bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

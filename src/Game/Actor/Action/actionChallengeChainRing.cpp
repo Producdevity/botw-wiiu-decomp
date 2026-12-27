@@ -23,6 +23,12 @@ struct SafeStringArg {
     be<u32> vtable;
 };
 
+struct ChainRingRawVec3 {
+    be<u32> x;
+    be<u32> y;
+    be<u32> z;
+};
+
 void setChallengeNodeKey(ChallengeChainRing* self, u32 id, u32 str_addr) {
     botw::GuestLocal<be<u32>> key_id;
     *key_id = id;
@@ -193,6 +199,164 @@ void ChallengeChainRing::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x031f9d70u, &*link, 2u);
 }
 
+void ChallengeChainRing::calc_() {
+    botw::abi::call<void>(0x0206803cu, this);
+
+    const f32 zero = detail::readGlobal<f32>(0x1000b658u);
+    if (detail::readField<u8>(this, 0x86c) != 0u && detail::readField<f32>(this, 0x864) > zero) {
+        botw::abi::call<void>(0x02068608u, this, 0u);
+        void* const world_mgr = detail::readGlobalPtr(0x1047c258u);
+        const u32 core_id = botw::abi::call<u32>(0x020077c4u);
+        const u32 slot = detail::readGlobal<u32>(0x1054aba0u + core_id * 4u);
+        const s32 offset = 0xd8 + (slot < 3u ? static_cast<s32>(slot * 4u) : 0);
+        const f32 dt = detail::readField<f32>(detail::readPtr(world_mgr, offset), 0);
+        const f32 scale = detail::readGlobal<f32>(0x1000b80cu);
+        const f32 cur = detail::readField<f32>(this, 0x864);
+        detail::writeField<f32>(this, 0x864, -std::fmaf(dt, scale, -cur));
+        return;
+    }
+
+    botw::abi::call<void>(0x0206e368u, this);
+    if (botw::abi::call<s32>(0x0339a0d8u, detail::ptrOf(mActor)) == 0 &&
+        botw::abi::call<s32>(0x0339a270u, detail::ptrOf(mActor)) == 0 &&
+        botw::abi::call<s32>(0x0339a0d0u, detail::ptrOf(mActor)) == 0 &&
+        botw::abi::call<s32>(0x0339a268u, detail::ptrOf(mActor)) == 0) {
+        detail::writeField<u8>(this, 0x2a8, 0u);
+        botw::abi::call<void>(0x0206855cu, this);
+        botw::abi::call<void>(0x0206e558u, this);
+        detail::writeField<u32>(this, 0x844, 0u);
+    }
+
+    if (detail::readField<u8>(this, 0x86b) != 0u)
+        botw::abi::call<void>(0x0206e610u, this);
+
+    if (botw::abi::call<s32>(0x0339a268u, detail::ptrOf(mActor)) != 0 &&
+        detail::readField<u8>(this, 0x86c) != 0u && detail::readField<u8>(this, 0x86a) == 0u) {
+        detail::writeField<u8>(this, 0x86a, 1u);
+        botw::abi::call<void>(0x0206e8a0u, this);
+    }
+
+    if (botw::abi::call<s32>(0x0339a0d8u, detail::ptrOf(mActor)) != 0)
+        botw::abi::call<void>(0x0339a0c4u, detail::ptrOf(mActor));
+
+    if (detail::readField<u8>(this, 0x869) != 0u) {
+        void* const world_mgr = detail::readGlobalPtr(0x1047c258u);
+        const u32 core_id = botw::abi::call<u32>(0x020077c4u);
+        const u32 slot = detail::readGlobal<u32>(0x1054aba0u + core_id * 4u);
+        const s32 offset = 0xd8 + (slot < 3u ? static_cast<s32>(slot * 4u) : 0);
+        const f32 dt = detail::readField<f32>(detail::readPtr(world_mgr, offset), 0);
+        const f32 next = detail::readField<f32>(this, 0x860) + dt;
+        detail::writeField<f32>(this, 0x860, next);
+        if (next > detail::readGlobal<f32>(0x1000b810u)) {
+            detail::writeField<f32>(this, 0x860, zero);
+            detail::writeField<u8>(this, 0x869, 0u);
+        }
+    }
+
+    u32 cur_val = 0u;
+    u32 saved_val = 0u;
+    bool have_vals = false;
+
+    if (botw::abi::call<s32>(0x0339a0d0u, detail::ptrOf(mActor)) != 0) {
+        botw::abi::call<void>(0x0339a25cu, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x0339a080u, detail::ptrOf(mActor));
+        if (detail::readField<u8>(this, 0x86c) != 0u && detail::readField<u8>(this, 0x86a) == 0u) {
+            detail::writeField<u8>(this, 0x869, 1u);
+            botw::abi::call<void>(0x0206e8a0u, this);
+            cur_val = botw::abi::call<u32>(0x02e175d4u, 0u);
+            saved_val = detail::readField<u32>(this, 0x844);
+            have_vals = true;
+        }
+    } else if (detail::readField<u8>(this, 0x2a8) == 0u) {
+        if ((botw::abi::call<s32>(0x0339a268u, detail::ptrOf(mActor)) == 0 &&
+             detail::readField<u8>(this, 0x86c) == 0u) ||
+            detail::readField<u8>(this, 0x868) != 0u || detail::readField<u8>(this, 0x869) != 0u) {
+            botw::abi::call<void>(0x02068608u, this, 0u);
+        } else {
+            if (botw::abi::call<s32>(0x02069a8cu, this) == 0) {
+                detail::writeField<u32>(this, 0x844, botw::abi::call<u32>(0x02e175d4u, 0u));
+                botw::abi::call<void>(0x02068608u, this, 1u);
+            }
+            if (botw::abi::call<s32>(0x020698c4u, this) != 0 &&
+                detail::readField<u8>(this, 0x2a9) == 0u) {
+                botw::abi::call<void>(0x0339a250u, detail::ptrOf(mActor));
+                botw::abi::call<void>(0x02068608u, this, 0u);
+                detail::writeField<u8>(this, 0x2a8, 1u);
+                botw::abi::call<void>(0x02068408u, this);
+                botw::abi::call<void>(0x020683a0u, this);
+
+                if (detail::readField<u8>(this, 0x86d) == 0u &&
+                    detail::readField<u8>(this, 0x86b) == 0u) {
+                    detail::writeField<u8>(this, 0x86b, 1u);
+                    botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor),
+                                          detail::globalPtr(0x1000b818u), 2u,
+                                          detail::fieldPtr(this, 0x7ec));
+                    void* const actor = detail::ptrOf(mActor);
+                    botw::GuestLocal<ChainRingRawVec3> pos;
+                    pos->x = detail::readField<u32>(actor, 0x204);
+                    pos->y = detail::readField<u32>(actor, 0x214);
+                    pos->z = detail::readField<u32>(actor, 0x224);
+                    botw::abi::call<void>(0x0383f3d8u, detail::fieldPtr(this, 0x7ec), pos.ptr());
+                }
+
+                if (detail::readField<u8>(this, 0x86c) == 0u) {
+                    botw::abi::call<void>(0x020684a4u, this);
+                    cur_val = botw::abi::call<u32>(0x02e175d4u, 0u);
+                    saved_val = detail::readField<u32>(this, 0x844);
+                    have_vals = true;
+                } else if (detail::readField<u8>(this, 0x86d) == 0u) {
+                    botw::abi::call<void>(0x0383e968u, detail::ptrOf(mActor),
+                                          detail::globalPtr(0x1000b82cu), 2u,
+                                          detail::fieldPtr(this, 0x7dc));
+                    void* const actor = detail::ptrOf(mActor);
+                    botw::GuestLocal<ChainRingRawVec3> pos;
+                    pos->x = detail::readField<u32>(actor, 0x204);
+                    pos->y = detail::readField<u32>(actor, 0x214);
+                    pos->z = detail::readField<u32>(actor, 0x224);
+                    botw::abi::call<void>(0x0383f3d8u, detail::fieldPtr(this, 0x7dc), pos.ptr());
+
+                    const u32 count = botw::abi::call<u32>(0x02e175d4u, 0u);
+                    const f32 count_f = static_cast<f32>(static_cast<f64>(static_cast<s32>(count)));
+                    if (!(count_f < detail::readGlobal<f32>(0x1000b814u)))
+                        botw::abi::call<void>(0x02e17624u, 0u, 0u);
+                    botw::abi::call<void>(0x02e175e4u, 1u, 0u);
+                    cur_val = botw::abi::call<u32>(0x02e175d4u, 0u);
+                    saved_val = detail::readField<u32>(this, 0x844);
+                    have_vals = true;
+                }
+            } else if (detail::readField<u8>(this, 0x86c) == 0u &&
+                       detail::vcallAt<s32>(this, 0x0c, 0x104) != 0) {
+                botw::abi::call<void>(0x0339a080u, detail::ptrOf(mActor));
+                detail::writeField<u8>(this, 0x2a8, 1u);
+                const u32 cur_0 = botw::abi::call<u32>(0x02e175d4u, 0u);
+                if (detail::readField<u32>(this, 0x844) == cur_0) {
+                    botw::abi::call<void>(0x02e17624u, 0u, 0u);
+                    cur_val = botw::abi::call<u32>(0x02e175d4u, 0u);
+                    saved_val = detail::readField<u32>(this, 0x844);
+                    have_vals = true;
+                }
+            }
+        }
+    }
+
+    if (!have_vals) {
+        cur_val = botw::abi::call<u32>(0x02e175d4u, 0u);
+        saved_val = detail::readField<u32>(this, 0x844);
+    }
+
+    if (saved_val != 0u) {
+        if (detail::readField<u8>(this, 0x86c) == 0u) {
+            if (cur_val == 0u || saved_val < cur_val)
+                botw::abi::call<void>(0x020685f4u, this);
+        } else if (cur_val == 0u) {
+            detail::writeField<u8>(this, 0x86e, 0u);
+        }
+    }
+
+    botw::abi::call<void>(0x02068c34u, this);
+    botw::abi::call<void>(0x02069488u, this);
+}
+
 void ChallengeChainRing::loadParams_() {
     botw::abi::call<void>(0x020680acu, this); // uking::action::AppearFollowChallenge::loadParams_
     getMapUnitParam(&mChainRingOrbitSpeed_m, "ChainRingOrbitSpeed");
@@ -232,6 +396,7 @@ bool ChallengeChainRing::init_(sead::Heap* heap) {
 BOTW_EXPORT(0x0206d464, &ChallengeChainRing::construct);
 BOTW_EXPORT(0x0206d690, &ChallengeChainRing::init_);
 BOTW_EXPORT(0x0206decc, &ChallengeChainRing::enter_);
+BOTW_EXPORT(0x0206e8a8, &ChallengeChainRing::calc_);
 BOTW_EXPORT(0x0206ee50, &ChallengeChainRing::leave_);
 BOTW_EXPORT(0x0206ee54, &ChallengeChainRing::loadParams_);
 

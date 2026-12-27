@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionSiteBossSwordSlowMove.h"
 
+#include <array>
+#include <bit>
 #include <cmath>
 
 #include "Game/Actor/Action/actionCommon.h"
@@ -157,6 +159,162 @@ void SiteBossSwordSlowMove::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::writeField<f32>(this, 0x34, rem);
 }
 
+void SiteBossSwordSlowMove::calc_() {
+    void* phys = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    if (phys == nullptr) {
+        detail::setFailed(this);
+        return;
+    }
+
+    botw::abi::call<void>(0x02b7f8a0u, detail::fieldPtr(this, 0x3c), detail::ptrOf(mActor));
+
+    void* actor = detail::ptrOf(mActor);
+    const f32 p0x = detail::readField<f32>(actor, 0x204);
+    const f32 p0y = detail::readField<f32>(actor, 0x214);
+    const f32 p0z = detail::readField<f32>(actor, 0x224);
+    const f32 m02 = detail::readField<f32>(actor, 0x200);
+    const f32 m22 = detail::readField<f32>(actor, 0x220);
+
+    botw::GuestLocal<std::array<be<u32>, 3>> up;
+    (*up)[0] = detail::readGlobal<u32>(0x10549de8u);
+    (*up)[1] = detail::readGlobal<u32>(0x10549decu);
+    (*up)[2] = detail::readGlobal<u32>(0x10549df0u);
+
+    const sead::Vector3f* target = detail::ptrOf(mTargetPos_d);
+    const sead::Vector3f* dst = detail::ptrOf(mMoveDstPos_d);
+    botw::GuestLocal<sead::Vector3f> to_target;
+    to_target->x = static_cast<f32>(target->x) - static_cast<f32>(dst->x);
+    to_target->y = static_cast<f32>(target->y) - static_cast<f32>(dst->y);
+    to_target->z = static_cast<f32>(target->z) - static_cast<f32>(dst->z);
+    botw::abi::call<void>(0x037cfcc4u, to_target.ptr(), to_target.ptr(), up.ptr());
+
+    const f32 zero_f = detail::readGlobal<f32>(0x100a5d00u);
+    f32 tx = static_cast<f32>(to_target->x);
+    f32 ty = static_cast<f32>(to_target->y);
+    f32 tz = static_cast<f32>(to_target->z);
+    const f32 tsq = std::fmaf(tz, tz, std::fmaf(tx, tx, ty * ty));
+    if (tsq > zero_f) {
+        const f32 inv = invSqrt(tsq);
+        tx *= inv;
+        ty *= inv;
+        tz *= inv;
+        to_target->x = tx;
+        to_target->y = ty;
+        to_target->z = tz;
+    }
+
+    botw::abi::call<void>(0x02b7fe28u, detail::fieldPtr(this, 0x3c), to_target.ptr(), up.ptr(), 1u,
+                          detail::readGlobal<f32>(0x100a5d34u),
+                          detail::readGlobal<f32>(0x100a5d38u),
+                          detail::readGlobal<f32>(0x100a5d3cu));
+    botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x30));
+
+    const f32 rem = detail::readField<f32>(this, 0x30);
+    if (!(rem > detail::readGlobal<f32>(0x100a5d40u))) {
+        botw::abi::call<void>(0x0344ae90u, phys, detail::globalPtr(0x10549dd0u));
+        botw::abi::call<void>(0x0344afc8u, phys, detail::globalPtr(0x10549dd0u));
+        detail::setFinished(this);
+        return;
+    }
+
+    const sead::Vector3f* dst_pos = detail::ptrOf(mMoveDstPos_d);
+    f32 gx = static_cast<f32>(dst_pos->x);
+    f32 gy = static_cast<f32>(dst_pos->y);
+    f32 gz = static_cast<f32>(dst_pos->z);
+
+    const f32 appear = static_cast<f32>(*detail::ptrOf(mAppearFrame_s));
+    const f32 elapsed = appear - rem;
+    const f32 f0 = static_cast<f32>(*detail::ptrOf(mAfterImage0AppearFrame_s));
+    bool check_anim = false;
+    if (elapsed < f0) {
+        const sead::Vector3f* img0 = detail::ptrOf(mAfterImage0Pos_d);
+        gx = static_cast<f32>(img0->x);
+        gy = static_cast<f32>(img0->y);
+        gz = static_cast<f32>(img0->z);
+    } else {
+        const f32 f1 = static_cast<f32>(*detail::ptrOf(mAfterImage1AppearFrame_s));
+        if (elapsed < f1) {
+            const sead::Vector3f* img1 = detail::ptrOf(mAfterImage1Pos_d);
+            gx = static_cast<f32>(img1->x);
+            gy = static_cast<f32>(img1->y);
+            gz = static_cast<f32>(img1->z);
+            if (botw::abi::call<u32>(0x0379253cu, detail::fieldPtr(this, 0x30), appear - f0) != 0u)
+                check_anim = true;
+        } else {
+            if (botw::abi::call<u32>(0x0379253cu, detail::fieldPtr(this, 0x30), appear - f1) != 0u)
+                check_anim = true;
+        }
+    }
+
+    f32 dx = gx - p0x;
+    f32 dy = gy - p0y;
+    f32 dz = gz - p0z;
+    const f32 dsq = std::fmaf(dz, dz, std::fmaf(dx, dx, dy * dy));
+    f32 dist = dsq;
+    if (dsq > zero_f) {
+        const f32 inv = invSqrt(dsq);
+        dx *= inv;
+        dy *= inv;
+        dz *= inv;
+        dist = dsq * inv;
+    }
+
+    if (check_anim) {
+        f32 fx = m02;
+        f32 fy = zero_f;
+        f32 fz = m22;
+        const f32 fsq = std::fmaf(fx, fx, fz * fz);
+        if (fsq > zero_f) {
+            const f32 inv = invSqrt(fsq);
+            fx *= inv;
+            fy *= inv;
+            fz *= inv;
+        }
+        botw::GuestLocal<sead::Vector3f> fwd_vec;
+        fwd_vec->x = fx;
+        fwd_vec->y = fy;
+        fwd_vec->z = fz;
+
+        botw::GuestLocal<sead::Vector3f> delta_dir;
+        delta_dir->x = dx;
+        delta_dir->y = dy;
+        delta_dir->z = dz;
+
+        botw::GuestLocal<sead::Vector3f> cross_out;
+        botw::GuestLocal<be<f32>> angle_out;
+        botw::abi::call<void>(0x037cd9b8u, cross_out.ptr(), angle_out.ptr(), fwd_vec.ptr(),
+                              delta_dir.ptr(), detail::globalPtr(0x10549de8u));
+        const f32 deg = (static_cast<f32>(*angle_out) * detail::readGlobal<f32>(0x100a5d10u)) *
+                        static_cast<f32>(cross_out->y);
+        const u32 as_addr = (!(deg < zero_f) && deg < detail::readGlobal<f32>(0x100a5d14u))
+                                ? 0x100a5d48u
+                                : 0x100a5d54u;
+        botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(as_addr), 0u, 0u, 0u,
+                              detail::readGlobal<f32>(0x100a5d18u));
+    }
+
+    const f32 max_step = detail::readGlobal<f32>(0x100a5d44u);
+    const f32 step = (dist - max_step >= 0.0f) ? max_step : dist;
+    const f32 nx = dx * step + p0x;
+    const f32 ny = dy * step + p0y;
+    const f32 nz = std::fmaf(dz, step, p0z);
+
+    botw::GuestLocal<std::array<be<u32>, 12>> mtx;
+    (*mtx)[0] = detail::readField<u32>(this, 0x3c);
+    (*mtx)[1] = detail::readField<u32>(this, 0x40);
+    (*mtx)[2] = detail::readField<u32>(this, 0x44);
+    (*mtx)[3] = std::bit_cast<u32>(nx);
+    (*mtx)[4] = detail::readField<u32>(this, 0x48);
+    (*mtx)[5] = detail::readField<u32>(this, 0x4c);
+    (*mtx)[6] = detail::readField<u32>(this, 0x50);
+    (*mtx)[7] = std::bit_cast<u32>(ny);
+    (*mtx)[8] = detail::readField<u32>(this, 0x54);
+    (*mtx)[9] = detail::readField<u32>(this, 0x58);
+    (*mtx)[10] = detail::readField<u32>(this, 0x5c);
+    (*mtx)[11] = std::bit_cast<u32>(nz);
+    botw::abi::call<void>(0x0344b07cu, phys, mtx.ptr());
+}
+
 void SiteBossSwordSlowMove::loadParams_() {
     getStaticParam(&mAfterImage0AppearFrame_s, "AfterImage0AppearFrame");
     getStaticParam(&mAfterImage1AppearFrame_s, "AfterImage1AppearFrame");
@@ -178,6 +336,7 @@ bool SiteBossSwordSlowMove::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x023e2f50, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x023e2fac, &SiteBossSwordSlowMove::enter_);
+BOTW_EXPORT(0x023e34f4, &SiteBossSwordSlowMove::calc_);
 BOTW_EXPORT(0x023e3ac8, &SiteBossSwordSlowMove::loadParams_);
 BOTW_EXPORT(0x023e473c, &SiteBossSwordSlowMove::checkDerivedRuntimeTypeInfo);
 

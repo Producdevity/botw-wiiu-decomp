@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class StalEnemyNoHeadWait : public ksys::act::ai::Ai {
   public:
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void leave_();

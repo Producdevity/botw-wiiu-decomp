@@ -7,6 +7,8 @@ namespace uking::action {
 
 class ExpandChemicalField : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -32,7 +34,8 @@ class ExpandChemicalField : public ksys::act::ai::Action {
     gptr<const be<bool>> mIsReuseActor_m{};
     gptr<const be<bool>> mIsUseAtCollision_m{};
     sead::SafeString mXLinkKey_m{};
-    BOTW_PAD(0x3c, 0x08);
+    be<f32> mScaleRate{};
+    be<f32> mTargetScale{};
     gptr<ChemHandleView> mHandleA{};
     be<u32> mHandleAId{};
     gptr<ChemHandleView> mHandleB{};
@@ -49,6 +52,8 @@ class ExpandChemicalField : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(ExpandChemicalField, mIsReuseActor_m, 0x2c);
         BOTW_CHECK_OFFSET(ExpandChemicalField, mIsUseAtCollision_m, 0x30);
         BOTW_CHECK_OFFSET(ExpandChemicalField, mXLinkKey_m, 0x34);
+        BOTW_CHECK_OFFSET(ExpandChemicalField, mScaleRate, 0x3c);
+        BOTW_CHECK_OFFSET(ExpandChemicalField, mTargetScale, 0x40);
         BOTW_CHECK_OFFSET(ExpandChemicalField, mHandleA, 0x44);
         BOTW_CHECK_OFFSET(ExpandChemicalField, mHandleAId, 0x48);
         BOTW_CHECK_OFFSET(ExpandChemicalField, mHandleB, 0x4c);

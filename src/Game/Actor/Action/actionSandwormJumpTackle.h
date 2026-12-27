@@ -7,9 +7,12 @@ namespace uking::action {
 
 class SandwormJumpTackle : public ksys::act::ai::Action {
   public:
+    static SandwormJumpTackle* construct(SandwormJumpTackle* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
-    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void calc_();
     void loadParams_();
+    bool handleAck_(const ksys::MessageAck* ack);
+    bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
     u8 mStatePad[0x4c]{};

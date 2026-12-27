@@ -53,7 +53,179 @@ struct ElectricPair {
 };
 BOTW_CHECK_SIZE(ElectricPair, 0x08);
 
+struct ElectricActorRef {
+    u8 mFlag0{};
+    u8 mPad1[3]{};
+    gptr<void> mActor{};
+    u8 mFlag8{};
+    u8 mPad9[3]{};
+};
+BOTW_CHECK_SIZE(ElectricActorRef, 0x0c);
+
+void resolveElectricActorLink2388(void* actor, ElectricActorRef* out_ref) {
+    out_ref->mFlag0 = 0u;
+    out_ref->mActor = nullptr;
+    out_ref->mFlag8 = 0u;
+
+    const s32 idx = detail::readField<s32>(actor, 0x238c);
+    if (idx == -1) {
+        botw::abi::call<void>(0x031f9dc0u, out_ref, static_cast<void*>(nullptr));
+        return;
+    }
+
+    void* mgr = detail::readPtr(actor, 0x2388);
+    const u8 flag = detail::readField<u8>(actor, 0x2390);
+    void* lock = botw::abi::call<void*>(0x0378d87cu, mgr);
+    void* obj = botw::abi::call<void*>(0x0378d8dcu, mgr, idx, static_cast<u32>(flag));
+    if (obj != nullptr) {
+        const auto* type =
+            sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x101cdf54u>::get();
+        if (!detail::vcallAt<bool>(obj, 0xe8, 0x0c, type))
+            obj = nullptr;
+        botw::abi::call<void>(0x031f9dc0u, out_ref, obj);
+    }
+    if (lock != nullptr)
+        botw::abi::call<void>(0x030bb69cu, lock);
+}
+
 } // namespace
+
+void PlayerElectric::enter_(ksys::act::ai::InlineParamPack* params) {
+    void* actor = detail::ptrOf(mActor);
+    const bool has_512 = (detail::readField<u32>(actor, 0x854) & 0x200u) != 0u;
+    const u32 bit20 = (detail::readField<u32>(actor, 0x8dc) >> 20) & 1u;
+    const u32 bit23 = (detail::readField<u32>(actor, 0x8e0) >> 23) & 1u;
+    const u32 res644 = detail::vcallAt<u32>(actor, 0xe8, 0x644);
+    const bool needs_jump = (res644 | bit20) != 0u;
+
+    PlayerAction::enter_(params);
+
+    actor = detail::ptrOf(mActor);
+    detail::writeField<u32>(actor, 0x8dc, detail::readField<u32>(actor, 0x8dc) | 0x80000000u);
+    if (has_512) {
+        actor = detail::ptrOf(mActor);
+        detail::writeField<u32>(actor, 0x8dc, detail::readField<u32>(actor, 0x8dc) | 4u);
+    }
+    if (bit23 != 0u) {
+        actor = detail::ptrOf(mActor);
+        detail::writeField<u32>(actor, 0x8e0, detail::readField<u32>(actor, 0x8e0) | 0x00800000u);
+    }
+
+    botw::GuestLocal<ElectricActorRef> actor_ref{};
+    resolveElectricActorLink2388(detail::ptrOf(mActor), actor_ref.ptr());
+    if (detail::ptrOf(actor_ref->mActor) != nullptr &&
+        botw::abi::call<u32>(0x030e0f04u, actor_ref.ptr()) == 0u) {
+        botw::GuestLocal<be<u32>> msg_type{0x08000036u};
+        void* transceiver = botw::abi::call<void*>(0x030e0414u, actor_ref.ptr());
+        botw::abi::call<void>(0x030e9a28u, this, transceiver, msg_type.ptr(), nullptr);
+    }
+
+    if (botw::abi::call<u32>(0x02d8e888u, detail::ptrOf(mActor)) == 0u) {
+        actor = detail::ptrOf(mActor);
+        detail::writeField<u32>(actor, 0x8e0, detail::readField<u32>(actor, 0x8e0) | 0x100u);
+        if (detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x58c) != 0u) {
+            botw::abi::call<void>(0x0330556cu, detail::fieldPtr(detail::ptrOf(mActor), 0x1f74));
+            if (void* comp = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+                comp != nullptr) {
+                const f32 scale = detail::readGlobal<f32>(0x101ce1b8u);
+                botw::GuestLocal<sead::Vector3f> vel{};
+                vel->x = detail::readField<f32>(detail::ptrOf(mActor), 0x25c) * scale;
+                vel->y = detail::readField<f32>(detail::ptrOf(mActor), 0x260) * scale;
+                vel->z = detail::readField<f32>(detail::ptrOf(mActor), 0x264) * scale;
+                botw::abi::call<void>(0x0344ae90u, comp, vel.ptr());
+            }
+            actor = detail::ptrOf(mActor);
+            detail::writeField<u32>(actor, 0x850, detail::readField<u32>(actor, 0x850) | 8u);
+            botw::abi::call<void>(0x03713120u, detail::readPtr(detail::ptrOf(mActor), 0x394), 0x42u,
+                                  0x1bu, 0u, 0u);
+        }
+    }
+
+    const u32 res63c = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x63c);
+    const f32 blend_f = detail::readGlobal<f32>(0x101ce1bcu);
+    if (res63c != 0u) {
+        botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), detail::globalPtr(0x101ce1e4u),
+                              1u, blend_f);
+        botw::abi::call<void>(0x02d4b14cu, detail::ptrOf(mActor), detail::globalPtr(0x101ce1d8u),
+                              0u, blend_f);
+        if (void* comp = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+            comp != nullptr) {
+            botw::abi::call<void>(0x0344a830u, comp,
+                                  detail::readField<u32>(detail::ptrOf(mActor), 0x1704));
+        }
+        void* sub388 = detail::readPtr(detail::ptrOf(mActor), 0x388);
+        void* target = detail::vcallAt<void*>(sub388, 0x04, 0x44);
+        detail::vcallAt<void>(target, 0x00, 0x54, 0u, 1u);
+        botw::abi::call<void>(0x02d4b72cu, detail::ptrOf(mActor), blend_f);
+    } else if (needs_jump) {
+        if (void* comp = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+            comp != nullptr) {
+            if (bit20 != 0u) {
+                botw::GuestLocal<sead::Vector3f> pos{};
+                actor = detail::ptrOf(mActor);
+                detail::writeField<u32>(pos.ptr(), 0x0, detail::readField<u32>(actor, 0x1238));
+                pos->y =
+                    detail::readField<f32>(actor, 0x123c) - detail::readGlobal<f32>(0x101ce1c0u);
+                detail::writeField<u32>(pos.ptr(), 0x8, detail::readField<u32>(actor, 0x1240));
+                botw::abi::call<void>(0x0344b8e4u, comp, pos.ptr());
+            }
+            botw::abi::call<void>(0x0344a830u, comp,
+                                  detail::readField<u32>(detail::ptrOf(mActor), 0x1704));
+        }
+        botw::abi::call<void>(0x02d8f680u, detail::ptrOf(mActor));
+        botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), detail::globalPtr(0x101ce1c8u),
+                              0u, blend_f);
+        botw::abi::call<void>(0x02d4b72cu, detail::ptrOf(mActor), blend_f);
+    } else {
+        botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), detail::globalPtr(0x101ce1d8u),
+                              1u, blend_f);
+        botw::abi::call<void>(0x02d4b72cu, detail::ptrOf(mActor), blend_f);
+    }
+
+    if (needs_jump) {
+        actor = detail::ptrOf(mActor);
+        detail::writeField<u8>(actor, 0x12a8, 1u);
+        actor = detail::ptrOf(mActor);
+        detail::writeField<u32>(actor, 0x844, detail::readField<u32>(actor, 0x844) | 0x00100000u);
+        const u32 jump_speed_bits = detail::readField<u32>(detail::ptrOf(mJumpSpeedF_s), 0);
+        actor = detail::ptrOf(mActor);
+        detail::writeField<u32>(actor, 0x1ae4, jump_speed_bits);
+        detail::writeField<u32>(actor, 0x1ae8, jump_speed_bits);
+        if (void* comp = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+            comp != nullptr) {
+            botw::abi::call<void>(0x0344a3e8u, comp, 1u);
+            botw::abi::call<void>(0x0344e840u, comp, static_cast<f32>(*mJumpHeight_s));
+        }
+    } else {
+        actor = detail::ptrOf(mActor);
+        detail::writeField<u8>(actor, 0x12a8, 0u);
+        const u32 zero_bits = detail::readGlobal<u32>(0x101ce1c4u);
+        actor = detail::ptrOf(mActor);
+        detail::writeField<u32>(actor, 0x1ae8, zero_bits);
+        detail::writeField<u32>(actor, 0x1ae4, zero_bits);
+    }
+
+    const u64 eff_handle =
+        botw::abi::call<u64>(0x031abb78u, detail::ptrOf(mActor), detail::globalPtr(0x101ce1d0u));
+    detail::writeField<u64>(detail::ptrOf(mActor), 0x1d6c, eff_handle);
+    botw::abi::call<void>(0x02d8e9e0u, detail::ptrOf(mActor));
+
+    void* obj = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x3fc);
+    const auto* sub_type =
+        sead::RuntimeTypeInfo::TypeNode<0x10490214u, 0x10490518u, 0x101cdfa4u>::get();
+    if (obj != nullptr && detail::vcallAt<u32>(obj, 0x1c, 0x0c, sub_type) != 0u) {
+        reinterpret_cast<ElectricSubObjView*>(obj)->mFlag1a1 = 1u;
+    }
+
+    actor = detail::ptrOf(mActor);
+    if ((detail::readField<u8>(actor, 0x1e7e) & 0x08u) != 0u &&
+        (detail::readField<u32>(actor, 0x8e0) & 0x0100u) == 0u) {
+        if (detail::vcallAt<u32>(actor, 0xe8, 0x63c) == 0u && !needs_jump)
+            setFailed();
+    }
+
+    botw::abi::call<void>(0x031f9d70u, actor_ref.ptr(), 2u);
+}
 
 bool PlayerElectric::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
@@ -176,6 +348,7 @@ void PlayerElectric::leave_() {
     detail::vcallAt<void>(ret, 0x00, 0x54, 0u, 0u);
 }
 
+BOTW_EXPORT(0x02c89550, &PlayerElectric::enter_);
 BOTW_EXPORT(0x02c89b68, &PlayerElectric::calc_);
 BOTW_EXPORT(0x02c89c40, &PlayerElectric::leave_);
 BOTW_EXPORT(0x02c89e48, &PlayerElectric::loadParams_);

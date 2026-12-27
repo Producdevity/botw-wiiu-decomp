@@ -57,9 +57,119 @@ void SiteBossBowChildDeviceRoot::loadParams_() {
     getMapUnitParam(&mCount_m, "Count");
 }
 
+bool SiteBossBowChildDeviceRoot::handleMessage_(const ksys::Message* message) {
+    if (!message)
+        return false;
+    if (virtualCall<s32>(message, 0x0u, 5u) != -1)
+        return false;
+
+    if (msgType(*message) == 0x0800002fu) {
+        if (fieldAt<u8>(this, 0x32u) != 0u)
+            return true;
+        void* actor = rawPtr(mActor);
+        if (void* device_mgr = rawPtr(fieldAt<gptr<void>>(actor, 0x3a0u))) {
+            const u32 arg_a = fieldAt<be<u32>>(device_mgr, 0xd8u);
+            if (void* phys1 = rawPtr(fieldAt<gptr<void>>(actor, 0xf4u))) {
+                botw::GuestLocal<be<s32>> msg_val(0x13);
+                botw::abi::call<void>(0x034875c8u, phys1, msg_val.ptr(), arg_a);
+                actor = rawPtr(mActor);
+            }
+            const u32 arg_b = fieldAt<be<u32>>(device_mgr, 0xdcu);
+            if (void* phys2 = rawPtr(fieldAt<gptr<void>>(actor, 0xf8u))) {
+                botw::GuestLocal<be<s32>> msg_val(0x35);
+                botw::abi::call<void>(0x034875c8u, phys2, msg_val.ptr(), arg_b);
+            }
+        }
+        fieldAt<u8>(this, 0x32u) = 1u;
+        return true;
+    }
+
+    if (msgType(*message) == 0x08000030u) {
+        void* actor = rawPtr(mActor);
+        void* device_mgr = rawPtr(fieldAt<gptr<void>>(actor, 0x3a0u));
+        if (!device_mgr)
+            return true;
+        const u32 arg_a = fieldAt<be<u32>>(device_mgr, 0xd8u);
+        if (void* phys1 = rawPtr(fieldAt<gptr<void>>(actor, 0xf4u))) {
+            botw::GuestLocal<be<s32>> msg_val(1);
+            botw::abi::call<void>(0x034875c8u, phys1, msg_val.ptr(), arg_a);
+            actor = rawPtr(mActor);
+        }
+        const u32 arg_b = fieldAt<be<u32>>(device_mgr, 0xdcu);
+        if (void* phys2 = rawPtr(fieldAt<gptr<void>>(actor, 0xf8u))) {
+            botw::GuestLocal<sead::SafeString> child_name(rodataStr<0x10155264u>(""));
+            if (botw::abi::call<u32>(kAiIsCurrentChild, this, child_name.ptr()) != 1u) {
+                botw::GuestLocal<be<s32>> msg_val(0x23);
+                botw::abi::call<void>(0x034875c8u, phys2, msg_val.ptr(), arg_b);
+            }
+        }
+        fieldAt<u8>(this, 0x32u) = 0u;
+        return true;
+    }
+
+    if (msgData(*message) != nullptr &&
+        (msgType(*message) == 0x0800004du || msgType(*message) == 0x0800004eu ||
+         msgType(*message) == 0x0800004fu || msgType(*message) == 0x08000050u ||
+         msgType(*message) == 0x08000053u || msgType(*message) == 0x08000055u)) {
+        const void* payload = msgData(*message);
+        if (void* src_first = rawPtr(fieldAt<gptr<void>>(payload, 0x0u)))
+            botw::abi::call<void>(0x0378dce8u, &fieldAt<u8>(this, 0x48u), src_first, 0);
+        if (void* src_second = rawPtr(fieldAt<gptr<void>>(payload, 0x4u)))
+            botw::abi::call<void>(0x0378dc60u, &fieldAt<u8>(this, 0x54u), src_second);
+        fieldAt<u8>(this, 0x31u) = 0u;
+        fieldAt<be<u32>>(this, 0x2cu) = fieldAt<be<u32>>(payload, 0x14u);
+
+        if (msgType(*message) == 0x0800004du) {
+            const s32 prev = fieldAt<be<s32>>(this, 0x40u);
+            if (prev != 7)
+                fieldAt<be<s32>>(this, 0x44u) = prev;
+            fieldAt<be<s32>>(this, 0x40u) = 1;
+            return true;
+        }
+        if (msgType(*message) == 0x0800004eu) {
+            const s32 prev = fieldAt<be<s32>>(this, 0x40u);
+            if (prev != 7)
+                fieldAt<be<s32>>(this, 0x44u) = prev;
+            fieldAt<be<s32>>(this, 0x40u) = 2;
+            return true;
+        }
+        if (msgType(*message) == 0x0800004fu) {
+            fieldAt<be<s32>>(this, 0x40u) = 3;
+            return true;
+        }
+        if (msgType(*message) == 0x08000050u) {
+            fieldAt<be<s32>>(this, 0x40u) = 4;
+            return true;
+        }
+        if (msgType(*message) == 0x08000053u) {
+            const u32 flags = fieldAt<be<u32>>(payload, 0x18u);
+            fieldAt<u8>(this, 0x31u) = static_cast<u8>((flags >> 1) & 1u);
+            fieldAt<be<u32>>(this, 0x34u) = fieldAt<be<u32>>(payload, 0x08u);
+            fieldAt<be<u32>>(this, 0x38u) = fieldAt<be<u32>>(payload, 0x0cu);
+            fieldAt<be<s32>>(this, 0x40u) = 5;
+            fieldAt<be<u32>>(this, 0x3cu) = fieldAt<be<u32>>(payload, 0x10u);
+            return true;
+        }
+        if (msgType(*message) == 0x08000055u) {
+            const u32 flags_a = fieldAt<be<u32>>(payload, 0x18u);
+            fieldAt<u8>(this, 0x30u) = static_cast<u8>(flags_a & 1u);
+            const u32 flags_b = fieldAt<be<u32>>(payload, 0x18u);
+            fieldAt<u8>(this, 0x31u) = static_cast<u8>((flags_b >> 1) & 1u);
+            fieldAt<be<u32>>(this, 0x34u) = fieldAt<be<u32>>(payload, 0x08u);
+            fieldAt<be<u32>>(this, 0x38u) = fieldAt<be<u32>>(payload, 0x0cu);
+            fieldAt<be<s32>>(this, 0x40u) = 6;
+            fieldAt<be<u32>>(this, 0x3cu) = fieldAt<be<u32>>(payload, 0x10u);
+            return true;
+        }
+    }
+
+    return msgType(*message) == 0x03000007u;
+}
+
 BOTW_EXPORT(0x028af854, &SiteBossBowChildDeviceRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x028acaec, &SiteBossBowChildDeviceRoot::init_);
 BOTW_EXPORT(0x028acaf4, &SiteBossBowChildDeviceRoot::enter_);
 BOTW_EXPORT(0x028aeb04, &SiteBossBowChildDeviceRoot::leave_);
 BOTW_EXPORT(0x028aeb08, &SiteBossBowChildDeviceRoot::loadParams_);
+BOTW_EXPORT(0x028aeb9c, &SiteBossBowChildDeviceRoot::handleMessage_);
 } // namespace uking::ai

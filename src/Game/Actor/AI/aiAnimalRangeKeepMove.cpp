@@ -1,6 +1,9 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiAnimalRangeKeepMove.h"
 
+#include <cstring>
+
+#include "Game/Actor/AI/aiAnimalCommon.h"
 #include "Game/Actor/AI/aiGuest.h"
 
 namespace uking::ai {
@@ -56,6 +59,103 @@ void AnimalRangeKeepMove::enter_(ksys::act::ai::InlineParamPack* params) {
 
 void AnimalRangeKeepMove::leave_() {}
 
+void AnimalRangeKeepMove::calc_() {
+    auto* cur_child = vcallGetCurrentChild();
+    if (botw::abi::call<u32>(0x024d7830u, this) != 0u) {
+        const f32 step = static_cast<f32>(botw::global_at<be<f32>, 0x100ca690u>());
+        botw::abi::call<void>(0x0379241cu, &mBattleEndTimer, step);
+        if (!(static_cast<f32>(mBattleEndTimer) > 0.0f)) {
+            setFailed();
+            return;
+        }
+    } else {
+        const u32 lo = static_cast<u32>(static_cast<s32>(mTimerMin));
+        const u32 hi = static_cast<u32>(static_cast<s32>(mTimerMax));
+        const u32 chosen = (lo == hi) ? lo : (globalRandom()->getU32(hi - lo) + lo);
+        const f32 timer_val = static_cast<f32>(static_cast<s32>(chosen));
+        mBattleEndTimer = timer_val;
+        if (!(timer_val > 0.0f)) {
+            setFailed();
+            return;
+        }
+    }
+
+    const auto* target_pos = botw::abi::call<const sead::Vector3f*>(0x0294e940u, rawPtr(mActor));
+    std::memcpy(&mStartPos.x, &target_pos->x, sizeof(f32));
+    std::memcpy(&mStartPos.y, &target_pos->y, sizeof(f32));
+    std::memcpy(&mStartPos.z, &target_pos->z, sizeof(f32));
+
+    animal::propagateVec3Param<0x100ca6acu, 0x024d8020u, 0x024d81e0u>(cur_child, &mStartPos);
+
+    if (aiIsChildFinished(cur_child) || aiIsChildFailed(cur_child)) {
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100ca694u>(""))) {
+            botw::abi::call<void>(0x024d7378u, this);
+            return;
+        }
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100ca69cu>(""))) {
+            botw::abi::call<void>(0x024d75ccu, this);
+            return;
+        }
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100ca6a4u>(""))) {
+            if (botw::abi::call<u32>(0x024d74e4u, this) != 0u)
+                botw::abi::call<void>(0x024d7524u, this);
+            else
+                botw::abi::call<void>(0x024d75ccu, this);
+            return;
+        }
+        if (aiIsChildFinished(cur_child)) {
+            setFinished();
+            return;
+        }
+        botw::abi::call<void>(0x024d75ccu, this);
+        return;
+    }
+
+    if (!aiIsChildChangeable(cur_child))
+        return;
+
+    if (aiIsCurrentChildRaw(this, rodataStr<0x100ca6b8u>(""))) {
+        if (!(static_cast<f32>(mBattleEndTimer) > 0.0f)) {
+            setFailed();
+            return;
+        }
+        if (botw::abi::call<u32>(0x024d74e4u, this) != 0u) {
+            botw::abi::call<void>(0x024d7524u, this);
+            return;
+        }
+        if (botw::abi::call<u32>(0x024d7870u, this) != 0u) {
+            botw::abi::call<void>(0x024d7378u, this);
+            return;
+        }
+        return;
+    }
+
+    if (aiIsCurrentChildRaw(this, rodataStr<0x100ca69cu>(""))) {
+        if (!(static_cast<f32>(mBattleEndTimer) > 0.0f)) {
+            setFailed();
+            return;
+        }
+        void* actor = rawPtr(mActor);
+        const sead::Vector3f actor_pos = actorPosition(actor);
+        const auto* pos = botw::abi::call<const sead::Vector3f*>(0x0294e940u, actor);
+        const f32 dist = animal::horizontalDistance(
+            actor_pos.x, actor_pos.z, static_cast<f32>(pos->x), static_cast<f32>(pos->z));
+        if (dist < static_cast<f32>(*rawPtr(mCloseEndDist_s)))
+            botw::abi::call<void>(0x024d75ccu, this);
+        return;
+    }
+
+    if (aiIsCurrentChildRaw(this, rodataStr<0x100ca6a4u>(""))) {
+        void* actor = rawPtr(mActor);
+        const sead::Vector3f actor_pos = actorPosition(actor);
+        const auto* pos = botw::abi::call<const sead::Vector3f*>(0x0294e940u, actor);
+        const f32 dist = animal::horizontalDistance(
+            actor_pos.x, actor_pos.z, static_cast<f32>(pos->x), static_cast<f32>(pos->z));
+        if (dist > static_cast<f32>(*rawPtr(mLeaveEndDist_s)))
+            botw::abi::call<void>(0x024d75ccu, this);
+    }
+}
+
 void AnimalRangeKeepMove::loadParams_() {
     getStaticParam(&mBattleEndTimerMin_s, "BattleEndTimerMin");
     getStaticParam(&mBattleEndTimerMax_s, "BattleEndTimerMax");
@@ -70,6 +170,7 @@ BOTW_EXPORT(0x024d8374, &AnimalRangeKeepMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024d731c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x024d7370, &AnimalRangeKeepMove::init_);
 BOTW_EXPORT(0x024d7674, &AnimalRangeKeepMove::enter_);
+BOTW_EXPORT(0x024d78b0, &AnimalRangeKeepMove::calc_);
 BOTW_EXPORT(0x024d7eb0, &AnimalRangeKeepMove::leave_);
 BOTW_EXPORT(0x024d7eb4, &AnimalRangeKeepMove::loadParams_);
 

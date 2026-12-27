@@ -9,11 +9,11 @@ class CommonPickedItem : public ksys::act::ai::Ai {
   public:
     static CommonPickedItem* construct(CommonPickedItem* self, const InitArg* arg);
     static void destroy(CommonPickedItem* self, u32 flags);
+    bool init_(sead::Heap* heap);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
-  protected:
     struct FixedSafeString64 {
         gptr<char> mStringTop{};
         be<u32> mVtable{};
@@ -22,6 +22,7 @@ class CommonPickedItem : public ksys::act::ai::Ai {
     };
     BOTW_CHECK_SIZE(FixedSafeString64, 0x4c);
 
+  protected:
     gptr<const be<bool>> mCanGetOnBurning_s{};
     gptr<const be<bool>> mIsControlNoticeDo_s{};
     sead::SafeString mGetAttKeyName_s{};
