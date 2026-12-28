@@ -1619,12 +1619,11 @@ void bindModelParamSearch_03862ddc(u8* self, u8* unusedArg1, const u8* modelWrap
     if (matList != nullptr) {
         const u32 slotIdx = vcallAt<u32>(self, 0x00u, 0x34u);
         matEntry = readPtr(getIndexedSlot(matList + 0x240u, slotIdx));
-        applyStaticActorRttiCheck(matEntry, 0x10489e88u, 0x10496660u, 0x10328568u, 0x54u, 0x0cu);
-        if (matEntry == nullptr) {
-            paramStr = guestPtr(0x80u);
-        } else {
-            paramStr = matEntry + 0x80u;
-        }
+        // Only the name comes from the checked cast; the call at the end gets the entry as it is.
+        u8* checkedEntry = matEntry;
+        applyStaticActorRttiCheck(checkedEntry, 0x10489e88u, 0x10496660u, 0x10328568u, 0x54u,
+                                  0x0cu);
+        paramStr = checkedEntry != nullptr ? checkedEntry + 0x80u : guestPtr(0x80u);
     }
 
     const u32 handleVal = callU32(0x0398a7bcu, model, readU32(self + 0x10u), paramStr);

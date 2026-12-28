@@ -208,9 +208,9 @@ bool action_AddNoUseTerritoryCounter_init__020b474c(ksys::act::ai::ActionBase* s
     detail::writeField<u32>(stack_buf.ptr(), 0x8, 0x43300000u);
     detail::writeField<u32>(stack_buf.ptr(), 0xc, (val_3 ^ 0x80000000u));
     f64 dval_4 = detail::readField<f64>(stack_buf.ptr(), 0x8);
+    const f32 scaled = static_cast<f32>((dval_4 - 4503601774854144.0)) * 1.10000002f;
     detail::writeGuest<u32>(0u + detail::guestAddrOf(detail::addOffset(stack_buf.ptr(), 0x8)),
-                            static_cast<u32>(static_cast<s32>(static_cast<f64>(static_cast<f32>(
-                                static_cast<f32>((dval_4 - 4503601774854144.0)) * 1.10000002f)))));
+                            static_cast<u32>(detail::floatToS32(scaled)));
     u32 val_5 = detail::readField<u32>(stack_buf.ptr(), 0x8);
     u32 val_6 = detail::readField<u32>(self, 0x14);
     u32 mval_7 = 0u;

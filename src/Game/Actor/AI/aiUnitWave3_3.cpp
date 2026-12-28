@@ -211,6 +211,7 @@ void helper_LynelRecognizeTarget_0274b54c(void* self) {
 }
 
 void helper_MagicBattle_027567a0(void* self) {
+    void* actor = rawPtr(fieldAt<gptr<void>>(self, 0x0u));
     botw::GuestLocal<LocalStorage<0x11cu>> local_buf;
     fieldAt<be<u32>>(local_buf.ptr(), 0x4cu) = 0x0u;
     fieldAt<be<u32>>(local_buf.ptr(), 0x114u) = 0x10124cf8u;
@@ -222,15 +223,12 @@ void helper_MagicBattle_027567a0(void* self) {
     fieldAt<u8>(rawPtr(fieldAt<gptr<void>>(local_buf.ptr(), 0x14u)), 0x0u) =
         static_cast<u8>(botw::global_at<u8, 0x10263a00u>());
     fieldAt<be<u32>>(local_buf.ptr(), 0x18u) = 0x10124c80u;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x204u));
-    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x214u));
+    fieldAt<be<f32>>(local_buf.ptr(), 0x0u) = static_cast<f32>(fieldAt<be<f32>>(actor, 0x204u));
+    fieldAt<be<f32>>(local_buf.ptr(), 0x4u) = static_cast<f32>(fieldAt<be<f32>>(actor, 0x214u));
     fieldAt<be<u32>>(local_buf.ptr(), 0x44u) =
         static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x4u));
     fieldAt<be<u32>>(local_buf.ptr(), 0x10u) = 0x10263910u;
-    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) =
-        static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(self, 0x0u)), 0x224u));
+    fieldAt<be<f32>>(local_buf.ptr(), 0x8u) = static_cast<f32>(fieldAt<be<f32>>(actor, 0x224u));
     fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = 0x10124d38u;
     fieldAt<be<u32>>(local_buf.ptr(), 0x40u) =
         static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x0u));
@@ -241,7 +239,7 @@ void helper_MagicBattle_027567a0(void* self) {
                           (reinterpret_cast<u8*>(local_buf.ptr()) + 0xcu), 0xcu, 0x4u);
     virtualCall<void>(self, 0xcu, 43u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x14u),
                       (reinterpret_cast<u8*>(local_buf.ptr()) + 0x4cu));
-    virtualCall<void>(local_buf.ptr(), 0x18u, 2u);
+    virtualCall<void>(reinterpret_cast<u8*>(local_buf.ptr()) + 0x14u, 0x4u, 2u);
     botw::abi::call<void>(0x037b5e8cu, static_cast<u32>(botw::global_at<be<u32>, 0x1047c2b8u>()),
                           static_cast<u32>(fieldAt<be<u32>>(local_buf.ptr(), 0x14u)),
                           static_cast<u32>(fieldAt<be<u32>>(

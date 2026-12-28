@@ -1098,9 +1098,10 @@ void updateContactPointState03831c50(u8* self, u32 slot) {
         if ((flags0e & 0x80u) != 0u) {
             callVoid(0x038311b8u, self);
         }
+        const u32 clearIdx = readU8(self + 0x08u);
         u8* clearPtr = readPtr(self + 0x1cu);
-        if (primaryIdx < readU32(self + 0x18u)) {
-            clearPtr += primaryIdx;
+        if (clearIdx < readU32(self + 0x18u)) {
+            clearPtr += clearIdx;
         }
         writeU8(clearPtr, 0u);
     }

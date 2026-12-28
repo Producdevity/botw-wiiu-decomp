@@ -2,6 +2,7 @@
 #pragma once
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstring>
 #include <limits>
@@ -111,6 +112,8 @@ inline f32 randomF32(sead::Random* rng) {
 
 // Espresso frsqrte followed by one Newton-Raphson step.
 inline f32 invSqrt(f32 x) {
+    if (std::isinf(x))
+        return std::bit_cast<f32>(0x7fc00000u);
     const f64 estimate = 1.0 / std::sqrt(static_cast<f64>(x));
     const f32 estimate_squared = static_cast<f32>(estimate * estimate);
     const f32 half_estimate = static_cast<f32>(estimate * 0.5);

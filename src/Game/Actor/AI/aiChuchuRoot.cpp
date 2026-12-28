@@ -113,8 +113,8 @@ bool ChuchuRoot::init_(sead::Heap* heap) {
                 botw::abi::call<void>(0x020050fcu, cast_spawned, rawPtr(mActor));
                 botw::abi::call<void>(0x02005044u, cast_spawned, rawPtr(mActor));
                 botw::abi::call<void>(0x0378dce8u, cast_spawned->link7fc, rawPtr(mActor), 0u);
-                botw::abi::call<void>(0x03126e5cu, enemy->subBf0, mSub148, cast_spawned);
             }
+            botw::abi::call<void>(0x03126e5cu, enemy->subBf0, mSub148, spawned);
         } else if (botw::abi::call<u32>(0x0294ba8cu) == 0u) {
             return false;
         }

@@ -1,4 +1,5 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/AI/aiAnimalCommon.h"
 #include "Game/Actor/AI/aiGolemReaction.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
@@ -119,7 +120,6 @@ void GolemReaction::enter_(ksys::act::ai::InlineParamPack* params) {
             return;
         }
     }
-
     botw::abi::call<void>(0x0265f1ccu, this);
 }
 

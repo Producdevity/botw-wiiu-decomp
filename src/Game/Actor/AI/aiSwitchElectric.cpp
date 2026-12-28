@@ -12,7 +12,12 @@ void SwitchElectric::calc_() {
 
     void* world_mgr = rawPtr(botw::global_at<gptr<void>, 0x1047c258u>());
     const u32 core_id = botw::abi::call<u32>(0x04005070u);
-    const u32 slot = static_cast<u32>(botw::global_ptr_at<be<u32>, 0x1054aba0u>()[core_id]);
+#if BOTW_GUEST_LAYOUT
+    const u32 slot = static_cast<u32>(*botw::guest_to_host<be<u32>>(0x1054aba0u + (core_id << 2)));
+#else
+    const u32 slot =
+        (core_id < 3u) ? static_cast<u32>(botw::global_at<be<u32>[3], 0x1054aba0u>()[core_id]) : 0u;
+#endif
     const u32 offset = 0xc0u + (slot < 3u ? slot * 4u : 0u);
     void* frame_ptr = rawPtr(fieldAt<gptr<void>>(world_mgr, offset));
     const f32 dt = static_cast<f32>(fieldAt<be<f32>>(frame_ptr, 0u));

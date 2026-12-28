@@ -3022,12 +3022,12 @@ namespace {
     return m5;
 }
 
-[[maybe_unused]] u32 fwdHelper2_03a3420c(u32 a0) {
+[[maybe_unused]] u32 fwdHelper2_03a3420c(u32 a0, u32 a1, u32 a2, u32 a3) {
     [[maybe_unused]] u32 m4 = 0u;
     [[maybe_unused]] u32 m5 = 0u;
     if (static_cast<s32>(a0) != static_cast<s32>(0u)) {
 #if BOTW_GUEST_LAYOUT
-        [[maybe_unused]] const u32 c0 = botw::abi::call<u32>(0x03c48290u, a0);
+        [[maybe_unused]] const u32 c0 = botw::abi::call<u32>(0x03c48290u, a0, a1, a2, a3);
 #else
         [[maybe_unused]] const u32 c0 = 0u;
 #endif
@@ -3043,7 +3043,7 @@ namespace {
         [[maybe_unused]] u32 m3 = c1;
         if (static_cast<s32>(c1) != static_cast<s32>(0u)) {
 #if BOTW_GUEST_LAYOUT
-            [[maybe_unused]] const u32 c2 = botw::abi::call<u32>(0x03c48290u, c1);
+            [[maybe_unused]] const u32 c2 = botw::abi::call<u32>(0x03c48290u, c1, a1, a2, a3);
 #else
             [[maybe_unused]] const u32 c2 = 0u;
 #endif
@@ -3997,31 +3997,14 @@ namespace {
     return m1;
 }
 
+// Whether state (0x96) is 1, or 0 or 3 while the signed counter (0x95) is above zero.
 [[maybe_unused]] u32 fwdHelper2_03a3e8ac(u32 a0) {
-    [[maybe_unused]] u32 v0 = readGuestU8((a0 + 150u));
-    [[maybe_unused]] u32 v1 = static_cast<u32>(static_cast<s32>(static_cast<s8>(v0)));
-    [[maybe_unused]] u32 m7 = 0x00000001u;
-    if (static_cast<s32>(v1) != static_cast<s32>(0x00000001u)) {
-        [[maybe_unused]] u32 v2 = readGuestU8((a0 + 149u));
-        [[maybe_unused]] u32 v3 = static_cast<u32>(static_cast<s32>(static_cast<s8>(v2)));
-        [[maybe_unused]] u32 m6 = 0u;
-        if (static_cast<s32>(v1) <= static_cast<s32>(0x00000001u)) {
-            m6 = 0x00000000u;
-        } else {
-            [[maybe_unused]] u32 m5 = 0x00000001u;
-            if (static_cast<s32>(v1) != static_cast<s32>(0x00000000u)) {
-                [[maybe_unused]] u32 m4 = 0x00000001u;
-                if (static_cast<s32>(v1) != static_cast<s32>(0x00000003u)) {
-                    m4 = 0x00000000u;
-                }
-                m5 = m4;
-            }
-            m6 = m5;
-        }
-        m7 = m6;
+    const s32 state = static_cast<s8>(readGuestU8(a0 + 0x96u));
+    if (state == 1) {
+        return 1u;
     }
-    [[maybe_unused]] u32 v8 = (m7 & 0x000000ffu);
-    return v8;
+    const s32 counter = static_cast<s8>(readGuestU8(a0 + 0x95u));
+    return counter > 0 && (state == 0 || state == 3) ? 1u : 0u;
 }
 
 [[maybe_unused]] u32 fwdHelper2_03a416ec(u32 a0) {

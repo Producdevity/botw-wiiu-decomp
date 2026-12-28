@@ -14,7 +14,10 @@ void CutGrass::calc() {
     const f32 range = *mCutRange_s;
     const f32 intensity = *mIntensity_s;
     if (detail::readBool(*mIsCallEffect_s))
-        botw::abi::call<void>(0x037004f0u, grass, pos.ptr(), 1u, 0u, 1u, range, intensity);
+        botw::abi::call<void>(
+            0x037004f0u, grass, pos.ptr(),
+            static_cast<u32>(detail::readField<u8>(detail::ptrOf(mIsCallEffect_s), 0)), 0u, 1u,
+            range, intensity);
     else
         botw::abi::call<void>(0x036ffaecu, grass, pos.ptr(), 0u, range, intensity);
 }

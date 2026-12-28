@@ -803,11 +803,9 @@ s32 seekTrackIndex03c98f48(u8* self, u32 trackHandle, u8* outTime, u8* inOutIdx)
                 u8* entry = callPtr(0x03cabca0u, table, trackHandle, foundIdx);
                 u8* inner = readPtr(self);
                 if (readU8(inner + 0x485u) == 1u) {
-                    const u32 timeHigh = readU32(entry + 0x18u);
-                    const u32 timeLow = readU32(entry + 0x1cu);
-                    writeU32(outTime + 0x00u, timeHigh);
-                    writeU32(outTime + 0x04u, timeLow);
-                    callVoid(0x03ca296cu, inner, 1u, timeHigh, timeLow, trackHandle);
+                    const u64 time = readU64(entry + 0x18u);
+                    writeU64(outTime, time);
+                    callVoid(0x03ca296cu, inner, time, trackHandle);
                 }
             }
             writeS32(inOutIdx, foundIdx);

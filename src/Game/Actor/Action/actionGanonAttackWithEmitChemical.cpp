@@ -112,8 +112,8 @@ void GanonAttackWithEmitChemical::destroy(GanonAttackWithEmitChemical* self, u32
                                                  detail::globalPtr(0x10485cdcu)) == 0u) {
                             child = nullptr;
                         }
+                        botw::abi::call<void>(0x031f9dc0u, proc_link.ptr(), child);
                     }
-                    botw::abi::call<void>(0x031f9dc0u, proc_link.ptr(), child);
                     if (lock != nullptr)
                         botw::abi::call<void>(0x030bb69cu, lock);
                 } else {
@@ -121,8 +121,8 @@ void GanonAttackWithEmitChemical::destroy(GanonAttackWithEmitChemical* self, u32
                 }
                 botw::abi::call<void>(0x030e0984u, proc_link.ptr(), 0u);
                 botw::abi::call<void>(0x031f9d70u, proc_link.ptr(), 2u);
-                botw::abi::call<void>(0x03126cb0u, part_mgr, part_name.ptr());
             }
+            botw::abi::call<void>(0x03126cb0u, part_mgr, part_name.ptr());
             ++i;
         }
     }

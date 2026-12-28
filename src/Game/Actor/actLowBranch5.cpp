@@ -691,15 +691,13 @@ void enterEnemyWaitView_025ae688(u8* self, u8* arg) {
         callVoid(0x0378c840u, self + 0x2c0u);
     }
 
+    const auto hasNoTarget = [self] {
+        return readU32(self + 0x2c0u) == 0u && readU8(self + 0x2c4u) == 0u &&
+               callU32(0x0378c788u, self + 0x2c0u) == 0u;
+    };
     const bool hasEmptyName = readU8(readPtr(self + 0x28u)) == readGuestU8(kEmptyStringAddr);
-    const bool noTarget = readU32(self + 0x2c0u) == 0u && readU8(self + 0x2c4u) == 0u &&
-                          callU32(0x0378c788u, self + 0x2c0u) == 0u;
-    const bool fallbackEnter = (hasEmptyName || noTarget) &&
-                               ((readU32(self + 0x2c0u) == 0u && readU8(self + 0x2c4u) == 0u &&
-                                 callU32(0x0378c788u, self + 0x2c0u) == 0u) ||
-                                callU32(0x025ff30cu, self) == 0u);
 
-    if (fallbackEnter) {
+    if ((hasEmptyName || hasNoTarget()) && (hasNoTarget() || callU32(0x025ff30cu, self) == 0u)) {
         writeU8(self + 0x2b8u, readU8(self + 0x2b8u) & 0xdfu);
         callVoid(0x025fef10u, self, arg);
     } else {

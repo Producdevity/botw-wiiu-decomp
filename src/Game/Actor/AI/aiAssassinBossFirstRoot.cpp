@@ -43,8 +43,8 @@ void AssassinBossFirstRoot::calc_() {
         return;
 
     const s32 maxLife = virtualCall<s32>(rawPtr(mActor), 0xe8u, 29);
-    const s32 threshold = static_cast<s32>(static_cast<f32>(maxLife) *
-                                           static_cast<f32>(*rawPtr(mChangeModeLifeRatio_s)));
+    const s32 threshold =
+        toS32(static_cast<f32>(maxLife) * static_cast<f32>(*rawPtr(mChangeModeLifeRatio_s)));
     botw::abi::call<void>(0x024f7124u, this, threshold);
 
     if (mFlag1c9 != 0)

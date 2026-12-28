@@ -57,6 +57,14 @@ void AnimalRangeKeepMove::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+bool AnimalRangeKeepMove::isBeyondBattleEndDist() const {
+    return botw::abi::call<f32>(0x024d7420u, this) > static_cast<f32>(*rawPtr(mBattleEndDist_s));
+}
+
+bool AnimalRangeKeepMove::isWithinLeaveStartDist() const {
+    return botw::abi::call<f32>(0x024d7420u, this) < static_cast<f32>(*rawPtr(mLeaveStartDist_s));
+}
+
 void AnimalRangeKeepMove::leave_() {}
 
 void AnimalRangeKeepMove::calc_() {
@@ -170,6 +178,8 @@ BOTW_EXPORT(0x024d8374, &AnimalRangeKeepMove::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x024d731c, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x024d7370, &AnimalRangeKeepMove::init_);
 BOTW_EXPORT(0x024d7674, &AnimalRangeKeepMove::enter_);
+BOTW_EXPORT(0x024d7830, &AnimalRangeKeepMove::isBeyondBattleEndDist);
+BOTW_EXPORT(0x024d7870, &AnimalRangeKeepMove::isWithinLeaveStartDist);
 BOTW_EXPORT(0x024d78b0, &AnimalRangeKeepMove::calc_);
 BOTW_EXPORT(0x024d7eb0, &AnimalRangeKeepMove::leave_);
 BOTW_EXPORT(0x024d7eb4, &AnimalRangeKeepMove::loadParams_);

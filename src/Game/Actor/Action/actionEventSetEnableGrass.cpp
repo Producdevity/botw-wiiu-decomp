@@ -21,7 +21,8 @@ bool EventSetEnableGrass::oneShot_() {
     void* mgr = detail::readGlobalPtr(0x1047bf14u);
     if (mgr && (detail::readField<u32>(mgr, 0x944) & 2u) != 0u) {
         void* grass = botw::abi::call<void*>(0x036f3c04u, detail::readGlobal<u32>(0x1047bf14u));
-        botw::abi::call<void>(0x036ff360u, grass, detail::readBool(*rawPtr(mEnable_d)) ? 1u : 0u);
+        botw::abi::call<void>(0x036ff360u, grass,
+                              static_cast<u32>(detail::readField<u8>(rawPtr(mEnable_d), 0)));
     }
     return true;
 }

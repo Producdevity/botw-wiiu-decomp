@@ -148,8 +148,8 @@ void AssassinBossRoot::calc_() {
         botw::GuestLocal<sead::SafeString> barrier_key(rodataStr<0x100cedacu>("TgtBarrier"));
         botw::abi::call<void>(0x02c1a8b0u, av, barrier_key.ptr());
         mFlag294 = 0u;
-        mFlag200 = 0u;
     }
+    mFlag200 = mFlag294;
 
     botw::GuestLocal<sead::SafeString> react_key(rodataStr<0x100cedb8u>("リアクション"));
     if (botw::abi::call<u32>(0x037b82e8u, this, react_key.ptr()) != 0u) {
@@ -159,7 +159,7 @@ void AssassinBossRoot::calc_() {
 
     if (void* phys = botw::abi::call<void*>(0x037966a8u, rawPtr(mActor))) {
         botw::GuestLocal<sead::SafeString> naraku_key2(rodataStr<0x100ced9cu>("奈落"));
-        if (botw::abi::call<u32>(0x037b82e8u, this, naraku_key2.ptr()) == 0u)
+        if (botw::abi::call<u32>(0x037b82e8u, this, naraku_key2.ptr()) != 1u)
             botw::abi::call<void>(0x0344f3d8u, phys, 1u, -1);
     }
 }

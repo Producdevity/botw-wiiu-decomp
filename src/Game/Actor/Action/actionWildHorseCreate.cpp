@@ -5,7 +5,7 @@
 #include <cstring>
 
 #include "Game/Actor/Action/actionCommon.h"
-#include "random/seadRandom.h"
+#include "Game/Actor/Action/actionHorseAnimalHelpers.h"
 
 namespace uking::action {
 
@@ -32,7 +32,7 @@ void WildHorseCreate::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* mgr = detail::readGlobalPtr<HorseInfoMgrView>(0x1047c318u);
     if (!mgr || static_cast<u32>(mgr->mInitialized) == 0)
         return;
-    botw::GuestLocal<sead::SafeString> name("GameRomHorse01");
+    botw::GuestLocal<sead::SafeString> name(horse_detail::rodataStr<0x100bca20u>("GameRomHorse01"));
     f32 radius = botw::abi::call<f32>(0x03143a18u, name.ptr(), 1.0f);
     mCreateRadiusSq = radius * radius;
 }

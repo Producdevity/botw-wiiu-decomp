@@ -2257,7 +2257,7 @@ void helper_KeeseHangOnCeil_026dfe78(void* self) {
         if (!(static_cast<s32>(static_cast<u32>(fieldAt<be<u32>>(self, 0xa0u))) != 1)) {
             fieldAt<u8>(self, 0x80u) = static_cast<u8>(0x0u);
             botw::abi::call<void>(0x0378da14u, (reinterpret_cast<u8*>(self) + 0x64u));
-            virtualCall<void>(self, 0x84u, 2u);
+            virtualCall<void>(reinterpret_cast<u8*>(self) + 0x64u, 0x20u, 2u);
         }
     }
     botw::abi::call<void>(

@@ -53,9 +53,10 @@ void parseBulletCounts(const sead::SafeString& src_param, be<s32> (&dst)[4]) {
             const s32 max_chars = static_cast<s32>(token->bufferSize) - 1;
             char* out = rawPtr(token->stringTop);
             s32 out_len = 0;
+            s32 scan_pos = cur_pos;
             s32 next_pos = cur_pos + 1;
             while (out_len <= max_chars) {
-                const char ch = src->cstr()[cur_pos];
+                const char ch = src->cstr()[scan_pos];
                 if (ch == '\0')
                     break;
                 virtualCall<void>(delim.ptr(), 0x4u, 2);
@@ -72,11 +73,13 @@ void parseBulletCounts(const sead::SafeString& src_param, be<s32> (&dst)[4]) {
                 if (is_delim)
                     break;
                 out[out_len++] = ch;
-                ++cur_pos;
+                ++scan_pos;
                 ++next_pos;
             }
-            out[out_len] = '\0';
-            cur_pos = next_pos;
+            if (out_len <= max_chars) {
+                out[out_len] = '\0';
+                cur_pos = next_pos;
+            }
         }
 
         if (rawPtr(token->stringTop)[0] != '\0') {
@@ -87,11 +90,11 @@ void parseBulletCounts(const sead::SafeString& src_param, be<s32> (&dst)[4]) {
                     dst[idx] = val;
                 else
                     dst[0] = val;
-                ++idx;
-                if (idx >= 4)
-                    break;
             }
         }
+        ++idx;
+        if (idx >= 4)
+            break;
     }
 }
 

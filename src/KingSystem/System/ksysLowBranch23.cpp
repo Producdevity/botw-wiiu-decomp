@@ -713,11 +713,10 @@ void updateTerrainGridBounds_035a48b0(u8* self, const u8* pos) {
     writePtr(self + 0x894u, listA);
     writePtr(self + 0x898u, listB);
 
-    const s32 count = readS32(listA + 0x00u);
-    if (count > 0) {
+    if (readS32(listA + 0x00u) > 0) {
         u8* tail = readPtr(listA + 0x0cu);
         const u8* const items = readPtr(listA + 0x08u);
-        for (s32 i = 0; i < count; ++i) {
+        for (s32 i = 0; i < readS32(listA + 0x00u); ++i) {
             u8* const item = readPtr(items + static_cast<u32>(i) * 4u);
             writePtr(item + 0x00u, tail);
             writePtr(listA + 0x0cu, item);
@@ -1427,7 +1426,7 @@ f32 calcWeaponTrailOffset_032c5f38(u8* self) {
     writeU32(nameStr + 0x04u, kSafeStringVtblAddr);
     u8* const boneName = readPtr(entry + 0xa8u);
     writePtr(nameStr + 0x00u, boneName);
-    copyMatrix34FromPtr(mtx, self + 0x68u);
+    copyMatrix34FromPtr(mtx, self + 0x6cu);
 
     if (readU8(boneName) == readGuestU8(kNullCharAddr)) {
         const f32 res = callF32(0x032c5818u, self, mtx, vec);

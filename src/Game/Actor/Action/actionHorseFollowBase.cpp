@@ -60,18 +60,17 @@ void HorseFollowBase::enter_(ksys::act::ai::InlineParamPack* params) {
                 auto* leader = botw::abi::call<ksys::act::Actor*>(
                     0x0378d8dcu, detail::ptrOf(link->mHandle), static_cast<s32>(link->mId),
                     static_cast<u8>(link->mFlag8));
-                void* cast_leader = nullptr;
                 if (leader) {
-                    cast_leader =
+                    void* cast_leader =
                         dynamicCastActor<void, 0x10485cd8u, 0x10485cdcu, 0x1006c248u>(leader);
+                    botw::abi::call<void>(0x031f9dc0u, holder.ptr(), cast_leader);
                 }
-                botw::abi::call<void>(0x031f9dc0u, holder.ptr(), cast_leader);
                 if (lock)
                     botw::abi::call<void>(0x030bb69cu, lock);
             } else {
                 botw::abi::call<void>(0x031f9dc0u, holder.ptr(), nullptr);
             }
-            if (auto* target = botw::abi::call<void*>(0x030e16fcu, holder.ptr())) {
+            if (auto* target = botw::abi::call<void*>(0x030e16f8u, holder.ptr())) {
                 mNavState = botw::abi::call<s32>(0x0347145cu, nav, target);
             }
             botw::abi::call<void>(0x031f9d70u, holder.ptr(), 2u);

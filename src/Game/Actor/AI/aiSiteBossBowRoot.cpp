@@ -173,7 +173,7 @@ void SiteBossBowRoot::enter_(ksys::act::ai::InlineParamPack* params) {
 
     auto* ai_ctrl = rawPtr(reinterpret_cast<SiteBossActorView*>(rawPtr(mActor))->aiCtrl390);
     if (((static_cast<u16>(ai_ctrl->flagsD0) >> 7) & 1u) != 0u)
-        boss->flagsF00 = static_cast<u32>(boss->flagsF00) & ~0x00020000u;
+        boss->flagsF00 = static_cast<u32>(boss->flagsF00) & ~0x00040000u;
 }
 
 void SiteBossBowRoot::leave_() {

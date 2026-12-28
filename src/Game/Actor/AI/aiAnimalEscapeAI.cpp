@@ -1,4 +1,5 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
+#include "Game/Actor/AI/aiAnimalCommon.h"
 #include "Game/Actor/AI/aiAnimalEscapeAI.h"
 
 #include <array>

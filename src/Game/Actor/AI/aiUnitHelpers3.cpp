@@ -1315,11 +1315,10 @@ void helper_PreyDropItemRoot_027ef084(void* self) {
               static_cast<s32>(static_cast<u32>(
                   fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x14cu)), 0x0u))))) {
             botw::abi::call<void>(0x033a01f0u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-            fieldAt<be<u32>>(self, 0x168u) =
-                (static_cast<u32>(fieldAt<be<u32>>(self, 0x168u)) + 0x1u);
-            if (!(static_cast<s32>((static_cast<u32>(fieldAt<be<u32>>(self, 0x168u)) + 1)) >=
-                  static_cast<s32>(static_cast<u32>(
-                      fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(self, 0x14cu)), 0x0u))))) {
+            const s32 next_count = static_cast<s32>(fieldAt<be<u32>>(self, 0x168u)) + 1;
+            fieldAt<be<u32>>(self, 0x168u) = static_cast<u32>(next_count);
+            if (next_count < static_cast<s32>(fieldAt<be<u32>>(
+                                 rawPtr(fieldAt<gptr<void>>(self, 0x14cu)), 0x0u))) {
                 botw::abi::call<void>(0x027eed00u, self);
             }
         }

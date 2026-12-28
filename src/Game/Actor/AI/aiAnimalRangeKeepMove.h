@@ -14,6 +14,9 @@ class AnimalRangeKeepMove : public ksys::act::ai::Ai {
     void loadParams_();
     void calc_();
 
+    bool isBeyondBattleEndDist() const;
+    bool isWithinLeaveStartDist() const;
+
   protected:
     gptr<const be<s32>> mBattleEndTimerMin_s{};
     gptr<const be<s32>> mBattleEndTimerMax_s{};

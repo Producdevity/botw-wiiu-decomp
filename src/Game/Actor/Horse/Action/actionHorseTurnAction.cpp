@@ -29,7 +29,7 @@ namespace {
     const auto* front =
         reinterpret_cast<const sead::Vector3f*>(reinterpret_cast<const u8*>(motion_ctrl) + 0x34);
     if (len_sq > 0.0f) {
-        const f32 inv = rsqrtFast(len_sq);
+        const f32 inv = detail::invSqrt(len_sq);
         dx *= inv;
         dy *= inv;
         dz *= inv;

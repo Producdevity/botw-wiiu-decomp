@@ -23,6 +23,16 @@ class LastBossPostNormalWarp : public ksys::act::ai::Action {
     gptr<be<bool>> mIsPartsActorTgOn_d{};
     gptr<be<bool>> mIsPartsWarpEffectSync_d{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    be<u8> mStartedWait{};
+    BOTW_PAD(0x39, 0x3);
+    be<f32> mSyncDuration{};
+    be<f32> mWaitTimer{};
+    be<f32> mWaitTimerReset{};
+    be<f32> mWaitBlendFrame{};
+    be<f32> mSyncTimer{};
+    be<f32> mSyncTimerReset{};
+    be<f32> mSyncBlendFrame{};
+    u8 mRotCtrl[0x24]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mWaitTime_s, 0x10);
@@ -34,8 +44,17 @@ class LastBossPostNormalWarp : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mIsPartsActorTgOn_d, 0x2c);
         BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mIsPartsWarpEffectSync_d, 0x30);
         BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mTargetPos_d, 0x34);
+        BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mStartedWait, 0x38);
+        BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mSyncDuration, 0x3c);
+        BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mWaitTimer, 0x40);
+        BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mWaitTimerReset, 0x44);
+        BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mWaitBlendFrame, 0x48);
+        BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mSyncTimer, 0x4c);
+        BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mSyncTimerReset, 0x50);
+        BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mSyncBlendFrame, 0x54);
+        BOTW_CHECK_OFFSET(LastBossPostNormalWarp, mRotCtrl, 0x58);
     }
 };
-BOTW_CHECK_SIZE(LastBossPostNormalWarp, 0x38);
+BOTW_CHECK_SIZE(LastBossPostNormalWarp, 0x7c);
 
 } // namespace uking::action

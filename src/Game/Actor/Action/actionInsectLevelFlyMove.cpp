@@ -64,7 +64,7 @@ void InsectLevelFlyMove::calc_() {
 
     botw::GuestLocal<be<f32>> target_scale;
     const f32 blend_rate = detail::readGlobal<f32>(0x10072448u);
-    if (wind_speed >= min_wind) {
+    if (wind_speed < min_wind) {
         *target_scale = std::fmaf(reduce_rate - threshold, min_wind / wind_limit, threshold);
     } else {
         if (wind_speed > wind_limit)

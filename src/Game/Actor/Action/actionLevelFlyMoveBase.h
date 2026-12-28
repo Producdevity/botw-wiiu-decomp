@@ -7,6 +7,8 @@ namespace uking::action {
 
 class LevelFlyMoveBase : public ksys::act::ai::Action {
   public:
+    static void destroy(LevelFlyMoveBase* self, u32 flags);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -29,7 +31,19 @@ class LevelFlyMoveBase : public ksys::act::ai::Action {
     gptr<const be<bool>> mIsSlowDownNearGoal_s{};
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<void> mRefPosVibrateChecker_a{};
-    BOTW_PAD(0x54, 0x6c);
+    be<f32> mSpeedA{};
+    be<f32> mSpeedB{};
+    BOTW_PAD(0x5c, 0x4);
+    be<f32> mHeightA{};
+    be<f32> mHeightB{};
+    BOTW_PAD(0x68, 0x4);
+    be<f32> mMat[6]{};
+    u8 mRotState[0x24]{};
+    be<f32> mDotA{};
+    be<f32> mDotB{};
+    BOTW_PAD(0xb0, 0x4);
+    gptr<gptr<void>> mRefPosHolder{};
+    u8 mMoveSub[0x8]{};
     be<u32> mFlyHelper{};
 
     static void checkOffsets_() {
@@ -50,6 +64,16 @@ class LevelFlyMoveBase : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(LevelFlyMoveBase, mIsSlowDownNearGoal_s, 0x48);
         BOTW_CHECK_OFFSET(LevelFlyMoveBase, mTargetPos_d, 0x4c);
         BOTW_CHECK_OFFSET(LevelFlyMoveBase, mRefPosVibrateChecker_a, 0x50);
+        BOTW_CHECK_OFFSET(LevelFlyMoveBase, mSpeedA, 0x54);
+        BOTW_CHECK_OFFSET(LevelFlyMoveBase, mSpeedB, 0x58);
+        BOTW_CHECK_OFFSET(LevelFlyMoveBase, mHeightA, 0x60);
+        BOTW_CHECK_OFFSET(LevelFlyMoveBase, mHeightB, 0x64);
+        BOTW_CHECK_OFFSET(LevelFlyMoveBase, mMat, 0x6c);
+        BOTW_CHECK_OFFSET(LevelFlyMoveBase, mRotState, 0x84);
+        BOTW_CHECK_OFFSET(LevelFlyMoveBase, mDotA, 0xa8);
+        BOTW_CHECK_OFFSET(LevelFlyMoveBase, mDotB, 0xac);
+        BOTW_CHECK_OFFSET(LevelFlyMoveBase, mRefPosHolder, 0xb4);
+        BOTW_CHECK_OFFSET(LevelFlyMoveBase, mMoveSub, 0xb8);
         BOTW_CHECK_OFFSET(LevelFlyMoveBase, mFlyHelper, 0xc0);
     }
 };

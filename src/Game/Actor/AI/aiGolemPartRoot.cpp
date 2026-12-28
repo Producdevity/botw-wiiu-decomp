@@ -144,8 +144,8 @@ bool GolemPartRoot::init_(sead::Heap* heap) {
             }
         }
         botw::abi::call<void>(0x0378dce8u, &golem_part->sub7fc, rawPtr(mActor), 0u);
-        botw::abi::call<void>(0x0378dce8u, &mSub74, golem_part, 0u);
     }
+    botw::abi::call<void>(0x0378dce8u, &mSub74, spawned, 0u);
     return true;
 }
 

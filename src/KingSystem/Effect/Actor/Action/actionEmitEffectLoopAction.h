@@ -7,6 +7,13 @@ namespace ksys::eft {
 
 class EmitEffectLoopAction : public act::ai::ActionBase {
   public:
+    struct Handle {
+        gptr<void> node{};
+        be<u32> id{};
+    };
+
+    void calc_();
+    void leave_();
     void loadParams_();
 
     gptr<const be<f32>> mScale_d;
@@ -27,6 +34,8 @@ class EmitEffectLoopAction : public act::ai::ActionBase {
     sead::SafeString mELinkKey_d;
     sead::SafeString mOption_d;
     gptr<const be<bool>> mCutChangeReset_d;
+    Handle mHandle{};
+    Handle mKillHandle{};
 };
 BOTW_CHECK_OFFSET(EmitEffectLoopAction, mScale_d, 0x10);
 BOTW_CHECK_OFFSET(EmitEffectLoopAction, mOverWrite_d, 0x3c);
@@ -36,5 +45,8 @@ BOTW_CHECK_OFFSET(EmitEffectLoopAction, mInstanceName_d, 0x4c);
 BOTW_CHECK_OFFSET(EmitEffectLoopAction, mELinkKey_d, 0x54);
 BOTW_CHECK_OFFSET(EmitEffectLoopAction, mOption_d, 0x5c);
 BOTW_CHECK_OFFSET(EmitEffectLoopAction, mCutChangeReset_d, 0x64);
+BOTW_CHECK_OFFSET(EmitEffectLoopAction, mHandle, 0x68);
+BOTW_CHECK_OFFSET(EmitEffectLoopAction, mKillHandle, 0x70);
+BOTW_CHECK_SIZE(EmitEffectLoopAction, 0x78);
 
 } // namespace ksys::eft

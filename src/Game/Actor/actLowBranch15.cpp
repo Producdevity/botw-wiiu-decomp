@@ -799,9 +799,9 @@ void setAnimStateByMode_029cda64(u8* self, u32 mode) {
         if (readU8(readPtr(self + 0x24u)) != emptyChar) {
             u8* const actor = readPtr(self);
             callVoid(readU32(readPtr(actor + 0xe8u) + 0x35cu), actor);
-            if (static_cast<u32>(static_cast<s32>(readS8(self + 0x34u))) == 3u) {
-                return;
-            }
+        }
+        if (static_cast<u32>(static_cast<s32>(readS8(self + 0x34u))) == 3u) {
+            return;
         }
     } else {
         if (mode == 1u && readU8(readPtr(self + 0x2cu)) != emptyChar) {

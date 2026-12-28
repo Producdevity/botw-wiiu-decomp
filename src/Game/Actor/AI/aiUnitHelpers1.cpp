@@ -358,8 +358,8 @@ void helper_AssassinBossRootBase_024f68c4(void* self) {
                           (reinterpret_cast<u8*>(self) + 0x184u));
 }
 
-void helper_AssassinBossRootBase_024f7124(void* self, void* param_b) {
-    fieldAt<gptr<void>>(self, 0x198u) = param_b;
+void helper_AssassinBossRootBase_024f7124(void* self, u32 param_b) {
+    fieldAt<be<u32>>(self, 0x198u) = param_b;
     botw::abi::call<void>(0x0294f720u, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)), 0x4u,
                           (reinterpret_cast<u8*>(self) + 0x184u));
 }

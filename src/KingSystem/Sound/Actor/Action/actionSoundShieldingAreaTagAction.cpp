@@ -116,7 +116,8 @@ void SoundShieldingAreaTagAction::destroy(SoundShieldingAreaTagAction* self, s32
 bool SoundShieldingAreaTagAction::init_(void* heap) {
 #if BOTW_GUEST_LAYOUT
     if (!heap)
-        heap = botw::abi::call<void*>(kGetCurrentHeap, botw::global_at<gptr<void>, 0x1046c8b0u>());
+        heap = botw::abi::call<void*>(kGetCurrentHeap,
+                                      botw::global_at<gptr<void>, 0x1046c8b0u>().get());
     const u32 heap_vtbl =
         reinterpret_cast<gptr<const void>*>(reinterpret_cast<u8*>(heap) + 0x0c)->raw();
     const u32 alloc_fn = *botw::guest_to_host<be<u32>>(heap_vtbl + 0x34u);
@@ -145,9 +146,10 @@ bool SoundShieldingAreaTagAction::init_(void* heap) {
     SoundShieldingHandle* h =
         botw::abi::call<SoundShieldingHandle*>(kAcquireShieldingHandle, sub, id);
     mHandle = h;
-    if (static_cast<u8>(h->mInitialized) == 0u)
+    if (static_cast<u8>(h->mInitialized) == 0u) {
         botw::abi::call<void>(kInitShieldingHandle, h);
-    botw::abi::call<void>(kInitAreaParams, this);
+        botw::abi::call<void>(kInitAreaParams, this);
+    }
     return true;
 #else
     (void)heap;

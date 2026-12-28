@@ -57,8 +57,8 @@ bool RegistedActorBroadCastMessage::handleMessage_(const ksys::Message& message)
                 }
                 if (detail::vcallAt<u32>(obj, 0xe8, 0x0c, detail::globalPtr(0x10485cdcu)) == 0)
                     obj = nullptr;
+                botw::abi::call<void>(0x031f9dc0u, actor_ref.ptr(), obj);
             }
-            botw::abi::call<void>(0x031f9dc0u, actor_ref.ptr(), obj);
             if (lock != nullptr)
                 botw::abi::call<void>(0x030bb69cu, lock);
         } else {

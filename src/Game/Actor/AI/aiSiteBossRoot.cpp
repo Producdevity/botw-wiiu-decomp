@@ -420,8 +420,7 @@ bool SiteBossRoot::init_(sead::Heap* heap) {
         configureChemicalPart(siteBoss, 0x10158044u);
 
         auto* bossView = reinterpret_cast<SiteBossActorView*>(siteBoss);
-        bossView->mWeakPointDamageRate =
-            static_cast<f32>(static_cast<f64>(static_cast<f32>(*mWeakPointDamageRate_s)));
+        bossView->mWeakPointDamageRate = *rawPtr(mWeakPointDamageRate_s);
         bossView->mBlownOffAtWeakPointHitNum = static_cast<s32>(*mBlownOffAtWeakPointHitNum_s);
 
         const char* flagStr = mIsPlayed_DemoFlagName_s.cstr();

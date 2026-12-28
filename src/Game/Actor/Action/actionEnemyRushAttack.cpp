@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "Game/Actor/Action/actionCommon.h"
+#include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
@@ -25,22 +26,44 @@ BOTW_CHECK_OFFSET(RushBodyListView, mCount, 0x0c);
 BOTW_CHECK_OFFSET(RushBodyListView, mBodies, 0x14);
 
 struct RushNavLeafView {
-    BOTW_PAD(0x00, 0x20);
+    BOTW_PAD(0x00, 0x08);
+    be<f32> mRadius{};
+    BOTW_PAD(0x0c, 0x14);
     be<f32> mParam{};
 };
+BOTW_CHECK_OFFSET(RushNavLeafView, mRadius, 0x08);
 BOTW_CHECK_OFFSET(RushNavLeafView, mParam, 0x20);
 
 struct RushNavInnerView {
-    BOTW_PAD(0x00, 0x78);
+    BOTW_PAD(0x00, 0x5c);
+    be<f32> mBaseRadius{};
+    BOTW_PAD(0x60, 0x18);
     gptr<RushNavLeafView> mLeaf{};
 };
+BOTW_CHECK_OFFSET(RushNavInnerView, mBaseRadius, 0x5c);
 BOTW_CHECK_OFFSET(RushNavInnerView, mLeaf, 0x78);
 
 struct RushNavCtrlView {
     BOTW_PAD(0x00, 0x04);
     gptr<RushNavInnerView> mInner{};
+    BOTW_PAD(0x08, 0x04);
+    be<u32> mActive{};
+    BOTW_PAD(0x10, 0x14c);
+    sead::Vector3f mTargetPos{};
+    BOTW_PAD(0x168, 0x30);
+    u8 mMutex[0x3c]{};
+    be<u32> mFlags{};
+    BOTW_PAD(0x1d8, 0x98);
+    be<f32> mMaxSpeed{};
+    be<f32> mRadiusOverride{};
 };
 BOTW_CHECK_OFFSET(RushNavCtrlView, mInner, 0x04);
+BOTW_CHECK_OFFSET(RushNavCtrlView, mActive, 0x0c);
+BOTW_CHECK_OFFSET(RushNavCtrlView, mTargetPos, 0x15c);
+BOTW_CHECK_OFFSET(RushNavCtrlView, mMutex, 0x198);
+BOTW_CHECK_OFFSET(RushNavCtrlView, mFlags, 0x1d4);
+BOTW_CHECK_OFFSET(RushNavCtrlView, mMaxSpeed, 0x270);
+BOTW_CHECK_OFFSET(RushNavCtrlView, mRadiusOverride, 0x274);
 
 void writeNavFloatWithFlag(void* nav, void* lock, s32 offset, f32 value, u32 flag_bit) {
     botw::abi::call<void>(0x030bb668u, lock);

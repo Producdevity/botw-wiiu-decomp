@@ -82,9 +82,7 @@ void InsectRoot::calc_() {
                 botw::abi::call<void>(0x037924b4u, &mDespawnTimer);
                 if (!(static_cast<f32>(mDespawnTimer) > std::numeric_limits<f32>::epsilon())) {
                     botw::abi::call<void>(0x03797a04u, rawPtr(mActor), 1, 0, 0);
-                    return;
                 }
-                botw::abi::call<void>(0x025348c4u, this);
                 return;
             }
             mTimerA8 = 20.0f;

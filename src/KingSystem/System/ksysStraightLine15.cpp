@@ -326,7 +326,7 @@ void allocAndRegisterResourceEntry_035f8a20(u8* unusedCtx, u8* heap, u8* outPair
     botw::GuestLocal<std::array<u8, 4>> outHandle;
     botw::GuestLocal<std::array<u8, 8>> defaultName;
     botw::GuestLocal<std::array<u8, 8>> argName;
-    botw::GuestLocal<std::array<u8, 40>> descBuf;
+    botw::GuestLocal<std::array<u8, 80>> descBuf;
 
     callVoid(0x037e5bfcu, descBuf.ptr()->data());
     initSafeString(defaultName.ptr()->data(), 0x102f6ad4u);

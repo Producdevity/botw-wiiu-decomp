@@ -1663,9 +1663,8 @@ void syncActorRigidBody031554f4(u8* self, u8* actor) {
     const u8 bodyState = readU8(body + 0x248u);
     callVoid(0x030bb69cu, body + 0x198u);
 
-    const u32 selfBit = readU8(self + 0x68u) & 1u;
-    const u32 actorFlag = callU32(0x03797790u, actor, 0x30u);
-    if (readU8(bodyCtrl + 0xb5u) != 0u || selfBit != actorFlag) {
+    if (readU8(bodyCtrl + 0xb5u) != 0u ||
+        (readU8(self + 0x68u) & 1u) != callU32(0x03797790u, actor, 0x30u)) {
         callVoid(0x03153660u, self, actor, 0u);
     } else if ((std::isnan(readF32(body + 0x15cu)) || std::isnan(readF32(body + 0x160u)) ||
                 std::isnan(readF32(body + 0x164u))) &&

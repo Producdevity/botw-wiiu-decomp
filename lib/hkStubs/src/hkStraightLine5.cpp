@@ -194,11 +194,16 @@ template <typename... Args> inline void callVoid(u32 target, Args&&... args) {
     return (sh >= 32u) ? 0u : (val << sh);
 }
 
-[[maybe_unused]] inline u8* allocFromHkTlsHeap(u32 size) {
-    const u32 tls = callU32(kTlsGetAddr, kHkTlsKeyAddr);
+[[maybe_unused]] inline u32 getHkTls() { return callU32(kTlsGetAddr, kHkTlsKeyAddr); }
+
+[[maybe_unused]] inline u8* allocFromHkTlsHeap(u32 tls, u32 size) {
     const u32 heap = readGuestU32(readGuestU32(tls) + 0x2cu);
     const u32 allocFn = readGuestU32(readGuestU32(heap) + 0x14u);
     return callPtr(allocFn, guestPtr(heap), size);
+}
+
+[[maybe_unused]] inline u8* allocFromHkTlsHeap(u32 size) {
+    return allocFromHkTlsHeap(getHkTls(), size);
 }
 
 template <u32 BaseBytes, u32 StepCount>
@@ -740,7 +745,8 @@ s32 ensureMediaChunkCapacity(u8* ctx, u32 requiredIndex, u8* inOutBufPtr, u8* in
 }
 
 void getReflectedFieldAccessor(u8* owner, u8* outPtr) {
-    u8* accessor = allocFromHkTlsHeap(0x1cu);
+    const u32 tls = getHkTls();
+    u8* accessor = allocFromHkTlsHeap(tls, 0x1cu);
     if (accessor != nullptr) {
         writeU32(accessor + 0x08u, 0u);
         writeU32(accessor + 0x04u, 0xffff0000u);
@@ -752,7 +758,7 @@ void getReflectedFieldAccessor(u8* owner, u8* outPtr) {
     }
 
     if (outPtr == nullptr) {
-        outPtr = allocFromHkTlsHeap(4u);
+        outPtr = allocFromHkTlsHeap(tls, 4u);
     }
     if (outPtr != nullptr) {
         writePtr(outPtr, accessor);

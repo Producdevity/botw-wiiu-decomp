@@ -996,7 +996,7 @@ void stepActorChannelTimer02b4d114(u8* self, u32 channelIdx) {
     writeU32(msg + 0x04u, 0u);
     writeU8(msg + 0x08u, 0u);
     writeU8(msg + 0x00u, 0u);
-    if (callS32(0x02b481a0u, readU32(self + 0x94u), channelIdx + 2u, msg) != 0 &&
+    if (callS32(0x02b481a0u, readU32(self + 0x94u), channelIdx + 2u, msg) == 0 ||
         callS32(0x030e0f04u, msg) != 0) {
         writeU8(slot + 0x0cu, 1u);
     }

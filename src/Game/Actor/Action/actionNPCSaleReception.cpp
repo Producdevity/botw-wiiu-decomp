@@ -52,6 +52,8 @@ void NPCSaleReception::enter_(ksys::act::ai::InlineParamPack* params) {
                                  actor->mName, &mTableName_d, 0u) != 0) {
             mIsSold = true;
         }
+    } else {
+        mIsSold = true;
     }
     mState = 0;
     botw::abi::call<void>(0x03075c84u, npc->mShop, shopInfo);

@@ -60,6 +60,16 @@ using GolemEnemyTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867
     }
 }
 
+// The CPU does not stop on a division by zero. That happens for an enemy with less than four health
+// points.
+s32 divideLikeCpu(s32 a, s32 b) {
+    if (b == 0)
+        return a < 0 ? -1 : 0;
+    if (a == std::numeric_limits<s32>::min() && b == -1)
+        return -1;
+    return a / b;
+}
+
 } // namespace
 
 GolemRoot* GolemRoot::construct(GolemRoot* self, const InitArg* arg) {
@@ -180,10 +190,11 @@ void GolemRoot::calc_() {
                 const s32 q = maxHp / 4;
                 auto* hpPtr1 = virtualCall<const be<s32>*>(rawPtr(mActor), 0xe8u, 86u);
                 const s32 hp1 = (hpPtr1 != nullptr) ? static_cast<s32>(*hpPtr1) : 1;
-                const s32 b1 = (q != 0) ? (hp1 / q) : 0;
+                const s32 b1 = divideLikeCpu(hp1, q);
                 auto* hpPtr2 = virtualCall<const be<s32>*>(rawPtr(mActor), 0xe8u, 86u);
                 const s32 hp2 = (hpPtr2 != nullptr) ? static_cast<s32>(*hpPtr2) : 1;
-                const s32 b2 = (q != 0) ? ((hp2 + amt) / q) : 0;
+                const s32 sum = static_cast<s32>(static_cast<u32>(hp2) + static_cast<u32>(amt));
+                const s32 b2 = divideLikeCpu(sum, q);
                 if (static_cast<u32>(b1) != static_cast<u32>(b2) && static_cast<u32>(b1) < 3u) {
                     if (botw::abi::call<s32>(0x02b6b498u, rawPtr(mActor), b1) == 0) {
                         botw::abi::call<void>(0x02b6b2e0u, rawPtr(mActor), b1);

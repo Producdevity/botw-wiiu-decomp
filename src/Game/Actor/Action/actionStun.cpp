@@ -25,8 +25,8 @@ void Stun::calc_() {
     if (state == 0u) {
         if (botw::abi::call<u32>(0x024036ccu, this) == 0u) {
             botw::abi::call<void>(0x037940ecu, &mLinearSpeed, damp);
-            botw::abi::call<void>(0x03793c14u, &mAngularVel, damp);
         }
+        botw::abi::call<void>(0x03793c14u, &mAngularVel, damp);
         botw::abi::call<void>(0x037924b4u, &mTimer);
         if (static_cast<f32>(mTimer) <= detail::readGlobal<f32>(0x100aacccu)) {
             botw::abi::call<void>(0x037946f0u, this, detail::globalPtr(0x100aacd8u), 0u, 0u, 0u,

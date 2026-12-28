@@ -126,10 +126,10 @@ void SnowBallNormal::calc_() {
         scale *= static_cast<f32>(fieldAt<be<f32>>(area, 0x164u));
         const f32 scale_min = static_cast<f32>(*rawPtr(mScaleMin_s));
         const f32 scale_max = static_cast<f32>(*rawPtr(mScaleMax_s));
-        if (scale > scale_max)
-            scale = scale_max;
-        else if (scale < scale_min)
+        if (scale < scale_min)
             scale = scale_min;
+        else if (scale > scale_max)
+            scale = scale_max;
     }
 
     fieldAt<be<f32>>(actor, 0x274u) = scale;

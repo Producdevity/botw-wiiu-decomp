@@ -19,7 +19,7 @@ BOTW_CHECK_OFFSET(LastBossFlyActorView, mPosY214, 0x214);
 
 void LastBossFlyWait::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
-    if (*reinterpret_cast<const u8*>(detail::ptrOf(mIsResetEndTime_d)) == 0 ||
+    if (*reinterpret_cast<const u8*>(detail::ptrOf(mIsResetEndTime_d)) != 0 ||
         !(static_cast<f32>(mEndTimer48) > 0.0f)) {
         const f32 waveT =
             static_cast<f32>(static_cast<f64>(static_cast<f32>(*detail::ptrOf(mTime_s))));

@@ -13,27 +13,26 @@ struct WorldEnvSubMgrView {
     be<f32> mYfogRatio{};
     BOTW_PAD(0x3ce64, 0x04);
     be<f32> mDiffuseAttenuate{};
-    BOTW_PAD(0x3ce6c, 0x70);
-    be<s32> mYfogMode{};
-    be<s32> mDiffuseAttenuateMode{};
-    BOTW_PAD(0x3cee4, 0x20);
+    BOTW_PAD(0x3ce6c, 0x58);
     be<s32> mPaletteType{};
     be<s32> mPaletteMode{};
-    BOTW_PAD(0x3cf0c, 0x08);
+    BOTW_PAD(0x3cecc, 0x08);
     be<s32> mPaletteChangeFrame{};
     be<s32> mPaletteEndFrame{};
-    BOTW_PAD(0x3cf1c, 0x01);
+    be<s32> mYfogMode{};
+    be<s32> mDiffuseAttenuateMode{};
+    BOTW_PAD(0x3cee4, 0x39);
     be<u8> mPaletteDirty{};
 };
 BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mPaletteSpeed, 0x3ce5c);
 BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mYfogRatio, 0x3ce60);
 BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mDiffuseAttenuate, 0x3ce68);
+BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mPaletteType, 0x3cec4);
+BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mPaletteMode, 0x3cec8);
+BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mPaletteChangeFrame, 0x3ced4);
+BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mPaletteEndFrame, 0x3ced8);
 BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mYfogMode, 0x3cedc);
 BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mDiffuseAttenuateMode, 0x3cee0);
-BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mPaletteType, 0x3cf04);
-BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mPaletteMode, 0x3cf08);
-BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mPaletteChangeFrame, 0x3cf14);
-BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mPaletteEndFrame, 0x3cf18);
 BOTW_CHECK_OFFSET(WorldEnvSubMgrView, mPaletteDirty, 0x3cf1d);
 
 // World sub-manager 3 (rain).

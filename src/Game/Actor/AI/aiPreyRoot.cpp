@@ -253,8 +253,8 @@ void PreyRoot::calc_() {
         virtualCall<void>(this, 0x0cu, 39u);
     }
     if (auto* sub = virtualCall<PreyRootSubView*>(rawPtr(mActor), 0xe8u, 130u)) {
-        if (static_cast<u8>(actor->mField54) != 3u &&
-            (static_cast<u32>(actor->mFlags64) & 1u) == 0u &&
+        if (static_cast<u8>(actor->mField54) == 3u ||
+            (static_cast<u32>(actor->mFlags64) & 1u) != 0u ||
             static_cast<u32>(actor->mField43C) != 0u) {
             sub->mField100 = 512u;
         }

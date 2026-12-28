@@ -618,7 +618,8 @@ void updateLinkedTargetNotice_02947f80(u8* self) {
             slot += slotIdx * 0x0cu;
         }
         callVoid(0x0378da14u, slot);
-        const u8 mask = static_cast<u8>(1u << (slotIdx & 0x3fu));
+        const u32 shift = slotIdx & 0x3fu;
+        const u8 mask = shift < 32u ? static_cast<u8>(1u << shift) : static_cast<u8>(0u);
         writeU8(enemyActor + 0xa08u, static_cast<u8>(readU8(enemyActor + 0xa08u) & ~mask));
     };
 

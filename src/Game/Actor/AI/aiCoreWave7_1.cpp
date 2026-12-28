@@ -6608,9 +6608,7 @@ void dtor_NavMoveTarget_027808c0(ksys::act::ai::Ai* self, u32 delete_flags) {
                         const u32 tmp_8 =
                             (static_cast<u32>(fieldAt<be<u32>>(ptr_val_7, 0x18u)) + 0xffffffffu);
                         fieldAt<be<u32>>(ptr_val_7, 0x18u) = tmp_8;
-                        if (!(static_cast<s32>(
-                                  (static_cast<u32>(fieldAt<be<u32>>(ptr_val_7, 0x18u)) +
-                                   0xffffffffu)) > 0)) {
+                        if (static_cast<s32>(tmp_8) <= 0) {
                             auto* tmp_9 = rawPtr(fieldAt<gptr<void>>(self, 0x234u));
                             fieldAt<be<u32>>(tmp_9, 0x0u) = 0u;
                             virtualCall<void>(ptr_val_7, 0x0u, 2u, 3u);
@@ -6648,9 +6646,7 @@ void dtor_NavMoveTarget_027808c0(ksys::act::ai::Ai* self, u32 delete_flags) {
                         const u32 tmp_17 =
                             (static_cast<u32>(fieldAt<be<u32>>(ptr_val_16, 0xacu)) + 0xffffffffu);
                         fieldAt<be<u32>>(ptr_val_16, 0xacu) = tmp_17;
-                        if (!(static_cast<s32>(
-                                  (static_cast<u32>(fieldAt<be<u32>>(ptr_val_16, 0xacu)) +
-                                   0xffffffffu)) > 0)) {
+                        if (static_cast<s32>(tmp_17) <= 0) {
                             auto* tmp_18 = rawPtr(fieldAt<gptr<void>>(self, 0x230u));
                             fieldAt<be<u32>>(tmp_18, 0x0u) = 0u;
                             virtualCall<void>(ptr_val_16, 0x0u, 2u, 3u);

@@ -9816,7 +9816,7 @@ void helper_ai_02550db0(void* self) {
     botw::abi::call<void>(0x02550ce4u, self);
     const u32 tmp_2 = (static_cast<u32>(fieldAt<be<u32>>(self, 0x78u)) + 0xffffffffu);
     fieldAt<be<u32>>(self, 0x78u) = tmp_2;
-    if (!(static_cast<s32>((static_cast<u32>(fieldAt<be<u32>>(self, 0x78u)) + 0xffffffffu)) > 0)) {
+    if (static_cast<s32>(tmp_2) <= 0) {
         fieldAt<gptr<const char>>(local_buf.ptr(), 0x4u) = rodataStr<0x10263910u>("");
         fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x100dd2c4u;
         botw::abi::call<void>(0x0339bd38u, tmp_1, local_buf.ptr());

@@ -251,8 +251,8 @@ bool LynelRoot::init_(sead::Heap* heap) {
                                                           key_reuse.ptr(), 4u, 1u)) {
                     *flag = 1u;
                 }
-                botw::abi::call<void>(0x03126e5cu, equip, &mSlotNames150[i], cast_spawned);
             }
+            botw::abi::call<void>(0x03126e5cu, equip, &mSlotNames150[i], spawned);
         }
     }
 
@@ -275,25 +275,28 @@ bool LynelRoot::init_(sead::Heap* heap) {
         if (spawned == nullptr) {
             if (botw::abi::call<u32>(0x0294ba8cu) == 0u)
                 return false;
-        } else if (auto* cast_spawned = reinterpret_cast<LynelActorView*>(
-                       dynamicCast<SpawnedActorTypeNode>(spawned, 0xe8u))) {
-            botw::abi::call<void>(0x0378dce8u, cast_spawned->link7fc, rawPtr(mActor), 0u);
-            botw::abi::call<void>(0x02005044u, cast_spawned, rawPtr(mActor));
-            botw::abi::call<void>(0x020050fcu, cast_spawned, rawPtr(mActor));
+        } else {
+            if (auto* cast_spawned = reinterpret_cast<LynelActorView*>(
+                    dynamicCast<SpawnedActorTypeNode>(spawned, 0xe8u))) {
+                botw::abi::call<void>(0x0378dce8u, cast_spawned->link7fc, rawPtr(mActor), 0u);
+                botw::abi::call<void>(0x02005044u, cast_spawned, rawPtr(mActor));
+                botw::abi::call<void>(0x020050fcu, cast_spawned, rawPtr(mActor));
 
-            botw::GuestLocal<sead::SafeString> key_reuse(rodataStr<0x1012419cu>("IsReuseActor"));
-            if (auto* flag =
-                    botw::abi::call<be<u8>*>(0x030ec10cu, rawPtr(cast_spawned->aiCtrl390)->varsD4,
-                                             key_reuse.ptr(), 4u, 1u)) {
-                *flag = 1u;
+                botw::GuestLocal<sead::SafeString> key_reuse(
+                    rodataStr<0x1012419cu>("IsReuseActor"));
+                if (auto* flag = botw::abi::call<be<u8>*>(0x030ec10cu,
+                                                          rawPtr(cast_spawned->aiCtrl390)->varsD4,
+                                                          key_reuse.ptr(), 4u, 1u)) {
+                    *flag = 1u;
+                }
+                botw::GuestLocal<sead::SafeString> key_scale(rodataStr<0x10124190u>("ScaleTime"));
+                if (auto* scale = botw::abi::call<be<f32>*>(0x030ec10cu,
+                                                            rawPtr(cast_spawned->aiCtrl390)->varsD4,
+                                                            key_scale.ptr(), 2u, 1u)) {
+                    *scale = 10.0f;
+                }
             }
-            botw::GuestLocal<sead::SafeString> key_scale(rodataStr<0x10124190u>("ScaleTime"));
-            if (auto* scale =
-                    botw::abi::call<be<f32>*>(0x030ec10cu, rawPtr(cast_spawned->aiCtrl390)->varsD4,
-                                              key_scale.ptr(), 2u, 1u)) {
-                *scale = 10.0f;
-            }
-            botw::abi::call<void>(0x03126e5cu, equip, &mExtraSlot140, cast_spawned);
+            botw::abi::call<void>(0x03126e5cu, equip, &mExtraSlot140, spawned);
         }
     }
 

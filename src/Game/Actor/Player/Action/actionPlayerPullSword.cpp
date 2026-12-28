@@ -232,8 +232,8 @@ void PlayerPullSword::leave_() {
         botw::abi::call<void>(0x0200848cu, player, 3);
         auto* cam_sub = detail::vcallAt<PullSwordCameraSubView*>(player, 0xe8, 0x314);
         cam_sub->mEnabled = 1;
-        botw::abi::call<void>(0x0370e02cu, detail::ptrOf(player->mModelBind));
     }
+    botw::abi::call<void>(0x0370e02cu, detail::ptrOf(player->mModelBind));
     auto* env = detail::readGlobalPtr<PullSwordEnvMgrView>(0x1046d3acu);
     if ((static_cast<u32>(env->mFlags) & 0x40u) == 0) {
         void* mgr = detail::readGlobalPtr(0x104640d8u);

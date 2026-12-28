@@ -1,5 +1,6 @@
 // Dual-mode Wii U / native layout.
 #include "Game/Actor/Action/actionGuestHelpers.h"
+#include "Game/Actor/Action/actionMath.h"
 namespace uking::action {
 
 ksys::act::ai::ActionBase* action_helper_022325d0(u32 param_u0, void* param_p1, void* param_p2,
@@ -8272,8 +8273,8 @@ ksys::act::ai::ActionBase* action_helper_022ca4d8(u32 param_u0, void* param_p1, 
 }
 BOTW_EXPORT(0x022ca4d8, &action_helper_022ca4d8);
 
-ksys::act::ai::ActionBase* action_helper_022cb124(void* param_p0, void* param_p1, void* param_p2,
-                                                  u32 param_u3, void* param_p4) {
+void action_helper_022cb124(void* param_p0, void* param_p1, void* param_p2, u32 param_u3,
+                            void* param_p4) {
     (void)param_u3;
     (void)param_p4;
     botw::GuestLocal<detail::LocalStorage<0xd8u>> stack_buf{};
@@ -8308,7 +8309,7 @@ ksys::act::ai::ActionBase* action_helper_022cb124(void* param_p0, void* param_p1
         u32 val_33 = detail::readField<u32>(stack_buf.ptr(), 0x70);
         detail::writeField<u32>(stack_buf.ptr(), 0x90, val_32);
         detail::writeField<u32>(stack_buf.ptr(), 0x94, val_33);
-        botw::abi::call<void>(0x0344a2fcu, param_p2, detail::addOffset(stack_buf.ptr(), 0x80));
+        botw::abi::call<void>(0x0344a2fcu, param_p2, detail::addOffset(stack_buf.ptr(), 0x8c));
     } else {
         f32 ps0_35 = detail::readField<f32>(stack_buf.ptr(), 0x38);
         f32 ps1_36 = detail::readField<f32>(stack_buf.ptr(), 0x3c);
@@ -8325,7 +8326,7 @@ ksys::act::ai::ActionBase* action_helper_022cb124(void* param_p0, void* param_p1
         u32 val_43 = detail::readField<u32>(stack_buf.ptr(), 0x64);
         detail::writeField<u32>(stack_buf.ptr(), 0x84, val_42);
         detail::writeField<u32>(stack_buf.ptr(), 0x88, val_43);
-        botw::abi::call<void>(0x0344a2fcu, param_p2, detail::addOffset(stack_buf.ptr(), 0x8c));
+        botw::abi::call<void>(0x0344a2fcu, param_p2, detail::addOffset(stack_buf.ptr(), 0x80));
     }
     f32 fval_45 = detail::readField<f32>(param_p1, 0x20c);
     f32 fval_46 = detail::readField<f32>(param_p1, 0x21c);
@@ -8339,21 +8340,13 @@ ksys::act::ai::ActionBase* action_helper_022cb124(void* param_p0, void* param_p1
     detail::writeField<f32>(stack_buf.ptr(), 0xc, fval_45);
     detail::writeField<f32>(stack_buf.ptr(), 0x10, fval_46);
     if (!(!((static_cast<f64>(fval_50) > static_cast<f64>(0.0f))))) {
-        f64 dval_54 = (1.0 / std::sqrt(static_cast<f64>(fval_50)));
-        f32 fval_55 = static_cast<f32>(dval_54 * dval_54);
-        f32 fval_56 = static_cast<f32>(dval_54 * static_cast<f64>(0.5f));
-        f32 fval_57 = static_cast<f32>(-std::fma(
-            static_cast<f64>(fval_55), static_cast<f64>(fval_50), -(static_cast<f64>(3.0f))));
-        f32 fval_58 = static_cast<f32>(static_cast<f64>(fval_57) * static_cast<f64>(fval_56));
+        const f32 inv_len_50 = detail::invSqrt(fval_50);
         f32 fval_59 = detail::readField<f32>(stack_buf.ptr(), 0x10);
         f32 ps0_60 = detail::readField<f32>(stack_buf.ptr(), 0x8);
         f32 ps1_61 = detail::readField<f32>(stack_buf.ptr(), 0xc);
-        f32 fval_62 = static_cast<f32>(static_cast<f64>(fval_59) * static_cast<f64>(fval_58));
-        f32 ps0_63 = static_cast<f32>(static_cast<f64>(ps0_60) * static_cast<f64>(fval_58));
-        f32 ps1_64 = static_cast<f32>(static_cast<f64>(ps1_61) * static_cast<f64>(fval_58));
-        detail::writeField<f32>(stack_buf.ptr(), 0x10, fval_62);
-        detail::writeField<f32>(stack_buf.ptr(), 0x8, ps0_63);
-        detail::writeField<f32>(stack_buf.ptr(), 0xc, ps1_64);
+        detail::writeField<f32>(stack_buf.ptr(), 0x10, fval_59 * inv_len_50);
+        detail::writeField<f32>(stack_buf.ptr(), 0x8, ps0_60 * inv_len_50);
+        detail::writeField<f32>(stack_buf.ptr(), 0xc, ps1_61 * inv_len_50);
     }
     f32 gfval_65 = detail::readGlobal<f32>(0x10549de8u);
     f32 gfval_66 = detail::readGlobal<f32>(0x10549decu);
@@ -8383,21 +8376,13 @@ ksys::act::ai::ActionBase* action_helper_022cb124(void* param_p0, void* param_p1
     detail::writeField<f32>(stack_buf.ptr(), 0x1c, fval_78);
     detail::writeField<f32>(stack_buf.ptr(), 0x18, fval_75);
     if (!(!((static_cast<f64>(fval_80) > static_cast<f64>(0.0f))))) {
-        f64 dval_83 = (1.0 / std::sqrt(static_cast<f64>(fval_80)));
-        f32 fval_84 = static_cast<f32>(dval_83 * dval_83);
-        f32 fval_85 = static_cast<f32>(dval_83 * static_cast<f64>(0.5f));
-        f32 fval_86 = static_cast<f32>(-std::fma(
-            static_cast<f64>(fval_84), static_cast<f64>(fval_80), -(static_cast<f64>(3.0f))));
-        f32 fval_87 = static_cast<f32>(static_cast<f64>(fval_86) * static_cast<f64>(fval_85));
+        const f32 inv_len_80 = detail::invSqrt(fval_80);
         f32 fval_88 = detail::readField<f32>(stack_buf.ptr(), 0x1c);
         f32 ps0_89 = detail::readField<f32>(stack_buf.ptr(), 0x14);
         f32 ps1_90 = detail::readField<f32>(stack_buf.ptr(), 0x18);
-        f32 fval_91 = static_cast<f32>(static_cast<f64>(fval_88) * static_cast<f64>(fval_87));
-        f32 ps0_92 = static_cast<f32>(static_cast<f64>(ps0_89) * static_cast<f64>(fval_87));
-        f32 ps1_93 = static_cast<f32>(static_cast<f64>(ps1_90) * static_cast<f64>(fval_87));
-        detail::writeField<f32>(stack_buf.ptr(), 0x1c, fval_91);
-        detail::writeField<f32>(stack_buf.ptr(), 0x14, ps0_92);
-        detail::writeField<f32>(stack_buf.ptr(), 0x18, ps1_93);
+        detail::writeField<f32>(stack_buf.ptr(), 0x1c, fval_88 * inv_len_80);
+        detail::writeField<f32>(stack_buf.ptr(), 0x14, ps0_89 * inv_len_80);
+        detail::writeField<f32>(stack_buf.ptr(), 0x18, ps1_90 * inv_len_80);
     }
     botw::abi::call<void>(0x02b63230u, param_p2, 0x10549ddcu);
     f32 fval_95 = detail::readField<f32>(param_p1, 0x208);
@@ -8412,15 +8397,9 @@ ksys::act::ai::ActionBase* action_helper_022cb124(void* param_p0, void* param_p1
     detail::writeField<f32>(stack_buf.ptr(), 0x34, fval_99);
     detail::writeField<f32>(stack_buf.ptr(), 0x2c, fval_96);
     if (!(!((static_cast<f64>(fval_100) > static_cast<f64>(0.0f))))) {
-        f64 dval_101 = (1.0 / std::sqrt(static_cast<f64>(fval_100)));
-        f32 fval_102 = static_cast<f32>(dval_101 * dval_101);
-        f32 fval_103 = static_cast<f32>(dval_101 * static_cast<f64>(0.5f));
-        f32 fval_104 = static_cast<f32>(-std::fma(
-            static_cast<f64>(fval_102), static_cast<f64>(fval_100), -(static_cast<f64>(3.0f))));
-        f32 fval_105 = static_cast<f32>(static_cast<f64>(fval_104) * static_cast<f64>(fval_103));
+        const f32 inv_len_100 = detail::invSqrt(fval_100);
         f32 fval_106 = detail::readField<f32>(stack_buf.ptr(), 0x34);
-        f32 fval_107 = static_cast<f32>(static_cast<f64>(fval_106) * static_cast<f64>(fval_105));
-        detail::writeField<f32>(stack_buf.ptr(), 0x34, fval_107);
+        detail::writeField<f32>(stack_buf.ptr(), 0x34, fval_106 * inv_len_100);
     }
     u32 val_108 = detail::readField<u32>(param_p0, 0x10);
     f32 fval_109 = detail::readField<f32>(detail::globalPtr(val_108), 0x0);
@@ -8457,11 +8436,10 @@ ksys::act::ai::ActionBase* action_helper_022cb124(void* param_p0, void* param_p1
     f32 fval_133 = detail::readField<f32>(stack_buf.ptr(), 0x40);
     f32 fval_134 = static_cast<f32>(std::fma(static_cast<f64>(fval_130), static_cast<f64>(fval_133),
                                              static_cast<f64>(ps0_131)));
-    u32 mval_135 = res_111;
+    (void)res_111;
     if (!(!((static_cast<f64>(fval_134) < static_cast<f64>(0.0f))))) {
         detail::setFailed(static_cast<ksys::act::ai::ActionBase*>(param_p0));
     }
-    return detail::globalPtr<ksys::act::ai::ActionBase>(mval_135);
 }
 BOTW_EXPORT(0x022cb124, &action_helper_022cb124);
 

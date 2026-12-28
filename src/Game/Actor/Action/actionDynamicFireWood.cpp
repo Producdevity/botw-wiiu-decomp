@@ -31,8 +31,7 @@ bool DynamicFireWood::handleMessage_(const ksys::Message& message) {
 }
 
 void DynamicFireWood::enter_(ksys::act::ai::InlineParamPack* params) {
-    (void)params;
-    botw::abi::call<void>(0x021d0b50u, this);
+    botw::abi::call<void>(0x021d0b50u, this, params);
     detail::writeField<u8>(this, 0x24, static_cast<u8>(0u));
 }
 

@@ -71,16 +71,16 @@ void ForkClothOnOffASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
     auto* sub3b0 = detail::ptrOf(actor->mSub3b0);
     auto* sub3a0 = sub3b0 != nullptr ? detail::ptrOf(actor->mSub3a0) : nullptr;
     if (sub3b0 != nullptr && sub3a0 != nullptr) {
-        bool has_wind = false;
+        bool is_calm = false;
         if (auto* wind = detail::ptrOf(sub3a0->mWindSub)) {
-            has_wind = detail::readGlobal<f32>(0x1004fe38u) < static_cast<f32>(wind->mWindSpeed);
+            is_calm = detail::readGlobal<f32>(0x1004fe38u) > static_cast<f32>(wind->mWindSpeed);
         }
 
-        const u32 ignore_same =
-            static_cast<u32>(detail::readField<u8>(detail::ptrOf(mIsIgnoreSame_s), 0));
-        if ((static_cast<u32>(sub3b0->mFlags0c) & 0x2u) != 0u && !has_wind) {
+        if ((static_cast<u32>(sub3b0->mFlags0c) & 0x2u) != 0u && !is_calm) {
             sub3b0->mFlags10 = static_cast<u32>(sub3b0->mFlags10) | 0x2u;
             detail::vcallAt<void>(&mASName_s, 0x04, 0x1c);
+            const u32 ignore_same =
+                static_cast<u32>(detail::readField<u8>(detail::ptrOf(mIsIgnoreSame_s), 0));
             botw::abi::call<void>(0x037946f0u, this, mASName_s.cstr(), ignore_same,
                                   static_cast<s32>(*detail::ptrOf(mTargetBone_s)),
                                   static_cast<s32>(*detail::ptrOf(mSeqBank_s)),
@@ -88,6 +88,8 @@ void ForkClothOnOffASPlay::enter_(ksys::act::ai::InlineParamPack* params) {
         } else {
             sub3a0->mFlags10 = static_cast<u32>(sub3a0->mFlags10) | 0x00020000u;
             detail::vcallAt<void>(&mClothOffASName_s, 0x04, 0x1c);
+            const u32 ignore_same =
+                static_cast<u32>(detail::readField<u8>(detail::ptrOf(mIsIgnoreSame_s), 0));
             botw::abi::call<void>(0x037946f0u, this, mClothOffASName_s.cstr(), ignore_same,
                                   static_cast<s32>(*detail::ptrOf(mTargetBone_s)),
                                   static_cast<s32>(*detail::ptrOf(mSeqBank_s)),

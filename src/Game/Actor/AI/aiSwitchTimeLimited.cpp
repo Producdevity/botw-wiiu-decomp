@@ -24,11 +24,18 @@ void SwitchTimeLimited::calc_() {
         }
         virtualCall<void>(actor, 0xe8u, 106u);
         void* world_mgr = rawPtr(botw::global_at<gptr<void>, 0x1047c258u>());
+        const u32 core_id = botw::abi::call<u32>(0x04005070u);
+#if BOTW_GUEST_LAYOUT
+        const u32 slot =
+            static_cast<u32>(*botw::guest_to_host<be<u32>>(0x1054aba0u + (core_id << 2)));
+#else
+        const u32 slot = (core_id < 3u)
+                             ? static_cast<u32>(botw::global_at<be<u32>[3], 0x1054aba0u>()[core_id])
+                             : 0u;
+#endif
+        const u32 delta_off = 0xc0u + (slot < 3u ? slot * 4u : 0u);
         const f32 time_limit =
             static_cast<f32>(fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(this, 0x20u)), 0u));
-        const u32 core_id = botw::abi::call<u32>(0x04005070u);
-        const u32 slot = static_cast<u32>(botw::global_ptr_at<be<u32>, 0x1054aba0u>()[core_id]);
-        const u32 delta_off = 0xc0u + (slot < 3u ? slot * 4u : 0u);
         const f32 world_delta = static_cast<f32>(
             fieldAt<be<f32>>(rawPtr(fieldAt<gptr<void>>(world_mgr, delta_off)), 0u));
         if (botw::abi::call<u32>(0x02034490u, reinterpret_cast<u8*>(this) + 0x24u, time_limit,

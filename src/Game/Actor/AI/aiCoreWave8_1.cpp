@@ -43263,8 +43263,7 @@ void calc_BokoblinNoise_0251bc44(ksys::act::ai::Ai* self) {
         } else {
             const u32 tmp_6 = (static_cast<u32>(fieldAt<be<u32>>(self, 0x2cu)) + 0xffffffffu);
             fieldAt<be<u32>>(self, 0x2cu) = tmp_6;
-            if (static_cast<s32>((static_cast<u32>(fieldAt<be<u32>>(self, 0x2cu)) + 0xffffffffu)) >
-                0) {
+            if (static_cast<s32>(tmp_6) > 0) {
                 botw::abi::call<void>(0x0251ba5cu, self);
             } else {
                 botw::abi::call<void>(0x0251bb04u, self);
@@ -43292,8 +43291,7 @@ void calc_BokoblinNoise_0251bc44(ksys::act::ai::Ai* self) {
             } else {
                 const u32 tmp_11 = (static_cast<u32>(fieldAt<be<u32>>(self, 0x2cu)) + 0xffffffffu);
                 fieldAt<be<u32>>(self, 0x2cu) = tmp_11;
-                if (static_cast<s32>(
-                        (static_cast<u32>(fieldAt<be<u32>>(self, 0x2cu)) + 0xffffffffu)) > 0) {
+                if (static_cast<s32>(tmp_11) > 0) {
                     botw::abi::call<void>(0x0251ba5cu, self);
                 } else {
                     botw::abi::call<void>(0x0251bb04u, self);

@@ -5880,6 +5880,8 @@ namespace {
     if (static_cast<s32>(v2) != static_cast<s32>(0x00000000u)) {
         [[maybe_unused]] u32 v3 = readGuestU32((a0 + 12u));
         [[maybe_unused]] u8* v4 = stackBuf.ptr()->data() + 8u;
+        writeU32(v4, v3);
+        writeU32(v4 + 4u, a0);
 #if BOTW_GUEST_LAYOUT
         [[maybe_unused]] const u32 c5 = botw::abi::call<u32>(v2, v4);
 #else

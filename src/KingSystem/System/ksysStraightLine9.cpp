@@ -883,7 +883,7 @@ u32 loadPackedResource03593bc4(u8* owner, u8* resMgr, u8* nameSafeStr, u8* extSt
     callVoid(readGuestU32(readU32(nameSafeStr + 0x04u) + 0x1cu), nameSafeStr);
     callVoid(0x030b0e10u, pathStr.ptr(), guestPtr(0x102e70ecu), prefix, readPtr(nameSafeStr));
 
-    botw::GuestLocal<std::array<u8, 64>> loadArg{};
+    botw::GuestLocal<std::array<u8, 80>> loadArg{};
     callVoid(0x037e5bfcu, loadArg.ptr());
     callVoid(0x03593374u, owner, loadArg.ptr(), extStr, typeArg, flagArg);
     if (heap != nullptr) {
