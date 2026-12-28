@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class BreathAttackEnemyBattle : public ksys::act::ai::Ai {
   public:
+    void calc_();
     void loadParams_();
 
     bool init_(sead::Heap* heap);

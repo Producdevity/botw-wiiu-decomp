@@ -3,12 +3,25 @@
 
 #include <array>
 
+#include "Game/Actor/AI/aiActorView.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "KingSystem/Resource/GeneralParamList/resGParamListObjectStalEnemy.h"
 
 namespace uking::ai {
 
 namespace {
+
+using EnemyActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x1015d73cu>;
+
+struct StalSpawnPack {
+    be<u32> header0{};
+    u8 body[0xc4]{};
+    gptr<const char> tailC8{};
+};
+BOTW_CHECK_SIZE(StalSpawnPack, 0xcc);
+BOTW_CHECK_OFFSET(StalSpawnPack, body, 0x4);
+BOTW_CHECK_OFFSET(StalSpawnPack, tailC8, 0xc8);
 
 #if BOTW_GUEST_LAYOUT
 void initVec3(void* base, u32 offset, f32 x, f32 y, f32 z) {
@@ -112,6 +125,85 @@ StalEnemyRoot* StalEnemyRoot::construct(StalEnemyRoot* self, const InitArg* arg)
 #endif
 }
 
+bool StalEnemyRoot::init_(sead::Heap* heap) {
+    if (botw::abi::call<u32>(0x028f0b14u, this, heap) == 0u)
+        return false;
+
+    void* enemy = dynamicCast<EnemyActorTypeNode>(rawPtr(mActor), 0xe8u);
+    if (!enemy)
+        return false;
+
+    fieldAt<be<u32>>(enemy, 0xa18u) = 1u;
+
+    auto* gparam_head = reinterpret_cast<const ActorGParamListView*>(getGParamList());
+    auto* stal_head = static_cast<const ksys::res::GParamListObjectStalEnemy*>(
+        getGParamListObj(gparam_head, 64u));
+    mHeadActorName.assignCopy(stal_head->mHeadActorName.mValue);
+
+    auto* gparam_arm = reinterpret_cast<const ActorGParamListView*>(getGParamList());
+    auto* stal_arm =
+        static_cast<const ksys::res::GParamListObjectStalEnemy*>(getGParamListObj(gparam_arm, 64u));
+    mLeftArmActorName.assignCopy(stal_arm->mLeftArmActorName.mValue);
+
+    if (botw::abi::call<u32>(0x02b5bec0u, enemy, heap) == 0u)
+        return false;
+    if (botw::abi::call<u32>(0x02b5bec8u, enemy, heap) == 0u)
+        return false;
+
+    if (botw::abi::call<u32>(0x0294ba8cu) == 0u && *rawPtr(mIsCreateStalPart_m)) {
+        botw::GuestLocal<StalSpawnPack> pack;
+        pack->header0 = 0u;
+        pack->tailC8 = rodataStr<0x1015d6ccu>("");
+        botw::abi::call<void>(0x031f9818u, pack->body);
+
+        auto* actor = reinterpret_cast<const ActorView*>(rawPtr(mActor));
+        const f32 offset_x = static_cast<f32>(botw::global_at<be<f32>, 0x1015d77cu>());
+        const f32 offset_y = static_cast<f32>(botw::global_at<be<f32>, 0x1015d79cu>());
+        botw::GuestLocal<sead::Vector3f> spawn_pos;
+        spawn_pos->x = static_cast<f32>(actor->mPosX) + offset_x;
+        spawn_pos->y = static_cast<f32>(actor->mPosY) + offset_y;
+        fieldAt<be<u32>>(spawn_pos.ptr(), 8u) = fieldAt<be<u32>>(actor, 0x224u);
+
+        botw::GuestLocal<sead::SafeString> key_pos(sead::SafeString::fromGuestAddr(0x1015d7a8u));
+        botw::abi::call<void>(0x031f9870u, pack->body, spawn_pos.ptr(), key_pos.ptr(), 0xcu, 4u);
+
+        if (static_cast<u8>(mHeadActorName.cstr()[0]) != botw::global_at<u8, 0x10263a00u>()) {
+            mHeadActorName.callAssureTermination();
+            void* spawn_mgr = rawPtr(botw::global_at<gptr<void>, 0x1047c2b8u>());
+            void* spawn_ctx = rawPtr(botw::global_at<gptr<void>, 0x10463f6cu>());
+            void* spawned = botw::abi::call<void*>(0x037b5cb8u, spawn_mgr, mHeadActorName.cstr(),
+                                                   rawPtr(fieldAt<gptr<void>>(spawn_ctx, 0x10u)),
+                                                   pack.ptr(), 1u, 0u);
+            if (!spawned)
+                return false;
+
+            auto* link_slot = virtualCall<gptr<void>*>(spawned, 0xe8u, 86u);
+            void* link_val = virtualCall<void*>(spawned, 0xe8u, 29u);
+            *link_slot = link_val;
+            botw::abi::call<void>(0x02b5bef0u, enemy, spawned);
+        }
+
+        if (botw::abi::call<u32>(0x028f0c64u, this, &mLeftArmActorName, 1u) == 0u)
+            return false;
+    }
+
+    botw::abi::call<void>(0x02b5baf0u, reinterpret_cast<u8*>(this) + 0x214u);
+    fieldAt<be<u32>>(this, 0x218u) = fieldAt<be<u32>>(rawPtr(mSearchDistXZ_s), 0u);
+    const f32 search_xz = static_cast<f32>(*rawPtr(mSearchDistXZ_s));
+    fieldAt<be<f32>>(this, 0x21cu) = search_xz + search_xz;
+    fieldAt<be<u32>>(this, 0x220u) = fieldAt<be<u32>>(rawPtr(mSearchDistY_s), 0u);
+    fieldAt<gptr<void>>(rawPtr(mStalEnemyUnit_a), 0u) = reinterpret_cast<u8*>(this) + 0x210u;
+
+    if (auto* awareness = rawPtr(actorView(rawPtr(mActor))->mAwareness)) {
+        fieldAt<be<f32>>(awareness, 0x22cu) =
+            static_cast<f32>(*rawPtr(mSearchDistXZ_s)) *
+            static_cast<f32>(botw::global_at<be<f32>, 0x1015d7a4u>());
+        botw::abi::call<void>(0x0317c440u, awareness);
+    }
+
+    return true;
+}
+
 void StalEnemyRoot::loadParams_() {
     getStaticParam(&mDeadCount_s, "DeadCount");
     getStaticParam(&mSearchFrame_s, "SearchFrame");
@@ -137,6 +229,7 @@ bool StalEnemyRoot::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x028f02ac, &StalEnemyRoot::construct);
+BOTW_EXPORT(0x028f0df8, &StalEnemyRoot::init_);
 BOTW_EXPORT(0x028f4e24, &StalEnemyRoot::loadParams_);
 
 BOTW_EXPORT(0x028f5fbc, &aiHandlePendingChildChange);

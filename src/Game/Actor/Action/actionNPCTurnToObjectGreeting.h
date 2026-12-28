@@ -7,6 +7,7 @@ namespace uking::action {
 
 class NPCTurnToObjectGreeting : public ksys::act::ai::Action {
   public:
+    void enter_();
     void leave_();
     void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

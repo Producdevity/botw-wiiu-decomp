@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class MoriblinUnarmedBattle : public ksys::act::ai::Ai {
   public:
+    void calc_();
     void loadParams_();
     bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

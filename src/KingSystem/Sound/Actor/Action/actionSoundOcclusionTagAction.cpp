@@ -15,6 +15,7 @@ class SoundOcclusionTagAction {
 
     static SoundOcclusionTagAction* construct(SoundOcclusionTagAction* self, const void* param);
     static void destroy(SoundOcclusionTagAction* self, s32 flags);
+    bool init_(sead::Heap* heap);
     void enter_();
     void calc_();
     void leave_();
@@ -80,6 +81,117 @@ void SoundOcclusionTagAction::destroy(SoundOcclusionTagAction* self, s32 flags) 
 #endif
 }
 
+bool SoundOcclusionTagAction::init_(sead::Heap* heap) {
+#if BOTW_GUEST_LAYOUT
+    const auto* current_tag = botw::abi::call<const sead::SafeString*>(0x0338c620u, this);
+
+    auto strings_equal = [](const sead::SafeString* lhs, u32 rhs_guest_addr) -> bool {
+        botw::GuestLocal<sead::SafeString> rhs(sead::SafeString::fromGuestAddr(rhs_guest_addr));
+        lhs->callAssureTermination();
+        lhs->callAssureTermination();
+        const char* const lhs_str = lhs->mStringTop;
+        rhs->callAssureTermination();
+        const char* const rhs_str = rhs->mStringTop;
+        if (lhs_str == rhs_str)
+            return true;
+        const u8 nul = *botw::guest_to_host<const u8>(0x10263a00u);
+        for (u32 i = 0; i < 0x80001u; ++i) {
+            if (lhs_str[i] != rhs_str[i])
+                return false;
+            if (static_cast<u8>(lhs_str[i]) == nul)
+                return true;
+        }
+        return false;
+    };
+
+    const bool is_single = strings_equal(current_tag, 0x102d34c8u) ||
+                           strings_equal(current_tag, 0x102d34e4u) ||
+                           strings_equal(current_tag, 0x102d34d4u);
+
+    auto alloc_from_heap = [](sead::Heap* h, u32 size, u32 align) -> u8* {
+        if (!h) {
+            void* heap_mgr = *botw::global_ptr_at<gptr<void>, kHeapMgrInstance>();
+            h = botw::abi::call<sead::Heap*>(0x030aa1acu, heap_mgr);
+        }
+        const u32 vtbl = static_cast<u32>(
+            *reinterpret_cast<const be<u32>*>(reinterpret_cast<const u8*>(h) + 0x0c));
+        const u32 alloc_fn = static_cast<u32>(*botw::guest_to_host<const be<u32>>(vtbl + 0x34u));
+        return botw::abi::call<u8*>(alloc_fn, h, size, align);
+    };
+
+    if (is_single) {
+        u8* buf = alloc_from_heap(heap, 8u, 4u);
+        if (buf) {
+            buf[4] = 0;
+            *reinterpret_cast<be<u32>*>(buf) = 0x38u;
+            mBufferPtr = buf;
+            mBufferSize = 1;
+        } else {
+            buf = static_cast<u8*>(static_cast<void*>(mBufferPtr));
+        }
+        if (!buf)
+            return false;
+        *reinterpret_cast<be<u32>*>(buf) = 0x22u;
+        *reinterpret_cast<be<u32>*>(reinterpret_cast<u8*>(this) + 0x28) = 0u;
+        return true;
+    }
+
+    {
+        botw::GuestLocal<sead::SafeString> rhs(sead::SafeString::fromGuestAddr(0x102d34f0u));
+        current_tag->callAssureTermination();
+        current_tag->callAssureTermination();
+        const char* const lhs_str = current_tag->mStringTop;
+        rhs->callAssureTermination();
+        const char* const rhs_str = rhs->mStringTop;
+        if (lhs_str != rhs_str) {
+            const u8 nul = *botw::guest_to_host<const u8>(0x10263a00u);
+            bool matched = false;
+            for (u32 i = 0; i < 0x80001u; ++i) {
+                if (lhs_str[i] != rhs_str[i])
+                    return true;
+                if (static_cast<u8>(lhs_str[i]) == nul) {
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched)
+                return true;
+        }
+    }
+
+    u8* buf = alloc_from_heap(heap, 0x28u, 4u);
+    if (buf) {
+        for (u32 i = 0; i < 5u; ++i) {
+            const u32 offset = i * 8u;
+            u8* elem = buf + offset;
+            if (elem) {
+                elem[4] = static_cast<u8>(offset);
+                *reinterpret_cast<be<u32>*>(elem) = 0x38u;
+            }
+        }
+        mBufferPtr = buf;
+        mBufferSize = 5;
+    } else {
+        buf = static_cast<u8*>(static_cast<void*>(mBufferPtr));
+    }
+    if (!buf)
+        return false;
+
+    *reinterpret_cast<be<u32>*>(buf) = 0x20u;
+    for (u32 i = 1; i < 5u; ++i) {
+        u8* elem = static_cast<u8*>(static_cast<void*>(mBufferPtr));
+        if (static_cast<u32>(static_cast<s32>(mBufferSize)) > i)
+            elem += i * 8u;
+        *reinterpret_cast<be<u32>*>(elem) = 0x20u + i;
+    }
+    *reinterpret_cast<be<u32>*>(reinterpret_cast<u8*>(this) + 0x28) = 1u;
+    return true;
+#else
+    (void)heap;
+    return false;
+#endif
+}
+
 void SoundOcclusionTagAction::enter_() {
 #if BOTW_GUEST_LAYOUT
     botw::abi::tail_call<void>(0x0327eeccu, this);
@@ -126,6 +238,7 @@ bool SoundOcclusionTagAction::checkDerivedRuntimeTypeInfo(const void* type_info)
 
 BOTW_EXPORT(0x0350aabc, &SoundOcclusionTagAction::destroy);
 BOTW_EXPORT(0x0350ac78, &SoundOcclusionTagAction::construct);
+BOTW_EXPORT(0x0350ad14, &SoundOcclusionTagAction::init_);
 BOTW_EXPORT(0x0350b15c, &SoundOcclusionTagAction::enter_);
 BOTW_EXPORT(0x0350b160, &SoundOcclusionTagAction::calc_);
 BOTW_EXPORT(0x0350b164, &SoundOcclusionTagAction::leave_);

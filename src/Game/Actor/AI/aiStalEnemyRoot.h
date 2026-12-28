@@ -8,6 +8,7 @@ namespace uking::ai {
 class StalEnemyRoot : public ksys::act::ai::Ai {
   public:
     static StalEnemyRoot* construct(StalEnemyRoot* self, const InitArg* arg);
+    bool init_(sead::Heap* heap);
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -27,7 +28,10 @@ class StalEnemyRoot : public ksys::act::ai::Ai {
     gptr<const be<bool>> mIsCreateStalPart_m{};
     gptr<be<bool>> mIsStopFallCheck_a{};
     gptr<void> mStalEnemyUnit_a{};
-    BOTW_PAD(0x70, 0x1b4);
+    BOTW_PAD(0x70, 0x104);
+    sead::FixedSafeString<64> mHeadActorName{};
+    sead::FixedSafeString<64> mLeftArmActorName{};
+    BOTW_PAD(0x20c, 0x18);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(StalEnemyRoot, mDeadCount_s, 0x3c);
@@ -43,6 +47,8 @@ class StalEnemyRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(StalEnemyRoot, mIsCreateStalPart_m, 0x64);
         BOTW_CHECK_OFFSET(StalEnemyRoot, mIsStopFallCheck_a, 0x68);
         BOTW_CHECK_OFFSET(StalEnemyRoot, mStalEnemyUnit_a, 0x6c);
+        BOTW_CHECK_OFFSET(StalEnemyRoot, mHeadActorName, 0x174);
+        BOTW_CHECK_OFFSET(StalEnemyRoot, mLeftArmActorName, 0x1c0);
     }
 };
 BOTW_CHECK_SIZE(StalEnemyRoot, 0x224);

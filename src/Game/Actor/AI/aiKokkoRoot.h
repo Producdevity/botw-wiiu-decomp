@@ -13,6 +13,7 @@ class KokkoRoot : public ksys::act::ai::Ai {
 
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
@@ -27,7 +28,8 @@ class KokkoRoot : public ksys::act::ai::Ai {
     sead::Vector3f mHomePos{};
     u8 mPad180[0x8]{};
     sead::FixedSafeString<64> mAvoidActorName{};
-    u8 mPad1d4[0x4]{};
+    u8 mField1d4{};
+    u8 mPad1d5[3]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(KokkoRoot, mStartSpecialAttackCount_s, 0x14c);
@@ -39,6 +41,7 @@ class KokkoRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(KokkoRoot, mField170, 0x170);
         BOTW_CHECK_OFFSET(KokkoRoot, mHomePos, 0x174);
         BOTW_CHECK_OFFSET(KokkoRoot, mAvoidActorName, 0x188);
+        BOTW_CHECK_OFFSET(KokkoRoot, mField1d4, 0x1d4);
     }
 };
 BOTW_CHECK_SIZE(KokkoRoot, 0x1d8);

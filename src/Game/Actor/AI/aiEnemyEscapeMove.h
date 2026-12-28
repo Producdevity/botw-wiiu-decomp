@@ -12,6 +12,8 @@ class EnemyEscapeMove : public ksys::act::ai::Ai {
     static EnemyEscapeMove* construct(EnemyEscapeMove* self, const InitArg* arg);
     bool isChangeable() const;
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
+    void leave_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

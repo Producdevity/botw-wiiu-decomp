@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class EnemyBattle : public ksys::act::ai::Ai {
   public:
+    void calc_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -23,6 +24,8 @@ class EnemyBattle : public ksys::act::ai::Ai {
     gptr<const be<f32>> mDisplayCheckRadius_s{};
     gptr<const be<bool>> mIsUpdateNoticeState_s{};
     gptr<const be<bool>> mIsCheckLineReachable_s{};
+    u8 mHasAttackWaitChild{};
+    u8 mPad49[3]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(EnemyBattle, mRetFrmGrdAtkTimer_s, 0x20);
@@ -35,8 +38,9 @@ class EnemyBattle : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(EnemyBattle, mDisplayCheckRadius_s, 0x3c);
         BOTW_CHECK_OFFSET(EnemyBattle, mIsUpdateNoticeState_s, 0x40);
         BOTW_CHECK_OFFSET(EnemyBattle, mIsCheckLineReachable_s, 0x44);
+        BOTW_CHECK_OFFSET(EnemyBattle, mHasAttackWaitChild, 0x48);
     }
 };
-BOTW_CHECK_SIZE(EnemyBattle, 0x48);
+BOTW_CHECK_SIZE(EnemyBattle, 0x4c);
 
 } // namespace uking::ai

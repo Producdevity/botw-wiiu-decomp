@@ -1,6 +1,7 @@
 #include "Game/Actor/AI/aiDungeonRemainsFire.h"
 
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstring>
 
@@ -9,6 +10,65 @@
 namespace uking::ai {
 
 namespace detail = uking::action::detail;
+
+namespace {
+
+inline f32 dungeonRemainsInvSqrt(f32 x, f32 half, f32 three) {
+    if (std::isinf(x))
+        return std::bit_cast<f32>(0x7fc00000u);
+    const f64 est = 1.0 / std::sqrt(static_cast<f64>(x));
+    return static_cast<f32>(-std::fma(static_cast<f64>(static_cast<f32>(est * est)),
+                                      static_cast<f64>(x), -static_cast<f64>(three))) *
+           (static_cast<f32>(est) * half);
+}
+
+inline void changeChildWithMatrix(DungeonRemainsFire* self, u32 child_name_addr,
+                                  const std::array<be<f32>, 3>& target_pos,
+                                  const std::array<be<f32>, 12>& mtx) {
+    botw::GuestLocal<std::array<u8, 0x684>> child_params;
+    botw::abi::call<void>(0x0420cbd8u, child_params.ptr(), 0x20u, 0x34u, 0x025857e8u);
+    detail::writeField<u32>(child_params.ptr(), 0x680, 0u);
+
+    auto append_vec3 = [&](const std::array<be<f32>, 3>& vec_src, u32 key_addr) {
+        botw::GuestLocal<std::array<be<u32>, 3>> vec;
+        std::memcpy(vec.ptr(), vec_src.data(), 12);
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(key_addr));
+        botw::abi::call<void>(0x030ec7dcu, child_params.ptr(), vec.ptr(), key.ptr(), 0xffffffffu);
+    };
+
+    append_vec3(target_pos, 0x100e54b0u);
+
+    std::array<be<f32>, 3> axis_y{};
+    std::memcpy(&axis_y[0], &mtx[1], 4);
+    std::memcpy(&axis_y[1], &mtx[5], 4);
+    std::memcpy(&axis_y[2], &mtx[9], 4);
+    append_vec3(axis_y, 0x100e5490u);
+
+    std::array<be<f32>, 3> axis_z{};
+    std::memcpy(&axis_z[0], &mtx[2], 4);
+    std::memcpy(&axis_z[1], &mtx[6], 4);
+    std::memcpy(&axis_z[2], &mtx[10], 4);
+    append_vec3(axis_z, 0x100e5498u);
+
+    botw::abi::call<void>(0x037b8284u, self, detail::globalPtr(child_name_addr),
+                          child_params.ptr());
+    botw::abi::call<void>(0x0420cd64u, child_params.ptr(), 0x20u, 0x34u, 0x02585884u, 0u, 0u);
+}
+
+inline void setChildVec3Param(DungeonRemainsFire* self, const std::array<be<u32>, 3>& value,
+                              u32 key_addr) {
+    ksys::act::ai::ActionBase* child = self->vcallGetCurrentChild();
+    botw::GuestLocal<std::array<be<u32>, 3>> value_local;
+    std::memcpy(value_local.ptr(), value.data(), 12);
+    botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(key_addr));
+    botw::GuestLocal<ksys::act::ai::GhsPmf> setter_pmf;
+    setter_pmf->delta = 0;
+    setter_pmf->index = -1;
+    setter_pmf->fn_or_vptr_off = 0x02585780u;
+    child->setDynamicParamImpl<0x02585940u>(value_local.ptr(), key.ptr(), setter_pmf.ptr());
+}
+
+} // namespace
 
 void DungeonRemainsFire::enter_(ksys::act::ai::InlineParamPack* params) {
     (void)params;
@@ -131,6 +191,152 @@ void DungeonRemainsFire::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x0420cd64u, child_params.ptr(), 0x20u, 0x34u, 0x02585884u, 0u, 0u);
 }
 
+void DungeonRemainsFire::calc_() {
+    constexpr f32 kHalf = 0.5f;
+    constexpr f32 kThree = 3.0f;
+    constexpr f32 kCosClamp = std::bit_cast<f32>(0x3f7fffefu);
+    constexpr f32 kNegCosClamp = std::bit_cast<f32>(0xbf7fffefu);
+    constexpr f32 kHalfPi = std::bit_cast<f32>(0x3fc90fdbu);
+    constexpr f32 kHighRatio = std::bit_cast<f32>(0x3f7d70a4u);
+    constexpr f32 kLowRatio = std::bit_cast<f32>(0x3ba3d70au);
+    constexpr f32 kNegHighRatio = std::bit_cast<f32>(0xbf7d70a4u);
+
+    if (callVirtual<u32>(0x24u) != 0u)
+        return;
+
+    void* mgr = detail::readPtr(detail::readGlobalPtr(0x1047c3d8u), 0xf0);
+    f32 tilt_angle = 0.0f;
+    if (mgr != nullptr) {
+        botw::GuestLocal<std::array<be<f32>, 3>> default_vec;
+        (*default_vec)[0] = 0.0f;
+        (*default_vec)[1] = 1.0f;
+        (*default_vec)[2] = 0.0f;
+
+        const u32 key = botw::abi::call<u32>(0x034d3e94u, mgr, 0u);
+        botw::GuestLocal<be<u32>> key_local(key);
+        botw::GuestLocal<std::array<be<f32>, 3>> out_vec;
+        botw::abi::call<void>(0x034d3cb4u, out_vec.ptr(), mgr, key_local.ptr(), default_vec.ptr());
+
+        const f32 ox = static_cast<f32>((*out_vec)[0]);
+        const f32 oy = static_cast<f32>((*out_vec)[1]);
+        const f32 oz = static_cast<f32>((*out_vec)[2]);
+        const f32 len_sq = std::fmaf(oz, oz, std::fmaf(ox, ox, oy * oy));
+        if (len_sq > 0.0f) {
+            const f32 inv = dungeonRemainsInvSqrt(len_sq, kHalf, kThree);
+            (*out_vec)[0] = ox * inv;
+            (*out_vec)[1] = oy * inv;
+            (*out_vec)[2] = oz * inv;
+        }
+
+        const f32 dot_xy = static_cast<f32>((*default_vec)[0]) * static_cast<f32>((*out_vec)[0]) +
+                           static_cast<f32>((*default_vec)[1]) * static_cast<f32>((*out_vec)[1]);
+        f32 dot =
+            std::fmaf(static_cast<f32>((*default_vec)[2]), static_cast<f32>((*out_vec)[2]), dot_xy);
+        if (dot < kNegCosClamp)
+            dot = kNegCosClamp;
+        else if (dot > kCosClamp)
+            dot = kCosClamp;
+
+        tilt_angle = botw::abi::call<f32>(0x04211114u, dot);
+
+        std::array<be<f32>, 2> ref_xy{};
+        std::memcpy(&ref_xy[0], &(*default_vec)[0], 4);
+        std::memcpy(&ref_xy[1], &(*default_vec)[1], 4);
+        const f32 rx = static_cast<f32>(ref_xy[0]);
+        const f32 ry = static_cast<f32>(ref_xy[1]);
+        const f32 ref_len_sq = std::fmaf(rx, rx, ry * ry);
+        if (ref_len_sq > 0.0f) {
+            const f32 inv = dungeonRemainsInvSqrt(ref_len_sq, kHalf, kThree);
+            ref_xy[0] = rx * inv;
+            ref_xy[1] = ry * inv;
+        }
+
+        std::array<be<f32>, 2> out_xy{};
+        std::memcpy(&out_xy[0], &(*out_vec)[0], 4);
+        std::memcpy(&out_xy[1], &(*out_vec)[1], 4);
+        const f32 bx = static_cast<f32>(out_xy[0]);
+        const f32 by = static_cast<f32>(out_xy[1]);
+        const f32 out_len_sq = std::fmaf(bx, bx, by * by);
+        if (out_len_sq > 0.0f) {
+            const f32 inv = dungeonRemainsInvSqrt(out_len_sq, kHalf, kThree);
+            out_xy[0] = bx * inv;
+            out_xy[1] = by * inv;
+        }
+
+        const f32 cross = std::fmaf(static_cast<f32>(ref_xy[0]), static_cast<f32>(out_xy[1]),
+                                    -(static_cast<f32>(ref_xy[1]) * static_cast<f32>(out_xy[0])));
+        tilt_angle *= (cross >= 0.0f) ? 1.0f : -1.0f;
+    }
+
+    ksys::act::ai::ActionBase* child = vcallGetCurrentChild();
+    if (child->callVirtual<u32>(0x2cu) != 0u || child->callVirtual<u32>(0x24u) != 0u) {
+        std::array<be<f32>, 12> actor_mtx{};
+        std::memcpy(actor_mtx.data(), detail::fieldPtr(detail::ptrOf(mActor), 0x1f8), 48);
+        std::array<be<f32>, 3> target_pos{};
+        std::memcpy(&target_pos[0], &actor_mtx[3], 4);
+        std::memcpy(&target_pos[1], &actor_mtx[7], 4);
+        std::memcpy(&target_pos[2], &actor_mtx[11], 4);
+        changeChildWithMatrix(this, 0x100e54a0u, target_pos, actor_mtx);
+        return;
+    }
+
+    const f32 ratio = tilt_angle / kHalfPi;
+    const f32 abs_ratio = std::fabs(ratio);
+    if (!(abs_ratio < kHighRatio && abs_ratio > kLowRatio)) {
+        botw::GuestLocal<sead::SafeString> stop_name(sead::SafeString::fromGuestAddr(0x100e54a0u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, stop_name.ptr()) != 1u) {
+            std::size_t mtx_idx = 0;
+            if (!(ratio > kNegHighRatio))
+                mtx_idx = 1;
+            else if (!(ratio < kHighRatio))
+                mtx_idx = 2;
+            const auto& src_mtx = mMatrices[mtx_idx];
+            std::array<be<f32>, 3> target_pos{};
+            std::memcpy(&target_pos[0], &src_mtx[3], 4);
+            std::memcpy(&target_pos[1], &src_mtx[7], 4);
+            std::memcpy(&target_pos[2], &src_mtx[11], 4);
+            changeChildWithMatrix(this, 0x100e54a0u, target_pos, src_mtx);
+        }
+        return;
+    }
+
+    botw::GuestLocal<std::array<be<f32>, 12>> interp_mtx;
+    std::array<be<f32>, 3> interp_pos{};
+    const std::size_t dst_idx = (ratio > 0.0f) ? 2 : 1;
+    const auto& start_mtx = mMatrices[0];
+    const auto& end_mtx = mMatrices[dst_idx];
+    botw::abi::call<void>(0x02054accu, interp_mtx.ptr(), start_mtx.data(), end_mtx.data(),
+                          abs_ratio);
+    interp_pos[0] = std::fmaf(static_cast<f32>(end_mtx[3]) - static_cast<f32>(start_mtx[3]),
+                              abs_ratio, static_cast<f32>(start_mtx[3]));
+    interp_pos[1] = std::fmaf(static_cast<f32>(end_mtx[7]) - static_cast<f32>(start_mtx[7]),
+                              abs_ratio, static_cast<f32>(start_mtx[7]));
+    interp_pos[2] = std::fmaf(static_cast<f32>(end_mtx[11]) - static_cast<f32>(start_mtx[11]),
+                              abs_ratio, static_cast<f32>(start_mtx[11]));
+
+    botw::GuestLocal<sead::SafeString> move_name(sead::SafeString::fromGuestAddr(0x100e54a8u));
+    if (botw::abi::call<u32>(0x037b82e8u, this, move_name.ptr()) != 1u) {
+        changeChildWithMatrix(this, 0x100e54a8u, interp_pos, *interp_mtx);
+        return;
+    }
+
+    std::array<be<u32>, 3> pos_bits{};
+    std::memcpy(pos_bits.data(), interp_pos.data(), 12);
+    setChildVec3Param(this, pos_bits, 0x100e54b0u);
+
+    std::array<be<u32>, 3> axis_y_bits{};
+    std::memcpy(&axis_y_bits[0], &(*interp_mtx)[1], 4);
+    std::memcpy(&axis_y_bits[1], &(*interp_mtx)[5], 4);
+    std::memcpy(&axis_y_bits[2], &(*interp_mtx)[9], 4);
+    setChildVec3Param(this, axis_y_bits, 0x100e5490u);
+
+    std::array<be<u32>, 3> axis_z_bits{};
+    std::memcpy(&axis_z_bits[0], &(*interp_mtx)[2], 4);
+    std::memcpy(&axis_z_bits[1], &(*interp_mtx)[6], 4);
+    std::memcpy(&axis_z_bits[2], &(*interp_mtx)[10], 4);
+    setChildVec3Param(this, axis_z_bits, 0x100e5498u);
+}
+
 bool DungeonRemainsFire::checkDerivedRuntimeTypeInfo(
     const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
@@ -141,6 +347,7 @@ bool DungeonRemainsFire::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x02584548, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x025845a4, &DungeonRemainsFire::enter_);
+BOTW_EXPORT(0x02584a1c, &DungeonRemainsFire::calc_);
 BOTW_EXPORT(0x02585a8c, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x02585ac8, &aiPostLeave);
 BOTW_EXPORT(0x02585ad4, &DungeonRemainsFire::checkDerivedRuntimeTypeInfo);

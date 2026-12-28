@@ -45,6 +45,49 @@ struct RawVec3 {
     be<u32> z;
 };
 BOTW_CHECK_SIZE(RawVec3, 0x0c);
+
+bool isSwimAnimEqual(void* player, u32 target_addr) {
+    botw::GuestLocal<sead::SafeString> target_name(sead::SafeString::fromGuestAddr(target_addr));
+    void* cur_name = botw::abi::call<void*>(0x0370e458u, detail::readPtr(player, 0x394), 3u, 0u);
+    detail::vcallAt<void>(cur_name, 0x04, 0x1c);
+    detail::vcallAt<void>(cur_name, 0x04, 0x1c);
+    const void* lhs = detail::readPtr(cur_name, 0x00);
+    detail::vcallAt<void>(target_name.ptr(), 0x04, 0x1c);
+    const void* rhs = detail::readPtr(target_name.ptr(), 0x00);
+    if (lhs == rhs)
+        return true;
+
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    for (s32 i = 0; i <= 0x80000; ++i) {
+        const u8 ch_a = detail::readField<u8>(lhs, i);
+        const u8 ch_b = detail::readField<u8>(rhs, i);
+        if (ch_a != ch_b)
+            return false;
+        if (ch_a == nul)
+            return true;
+    }
+    return false;
+}
+
+bool isSwimChild(const ksys::act::ai::Ai* self, u32 name_addr) {
+    botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(name_addr));
+    return botw::abi::call<bool>(kAiIsCurrentChild, self, key.ptr());
+}
+
+bool isSwimTurnBlocked(void* player, u32 angle_mask) {
+    botw::GuestLocal<be<u32>> target_yaw;
+    botw::abi::call<void>(0x02d5a5d8u, player, target_yaw.ptr());
+    const u32 diff =
+        (detail::readField<u32>(player, 0x16a0) - static_cast<u32>(*target_yaw)) & angle_mask;
+    botw::GuestLocal<be<u32>> diff_arg(diff);
+    botw::GuestLocal<be<u32>> flag_arg(angle_mask & 0x20000000u);
+    return botw::abi::call<u32>(0x02d69d4cu, player, diff_arg.ptr(), flag_arg.ptr()) == 0u;
+}
+
+void changeSwimChild(ksys::act::ai::Ai* self, u32 name_addr) {
+    botw::abi::call<void>(0x02d2c6a0u, self, detail::globalPtr(name_addr), 0u);
+}
+
 } // namespace
 
 bool PlayerSwim::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -107,6 +150,210 @@ void PlayerSwim::enter_(ksys::act::ai::InlineParamPack* params) {
                                  : detail::globalPtr(0x101e20b4u);
     botw::abi::call<void>(0x02d2c6a0u, this, child_name, 0u);
     mSwimStateFlag = 0u;
+}
+
+void PlayerSwim::calc_() {
+    botw::abi::call<void>(0x02d85874u, detail::ptrOf(mActor));
+    if (botw::abi::call<u32>(0x037b84ecu, this) != 0u)
+        return;
+
+    void* rigid_body = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    if (rigid_body == nullptr)
+        return;
+
+    const f32 water_height = detail::readField<f32>(rigid_body, 0x1cc);
+    if (static_cast<u8>(mDeepSwimFlag) == 0u) {
+        const f32 enter_thresh =
+            detail::readGlobal<f32>(0x101e5f9cu) + detail::readGlobal<f32>(0x101e20c8u);
+        if (water_height > enter_thresh)
+            mDeepSwimFlag = 1u;
+    } else {
+        const f32 exit_thresh =
+            detail::readGlobal<f32>(0x101e5f9cu) + detail::readGlobal<f32>(0x101e2178u);
+        if (water_height < exit_thresh) {
+            if (!isSwimAnimEqual(detail::ptrOf(mActor), 0x101e21d0u)) {
+                botw::abi::call<void>(0x02d4b8bcu, detail::ptrOf(mActor),
+                                      detail::globalPtr(0x101e21d0u));
+            }
+            mDeepSwimFlag = 0u;
+        }
+    }
+
+    if (isSwimAnimEqual(detail::ptrOf(mActor), 0x101e21d0u)) {
+        if (botw::abi::call<u32>(0x0370e3bcu, detail::readPtr(detail::ptrOf(mActor), 0x394), 3u,
+                                 0u) != 0u) {
+            botw::abi::call<void>(0x02d4b8bcu, detail::ptrOf(mActor),
+                                  detail::globalPtr(0x101e2188u));
+        }
+    }
+
+    const f32 swim_depth_thresh = detail::readGlobal<f32>(0x101e2034u);
+    const u32 angle_mask = detail::readGlobal<u32>(0x1031c9f4u);
+
+    if (detail::readField<u8>(rigid_body, 0x158) == 1u) {
+        if (!isSwimChild(this, 0x101e21e0u))
+            changeSwimChild(this, 0x101e21e0u);
+        void* player = detail::ptrOf(mActor);
+        if (detail::readField<f32>(player, 0x1ac4) > swim_depth_thresh &&
+            isSwimTurnBlocked(player, angle_mask)) {
+            if (botw::abi::call<u32>(0x02d2c86cu, this) != 0u ||
+                botw::abi::call<u32>(0x02d2d774u, this) != 0u) {
+                return;
+            }
+        }
+        botw::abi::call<void>(0x02d2dbecu, this);
+        mSwimStateFlag = 1u;
+        return;
+    }
+
+    bool has_item_cond = false;
+    if (detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x88c) != nullptr) {
+        void* item_obj = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x88c);
+        if (botw::abi::call<u32>(0x02b71e28u, item_obj, 0u) != 0u)
+            has_item_cond = true;
+    }
+
+    void* player = detail::ptrOf(mActor);
+    if (((detail::readField<u32>(player, 0x8ec) >> 3) & 1u) != 0u) {
+        const be<s32>* count_ptr = detail::vcallAt<const be<s32>*>(player, 0xe8, 0x2bc);
+        const bool can_exit_water =
+            (count_ptr != nullptr && static_cast<s32>(*count_ptr) >= 5) ||
+            botw::abi::call<u32>(0x02d33ce4u, detail::ptrOf(mActor)) != 0u ||
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xb4c) != 0u ||
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xa74) != 0u;
+        if (!can_exit_water || has_item_cond) {
+            void* cur = detail::ptrOf(mActor);
+            detail::writeField<u32>(cur, 0x850, detail::readField<u32>(cur, 0x850) | 2u);
+            return;
+        }
+        if (botw::abi::call<u32>(0x02e17764u, 0u) == 0u) {
+            void* cur = detail::ptrOf(mActor);
+            detail::writeField<u32>(cur, 0x8e4, detail::readField<u32>(cur, 0x8e4) | 0x100u);
+            botw::abi::call<void>(0x02ddfd30u, detail::ptrOf(mActor));
+            cur = detail::ptrOf(mActor);
+            detail::writeField<u32>(cur, 0x848, detail::readField<u32>(cur, 0x848) | 0x10u);
+            return;
+        }
+    }
+
+    if (isSwimChild(this, 0x101e21f0u) || isSwimChild(this, 0x101e2194u)) {
+        if (botw::abi::call<u32>(0x02d2c86cu, this) != 0u ||
+            botw::abi::call<u32>(0x02d2d774u, this) != 0u) {
+            return;
+        }
+    }
+
+    ksys::act::ai::ActionBase* cur_child = vcallGetCurrentChild();
+    if (detail::vcallAt<u32>(cur_child, 0x0c, 0x34) != 0u) {
+        if (isSwimChild(this, 0x101e21e0u) || isSwimChild(this, 0x101e2204u)) {
+            const u32 body_field = botw::abi::call<u32>(0x0344c5c4u, rigid_body);
+            botw::GuestLocal<RawVec3> surface_pos;
+            botw::abi::call<void>(0x03489980u, surface_pos.ptr(), body_field);
+            player = detail::ptrOf(mActor);
+            const f32 dy = std::fabs(static_cast<f32>(surface_pos->y) -
+                                     detail::readField<f32>(player, 0x1afc));
+            if (dy < detail::readGlobal<f32>(0x101e217cu)) {
+                if (botw::abi::call<u32>(0x02de42bcu, detail::readPtr(player, 0x1298), 2u) != 0u) {
+                    changeSwimChild(this, 0x101e21f0u);
+                    return;
+                }
+                const u32 back_input = botw::abi::call<u32>(
+                    0x02de42bcu, detail::readPtr(detail::ptrOf(mActor), 0x1298), 0x24u);
+                player = detail::ptrOf(mActor);
+                if (back_input != 0u && detail::readField<u8>(player, 0x1aa6) != 0u) {
+                    changeSwimChild(this, 0x101e2194u);
+                    return;
+                }
+            }
+            if (detail::readField<f32>(player, 0x1ac4) > swim_depth_thresh &&
+                isSwimTurnBlocked(player, angle_mask)) {
+                if (botw::abi::call<u32>(0x02d2c86cu, this) != 0u ||
+                    botw::abi::call<u32>(0x02d2d774u, this) != 0u) {
+                    return;
+                }
+            }
+        } else if (isSwimChild(this, 0x101e21f0u) || isSwimChild(this, 0x101e2194u)) {
+            bool do_dash = false;
+            if (botw::abi::call<u32>(0x02de42bcu, detail::readPtr(detail::ptrOf(mActor), 0x1298),
+                                     2u) != 0u &&
+                botw::abi::call<u32>(0x02d8f970u, detail::ptrOf(mActor)) == 0u) {
+                do_dash = true;
+            } else if (detail::readField<u8>(detail::ptrOf(mActor), 0x12a8) != 0u) {
+                do_dash = true;
+            }
+            if (do_dash) {
+                changeSwimChild(this, 0x101e21f0u);
+                return;
+            }
+
+            bool do_back = false;
+            if (botw::abi::call<u32>(0x02de42bcu, detail::readPtr(detail::ptrOf(mActor), 0x1298),
+                                     0x24u) != 0u &&
+                botw::abi::call<u32>(0x02d8f970u, detail::ptrOf(mActor)) == 0u) {
+                do_back = (detail::readField<u8>(detail::ptrOf(mActor), 0x1aa6) != 0u);
+            } else if (detail::readField<u8>(detail::ptrOf(mActor), 0x12a9) != 0u) {
+                do_back = (detail::readField<u8>(detail::ptrOf(mActor), 0x1aa6) != 0u);
+            }
+            if (do_back) {
+                changeSwimChild(this, 0x101e2194u);
+                return;
+            }
+        } else if (isSwimChild(this, 0x101e2214u) &&
+                   ((detail::readField<u32>(detail::ptrOf(mActor), 0x8dc) >> 1) & 1u) != 0u) {
+            void* target_obj =
+                detail::readPtr(detail::readPtr(detail::ptrOf(mActor), 0x1328), 0x74);
+            if (target_obj != nullptr &&
+                (botw::abi::call<u32>(0x0344a50cu, rigid_body) != 0u ||
+                 botw::abi::call<u32>(0x02d82148u, detail::ptrOf(mActor)) != 0u) &&
+                botw::abi::call<u32>(0x02d72d38u, detail::ptrOf(mActor)) != 0u) {
+                player = detail::ptrOf(mActor);
+                if (detail::readField<f32>(player, 0x1ac4) > swim_depth_thresh &&
+                    isSwimTurnBlocked(player, angle_mask)) {
+                    const u32 target_flags = detail::readField<u32>(target_obj, 0x1b8);
+                    if ((target_flags & 0x10u) != 0u || (target_flags & 0x04u) != 0u)
+                        changeSwimChild(this, 0x101e21acu);
+                }
+            }
+            if (botw::abi::call<u32>(0x02d2d774u, this) != 0u)
+                return;
+            if (botw::abi::call<u32>(0x02d82148u, detail::ptrOf(mActor)) != 0u) {
+                changeSwimChild(this, 0x101e2180u);
+                return;
+            }
+        }
+    }
+
+    ksys::act::ai::ActionBase* post_child = vcallGetCurrentChild();
+    if (detail::vcallAt<u32>(post_child, 0x0c, 0x2c) != 0u ||
+        detail::vcallAt<u32>(post_child, 0x0c, 0x24) != 0u) {
+        if (isSwimChild(this, 0x101e21e0u)) {
+            if (((detail::readField<u32>(detail::ptrOf(mActor), 0x8ec) >> 5) & 1u) == 0u) {
+                changeSwimChild(this, 0x101e2204u);
+                botw::abi::call<void>(0x02d2dbecu, this);
+                return;
+            }
+        } else if (isSwimChild(this, 0x101e2204u) || isSwimChild(this, 0x101e2228u) ||
+                   isSwimChild(this, 0x101e223cu)) {
+            changeSwimChild(this, 0x101e21e0u);
+            botw::abi::call<void>(0x02d2dbecu, this);
+            return;
+        } else if (isSwimChild(this, 0x101e21f0u) || isSwimChild(this, 0x101e2194u)) {
+            if (detail::readField<f32>(detail::ptrOf(mActor), 0x1ac4) > swim_depth_thresh)
+                changeSwimChild(this, 0x101e2204u);
+            else
+                changeSwimChild(this, 0x101e21e0u);
+            return;
+        } else if (isSwimChild(this, 0x101e2214u)) {
+            if (detail::readField<f32>(detail::ptrOf(mActor), 0x1ac4) > swim_depth_thresh)
+                changeSwimChild(this, 0x101e2204u);
+            else
+                changeSwimChild(this, 0x101e21e0u);
+            return;
+        }
+    }
+
+    botw::abi::call<void>(0x02d2dbecu, this);
+    mSwimStateFlag = 1u;
 }
 
 void PlayerSwim::leave_() {
@@ -201,6 +448,7 @@ BOTW_EXPORT(0x02d2f7d8, &PlayerSwim::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02d2f894, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02d2f8e8, &PlayerSwim::init_);
 BOTW_EXPORT(0x02d2c6a4, &PlayerSwim::enter_);
+BOTW_EXPORT(0x02d2de5c, &PlayerSwim::calc_);
 BOTW_EXPORT(0x02d2e9fc, &PlayerSwim::leave_);
 BOTW_EXPORT(0x02d2ecb0, &PlayerSwim::loadParams_);
 

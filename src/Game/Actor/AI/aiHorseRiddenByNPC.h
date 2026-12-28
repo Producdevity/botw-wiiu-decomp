@@ -9,6 +9,7 @@ class HorseRiddenByNPC : public ksys::act::ai::Ai {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
+    bool handleMessage_(const ksys::Message& message);
     void loadParams_();
 
     bool init_(sead::Heap* heap);
@@ -22,7 +23,7 @@ class HorseRiddenByNPC : public ksys::act::ai::Ai {
     be<f32> mVal3C{};
     be<f32> mVal40{};
     be<f32> mVal44{};
-    BOTW_PAD(0x48, 0x4);
+    gptr<void> mTarget48{};
     u8 mFlag4C{};
     u8 mPad4D[3]{};
 
@@ -33,6 +34,7 @@ class HorseRiddenByNPC : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(HorseRiddenByNPC, mVal3C, 0x3c);
         BOTW_CHECK_OFFSET(HorseRiddenByNPC, mVal40, 0x40);
         BOTW_CHECK_OFFSET(HorseRiddenByNPC, mVal44, 0x44);
+        BOTW_CHECK_OFFSET(HorseRiddenByNPC, mTarget48, 0x48);
         BOTW_CHECK_OFFSET(HorseRiddenByNPC, mFlag4C, 0x4c);
     }
 };

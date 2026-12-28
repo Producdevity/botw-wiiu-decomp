@@ -10,6 +10,7 @@ class PlayerSwim : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
 
@@ -18,7 +19,8 @@ class PlayerSwim : public ksys::act::ai::Ai {
     gptr<const be<f32>> mCatchHeightH_s{};
     gptr<const be<f32>> mEnableHeight_s{};
     be<u8> mSwimStateFlag{};
-    BOTW_PAD(0x2d, 0x03);
+    be<u8> mDeepSwimFlag{};
+    BOTW_PAD(0x2e, 0x02);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PlayerSwim, mCatchHeightL_s, 0x20);

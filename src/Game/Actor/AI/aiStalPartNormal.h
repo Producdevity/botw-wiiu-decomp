@@ -10,6 +10,7 @@ class StalPartNormal : public ksys::act::ai::Ai {
     static StalPartNormal* construct(StalPartNormal* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void calc_();
     void loadParams_();
 
   protected:

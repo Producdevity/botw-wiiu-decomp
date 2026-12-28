@@ -1,6 +1,8 @@
 #include "Game/Actor/AI/aiPriestBossIronBallRoot.h"
 
+#include <array>
 #include <bit>
+#include <cmath>
 #include <cstring>
 
 #include "Game/Actor/AI/aiGuest.h"
@@ -101,6 +103,42 @@ void releaseSpinLock(void* lock_addr) {
 using SpawnedTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104864c8u, 0x104864ccu, 0x1013fb00u>;
 using IronBallActorTypeNode =
     sead::RuntimeTypeInfo::TypeNode<0x10485ce0u, 0x10485ce4u, 0x1013fa78u>;
+using IronBallTargetTypeNode =
+    sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x1013fa68u>;
+
+constexpr u32 kOSGetCoreIdAddr = 0x04005070u;
+
+u32 readGlobalU32(u32 guest_addr) {
+#if BOTW_GUEST_LAYOUT
+    return static_cast<u32>(*botw::guest_to_host<be<u32>>(guest_addr));
+#else
+    (void)guest_addr;
+    return 0u;
+#endif
+}
+
+f32 readIronBallDt() {
+    void* sys = rawPtr(botw::global_at<gptr<void>, 0x1047c258u>());
+    const u32 core_id = botw::abi::call<u32>(kOSGetCoreIdAddr);
+    const u32 slot = readGlobalU32(0x1054aba0u + core_id * 4u);
+    const u32 idx = (slot < 3u) ? slot : 0u;
+    void* entry = rawPtr(fieldAt<gptr<void>>(sys, 0xc0u + idx * 4u));
+    return static_cast<f32>(fieldAt<be<f32>>(entry, 0x0u));
+}
+
+f32 invSqrtScaled(f32 x, f32 factor, f32 half, f32 three) {
+    if (std::isinf(x))
+        return std::bit_cast<f32>(0x7fc00000u);
+    const f64 est = 1.0 / std::sqrt(static_cast<f64>(x));
+    const f32 nr = static_cast<f32>(-std::fma(static_cast<f64>(static_cast<f32>(est * est)),
+                                              static_cast<f64>(x), -static_cast<f64>(three)));
+    return nr * ((static_cast<f32>(est) * factor) * half);
+}
+
+f32 signedParamToF32(u32 bits, f64 bias) {
+    const u64 packed = (0x43300000ull << 32) | static_cast<u64>(bits ^ 0x80000000u);
+    return static_cast<f32>(std::bit_cast<f64>(packed) - bias);
+}
 
 #if BOTW_GUEST_LAYOUT
 void initVec3(void* base, u32 offset, f32 x, f32 y, f32 z) {
@@ -298,6 +336,256 @@ void PriestBossIronBallRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 }
 
+void PriestBossIronBallRoot::calc_() {
+    auto reset_link_slot = [](ActorLinkSlot& slot) {
+        slot.mFlag = 0u;
+        botw::abi::call<void>(0x0378da14u, &slot);
+        virtualCall<void>(&slot, 0x20u, 2);
+    };
+
+    botw::abi::call<void>(0x027fea34u, this);
+
+    u16 flags = static_cast<u16>(mField48);
+    if ((flags & 0x0040u) != 0u) {
+        if ((flags & 0x0200u) == 0u)
+            vcallSelf<void, 0x13cu>(this);
+        else
+            vcallSelf<void, 0x144u>(this);
+        flags = static_cast<u16>(mField48);
+    }
+
+    if ((flags & 0x0100u) != 0u)
+        return;
+
+    if ((flags & 0x0001u) != 0u &&
+        botw::abi::call<u32>(0x0378da88u, reinterpret_cast<u8*>(this) + 0x3cu) != 0u) {
+        botw::GuestLocal<IronBallActorAccess> access{};
+        access->flag0 = 0u;
+        access->proc = nullptr;
+        access->flag8 = 0u;
+
+        const s32 idx = static_cast<s32>(fieldAt<be<s32>>(this, 0x40u));
+        if (idx == -1) {
+            botw::abi::call<void>(0x031f9dc0u, access.ptr(), nullptr);
+        } else {
+            void* handle = rawPtr(fieldAt<gptr<void>>(this, 0x3cu));
+            void* lock_obj = botw::abi::call<void*>(0x0378d87cu, handle);
+            void* target =
+                botw::abi::call<void*>(0x0378d8dcu, rawPtr(fieldAt<gptr<void>>(this, 0x3cu)),
+                                       static_cast<u32>(idx), fieldAt<u8>(this, 0x44u));
+            if (target != nullptr) {
+                target = dynamicCast<IronBallTargetTypeNode>(target, 0xe8u);
+                botw::abi::call<void>(0x031f9dc0u, access.ptr(), target);
+            }
+            if (lock_obj != nullptr)
+                botw::abi::call<void>(0x030bb69cu, lock_obj);
+        }
+
+        if (botw::abi::call<u32>(0x030e0f04u, access.ptr()) != 0u)
+            botw::abi::call<void>(0x0378a24cu, rawPtr(mActor), 0u);
+
+        if ((static_cast<u16>(mField48) & 0x0002u) == 0u &&
+            botw::abi::call<u32>(0x0378af4cu, rawPtr(mActor)) == 0u) {
+            botw::abi::call<void>(0x0383e968u, rawPtr(mActor),
+                                  botw::global_at<be<u32>, 0x1046330cu>(), 2u, 0u);
+            auto* actor = reinterpret_cast<IronBallActorView*>(rawPtr(mActor));
+            mField48 = static_cast<u16>(static_cast<u16>(mField48) | 0x0002u);
+            botw::abi::call<void>(0x02b62e68u, actor, 0u, 0u, 0u);
+            if (auto* sub = rawPtr(actor->sub3b0))
+                sub->flags = static_cast<u16>(static_cast<u16>(sub->flags) | 1u);
+            if (void* phys = rawPtr(reinterpret_cast<IronBallActorView*>(rawPtr(mActor))->physBody))
+                botw::abi::call<void>(0x03489294u, phys, 1u);
+            vcallSelf<void, 0x11cu>(this);
+            vcallSelf<void, 0x12cu>(this);
+        }
+
+        botw::abi::call<void>(0x031f9d70u, access.ptr(), 2u);
+    }
+
+    void* actor_sub = virtualCall<void*>(rawPtr(mActor), 0xe8u, 0x7fu);
+    const bool has_sub = (actor_sub != nullptr && virtualCall<u32>(actor_sub, 0u, 2u) != 0u);
+    if (has_sub) {
+        if ((static_cast<u16>(mField48) & 0x0020u) == 0u)
+            botw::abi::call<void>(0x028284fcu, this);
+        mField48 = static_cast<u16>(static_cast<u16>(mField48) | 0x0020u);
+    }
+
+    botw::GuestLocal<sead::SafeString> name_wait(botw::global_ptr_at<const char, 0x1013fbb4u>());
+    if (has_sub && botw::abi::call<u32>(0x037b82e8u, this, name_wait.ptr()) == 0u) {
+        reset_link_slot(mLink58);
+        vcallSelf<void, 0x154u>(this);
+        return;
+    }
+
+    if ((static_cast<u16>(mField48) & 0x0020u) != 0u &&
+        botw::abi::call<u32>(0x037b82e8u, this, name_wait.ptr()) != 0u && !has_sub) {
+        if (botw::abi::call<f32>(0x02b665a4u, rawPtr(mActor)) <
+            static_cast<f32>(botw::global_at<be<f32>, 0x1013fb9cu>())) {
+            botw::abi::call<void>(0x02b665f8u, rawPtr(mActor),
+                                  static_cast<f32>(botw::global_at<be<f32>, 0x1013fb94u>()));
+        }
+    }
+
+    const f32 zero = static_cast<f32>(botw::global_at<be<f32>, 0x1013fb58u>());
+    if (has_sub && (static_cast<u16>(mField48) & 0x0008u) != 0u) {
+        const f64 bias = static_cast<f64>(botw::global_at<be<f64>, 0x1013fba0u>());
+        const u32 raw_val = static_cast<u32>(*rawPtr(fieldAt<gptr<const be<u32>>>(this, 0x30u)));
+        const f32 fval = signedParamToF32(raw_val, bias);
+        if (fval > zero) {
+            const u16 cur_flags = static_cast<u16>(mField48);
+            if ((cur_flags & 0x0004u) == 0u) {
+                mField48 = static_cast<u16>(cur_flags | 0x0004u);
+                const u32 raw_val2 =
+                    static_cast<u32>(*rawPtr(fieldAt<gptr<const be<u32>>>(this, 0x30u)));
+                const f32 fval2 = signedParamToF32(raw_val2, bias);
+                const be<f32> z_val = botw::global_at<be<f32>, 0x1013fb5cu>();
+                mField48 = static_cast<u16>(static_cast<u16>(mField48) | 0x0008u);
+                fieldAt<be<f32>>(this, 0x4cu) = fval2;
+                fieldAt<be<f32>>(this, 0x50u) = fval2;
+                fieldAt<be<f32>>(this, 0x54u) = z_val;
+            } else if ((cur_flags & 0x0001u) != 0u) {
+                const be<f32> z_val = botw::global_at<be<f32>, 0x1013fb5cu>();
+                mField48 = static_cast<u16>(cur_flags | 0x0008u);
+                fieldAt<be<f32>>(this, 0x4cu) = fval;
+                fieldAt<be<f32>>(this, 0x50u) = fval;
+                fieldAt<be<f32>>(this, 0x54u) = z_val;
+            }
+        }
+    }
+
+    botw::abi::call<void>(0x02828690u, this);
+
+    void* child = vcallSelf<void*, 0xd4u>(this);
+    if (virtualCall<u32>(child, 0xcu, 4u) != 0u || virtualCall<u32>(child, 0xcu, 3u) != 0u) {
+        vcallSelf<void, 0x154u>(this);
+    } else if (virtualCall<u32>(child, 0xcu, 5u) != 0u) {
+        if (botw::abi::call<u32>(0x037b82e8u, this, name_wait.ptr()) != 0u) {
+            if ((static_cast<u16>(mField48) & 0x0010u) != 0u)
+                reset_link_slot(mLink58);
+            if ((static_cast<u16>(mField48) & 0x0020u) != 0u)
+                reset_link_slot(mLink58);
+            if (mLink58.mFlag != 0u) {
+                botw::abi::call<void>(0x0378dc60u, reinterpret_cast<u8*>(this) + 0x194u,
+                                      reinterpret_cast<u8*>(this) + 0x88u);
+                vcallSelf<void, 0x15cu>(this, static_cast<u32>(fieldAt<be<u32>>(this, 0xbcu)),
+                                        reinterpret_cast<u8*>(this) + 0x94u,
+                                        static_cast<u32>(fieldAt<be<u32>>(this, 0xb8u)));
+                reset_link_slot(mLink58);
+            }
+        } else if (fieldAt<u8>(this, 0xe4u) != 0u ||
+                   botw::abi::call<u32>(0x0378da88u, reinterpret_cast<u8*>(this) + 0x194u) == 0u) {
+            botw::abi::call<void>(0x028284fcu, this);
+            vcallSelf<void, 0x154u>(this);
+        }
+    }
+
+    bool do_pull = false;
+    if (!has_sub) {
+        botw::GuestLocal<sead::SafeString> name_move(
+            botw::global_ptr_at<const char, 0x1013fbbcu>());
+        if (botw::abi::call<u32>(0x037b82e8u, this, name_move.ptr()) != 0u &&
+            (static_cast<u16>(mField48) & 0x0001u) == 0u) {
+            do_pull = true;
+        }
+    }
+
+    const f32 body_blend = static_cast<f32>(botw::global_at<be<f32>, 0x1013fb90u>());
+    if (do_pull && mLink58.mFlag != 0u && static_cast<s32>(mLink58State) == 0) {
+        botw::GuestLocal<sead::Vector3f> target_pos{};
+        fieldAt<be<u32>>(target_pos.ptr(), 0x0u) = fieldAt<be<u32>>(this, 0xacu);
+        fieldAt<be<u32>>(target_pos.ptr(), 0x4u) = fieldAt<be<u32>>(this, 0xb0u);
+        fieldAt<be<u32>>(target_pos.ptr(), 0x8u) = fieldAt<be<u32>>(this, 0xb4u);
+
+        auto* actor = reinterpret_cast<IronBallActorView*>(rawPtr(mActor));
+        botw::GuestLocal<sead::Vector3f> cur_pos{};
+        fieldAt<be<u32>>(cur_pos.ptr(), 0x0u) = fieldAt<be<u32>>(actor, 0x204u);
+        fieldAt<be<u32>>(cur_pos.ptr(), 0x4u) = fieldAt<be<u32>>(actor, 0x214u);
+        fieldAt<be<u32>>(cur_pos.ptr(), 0x8u) = fieldAt<be<u32>>(actor, 0x224u);
+
+        const f32 dt1 = readIronBallDt();
+        const f32 k_base = static_cast<f32>(botw::global_at<be<f32>, 0x1013fba8u>());
+        const f32 k_one = static_cast<f32>(botw::global_at<be<f32>, 0x1013fb94u>());
+        const f32 rate = k_one - botw::abi::call<f32>(0x0421067cu, k_base, dt1);
+        const f32 max_step = readIronBallDt();
+        const f32 min_step = zero * readIronBallDt();
+
+        botw::GuestLocal<sead::Vector3f> diff{};
+        diff->x = static_cast<f32>(target_pos->x) - static_cast<f32>(cur_pos->x);
+        diff->y = static_cast<f32>(target_pos->y) - static_cast<f32>(cur_pos->y);
+        diff->z = static_cast<f32>(target_pos->z) - static_cast<f32>(cur_pos->z);
+
+        if (!(botw::abi::call<f32>(0x03c6fcf0u, diff.ptr()) > min_step)) {
+            fieldAt<be<u32>>(cur_pos.ptr(), 0x0u) = fieldAt<be<u32>>(target_pos.ptr(), 0x0u);
+            fieldAt<be<u32>>(cur_pos.ptr(), 0x4u) = fieldAt<be<u32>>(target_pos.ptr(), 0x4u);
+            fieldAt<be<u32>>(cur_pos.ptr(), 0x8u) = fieldAt<be<u32>>(target_pos.ptr(), 0x8u);
+        } else {
+            const f32 step = botw::abi::call<f32>(0x03c6fcf0u, diff.ptr()) * rate;
+            const f32 half = static_cast<f32>(botw::global_at<be<f32>, 0x1013fbacu>());
+            const f32 three = static_cast<f32>(botw::global_at<be<f32>, 0x1013fbb0u>());
+            if (step > max_step) {
+                const f32 dx = static_cast<f32>(diff->x);
+                const f32 dy = static_cast<f32>(diff->y);
+                const f32 dz = static_cast<f32>(diff->z);
+                const f32 sq = std::fmaf(dz, dz, std::fmaf(dx, dx, dy * dy));
+                if (sq > zero) {
+                    const f32 scale = invSqrtScaled(sq, max_step, half, three);
+                    diff->x = dx * scale;
+                    diff->y = dy * scale;
+                    diff->z = dz * scale;
+                }
+            } else if (step < min_step) {
+                const f32 dx = static_cast<f32>(diff->x);
+                const f32 dy = static_cast<f32>(diff->y);
+                const f32 dz = static_cast<f32>(diff->z);
+                const f32 sq = std::fmaf(dz, dz, std::fmaf(dx, dx, dy * dy));
+                if (sq > zero) {
+                    const f32 scale = invSqrtScaled(sq, min_step, half, three);
+                    diff->x = dx * scale;
+                    diff->y = dy * scale;
+                    diff->z = dz * scale;
+                }
+            } else {
+                diff->x = static_cast<f32>(diff->x) * rate;
+                diff->y = static_cast<f32>(diff->y) * rate;
+                diff->z = static_cast<f32>(diff->z) * rate;
+            }
+            cur_pos->x = static_cast<f32>(cur_pos->x) + static_cast<f32>(diff->x);
+            cur_pos->y = static_cast<f32>(cur_pos->y) + static_cast<f32>(diff->y);
+            cur_pos->z = static_cast<f32>(cur_pos->z) + static_cast<f32>(diff->z);
+        }
+
+        if (void* phys = rawPtr(reinterpret_cast<IronBallActorView*>(rawPtr(mActor))->physBody))
+            botw::abi::call<void>(0x0348a4bcu, phys, cur_pos.ptr(), 1u, body_blend);
+
+        reset_link_slot(mLink58);
+    }
+
+    if ((static_cast<u16>(mField48) & 0x0002u) == 0u) {
+        void* cur_actor = rawPtr(mActor);
+        const auto* key_ptr = botw::abi::call<const sead::SafeString*>(0x02c1960cu);
+        virtualCall<void>(key_ptr, 0x4u, 2u);
+        void* list = botw::abi::call<void*>(0x037a7ef0u, cur_actor, rawPtr(key_ptr->mStringTop));
+        if (list != nullptr) {
+            const s32 count = static_cast<s32>(fieldAt<be<u32>>(list, 0xcu));
+            for (s32 i = 0; i < count; ++i) {
+                const u32 cur_size = static_cast<u32>(fieldAt<be<u32>>(list, 0xcu));
+                void* phys =
+                    (static_cast<u32>(i) < cur_size)
+                        ? rawPtr(fieldAt<gptr<void>>(rawPtr(fieldAt<gptr<void>>(list, 0x14u)),
+                                                     static_cast<u32>(i) * 4u))
+                        : nullptr;
+                if (phys != nullptr) {
+                    botw::abi::call<void>(0x03489a80u, phys,
+                                          reinterpret_cast<u8*>(cur_actor) + 0x1f8u, body_blend);
+                }
+            }
+        }
+    }
+
+    if (mLink58.mFlag != 0u)
+        reset_link_slot(mLink58);
+}
+
 bool PriestBossIronBallRoot::handleMessage_(const ksys::Message& message) {
     auto reset_link_slot = [](ActorLinkSlot& slot) {
         slot.mFlag = 0u;
@@ -436,6 +724,7 @@ bool PriestBossIronBallRoot::checkDerivedRuntimeTypeInfo(
 BOTW_EXPORT(0x028275f8, &PriestBossIronBallRoot::construct);
 BOTW_EXPORT(0x02827edc, &PriestBossIronBallRoot::init_);
 BOTW_EXPORT(0x028282c8, &PriestBossIronBallRoot::enter_);
+BOTW_EXPORT(0x02828844, &PriestBossIronBallRoot::calc_);
 BOTW_EXPORT(0x0282958c, &PriestBossIronBallRoot::handleMessage_);
 BOTW_EXPORT(0x0282ad20, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x0282ad5c, &aiPostLeave);

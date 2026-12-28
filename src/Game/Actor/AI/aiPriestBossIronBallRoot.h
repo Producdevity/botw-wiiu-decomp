@@ -10,6 +10,7 @@ class PriestBossIronBallRoot : public ksys::act::ai::Ai {
     static PriestBossIronBallRoot* construct(PriestBossIronBallRoot* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

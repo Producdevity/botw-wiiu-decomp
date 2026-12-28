@@ -8,6 +8,7 @@ namespace uking::ai {
 class WolfLinkSeqAttack : public ksys::act::ai::Ai {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void calc_();
     void loadParams_();
 
   protected:

@@ -8,6 +8,7 @@ namespace uking::ai {
 class SiteBossLswordRoot : public ksys::act::ai::Ai {
   public:
     static void destroy(SiteBossLswordRoot* self, u32 flags);
+    bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
 
