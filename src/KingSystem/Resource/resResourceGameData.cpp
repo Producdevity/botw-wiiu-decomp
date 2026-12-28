@@ -7,6 +7,7 @@ namespace ksys::res {
 
 namespace {
 #if BOTW_GUEST_LAYOUT
+static constexpr u32 kByamlTryGetStringByKey = 0x0396c384u;
 static constexpr u32 kByamlTryGetBoolByKey = 0x0396c6c8u;
 static constexpr u32 kByamlTryGetIntByKey = 0x0396c450u;
 static constexpr u32 kSafeStringAssign = 0x030b0cb8u;

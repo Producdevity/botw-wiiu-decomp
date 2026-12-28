@@ -5,6 +5,7 @@
 
 #include "KingSystem/Physics/Cloth/physClothParam.h"
 #include "KingSystem/Physics/Ragdoll/physRagdollParam.h"
+#include "KingSystem/Physics/RigidBody/physRigidBodySetParam.h"
 
 namespace ksys::phys {
 
@@ -41,6 +42,10 @@ ParamSet* ParamSet::construct(ParamSet* self) {
     }
     new (self) ParamSet;
     return self;
+}
+
+RigidBodySetParam* ParamSet::getRigidBodySet(s32 idx) {
+    return &rigid_body_sets[static_cast<u32>(idx)];
 }
 
 bool ParamSet::doParse(agl::utl::IParameterList* parent,

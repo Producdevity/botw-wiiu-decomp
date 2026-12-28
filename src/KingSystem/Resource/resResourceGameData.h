@@ -10,6 +10,7 @@ class ByamlIter;
 } // namespace al
 
 namespace ksys::gdt {
+struct FlagDebugData;
 struct FlagProperties;
 } // namespace ksys::gdt
 

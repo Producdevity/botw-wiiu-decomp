@@ -1,6 +1,5 @@
 #include "Game/Actor/AI/aiPriestBossIronBallRoot.h"
 
-#include <array>
 #include <bit>
 #include <cmath>
 #include <cstring>

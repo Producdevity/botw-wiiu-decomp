@@ -367,6 +367,7 @@ bool SiteBossLswordRoot::init_(sead::Heap* heap) {
     detail::writeField<u32>(sub_block, 0x6c, fb_min + add_atk2);
     detail::writeField<u32>(sub_block, 0x78, val_990_bits);
     detail::writeField<u32>(sub_block, 0x7c, 0u);
+
     return true;
 }
 

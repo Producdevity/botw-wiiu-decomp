@@ -13,10 +13,19 @@ class DragonMoveTo : public ksys::act::ai::Action {
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
+    void calc_();
 
   protected:
+    void updateUpVector_(const void* dragon, const sead::Vector3f& dragon_pos,
+                         const sead::Vector3f& horz_dir, f32 horz_len, f32 dt);
+    void updateRollAndMatrix_(const sead::Vector3f& move_dir, f32 roll_target, bool is_fixed);
+    void updateBoneTargets_(const void* dragon);
+
     struct TargetItem {
-        u8 data[0x18]{};
+        u8 handlePad[0x10]{};
+        be<f32> mTimer{};
+        u8 mFlag{};
+        u8 tailPad[3]{};
     };
     BOTW_CHECK_SIZE(TargetItem, 0x18);
 
@@ -34,9 +43,9 @@ class DragonMoveTo : public ksys::act::ai::Action {
     TargetItem mTargetItems[3]{};
     be<s32> mSub88Count{};
     gptr<u8> mSub88Buffer{};
-    be<u32> mMtx90[12]{};
-    sead::Vector3f mVecC0{};
-    be<f32> mFloatCC{};
+    be<f32> mMtx[12]{};
+    sead::Vector3f mUp{};
+    be<f32> mRollAngle{};
     be<f32> mFloatD0{};
 
     static void checkOffsets_() {
@@ -54,9 +63,9 @@ class DragonMoveTo : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(DragonMoveTo, mTargetItems, 0x40);
         BOTW_CHECK_OFFSET(DragonMoveTo, mSub88Count, 0x88);
         BOTW_CHECK_OFFSET(DragonMoveTo, mSub88Buffer, 0x8c);
-        BOTW_CHECK_OFFSET(DragonMoveTo, mMtx90, 0x90);
-        BOTW_CHECK_OFFSET(DragonMoveTo, mVecC0, 0xc0);
-        BOTW_CHECK_OFFSET(DragonMoveTo, mFloatCC, 0xcc);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mMtx, 0x90);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mUp, 0xc0);
+        BOTW_CHECK_OFFSET(DragonMoveTo, mRollAngle, 0xcc);
         BOTW_CHECK_OFFSET(DragonMoveTo, mFloatD0, 0xd0);
     }
 };

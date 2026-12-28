@@ -1,6 +1,5 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiSiteBossApproachRoot.h"
-
 #include <array>
 #include <bit>
 #include <cmath>

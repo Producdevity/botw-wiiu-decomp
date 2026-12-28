@@ -11,11 +11,23 @@ class DragonItemRoot : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     bool handleMessage_(const ksys::Message& msg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
+    void tryActivateOnAreaEnter_();
+    void tryPlayIdleXLink_();
+    void updateClearFlagTimer_();
+    void updateStickFlag_();
+    void handleLaunchEnter_(void* child);
+    void handleStickPending_();
+    void tryStartLaunch_(const sead::Vector3f& actor_pos);
+    void resolveTargetPos_(const sead::Vector3f& actor_pos);
+    void applyHomingForce_(const sead::Vector3f& actor_pos);
+    void updateEndXLinkAndDestroy_();
+
     u8 mStatePad[0xc]{};
     gptr<const be<s32>> mFlyStartTime_s{};
     gptr<const be<s32>> mClearFlagTimeAtRunel_s{};
@@ -34,7 +46,16 @@ class DragonItemRoot : public ksys::act::ai::Ai {
     gptr<const sead::Vector3f> mTargetPosition_m{};
     gptr<be<bool>> mIsInitFromCarryBox_a{};
     gptr<be<bool>> mIsInsideObserverArea_a{};
-    BOTW_PAD(0x98, 0x34);
+    gptr<u8> mRigidBody{};
+    sead::Vector3f mPrevPos{};
+    sead::Vector3f mTargetPos{};
+    be<f32> mFlyWaitTime{};
+    u8 mFlags{};
+    u8 mFlagsPad[3]{};
+    be<f32> mFlyStartTimer{};
+    be<f32> mClearFlagTimer{};
+    be<f32> mStickTimer{};
+    be<s32> mDestroyDelayTimer{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DragonItemRoot, mFlyStartTime_s, 0x2c);
@@ -54,6 +75,15 @@ class DragonItemRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(DragonItemRoot, mTargetPosition_m, 0x8c);
         BOTW_CHECK_OFFSET(DragonItemRoot, mIsInitFromCarryBox_a, 0x90);
         BOTW_CHECK_OFFSET(DragonItemRoot, mIsInsideObserverArea_a, 0x94);
+        BOTW_CHECK_OFFSET(DragonItemRoot, mRigidBody, 0x98);
+        BOTW_CHECK_OFFSET(DragonItemRoot, mPrevPos, 0x9c);
+        BOTW_CHECK_OFFSET(DragonItemRoot, mTargetPos, 0xa8);
+        BOTW_CHECK_OFFSET(DragonItemRoot, mFlyWaitTime, 0xb4);
+        BOTW_CHECK_OFFSET(DragonItemRoot, mFlags, 0xb8);
+        BOTW_CHECK_OFFSET(DragonItemRoot, mFlyStartTimer, 0xbc);
+        BOTW_CHECK_OFFSET(DragonItemRoot, mClearFlagTimer, 0xc0);
+        BOTW_CHECK_OFFSET(DragonItemRoot, mStickTimer, 0xc4);
+        BOTW_CHECK_OFFSET(DragonItemRoot, mDestroyDelayTimer, 0xc8);
     }
 };
 BOTW_CHECK_SIZE(DragonItemRoot, 0xcc);

@@ -9,9 +9,17 @@ class SiteBossIceSplinterRoot : public ksys::act::ai::Ai {
   public:
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void loadParams_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+
+  private:
+    bool checkLaunchedCollision_();
+    void updateFlightRotation_();
+    void updateBindState_();
+    void startFall_();
+    void triggerReflect_();
 
   protected:
     u8 mStatePad[0xec]{};
@@ -33,6 +41,16 @@ class SiteBossIceSplinterRoot : public ksys::act::ai::Ai {
     gptr<const sead::Vector3f> mRotateSpeedAtHit_s{};
     gptr<const sead::Vector3f> mRotateSpeedAtFall_s{};
     gptr<const be<s32>> mCount_m{};
+    be<u8> mIsDetached{};
+    be<u8> mPendingReflect{};
+    be<u8> mFlag162{};
+    be<u8> mPendingFall{};
+    be<u8> mResetBodyFlag{};
+    BOTW_PAD(0x165, 0x17);
+    be<f32> mSpinAngle{};
+    BOTW_PAD(0x180, 0x18);
+    sead::Vector3f mRotSpeed{};
+    BOTW_PAD(0x1a4, 0x04);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossIceSplinterRoot, mReflectAtkPower_s, 0x10c);
@@ -53,8 +71,15 @@ class SiteBossIceSplinterRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(SiteBossIceSplinterRoot, mRotateSpeedAtHit_s, 0x154);
         BOTW_CHECK_OFFSET(SiteBossIceSplinterRoot, mRotateSpeedAtFall_s, 0x158);
         BOTW_CHECK_OFFSET(SiteBossIceSplinterRoot, mCount_m, 0x15c);
+        BOTW_CHECK_OFFSET(SiteBossIceSplinterRoot, mIsDetached, 0x160);
+        BOTW_CHECK_OFFSET(SiteBossIceSplinterRoot, mPendingReflect, 0x161);
+        BOTW_CHECK_OFFSET(SiteBossIceSplinterRoot, mFlag162, 0x162);
+        BOTW_CHECK_OFFSET(SiteBossIceSplinterRoot, mPendingFall, 0x163);
+        BOTW_CHECK_OFFSET(SiteBossIceSplinterRoot, mResetBodyFlag, 0x164);
+        BOTW_CHECK_OFFSET(SiteBossIceSplinterRoot, mSpinAngle, 0x17c);
+        BOTW_CHECK_OFFSET(SiteBossIceSplinterRoot, mRotSpeed, 0x198);
     }
 };
-BOTW_CHECK_SIZE(SiteBossIceSplinterRoot, 0x160);
+BOTW_CHECK_SIZE(SiteBossIceSplinterRoot, 0x1a8);
 
 } // namespace uking::ai

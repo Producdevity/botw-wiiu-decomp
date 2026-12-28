@@ -5,8 +5,11 @@
 
 namespace uking::ai {
 
+struct ActionChoicePool;
+
 class PriestBossActorGiantRoot : public ksys::act::ai::Ai {
   public:
+    bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
 
@@ -26,9 +29,13 @@ class PriestBossActorGiantRoot : public ksys::act::ai::Ai {
     be<u32> mPad50{};
     be<s32> mState{};
     be<s32> mNextState{};
-    u8 mPad5c[0x30]{};
+    gptr<ActionChoicePool> mActionChoices{};
+    be<u32> mActionCounts[11]{};
     be<f32> mTimerA{};
     be<f32> mTimerB{};
+    be<f32> mTimerC{};
+    gptr<const char> mField98{};
+    be<f32> mField9c{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mFreqIronBallAttack_s, 0x24);
@@ -44,10 +51,15 @@ class PriestBossActorGiantRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mFacePos_a, 0x4c);
         BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mState, 0x54);
         BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mNextState, 0x58);
+        BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mActionChoices, 0x5c);
+        BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mActionCounts, 0x60);
         BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mTimerA, 0x8c);
         BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mTimerB, 0x90);
+        BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mTimerC, 0x94);
+        BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mField98, 0x98);
+        BOTW_CHECK_OFFSET(PriestBossActorGiantRoot, mField9c, 0x9c);
     }
 };
-BOTW_CHECK_SIZE(PriestBossActorGiantRoot, 0x94);
+BOTW_CHECK_SIZE(PriestBossActorGiantRoot, 0xa0);
 
 } // namespace uking::ai

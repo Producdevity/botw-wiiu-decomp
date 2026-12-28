@@ -40,6 +40,7 @@ struct ParamSet : public agl::utl::ParameterList {
     ParamSet();
 
     static ParamSet* construct(ParamSet* self);
+    RigidBodySetParam* getRigidBodySet(s32 idx);
     bool doParse(agl::utl::IParameterList* parent, const agl::utl::ResParameterArchive& archive,
                  sead::Heap* heap);
 

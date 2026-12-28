@@ -7,11 +7,22 @@ namespace uking::ai {
 
 class SiteBossShootNormalArrowRoot : public ksys::act::ai::Ai {
   public:
+    void calc_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
     bool isChangeable() const;
+
+  private:
+    bool tryAvoid_(void* boss, s32 boss_shot_count, s32 next_state);
+    void changeChildWithTargetPos_(const char* name, const sead::Vector3f& target_pos);
+    void updatePrepare_(void* boss, ksys::act::ai::ActionBase* child,
+                        const sead::Vector3f& target_pos);
+    void updateHold_(void* boss, const sead::Vector3f& target_pos);
+    void updateAvoid_(void* boss, ksys::act::ai::ActionBase* child,
+                      const sead::Vector3f& target_pos);
+    void updateShootBullet_(ksys::act::ai::ActionBase* child);
 
   protected:
     gptr<const be<s32>> mArrowNum_s{};
@@ -42,6 +53,16 @@ class SiteBossShootNormalArrowRoot : public ksys::act::ai::Ai {
     gptr<const sead::Vector3f> mReflectOffset_s{};
     gptr<be<bool>> mIsCancelAttack_d{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    u8 mShotTimer[0x0c]{};
+    u8 mAvoidTimer[0x0c]{};
+    be<f32> mHoldTimer{};
+    be<f32> mHoldTimerMax{};
+    be<f32> mHoldTimerRate{};
+    be<s32> mAvoidSeqCount{};
+    BOTW_PAD(0xbc, 0x04);
+    be<s32> mAvoidNextState{};
+    BOTW_PAD(0xc4, 0x110);
+    u8 mAvoidState[0x10]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mArrowNum_s, 0x20);
@@ -72,8 +93,16 @@ class SiteBossShootNormalArrowRoot : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mReflectOffset_s, 0x88);
         BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mIsCancelAttack_d, 0x8c);
         BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mTargetPos_d, 0x90);
+        BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mShotTimer, 0x94);
+        BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mAvoidTimer, 0xa0);
+        BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mHoldTimer, 0xac);
+        BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mHoldTimerMax, 0xb0);
+        BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mHoldTimerRate, 0xb4);
+        BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mAvoidSeqCount, 0xb8);
+        BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mAvoidNextState, 0xc0);
+        BOTW_CHECK_OFFSET(SiteBossShootNormalArrowRoot, mAvoidState, 0x1d4);
     }
 };
-BOTW_CHECK_SIZE(SiteBossShootNormalArrowRoot, 0x94);
+BOTW_CHECK_SIZE(SiteBossShootNormalArrowRoot, 0x1e4);
 
 } // namespace uking::ai

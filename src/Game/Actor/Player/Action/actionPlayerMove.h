@@ -10,6 +10,7 @@ class PlayerMove : public PlayerAction {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
 
@@ -20,7 +21,12 @@ class PlayerMove : public PlayerAction {
     gptr<const be<f32>> mPushContinueTime_s{};
     gptr<const be<f32>> mPushStopDistY_s{};
     gptr<const be<f32>> mInvalidFallFrame_s{};
-    be<f32> mField2c{};
+    be<f32> mLeanRate{};
+
+    void updateMoveSpeed_(void* body) const;
+    void updatePushState_(void* body);
+    void updateMoveTilt_();
+    void updateLeanRate_();
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PlayerMove, mEnergyDash_s, 0x14);
@@ -29,7 +35,7 @@ class PlayerMove : public PlayerAction {
         BOTW_CHECK_OFFSET(PlayerMove, mPushContinueTime_s, 0x20);
         BOTW_CHECK_OFFSET(PlayerMove, mPushStopDistY_s, 0x24);
         BOTW_CHECK_OFFSET(PlayerMove, mInvalidFallFrame_s, 0x28);
-        BOTW_CHECK_OFFSET(PlayerMove, mField2c, 0x2c);
+        BOTW_CHECK_OFFSET(PlayerMove, mLeanRate, 0x2c);
     }
 };
 BOTW_CHECK_SIZE(PlayerMove, 0x30);

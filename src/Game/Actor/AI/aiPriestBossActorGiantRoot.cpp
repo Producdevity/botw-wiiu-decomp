@@ -2,11 +2,29 @@
 #include "Game/Actor/AI/aiPriestBossActorGiantRoot.h"
 
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiPriestBossActorNormalMode.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
 namespace uking::ai {
 
 namespace {
+
+constexpr u32 kGiantRootBaseInit = 0x0280c420u;
+constexpr u32 kAllocHeap = 0x0308e5c8u;
+constexpr u32 kActionChoicePoolCtor = 0x02b61c18u;
+constexpr u32 kActionChoicePoolAlloc = 0x02b61d8cu;
+constexpr u32 kGiantRootAllocTag = 0x1013a858u;
+constexpr u32 kActionChoicePoolSize = 0x20u;
+constexpr ActionChoiceVtbls kGiantRootVtbls{0x1013a97cu, 0x1013a964u, 0x1013a994u};
+constexpr s32 kGiantActionChoiceCapacity = 11;
+constexpr s32 kGiantActionChoiceCount = 9;
+constexpr u16 kGiantFirstRateVtableSlot = 37;
+
+struct GiantPoolCapacityArg {
+    be<s32> baseIndex{};
+    be<s32> capacity{};
+};
+BOTW_CHECK_SIZE(GiantPoolCapacityArg, 0x08);
 
 using EnemyTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x1013a954u>;
 
@@ -28,6 +46,33 @@ BOTW_CHECK_OFFSET(EnemyGiantView, targetSlot, 0x840);
 BOTW_CHECK_OFFSET(EnemyGiantView, mode, 0x8b0);
 
 } // namespace
+
+bool PriestBossActorGiantRoot::init_(sead::Heap* heap) {
+    if (botw::abi::call<u32>(kGiantRootBaseInit, this, heap) == 0u)
+        return false;
+
+    void* pool_mem =
+        botw::abi::call<void*>(kAllocHeap, kActionChoicePoolSize, heap, kGiantRootAllocTag);
+    ActionChoicePool* pool =
+        pool_mem != nullptr ? botw::abi::call<ActionChoicePool*>(kActionChoicePoolCtor, pool_mem)
+                            : nullptr;
+    mActionChoices = pool;
+    if (pool == nullptr)
+        return false;
+
+    botw::GuestLocal<GiantPoolCapacityArg> cap;
+    cap->baseIndex = 0;
+    cap->capacity = kGiantActionChoiceCapacity;
+    if (botw::abi::call<u32>(kActionChoicePoolAlloc, pool, cap.ptr(), heap) == 0u)
+        return false;
+
+    for (s32 action_id = 0; action_id < kGiantActionChoiceCount; ++action_id) {
+        registerActionChoiceNode(rawPtr(mActionChoices), this, action_id,
+                                 static_cast<u16>(kGiantFirstRateVtableSlot + action_id),
+                                 kGiantRootVtbls);
+    }
+    return true;
+}
 
 void PriestBossActorGiantRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x0280c424u, this, params);
@@ -100,6 +145,7 @@ void PriestBossActorGiantRoot::loadParams_() {
     getAITreeVariable(&mFacePos_a, "FacePos");
 }
 
+BOTW_EXPORT(0x0280320c, &PriestBossActorGiantRoot::init_);
 BOTW_EXPORT(0x028045bc, &PriestBossActorGiantRoot::enter_);
 BOTW_EXPORT(0x02804a60, &PriestBossActorGiantRoot::loadParams_);
 
