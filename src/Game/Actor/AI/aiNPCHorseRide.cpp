@@ -108,16 +108,49 @@ void* acquireHorseActorLink(void* actor, HorseLinkHolder* out_link) {
     return linked;
 }
 
-void changeChildWithFloat(NPCHorseRide* self, const char* child_name, f32 value) {
+void changeChildWithFloat(NPCHorseRide* self, const char* child_name, f32 value,
+                          u32 key_addr = 0x1012f04cu) {
     botw::GuestLocal<InlineParamPackStorage> pack;
     botw::abi::call<void>(0x0420cbd8u, pack.ptr(), 0x20u, 0x34u, 0x027a42ccu);
     pack->mCount = 0;
 
-    botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x1012f04cu));
+    botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(key_addr));
     reinterpret_cast<ksys::act::ai::InlineParamPack*>(pack.ptr())->addFloat(value, *key, -1);
     aiChangeChildRaw(self, child_name,
                      reinterpret_cast<ksys::act::ai::InlineParamPack*>(pack.ptr()));
     botw::abi::call<void>(0x0420cd64u, pack.ptr(), 0x20u, 0x34u, 0x027a4368u, 0u, 0u);
+}
+
+void copyNpcActorPosBits(const void* actor, sead::Vector3f* out_pos) {
+    fieldAt<be<u32>>(out_pos, 0x0u) = fieldAt<be<u32>>(actor, 0x204u);
+    fieldAt<be<u32>>(out_pos, 0x4u) = fieldAt<be<u32>>(actor, 0x214u);
+    fieldAt<be<u32>>(out_pos, 0x8u) = fieldAt<be<u32>>(actor, 0x224u);
+}
+
+f32 planarDist(f32 dx, f32 dz, f32 zero, f32 half, f32 three) {
+    const f32 dist_sq = std::fmaf(dx, dx, dz * dz);
+    if (dist_sq > zero) {
+        if (std::isinf(dist_sq))
+            return std::bit_cast<f32>(0x7fc00000u);
+        const f32 est = static_cast<f32>(1.0 / std::sqrt(static_cast<f64>(dist_sq)));
+        const f32 inv = -std::fmaf(est * est, dist_sq, -three) * (est * half);
+        return inv * dist_sq;
+    }
+    return zero * dist_sq;
+}
+
+s32 pickHorseGearLevel(const void* actor, const be<s32>* gear_param) {
+    const void* ai_sub = rawPtr(fieldAt<gptr<void>>(actor, 0x39cu));
+    const void* holder = rawPtr(fieldAt<gptr<void>>(ai_sub, 0x78u));
+    const u32 count = static_cast<u32>(fieldAt<be<u32>>(holder, 0x240u));
+    const auto* entries = rawPtr(fieldAt<gptr<gptr<be<s32>>>>(holder, 0x244u));
+    if (count > 41u)
+        entries += 41u;
+    const s32 gear = static_cast<s32>(fieldAt<be<s32>>(rawPtr(*entries), 0x8cu));
+    if (gear >= 1)
+        return gear;
+    const u32 rnd = globalRandom()->getU32();
+    return static_cast<s32>(*gear_param) + static_cast<s32>(rnd >> 31);
 }
 
 } // namespace
@@ -268,6 +301,224 @@ void NPCHorseRide::enter_(ksys::act::ai::InlineParamPack* params) {
     }
 
     vcallSelf<void, 0x124u>(this);
+}
+
+void NPCHorseRide::calc_() {
+    botw::abi::call<void>(0x032dda50u, this);
+    if (virtualCall<void*>(rawPtr(mActor), 0xe8u, 129u) == nullptr) {
+        setFailed();
+        return;
+    }
+
+    botw::GuestLocal<HorseLinkHolder> horse_link{};
+    acquireHorseActorLink(rawPtr(mActor), horse_link.ptr());
+    void* horse = botw::abi::call<void*>(0x030e13c4u, horse_link.ptr());
+    if (horse == nullptr) {
+        setFailed();
+        botw::abi::call<void>(0x031f9d70u, horse_link.ptr(), 2u);
+        return;
+    }
+
+    if (fieldAt<u8>(this, 0xa4u) == 0u) {
+        const void* owner = virtualCall<const void*>(rawPtr(mActor), 0xe8u, 129u);
+        const u32 link_key = static_cast<u32>(fieldAt<be<u32>>(owner, 0x0u));
+        const void* link_slot = static_cast<const u8*>(owner) + 0x8u;
+        if (botw::abi::call<u32>(0x0378dbbcu, link_slot, link_key) == 0u) {
+            void* target = botw::abi::call<void*>(0x0378de50u, link_slot, 0u, link_key);
+            target = dynamicCast<ActorTypeNode>(target, 0xe8u);
+            if (target != nullptr)
+                botw::abi::call<void>(0x02b42ae4u, rawPtr(mActor), target);
+        }
+    } else {
+        botw::abi::call<void>(0x037b8798u, this, rodataStr<0x1012f08cu>(""), 1u, 1u, 0u);
+    }
+
+    if (fieldAt<u8>(this, 0xa0u) == 0u && virtualCall<void*>(horse, 0xfcu, 38u) != nullptr) {
+        void* sub = virtualCall<void*>(horse, 0xfcu, 38u);
+        botw::abi::call<void>(0x0378dce8u, static_cast<u8*>(sub) + 0x548u, rawPtr(mActor), 0u);
+        fieldAt<u8>(this, 0xa0u) = 1u;
+    }
+    if (fieldAt<u8>(this, 0xa1u) == 0u && virtualCall<void*>(horse, 0xfcu, 40u) != nullptr) {
+        void* sub = virtualCall<void*>(horse, 0xfcu, 40u);
+        botw::abi::call<void>(0x0378dce8u, static_cast<u8*>(sub) + 0x548u, rawPtr(mActor), 0u);
+        fieldAt<u8>(this, 0xa1u) = 1u;
+    }
+
+    botw::abi::call<void>(0x027a1f90u, this);
+    botw::abi::call<void>(0x037924b4u, reinterpret_cast<u8*>(this) + 0xdcu);
+    if (fieldAt<u8>(this, 0xe9u) != 0u) {
+        botw::abi::call<void>(0x027a1704u, this);
+        fieldAt<u8>(this, 0xe9u) = 0u;
+        botw::abi::call<void>(0x031f9d70u, horse_link.ptr(), 2u);
+        return;
+    }
+
+    const f32 k_zero = static_cast<f32>(botw::global_at<be<f32>, 0x1012efdcu>());
+    const f32 k_half = static_cast<f32>(botw::global_at<be<f32>, 0x1012f038u>());
+    const f32 k_three = static_cast<f32>(botw::global_at<be<f32>, 0x1012f03cu>());
+    const f32 k_timer_limit = static_cast<f32>(botw::global_at<be<f32>, 0x1012f06cu>());
+
+    if (aiIsCurrentChildRaw(this, rodataStr<0x1012f07cu>(""))) {
+        const f32 timer_dc = static_cast<f32>(fieldAt<be<f32>>(this, 0xdcu));
+        if (botw::abi::call<u32>(0x02b40030u, 0u) != 0u && !(timer_dc > k_timer_limit)) {
+            const s32 state = botw::abi::call<s32>(0x030e7b28u, horse_link.ptr());
+            if (state != 3) {
+                fieldAt<be<s32>>(this, 0xa8u) = 3;
+                botw::abi::call<void>(0x027a2110u, this);
+                fieldAt<u8>(this, 0xa3u) = 1u;
+            }
+        } else {
+            sead::Vector3f pos;
+            copyNpcActorPosBits(rawPtr(mActor), &pos);
+            const auto* target_pos = botw::abi::call<const sead::Vector3f*>(0x02b62a40u);
+            const f32 dist =
+                planarDist(static_cast<f32>(target_pos->x) - pos.x,
+                           static_cast<f32>(target_pos->z) - pos.z, k_zero, k_half, k_three);
+            const f32 near_dist = static_cast<f32>(*rawPtr(mPlayerNearDistance_s));
+            if (dist < near_dist && botw::abi::call<s32>(0x030e7b28u, horse_link.ptr()) >= 2) {
+                fieldAt<be<s32>>(this, 0xa8u) = 1;
+                botw::abi::call<void>(0x027a2110u, this);
+                fieldAt<u8>(this, 0xa3u) = 1u;
+            } else {
+                fieldAt<u8>(this, 0xa3u) = 0u;
+            }
+        }
+
+        void* mgr = botw::abi::call<void*>(0x0294c9c8u, rawPtr(mActor));
+        if (mgr != nullptr) {
+            if (fieldAt<u8>(this, 0xa2u) != 0u) {
+                fieldAt<u8>(this, 0xa2u) = 0u;
+                void* sub20 = botw::abi::call<void*>(0x033a6198u, static_cast<u8*>(mgr) + 0x20u);
+                botw::abi::call<void>(0x027a1540u, this, sub20, 0u, 0u);
+                botw::abi::call<void>(0x027a13bcu, this, rawPtr(fieldAt<gptr<void>>(mgr, 0x1cu)));
+                if (fieldAt<u8>(this, 0xa3u) == 0u) {
+                    fieldAt<be<s32>>(this, 0xa8u) =
+                        pickHorseGearLevel(rawPtr(mActor), rawPtr(mGearLevel_s));
+                    vcallSelf<void, 0x124u>(this);
+                    botw::abi::call<void>(0x027a2110u, this);
+                }
+            } else {
+                const auto* mgr_pos = botw::abi::call<const sead::Vector3f*>(
+                    0x033a6198u, static_cast<u8*>(mgr) + 0x20u);
+                sead::Vector3f pos;
+                copyNpcActorPosBits(rawPtr(mActor), &pos);
+                const f32 dist =
+                    planarDist(static_cast<f32>(mgr_pos->x) - pos.x,
+                               static_cast<f32>(mgr_pos->z) - pos.z, k_zero, k_half, k_three);
+                if (dist < static_cast<f32>(botw::global_at<be<f32>, 0x1012f070u>())) {
+                    botw::GuestLocal<be<u32>> out_flags(0u);
+                    fieldAt<be<s32>>(this, 0xacu) =
+                        static_cast<s32>(fieldAt<be<s32>>(this, 0xacu)) + 1;
+                    virtualCall<void>(mgr, 0x44u, 3u,
+                                      static_cast<f32>(botw::global_at<be<f32>, 0x1012f074u>()), 0u,
+                                      out_flags.ptr());
+                    const u32 flags = static_cast<u32>(*out_flags.ptr());
+                    if (((flags >> 4) & 1u) != 0u || ((flags >> 5) & 1u) != 0u)
+                        botw::abi::call<void>(0x027a2288u, this);
+                    void* sub20 =
+                        botw::abi::call<void*>(0x033a6198u, static_cast<u8*>(mgr) + 0x20u);
+                    botw::abi::call<void>(0x027a1540u, this, sub20, 0u, 0u);
+                    botw::abi::call<void>(0x027a13bcu, this,
+                                          rawPtr(fieldAt<gptr<void>>(mgr, 0x1cu)));
+                    if (static_cast<s32>(fieldAt<be<s32>>(this, 0xacu)) >=
+                        static_cast<s32>(*rawPtr(mGearResetPathNum_s))) {
+                        fieldAt<be<s32>>(this, 0xacu) = 0;
+                        if (fieldAt<u8>(this, 0xa3u) == 0u) {
+                            sead::Vector3f cur_pos;
+                            copyNpcActorPosBits(rawPtr(mActor), &cur_pos);
+                            const auto* target_pos =
+                                botw::abi::call<const sead::Vector3f*>(0x02b62a40u);
+                            const f32 target_dist =
+                                planarDist(static_cast<f32>(target_pos->x) - cur_pos.x,
+                                           static_cast<f32>(target_pos->z) - cur_pos.z, k_zero,
+                                           k_half, k_three);
+                            if (target_dist > static_cast<f32>(*rawPtr(mPlayerNearDistance_s))) {
+                                fieldAt<be<s32>>(this, 0xa8u) =
+                                    pickHorseGearLevel(rawPtr(mActor), rawPtr(mGearLevel_s));
+                                vcallSelf<void, 0x124u>(this);
+                                botw::abi::call<void>(0x027a2110u, this);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    } else if (aiIsCurrentChildRaw(this, rodataStr<0x1012f0a8u>(""))) {
+        if (fieldAt<u8>(this, 0xa5u) != 0u) {
+            botw::abi::call<void>(0x027a23bcu, this);
+            botw::abi::call<void>(0x0339bf38u, rawPtr(mActor));
+            changeChildWithFloat(this, rodataStr<0x1012f0c4u>(""), k_zero, 0x1012f09cu);
+        }
+        botw::GuestLocal<be<s32>> child_val(botw::abi::call<s32>(0x030e7b28u, horse_link.ptr()));
+        botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(0x1012f09cu));
+        ksys::act::ai::GhsPmf setter_cb{};
+        setter_cb.delta = 0;
+        setter_cb.index = -1;
+        setter_cb.fn_or_vptr_off = 0x027a4278u;
+
+        auto* cur_node = vcallSelf<ksys::act::ai::ActionBase*, 0xd4u>(this);
+        while (cur_node != nullptr) {
+            const u8 flags = fieldAt<u8>(cur_node, 0xbu);
+            if ((flags & 0x80u) != 0u) {
+                const s32 count = vcallSelf<s32, 0xc4u>(cur_node);
+                for (s32 i = 0; i < count; ++i) {
+                    void* child = vcallSelf<void*, 0xf4u>(cur_node, i);
+                    botw::GuestLocal<ksys::act::ai::GhsPmf> cb_copy(setter_cb);
+                    botw::abi::call<void>(0x027a4410u, child, child_val.ptr(), key.ptr(),
+                                          cb_copy.ptr());
+                }
+                break;
+            }
+            botw::abi::call<void>(0x027a4278u, reinterpret_cast<u8*>(cur_node) + 4u,
+                                  child_val.ptr(), key.ptr());
+            if ((fieldAt<u8>(cur_node, 0xbu) & 0x10u) == 0u)
+                break;
+            cur_node = vcallSelf<ksys::act::ai::ActionBase*, 0xd4u>(cur_node);
+        }
+    } else if (aiIsCurrentChildRaw(this, rodataStr<0x1012f0c4u>(""))) {
+        if (botw::abi::call<u32>(0x02b40030u, 1u) != 0u) {
+            sead::Vector3f pos;
+            copyNpcActorPosBits(rawPtr(mActor), &pos);
+            const f32 dist = planarDist(pos.x - static_cast<f32>(fieldAt<be<f32>>(this, 0xecu)),
+                                        pos.z - static_cast<f32>(fieldAt<be<f32>>(this, 0xf4u)),
+                                        k_zero, k_half, k_three);
+            if (dist > static_cast<f32>(botw::global_at<be<f32>, 0x1012f040u>()))
+                botw::abi::call<void>(0x027a1704u, this);
+        } else if (void* mgr = botw::abi::call<void*>(0x0294c9c8u, rawPtr(mActor))) {
+            fieldAt<u8>(this, 0xe8u) = 0u;
+            clearHorseRideLink(this);
+            botw::GuestLocal<sead::Vector3f> pos;
+            copyNpcActorPosBits(rawPtr(mActor), pos.ptr());
+            botw::abi::call<void>(0x033aa248u, mgr, pos.ptr(),
+                                  static_cast<s32>(fieldAt<s8>(mgr, 0x52u)));
+            virtualCall<void>(mgr, 0x44u, 3u,
+                              static_cast<f32>(botw::global_at<be<f32>, 0x1012f078u>()), 0u,
+                              nullptr);
+            void* sub20 = botw::abi::call<void*>(0x033a6198u, static_cast<u8*>(mgr) + 0x20u);
+            botw::abi::call<void>(0x027a1540u, this, sub20, 0u, 0u);
+            botw::abi::call<void>(0x027a13bcu, this, rawPtr(fieldAt<gptr<void>>(mgr, 0x1cu)));
+            botw::abi::call<void>(0x027a2110u, this);
+            vcallSelf<void, 0x124u>(this);
+        }
+    } else if (aiIsCurrentChildRaw(this, rodataStr<0x1012f084u>(""))) {
+        botw::abi::call<void>(0x037924b4u, reinterpret_cast<u8*>(this) + 0xd0u);
+        if (!(static_cast<f32>(fieldAt<be<f32>>(this, 0xd0u)) > k_timer_limit))
+            vcallSelf<void, 0x124u>(this);
+    }
+
+    if (fieldAt<u8>(this, 0xa4u) == 0u) {
+        botw::GuestLocal<LocalStorage<0xc>> out_info{};
+        if (botw::abi::call<u32>(0x027a2534u, this, 3u, out_info.ptr()) != 0u) {
+            fieldAt<u8>(this, 0xa4u) = 1u;
+            botw::abi::call<void>(0x027a284cu, this, out_info.ptr());
+        }
+    }
+
+    botw::abi::call<void>(0x027a2a00u, this);
+    fieldAt<u8>(this, 0xa5u) = 0u;
+    fieldAt<u8>(this, 0xa6u) = 0u;
+    fieldAt<u8>(this, 0xe9u) = 0u;
+    botw::abi::call<void>(0x031f9d70u, horse_link.ptr(), 2u);
 }
 
 void NPCHorseRide::leave_() {
@@ -451,6 +702,7 @@ bool NPCHorseRide::hasPreDeleteCb() { return true; }
 BOTW_EXPORT(0x027a0ce0, &NPCHorseRide::construct);
 BOTW_EXPORT(0x027a0fe8, &NPCHorseRide::init_);
 BOTW_EXPORT(0x027a1928, &NPCHorseRide::enter_);
+BOTW_EXPORT(0x027a2b14, &NPCHorseRide::calc_);
 BOTW_EXPORT(0x027a38ac, &NPCHorseRide::leave_);
 BOTW_EXPORT(0x027a3a7c, &NPCHorseRide::loadParams_);
 BOTW_EXPORT(0x027a3b30, &NPCHorseRide::handleMessage_);

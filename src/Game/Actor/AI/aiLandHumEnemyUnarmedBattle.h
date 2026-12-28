@@ -10,6 +10,7 @@ class LandHumEnemyUnarmedBattle : public ksys::act::ai::Ai {
     static LandHumEnemyUnarmedBattle* construct(LandHumEnemyUnarmedBattle* self,
                                                 const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
 

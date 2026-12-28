@@ -7,6 +7,7 @@ namespace uking::action {
 class SceneBgmCtrlAction : public ksys::act::ai::Action {
   public:
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    bool oneShot_();
     void loadParams_();
 
   protected:

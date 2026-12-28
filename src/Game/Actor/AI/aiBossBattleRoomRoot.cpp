@@ -7,6 +7,9 @@
 
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
+#include <array>
+#include <cmath>
+
 namespace uking::ai {
 
 namespace detail = uking::action::detail;
@@ -17,6 +20,69 @@ void copyMatrix34fIdent(void* base, s32 offset) {
     for (u32 i = 0; i < 12u; ++i) {
         detail::writeField<u32>(base, offset + static_cast<s32>(i * 4u),
                                 detail::readGlobal<u32>(0x10549864u + i * 4u));
+    }
+}
+
+constexpr u32 kBossRoomOSGetCoreIdAddr = 0x04005070u;
+
+f32 bossRoomGetFrameDelta() {
+    void* world_mgr = detail::readGlobalPtr(0x1047c258u);
+    const u32 core_id = botw::abi::call<u32>(kBossRoomOSGetCoreIdAddr);
+    const u32 slot = detail::readGlobal<u32>(0x1054aba0u + core_id * 4u);
+    const s32 offset = 0xc0 + (slot < 3u ? static_cast<s32>(slot * 4u) : 0);
+    return detail::readField<f32>(detail::readPtr(world_mgr, offset), 0);
+}
+
+void bossRoomMatrixToQuat(const void* self, s32 mtx_offset, std::array<be<f32>, 4>& out) {
+    const f32 m00 = detail::readField<f32>(self, mtx_offset + 0x00);
+    const f32 m01 = detail::readField<f32>(self, mtx_offset + 0x04);
+    const f32 m02 = detail::readField<f32>(self, mtx_offset + 0x08);
+    const f32 m10 = detail::readField<f32>(self, mtx_offset + 0x10);
+    const f32 m11 = detail::readField<f32>(self, mtx_offset + 0x14);
+    const f32 m12 = detail::readField<f32>(self, mtx_offset + 0x18);
+    const f32 m20 = detail::readField<f32>(self, mtx_offset + 0x20);
+    const f32 m21 = detail::readField<f32>(self, mtx_offset + 0x24);
+    const f32 m22 = detail::readField<f32>(self, mtx_offset + 0x28);
+
+    const f32 kOne = botw::global_at<be<f32>, 0x100d6090u>();
+    const f32 kQuarter = botw::global_at<be<f32>, 0x100d61b4u>();
+    const f32 kHalf = botw::global_at<be<f32>, 0x100d6088u>();
+    const f32 kEps = botw::global_at<be<f32>, 0x100d6094u>();
+
+    const f32 s01 = m00 + m11;
+    const f32 w2 = kQuarter * ((s01 + m22) + kOne);
+    const f32 x2 = -std::fmaf(kHalf, m11 + m22, -w2);
+    const f32 y2 = -std::fmaf(kHalf, m22 + m00, -w2);
+    const f32 z2 = -std::fmaf(kHalf, s01, -w2);
+
+    if (w2 > x2 && w2 > y2 && w2 > z2) {
+        const f32 inv = w2 > kEps ? invSqrt(w2) : kEps;
+        const f32 scale = inv * kQuarter;
+        out[0] = (m21 - m12) * scale;
+        out[1] = (m02 - m20) * scale;
+        out[2] = (m10 - m01) * scale;
+        out[3] = w2 * inv;
+    } else if (x2 > y2 && x2 > z2) {
+        const f32 inv = x2 > kEps ? invSqrt(x2) : kEps;
+        const f32 scale = inv * kQuarter;
+        out[0] = x2 * inv;
+        out[1] = (m01 + m10) * scale;
+        out[2] = (m02 + m20) * scale;
+        out[3] = (m21 - m12) * scale;
+    } else if (y2 > z2) {
+        const f32 inv = y2 > kEps ? invSqrt(y2) : kEps;
+        const f32 scale = inv * kQuarter;
+        out[0] = (m10 + m01) * scale;
+        out[1] = y2 * inv;
+        out[2] = (m12 + m21) * scale;
+        out[3] = (m02 - m20) * scale;
+    } else {
+        const f32 inv = z2 > kEps ? invSqrt(z2) : kEps;
+        const f32 scale = inv * kQuarter;
+        out[0] = (m20 + m02) * scale;
+        out[1] = (m21 + m12) * scale;
+        out[2] = z2 * inv;
+        out[3] = (m10 - m01) * scale;
     }
 }
 
@@ -215,6 +281,100 @@ void BossBattleRoomRoot::enter_(ksys::act::ai::InlineParamPack* /*params*/) {
     detail::writeField<u32>(this, 0x15c, detail::readField<u32>(this, 0x15c) | 0x20u);
 }
 
+void BossBattleRoomRoot::calc_() {
+    void* main_body = detail::ptrOf(mMainBody);
+    if (!main_body)
+        return;
+
+    if (mMessage.mIsReceived != 0u) {
+        botw::abi::call<void>(0x02521d40u, this);
+    }
+
+    const f32 kZero = botw::global_at<be<f32>, 0x100d616cu>();
+    u32 flags = detail::readField<u32>(this, 0x15c);
+    if ((flags & 8u) != 0u) {
+        botw::abi::call<void>(0x037924b4u, detail::addOffset(this, 0x150));
+        if (detail::readField<f32>(this, 0x150) <= kZero) {
+            if (detail::readField<s32>(this, 0x174) <
+                detail::readField<s32>(detail::ptrOf(mNumTimesRoll_s), 0x0)) {
+                botw::abi::call<void>(0x02521758u, this);
+            } else {
+                botw::abi::call<void>(0x02521a50u, this);
+            }
+        }
+        flags = detail::readField<u32>(this, 0x15c);
+    }
+
+    if ((flags & 1u) == 0u && (flags & 2u) == 0u && (flags & 4u) == 0u) {
+        const void* zero_vec = detail::globalPtr(0x10549dd0u);
+        botw::abi::call<void>(0x03489868u, main_body, zero_vec, kZero);
+        botw::abi::call<void>(0x03489868u, detail::ptrOf(mBody), zero_vec, kZero);
+        mSound.fade(0x100d6138u);
+        return;
+    }
+
+    botw::GuestLocal<std::array<be<f32>, 4>> quat_from{};
+    botw::GuestLocal<std::array<be<f32>, 4>> quat_to{};
+    bossRoomMatrixToQuat(this, 0x44, *quat_from);
+    bossRoomMatrixToQuat(this, 0x74, *quat_to);
+
+    const f32 kOne = botw::global_at<be<f32>, 0x100d6090u>();
+    const f32 kThree = botw::global_at<be<f32>, 0x100d6154u>();
+    const f32 kNegTwo = botw::global_at<be<f32>, 0x100d61b8u>();
+
+    botw::GuestLocal<std::array<be<f32>, 4>> quat_out{};
+    const f32 progress = detail::readField<f32>(this, 0x170);
+    if (kOne - progress > kZero) {
+        const u32 cur_flags = detail::readField<u32>(this, 0x15c);
+        const f32 dt = bossRoomGetFrameDelta();
+        const void* duration_ptr = nullptr;
+        if ((cur_flags & 1u) != 0u) {
+            duration_ptr = detail::ptrOf(mFramesRotate_s);
+        } else if ((cur_flags & 4u) != 0u) {
+            duration_ptr = detail::ptrOf(mFramesRoll_s);
+        } else {
+            duration_ptr = detail::ptrOf(mFramesReset_s);
+        }
+        const f32 duration = detail::readField<f32>(duration_ptr, 0x0);
+        const f32 t = std::fmaf(kOne / duration, dt, progress);
+        detail::writeField<f32>(this, 0x170, t);
+        const f32 smooth = (t * t) * std::fmaf(kNegTwo, t, kThree);
+        botw::abi::call<void>(0x03c7012cu, quat_from.ptr(), quat_to.ptr(), quat_out.ptr(), smooth);
+    } else {
+        const u32 cur_flags = detail::readField<u32>(this, 0x15c);
+        if ((cur_flags & 1u) != 0u) {
+            botw::abi::call<void>(0x02521990u, this);
+        } else if ((cur_flags & 4u) != 0u) {
+            botw::abi::call<void>(0x02521a50u, this);
+        } else if ((cur_flags & 2u) != 0u) {
+            botw::abi::call<void>(0x02521c3cu, this);
+        }
+        detail::writeField<f32>(this, 0x170, kOne);
+        botw::abi::call<void>(0x02522274u, this);
+        botw::abi::call<void>(0x03c7012cu, quat_from.ptr(), quat_to.ptr(), quat_out.ptr(), kOne);
+    }
+
+    botw::GuestLocal<std::array<be<u32>, 12>> mtx{};
+    botw::abi::call<void>(0x02017754u, mtx.ptr(), quat_out.ptr());
+    detail::writeField<u32>(mtx.ptr(), 0x0c, detail::readField<u32>(this, 0x138));
+    detail::writeField<u32>(mtx.ptr(), 0x1c, detail::readField<u32>(this, 0x13c));
+    detail::writeField<u32>(mtx.ptr(), 0x2c, detail::readField<u32>(this, 0x140));
+
+    botw::abi::call<void>(0x0348ab18u, main_body, mtx.ptr(), kZero);
+    botw::abi::call<void>(0x0348ab18u, detail::ptrOf(mBody), mtx.ptr(), kZero);
+    botw::abi::call<void>(0x025222d0u, this);
+
+    if (void* battle_area = detail::ptrOf(mBattleArea); battle_area != nullptr) {
+        botw::GuestLocal<std::array<be<u32>, 12>> area_mtx{};
+        detail::copyWords(area_mtx.ptr(), mtx.ptr(), 12u);
+        const void* actor = detail::ptrOf(mActor);
+        detail::writeField<u32>(area_mtx.ptr(), 0x0c, detail::readField<u32>(actor, 0x204));
+        detail::writeField<u32>(area_mtx.ptr(), 0x1c, detail::readField<u32>(actor, 0x214));
+        detail::writeField<u32>(area_mtx.ptr(), 0x2c, detail::readField<u32>(actor, 0x224));
+        botw::abi::call<void>(0x03be1790u, battle_area, area_mtx.ptr());
+    }
+}
+
 BOTW_EXPORT(0x025207c0, &BossBattleRoomRoot::construct);
 BOTW_EXPORT(0x0252366c, &BossBattleRoomRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x025232e8, &BossBattleRoomRoot::loadParams_);
@@ -222,5 +382,6 @@ BOTW_EXPORT(0x0252323c, &BossBattleRoomRoot::leave_);
 BOTW_EXPORT(0x0252343c, &BossBattleRoomRoot::handleMessage_);
 BOTW_EXPORT(0x02522014, &BossBattleRoomRoot::init_);
 BOTW_EXPORT(0x02522180, &BossBattleRoomRoot::enter_);
+BOTW_EXPORT(0x02522350, &BossBattleRoomRoot::calc_);
 
 } // namespace uking::ai

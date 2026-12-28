@@ -7,6 +7,7 @@ namespace uking::action {
 
 class Shock : public ksys::act::ai::Action {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
@@ -19,6 +20,9 @@ class Shock : public ksys::act::ai::Action {
     gptr<const be<f32>> mWeaponDropSpeedY_s{};
     gptr<const be<s32>> mASSlot_s{};
     sead::SafeString mASName_s{};
+    be<f32> mKnockBackTimer{};
+    be<f32> mTimer38{};
+    be<f32> mField3c{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(Shock, mKnockBackTime_s, 0x10);
@@ -29,8 +33,11 @@ class Shock : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(Shock, mWeaponDropSpeedY_s, 0x24);
         BOTW_CHECK_OFFSET(Shock, mASSlot_s, 0x28);
         BOTW_CHECK_OFFSET(Shock, mASName_s, 0x2c);
+        BOTW_CHECK_OFFSET(Shock, mKnockBackTimer, 0x34);
+        BOTW_CHECK_OFFSET(Shock, mTimer38, 0x38);
+        BOTW_CHECK_OFFSET(Shock, mField3c, 0x3c);
     }
 };
-BOTW_CHECK_SIZE(Shock, 0x34);
+BOTW_CHECK_SIZE(Shock, 0x40);
 
 } // namespace uking::action

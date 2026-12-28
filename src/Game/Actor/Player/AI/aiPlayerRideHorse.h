@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class PlayerRideHorse : public ksys::act::ai::Ai {
   public:
+    void leave_();
     void loadParams_();
 
   protected:

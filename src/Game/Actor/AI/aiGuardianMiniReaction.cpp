@@ -1,9 +1,92 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiGuardianMiniReaction.h"
+
+#include <array>
+
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionCommon.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
+
+namespace {
+
+bool isCurrentChildDone(const ksys::act::ai::Ai* self) {
+    const auto* child = self->vcallGetCurrentChild();
+    return detail::vcallAt<u32>(child, 0x0c, 0x2c) != 0u ||
+           detail::vcallAt<u32>(child, 0x0c, 0x24) != 0u;
+}
+
+template <u32 SetterAddr, u32 RecurseAddr>
+void setChildDynamicParam(const ksys::act::ai::ActionBase* target, void* value,
+                          const char* key_str) {
+    botw::GuestLocal<sead::SafeString> key(key_str);
+    botw::GuestLocal<ksys::act::ai::GhsPmf> setter;
+    setter->delta = 0;
+    setter->index = -1;
+    setter->fn_or_vptr_off = SetterAddr;
+    target->setDynamicParamImpl<RecurseAddr>(value, key.ptr(), setter.ptr());
+}
+
+void* ensureActorType(void* actor) {
+    auto& guard = botw::global_at<be<u32>, 0x10485cd8u>();
+    auto& rtti = botw::global_at<be<u32>, 0x10485cdcu>();
+    if (static_cast<u32>(guard) == 0u) {
+        guard = 1u;
+        rtti = 0x1010aae4u;
+    }
+    return detail::vcallAt<u32>(actor, 0xe8, 0x0c, &rtti) != 0u ? actor : nullptr;
+}
+
+void updateTargetPosForChild(GuardianMiniReaction* self, u8* actor_slot, s32 weapon_idx) {
+    void* as_list = rawPtr(fieldAt<gptr<void>>(rawPtr(self->mActor), 0x394u));
+    if (!as_list)
+        return;
+
+    botw::GuestLocal<std::array<be<u32>, 2>> tag;
+    (*tag)[0] = detail::readGlobal<u32>(0x1010aa9cu);
+    (*tag)[1] = detail::readGlobal<u32>(0x1010aaa0u);
+    if (botw::abi::call<u32>(0x0370f324u, as_list, 0x47u, 0u, 0u, 0u, tag.ptr(), 1u) == 0u)
+        return;
+
+    botw::abi::call<void>(0x0269b54cu, rawPtr(self->mActor), 0u, weapon_idx);
+    if (botw::abi::call<u32>(0x0378da88u, actor_slot) == 0u)
+        return;
+
+    botw::GuestLocal<LocalStorage<0xcu>> actor_ref;
+    actor_ref->raw[0] = 0u;
+    fieldAt<be<u32>>(actor_ref.ptr(), 0x4u) = 0u;
+    actor_ref->raw[8] = 0u;
+
+    const s32 handle_idx = static_cast<s32>(fieldAt<be<s32>>(actor_slot, 0x4u));
+    if (handle_idx == -1) {
+        botw::abi::call<void>(0x031f9dc0u, actor_ref.ptr(), nullptr);
+    } else {
+        const u32 mgr_id = static_cast<u32>(fieldAt<be<u32>>(actor_slot, 0x0u));
+        const u8 gen = fieldAt<u8>(actor_slot, 0x8u);
+        const u32 lock = botw::abi::call<u32>(0x0378d87cu, mgr_id);
+        void* target = botw::abi::call<void*>(0x0378d8dcu, mgr_id, static_cast<u32>(handle_idx),
+                                              static_cast<u32>(gen));
+        if (target)
+            botw::abi::call<void>(0x031f9dc0u, actor_ref.ptr(), ensureActorType(target));
+        if (lock != 0u)
+            botw::abi::call<void>(0x030bb69cu, lock);
+    }
+
+    const void* mtx = botw::abi::call<const void*>(0x030e3a9cu, actor_ref.ptr());
+    botw::GuestLocal<std::array<be<u32>, 3>> pos;
+    (*pos)[0] = fieldAt<be<u32>>(mtx, 0x00u);
+    (*pos)[1] = fieldAt<be<u32>>(mtx, 0x10u);
+    (*pos)[2] = fieldAt<be<u32>>(mtx, 0x20u);
+
+    const auto* child = self->vcallGetCurrentChild();
+    setChildDynamicParam<0x026928d4u, 0x02692a94u>(child, pos.ptr(), rodataStr<0x1010ab6cu>(""));
+    botw::abi::call<void>(0x031f9d70u, actor_ref.ptr(), 2u);
+}
+
+} // namespace
 
 GuardianMiniReaction* GuardianMiniReaction::construct(GuardianMiniReaction* self,
                                                       const InitArg* arg) {
@@ -37,6 +120,66 @@ GuardianMiniReaction* GuardianMiniReaction::construct(GuardianMiniReaction* self
     (void)arg;
 #endif
     return self;
+}
+
+void GuardianMiniReaction::calc_() {
+    if (isCurrentChildDone(this) && (aiIsCurrentChildRaw(this, rodataStr<0x1010ab94u>("")) ||
+                                     aiIsCurrentChildRaw(this, rodataStr<0x1010ab74u>("")))) {
+        setRootAiFlag(4u);
+        setFinished();
+        return;
+    }
+
+    if (isCurrentChildDone(this) && (aiIsCurrentChildRaw(this, rodataStr<0x1010ab84u>("")) ||
+                                     aiIsCurrentChildRaw(this, rodataStr<0x1010aba0u>("")) ||
+                                     aiIsCurrentChildRaw(this, rodataStr<0x1010abe8u>("")) ||
+                                     aiIsCurrentChildRaw(this, rodataStr<0x1010ac04u>("")) ||
+                                     aiIsCurrentChildRaw(this, rodataStr<0x1010ac14u>("")) ||
+                                     aiIsCurrentChildRaw(this, rodataStr<0x1010abb8u>("")))) {
+        setFinished();
+        return;
+    }
+
+    if (isCurrentChildDone(this) && aiIsCurrentChildRaw(this, rodataStr<0x1010ac28u>(""))) {
+        setFinished();
+        return;
+    }
+
+    if (isCurrentChildDone(this) && aiIsCurrentChildRaw(this, rodataStr<0x1010ac38u>(""))) {
+        setRootAiFlag(0u);
+        setFinished();
+        return;
+    }
+
+    if (isCurrentChildDone(this) && aiIsCurrentChildRaw(this, rodataStr<0x1010abd0u>(""))) {
+        setRootAiFlag(1u);
+    } else if (isCurrentChildDone(this) && aiIsCurrentChildRaw(this, rodataStr<0x1010ac48u>("")) &&
+               static_cast<s32>(*rawPtr(mGuardianMiniChanceTimeState_a)) == 2) {
+        botw::abi::call<void>(0x0268fb70u, this);
+        *rawPtr(mGuardianMiniChanceTimeState_a) = -1;
+        return;
+    } else if (detail::readBool(*rawPtr(mIsChangeWeapon_s)) &&
+               botw::abi::call<u32>(0x0294df04u, rawPtr(mActor)) == 0u &&
+               isCurrentChildDone(this) && aiIsCurrentChildRaw(this, rodataStr<0x1010ac48u>(""))) {
+        botw::abi::call<void>(0x0268fc60u, this);
+        return;
+    }
+
+    const s32 weapon_idx = static_cast<s32>(fieldAt<be<s32>>(this, 0x88u));
+    if (weapon_idx >= 0 && (aiIsCurrentChildRaw(this, rodataStr<0x1010ab84u>("")) ||
+                            aiIsCurrentChildRaw(this, rodataStr<0x1010aba0u>("")) ||
+                            aiIsCurrentChildRaw(this, rodataStr<0x1010abe8u>("")))) {
+        updateTargetPosForChild(this, mSub8C, weapon_idx);
+    }
+
+    if (aiIsCurrentChildRaw(this, rodataStr<0x1010ac28u>(""))) {
+        const auto* child = vcallGetCurrentChild();
+        void* target_pos = botw::abi::call<void*>(0x0294e940u, rawPtr(mActor));
+        setChildDynamicParam<0x026928d4u, 0x02692a94u>(child, target_pos,
+                                                       rodataStr<0x1010abdcu>(""));
+    }
+
+    botw::abi::call<void>(0x025a0444u, this);
 }
 
 void GuardianMiniReaction::leave_() {
@@ -124,6 +267,7 @@ bool GuardianMiniReaction::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x0268f89c, &GuardianMiniReaction::construct);
+BOTW_EXPORT(0x0268fca4, &GuardianMiniReaction::calc_);
 BOTW_EXPORT(0x02690b80, &GuardianMiniReaction::leave_);
 BOTW_EXPORT(0x02690cd4, &GuardianMiniReaction::loadParams_);
 

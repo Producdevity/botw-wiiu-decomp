@@ -4,6 +4,9 @@
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
+#include <array>
+#include <bit>
+
 namespace uking::ai {
 
 namespace detail = uking::action::detail;
@@ -39,6 +42,30 @@ void copyMessageSender(void* dst_ai, const ksys::Message& message) {
     detail::copyWords(detail::fieldPtr(dst_ai, 0x28), sender, 4u);
 }
 
+bool safeStringEqual(const sead::SafeString& lhs, const sead::SafeString& rhs) {
+#if BOTW_GUEST_LAYOUT
+    lhs.callAssureTermination();
+    lhs.callAssureTermination();
+    const u32 lhs_raw = lhs.mStringTop.raw();
+    rhs.callAssureTermination();
+    const u32 rhs_raw = rhs.mStringTop.raw();
+    if (lhs_raw == rhs_raw)
+        return true;
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    const auto* a = botw::guest_to_host<const u8>(lhs.mStringTop.raw());
+    const auto* b = botw::guest_to_host<const u8>(rhs_raw);
+    for (s32 i = 0; i <= sead::SafeString::kMaxLength; ++i) {
+        if (a[i] != b[i])
+            return false;
+        if (a[i] == nul)
+            return true;
+    }
+    return false;
+#else
+    return lhs.isEqual(rhs);
+#endif
+}
+
 bool dispatchVec3Message(void* ai_self, const ksys::Message& message, u32 key_addr,
                          u32 child_name_addr) {
     void* msg_data = detail::vcallAt<void*>(&message, 0x0, 0x2c);
@@ -67,6 +94,214 @@ bool HorseRiddenByEnemyAI::checkDerivedRuntimeTypeInfo(
 }
 
 bool HorseRiddenByEnemyAI::init_(sead::Heap* heap) { return true; }
+
+void HorseRiddenByEnemyAI::calc_() {
+    ksys::act::ai::ActionBase* cur_child = vcallGetCurrentChild();
+    if (!cur_child)
+        return;
+
+    const botw::GuestLocal<sead::SafeString> child_name(cur_child->getName());
+    void* sub41c = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x41c);
+    const u32 c_6e0_bits = detail::readGlobal<u32>(0x102aa6e0u);
+    const u32 c_6e4_bits = detail::readGlobal<u32>(0x102aa6e4u);
+    const f32 c_6e0 = std::bit_cast<f32>(c_6e0_bits);
+    const f32 c_6e4 = std::bit_cast<f32>(c_6e4_bits);
+    const f32 c_6f0 = std::bit_cast<f32>(detail::readGlobal<u32>(0x102aa6f0u));
+
+    if (sub41c != nullptr) {
+        void* as_ctrl = detail::readPtr(detail::ptrOf(mActor), 0x394);
+        f32 speed_val = 0.0f;
+        if ((detail::readField<u32>(sub41c, 0x00) & 1u) != 0u) {
+            const s32 slot_a =
+                detail::readField<u8>(sub41c, 0x0d) == 0u
+                    ? botw::abi::call<s32>(0x032f9420u, detail::fieldPtr(sub41c, 0x08))
+                    : static_cast<s32>(static_cast<s8>(detail::readField<u8>(sub41c, 0x2a)));
+            botw::GuestLocal<std::array<be<u32>, 2>> key_a;
+            (*key_a)[0] = detail::readGlobal<u32>(0x102aa698u);
+            (*key_a)[1] = detail::readGlobal<u32>(0x102aa69cu);
+            const f32 val_a = botw::abi::call<f32>(0x03712cfcu, as_ctrl, 0u, slot_a, key_a.ptr());
+
+            const s32 slot_b =
+                detail::readField<u8>(sub41c, 0x0d) == 0u
+                    ? botw::abi::call<s32>(0x032f9420u, detail::fieldPtr(sub41c, 0x08))
+                    : static_cast<s32>(static_cast<s8>(detail::readField<u8>(sub41c, 0x2a)));
+            botw::GuestLocal<std::array<be<u32>, 2>> key_b;
+            (*key_b)[0] = detail::readGlobal<u32>(0x102aa690u);
+            (*key_b)[1] = detail::readGlobal<u32>(0x102aa694u);
+            const f32 val_b = botw::abi::call<f32>(0x03712cfcu, as_ctrl, 0u, slot_b, key_b.ptr());
+
+            const f32 periods = static_cast<f32>(*detail::ptrOf(mAngryASPeriods_s));
+            speed_val = (val_a * val_b) * periods;
+            detail::writeField<f32>(this, 0x44, speed_val);
+        } else {
+            speed_val = detail::readField<f32>(this, 0x44);
+        }
+
+        if (speed_val > c_6e0) {
+            botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x44), c_6e4);
+            botw::abi::call<void>(0x03713060u, as_ctrl, 0x0eu, 0u, c_6f0);
+        } else {
+            botw::abi::call<void>(0x03713060u, as_ctrl, 0x0eu, 0u, c_6e0);
+        }
+    }
+
+    void* sub3fc = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x3fc);
+    if (detail::vcallAt<s32>(sub3fc, 0x1c, 0x24) > 0) {
+        const botw::GuestLocal<sead::SafeString> key_70c(
+            sead::SafeString::fromGuestAddr(0x102aa70cu));
+        if (!safeStringEqual(*child_name.ptr(), *key_70c.ptr()))
+            botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x102aa70cu), nullptr);
+        return;
+    }
+
+    {
+        const botw::GuestLocal<sead::SafeString> key_70c(
+            sead::SafeString::fromGuestAddr(0x102aa70cu));
+        if (safeStringEqual(*child_name.ptr(), *key_70c.ptr())) {
+            if (detail::vcallAt<s32>(cur_child, 0x0c, 0x2c) != 0 ||
+                detail::vcallAt<s32>(cur_child, 0x0c, 0x24) != 0) {
+                setFailed();
+            }
+            return;
+        }
+    }
+
+    const botw::GuestLocal<sead::SafeString> key_6f4(sead::SafeString::fromGuestAddr(0x102aa6f4u));
+    if (safeStringEqual(*child_name.ptr(), *key_6f4.ptr())) {
+        using HorseTargetNode =
+            sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x102aa6d0u>;
+        botw::GuestLocal<HorseActorRef> ref{};
+        ref->mFlag0 = 0;
+        ref->mPtr4 = nullptr;
+        ref->mFlag8 = 0;
+        void* resolved = nullptr;
+        const s32 link_id = detail::readField<s32>(this, 0x3c);
+        if (link_id == -1) {
+            botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+        } else {
+            void* pool = detail::readPtr(this, 0x38);
+            void* lock = botw::abi::call<void*>(0x0378d87cu, pool);
+            const u8 flag = detail::readField<u8>(this, 0x40);
+            void* proc = botw::abi::call<void*>(0x0378d8dcu, pool, link_id, static_cast<u32>(flag));
+            if (proc != nullptr) {
+                if (detail::vcallAt<u32>(proc, 0xe8, 0x0c, HorseTargetNode::get()) == 0u)
+                    proc = nullptr;
+                resolved = botw::abi::call<void*>(0x031f9dc0u, ref.ptr(), proc);
+            }
+            if (lock != nullptr)
+                botw::abi::call<void>(0x030bb69cu, lock);
+        }
+
+        if (resolved != nullptr) {
+            const void* mtx = botw::abi::call<const void*>(0x030e3a9cu, ref.ptr());
+            botw::GuestLocal<sead::Vector3f> pos;
+            detail::writeField<u32>(pos.ptr(), 0x0, detail::readField<u32>(mtx, 0x0c));
+            detail::writeField<u32>(pos.ptr(), 0x4, detail::readField<u32>(mtx, 0x1c));
+            detail::writeField<u32>(pos.ptr(), 0x8, detail::readField<u32>(mtx, 0x2c));
+            const botw::GuestLocal<sead::SafeString> key_72c(
+                sead::SafeString::fromGuestAddr(0x102aa72cu));
+            botw::GuestLocal<ksys::act::ai::GhsPmf> setter{};
+            setter->delta = 0;
+            setter->index = -1;
+            setter->fn_or_vptr_off = 0x032dbfa0u;
+
+            ksys::act::ai::ActionBase* cur = cur_child;
+            while (cur) {
+                if (cur->mFlags.isOn(ksys::act::ai::ActionBase::Flag_80)) {
+                    const s32 count = cur->vcallGetNumChildren();
+                    for (s32 i = 0; i < count; ++i) {
+                        ksys::act::ai::ActionBase* ch = cur->vcallGetChild(i);
+                        botw::GuestLocal<ksys::act::ai::GhsPmf> pmf_copy(*setter);
+                        botw::abi::call<void>(0x032dc158u, ch, pos.ptr(), key_72c.ptr(),
+                                              pmf_copy.ptr());
+                    }
+                    break;
+                }
+                botw::abi::call<void>(0x032dbfa0u, &cur->mParams, pos.ptr(), key_72c.ptr());
+                if (cur->mFlags.isOff(ksys::act::ai::ActionBase::Flag_DynamicParamChild))
+                    break;
+                cur = cur->vcallGetCurrentChild();
+            }
+        }
+        botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+    }
+
+    auto sendMsgAndSwitch = [&](u32 msg_id, u32 child_addr) {
+        botw::GuestLocal<be<u32>> msg(msg_id);
+        botw::abi::call<void>(0x030e9a28u, this, detail::fieldPtr(this, 0x28), msg.ptr(), 0u);
+        botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(child_addr), nullptr);
+    };
+
+    if (detail::vcallAt<s32>(cur_child, 0x0c, 0x2c) != 0) {
+        const botw::GuestLocal<sead::SafeString> key_738(
+            sead::SafeString::fromGuestAddr(0x102aa738u));
+        if (safeStringEqual(*child_name.ptr(), *key_738.ptr())) {
+            sendMsgAndSwitch(0x03800023u, 0x102aa6fcu);
+            detail::writeField<u32>(this, 0x48, c_6e4_bits);
+            return;
+        }
+        const botw::GuestLocal<sead::SafeString> key_750(
+            sead::SafeString::fromGuestAddr(0x102aa750u));
+        if (safeStringEqual(*child_name.ptr(), *key_750.ptr())) {
+            sendMsgAndSwitch(0x03800025u, 0x102aa6fcu);
+            detail::writeField<u32>(this, 0x48, c_6e4_bits);
+            return;
+        }
+        botw::abi::call<void>(0x037b7e9cu, this, static_cast<u32>(static_cast<u16>(mChildIdx)), 0u);
+        return;
+    }
+
+    if (detail::vcallAt<s32>(cur_child, 0x0c, 0x24) != 0) {
+        const botw::GuestLocal<sead::SafeString> key_738(
+            sead::SafeString::fromGuestAddr(0x102aa738u));
+        if (safeStringEqual(*child_name.ptr(), *key_738.ptr())) {
+            sendMsgAndSwitch(0x03800024u, 0x102aa704u);
+            return;
+        }
+        const botw::GuestLocal<sead::SafeString> key_750(
+            sead::SafeString::fromGuestAddr(0x102aa750u));
+        if (safeStringEqual(*child_name.ptr(), *key_750.ptr())) {
+            sendMsgAndSwitch(0x03800026u, 0x102aa704u);
+            return;
+        }
+        const botw::GuestLocal<sead::SafeString> key_71c(
+            sead::SafeString::fromGuestAddr(0x102aa71cu));
+        if (safeStringEqual(*child_name.ptr(), *key_71c.ptr())) {
+            sendMsgAndSwitch(0x03800021u, 0x102aa704u);
+            return;
+        }
+        if (safeStringEqual(*child_name.ptr(), *key_6f4.ptr())) {
+            botw::GuestLocal<be<u32>> msg(0x03800022u);
+            botw::abi::call<void>(0x030e9a28u, this, detail::fieldPtr(this, 0x28), msg.ptr(), 0u);
+            botw::abi::call<void>(0x0378da14u, detail::fieldPtr(this, 0x38));
+            botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x102aa704u), nullptr);
+            return;
+        }
+        const botw::GuestLocal<sead::SafeString> key_704(
+            sead::SafeString::fromGuestAddr(0x102aa704u));
+        if (safeStringEqual(*child_name.ptr(), *key_704.ptr())) {
+            botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x102aa6fcu), nullptr);
+            detail::writeField<u32>(this, 0x48, c_6e0_bits);
+            return;
+        }
+        botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x102aa704u), nullptr);
+        return;
+    }
+
+    if (detail::vcallAt<s32>(cur_child, 0x0c, 0x34) == 0)
+        return;
+
+    const botw::GuestLocal<sead::SafeString> key_6fc(sead::SafeString::fromGuestAddr(0x102aa6fcu));
+    if (!safeStringEqual(*child_name.ptr(), *key_6fc.ptr()))
+        return;
+    if (detail::readField<f32>(this, 0x48) < c_6e0)
+        return;
+
+    botw::abi::call<void>(0x0379241cu, detail::fieldPtr(this, 0x48), c_6f0);
+    const f32 retry_frames = static_cast<f32>(*detail::ptrOf(mFramesRetryNormalActionAtFailed_s));
+    if (!(detail::readField<f32>(this, 0x48) < retry_frames))
+        botw::abi::call<void>(0x037b8284u, this, detail::globalPtr(0x102aa704u), nullptr);
+}
 
 void HorseRiddenByEnemyAI::loadParams_() {
     getStaticParam(&mAngryASPeriods_s, "AngryASPeriods");
@@ -186,6 +421,7 @@ bool HorseRiddenByEnemyAI::handleMessage_(const ksys::Message& message) {
 
 BOTW_EXPORT(0x032dc2ec, &HorseRiddenByEnemyAI::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x032da704, &HorseRiddenByEnemyAI::init_);
+BOTW_EXPORT(0x032da76c, &HorseRiddenByEnemyAI::calc_);
 BOTW_EXPORT(0x032db824, &HorseRiddenByEnemyAI::loadParams_);
 BOTW_EXPORT(0x032db898, &HorseRiddenByEnemyAI::handleMessage_);
 

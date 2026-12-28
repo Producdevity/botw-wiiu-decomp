@@ -44,6 +44,51 @@ template <typename Node> void releaseSharedChecker(gptr<gptr<void>>& slot, u32 r
     slot = nullptr;
 }
 
+template <u32 SetterAddr, u32 RecurseAddr>
+void setChildDynamicParam(const ksys::act::ai::ActionBase* target, void* value,
+                          const char* key_str) {
+    botw::GuestLocal<sead::SafeString> key(key_str);
+    botw::GuestLocal<ksys::act::ai::GhsPmf> setter;
+    setter->delta = 0;
+    setter->index = -1;
+    setter->fn_or_vptr_off = SetterAddr;
+    target->setDynamicParamImpl<RecurseAddr>(value, key.ptr(), setter.ptr());
+}
+
+bool isSpecialActorState(const void* actor) {
+    void* sub = detail::vcallAt<void*>(actor, 0xe8, 0x30c);
+    void* sub39c = rawPtr(fieldAt<gptr<void>>(actor, 0x39cu));
+    void* ai_sub = rawPtr(fieldAt<gptr<void>>(sub39c, 0x90u));
+    if (!ai_sub || fieldAt<u8>(ai_sub, 0x5fcu) == 0u || !sub)
+        return false;
+    return (static_cast<u32>(fieldAt<be<u32>>(sub, 0x80u)) & 4u) != 0u;
+}
+
+bool isCurrentChildDone(const ksys::act::ai::ActionBase* child) {
+    return detail::vcallAt<u32>(child, 0x0c, 0x2c) != 0u ||
+           detail::vcallAt<u32>(child, 0x0c, 0x24) != 0u;
+}
+
+void updateBackTimer(EnemyRangeKeepMove* self, EnemyRangeKeepMove::RangeTimer& timer, f32 step) {
+    if (botw::abi::call<u32>(0x025d8f40u, self) != 0u &&
+        botw::abi::call<u32>(0x025d9080u, self) == 0u) {
+        botw::abi::call<void>(0x0379241cu, &timer.value, step);
+    } else {
+        startRangeTimer(timer);
+    }
+}
+
+void updateSideTimer(EnemyRangeKeepMove* self, EnemyRangeKeepMove::RangeTimer& timer,
+                     const be<bool>* check_reachable, f32 step) {
+    if (aiIsCurrentChildRaw(self, rodataStr<0x100efe80u>("")) &&
+        detail::readBool(*check_reachable)) {
+        if (botw::abi::call<u8>(0x025d9f98u, self) != 1u)
+            botw::abi::call<void>(0x0379241cu, &timer.value, step);
+        else
+            startRangeTimer(timer);
+    }
+}
+
 } // namespace
 
 void EnemyRangeKeepMove::destroy(EnemyRangeKeepMove* self, u32 flags) {
@@ -196,6 +241,179 @@ void EnemyRangeKeepMove::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x025d930cu, this);
 }
 
+void EnemyRangeKeepMove::calc_() {
+    ksys::act::ai::ActionBase* child = vcallGetCurrentChild();
+    const bool keep_leave = vcallSelf<u32, 0x114u>(this) != 0u;
+    const f32 step = detail::readGlobal<f32>(0x100efd90u);
+    const f32 zero = detail::readGlobal<f32>(0x100efd48u);
+
+    if (keep_leave) {
+        botw::abi::call<void>(0x0379241cu, &mLeaveTimer.value, step);
+    } else {
+        startRangeTimer(mLeaveTimer);
+    }
+    if (!(static_cast<f32>(mLeaveTimer.value) > zero)) {
+        setFailed();
+        return;
+    }
+
+    void* target_pos = botw::abi::call<void*>(0x0294e940u, rawPtr(mActor));
+    setChildDynamicParam<0x025db474u, 0x025db780u>(child, target_pos, rodataStr<0x100efe34u>(""));
+
+    if (aiIsCurrentChildRaw(this, rodataStr<0x100efe4cu>("")) ||
+        aiIsCurrentChildRaw(this, rodataStr<0x100efe5cu>("")) ||
+        aiIsCurrentChildRaw(this, rodataStr<0x100efe70u>(""))) {
+        botw::abi::call<void>(0x025d988cu, this);
+    }
+    botw::abi::call<void>(0x025d9ac8u, this);
+
+    if (static_cast<u8>(mFlagA1) != 0u) {
+        void* sub = detail::vcallAt<void*>(rawPtr(mActor), 0xe8, 0x30c);
+        if (sub && static_cast<u32>(
+                       fieldAt<be<u32>>(rawPtr(fieldAt<gptr<void>>(sub, 0x5cu)), 0x0u)) == 0u) {
+            mFlagA1 = 0u;
+        }
+    }
+
+    if (isCurrentChildDone(child)) {
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100efe70u>(""))) {
+            if (!(static_cast<f32>(mLeaveTimer.value) > zero) ||
+                !isSpecialActorState(rawPtr(mActor))) {
+                setFailed();
+                return;
+            }
+            if (botw::abi::call<u32>(0x025d8d40u, this) != 0u)
+                botw::abi::call<void>(0x025d8e80u, this);
+            else
+                botw::abi::call<void>(0x025d940cu, this);
+            return;
+        }
+
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100efe4cu>(""))) {
+            ksys::act::ai::ActionBase* cur = vcallGetCurrentChild();
+            if (detail::vcallAt<u32>(cur, 0x0c, 0x24) != 0u) {
+                setFailed();
+                return;
+            }
+            updateBackTimer(this, mBackTimer, step);
+            if (!(static_cast<f32>(mBackTimer.value) > zero)) {
+                botw::abi::call<void>(0x025d91a0u, this);
+                return;
+            }
+            const s32 state = botw::abi::call<s32>(0x025d8580u, this);
+            if (state == -5) {
+                mFlagA1 = 1u;
+                botw::abi::call<void>(0x025d9b74u, this);
+                return;
+            }
+            if (state != 0)
+                botw::abi::call<void>(0x025d930cu, this, state);
+            else
+                botw::abi::call<void>(0x025d940cu, this);
+            return;
+        }
+
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100efe5cu>(""))) {
+            startRangeTimer(mBackTimer);
+            if (static_cast<u8>(mFlagA1) != 0u) {
+                botw::abi::call<void>(0x025d9b74u, this);
+                return;
+            }
+            if (botw::abi::call<u32>(0x025d8d40u, this) != 0u)
+                botw::abi::call<void>(0x025d8e80u, this);
+            else
+                botw::abi::call<void>(0x025d940cu, this);
+            return;
+        }
+
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100efe40u>("")) &&
+            detail::vcallAt<u32>(child, 0x0c, 0x24) != 0u) {
+            botw::abi::call<void>(0x025d9b74u, this);
+            return;
+        }
+        botw::abi::call<void>(0x025d940cu, this);
+        return;
+    }
+
+    if (aiIsCurrentChildRaw(this, rodataStr<0x100efe80u>(""))) {
+        updateBackTimer(this, mBackTimer, step);
+    } else if (aiIsCurrentChildRaw(this, rodataStr<0x100efe4cu>(""))) {
+        updateBackTimer(this, mBackTimer, step);
+    } else if (aiIsCurrentChildRaw(this, rodataStr<0x100efe40u>(""))) {
+        const s32 state = botw::abi::call<s32>(0x025d8580u, this);
+        const u32 sign = static_cast<u32>(state >> 31);
+        const s32 abs_state = static_cast<s32>((static_cast<u32>(state) ^ sign) - sign);
+        if (abs_state <= 1) {
+            botw::GuestLocal<be<s32>> state_local(state);
+            setChildDynamicParam<0x025db420u, 0x025db634u>(child, state_local.ptr(),
+                                                           rodataStr<0x100efe2cu>(""));
+        }
+    }
+
+    if (detail::vcallAt<u32>(child, 0x0c, 0x34) != 0u) {
+        if (aiIsCurrentChildRaw(this, rodataStr<0x100efe70u>(""))) {
+            if (!(static_cast<f32>(mLeaveTimer.value) > zero) || static_cast<u8>(mFlagA0) != 0u) {
+                setFailed();
+                return;
+            }
+            if (botw::abi::call<u32>(0x025d8d40u, this) != 0u &&
+                !isSpecialActorState(rawPtr(mActor))) {
+                botw::abi::call<void>(0x025d8e80u, this);
+            }
+        } else if (aiIsCurrentChildRaw(this, rodataStr<0x100efe80u>(""))) {
+            if (!(static_cast<f32>(mLeaveTimer.value) > zero)) {
+                setFailed();
+            } else if (static_cast<u8>(mFlagA0) == 0u &&
+                       (botw::abi::call<u32>(0x025d8d40u, this) != 0u ||
+                        !(static_cast<f32>(mSideTimer.value) > zero))) {
+                botw::abi::call<void>(0x025d8e80u, this);
+            } else if (static_cast<u8>(mFlagA0) == 0u &&
+                       !(static_cast<f32>(mBackTimer.value) > zero)) {
+                botw::abi::call<void>(0x025d91a0u, this);
+            } else {
+                const s32 state = botw::abi::call<s32>(0x025d8580u, this);
+                if (state == -5) {
+                    mFlagA1 = 1u;
+                    botw::abi::call<void>(0x025d9b74u, this);
+                } else if (state != 0) {
+                    botw::abi::call<void>(0x025d930cu, this, state);
+                }
+            }
+        } else if (aiIsCurrentChildRaw(this, rodataStr<0x100efe4cu>(""))) {
+            if (!(static_cast<f32>(mLeaveTimer.value) > zero)) {
+                setFailed();
+            } else if (botw::abi::call<u32>(0x025d9ce0u, this) != 0u) {
+                botw::abi::call<void>(0x025d9f48u, this);
+                botw::abi::call<void>(0x025d940cu, this);
+            }
+        } else if (aiIsCurrentChildRaw(this, rodataStr<0x100efe40u>(""))) {
+            if (!(static_cast<f32>(mLeaveTimer.value) > zero)) {
+                setFailed();
+            } else if (botw::abi::call<s32>(0x025d8580u, this) == 0) {
+                botw::abi::call<void>(0x025d940cu, this);
+            }
+        } else if (aiIsCurrentChildRaw(this, rodataStr<0x100efe5cu>(""))) {
+            if (botw::abi::call<u32>(0x025d9080u, this) != 0u) {
+                if (static_cast<u8>(mFlagA1) != 0u) {
+                    botw::abi::call<void>(0x025d9b74u, this);
+                    return;
+                }
+                startRangeTimer(mBackTimer);
+                botw::abi::call<void>(0x025d940cu, this);
+            } else if (botw::abi::call<u32>(0x025d9ce0u, this) != 0u) {
+                if (static_cast<u8>(mFlagA1) != 0u) {
+                    botw::abi::call<void>(0x025d9b74u, this);
+                    return;
+                }
+                botw::abi::call<void>(0x025d9f48u, this);
+                botw::abi::call<void>(0x025d940cu, this);
+            }
+        }
+    }
+
+    updateSideTimer(this, mSideTimer, rawPtr(mIsCheckReachable_s), step);
+}
+
 void EnemyRangeKeepMove::loadParams_() {
     getStaticParam(&mWeaponIdx_s, "WeaponIdx");
     getStaticParam(&mBackTimeMin_s, "BackTimeMin");
@@ -231,6 +449,7 @@ bool EnemyRangeKeepMove::isChangeable() const { return forwardChildBool<0x34u>(t
 
 BOTW_EXPORT(0x025d7ca0, &EnemyRangeKeepMove::init_);
 BOTW_EXPORT(0x025d9580, &EnemyRangeKeepMove::enter_);
+BOTW_EXPORT(0x025da06c, &EnemyRangeKeepMove::calc_);
 BOTW_EXPORT(0x025daecc, &EnemyRangeKeepMove::loadParams_);
 BOTW_EXPORT(0x025daec8, &EnemyRangeKeepMove::leave_);
 BOTW_EXPORT(0x025db8cc, &aiHandlePendingChildChange);

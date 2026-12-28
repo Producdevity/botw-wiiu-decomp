@@ -12,6 +12,7 @@ class BossBattleRoomRoot : public ksys::act::ai::Ai {
     static BossBattleRoomRoot* construct(BossBattleRoomRoot* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

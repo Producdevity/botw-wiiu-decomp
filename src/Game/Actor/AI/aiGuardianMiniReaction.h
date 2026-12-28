@@ -8,6 +8,7 @@ namespace uking::ai {
 class GuardianMiniReaction : public ksys::act::ai::Ai {
   public:
     static GuardianMiniReaction* construct(GuardianMiniReaction* self, const InitArg* arg);
+    void calc_();
     void leave_();
     void loadParams_();
 
