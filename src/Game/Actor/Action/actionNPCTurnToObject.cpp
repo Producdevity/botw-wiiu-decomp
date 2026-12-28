@@ -426,6 +426,91 @@ void NPCTurnToObject::enter_() {
 #endif
 }
 
+void NPCTurnToObject::calc_() {
+#if BOTW_GUEST_LAYOUT
+    const u32 zero_bits = detail::readGlobal<u32>(0x10087bbcu);
+    const f32 zero_val = std::bit_cast<f32>(zero_bits);
+
+    botw::GuestLocal<sead::Vector3f> neg_up;
+    neg_up->x = -detail::readGlobal<f32>(0x10549de8u);
+    neg_up->y = -detail::readGlobal<f32>(0x10549decu);
+    neg_up->z = -detail::readGlobal<f32>(0x10549df0u);
+    botw::abi::call<void>(0x02b74230u, detail::ptrOf(mActor), neg_up.ptr(), zero_val);
+
+    if (detail::vcallAt<u32>(this, 0x0c, 0x2c) != 0u ||
+        detail::vcallAt<u32>(this, 0x0c, 0x24) != 0u) {
+        botw::abi::call<void>(0x02b746c0u, detail::ptrOf(mActor), zero_val);
+        return;
+    }
+
+    void* const act_ctx = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    if (act_ctx == nullptr)
+        return;
+
+    void* const actor = detail::ptrOf(mActor);
+    const u32 fx_bits = detail::readField<u32>(actor, 0x200);
+    const u32 fz_bits = detail::readField<u32>(actor, 0x220);
+
+    botw::GuestLocal<sead::Vector3f> fwd_vec;
+    detail::writeField<u32>(fwd_vec.ptr(), 0x00, fx_bits);
+    detail::writeField<u32>(fwd_vec.ptr(), 0x04, zero_bits);
+    detail::writeField<u32>(fwd_vec.ptr(), 0x08, fz_bits);
+
+    const f32 fx = std::bit_cast<f32>(fx_bits);
+    const f32 fz = std::bit_cast<f32>(fz_bits);
+    const f32 sq = std::fmaf(fx, fx, fz * fz);
+    if (sq > zero_val) {
+        const f32 inv = turnInvSqrt(sq);
+        detail::writeField<f32>(fwd_vec.ptr(), 0x00, fx * inv);
+        detail::writeField<f32>(fwd_vec.ptr(), 0x04, zero_val * inv);
+        detail::writeField<f32>(fwd_vec.ptr(), 0x08, fz * inv);
+    }
+
+    botw::GuestLocal<sead::Vector3f> cross_out;
+    botw::GuestLocal<be<f32>> angle_out;
+    botw::abi::call<void>(0x037cd9b8u, cross_out.ptr(), angle_out.ptr(), fwd_vec.ptr(),
+                          detail::fieldPtr(this, 0x24), detail::globalPtr(0x10549de8u));
+
+    const void* const as_vel =
+        botw::abi::call<const void*>(0x0370edecu, detail::readPtr(detail::ptrOf(mActor), 0x394));
+    const u32 vel0_bits = detail::readField<u32>(as_vel, 0x00);
+    const u32 vel1_bits = detail::readField<u32>(as_vel, 0x04);
+    const u32 vel2_bits = detail::readField<u32>(as_vel, 0x08);
+    const f32 vel1 = std::bit_cast<f32>(vel1_bits);
+    const f32 angle = static_cast<f32>(*angle_out);
+    const f32 scale = detail::readGlobal<f32>(0x10087c24u);
+
+    if (angle < std::fabs(vel1)) {
+        const u8 null_ch = detail::readGlobal<u8>(kNullCharAddr);
+        if (equalsSafeStringAddr(detail::fieldPtr(detail::ptrOf(mActor), 0x04), 0x10087c28u,
+                                 null_ch)) {
+            return;
+        }
+        botw::GuestLocal<sead::Vector3f> ang_vel;
+        detail::writeField<f32>(ang_vel.ptr(), 0x00, zero_val * scale);
+        detail::writeField<f32>(ang_vel.ptr(), 0x04,
+                                (angle * static_cast<f32>(cross_out->y)) * scale);
+        detail::writeField<u32>(ang_vel.ptr(), 0x08, zero_bits);
+        botw::abi::call<void>(0x0344afc8u, act_ctx, ang_vel.ptr());
+        botw::abi::call<void>(0x02334c7cu, this);
+        detail::setFinished(this);
+        return;
+    }
+
+    if (botw::abi::call<u32>(0x03794838u, this, 0u, 0u) != 0u) {
+        botw::abi::call<void>(0x02334c7cu, this);
+        detail::setFinished(this);
+        return;
+    }
+
+    botw::GuestLocal<sead::Vector3f> ang_vel;
+    detail::writeField<f32>(ang_vel.ptr(), 0x00, std::bit_cast<f32>(vel0_bits) * scale);
+    detail::writeField<f32>(ang_vel.ptr(), 0x04, vel1 * scale);
+    detail::writeField<f32>(ang_vel.ptr(), 0x08, std::bit_cast<f32>(vel2_bits) * scale);
+    botw::abi::call<void>(0x0344afc8u, act_ctx, ang_vel.ptr());
+#endif
+}
+
 void NPCTurnToObject::loadParams_() {
     getDynamicParam(&mObjectId_d, "ObjectId");
     getDynamicParam(&mTurnDirection_d, "TurnDirection");
@@ -443,6 +528,7 @@ bool NPCTurnToObject::checkDerivedRuntimeTypeInfo(
 void NPCTurnToObject::leave_() { botw::abi::tail_call<void>(0x02334c7cu, this); }
 
 BOTW_EXPORT(0x02334dd4, &NPCTurnToObject::enter_);
+BOTW_EXPORT(0x02336038, &NPCTurnToObject::calc_);
 BOTW_EXPORT(0x02336474, &NPCTurnToObject::leave_);
 BOTW_EXPORT(0x02336478, &NPCTurnToObject::loadParams_);
 BOTW_EXPORT(0x023379dc, &NPCTurnToObject::checkDerivedRuntimeTypeInfo);

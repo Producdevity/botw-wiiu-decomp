@@ -10,6 +10,7 @@ class NPCSuspend : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
 
@@ -23,6 +24,9 @@ class NPCSuspend : public ksys::act::ai::Ai {
     be<f32> mWaitTimer{};
     be<f32> mWaitDuration{};
     be<f32> mSuspendTimer{};
+    be<f32> mEndMoveTimer{};
+    be<f32> mEndMoveDuration{};
+    be<f32> mEndMoveSuspendTimer{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCSuspend, mWaitTime_s, 0x20);
@@ -34,8 +38,11 @@ class NPCSuspend : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NPCSuspend, mWaitTimer, 0x3c);
         BOTW_CHECK_OFFSET(NPCSuspend, mWaitDuration, 0x40);
         BOTW_CHECK_OFFSET(NPCSuspend, mSuspendTimer, 0x44);
+        BOTW_CHECK_OFFSET(NPCSuspend, mEndMoveTimer, 0x48);
+        BOTW_CHECK_OFFSET(NPCSuspend, mEndMoveDuration, 0x4c);
+        BOTW_CHECK_OFFSET(NPCSuspend, mEndMoveSuspendTimer, 0x50);
     }
 };
-BOTW_CHECK_SIZE(NPCSuspend, 0x48);
+BOTW_CHECK_SIZE(NPCSuspend, 0x54);
 
 } // namespace uking::ai

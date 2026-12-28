@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class AddCarriedBase : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool updateForPreDelete();
     void loadParams_();
 

@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class SiteBossApproachRoot : public ksys::act::ai::Ai {
   public:
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void loadParams_();
 

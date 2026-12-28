@@ -7,6 +7,7 @@ namespace uking::action {
 
 class AssassinBossIronBallAppear : public ksys::act::ai::Action {
   public:
+    bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -20,7 +21,7 @@ class AssassinBossIronBallAppear : public ksys::act::ai::Action {
     gptr<const be<f32>> mBaseOffsetY_s{};
     gptr<const be<f32>> mUDLimit_s{};
     sead::SafeString mIronBallPartsName_s{};
-    BOTW_PAD(0x30, 0x08);
+    sead::Buffer<u8> mIronBalls{};
     sead::Buffer<be<u8>> mSpawnedFlags{};
     be<s32> mSpawnCount{};
 
@@ -32,6 +33,7 @@ class AssassinBossIronBallAppear : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(AssassinBossIronBallAppear, mBaseOffsetY_s, 0x20);
         BOTW_CHECK_OFFSET(AssassinBossIronBallAppear, mUDLimit_s, 0x24);
         BOTW_CHECK_OFFSET(AssassinBossIronBallAppear, mIronBallPartsName_s, 0x28);
+        BOTW_CHECK_OFFSET(AssassinBossIronBallAppear, mIronBalls, 0x30);
         BOTW_CHECK_OFFSET(AssassinBossIronBallAppear, mSpawnedFlags, 0x38);
         BOTW_CHECK_OFFSET(AssassinBossIronBallAppear, mSpawnCount, 0x40);
     }

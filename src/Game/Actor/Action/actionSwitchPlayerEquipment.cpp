@@ -76,6 +76,140 @@ bool SwitchPlayerEquipment::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x100ae3c8u>>(type);
 }
 
+void SwitchPlayerEquipment::enter_() {
+#if BOTW_GUEST_LAYOUT
+    u32 changed_mask = 0u;
+    mFlag61 = 0u;
+    mFlag60 = 1u;
+    const u8 null_ch = detail::readGlobal<u8>(0x10263a00u);
+
+    auto firstChar = [](const sead::SafeString& s) -> u8 { return static_cast<u8>(s.cstr()[0]); };
+
+    if (detail::readBool(*mUnequipWeapon_d)) {
+        if (botw::abi::call<u32>(0x024155ecu, 0) != 0u)
+            changed_mask = 2u;
+    } else if (firstChar(mPorchItemName_Weapon_d) != null_ch) {
+        if (botw::abi::call<u32>(0x02415768u, this, &mPorchItemName_Weapon_d) != 0u)
+            changed_mask = 2u;
+    }
+
+    if (detail::readBool(*mUnequipShield_d)) {
+        if (botw::abi::call<u32>(0x024155ecu, 3) != 0u)
+            changed_mask |= 4u;
+    } else if (firstChar(mPorchItemName_Shield_d) != null_ch) {
+        if (botw::abi::call<u32>(0x02415768u, this, &mPorchItemName_Shield_d) != 0u)
+            changed_mask |= 4u;
+    }
+
+    if (detail::readBool(*mUnequipBow_d)) {
+        if (botw::abi::call<u32>(0x024155ecu, 1) != 0u)
+            changed_mask |= 8u;
+    } else if (firstChar(mPorchItemName_Bow_d) != null_ch) {
+        if (botw::abi::call<u32>(0x02415768u, this, &mPorchItemName_Bow_d) != 0u)
+            changed_mask |= 8u;
+    }
+
+    bool handle_upper = false;
+    u8 upper_ch = 0u;
+    bool skip_upper_probe = false;
+    if (firstChar(mPorchItemName_ArmorHead_d) == null_ch &&
+        !detail::readBool(*mUnequipArmorHead_d)) {
+        upper_ch = firstChar(mPorchItemName_ArmorUpper_d);
+        if (upper_ch != null_ch || detail::readBool(*mUnequipArmorUpper_d)) {
+            void* const equip_mgr = detail::readGlobalPtr(0x10469978u);
+            if (equip_mgr == nullptr) {
+                skip_upper_probe = true;
+            } else {
+                void* const item = botw::abi::call<void*>(0x02ebb38cu, equip_mgr, 4u);
+                void* mgr_a = nullptr;
+                if (item != nullptr && detail::readField<u8>(item, 0x15) != 0u &&
+                    botw::abi::call<u32>(0x02a14e58u, detail::addOffset(item, 0x18)) != 0u &&
+                    (mgr_a = detail::readGlobalPtr(0x10463708u)) != nullptr) {
+                    if (firstChar(mPorchItemName_ArmorUpper_d) != null_ch &&
+                        botw::abi::call<u32>(0x02a14ee0u, &mPorchItemName_ArmorUpper_d) != 0u) {
+                        botw::GuestLocal<sead::SafeString> suffix(
+                            sead::SafeString::fromGuestAddr(0x100ae478u));
+                        botw::abi::call<void>(0x02a16560u, mgr_a, detail::addOffset(item, 0x18),
+                                              detail::readField<u32>(item, 0x10), suffix.ptr());
+                    } else {
+                        botw::GuestLocal<sead::SafeString> suffix(
+                            sead::SafeString::fromGuestAddr(0x100ae478u));
+                        botw::abi::call<void>(0x02a16288u, mgr_a, detail::addOffset(item, 0x18),
+                                              detail::readField<u32>(item, 0x10), suffix.ptr());
+                    }
+                }
+            }
+            handle_upper = true;
+        }
+    } else {
+        u32 head_res = 0u;
+        if (detail::readBool(*mUnequipArmorHead_d)) {
+            head_res = botw::abi::call<u32>(0x024155ecu, 4);
+        } else {
+            u32 head_arg = 0u;
+            if (firstChar(mPorchItemName_ArmorUpper_d) != null_ch) {
+                head_arg = botw::abi::call<u32>(0x02a14f64u, &mPorchItemName_ArmorHead_d,
+                                                &mPorchItemName_ArmorUpper_d);
+            } else {
+                void* const equip_mgr = detail::readGlobalPtr(0x10469978u);
+                if (equip_mgr != nullptr) {
+                    const sead::SafeString* const upper_name =
+                        botw::abi::call<const sead::SafeString*>(0x02ebb23cu, equip_mgr, 4u);
+                    if (upper_name != nullptr && firstChar(*upper_name) != null_ch) {
+                        head_arg = botw::abi::call<u32>(0x02a14f64u, &mPorchItemName_ArmorHead_d,
+                                                        upper_name);
+                    }
+                }
+            }
+            head_res =
+                botw::abi::call<u32>(0x02415950u, this, &mPorchItemName_ArmorHead_d, head_arg);
+        }
+        if (head_res != 0u)
+            changed_mask |= 0x10u;
+        handle_upper = true;
+    }
+
+    if (handle_upper) {
+        const bool unequip_upper =
+            *reinterpret_cast<const volatile u8*>(detail::ptrOf(mUnequipArmorUpper_d)) != 0u;
+        if (!skip_upper_probe) {
+            upper_ch = static_cast<u8>(
+                *static_cast<const volatile char*>(mPorchItemName_ArmorUpper_d.cstr()));
+        }
+        u32 upper_res = 0u;
+        if (unequip_upper) {
+            upper_res = botw::abi::call<u32>(0x024155ecu, 5);
+        } else if (upper_ch != null_ch) {
+            upper_res = botw::abi::call<u32>(0x02415950u, this, &mPorchItemName_ArmorUpper_d, 0u);
+        }
+        if (upper_res != 0u)
+            changed_mask |= 0x20u;
+    }
+
+    {
+        u32 lower_res = 0u;
+        if (detail::readBool(*mUnequipArmorLower_d)) {
+            lower_res = botw::abi::call<u32>(0x024155ecu, 6);
+        } else if (firstChar(mPorchItemName_ArmorLower_d) != null_ch) {
+            lower_res = botw::abi::call<u32>(0x02415950u, this, &mPorchItemName_ArmorLower_d, 0u);
+        }
+        if (lower_res != 0u)
+            changed_mask |= 0x40u;
+    }
+
+    if (changed_mask != 0u) {
+        void* const player_mgr = detail::readGlobalPtr(0x10463f38u);
+        if (player_mgr == nullptr || botw::abi::call<u32>(0x02d497c4u, player_mgr) == 0u) {
+            detail::setFailed(this);
+            return;
+        }
+    }
+
+    if (firstChar(mPorchItemName_Arrow_d) != null_ch)
+        botw::abi::call<void>(0x02415b94u, this, &mPorchItemName_Arrow_d);
+#endif
+}
+
 void SwitchPlayerEquipment::calc_() {
     u32 res_1 = detail::vcallAt<u32>(this, 0xc, 0x2c);
     if (res_1 != 0) {
@@ -122,6 +256,7 @@ void SwitchPlayerEquipment::calc_() {
 BOTW_EXPORT(0x02415408, &SwitchPlayerEquipment::construct);
 BOTW_EXPORT(0x02415590, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x024155e4, &SwitchPlayerEquipment::init_);
+BOTW_EXPORT(0x02415bd0, &SwitchPlayerEquipment::enter_);
 BOTW_EXPORT(0x02416004, &SwitchPlayerEquipment::calc_);
 BOTW_EXPORT(0x024160f8, &SwitchPlayerEquipment::leave_);
 BOTW_EXPORT(0x024160fc, &SwitchPlayerEquipment::loadParams_);

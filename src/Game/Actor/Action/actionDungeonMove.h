@@ -9,6 +9,7 @@ namespace uking::action {
 class DungeonMove : public ksys::act::ai::Action {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
@@ -27,7 +28,8 @@ class DungeonMove : public ksys::act::ai::Action {
     be<u32> mPartId{};
     u8 mPart[0x8]{};
     u8 mField58{};
-    u8 mPad59[0x7]{};
+    u8 mPad59[0x3]{};
+    gptr<void> mSoundHandle{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(DungeonMove, mAccel_s, 0x10);
@@ -44,6 +46,7 @@ class DungeonMove : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(DungeonMove, mPartId, 0x4c);
         BOTW_CHECK_OFFSET(DungeonMove, mPart, 0x50);
         BOTW_CHECK_OFFSET(DungeonMove, mField58, 0x58);
+        BOTW_CHECK_OFFSET(DungeonMove, mSoundHandle, 0x5c);
     }
 };
 BOTW_CHECK_SIZE(DungeonMove, 0x60);

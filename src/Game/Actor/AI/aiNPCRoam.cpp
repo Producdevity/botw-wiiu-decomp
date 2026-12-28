@@ -3,6 +3,7 @@
 
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
 
 namespace uking::ai {
 
@@ -124,6 +125,82 @@ void NPCRoam::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x027b6764u, this);
 }
 
+void NPCRoam::calc_() {
+    if (aiIsChildFailed(this))
+        return;
+
+    void* actor = rawPtr(mActor);
+    botw::GuestLocal<sead::Vector3f> actor_pos{};
+    fieldAt<be<u32>>(actor_pos.ptr(), 0x0u) = static_cast<u32>(fieldAt<be<u32>>(actor, 0x204u));
+    fieldAt<be<u32>>(actor_pos.ptr(), 0x4u) = static_cast<u32>(fieldAt<be<u32>>(actor, 0x214u));
+    fieldAt<be<u32>>(actor_pos.ptr(), 0x8u) = static_cast<u32>(fieldAt<be<u32>>(actor, 0x224u));
+
+    const f32 dist = botw::abi::call<f32>(0x03c6fd44u, actor_pos.ptr(), rawPtr(mBasisPos_d));
+    const f32 max_dist = static_cast<f32>(*rawPtr(mRadius_s)) *
+                         static_cast<f32>(botw::global_at<be<f32>, 0x101309fcu>());
+    if (dist > max_dist) {
+        setFailed();
+        return;
+    }
+
+    botw::GuestLocal<sead::SafeString> key_wait(rodataStr<0x10130a00u>(""));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_wait.ptr()) != 0u) {
+        if (!aiIsChildFinished(vcallGetCurrentChild())) {
+            if (aiIsChildFailed(vcallGetCurrentChild()))
+                setFailed();
+            return;
+        }
+
+        void* as_list = rawPtr(fieldAt<gptr<void>>(rawPtr(mActor), 0x394u));
+        const auto* cur_as = botw::abi::call<const sead::SafeString*>(0x0370e458u, as_list, 0u, 0u);
+        const char* cur_as_str = cur_as->cstr();
+
+        botw::GuestLocal<sead::SafeString> event_name(
+            botw::global_at<sead::SafeString, 0x101308c0u>());
+        const u32 has_event =
+            botw::abi::call<u32>(0x0370f324u, as_list, 0x16u, 0u, 0u, 0u, event_name.ptr(), 1u);
+        botw::GuestLocal<sead::SafeString> as_name(has_event != 0u ? cur_as_str
+                                                                   : rodataStr<0x10130a24u>(""));
+
+        botw::GuestLocal<ksys::act::ai::InlineParamPack> pack;
+        pack->initialize();
+
+        botw::GuestLocal<sead::SafeString> target_pos_key(rodataStr<0x10130a18u>(""));
+        pack->addVec3(fieldAt<sead::Vector3f>(this, 0x40u), *target_pos_key, -1);
+
+        botw::GuestLocal<sead::SafeString> as_name_key(rodataStr<0x10130a30u>(""));
+        as_name->callAssureTermination();
+        pack->addPointer(const_cast<char*>(as_name->cstr()), *as_name_key,
+                         ksys::act::ai::AIDefParamType::String, -1);
+
+        aiChangeChildRaw(this, rodataStr<0x10130a08u>(""), pack.ptr());
+        pack->finalize();
+        return;
+    }
+
+    botw::GuestLocal<sead::SafeString> key_walk(rodataStr<0x10130a08u>(""));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_walk.ptr()) != 0u) {
+        bool trigger = true;
+        void* as_list = rawPtr(fieldAt<gptr<void>>(rawPtr(mActor), 0x394u));
+        const auto* cur_as = botw::abi::call<const sead::SafeString*>(0x0370e458u, as_list, 0u, 0u);
+        botw::GuestLocal<sead::SafeString> target_as(rodataStr<0x10130a24u>(""));
+        if (!cur_as->isEqual(*target_as) || botw::abi::call<u32>(0x037b88c4u, this, 0u, 0u) == 0u) {
+            const f32 blend = static_cast<f32>(botw::global_at<be<f32>, 0x10130994u>());
+            if (botw::abi::call<u32>(0x0370e3f4u, as_list, 0u, 0u, blend) == 0u)
+                trigger = false;
+        }
+        if (trigger)
+            botw::abi::call<void>(0x027b6f88u, this);
+        return;
+    }
+
+    botw::GuestLocal<sead::SafeString> key_other(rodataStr<0x10130a10u>(""));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_other.ptr()) != 0u) {
+        if (aiIsChildFinished(vcallGetCurrentChild()))
+            botw::abi::call<void>(0x027b6764u, this);
+    }
+}
+
 void NPCRoam::loadParams_() {
     getStaticParam(&mWaitFrame_s, "WaitFrame");
     getStaticParam(&mWaitFrameRand_s, "WaitFrameRand");
@@ -139,6 +216,7 @@ BOTW_EXPORT(0x027b7e30, &NPCRoam::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x027b6708, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x027b675c, &NPCRoam::init_);
 BOTW_EXPORT(0x027b6c54, &NPCRoam::enter_);
+BOTW_EXPORT(0x027b70e0, &NPCRoam::calc_);
 BOTW_EXPORT(0x027b758c, &NPCRoam::loadParams_);
 
 } // namespace uking::ai

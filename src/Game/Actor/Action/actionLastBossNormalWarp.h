@@ -8,6 +8,7 @@ namespace uking::action {
 class LastBossNormalWarp : public ksys::act::ai::Action {
   public:
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void loadParams_();
 
@@ -30,6 +31,19 @@ class LastBossNormalWarp : public ksys::act::ai::Action {
     gptr<be<bool>> mIsPartsActorTgOn_d{};
     gptr<be<bool>> mIsKeepDisableDraw_d{};
     gptr<sead::Vector3f> mTargetPos_d{};
+    be<u8> mFlag58{};
+    be<u8> mFlag59{};
+    be<u8> mFlag5a{};
+    BOTW_PAD(0x5b, 0x01);
+    be<f32> mWarpTimer{};
+    be<f32> mWarpTimerInit{};
+    sead::Vector3f mWarpBasePos{};
+    sead::Vector3f mSavedTargetPos{};
+    be<f32> mTimer7c{};
+    be<f32> mTimer80{};
+    be<f32> mTimer84{};
+    sead::Vector3f mOffsetVec{};
+    be<u32> mField94{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(LastBossNormalWarp, mOffsetLength_s, 0x10);
@@ -50,8 +64,20 @@ class LastBossNormalWarp : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(LastBossNormalWarp, mIsPartsActorTgOn_d, 0x4c);
         BOTW_CHECK_OFFSET(LastBossNormalWarp, mIsKeepDisableDraw_d, 0x50);
         BOTW_CHECK_OFFSET(LastBossNormalWarp, mTargetPos_d, 0x54);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mFlag58, 0x58);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mFlag59, 0x59);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mFlag5a, 0x5a);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mWarpTimer, 0x5c);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mWarpTimerInit, 0x60);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mWarpBasePos, 0x64);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mSavedTargetPos, 0x70);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mTimer7c, 0x7c);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mTimer80, 0x80);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mTimer84, 0x84);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mOffsetVec, 0x88);
+        BOTW_CHECK_OFFSET(LastBossNormalWarp, mField94, 0x94);
     }
 };
-BOTW_CHECK_SIZE(LastBossNormalWarp, 0x58);
+BOTW_CHECK_SIZE(LastBossNormalWarp, 0x98);
 
 } // namespace uking::action

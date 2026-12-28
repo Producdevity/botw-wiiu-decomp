@@ -5,6 +5,7 @@
 
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
+#include "KingSystem/ActorSystem/actAiInlineParam.h"
 
 namespace uking::ai {
 
@@ -35,6 +36,100 @@ inline bool isActorActive(const void* actor) {
            (static_cast<u32>(fieldAt<be<u32>>(actor, 0x1f4u)) != 0u ||
             static_cast<u32>(fieldAt<be<u32>>(actor, 0x1f0u)) != 0u);
 }
+
+inline bool isCurrentChildAt(const NPCWander* self, u32 str_addr) {
+    botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(str_addr));
+    return botw::abi::call<u32>(kAiIsCurrentChild, self, key.ptr()) != 0u;
+}
+
+inline bool safeStringsEqualWithNull(const sead::SafeString* lhs, const sead::SafeString* rhs) {
+    lhs->callAssureTermination();
+    lhs->callAssureTermination();
+    const char* const a = lhs->cstr();
+    rhs->callAssureTermination();
+    const char* const b = rhs->cstr();
+    if (a == b)
+        return true;
+    const u8 nul = botw::global_at<u8, 0x10263a00u>();
+    for (u32 i = 0; i < 0x80001u; ++i) {
+        const u8 ca = static_cast<u8>(a[i]);
+        const u8 cb = static_cast<u8>(b[i]);
+        if (ca != cb)
+            return false;
+        if (ca == nul)
+            return true;
+    }
+    return false;
+}
+
+inline s32 safeStringLengthWithNull(const sead::SafeString* str, u8 nul) {
+    str->callAssureTermination();
+    const char* const ptr = str->cstr();
+    for (s32 i = 0; i <= sead::SafeString::kMaxLength; ++i) {
+        if (static_cast<u8>(ptr[i]) == nul)
+            return i;
+    }
+    return 0;
+}
+
+inline s32 safeStringFindWithNull(const sead::SafeString* hay, const sead::SafeString* needle) {
+    const u8 nul = botw::global_at<u8, 0x10263a00u>();
+    const s32 hay_len = safeStringLengthWithNull(hay, nul);
+    const s32 needle_len = safeStringLengthWithNull(needle, nul);
+    const s32 max_start = hay_len - needle_len;
+    if (max_start < 0)
+        return -1;
+    for (s32 i = 0; i <= max_start; ++i) {
+        botw::GuestLocal<sead::SafeString> sub(hay->cstr() + i);
+        sub->callAssureTermination();
+        sub->callAssureTermination();
+        const char* const a = sub->cstr();
+        needle->callAssureTermination();
+        const char* const b = needle->cstr();
+        if (a == b || needle_len <= 0)
+            return i;
+        s32 rem = needle_len;
+        const char* pa = a;
+        const char* pb = b;
+        bool match = false;
+        while (*pa == *pb) {
+            if (static_cast<u8>(*pa) == nul || --rem == 0) {
+                match = true;
+                break;
+            }
+            ++pa;
+            ++pb;
+        }
+        if (match)
+            return i;
+    }
+    return -1;
+}
+
+inline f32 invSqrtWithGlobals(f32 x, f32 half, f32 three) {
+    if (std::isinf(x))
+        return std::bit_cast<f32>(0x7fc00000u);
+    const f64 est = 1.0 / std::sqrt(static_cast<f64>(x));
+    const f32 est_sq = static_cast<f32>(est * est);
+    const f32 est_half = static_cast<f32>(est * static_cast<f64>(half));
+    return -std::fmaf(est_sq, x, -three) * est_half;
+}
+
+inline void writeSafeStringTag32d4(sead::SafeString* dst) {
+    fieldAt<be<u32>>(dst, 0x0u) = static_cast<u32>(botw::global_at<be<u32>, 0x101332d4u>());
+    fieldAt<be<u32>>(dst, 0x4u) = static_cast<u32>(botw::global_at<be<u32>, 0x101332d8u>());
+}
+
+inline void initNpcParamPack(ksys::act::ai::InlineParamPack* pack) {
+    botw::abi::call<void>(0x0420cbd8u, pack, 0x20u, 0x34u, 0x027d5fe8u);
+    fieldAt<be<u32>>(pack, 0x680u) = 0u;
+}
+
+inline void finalizeNpcParamPack(ksys::act::ai::InlineParamPack* pack) {
+    botw::abi::call<void>(0x0420cd64u, pack, 0x20u, 0x34u, 0x027d6084u, 0u, 0u);
+}
+
+inline void copyVec3Words(void* dst, const void* src) { std::memcpy(dst, src, 0xcu); }
 
 } // namespace
 
@@ -277,6 +372,414 @@ void NPCWander::enter_(ksys::act::ai::InlineParamPack* params) {
         botw::abi::call<void>(0x027d32a8u, this);
 }
 
+void NPCWander::calc_() {
+    botw::abi::call<void>(0x027c4c54u, this);
+    if (virtualCall<u32>(this, 0x0cu, 3u) != 0u ||
+        rawPtr(fieldAt<gptr<u8>>(this, 0x7cu)) == nullptr)
+        return;
+
+    if (fieldAt<u8>(this, 0x83u) != 0u && botw::abi::call<u32>(0x02b40c58u, rawPtr(mActor)) != 0u) {
+        fieldAt<u8>(this, 0x83u) = 0u;
+        botw::abi::call<void>(0x027d2634u, this, 1u, 0u);
+        botw::abi::call<void>(0x027c4eb0u, this, 1u, 0u);
+        botw::abi::call<void>(0x027d2980u, this);
+    }
+
+    if (fieldAt<u8>(this, 0x81u) != 0u) {
+        const u32 is_rain_raw = botw::abi::call<u32>(0x02b40030u, 1u);
+        const u8 is_rain = static_cast<u8>(is_rain_raw);
+        if (is_rain_raw != 0u) {
+            if (fieldAt<u8>(this, 0x80u) == 0u) {
+                const bool can_switch =
+                    isCurrentChildAt(this, 0x10133598u) || isCurrentChildAt(this, 0x101335e0u) ||
+                    isCurrentChildAt(this, 0x101335a0u) || isCurrentChildAt(this, 0x10133638u) ||
+                    isCurrentChildAt(this, 0x1013364cu) || isCurrentChildAt(this, 0x1013365cu) ||
+                    isCurrentChildAt(this, 0x101335a8u);
+                if (can_switch) {
+                    fieldAt<u8>(this, 0x80u) = is_rain;
+                    botw::abi::call<void>(0x027d2c1cu, this);
+                }
+            }
+        } else if (fieldAt<u8>(this, 0x80u) != 0u) {
+            const bool can_switch =
+                isCurrentChildAt(this, 0x10133678u) || isCurrentChildAt(this, 0x101335a0u) ||
+                isCurrentChildAt(this, 0x10133638u) || isCurrentChildAt(this, 0x1013364cu) ||
+                isCurrentChildAt(this, 0x101335f8u);
+            if (can_switch) {
+                fieldAt<u8>(this, 0x80u) = 0u;
+                fieldAt<u8>(rawPtr(fieldAt<gptr<u8>>(this, 0x7cu)), 0x591u) = 0u;
+                botw::abi::call<void>(0x027d32a8u, this);
+            }
+        }
+        fieldAt<u8>(this, 0x80u) = is_rain;
+    }
+
+    if (isCurrentChildAt(this, 0x10133598u) || isCurrentChildAt(this, 0x10133678u)) {
+        botw::abi::call<void>(0x027c5134u, this);
+    } else {
+        botw::abi::call<void>(0x0379c1b4u, rawPtr(mActor), 0x34u, 0u);
+    }
+
+    if (isCurrentChildAt(this, 0x101335a8u) || isCurrentChildAt(this, 0x1013365cu)) {
+        void* child = virtualCall<void*>(this, 0x0cu, 25u);
+        if (virtualCall<u32>(child, 0x0cu, 4u) != 0u)
+            botw::abi::call<void>(0x027d32a8u, this);
+        return;
+    }
+
+    if (isCurrentChildAt(this, 0x101335f8u)) {
+        if (fieldAt<u8>(this, 0x80u) == 0u) {
+            botw::abi::call<void>(0x027d32a8u, this);
+            return;
+        }
+        botw::GuestLocal<sead::Vector3f> pos;
+        copyNpcPosBits(*pos, rawPtr(mActor));
+        botw::GuestLocal<sead::Vector3f> rain_pos;
+        botw::abi::call<void>(0x027d1b60u, rain_pos.ptr(), this);
+        const f32 dist_sq = botw::abi::call<f32>(0x03c6fcc8u, pos.ptr(), rain_pos.ptr());
+        const f32 threshold = static_cast<f32>(botw::global_at<be<f32>, 0x1013358cu>());
+        if (!(dist_sq < threshold))
+            botw::abi::call<void>(0x027d2c1cu, this);
+        return;
+    }
+
+    if (isCurrentChildAt(this, 0x10133598u)) {
+        void* as_ctrl = rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u));
+        const auto* cur_as = botw::abi::call<const sead::SafeString*>(0x0370e458u, as_ctrl, 0u, 0u);
+        botw::GuestLocal<sead::SafeString> cur_as_copy(cur_as->cstr());
+        botw::GuestLocal<sead::SafeString> needle_35b0(
+            sead::SafeString::fromGuestAddr(0x101335b0u));
+        bool matched = safeStringFindWithNull(cur_as_copy.ptr(), needle_35b0.ptr()) != -1;
+        if (!matched) {
+            botw::GuestLocal<sead::SafeString> needle_3594(
+                sead::SafeString::fromGuestAddr(0x10133594u));
+            matched = safeStringFindWithNull(cur_as_copy.ptr(), needle_3594.ptr()) != -1;
+        }
+        if (matched) {
+            const auto* cur_as_check = botw::abi::call<const sead::SafeString*>(
+                0x0370e458u, rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)), 0u, 0u);
+            botw::GuestLocal<sead::SafeString> needle_35b8(
+                sead::SafeString::fromGuestAddr(0x101335b8u));
+            if (safeStringFindWithNull(cur_as_check, needle_35b8.ptr()) == -1) {
+                auto* anim_key =
+                    reinterpret_cast<const sead::SafeString*>(reinterpret_cast<u8*>(this) + 0x88u);
+                anim_key->callAssureTermination();
+                botw::abi::call<void>(0x037b8798u, this, anim_key->cstr(), 1u, 0u, 0u);
+            }
+        }
+
+        if (botw::abi::call<u32>(0x027d3db8u, this) != 0u) {
+            void* path_ctrl = rawPtr(fieldAt<gptr<u8>>(this, 0x84u));
+            const f32 speed_param =
+                static_cast<f32>(static_cast<s8>(fieldAt<u8>(path_ctrl, 0x40u)));
+            const u32 should_update = botw::abi::call<u32>(0x027d3bbcu, this);
+            void* target_obj = virtualCall<void*>(rawPtr(mActor), 0xe8u, 44u);
+            if (target_obj != nullptr) {
+                void* pos_ptr = botw::abi::call<void*>(
+                    0x033a6198u, rawPtr(fieldAt<gptr<u8>>(this, 0x84u)) + 0x20u);
+                botw::abi::call<void>(0x034676b4u, target_obj, pos_ptr);
+            }
+            auto* child = virtualCall<ksys::act::ai::ActionBase*>(this, 0x0cu, 25u);
+            void* vec_ptr =
+                botw::abi::call<void*>(0x033a6198u, rawPtr(fieldAt<gptr<u8>>(this, 0x84u)) + 0x20u);
+            botw::GuestLocal<sead::SafeString> key_3604(
+                sead::SafeString::fromGuestAddr(0x10133604u));
+            botw::GuestLocal<ksys::act::ai::GhsPmf> setter{};
+            setter->delta = 0;
+            setter->index = -1;
+            setter->fn_or_vptr_off = 0x027d5f80u;
+            child->setDynamicParamImpl<0x027d62d0u>(vec_ptr, key_3604.ptr(), setter.ptr());
+
+            if (botw::abi::call<u32>(0x027d3efcu, this) != 0u || should_update != 0u) {
+                void* cur_ctrl = rawPtr(fieldAt<gptr<u8>>(this, 0x84u));
+                const f32 p_f1 = static_cast<f32>(fieldAt<be<f32>>(cur_ctrl, 0x18u));
+                const f32 p_f2 = static_cast<f32>(fieldAt<be<f32>>(cur_ctrl, 0x38u));
+                const u32 p_r4 = botw::abi::call<u32>(0x033a63d0u, cur_ctrl);
+                botw::abi::call<u32>(0x027d1f10u, this, p_r4, p_f1, p_f2, speed_param);
+            }
+        }
+
+        void* child = virtualCall<void*>(this, 0x0cu, 25u);
+        if (virtualCall<u32>(child, 0x0cu, 3u) != 0u)
+            botw::abi::call<void>(0x027d3f90u, this);
+        return;
+    }
+
+    const f32 f_zero = static_cast<f32>(botw::global_at<be<f32>, 0x101332d0u>());
+    const f32 f_half = static_cast<f32>(botw::global_at<be<f32>, 0x101334fcu>());
+    if (isCurrentChildAt(this, 0x10133678u)) {
+        if (fieldAt<u8>(this, 0x80u) == 0u) {
+            botw::abi::call<void>(0x027d32a8u, this);
+            return;
+        }
+        void* child = virtualCall<void*>(this, 0x0cu, 25u);
+        if (virtualCall<u32>(child, 0x0cu, 4u) == 0u) {
+            child = virtualCall<void*>(this, 0x0cu, 25u);
+            if (virtualCall<u32>(child, 0x0cu, 3u) != 0u)
+                botw::abi::call<void>(0x027d3f90u, this);
+            return;
+        }
+
+        botw::GuestLocal<sead::Vector3f> tmp_vec;
+        botw::abi::call<void>(0x027d1b60u, tmp_vec.ptr(), this);
+        copyVec3Words(&fieldAt<u8>(this, 0x9cu), tmp_vec.ptr());
+        botw::abi::call<void>(0x027d259cu, tmp_vec.ptr(), this);
+        copyVec3Words(&fieldAt<u8>(this, 0xa8u), tmp_vec.ptr());
+
+        botw::GuestLocal<sead::Vector3f> actor_pos;
+        copyNpcPosBits(*actor_pos, rawPtr(mActor));
+        const f32 dx =
+            static_cast<f32>(actor_pos->x) - static_cast<f32>(fieldAt<be<f32>>(this, 0x9cu));
+        const f32 dz =
+            static_cast<f32>(actor_pos->z) - static_cast<f32>(fieldAt<be<f32>>(this, 0xa4u));
+        const f32 dist_sq = std::fmaf(dx, dx, dz * dz);
+        const f32 f_three = static_cast<f32>(botw::global_at<be<f32>, 0x10133500u>());
+        const f32 inv_dist =
+            dist_sq > f_zero ? invSqrtWithGlobals(dist_sq, f_half, f_three) : f_zero;
+        const f32 dist = inv_dist * dist_sq;
+
+        botw::GuestLocal<ksys::act::ai::InlineParamPack> pack;
+        initNpcParamPack(pack.ptr());
+        botw::GuestLocal<sead::SafeString> key_3604(sead::SafeString::fromGuestAddr(0x10133604u));
+        pack->addVec3(fieldAt<sead::Vector3f>(this, 0x9cu), *key_3604, -1);
+
+        void* as_ctrl = rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u));
+        const auto* cur_as = botw::abi::call<const sead::SafeString*>(0x0370e458u, as_ctrl, 0u, 0u);
+        botw::GuestLocal<sead::SafeString> cur_as_str(cur_as->cstr());
+        botw::GuestLocal<sead::SafeString> tag_32d4;
+        writeSafeStringTag32d4(tag_32d4.ptr());
+        const u32 has_tag =
+            botw::abi::call<u32>(0x0370f324u, rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)),
+                                 0x16u, 0u, 0u, 0u, tag_32d4.ptr(), 1u);
+        botw::GuestLocal<sead::SafeString> as_name(has_tag != 0u ? cur_as_str->cstr()
+                                                                 : rodataStr<0x10133694u>(""));
+
+        void* sub404 = rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x404u));
+        const auto* sub_str =
+            reinterpret_cast<const sead::SafeString*>(static_cast<const u8*>(sub404) + 0x128u);
+        botw::GuestLocal<sead::SafeString> cmp_35c0(sead::SafeString::fromGuestAddr(0x101335c0u));
+        if (safeStringsEqualWithNull(sub_str, cmp_35c0.ptr())) {
+            if (dist > f_half) {
+                fieldAt<u8>(this, 0x82u) = 1u;
+                botw::abi::call<void>(0x030b0cb8u, as_name.ptr(), cur_as_str.ptr());
+            } else {
+                fieldAt<u8>(this, 0x82u) = 0u;
+            }
+            if (botw::abi::call<u32>(0x02b40c58u, rawPtr(mActor)) == 0u) {
+                botw::GuestLocal<sead::SafeString> str_35b0(
+                    sead::SafeString::fromGuestAddr(0x101335b0u));
+                botw::abi::call<void>(0x030b0cb8u, as_name.ptr(), str_35b0.ptr());
+            }
+            botw::GuestLocal<sead::SafeString> key_35c8(
+                sead::SafeString::fromGuestAddr(0x101335c8u));
+            as_name->callAssureTermination();
+            botw::abi::call<void>(0x030ec604u, pack.ptr(), as_name->cstr(), key_35c8.ptr(), 0u,
+                                  0xffffffffu);
+            botw::abi::call<void>(kAiChangeChildByName, this, rodataStr<0x10133638u>(""),
+                                  pack.ptr());
+        } else {
+            botw::abi::call<void>(0x037b8798u, this, rodataStr<0x10133694u>(""), 0u, 0u, 0u);
+            botw::GuestLocal<sead::SafeString> key_36a0(
+                sead::SafeString::fromGuestAddr(0x101336a0u));
+            as_name->callAssureTermination();
+            botw::abi::call<void>(0x030ec604u, pack.ptr(), as_name->cstr(), key_36a0.ptr(), 0u,
+                                  0xffffffffu);
+            botw::abi::call<void>(kAiChangeChildByName, this, rodataStr<0x101335a0u>(""),
+                                  pack.ptr());
+        }
+        finalizeNpcParamPack(pack.ptr());
+        return;
+    }
+
+    if (isCurrentChildAt(this, 0x101335e0u)) {
+        void* child = virtualCall<void*>(this, 0x0cu, 25u);
+        if (virtualCall<u32>(child, 0x0cu, 4u) != 0u) {
+            botw::GuestLocal<ksys::act::ai::InlineParamPack> pack;
+            initNpcParamPack(pack.ptr());
+            botw::GuestLocal<sead::SafeString> key_3604(
+                sead::SafeString::fromGuestAddr(0x10133604u));
+            pack->addVec3(fieldAt<sead::Vector3f>(this, 0x9cu), *key_3604, -1);
+            botw::abi::call<void>(kAiChangeChildByName, this, rodataStr<0x101335a0u>(""),
+                                  pack.ptr());
+            finalizeNpcParamPack(pack.ptr());
+            return;
+        }
+        child = virtualCall<void*>(this, 0x0cu, 25u);
+        if (virtualCall<u32>(child, 0x0cu, 3u) != 0u)
+            botw::abi::call<void>(0x027d3f90u, this);
+        return;
+    }
+
+    if (isCurrentChildAt(this, 0x101335a0u)) {
+        bool ready = true;
+        void* as_ctrl = rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u));
+        const auto* cur_as = botw::abi::call<const sead::SafeString*>(0x0370e458u, as_ctrl, 0u, 0u);
+        botw::GuestLocal<sead::SafeString> target_3694(
+            sead::SafeString::fromGuestAddr(0x10133694u));
+        if (!safeStringsEqualWithNull(cur_as, target_3694.ptr()) ||
+            botw::abi::call<u32>(0x0370e3bcu, rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)), 0u,
+                                 0u) == 0u) {
+            if (botw::abi::call<u32>(0x0370e3f4u, rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)),
+                                     0u, 0u, f_zero) == 0u) {
+                ready = false;
+            }
+        }
+        if (ready)
+            botw::abi::call<void>(0x027d2e8cu, this);
+        return;
+    }
+
+    if (isCurrentChildAt(this, 0x10133638u)) {
+        botw::GuestLocal<sead::Vector3f> actor_pos;
+        copyNpcPosBits(*actor_pos, rawPtr(mActor));
+        const f32 dist =
+            botw::abi::call<f32>(0x027d5ee0u, actor_pos.ptr(), &fieldAt<u8>(this, 0x9cu));
+        if (fieldAt<u8>(this, 0x82u) != 0u && dist < f_half) {
+            const f32 angle_limit = static_cast<f32>(botw::global_at<be<f32>, 0x10133504u>());
+            if (botw::abi::call<u32>(0x02b66890u, &fieldAt<u8>(this, 0x9cu),
+                                     &fieldAt<u8>(rawPtr(mActor), 0x1f8u), angle_limit) != 0u) {
+                fieldAt<u8>(this, 0x82u) = 0u;
+                botw::GuestLocal<sead::SafeString> tag_32d4;
+                writeSafeStringTag32d4(tag_32d4.ptr());
+                if (botw::abi::call<u32>(0x0370f324u,
+                                         rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)), 0x16u,
+                                         0u, 0u, 0u, tag_32d4.ptr(), 1u) == 0u) {
+                    botw::abi::call<void>(0x037b8798u, this, rodataStr<0x10133694u>(""), 0u, 0u,
+                                          0u);
+                }
+            }
+        }
+
+        const auto* cur_as = botw::abi::call<const sead::SafeString*>(
+            0x0370e458u, rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)), 0u, 0u);
+        botw::GuestLocal<sead::SafeString> target_3694(
+            sead::SafeString::fromGuestAddr(0x10133694u));
+        if (safeStringsEqualWithNull(cur_as, target_3694.ptr()) &&
+            botw::abi::call<u32>(0x0370e3bcu, rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)), 0u,
+                                 0u) != 0u) {
+            botw::abi::call<void>(0x037b8798u, this, rodataStr<0x101335b0u>(""), 1u, 0u, 0u);
+        }
+
+        void* child = virtualCall<void*>(this, 0x0cu, 25u);
+        if (virtualCall<u32>(child, 0x0cu, 4u) != 0u || virtualCall<u32>(child, 0x0cu, 3u) != 0u) {
+            botw::abi::call<void>(0x027d2e8cu, this);
+        } else if (dist > static_cast<f32>(botw::global_at<be<f32>, 0x10133590u>())) {
+            botw::abi::call<void>(0x027d2f94u, this);
+        }
+        return;
+    }
+
+    if (isCurrentChildAt(this, 0x1013364cu)) {
+        void* child = virtualCall<void*>(this, 0x0cu, 25u);
+        if (virtualCall<u32>(child, 0x0cu, 4u) != 0u) {
+            if (fieldAt<u8>(this, 0x81u) != 0u && fieldAt<u8>(this, 0x80u) != 0u) {
+                botw::abi::call<void>(0x027d2d40u, this);
+                return;
+            }
+            const f32 wait_time = static_cast<f32>(fieldAt<be<f32>>(this, 0x98u));
+            if (wait_time > f_zero) {
+                botw::GuestLocal<ksys::act::ai::InlineParamPack> pack;
+                initNpcParamPack(pack.ptr());
+                botw::GuestLocal<sead::SafeString> key_36b0(
+                    sead::SafeString::fromGuestAddr(0x101336b0u));
+                botw::abi::call<void>(0x030ec67cu, pack.ptr(), toS32(wait_time), key_36b0.ptr(),
+                                      0xffffffffu);
+                botw::GuestLocal<sead::SafeString> key_3610(
+                    sead::SafeString::fromGuestAddr(0x10133610u));
+                auto* str90 =
+                    reinterpret_cast<const sead::SafeString*>(reinterpret_cast<u8*>(this) + 0x90u);
+                str90->callAssureTermination();
+                botw::abi::call<void>(0x030ec604u, pack.ptr(), str90->cstr(), key_3610.ptr(), 0u,
+                                      0xffffffffu);
+                botw::abi::call<void>(kAiChangeChildByName, this, rodataStr<0x1013365cu>(""),
+                                      pack.ptr());
+                finalizeNpcParamPack(pack.ptr());
+                return;
+            }
+            const char* str90_cstr = rawPtr(fieldAt<gptr<const char>>(this, 0x90u));
+            if (static_cast<u8>(str90_cstr[0]) != botw::global_at<u8, 0x10263a00u>()) {
+                botw::GuestLocal<ksys::act::ai::InlineParamPack> pack;
+                initNpcParamPack(pack.ptr());
+                botw::GuestLocal<sead::SafeString> key_36a0(
+                    sead::SafeString::fromGuestAddr(0x101336a0u));
+                auto* str90 =
+                    reinterpret_cast<const sead::SafeString*>(reinterpret_cast<u8*>(this) + 0x90u);
+                str90->callAssureTermination();
+                botw::abi::call<void>(0x030ec604u, pack.ptr(), str90->cstr(), key_36a0.ptr(), 0u,
+                                      0xffffffffu);
+                botw::abi::call<void>(kAiChangeChildByName, this, rodataStr<0x101335a8u>(""),
+                                      pack.ptr());
+                finalizeNpcParamPack(pack.ptr());
+            }
+        }
+        return;
+    }
+
+    if (isCurrentChildAt(this, 0x101336c0u)) {
+        void* child = virtualCall<void*>(this, 0x0cu, 25u);
+        if (virtualCall<u32>(child, 0x0cu, 4u) != 0u)
+            botw::abi::call<void>(0x027d1d68u, this);
+        return;
+    }
+
+    if (isCurrentChildAt(this, 0x101336d4u) || isCurrentChildAt(this, 0x1013361cu)) {
+        if (botw::abi::call<u32>(0x0370e3bcu, rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)), 0u,
+                                 0u) == 0u) {
+            return;
+        }
+        if (botw::abi::call<u32>(0x02b1702cu, rawPtr(mActor)) != 0u)
+            botw::abi::call<void>(0x02b16f7cu, rawPtr(mActor));
+
+        bool is_ready = true;
+        if (botw::abi::call<u32>(0x0370f0d8u, rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)),
+                                 0x42u, 0x1fu, 0u) != 0u) {
+            const auto* cur_as = botw::abi::call<const sead::SafeString*>(
+                0x0370e458u, rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)), 0u, 0u, 1u);
+            botw::GuestLocal<sead::SafeString> target_3628(
+                sead::SafeString::fromGuestAddr(0x10133628u));
+            if (!safeStringsEqualWithNull(cur_as, target_3628.ptr()))
+                is_ready = false;
+        }
+
+        if (!is_ready) {
+            if (botw::abi::call<u32>(0x02c1b6c0u, rawPtr(mActor), 0u) != 0u) {
+                botw::GuestLocal<sead::SafeString> name_3628(
+                    sead::SafeString::fromGuestAddr(0x10133628u));
+                const f32 blend = static_cast<f32>(botw::global_at<be<f32>, 0x10133368u>());
+                botw::abi::call<void>(0x0370dcf8u,
+                                      rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)),
+                                      name_3628.ptr(), 0u, 0u, 1u, blend, blend);
+            }
+            return;
+        }
+
+        botw::abi::call<void>(0x0294c5ccu, rawPtr(mActor), 1u);
+        botw::abi::call<void>(0x02b41780u, rawPtr(mActor), 1u);
+        clearNpcFlags(rawPtr(fieldAt<gptr<u8>>(this, 0x7cu)), 0x00080000u);
+        botw::abi::call<void>(0x03713120u, rawPtr(fieldAt<gptr<u8>>(rawPtr(mActor), 0x394u)), 0x42u,
+                              0x20u, 0u, 1u);
+        if (fieldAt<u8>(this, 0x81u) != 0u && botw::abi::call<u32>(0x02b40030u, 1u) != 0u)
+            botw::abi::call<void>(0x027d2f94u, this);
+        else
+            botw::abi::call<void>(0x027d32a8u, this);
+        return;
+    }
+
+    if (isCurrentChildAt(this, 0x101336f0u)) {
+        void* child = virtualCall<void*>(this, 0x0cu, 25u);
+        if (virtualCall<u32>(child, 0x0cu, 4u) != 0u) {
+            if (fieldAt<u8>(this, 0x81u) != 0u && botw::abi::call<u32>(0x02b40030u, 1u) != 0u)
+                botw::abi::call<void>(0x027d2f94u, this);
+            else
+                botw::abi::call<void>(0x027d32a8u, this);
+            return;
+        }
+        child = virtualCall<void*>(this, 0x0cu, 25u);
+        if (virtualCall<u32>(child, 0x0cu, 3u) != 0u)
+            botw::abi::call<void>(kAiChangeChildByName, this, rodataStr<0x101335d0u>(""), nullptr);
+    }
+}
+
 void NPCWander::leave_() { botw::abi::tail_call<void>(0x027c4c70u, this); }
 
 void NPCWander::loadParams_() {
@@ -293,6 +796,7 @@ void NPCWander::loadParams_() {
 
 BOTW_EXPORT(0x027d16a8, &NPCWander::construct);
 BOTW_EXPORT(0x027d33bc, &NPCWander::enter_);
+BOTW_EXPORT(0x027d405c, &NPCWander::calc_);
 BOTW_EXPORT(0x027d6464, &NPCWander::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x027d1844, &ksys::act::ai::ActionBase::destroyBaseDefault<0x027c4bd0u>);
 BOTW_EXPORT(0x027d5c3c, &NPCWander::leave_);

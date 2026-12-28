@@ -10,6 +10,7 @@ class GanonBeastSufferChanger : public ksys::act::ai::Ai {
     static GanonBeastSufferChanger* construct(GanonBeastSufferChanger* self, const InitArg* arg);
     static void destroy(GanonBeastSufferChanger* self, u32 flags);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void calc_();
     void leave_();
     void loadParams_();
 
@@ -28,6 +29,11 @@ class GanonBeastSufferChanger : public ksys::act::ai::Ai {
     sead::SafeString mlabelName_s{};
     sead::SafeString mlabelName2_s{};
     sead::SafeString mlabelName3_s{};
+    gptr<void> mSimpleDialogUnit{};
+    be<f32> mTimer{};
+    u8 mUsedLabelMask{};
+    u8 mHasTimer{};
+    u8 mPad72[2]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GanonBeastSufferChanger, mSufferChangeStopCounter_a, 0x20);
@@ -44,8 +50,12 @@ class GanonBeastSufferChanger : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GanonBeastSufferChanger, mlabelName_s, 0x50);
         BOTW_CHECK_OFFSET(GanonBeastSufferChanger, mlabelName2_s, 0x58);
         BOTW_CHECK_OFFSET(GanonBeastSufferChanger, mlabelName3_s, 0x60);
+        BOTW_CHECK_OFFSET(GanonBeastSufferChanger, mSimpleDialogUnit, 0x68);
+        BOTW_CHECK_OFFSET(GanonBeastSufferChanger, mTimer, 0x6c);
+        BOTW_CHECK_OFFSET(GanonBeastSufferChanger, mUsedLabelMask, 0x70);
+        BOTW_CHECK_OFFSET(GanonBeastSufferChanger, mHasTimer, 0x71);
     }
 };
-BOTW_CHECK_SIZE(GanonBeastSufferChanger, 0x68);
+BOTW_CHECK_SIZE(GanonBeastSufferChanger, 0x74);
 
 } // namespace uking::ai

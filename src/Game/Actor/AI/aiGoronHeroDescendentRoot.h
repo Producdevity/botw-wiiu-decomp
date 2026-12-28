@@ -9,6 +9,7 @@ class GoronHeroDescendentRoot : public ksys::act::ai::Ai {
   public:
     static GoronHeroDescendentRoot* construct(GoronHeroDescendentRoot* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void calc_();
     void enter_(ksys::act::ai::InlineParamPack* params);
     bool handleMessage_(const ksys::Message& message);
     void leave_();
@@ -28,7 +29,8 @@ class GoronHeroDescendentRoot : public ksys::act::ai::Ai {
     u8 mFlag49{};
     u8 mFlag4A{};
     u8 mFlag4B{};
-    BOTW_PAD(0x4c, 0x74);
+    u8 mFlag4C{};
+    BOTW_PAD(0x4d, 0x73);
     be<u32> mFieldC0{};
     BOTW_PAD(0xc4, 0x0c);
     be<f32> mFloatD0{};

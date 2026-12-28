@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionNPCEscape.h"
 
+#include <array>
+#include <bit>
 #include <cmath>
 #include <cstring>
 #include <limits>
@@ -136,6 +138,104 @@ void NPCEscape::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x037946f0u, this, mASName_s.cstr(), 1u, 0u, 0u, -1.0f);
 }
 
+void NPCEscape::calc_() {
+#if BOTW_GUEST_LAYOUT
+    void* const act_ctx = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    void* nav = nullptr;
+    if (act_ctx != nullptr)
+        nav = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x16c);
+
+    if (act_ctx == nullptr || nav == nullptr) {
+        detail::setFailed(this);
+        return;
+    }
+
+    botw::abi::call<void>(0x037924b4u, &mTimerCurrent);
+    if (!(static_cast<f32>(mTimerCurrent) > detail::readGlobal<f32>(0x10082e5cu))) {
+        detail::setFailed(this);
+        return;
+    }
+
+    botw::abi::call<void>(0x031164c8u, this);
+
+    void* const actor = detail::ptrOf(mActor);
+    botw::GuestLocal<sead::Vector3f> front_vec;
+    detail::writeField<u32>(front_vec.ptr(), 0x00, detail::readField<u32>(actor, 0x200));
+    detail::writeField<u32>(front_vec.ptr(), 0x04, detail::readField<u32>(actor, 0x210));
+    detail::writeField<u32>(front_vec.ptr(), 0x08, detail::readField<u32>(actor, 0x220));
+    botw::abi::call<void>(0x0344a29cu, act_ctx, front_vec.ptr());
+    botw::abi::call<void>(0x0344a2b8u, act_ctx, detail::readGlobal<f32>(0x10082e10u));
+    botw::abi::call<void>(0x0344a2c8u, act_ctx, detail::readGlobal<f32>(0x10082e0cu));
+    botw::abi::call<void>(0x02312f54u, this);
+
+    const void* const as_vel =
+        botw::abi::call<const void*>(0x0370eda4u, detail::readPtr(detail::ptrOf(mActor), 0x394));
+    botw::GuestLocal<sead::Vector3f> move_vel;
+    detail::writeField<u32>(move_vel.ptr(), 0x00, detail::readField<u32>(as_vel, 0x00));
+    detail::writeField<u32>(move_vel.ptr(), 0x04, detail::readField<u32>(as_vel, 0x04));
+    detail::writeField<u32>(move_vel.ptr(), 0x08, detail::readField<u32>(as_vel, 0x08));
+
+    botw::GuestLocal<std::array<be<f32>, 12>> body_mtx;
+    botw::abi::call<void>(0x0344e6a0u, act_ctx, body_mtx.ptr());
+    botw::abi::call<void>(0x03c6fe08u, body_mtx.ptr(), move_vel.ptr(), move_vel.ptr());
+
+    const f32 mult_60 = detail::readGlobal<f32>(0x10082e60u);
+    if (botw::abi::call<u32>(0x02313004u, this, move_vel.ptr()) != 0u) {
+        move_vel->x = detail::readGlobal<f32>(0x10549dd0u);
+        move_vel->y = detail::readGlobal<f32>(0x10549dd4u);
+        move_vel->z = detail::readGlobal<f32>(0x10549dd8u);
+    }
+
+    botw::GuestLocal<sead::Vector3f> vel_out;
+    vel_out->x = static_cast<f32>(move_vel->x) * mult_60;
+    vel_out->y = static_cast<f32>(move_vel->y) * mult_60;
+    vel_out->z = static_cast<f32>(move_vel->z) * mult_60;
+
+    botw::GuestLocal<sead::Vector3f> cur_vel;
+    botw::abi::call<void>(0x0344a890u, act_ctx, cur_vel.ptr());
+    detail::writeField<u32>(vel_out.ptr(), 0x04, detail::readField<u32>(cur_vel.ptr(), 0x04));
+    botw::abi::call<void>(0x0344ae90u, act_ctx, vel_out.ptr());
+
+    botw::GuestLocal<sead::Vector3f> nav_dir;
+    detail::writeField<u32>(nav_dir.ptr(), 0x00, detail::readField<u32>(nav, 0x1fc));
+    detail::writeField<u32>(nav_dir.ptr(), 0x04, detail::readField<u32>(nav, 0x200));
+    detail::writeField<u32>(nav_dir.ptr(), 0x08, detail::readField<u32>(nav, 0x204));
+
+    botw::GuestLocal<sead::Vector3f> cross_out;
+    botw::GuestLocal<be<f32>> angle_out;
+    botw::abi::call<void>(0x037cd9b8u, cross_out.ptr(), angle_out.ptr(), front_vec.ptr(),
+                          nav_dir.ptr(), detail::globalPtr(0x10549de8u));
+
+    const f32 signed_angle = static_cast<f32>(*angle_out) * static_cast<f32>(cross_out->y);
+
+    botw::GuestLocal<sead::Vector3f> cur_ang_vel;
+    botw::abi::call<void>(0x0344e698u, act_ctx, cur_ang_vel.ptr());
+
+    const f32 k_e64 = detail::readGlobal<f32>(0x10082e64u);
+    const f32 k_e68 = detail::readGlobal<f32>(0x10082e68u);
+    const f32 scaled_x = static_cast<f32>(cur_ang_vel->x) * k_e64;
+    const f32 scaled_y = static_cast<f32>(cur_ang_vel->y) * k_e64;
+    const f32 scaled_z = static_cast<f32>(cur_ang_vel->z) * k_e64;
+    const f32 desired_y = std::fmaf(signed_angle - scaled_y, k_e68, scaled_y);
+
+    void* const world_mgr = detail::readGlobalPtr(0x1047c258u);
+    const u32 core_id = botw::abi::call<u32>(0x020077c4u);
+    const u32 slot = detail::readGlobal<u32>(0x1054aba0u + core_id * 4u);
+    const u32 offset = 0x3cu + (slot < 3u ? slot * 4u : 0u);
+    void* const frame_ptr = detail::readPtr(world_mgr, static_cast<s32>(offset));
+    const f32 dt = detail::readField<f32>(frame_ptr, 0);
+
+    const f32 out_y =
+        (std::fabs(desired_y * dt) > std::fabs(signed_angle)) ? (signed_angle / dt) : desired_y;
+
+    botw::GuestLocal<sead::Vector3f> ang_vel_out;
+    ang_vel_out->x = scaled_x * mult_60;
+    ang_vel_out->y = out_y * mult_60;
+    ang_vel_out->z = scaled_z * mult_60;
+    botw::abi::call<void>(0x0344afc8u, act_ctx, ang_vel_out.ptr());
+#endif
+}
+
 void NPCEscape::loadParams_() {
     botw::abi::call<void>(0x03116c8cu, this); // uking::action::RandomMoveAction::loadParams_
     getStaticParam(&mWallHitTime_s, "WallHitTime");
@@ -197,6 +297,7 @@ bool NPCEscape::init_(sead::Heap* heap) {
 
 BOTW_EXPORT(0x02312594, &NPCEscape::init_);
 BOTW_EXPORT(0x02312988, &NPCEscape::enter_);
+BOTW_EXPORT(0x02313250, &NPCEscape::calc_);
 BOTW_EXPORT(0x023136bc, &NPCEscape::loadParams_);
 
 BOTW_EXPORT(0x02312540, &ksys::act::ai::ActionBase::destroyActionDefault);

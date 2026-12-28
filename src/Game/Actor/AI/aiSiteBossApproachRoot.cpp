@@ -36,6 +36,98 @@ inline void setChildVec3DynamicParam(SiteBossApproachRoot* self, void* value_ptr
 
 } // namespace
 
+void SiteBossApproachRoot::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    const u32 neg_one_bits = detail::readGlobal<u32>(0x10154430u);
+    const u32 zero_bits = detail::readGlobal<u32>(0x10154434u);
+    const u32 approach_time_bits = detail::readField<u32>(detail::ptrOf(mApproachTime_s), 0x0);
+
+    detail::writeField<u8>(this, 0x40, 0u);
+    detail::writeField<u32>(this, 0x60, 0u);
+    detail::writeField<u32>(this, 0x5c, 0u);
+    detail::writeField<u32>(this, 0x50, zero_bits);
+    detail::writeField<u32>(this, 0x44, approach_time_bits);
+    detail::writeField<u32>(this, 0x54, zero_bits);
+    detail::writeField<u32>(this, 0x48, approach_time_bits);
+    detail::writeField<u32>(this, 0x4c, neg_one_bits);
+    detail::writeField<u32>(this, 0x58, neg_one_bits);
+
+    for (u32 ray = 0; ray < 5u; ++ray) {
+        const s32 handle_off = static_cast<s32>(0x64u + ray * 4u);
+        void* handle = detail::readPtr(this, handle_off);
+        if (handle != nullptr && botw::abi::call<s32>(0x034cc364u, handle) == 0)
+            botw::abi::call<void>(0x034cc350u, handle);
+        detail::writePtr(this, handle_off, nullptr);
+    }
+
+    for (u32 slot = 0; slot < 15u; ++slot) {
+        std::memcpy(detail::fieldPtr(this, static_cast<s32>(0xb4u + slot * 12u)),
+                    detail::globalPtr(0x10549dd0u), 12);
+    }
+    for (u32 slot = 0; slot < 15u; ++slot)
+        detail::writeField<u32>(this, static_cast<s32>(0x168u + slot * 4u), neg_one_bits);
+
+    void* actor = detail::ptrOf(mActor);
+    botw::GuestLocal<std::array<be<u32>, 3>> actor_pos;
+    std::memcpy(&(*actor_pos)[0], detail::fieldPtr(actor, 0x204), 4);
+    std::memcpy(&(*actor_pos)[1], detail::fieldPtr(actor, 0x214), 4);
+    std::memcpy(&(*actor_pos)[2], detail::fieldPtr(actor, 0x224), 4);
+
+    if (detail::readField<u8>(this, 0x41) != 0u) {
+        for (u32 slot = 0; slot < 5u; ++slot) {
+            std::memcpy(detail::fieldPtr(this, static_cast<s32>(0x78u + slot * 12u)),
+                        actor_pos.ptr(), 12);
+        }
+    }
+    detail::writeField<u8>(this, 0x41, 0u);
+
+    botw::GuestLocal<std::array<be<f32>, 3>> goal_pos;
+    std::memcpy(goal_pos.ptr(), detail::ptrOf(mTargetPos_d), 12);
+
+    const f32 ax = std::bit_cast<f32>(static_cast<u32>((*actor_pos)[0]));
+    const f32 ay = std::bit_cast<f32>(static_cast<u32>((*actor_pos)[1]));
+    const f32 az = std::bit_cast<f32>(static_cast<u32>((*actor_pos)[2]));
+    f32 dx = static_cast<f32>((*goal_pos)[0]) - ax;
+    f32 dy = static_cast<f32>((*goal_pos)[1]) - ay;
+    f32 dz = static_cast<f32>((*goal_pos)[2]) - az;
+    const f32 len_sq = std::fmaf(dz, dz, std::fmaf(dx, dx, dy * dy));
+    const f32 zero_thresh = detail::readGlobal<f32>(0x10154404u);
+    const f32 half = detail::readGlobal<f32>(0x10154378u);
+
+    f32 dist_or_sq = len_sq;
+    if (len_sq > zero_thresh) {
+        const f32 three = detail::readGlobal<f32>(0x10154438u);
+        const f32 inv = siteBossApproachInvSqrt(len_sq, half, three);
+        dx *= inv;
+        dy *= inv;
+        dz *= inv;
+        dist_or_sq = len_sq * inv;
+    }
+
+    const f32 end_dist = detail::readField<f32>(detail::ptrOf(mEndDist_s), 0x0);
+    if (!(dist_or_sq > end_dist)) {
+        const f32 scale = (dist_or_sq - end_dist) * detail::readGlobal<f32>(0x1015443cu);
+        (*goal_pos)[0] = ax + dx * scale;
+        (*goal_pos)[1] = ay + dy * scale;
+        (*goal_pos)[2] = az + dz * scale;
+
+        if (botw::abi::call<u32>(0x02488020u) != 0u &&
+            detail::readField<u8>(detail::ptrOf(mIsMoveSide_d), 0x0) == 0u) {
+            botw::GuestLocal<sead::SafeString> link_key(
+                sead::SafeString::fromGuestAddr(0x10154440u));
+            if (botw::abi::call<u32>(0x02488de4u, actor, link_key.ptr()) != 1u) {
+                if (botw::abi::call<u32>(0x02b67a70u, actor_pos.ptr(), goal_pos.ptr(), 0u, actor,
+                                         nullptr, nullptr, nullptr, half) == 0u) {
+                    setFinished();
+                }
+            }
+        }
+    }
+
+    botw::abi::call<void>(0x028a7344u, this, goal_pos.ptr());
+    std::memcpy(detail::fieldPtr(this, 0x1c4), goal_pos.ptr(), 12);
+}
+
 void SiteBossApproachRoot::calc_() {
     constexpr f32 kHalf = 0.5f;
     constexpr f32 kOne = 1.0f;
@@ -317,6 +409,7 @@ bool SiteBossApproachRoot::checkDerivedRuntimeTypeInfo(
 
 bool SiteBossApproachRoot::isChangeable() const { return true; }
 
+BOTW_EXPORT(0x028a7424, &SiteBossApproachRoot::enter_);
 BOTW_EXPORT(0x028a7d2c, &SiteBossApproachRoot::calc_);
 BOTW_EXPORT(0x028a8b64, &SiteBossApproachRoot::loadParams_);
 

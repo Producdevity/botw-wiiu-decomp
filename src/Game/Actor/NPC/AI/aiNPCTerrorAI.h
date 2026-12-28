@@ -7,6 +7,7 @@ namespace uking::ai {
 
 class NPCTerrorAI : public ksys::act::ai::Ai {
   public:
+    void enter_();
     void loadParams_();
 
   protected:
@@ -19,6 +20,8 @@ class NPCTerrorAI : public ksys::act::ai::Ai {
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<sead::Vector3f> mTargetVel_d{};
     gptr<ksys::act::BaseProcLink> mTerrorEmitter_d{};
+    sead::Vector3f mVec44{};
+    be<u32> mTerrorState{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(NPCTerrorAI, mTerrorEndTime_s, 0x20);
@@ -30,8 +33,10 @@ class NPCTerrorAI : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(NPCTerrorAI, mTargetPos_d, 0x38);
         BOTW_CHECK_OFFSET(NPCTerrorAI, mTargetVel_d, 0x3c);
         BOTW_CHECK_OFFSET(NPCTerrorAI, mTerrorEmitter_d, 0x40);
+        BOTW_CHECK_OFFSET(NPCTerrorAI, mVec44, 0x44);
+        BOTW_CHECK_OFFSET(NPCTerrorAI, mTerrorState, 0x50);
     }
 };
-BOTW_CHECK_SIZE(NPCTerrorAI, 0x44);
+BOTW_CHECK_SIZE(NPCTerrorAI, 0x54);
 
 } // namespace uking::ai

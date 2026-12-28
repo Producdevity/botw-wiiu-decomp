@@ -3,8 +3,11 @@
 
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/Action/actionCommon.h"
 
 namespace uking::ai {
+
+namespace detail = uking::action::detail;
 
 namespace {
 
@@ -215,6 +218,107 @@ void RemainsWaterBulletController::enter_(ksys::act::ai::InlineParamPack* params
         botw::abi::call<void>(0x02865afcu, this);
 }
 
+void RemainsWaterBulletController::calc_() {
+    botw::abi::call<void>(0x028657a0u, this);
+
+    void* info = botw::abi::call<void*>(0x02864fd4u, this);
+    if (info == nullptr)
+        return;
+
+    if (detail::readField<u8>(info, 0x18) != 0u) {
+        botw::abi::call<void>(0x02865c54u, this, -1);
+        detail::writeField<u8>(info, 0x18, 0u);
+        botw::abi::call<void>(0x02865afcu, this);
+        return;
+    }
+
+    u32 state = detail::readField<u32>(this, 0x210);
+    const u32 info_state = detail::readField<u32>(info, 0x1c);
+    if (state != info_state) {
+        botw::abi::call<void>(0x02865c54u, this, -1);
+        state = detail::readField<u32>(info, 0x1c);
+        detail::writeField<u32>(this, 0x210, state);
+    }
+    if (static_cast<s32>(state) < 4)
+        botw::abi::call<void>(0x02865f5cu, this);
+
+    ksys::act::ai::ActionBase* child = vcallGetCurrentChild();
+    if (child->callVirtual<u32>(0x2cu) == 0u && child->callVirtual<u32>(0x24u) == 0u) {
+        if (child->callVirtual<u32>(0x34u) == 0u)
+            return;
+
+        botw::GuestLocal<sead::SafeString> key_9380(sead::SafeString::fromGuestAddr(0x10149380u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, key_9380.ptr()) != 0u) {
+            botw::abi::call<void>(0x0286726cu, this, 0u);
+            return;
+        }
+
+        botw::GuestLocal<sead::SafeString> key_9390(sead::SafeString::fromGuestAddr(0x10149390u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, key_9390.ptr()) == 0u)
+            return;
+
+        const f32 eps = detail::readGlobal<f32>(0x101492e0u);
+        if (detail::readField<f32>(this, 0x24) > eps)
+            botw::abi::call<void>(0x03125264u, detail::fieldPtr(this, 0x20));
+
+        botw::abi::call<void>(0x02866d64u, this);
+
+        const u32 neg_one_bits = detail::readGlobal<u32>(0x101492d8u);
+        if (!(detail::readField<f32>(this, 0x24) > eps)) {
+            const s32 step = detail::readField<s32>(this, 0x214);
+            const bool should_fire =
+                step < 0 || (step == 0 && detail::readField<u8>(info, 0x14) != 0u &&
+                             detail::readField<u8>(info, 0x17) == 0u);
+            if (should_fire && botw::abi::call<u32>(0x028673c4u, this) != 0u) {
+                const u32 sec_bits =
+                    detail::readField<u32>(detail::ptrOf(mSecondBulletTimer_s), 0x0);
+                detail::writeField<u32>(this, 0x2c, neg_one_bits);
+                detail::writeField<u32>(this, 0x24, sec_bits);
+                detail::writeField<u32>(this, 0x28, sec_bits);
+                detail::writeField<s32>(this, 0x214, step + 1);
+            }
+        }
+
+        if (detail::readField<s32>(this, 0x214) == 1 && detail::readField<u32>(this, 0x1dc) == 0u) {
+            detail::writeField<u32>(this, 0x214, 0u);
+            const u32 first_bits = detail::readField<u32>(detail::ptrOf(mFirstBulletTimer_s), 0x0);
+            detail::writeField<u32>(this, 0x2c, neg_one_bits);
+            detail::writeField<u32>(this, 0x24, first_bits);
+            detail::writeField<u32>(this, 0x28, first_bits);
+        }
+
+        if (botw::abi::call<u32>(0x028675a8u, this) == 0u)
+            botw::abi::call<void>(0x02865a98u, this);
+    } else {
+        botw::GuestLocal<sead::SafeString> key_9380(sead::SafeString::fromGuestAddr(0x10149380u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, key_9380.ptr()) != 0u) {
+            if (botw::abi::call<u32>(0x0286726cu, this, 0u) == 0u)
+                botw::abi::call<void>(0x02865afcu, this);
+            return;
+        }
+
+        botw::GuestLocal<sead::SafeString> key_9390(sead::SafeString::fromGuestAddr(0x10149390u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, key_9390.ptr()) != 0u) {
+            botw::abi::call<void>(0x028671bcu, this);
+            return;
+        }
+
+        botw::GuestLocal<sead::SafeString> key_93b0(sead::SafeString::fromGuestAddr(0x101493b0u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, key_93b0.ptr()) != 0u) {
+            botw::abi::call<void>(0x02865a98u, this);
+            return;
+        }
+
+        botw::GuestLocal<sead::SafeString> key_93a0(sead::SafeString::fromGuestAddr(0x101493a0u));
+        if (botw::abi::call<u32>(0x037b82e8u, this, key_93a0.ptr()) != 0u) {
+            botw::abi::call<void>(0x0286726cu, this, 1u);
+            return;
+        }
+
+        botw::abi::call<void>(0x028671bcu, this);
+    }
+}
+
 void RemainsWaterBulletController::leave_() {
     botw::abi::call<void>(0x028650bcu, this, -1);
     botw::abi::call<void>(0x02865c54u, this, -1);
@@ -240,6 +344,7 @@ void RemainsWaterBulletController::loadParams_() {
 BOTW_EXPORT(0x02864cec, &RemainsWaterBulletController::construct);
 BOTW_EXPORT(0x02865268, &RemainsWaterBulletController::init_);
 BOTW_EXPORT(0x02865b60, &RemainsWaterBulletController::enter_);
+BOTW_EXPORT(0x028676b0, &RemainsWaterBulletController::calc_);
 BOTW_EXPORT(0x02867a8c, &RemainsWaterBulletController::leave_);
 BOTW_EXPORT(0x02867ad4, &RemainsWaterBulletController::loadParams_);
 BOTW_EXPORT(0x028684ac, &RemainsWaterBulletController::checkDerivedRuntimeTypeInfo);

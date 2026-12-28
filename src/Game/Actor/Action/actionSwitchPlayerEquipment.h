@@ -9,6 +9,7 @@ class SwitchPlayerEquipment : public ksys::act::ai::Action {
   public:
     static SwitchPlayerEquipment* construct(SwitchPlayerEquipment* self, const InitArg* arg);
 
+    void enter_();
     void calc_();
     bool init_(sead::Heap* heap);
     void leave_();
