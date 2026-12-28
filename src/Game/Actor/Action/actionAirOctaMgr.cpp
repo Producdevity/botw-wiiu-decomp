@@ -65,6 +65,15 @@ void initFixedArrayBuf(void* base, s32 offset, u32 count, u32 elem_size, u32 cto
     detail::writeField<u32>(arr, 0xc, 0u);
 }
 
+struct AirOctaActorRef {
+    be<u8> mFlag0{};
+    BOTW_PAD(0x01, 0x03);
+    gptr<void> mPtr4{};
+    be<u8> mFlag8{};
+    BOTW_PAD(0x09, 0x03);
+};
+BOTW_CHECK_SIZE(AirOctaActorRef, 0x0c);
+
 } // namespace
 
 AirOctaMgr* AirOctaMgr::construct(AirOctaMgr* self, const InitArg* arg) {
@@ -189,9 +198,124 @@ void AirOctaMgr::calc_() {
     botw::abi::call<void>(0x020b9a68u, this);
 }
 
+bool AirOctaMgr::handleMessage_(const ksys::Message& message) {
+    const auto* type_ptr = detail::vcallAt<const be<u32>*>(&message, 0x00, 0x24);
+    const u32 msg_type = static_cast<u32>(*type_ptr);
+
+    if (msg_type == 0x08000006u) {
+        if (detail::readBool(*detail::ptrOf(mReactHorn_m)) &&
+            botw::abi::call<u32>(0x02b33a1cu, detail::fieldPtr(this, 0x48), &message) != 0u &&
+            ((detail::readField<u8>(this, 0x98) >> 2u) & 1u) != 0u) {
+            detail::writeField<u32>(this, 0x278, detail::readField<u32>(this, 0x278) | 1u);
+        }
+        return true;
+    }
+
+    if (msg_type != 0x080000c8u)
+        return false;
+
+    const auto* payload = detail::vcallAt<const be<u32>*>(&message, 0x00, 0x2c);
+    if (payload == nullptr)
+        return true;
+
+    const u32 kind = static_cast<u32>(*payload);
+    if (kind == 0u)
+        return true;
+
+    if (kind == 1u) {
+        s32 remaining = detail::readField<s32>(this, 0xb4) - 1;
+        if (remaining < 0)
+            remaining = 0;
+        detail::writeField<s32>(this, 0xb4, remaining);
+
+        s32 count = detail::readField<s32>(this, 0x34);
+        for (s32 idx = 0; idx < count; count = detail::readField<s32>(this, 0x34), ++idx) {
+            botw::GuestLocal<AirOctaActorRef> ref{};
+            u8* slot = detail::readPtr<u8>(this, 0x38);
+            if (static_cast<u32>(idx) < static_cast<u32>(count))
+                slot += idx * 0x10;
+
+            if (detail::readField<s32>(slot, 0x04) == -1) {
+                botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+                botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+                continue;
+            }
+
+            void* pool = detail::readPtr(slot, 0x00);
+            void* lock = botw::abi::call<void*>(0x0378d87cu, pool);
+            void* obj =
+                botw::abi::call<void*>(0x0378d8dcu, pool, detail::readField<s32>(slot, 0x04),
+                                       detail::readField<u8>(slot, 0x08));
+            u32 ok = 0u;
+            if (obj != nullptr) {
+                const auto* rtti =
+                    sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x1001582cu>::get();
+                if (detail::vcallAt<u32>(obj, 0xe8, 0x0c, rtti) == 0u)
+                    obj = nullptr;
+                ok = botw::abi::call<u32>(0x031f9dc0u, ref.ptr(), obj);
+            }
+            if (lock != nullptr)
+                botw::abi::call<void>(0x030bb69cu, lock);
+
+            if (ok != 0u) {
+                const auto* ref_id = botw::abi::call<const be<u32>*>(0x030e0414u, ref.ptr());
+                const auto* sender_id = detail::vcallAt<const be<u32>*>(&message, 0x00, 0x14);
+                if (static_cast<u32>(ref_id[0]) == static_cast<u32>(sender_id[0]) &&
+                    static_cast<u32>(ref_id[1]) == static_cast<u32>(sender_id[1])) {
+                    u8* match_slot = detail::readPtr<u8>(this, 0x38);
+                    if (static_cast<u32>(idx) < detail::readField<u32>(this, 0x34))
+                        match_slot += idx * 0x10;
+                    detail::writeField<u8>(match_slot, 0x0c, 1u);
+                    botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+
+                    const u32 msg_buf = botw::abi::call<u32>(0x020b7d6cu, this);
+                    detail::writeGuest<u32>(msg_buf, 11u);
+                    detail::writeGuest<u32>(msg_buf + 8u, 1u);
+                    detail::writeGuest<u32>(msg_buf + 12u, detail::readField<u32>(this, 0xb4));
+                    botw::abi::call<void>(0x020b7e0cu, this, detail::globalPtr(msg_buf));
+                    return true;
+                }
+            }
+            botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+        }
+
+        const u32 msg_buf = botw::abi::call<u32>(0x020b7d6cu, this);
+        detail::writeGuest<u32>(msg_buf, 11u);
+        detail::writeGuest<u32>(msg_buf + 8u, 1u);
+        detail::writeGuest<u32>(msg_buf + 12u, detail::readField<u32>(this, 0xb4));
+        botw::abi::call<void>(0x020b7e0cu, this, detail::globalPtr(msg_buf));
+        return true;
+    }
+
+    if (kind < 3u) {
+        const u32 msg_buf = botw::abi::call<u32>(0x020b7d6cu, this);
+        detail::writeGuest<u32>(msg_buf, 3u);
+        botw::abi::call<void>(0x020b7e0cu, this, detail::globalPtr(msg_buf));
+        return true;
+    }
+
+    if (kind == 3u) {
+        const u32 msg_buf = botw::abi::call<u32>(0x020b7d6cu, this);
+        detail::writeGuest<u32>(msg_buf, 4u);
+        botw::abi::call<void>(0x020b7e0cu, this, detail::globalPtr(msg_buf));
+
+        if (botw::abi::call<u32>(0x020b9700u, this) != 0u &&
+            ((detail::readField<u32>(this, 0x278) >> 7u) & 1u) != 1u) {
+            const u32 msg2_buf = botw::abi::call<u32>(0x020b9674u, this);
+            detail::writeGuest<u32>(msg2_buf, 1u);
+            detail::writeGuest<u8>(msg2_buf + 8u, 0u);
+            detail::writeGuest<u32>(msg2_buf + 4u, 4u);
+            botw::abi::call<void>(0x020b97bcu, this, detail::globalPtr(msg2_buf));
+            detail::writeField<u32>(this, 0x278, detail::readField<u32>(this, 0x278) | 0x80u);
+        }
+    }
+    return true;
+}
+
 BOTW_EXPORT(0x020b7594, &AirOctaMgr::construct);
 BOTW_EXPORT(0x020b7c68, &AirOctaMgr::init_);
 BOTW_EXPORT(0x020b9c84, &AirOctaMgr::calc_);
+BOTW_EXPORT(0x020b9dd4, &AirOctaMgr::handleMessage_);
 BOTW_EXPORT(0x020ba380, &AirOctaMgr::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x020b9cdc, &AirOctaMgr::leave_);
 BOTW_EXPORT(0x020b9ce0, &AirOctaMgr::loadParams_);

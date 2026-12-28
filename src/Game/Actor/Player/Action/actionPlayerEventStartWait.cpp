@@ -8,11 +8,18 @@ namespace uking::action {
 namespace {
 
 struct EventStartWaitPlayerView {
-    BOTW_PAD(0x00, 0x388);
+    BOTW_PAD(0x00, 0xfc);
+    be<u32> mFieldFc{};
+    BOTW_PAD(0x100, 0x288);
     gptr<void> mSub388{};
     BOTW_PAD(0x38c, 0x08);
     gptr<void> mSub394{};
-    BOTW_PAD(0x398, 0x8dc - 0x398);
+    BOTW_PAD(0x398, 0x164);
+    gptr<be<u32>> mPtr4fc{};
+    BOTW_PAD(0x500, 0x398);
+    u8 mLock898[0x3c]{};
+    be<u32> mFlags8d4{};
+    BOTW_PAD(0x8d8, 0x04);
     be<u32> mFlags8dc{};
     be<u32> mFlags8e0{};
     be<u32> mFlags8e4{};
@@ -28,8 +35,12 @@ struct EventStartWaitPlayerView {
     be<f32> mSpeed1ae4{};
     be<f32> mSpeed1ae8{};
 };
+BOTW_CHECK_OFFSET(EventStartWaitPlayerView, mFieldFc, 0xfc);
 BOTW_CHECK_OFFSET(EventStartWaitPlayerView, mSub388, 0x388);
 BOTW_CHECK_OFFSET(EventStartWaitPlayerView, mSub394, 0x394);
+BOTW_CHECK_OFFSET(EventStartWaitPlayerView, mPtr4fc, 0x4fc);
+BOTW_CHECK_OFFSET(EventStartWaitPlayerView, mLock898, 0x898);
+BOTW_CHECK_OFFSET(EventStartWaitPlayerView, mFlags8d4, 0x8d4);
 BOTW_CHECK_OFFSET(EventStartWaitPlayerView, mFlags8dc, 0x8dc);
 BOTW_CHECK_OFFSET(EventStartWaitPlayerView, mFlag12a8, 0x12a8);
 BOTW_CHECK_OFFSET(EventStartWaitPlayerView, mField16dc, 0x16dc);
@@ -44,9 +55,12 @@ struct EventStartWaitSubView {
 BOTW_CHECK_OFFSET(EventStartWaitSubView, mFlags, 0x278);
 
 struct EventStartWaitEnvMgrView {
-    BOTW_PAD(0x00, 0x175d0);
+    BOTW_PAD(0x00, 0x175b0);
+    be<u32> mField175b0{};
+    BOTW_PAD(0x175b4, 0x1c);
     be<u32> mFlags{};
 };
+BOTW_CHECK_OFFSET(EventStartWaitEnvMgrView, mField175b0, 0x175b0);
 BOTW_CHECK_OFFSET(EventStartWaitEnvMgrView, mFlags, 0x175d0);
 
 bool safeStringsEqual(const sead::SafeString* lhs, const sead::SafeString* rhs) {
@@ -138,6 +152,70 @@ void PlayerEventStartWait::enter_(ksys::act::ai::InlineParamPack* params) {
     env->mFlags = static_cast<u32>(env->mFlags) | 1u;
 }
 
+void PlayerEventStartWait::calc_() {
+    auto* player = reinterpret_cast<EventStartWaitPlayerView*>(detail::ptrOf(mActor));
+    botw::abi::call<void>(0x030bb668u, player->mLock898);
+    player->mFlags8d4 = static_cast<u32>(player->mFlags8d4) | 0x4000u;
+    botw::abi::call<void>(0x030bb69cu, player->mLock898);
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+
+    player = reinterpret_cast<EventStartWaitPlayerView*>(detail::ptrOf(mActor));
+    const f32 blend = detail::readGlobal<f32>(0x101ce8ccu);
+    const auto is_state_active = [](const EventStartWaitPlayerView* view) {
+        if (static_cast<u32>(view->mFieldFc) != 0u)
+            return true;
+        const auto* ptr_4fc = detail::ptrOf(view->mPtr4fc);
+        return ptr_4fc != nullptr && ((static_cast<u32>(*ptr_4fc) >> 17) & 1u) != 0u;
+    };
+
+    if (is_state_active(player)) {
+        botw::GuestLocal<sead::SafeString> target_as(
+            reinterpret_cast<const char*>(detail::globalPtr(0x101ce92cu)));
+        const auto* cur_as = botw::abi::call<const sead::SafeString*>(
+            0x0370e458u, detail::ptrOf(player->mSub394), 0u, 0u);
+        if (!safeStringsEqual(cur_as, target_as.ptr()) &&
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x58c) == 0u &&
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x63c) == 0u) {
+            botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor),
+                                  detail::globalPtr(0x101ce92cu), 1u, blend);
+        }
+        player = reinterpret_cast<EventStartWaitPlayerView*>(detail::ptrOf(mActor));
+    }
+
+    botw::GuestLocal<sead::SafeString> target_as2(
+        reinterpret_cast<const char*>(detail::globalPtr(0x101ce938u)));
+    const auto* cur_as2 = botw::abi::call<const sead::SafeString*>(
+        0x0370e458u, detail::ptrOf(player->mSub394), 0u, 0u);
+    if (safeStringsEqual(cur_as2, target_as2.ptr()) &&
+        botw::abi::call<u32>(0x02d8f970u, detail::ptrOf(mActor)) == 0u) {
+        const u32 as_addr = (detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x63c) != 0u)
+                                ? 0x101ce920u
+                                : 0x101ce918u;
+        botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), detail::globalPtr(as_addr), 1u,
+                              blend);
+    }
+
+    f32 timer = static_cast<f32>(mElapsedTimer);
+    if (!(timer < detail::readGlobal<f32>(0x101ce910u))) {
+        const auto* env = detail::readGlobalPtr<EventStartWaitEnvMgrView>(0x1046d3acu);
+        if (static_cast<u32>(env->mField175b0) != 0u) {
+            setFailed();
+            mChangeable = 1;
+            timer = static_cast<f32>(mElapsedTimer);
+        }
+    }
+    mElapsedTimer = timer + detail::readGlobal<f32>(0x101ce914u);
+
+    player = reinterpret_cast<EventStartWaitPlayerView*>(detail::ptrOf(mActor));
+    if (static_cast<u8>(player->mFlag12a8) == 0u) {
+        if (is_state_active(player))
+            player->mFlag12a8 = 1;
+    } else if (!is_state_active(player)) {
+        setFailed();
+        mChangeable = 1;
+    }
+}
+
 void PlayerEventStartWait::leave_() {
     auto* player = reinterpret_cast<EventStartWaitPlayerView*>(detail::ptrOf(mActor));
     if (detail::vcallAt<u32>(player, 0xe8, 0x63c) != 0) {
@@ -171,6 +249,7 @@ bool PlayerEventStartWait::isChangeable() const {
 }
 
 BOTW_EXPORT(0x02c8b830, &PlayerEventStartWait::enter_);
+BOTW_EXPORT(0x02c8bbf4, &PlayerEventStartWait::calc_);
 BOTW_EXPORT(0x02c8bf70, &PlayerEventStartWait::leave_);
 BOTW_EXPORT(0x02c8cc20, &PlayerEventStartWait::isChangeable);
 BOTW_EXPORT(0x02c8ca8c, &PlayerEventStartWait::checkDerivedRuntimeTypeInfo);

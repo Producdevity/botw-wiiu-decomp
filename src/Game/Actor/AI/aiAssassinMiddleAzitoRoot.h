@@ -9,6 +9,7 @@ class AssassinMiddleAzitoRoot : public ksys::act::ai::Ai {
   public:
     static AssassinMiddleAzitoRoot* construct(AssassinMiddleAzitoRoot* self, const InitArg* arg);
     void loadParams_();
+    bool handleMessage_(const ksys::Message& msg);
 
   protected:
     u8 mStatePad[0x2b8]{};

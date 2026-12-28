@@ -10,14 +10,23 @@ namespace {
 struct JumpPlayerView {
     BOTW_PAD(0x00, 0x394);
     gptr<void> mSub394{};
-    BOTW_PAD(0x398, 0x840 - 0x398);
+    BOTW_PAD(0x398, 0x83c - 0x398);
+    be<u32> mFlags83c{};
     be<u32> mFlags840{};
     BOTW_PAD(0x844, 0x8dc - 0x844);
     be<u32> mFlags8dc{};
     be<u32> mFlags8e0{};
     be<u32> mFlags8e4{};
     be<u32> mFlags8e8{};
-    BOTW_PAD(0x8ec, 0x12a8 - 0x8ec);
+    BOTW_PAD(0x8ec, 0x901 - 0x8ec);
+    u8 mFlag901{};
+    BOTW_PAD(0x902, 0x123c - 0x902);
+    be<f32> mField123c{};
+    BOTW_PAD(0x1240, 0x14);
+    be<f32> mField1254{};
+    BOTW_PAD(0x1258, 0x40);
+    gptr<void> mMotion1298{};
+    BOTW_PAD(0x129c, 0x0c);
     be<u8> mFlag12a8{};
     be<u8> mFlag12a9{};
     be<u8> mFlag12aa{};
@@ -38,8 +47,13 @@ struct JumpPlayerView {
     be<f32> mField1ac4{};
 };
 BOTW_CHECK_OFFSET(JumpPlayerView, mSub394, 0x394);
+BOTW_CHECK_OFFSET(JumpPlayerView, mFlags83c, 0x83c);
 BOTW_CHECK_OFFSET(JumpPlayerView, mFlags840, 0x840);
 BOTW_CHECK_OFFSET(JumpPlayerView, mFlags8dc, 0x8dc);
+BOTW_CHECK_OFFSET(JumpPlayerView, mFlag901, 0x901);
+BOTW_CHECK_OFFSET(JumpPlayerView, mField123c, 0x123c);
+BOTW_CHECK_OFFSET(JumpPlayerView, mField1254, 0x1254);
+BOTW_CHECK_OFFSET(JumpPlayerView, mMotion1298, 0x1298);
 BOTW_CHECK_OFFSET(JumpPlayerView, mFlag12a8, 0x12a8);
 BOTW_CHECK_OFFSET(JumpPlayerView, mMoveDir, 0x1694);
 BOTW_CHECK_OFFSET(JumpPlayerView, mAngle16a0, 0x16a0);
@@ -142,6 +156,86 @@ void PlayerJump::enter_(ksys::act::ai::InlineParamPack* params) {
     player->mTimer18f0 = t;
 }
 
+void PlayerJump::calc_() {
+    auto* player = reinterpret_cast<JumpPlayerView*>(detail::ptrOf(mActor));
+    const f32 rate = ((static_cast<u32>(player->mFlags83c) >> 13) & 1u) != 0u
+                         ? detail::vcallAt<f32>(player, 0xe8, 0x96c)
+                         : detail::readGlobal<f32>(0x101d1de0u);
+
+    {
+        botw::GuestLocal<sead::SafeString> str1(botw::global_at<sead::SafeString, 0x101d1d60u>());
+        botw::abi::call<void>(0x0370e720u, detail::ptrOf(player->mSub394), 0u, 0u, str1.ptr(),
+                              rate);
+    }
+    {
+        botw::GuestLocal<sead::SafeString> str2(botw::global_at<sead::SafeString, 0x101d1d60u>());
+        botw::abi::call<void>(0x0370e720u, detail::ptrOf(player->mSub394), 1u, 0u, str2.ptr(),
+                              rate);
+    }
+
+    player = reinterpret_cast<JumpPlayerView*>(detail::ptrOf(mActor));
+    if (botw::abi::call<u32>(0x02de4280u, detail::ptrOf(player->mMotion1298), 2u) == 0u)
+        player->mFlag12aa = 0;
+
+    botw::abi::call<void>(0x02d88658u, detail::ptrOf(mActor));
+    botw::abi::call<void>(0x02da383cu, detail::ptrOf(mActor));
+
+    player = reinterpret_cast<JumpPlayerView*>(detail::ptrOf(mActor));
+    if (((static_cast<u32>(player->mFlags840) >> 8) & 1u) != 0u && player->mFlag901 == 0u)
+        botw::abi::call<void>(0x02d9cfecu, player);
+
+    player = reinterpret_cast<JumpPlayerView*>(detail::ptrOf(mActor));
+    if (detail::vcallAt<u32>(player, 0xe8, 0x59c) != 0u) {
+        botw::abi::call<void>(0x02d8ba7cu, detail::ptrOf(mActor), 0u);
+        if (botw::abi::call<u32>(0x02d8a680u, detail::ptrOf(mActor)) != 0u)
+            botw::abi::call<void>(0x02d9cfecu, detail::ptrOf(mActor));
+    }
+
+    botw::abi::call<void>(0x02ca1890u, this);
+
+    player = reinterpret_cast<JumpPlayerView*>(detail::ptrOf(mActor));
+    if (static_cast<u8>(player->mFlag12a8) == 0u) {
+        player->mFlag12a8 = 1;
+    } else if (botw::abi::call<u32>(0x02de42bcu, detail::ptrOf(player->mMotion1298), 0x13u) != 0u) {
+        player = reinterpret_cast<JumpPlayerView*>(detail::ptrOf(mActor));
+        player->mFlags83c = static_cast<u32>(player->mFlags83c) | 0x00400000u;
+    }
+
+    player = reinterpret_cast<JumpPlayerView*>(detail::ptrOf(mActor));
+    if (detail::vcallAt<u32>(player, 0xe8, 0xb3c) != 0u ||
+        detail::vcallAt<u32>(player, 0xe8, 0x59c) == 0u ||
+        ((static_cast<u32>(player->mFlags83c) >> 30) & 1u) != 0u) {
+        player = reinterpret_cast<JumpPlayerView*>(detail::ptrOf(mActor));
+        if ((((static_cast<u32>(player->mFlags840) >> 8) & 1u) == 0u || player->mFlag901 != 0u) &&
+            static_cast<u8>(player->mFlag12a9) != 0u) {
+            botw::abi::call<void>(
+                0x02d686d8u, player, &player->mMoveDir, detail::readGlobal<u32>(0x101e41dcu),
+                detail::readGlobal<u32>(0x101e41e0u), detail::readGlobal<f32>(0x101e41d8u));
+        }
+    }
+
+    botw::abi::call<void>(0x037924b4u, detail::fieldPtr(detail::ptrOf(mActor), 0x1314));
+
+    player = reinterpret_cast<JumpPlayerView*>(detail::ptrOf(mActor));
+    if (static_cast<u8>(player->mFlag12ab) != 0u) {
+        botw::abi::call<void>(0x02d90a54u, player, 0u, static_cast<f32>(*mEnergyDashJump_s));
+    }
+
+    player = reinterpret_cast<JumpPlayerView*>(detail::ptrOf(mActor));
+    if (player->mFlag901 != 0u && botw::abi::call<u32>(0x0378af4cu, player) != 0u) {
+        if (void* body = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor))) {
+            const void* member = botw::abi::call<const void*>(0x0344e850u, body);
+            if (detail::readField<f32>(member, 4) < detail::readGlobal<f32>(0x101d1dbcu)) {
+                player = reinterpret_cast<JumpPlayerView*>(detail::ptrOf(mActor));
+                if (static_cast<f32>(player->mField123c) > static_cast<f32>(player->mField1254))
+                    detail::vcallAt<void>(player, 0xe8, 0x724, 0u);
+            }
+        }
+    }
+
+    botw::abi::call<void>(0x02d6b514u, detail::ptrOf(mActor));
+}
+
 void PlayerJump::loadParams_() {
     getStaticParam(&mJumpHeight_s, "JumpHeight");
     getStaticParam(&mJumpHeightAddByAngle_s, "JumpHeightAddByAngle");
@@ -188,6 +282,7 @@ void PlayerJump::leave_() {
 
 BOTW_EXPORT(0x02ca181c, &PlayerJump::isFinished);
 BOTW_EXPORT(0x02ca1cc8, &PlayerJump::enter_);
+BOTW_EXPORT(0x02ca2098, &PlayerJump::calc_);
 BOTW_EXPORT(0x02ca2408, &PlayerJump::leave_);
 BOTW_EXPORT(0x02ca242c, &PlayerJump::loadParams_);
 

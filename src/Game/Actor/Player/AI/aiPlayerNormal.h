@@ -12,6 +12,7 @@ class PlayerNormal : public ksys::act::ai::Ai {
     bool init_(sead::Heap* heap);
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message* message);
 
   protected:
     u8 mStatePad[0x28]{};

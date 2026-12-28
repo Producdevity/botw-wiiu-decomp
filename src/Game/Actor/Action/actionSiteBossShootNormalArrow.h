@@ -9,6 +9,7 @@ class SiteBossShootNormalArrow : public ksys::act::ai::Action {
   public:
     bool isFinished() const;
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
@@ -31,6 +32,7 @@ class SiteBossShootNormalArrow : public ksys::act::ai::Action {
     gptr<sead::Vector3f> mTargetPos_d{};
     gptr<ksys::act::BaseProcLink> mIgniteActor_d{};
     gptr<gptr<ksys::act::BaseProcHandle>> mArrowHandle_d{};
+    BOTW_PAD(0x58, 0x34);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(SiteBossShootNormalArrow, mInitSpeed_s, 0x10);
@@ -51,6 +53,6 @@ class SiteBossShootNormalArrow : public ksys::act::ai::Action {
         BOTW_CHECK_OFFSET(SiteBossShootNormalArrow, mArrowHandle_d, 0x54);
     }
 };
-BOTW_CHECK_SIZE(SiteBossShootNormalArrow, 0x58);
+BOTW_CHECK_SIZE(SiteBossShootNormalArrow, 0x8c);
 
 } // namespace uking::action

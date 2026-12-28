@@ -10,6 +10,7 @@ class StalEnemyRoot : public ksys::act::ai::Ai {
     static StalEnemyRoot* construct(StalEnemyRoot* self, const InitArg* arg);
     bool init_(sead::Heap* heap);
     void loadParams_();
+    void calc_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

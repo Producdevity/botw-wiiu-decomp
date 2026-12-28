@@ -13,6 +13,7 @@ class NPCTravel : public ksys::act::ai::Ai {
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
+    void calc_();
 
     bool hasPreDeleteCb();
 

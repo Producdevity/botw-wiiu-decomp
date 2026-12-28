@@ -9,6 +9,7 @@ class Arrow : public ksys::act::ai::Ai {
   public:
     static Arrow* construct(Arrow* self, const InitArg* arg);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

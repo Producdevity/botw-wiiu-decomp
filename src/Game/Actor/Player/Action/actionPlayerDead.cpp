@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerDead.h"
 
+#include <array>
 #include <bit>
 #include <cmath>
 #include <cstring>
@@ -177,21 +178,165 @@ void applyDeadBodyMode(void* actor, const be<f32>* ragdoll_time_ptr, DeadBodyVie
     botw::abi::call<void>(0x0344ba94u, body, mode.ptr());
 }
 
-void releaseDeadEffect(DeadPlayerView* player) {
-    auto* eff = reinterpret_cast<DeadEffectNode*>(detail::ptrOf(player->mEffectHandle));
-    if (eff == nullptr || static_cast<u32>(eff->mGen) != static_cast<u32>(player->mEffectGen))
+void releaseDeadEffectAt(void* player, s32 handle_offset) {
+    auto* eff = detail::readPtr<DeadEffectNode>(player, handle_offset);
+    const u32 gen = detail::readField<u32>(player, handle_offset + 4);
+    if (eff == nullptr || static_cast<u32>(eff->mGen) != gen)
         return;
     void* emitter = detail::ptrOf(eff->mEmitter);
     const void* fmt = detail::globalPtr(0x101cbc98u);
     botw::abi::call<void>(0x03b9f470u, emitter, fmt,
                           static_cast<u32>(*detail::ptrOf(eff->mIndexPtr)));
-    auto* eff2 = reinterpret_cast<DeadEffectNode*>(detail::ptrOf(player->mEffectHandle));
+    auto* eff2 = detail::readPtr<DeadEffectNode>(player, handle_offset);
     botw::abi::call<void>(0x03ba12a8u, emitter, eff2, fmt,
                           static_cast<u32>(*detail::ptrOf(eff2->mIndexPtr)));
-    botw::abi::call<void>(0x03b95ad8u, detail::ptrOf(player->mEffectHandle), -1);
+    botw::abi::call<void>(0x03b95ad8u, detail::readPtr(player, handle_offset), -1);
 }
 
+bool deadCurAsMatches(void* player, u32 str_addr) {
+    const void* cur_as =
+        botw::abi::call<const void*>(0x0370e458u, detail::readPtr(player, 0x394), 0u, 0u);
+    botw::GuestLocal<DeadSafeString> expected{};
+    expected->mStrPtr = str_addr;
+    expected->mVtable = kSafeStringVtable;
+    return deadSafeStringsEqual(cur_as, expected.ptr());
+}
+
+void releaseDeadEffect(DeadPlayerView* player) { releaseDeadEffectAt(player, 0x1d6c); }
+
 } // namespace
+
+void PlayerDead::enter_(ksys::act::ai::InlineParamPack* params) {
+    void* player = detail::ptrOf(mActor);
+    const u32 flag_5d4 = detail::vcallAt<u32>(player, 0xe8, 0x5d4);
+
+    player = detail::ptrOf(mActor);
+    const u32 bit_8e4 = (detail::readField<u32>(player, 0x8e4) >> 1) & 1u;
+    const u32 flag_5e4 = detail::vcallAt<u32>(player, 0xe8, 0x5e4);
+
+    player = detail::ptrOf(mActor);
+    const u8 mode_4 = static_cast<u8>(detail::vcallAt<u32>(player, 0xe8, 0x4bc, 4u) & 0xffu);
+    detail::writeField<u8>(player, 0x12aa, mode_4);
+
+    botw::abi::call<void>(0x02c64378u, this, params);
+
+    player = detail::ptrOf(mActor);
+    detail::writeField<u32>(player, 0x8dc, detail::readField<u32>(player, 0x8dc) | 0x80000000u);
+    player = detail::ptrOf(mActor);
+    detail::writeField<u32>(player, 0x8e0, detail::readField<u32>(player, 0x8e0) | 0x00000100u);
+    if (flag_5e4 != 0u) {
+        player = detail::ptrOf(mActor);
+        detail::writeField<u32>(player, 0x8dc, detail::readField<u32>(player, 0x8dc) | 0x00000400u);
+    }
+
+    auto* body = botw::abi::call<DeadBodyView*>(0x037966a8u, detail::ptrOf(mActor));
+    const u32 flag_2148 = botw::abi::call<u32>(0x02d82148u, detail::ptrOf(mActor));
+    const u32 f_zero_bits = detail::readGlobal<u32>(0x101cbe90u);
+    const void* zero_vec = detail::globalPtr(kVec3ZeroAddr);
+
+    if (flag_2148 != 0u) {
+        player = detail::ptrOf(mActor);
+        detail::writeField<u32>(player, 0x1ae8, f_zero_bits);
+        detail::writeField<u32>(player, 0x1ae4, f_zero_bits);
+        if (body != nullptr)
+            botw::abi::call<void>(0x0344ae90u, body, zero_vec);
+    }
+    if (body != nullptr) {
+        const f32 scale = detail::readGlobal<f32>(0x101cbe94u);
+        botw::GuestLocal<DeadVec3f> scaled_zero{};
+        scaled_zero->x = detail::readField<f32>(zero_vec, 0x00) * scale;
+        scaled_zero->y = detail::readField<f32>(zero_vec, 0x04) * scale;
+        scaled_zero->z = detail::readField<f32>(zero_vec, 0x08) * scale;
+        botw::abi::call<void>(0x0344f600u, body, scaled_zero.ptr());
+    }
+
+    player = detail::ptrOf(mActor);
+    detail::writeField<u8>(player, 0x12a9, 0u);
+    player = detail::ptrOf(mActor);
+    detail::writeField<u8>(player, 0x12ab, 0u);
+
+    botw::GuestLocal<DeadVec3f> offset_vec{};
+    writeVec3Raw(offset_vec.ptr(), f_zero_bits, detail::readGlobal<u32>(0x101cbe98u), f_zero_bits);
+    botw::abi::call<void>(0x02d68cecu, detail::ptrOf(mActor), offset_vec.ptr(),
+                          detail::readGlobal<f32>(0x101cbe9cu));
+
+    releaseDeadEffectAt(detail::ptrOf(mActor), 0x1d44);
+
+    const u16 actor_kind =
+        static_cast<u16>(botw::abi::call<u32>(0x02b72c30u, detail::ptrOf(mActor)) & 0xffffu);
+    if (actor_kind == 0xbu && detail::readField<s32>(detail::ptrOf(mActor), 0x908) == 0) {
+        botw::abi::call<void>(0x0359baa8u, detail::ptrOf(mActor), detail::globalPtr(0x101cbea4u),
+                              0u);
+    }
+
+    if (!deadCurAsMatches(detail::ptrOf(mActor), 0x101cbed8u)) {
+        const bool is_special =
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x4bc, 3u) != 0u ||
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x4bc, 4u) != 0u ||
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x5e4) != 0u ||
+            (botw::abi::call<u32>(0x02d82148u, detail::ptrOf(mActor)) != 0u &&
+             (flag_5d4 | bit_8e4) != 0u) ||
+            detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x58c) != 0u;
+        if (is_special) {
+            if (detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x6ec) != 0u) {
+                if (detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x4bc, 3u) != 0u ||
+                    detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x4bc, 4u) != 0u) {
+                    detail::writeField<u8>(detail::ptrOf(mActor), 0x12ab, 1u);
+                    return;
+                }
+                const u32 cam_fn = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x6f4) != 0u
+                                       ? 0x0335d2e0u
+                                       : 0x0335d288u;
+                void* cam = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x83c);
+                botw::abi::call<void>(cam_fn, cam, 1u);
+                return;
+            }
+            void* cam = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x83c);
+            botw::abi::call<void>(0x0335d288u, cam, 0u);
+            return;
+        }
+    }
+
+    const f32 blend_time = detail::readGlobal<f32>(0x101cbea0u);
+    if (actor_kind == 0xbu && detail::readField<s32>(detail::ptrOf(mActor), 0x908) == 0) {
+        static constexpr std::array<u32, 5> kMountedAsNames = {
+            0x101cbeb4u, 0x101cbee8u, 0x101cbef8u, 0x101cbeccu, 0x101cbf08u,
+        };
+        for (u32 str_addr : kMountedAsNames) {
+            if (deadCurAsMatches(detail::ptrOf(mActor), str_addr)) {
+                botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor),
+                                      detail::globalPtr(0x101cbeacu), 1u, blend_time);
+                return;
+            }
+        }
+        return;
+    }
+
+    void* cam = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x83c);
+    if (((detail::readField<u32>(cam, 0xb0) >> 9) & 1u) != 0u)
+        return;
+
+    if (detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x6ec) == 0u) {
+        void* cam_dst = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x83c);
+        const f32 ragdoll_time = static_cast<f32>(*detail::ptrOf(mRagdollChangeTime_s));
+        botw::abi::call<void>(0x0335d338u, cam_dst, 1u, 0u, ragdoll_time);
+    } else if (detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0x6f4) == 0u) {
+        void* cam_dst = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x83c);
+        const f32 ragdoll_time = static_cast<f32>(*detail::ptrOf(mRagdollChangeTime_s));
+        botw::abi::call<void>(0x0335d338u, cam_dst, 1u, 1u, ragdoll_time);
+    } else {
+        void* cam_dst = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x83c);
+        const f32 ragdoll_time = static_cast<f32>(*detail::ptrOf(mRagdollChangeTime_s));
+        botw::abi::call<void>(0x0335d3dcu, cam_dst, 1u, ragdoll_time);
+    }
+
+    if (body != nullptr) {
+        botw::GuestLocal<be<u32>> mode(0u);
+        botw::abi::call<void>(0x0344ba94u, body, mode.ptr());
+    }
+    botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), detail::globalPtr(0x101cbec0u), 1u,
+                          blend_time);
+}
 
 void PlayerDead::calc_() {
     auto* body = botw::abi::call<DeadBodyView*>(0x037966a8u, detail::ptrOf(mActor));
@@ -544,6 +689,7 @@ bool PlayerDead::isChangeable() const {
     return (val_1) != 0;
 }
 
+BOTW_EXPORT(0x02c78304, &PlayerDead::enter_);
 BOTW_EXPORT(0x02c78d08, &PlayerDead::calc_);
 BOTW_EXPORT(0x02c79c38, &PlayerDead::leave_);
 BOTW_EXPORT(0x02c7ab28, &PlayerDead::isChangeable);

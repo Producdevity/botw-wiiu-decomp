@@ -77,7 +77,126 @@ void applyPickedWeapon(void* actor, void* player, u32 slot_fn, u32 msg_str_addr,
     botw::abi::call<void>(0x0200816cu, actor, equip_flag);
 }
 
+bool safeStringsEqual(const sead::SafeString* lhs, const sead::SafeString* rhs) {
+    detail::vcallAt<void>(lhs, 0x04, 0x1c);
+    detail::vcallAt<void>(lhs, 0x04, 0x1c);
+    const char* a = detail::ptrOf(lhs->mStringTop);
+    detail::vcallAt<void>(rhs, 0x04, 0x1c);
+    const char* b = detail::ptrOf(rhs->mStringTop);
+    if (a == b)
+        return true;
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    for (u32 i = 0; i < 0x80001u; ++i) {
+        const u8 ca = static_cast<u8>(a[i]);
+        const u8 cb = static_cast<u8>(b[i]);
+        if (ca != cb)
+            return false;
+        if (ca == nul)
+            return true;
+    }
+    return false;
+}
+
 } // namespace
+
+void PlayerPickUp::enter_(ksys::act::ai::InlineParamPack* params) {
+    botw::abi::call<void>(0x02c64378u, this, params);
+
+    void* player = detail::ptrOf(mActor);
+    detail::writeField<u32>(player, 0x8dc, detail::readField<u32>(player, 0x8dc) | 1u);
+    player = detail::ptrOf(mActor);
+    detail::writeField<u32>(player, 0x8dc, detail::readField<u32>(player, 0x8dc) | 0x20u);
+
+    const f32 blend = detail::readGlobal<f32>(0x101d52d8u);
+    botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), detail::globalPtr(0x101d52e0u), 1u,
+                          blend);
+
+    const u32 init_timer_bits = detail::readGlobal<u32>(0x101d52dcu);
+    player = detail::ptrOf(mActor);
+    detail::writeField<u32>(player, 0x1ae4, init_timer_bits);
+    detail::writeField<u32>(player, 0x1ae8, init_timer_bits);
+    detail::writeField<u8>(detail::ptrOf(mActor), 0x12a8, 0u);
+
+    botw::GuestLocal<PickUpActorLinkData> link{};
+    botw::abi::call<void>(0x0378dca0u, link.ptr());
+    if (botw::abi::call<u32>(0x03172c48u, detail::readGlobalPtr(0x1046ce48u), link.ptr()) == 0u ||
+        botw::abi::call<u32>(0x033976b4u, link.ptr()) == 0u) {
+        botw::abi::call<void>(0x0378da14u, link.ptr());
+        return;
+    }
+
+    botw::GuestLocal<PickUpActorLinkLocal> ref{};
+    ref->acquired = 0u;
+    ref->actor = 0u;
+    ref->flag = 0u;
+
+    if (static_cast<s32>(link->handleId) == -1) {
+        botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+    } else {
+        void* mgr = detail::ptrOf(link->mgr);
+        void* lock = botw::abi::call<void*>(0x0378d87cu, mgr);
+        void* target = botw::abi::call<void*>(0x0378d8dcu, mgr, static_cast<s32>(link->handleId),
+                                              static_cast<u32>(link->handleFlag));
+        if (target != nullptr) {
+            const auto* actor_type = PickUpActorTypeNode::get();
+            if (detail::vcallAt<u32>(target, 0xe8, 0x0c, actor_type) == 0u)
+                target = nullptr;
+            botw::abi::call<void>(0x031f9dc0u, ref.ptr(), target);
+        }
+        if (lock != nullptr)
+            botw::abi::call<void>(0x030bb69cu, lock);
+    }
+
+    void* item_sub = botw::abi::call<void*>(0x030e0578u, ref.ptr());
+    if (botw::abi::call<u32>(0x02e1d56cu, item_sub, 0u) == 0u) {
+        detail::writeField<u8>(detail::ptrOf(mActor), 0x12a8, 1u);
+        botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+        botw::abi::call<void>(0x0378da14u, link.ptr());
+        return;
+    }
+
+    const u32 item_kind = botw::abi::call<u32>(0x024b3850u, ref.ptr());
+    player = detail::ptrOf(mActor);
+    const s32 state_914 = detail::readField<s32>(player, 0x914);
+    const u32 flags_83c = detail::readField<u32>(player, 0x83c);
+    if (state_914 == 0 && ((flags_83c >> 3) & 1u) != 0u) {
+        if (item_kind == 4u) {
+            botw::abi::call<void>(0x02d4aa38u, player);
+            botw::abi::call<void>(0x02d4b6bcu, detail::ptrOf(mActor),
+                                  detail::globalPtr(0x101d52e8u), blend);
+        } else if (item_kind != 0u) {
+            botw::abi::call<void>(0x02d4a908u, player);
+            botw::abi::call<void>(0x02d4b6bcu, detail::ptrOf(mActor),
+                                  detail::globalPtr(0x101d52f8u), blend);
+        } else {
+            botw::abi::call<void>(0x02d4abbcu, player);
+            botw::abi::call<void>(0x02d4b6bcu, detail::ptrOf(mActor),
+                                  detail::globalPtr(0x101d5308u), blend);
+        }
+    } else {
+        const auto* rune_name = botw::abi::call<const sead::SafeString*>(0x02d331b4u, player, 1u);
+        if (safeStringsEqual(detail::fieldPtr<const sead::SafeString>(player, 0x91c), rune_name)) {
+            player = detail::ptrOf(mActor);
+            if (!(detail::readField<s32>(player, 0x914) == 0 && item_kind == 4u)) {
+                botw::abi::call<void>(0x02d4abbcu, player);
+                botw::abi::call<void>(0x02d4b6bcu, detail::ptrOf(mActor),
+                                      detail::globalPtr(0x101d5308u), blend);
+            }
+        } else {
+            player = detail::ptrOf(mActor);
+            if ((detail::readField<u32>(player, 0x83c) & 8u) == 0u) {
+                botw::abi::call<void>(0x02d9a348u, player);
+            } else if (item_kind != 0u) {
+                botw::abi::call<void>(0x02d4aa38u, player);
+                botw::abi::call<void>(0x02d4b6bcu, detail::ptrOf(mActor),
+                                      detail::globalPtr(0x101d52e8u), blend);
+            }
+        }
+    }
+
+    botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+    botw::abi::call<void>(0x0378da14u, link.ptr());
+}
 
 void PlayerPickUp::calc_() {
     const u32 init_timer_bits = detail::readGlobal<u32>(0x101d52dcu);
@@ -193,6 +312,7 @@ bool PlayerPickUp::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inte
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d5258u>>(type);
 }
 
+BOTW_EXPORT(0x02cb9130, &PlayerPickUp::enter_);
 BOTW_EXPORT(0x02cb94ac, &PlayerPickUp::calc_);
 BOTW_EXPORT(0x02cba02c, &PlayerPickUp::checkDerivedRuntimeTypeInfo);
 

@@ -26,6 +26,17 @@ void showTebaMessage(NpcTebaRoot* self, const char* name, s32 index) {
     botw::abi::call<void>(0x027cafb0u, self, key.ptr(), index);
 }
 
+void showTebaMessageAddr(NpcTebaRoot* self, u32 key_addr, s32 index) {
+    botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(key_addr));
+    botw::abi::call<void>(0x027cafb0u, self, key.ptr(), index);
+}
+
+void* findAttentionAddr(ksys::act::Actor* actor, u32 key_addr) {
+    botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(key_addr));
+    return botw::abi::call<void*>(0x03171cd8u, rawPtr(fieldAt<gptr<void>>(actor, 0x3D0)),
+                                  key.ptr());
+}
+
 } // namespace
 
 bool NpcTebaRoot::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
@@ -83,6 +94,91 @@ void NpcTebaRoot::enter_(ksys::act::ai::InlineParamPack* params) {
     aiChangeChildRaw(this, rodataStr<0x101325e4u>("飛行"));
 }
 
+void NpcTebaRoot::calc_() {
+    botw::abi::call<void>(0x037924b4u, &fieldAt<be<f32>>(this, 0x30u));
+    void* player_pos = botw::abi::call<void*>(0x02b62a40u);
+    const f32 zero = static_cast<f32>(botw::global_at<be<f32>, 0x101325f8u>());
+
+    botw::GuestLocal<sead::SafeString> child_a(sead::SafeString::fromGuestAddr(0x10132610u));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, child_a.ptr()) != 0u) {
+        if (static_cast<f32>(fieldAt<be<f32>>(player_pos, 0x4u)) >
+            static_cast<f32>(*mApproachPlayerHeight_s)) {
+            botw::abi::call<void>(kAiChangeChildByName, this, ptrFromGuest<const char>(0x10132644u),
+                                  0u);
+        }
+    } else {
+        botw::GuestLocal<sead::SafeString> child_b(sead::SafeString::fromGuestAddr(0x10132644u));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, child_b.ptr()) != 0u) {
+            if (!(static_cast<f32>(fieldAt<be<f32>>(this, 0x30u)) > zero)) {
+                if (void* att = findAttentionAddr(rawPtr(mActor), 0x10132618u)) {
+                    if (botw::abi::call<u32>(0x0316ff10u, att) == 0u)
+                        botw::abi::call<void>(0x031707ccu, att);
+                }
+            }
+            const f32 height_scale = static_cast<f32>(botw::global_at<be<f32>, 0x101325fcu>());
+            if (static_cast<f32>(fieldAt<be<f32>>(player_pos, 0x4u)) <
+                static_cast<f32>(*mApproachPlayerHeight_s) * height_scale) {
+                if (void* att = findAttentionAddr(rawPtr(mActor), 0x10132618u))
+                    botw::abi::call<void>(0x031707d8u, att);
+                botw::abi::call<void>(kAiChangeChildByName, this,
+                                      ptrFromGuest<const char>(0x10132610u), 0u);
+            }
+        }
+    }
+
+    bool entered_range = false;
+    auto* actor = rawPtr(mActor);
+    if (fieldAt<u8>(this, 0x2du) == 0u) {
+        botw::GuestLocal<sead::Vector3f> pos;
+        fieldAt<be<u32>>(pos.ptr(), 0x0u) = static_cast<u32>(fieldAt<be<u32>>(actor, 0x204u));
+        fieldAt<be<u32>>(pos.ptr(), 0x4u) = static_cast<u32>(fieldAt<be<u32>>(actor, 0x214u));
+        fieldAt<be<u32>>(pos.ptr(), 0x8u) = static_cast<u32>(fieldAt<be<u32>>(actor, 0x224u));
+        const f32 dist = botw::abi::call<f32>(0x03c6fd44u, pos.ptr(), player_pos);
+        if (dist < static_cast<f32>(*mShowMessageDoDist_s)) {
+            entered_range = true;
+            fieldAt<u8>(this, 0x2du) = 1u;
+        }
+    } else {
+        botw::GuestLocal<sead::Vector3f> pos;
+        fieldAt<be<u32>>(pos.ptr(), 0x0u) = static_cast<u32>(fieldAt<be<u32>>(actor, 0x204u));
+        fieldAt<be<u32>>(pos.ptr(), 0x4u) = static_cast<u32>(fieldAt<be<u32>>(actor, 0x214u));
+        fieldAt<be<u32>>(pos.ptr(), 0x8u) = static_cast<u32>(fieldAt<be<u32>>(actor, 0x224u));
+        const f32 dist = botw::abi::call<f32>(0x03c6fd44u, pos.ptr(), player_pos);
+        const f32 dist_scale = static_cast<f32>(botw::global_at<be<f32>, 0x10132600u>());
+        if (dist > static_cast<f32>(*mShowMessageDoDist_s) * dist_scale)
+            fieldAt<u8>(this, 0x2du) = 0u;
+    }
+
+    botw::abi::call<void>(0x037924b4u, &fieldAt<be<f32>>(this, 0x3cu));
+    if (fieldAt<u8>(this, 0x2cu) != 0u) {
+        fieldAt<u8>(this, 0x2cu) = 0u;
+        void* mgr = botw::global_at<gptr<u8>, 0x1047b054u>();
+        if (botw::abi::call<u32>(0x035fd888u, mgr, rawPtr(mActor)) == 0u &&
+            !(static_cast<f32>(fieldAt<be<f32>>(this, 0x3cu)) > zero)) {
+            const f32 interval =
+                static_cast<f32>(static_cast<s32>(*mShowMessageLockonMinInterval_s));
+            fieldAt<be<f32>>(this, 0x3cu) = interval;
+            fieldAt<be<f32>>(this, 0x40u) = interval;
+            fieldAt<be<u32>>(this, 0x44u) =
+                static_cast<u32>(botw::global_at<be<u32>, 0x101325d0u>());
+            showTebaMessageAddr(this, 0x10132620u, -1);
+        }
+    } else {
+        botw::GuestLocal<be<s32>> break_count;
+        botw::GuestLocal<sead::SafeString> flag_key(sead::SafeString::fromGuestAddr(0x1013262cu));
+        if (botw::abi::call<u32>(0x02e1dba4u, break_count.ptr(), flag_key.ptr()) != 0u &&
+            !(static_cast<s32>(*break_count) > 3)) {
+            showTebaMessageAddr(this, 0x10132660u, static_cast<s32>(*break_count) - 1);
+        } else if (entered_range) {
+            botw::GuestLocal<sead::SafeString> child_b(
+                sead::SafeString::fromGuestAddr(0x10132644u));
+            if (botw::abi::call<u32>(kAiIsCurrentChild, this, child_b.ptr()) != 0u)
+                showTebaMessageAddr(this, 0x10132628u, -1);
+        }
+    }
+    botw::abi::call<void>(0x02b5698cu, &fieldAt<u8>(this, 0x48u));
+}
+
 void NpcTebaRoot::leave_() {
     if (void* att = findAttention(rawPtr(mActor), "Ride"))
         botw::abi::call<void>(0x031707d8u, att);
@@ -109,7 +205,19 @@ bool NpcTebaRoot::handleMessage_(const ksys::Message* message) {
 BOTW_EXPORT(0x027cbad4, &NpcTebaRoot::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x027cafa8, &NpcTebaRoot::init_);
 BOTW_EXPORT(0x027cb0d8, &NpcTebaRoot::enter_);
+BOTW_EXPORT(0x027cb2c0, &NpcTebaRoot::calc_);
 BOTW_EXPORT(0x027cb684, &NpcTebaRoot::leave_);
 BOTW_EXPORT(0x027cb718, &NpcTebaRoot::loadParams_);
 BOTW_EXPORT(0x027cb7ac, &NpcTebaRoot::handleMessage_);
+void showTebaMessageAddr(NpcTebaRoot* self, u32 key_addr, s32 index) {
+    botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(key_addr));
+    botw::abi::call<void>(0x027cafb0u, self, key.ptr(), index);
+}
+
+void* findAttentionAddr(ksys::act::Actor* actor, u32 key_addr) {
+    botw::GuestLocal<sead::SafeString> key(sead::SafeString::fromGuestAddr(key_addr));
+    return botw::abi::call<void*>(0x03171cd8u, rawPtr(fieldAt<gptr<void>>(actor, 0x3D0)),
+                                  key.ptr());
+}
+
 } // namespace uking::ai

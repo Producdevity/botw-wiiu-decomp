@@ -11,6 +11,7 @@ class AirOctaMgr : public ksys::act::ai::Action {
 
     bool init_(sead::Heap* heap);
     void calc_();
+    bool handleMessage_(const ksys::Message& message);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     void leave_();
     void loadParams_();

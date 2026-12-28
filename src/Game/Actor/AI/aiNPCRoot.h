@@ -11,6 +11,7 @@ class NPCRoot : public ksys::act::ai::Ai {
     bool handleMessage_(const ksys::Message& message);
     void onPreDelete();
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
 

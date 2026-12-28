@@ -2,6 +2,7 @@
 #include "Game/Actor/AI/aiAssassinMiddleAzitoRoot.h"
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
+#include "Game/Actor/actorHelpers.h"
 
 namespace uking::ai {
 
@@ -55,8 +56,45 @@ void AssassinMiddleAzitoRoot::loadParams_() {
     getStaticParam(&mLikeItem_s, "LikeItem");
 }
 
+bool AssassinMiddleAzitoRoot::handleMessage_(const ksys::Message& msg) {
+    if (botw::abi::call<u32>(0x025c6f80u, this, &msg) != 0u || msgType(msg) == 0x08000040u)
+        return true;
+
+    if (botw::abi::call<u32>(0x02b3464cu, reinterpret_cast<u8*>(this) + 0x31cu, &msg) == 0u)
+        return false;
+
+    constexpr uking::actor::RuntimeType kProcType{0x10485cd8u, 0x10485cdcu, 0x100d0124u};
+    uking::actor::ActorAccess access;
+    access.acquire<kProcType>(fieldAt<uking::actor::ProcLink>(this, 0x31cu));
+
+    const auto* self_name = reinterpret_cast<const sead::SafeString*>(
+        reinterpret_cast<const u8*>(rawPtr(mActor)) + 0x4);
+    const auto* target_name = botw::abi::call<const sead::SafeString*>(0x030e0578u, access.ptr());
+    if (!self_name->isEqual(*target_name))
+        return true;
+
+    constexpr uking::actor::RuntimeType kEnemyType{0x104867bcu, 0x104867b8u, 0x100d01e4u};
+    auto* enemy = uking::actor::dynamicCast<uking::actor::ActorView, kEnemyType>(rawPtr(mActor));
+    if (enemy != nullptr && (static_cast<u32>(fieldAt<be<u32>>(enemy, 0xa0cu)) & 0x200u) == 0u) {
+        mDemoName_s.callAssureTermination();
+        const char* demo_name = mDemoName_s.cstr();
+        mEntryPoint_s.callAssureTermination();
+
+        botw::GuestLocal<LocalStorage<0x11cu>> event_arg{};
+        botw::abi::call<void>(0x031cf5fcu, event_arg.ptr(), demo_name, mEntryPoint_s.cstr(),
+                              botw::global_ptr_at<const u8, 0x100d0594u>());
+        botw::abi::call<void>(0x031ce010u, rawPtr(botw::global_at<gptr<void>, 0x1046d3acu>()),
+                              event_arg.ptr(), rawPtr(mActor));
+        fieldAt<be<u32>>(enemy, 0xa0cu) =
+            static_cast<u32>(fieldAt<be<u32>>(enemy, 0xa0cu)) | 0x200u;
+        botw::abi::call<void>(0x031cf8d0u, event_arg.ptr(), 2u);
+    }
+    return true;
+}
+
 BOTW_EXPORT(0x024faf5c, &AssassinMiddleAzitoRoot::construct);
 BOTW_EXPORT(0x024fb9e0, &AssassinMiddleAzitoRoot::loadParams_);
+BOTW_EXPORT(0x024fc654, &AssassinMiddleAzitoRoot::handleMessage_);
 
 BOTW_EXPORT(0x024fdc94, &aiHandlePendingChildChange);
 

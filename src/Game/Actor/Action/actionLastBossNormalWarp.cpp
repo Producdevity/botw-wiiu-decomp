@@ -74,6 +74,113 @@ inline void addVec3InPlace(NormalWarpVec3Bits& dst, const NormalWarpVec3Bits& rh
         std::bit_cast<u32>(bitsToF32(static_cast<u32>(dst.z)) + bitsToF32(static_cast<u32>(rhs.z)));
 }
 
+inline f32 normalWarpScaledInvSqrt(f32 len_sq, f32 scale, f32 half, f32 three) {
+    if (std::isinf(len_sq))
+        return std::bit_cast<f32>(0x7fc00000u);
+    const f64 est = 1.0 / std::sqrt(static_cast<f64>(len_sq));
+    const f32 est_sq = static_cast<f32>(est * est);
+    const f32 scaled_half = static_cast<f32>(static_cast<f32>(est * scale) * half);
+    return -std::fmaf(est_sq, len_sq, -three) * scaled_half;
+}
+
+inline f32 readNormalWarpScaleFactor() {
+    void* mgr = detail::readGlobalPtr(0x1047c258u);
+    const u32 slot = botw::abi::call<u32>(0x020077c4u);
+    const u32 idx = detail::readGlobal<u32>(0x1054aba0u + slot * 4u);
+    const s32 off = 0xc0 + (idx < 3u ? static_cast<s32>(idx * 4u) : 0);
+    const void* entry = detail::readPtr(mgr, off);
+    return detail::readField<f32>(entry, 0x0);
+}
+
+inline void normalizeNormalWarpVec(NormalWarpVec3Bits& vec, f32 zero, f32 half, f32 three) {
+    const f32 vx = bitsToF32(static_cast<u32>(vec.x));
+    const f32 vy = bitsToF32(static_cast<u32>(vec.y));
+    const f32 vz = bitsToF32(static_cast<u32>(vec.z));
+    const f32 len_sq = std::fmaf(vz, vz, std::fmaf(vx, vx, vy * vy));
+    if (!(len_sq <= zero)) {
+        const f32 inv = normalWarpScaledInvSqrt(len_sq, 1.0f, half, three);
+        vec.x = std::bit_cast<u32>(vx * inv);
+        vec.y = std::bit_cast<u32>(vy * inv);
+        vec.z = std::bit_cast<u32>(vz * inv);
+    }
+}
+
+inline void stepNormalWarpPosition(NormalWarpVec3Bits& cur_pos, const NormalWarpVec3Bits& goal_pos,
+                                   f32 rate, f32 max_step, f32 min_step, f32 zero, f32 half,
+                                   f32 three) {
+    botw::GuestLocal<NormalWarpVec3Bits> delta;
+    const f32 dx = bitsToF32(static_cast<u32>(goal_pos.x)) - bitsToF32(static_cast<u32>(cur_pos.x));
+    const f32 dy = bitsToF32(static_cast<u32>(goal_pos.y)) - bitsToF32(static_cast<u32>(cur_pos.y));
+    const f32 dz = bitsToF32(static_cast<u32>(goal_pos.z)) - bitsToF32(static_cast<u32>(cur_pos.z));
+    delta->x = std::bit_cast<u32>(dx);
+    delta->y = std::bit_cast<u32>(dy);
+    delta->z = std::bit_cast<u32>(dz);
+
+    const f32 step = botw::abi::call<f32>(0x03c6fcf0u, delta.ptr()) * rate;
+    if (!(step <= max_step)) {
+        const f32 len_sq = std::fmaf(dz, dz, std::fmaf(dx, dx, dy * dy));
+        if (!(len_sq <= zero)) {
+            const f32 factor = normalWarpScaledInvSqrt(len_sq, max_step, half, three);
+            const f32 sx = dx * factor;
+            const f32 sy = dy * factor;
+            const f32 sz = dz * factor;
+            cur_pos.x = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.x)) + sx);
+            cur_pos.y = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.y)) + sy);
+            cur_pos.z = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.z)) + sz);
+            return;
+        }
+    } else if (!(step >= min_step)) {
+        const f32 len_sq = std::fmaf(dz, dz, std::fmaf(dx, dx, dy * dy));
+        if (len_sq > zero) {
+            const f32 factor = normalWarpScaledInvSqrt(len_sq, min_step, half, three);
+            const f32 sx = dx * factor;
+            const f32 sy = dy * factor;
+            const f32 sz = dz * factor;
+            cur_pos.x = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.x)) + sx);
+            cur_pos.y = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.y)) + sy);
+            cur_pos.z = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.z)) + sz);
+            return;
+        }
+    } else {
+        const f32 sx = dx * rate;
+        const f32 sy = dy * rate;
+        const f32 sz = dz * rate;
+        cur_pos.x = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.x)) + sx);
+        cur_pos.y = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.y)) + sy);
+        cur_pos.z = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.z)) + sz);
+        return;
+    }
+
+    cur_pos.x = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.x)) + dx);
+    cur_pos.y = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.y)) + dy);
+    cur_pos.z = std::bit_cast<u32>(bitsToF32(static_cast<u32>(cur_pos.z)) + dz);
+}
+
+inline NormalWarpVec3Bits computeNormalWarpVelocityAxis(void* body, f32 zero, f32 half, f32 three) {
+    NormalWarpVec3Bits vel;
+    const f32 vx = bitsToF32(detail::readField<u32>(body, 0x40) ^ 0x80000000u);
+    const f32 vy = bitsToF32(detail::readField<u32>(body, 0x44) ^ 0x80000000u);
+    const f32 vz = bitsToF32(detail::readField<u32>(body, 0x48) ^ 0x80000000u);
+    vel.x = std::bit_cast<u32>(vx);
+    vel.y = std::bit_cast<u32>(vy);
+    vel.z = std::bit_cast<u32>(vz);
+
+    const f32 len_sq = std::fmaf(vz, vz, std::fmaf(vx, vx, vy * vy));
+    f32 vel_len = len_sq;
+    if (!(len_sq <= zero)) {
+        const f32 inv = normalWarpScaledInvSqrt(len_sq, 1.0f, half, three);
+        vel.x = std::bit_cast<u32>(vx * inv);
+        vel.y = std::bit_cast<u32>(vy * inv);
+        vel.z = std::bit_cast<u32>(vz * inv);
+        vel_len = len_sq * inv;
+    }
+    if (!(vel_len >= detail::readGlobal<f32>(0x10077b74u))) {
+        copyVec3Bits(&vel, detail::globalPtr(0x10549de8u));
+    }
+    normalizeNormalWarpVec(vel, zero, half, three);
+    return vel;
+}
+
 inline void addNormalWarpLayer(void* query_sub, u32 layer) {
     botw::GuestLocal<be<u32>> bit_arg(layer);
     const u32 mask = botw::abi::call<u32>(0x0332ec0cu, bit_arg.ptr());
@@ -516,6 +623,254 @@ void LastBossNormalWarp::enter_(ksys::act::ai::InlineParamPack* params) {
     mFlag59 = 1u;
 }
 
+void LastBossNormalWarp::calc_() {
+    void* actor = detail::ptrOf(mActor);
+    void* boss = dynamicCastAtE8(actor, 0x10487aa4u, 0x10487aa0u, 0x10077b00u);
+    u32 flag = 0u;
+    if (boss != nullptr)
+        flag = (detail::readField<u32>(boss, 0xf00) >> 17u) & 1u;
+    botw::abi::call<void>(0x02476efcu, actor, 1u, flag);
+
+    if (static_cast<u8>(mFlag59) != 0u) {
+        mFlag59 = 0u;
+        return;
+    }
+
+    void* body = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    if (body == nullptr) {
+        setFailed();
+        return;
+    }
+
+    const f32 one = detail::readGlobal<f32>(0x10077b14u);
+    const f32 three = detail::readGlobal<f32>(0x10077b40u);
+    const f32 zero = detail::readGlobal<f32>(0x10077b10u);
+    const f32 half = detail::readGlobal<f32>(0x10077b1cu);
+    const f32 dist_hi = detail::readGlobal<f32>(0x10077b64u);
+    const f32 dist_lo = detail::readGlobal<f32>(0x10077b20u);
+    const f32 timer_step_base = detail::readGlobal<f32>(0x10077b60u);
+    const f32 snap_base = detail::readGlobal<f32>(0x10077b6cu);
+
+    bool arrived = false;
+    botw::GuestLocal<NormalWarpVec3Bits> cur_pos;
+    botw::GuestLocal<NormalWarpVec3Bits> look_dir;
+    botw::GuestLocal<NormalWarpVec3Bits> vel_axis;
+
+    if (static_cast<u8>(mFlag58) == 0u) {
+        NormalWarpVec3Bits base_pos;
+        copyVec3Bits(&base_pos, &mWarpBasePos);
+
+        const void* cur_actor = detail::ptrOf(mActor);
+        NormalWarpVec3Bits actor_pos;
+        actor_pos.x = detail::readField<u32>(cur_actor, 0x204);
+        actor_pos.y = detail::readField<u32>(cur_actor, 0x214);
+        actor_pos.z = detail::readField<u32>(cur_actor, 0x224);
+
+        botw::GuestLocal<NormalWarpVec3Bits> target_pos;
+        target_pos->x = std::bit_cast<u32>(bitsToF32(static_cast<u32>(base_pos.x)) +
+                                           static_cast<f32>(mOffsetVec.x));
+        target_pos->y = std::bit_cast<u32>(bitsToF32(static_cast<u32>(base_pos.y)) +
+                                           static_cast<f32>(mOffsetVec.y));
+        target_pos->z = std::bit_cast<u32>(bitsToF32(static_cast<u32>(base_pos.z)) +
+                                           static_cast<f32>(mOffsetVec.z));
+
+        look_dir->x = std::bit_cast<u32>(static_cast<f32>(mSavedTargetPos.x) -
+                                         bitsToF32(static_cast<u32>(actor_pos.x)));
+        look_dir->y = std::bit_cast<u32>(static_cast<f32>(mSavedTargetPos.y) -
+                                         bitsToF32(static_cast<u32>(actor_pos.y)));
+        look_dir->z = std::bit_cast<u32>(static_cast<f32>(mSavedTargetPos.z) -
+                                         bitsToF32(static_cast<u32>(actor_pos.z)));
+        normalizeNormalWarpVec(*look_dir, zero, half, three);
+
+        copyVec3Bits(cur_pos.ptr(), &actor_pos);
+
+        const f32 init_step = timer_step_base * readNormalWarpScaleFactor();
+        botw::abi::call<void>(0x02034490u, &mWarpTimerInit, one, init_step);
+        const f32 dist = botw::abi::call<f32>(0x03c6fd44u, target_pos.ptr(), &actor_pos);
+        f32 max_step = static_cast<f32>(mWarpTimerInit);
+
+        u32 pow_base_addr = 0x10077b48u;
+        if (!(dist <= dist_hi)) {
+            max_step = max_step + max_step;
+            pow_base_addr = 0x10077b68u;
+        } else if (!(dist >= dist_lo)) {
+            pow_base_addr = 0x10077b70u;
+        }
+
+        const f32 rate_scale = readNormalWarpScaleFactor();
+        const f32 rate = one - botw::abi::call<f32>(
+                                   0x0421067cu, detail::readGlobal<f32>(pow_base_addr), rate_scale);
+        max_step = max_step * readNormalWarpScaleFactor();
+        const f32 snap_thresh = snap_base * readNormalWarpScaleFactor();
+
+        botw::GuestLocal<NormalWarpVec3Bits> delta;
+        delta->x = std::bit_cast<u32>(bitsToF32(static_cast<u32>(target_pos->x)) -
+                                      bitsToF32(static_cast<u32>(cur_pos->x)));
+        delta->y = std::bit_cast<u32>(bitsToF32(static_cast<u32>(target_pos->y)) -
+                                      bitsToF32(static_cast<u32>(cur_pos->y)));
+        delta->z = std::bit_cast<u32>(bitsToF32(static_cast<u32>(target_pos->z)) -
+                                      bitsToF32(static_cast<u32>(cur_pos->z)));
+        const f32 delta_len = botw::abi::call<f32>(0x03c6fcf0u, delta.ptr());
+        if (delta_len > snap_thresh) {
+            stepNormalWarpPosition(*cur_pos, *target_pos, rate, max_step, snap_thresh, zero, half,
+                                   three);
+            arrived = false;
+            if (!(botw::abi::call<f32>(0x03c6fcc8u, cur_pos.ptr(), target_pos.ptr()) > one))
+                arrived = true;
+        } else {
+            copyVec3Bits(cur_pos.ptr(), target_pos.ptr());
+            arrived = true;
+        }
+
+        const f32 check_radius = static_cast<f32>(*detail::ptrOf(mCheckShapeRadius_s));
+        const f32 neg_warp_time = -static_cast<f32>(*detail::ptrOf(mWarpTime_s));
+        const f32 timer_val = static_cast<f32>(mTimer7c);
+        bool triggered_early = false;
+        if (dist > check_radius + check_radius) {
+            const bool disable_both =
+                detail::readField<u8>(detail::ptrOf(mDisableAirWallHit_s), 0) != 0u &&
+                detail::readField<u8>(detail::ptrOf(mDisableGroundHit_s), 0) != 0u;
+            if (!disable_both && !(timer_val >= neg_warp_time)) {
+                arrived = true;
+                botw::abi::call<void>(0x022d5754u, this);
+                triggered_early = true;
+            }
+        } else if (timer_val < neg_warp_time) {
+            arrived = true;
+            botw::abi::call<void>(0x022d5754u, this);
+            triggered_early = true;
+        }
+
+        if (!triggered_early && (arrived || dist < check_radius))
+            botw::abi::call<void>(0x022d5754u, this);
+
+        *vel_axis = computeNormalWarpVelocityAxis(body, zero, half, three);
+        if (bitsToF32(static_cast<u32>(look_dir->x)) == zero &&
+            bitsToF32(static_cast<u32>(look_dir->y)) == zero &&
+            bitsToF32(static_cast<u32>(look_dir->z)) == zero) {
+            copyVec3Bits(look_dir.ptr(), detail::globalPtr(0x10549df4u));
+        }
+
+        const void* mat_actor = detail::ptrOf(mActor);
+        botw::GuestLocal<NormalWarpVec3Bits> col1;
+        col1->x = detail::readField<u32>(mat_actor, 0x200);
+        col1->y = detail::readField<u32>(mat_actor, 0x210);
+        col1->z = detail::readField<u32>(mat_actor, 0x220);
+        normalizeNormalWarpVec(*col1, zero, half, three);
+
+        const void* mat_actor2 = detail::ptrOf(mActor);
+        botw::GuestLocal<NormalWarpVec3Bits> col0;
+        col0->x = detail::readField<u32>(mat_actor2, 0x1fc);
+        col0->y = detail::readField<u32>(mat_actor2, 0x20c);
+        col0->z = detail::readField<u32>(mat_actor2, 0x21c);
+        normalizeNormalWarpVec(*col0, zero, half, three);
+
+        const f32 ang1 = detail::readGlobal<f32>(0x10077b78u) * readNormalWarpScaleFactor();
+        botw::abi::call<void>(0x037ce164u, col1.ptr(), col1.ptr(), look_dir.ptr(), ang1);
+        const f32 ang2 = detail::readGlobal<f32>(0x10077b7cu) * readNormalWarpScaleFactor();
+        botw::abi::call<void>(0x037ce164u, col0.ptr(), col0.ptr(), vel_axis.ptr(), ang2);
+
+        botw::GuestLocal<std::array<be<u32>, 12>> out_mtx;
+        botw::abi::call<void>(0x037d02b4u, out_mtx.ptr(), col1.ptr(), col0.ptr(), cur_pos.ptr(),
+                              0u);
+        botw::abi::call<void>(0x0344b07cu, body, out_mtx.ptr());
+        botw::abi::call<void>(0x037924b4u, &mTimer7c);
+    } else {
+        const void* cur_actor = detail::ptrOf(mActor);
+        cur_pos->x = detail::readField<u32>(cur_actor, 0x204);
+        cur_pos->y = detail::readField<u32>(cur_actor, 0x214);
+        cur_pos->z = detail::readField<u32>(cur_actor, 0x224);
+
+        look_dir->x = std::bit_cast<u32>(static_cast<f32>(mSavedTargetPos.x) -
+                                         bitsToF32(static_cast<u32>(cur_pos->x)));
+        look_dir->y = std::bit_cast<u32>(static_cast<f32>(mSavedTargetPos.y) -
+                                         bitsToF32(static_cast<u32>(cur_pos->y)));
+        look_dir->z = std::bit_cast<u32>(static_cast<f32>(mSavedTargetPos.z) -
+                                         bitsToF32(static_cast<u32>(cur_pos->z)));
+
+        NormalWarpVec3Bits target_pos;
+        copyVec3Bits(&target_pos, &mWarpBasePos);
+
+        const f32 dist = botw::abi::call<f32>(0x03c6fd44u, cur_pos.ptr(), &mWarpBasePos);
+        const f32 init_step = timer_step_base * readNormalWarpScaleFactor();
+        botw::abi::call<void>(0x02034490u, &mWarpTimerInit, one, init_step);
+        f32 max_step = static_cast<f32>(mWarpTimerInit);
+
+        u32 pow_base_addr = 0x10077b48u;
+        if (!(dist <= dist_hi)) {
+            max_step = max_step + max_step;
+            pow_base_addr = 0x10077b68u;
+        } else if (!(dist >= dist_lo)) {
+            pow_base_addr = 0x10077b70u;
+        }
+
+        const f32 rate_scale = readNormalWarpScaleFactor();
+        const f32 rate = one - botw::abi::call<f32>(
+                                   0x0421067cu, detail::readGlobal<f32>(pow_base_addr), rate_scale);
+        max_step = max_step * readNormalWarpScaleFactor();
+        const f32 snap_thresh = snap_base * readNormalWarpScaleFactor();
+
+        botw::GuestLocal<NormalWarpVec3Bits> delta;
+        delta->x = std::bit_cast<u32>(bitsToF32(static_cast<u32>(target_pos.x)) -
+                                      bitsToF32(static_cast<u32>(cur_pos->x)));
+        delta->y = std::bit_cast<u32>(bitsToF32(static_cast<u32>(target_pos.y)) -
+                                      bitsToF32(static_cast<u32>(cur_pos->y)));
+        delta->z = std::bit_cast<u32>(bitsToF32(static_cast<u32>(target_pos.z)) -
+                                      bitsToF32(static_cast<u32>(cur_pos->z)));
+        const f32 delta_len = botw::abi::call<f32>(0x03c6fcf0u, delta.ptr());
+        if (delta_len > snap_thresh) {
+            stepNormalWarpPosition(*cur_pos, target_pos, rate, max_step, snap_thresh, zero, half,
+                                   three);
+        } else {
+            copyVec3Bits(cur_pos.ptr(), &target_pos);
+        }
+
+        *vel_axis = computeNormalWarpVelocityAxis(body, zero, half, three);
+        if (bitsToF32(static_cast<u32>(look_dir->x)) == zero &&
+            bitsToF32(static_cast<u32>(look_dir->y)) == zero &&
+            bitsToF32(static_cast<u32>(look_dir->z)) == zero) {
+            copyVec3Bits(look_dir.ptr(), detail::globalPtr(0x10549df4u));
+        }
+        normalizeNormalWarpVec(*look_dir, zero, half, three);
+
+        const void* mat_actor = detail::ptrOf(mActor);
+        botw::GuestLocal<NormalWarpVec3Bits> col1;
+        col1->x = detail::readField<u32>(mat_actor, 0x200);
+        col1->y = detail::readField<u32>(mat_actor, 0x210);
+        col1->z = detail::readField<u32>(mat_actor, 0x220);
+        normalizeNormalWarpVec(*col1, zero, half, three);
+
+        const void* mat_actor2 = detail::ptrOf(mActor);
+        botw::GuestLocal<NormalWarpVec3Bits> col0;
+        col0->x = detail::readField<u32>(mat_actor2, 0x1fc);
+        col0->y = detail::readField<u32>(mat_actor2, 0x20c);
+        col0->z = detail::readField<u32>(mat_actor2, 0x21c);
+        normalizeNormalWarpVec(*col0, zero, half, three);
+
+        const f32 ang_limit = detail::readGlobal<f32>(0x10077b80u);
+        const f32 ang1 = ang_limit * readNormalWarpScaleFactor();
+        botw::abi::call<void>(0x037ce164u, col1.ptr(), col1.ptr(), look_dir.ptr(), ang1);
+        const f32 ang2 = ang_limit * readNormalWarpScaleFactor();
+        botw::abi::call<void>(0x037ce164u, col0.ptr(), col0.ptr(), vel_axis.ptr(), ang2);
+
+        botw::GuestLocal<std::array<be<u32>, 12>> out_mtx;
+        botw::abi::call<void>(0x037d02b4u, out_mtx.ptr(), col1.ptr(), col0.ptr(), cur_pos.ptr(),
+                              0u);
+        botw::abi::call<void>(0x0344b07cu, body, out_mtx.ptr());
+
+        arrived = (dist < ang_limit) ||
+                  (static_cast<f32>(mTimer7c) <= detail::readGlobal<f32>(0x10077b74u));
+        botw::abi::call<void>(0x037924b4u, &mTimer7c);
+    }
+
+    if (arrived) {
+        if (static_cast<u8>(mFlag58) == 0u)
+            setFinished();
+        else
+            setFailed();
+    }
+}
+
 void LastBossNormalWarp::loadParams_() {
     getStaticParam(&mOffsetLength_s, "OffsetLength");
     getStaticParam(&mOffsetY_s, "OffsetY");
@@ -548,6 +903,7 @@ bool LastBossNormalWarp::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x022d42b0, &LastBossNormalWarp::enter_);
+BOTW_EXPORT(0x022d57e8, &LastBossNormalWarp::calc_);
 BOTW_EXPORT(0x022d78fc, &LastBossNormalWarp::loadParams_);
 
 BOTW_EXPORT(0x022d2fcc, &LastBossNormalWarp::init_);

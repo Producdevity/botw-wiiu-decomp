@@ -8,6 +8,7 @@ namespace uking::ai {
 class EnemyEscape : public ksys::act::ai::Ai {
   public:
     bool isChangeable() const;
+    void loadParams_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 };
 

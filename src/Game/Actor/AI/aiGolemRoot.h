@@ -13,6 +13,7 @@ class GolemRoot : public ksys::act::ai::Ai {
     void calc_();
     void leave_();
     void loadParams_();
+    bool handleMessage_(const ksys::Message& message);
 
   protected:
     u8 mStatePad[0x1ac]{};

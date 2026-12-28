@@ -697,11 +697,96 @@ void PlayerNormal::loadParams_() {
     getStaticParam(&mToFallHeightForJustRush_s, "ToFallHeightForJustRush");
 }
 
+bool PlayerNormal::handleMessage_(const ksys::Message* message) {
+    botw::GuestLocal<sead::SafeString> key_climb(sead::SafeString::fromGuestAddr(0x101e112cu));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_climb.ptr()) != 1u) {
+        auto* actor = rawPtr(mActor);
+        if (((static_cast<u32>(fieldAt<be<u32>>(actor, 0x364u)) >> 30) & 1u) != 0u)
+            return false;
+        if (fieldAt<u8>(this, 0xb8u) != 0u)
+            return false;
+        if (botw::abi::call<u32>(0x02b35f3cu, &fieldAt<u8>(this, 0x9cu), message) != 0u) {
+            botw::abi::call<void>(0x02b36050u, &fieldAt<u8>(this, 0x9cu), actor);
+            return true;
+        }
+    }
+
+    const u32 msg_id = msgType(*message);
+    if (msg_id == 0x03000007u) {
+        setBitsU32(rawPtr(mActor), 0x844u, 0u, 0x00080000u);
+        u8* actor = reinterpret_cast<u8*>(rawPtr(mActor));
+        u8* lock = actor + 0x898u;
+        botw::abi::call<void>(0x030bb668u, lock);
+        setBitsU32(actor, 0x8d4u, 0u, 8u);
+        botw::abi::call<void>(0x030bb69cu, lock);
+        botw::abi::call<void>(0x02d0bc94u, this);
+        return true;
+    }
+
+    if (msgType(*message) == 0x03000008u) {
+        fieldAt<u8>(this, 0x108u) = 1u;
+        return true;
+    }
+
+    if (msgType(*message) == 0x08000016u) {
+        u8* actor = reinterpret_cast<u8*>(rawPtr(mActor));
+        if (((static_cast<u32>(fieldAt<be<u32>>(actor, 0x8e0u)) >> 19) & 1u) == 0u &&
+            fieldAt<u8>(actor, 0x901u) != 0u) {
+            botw::abi::call<void>(0x02d0a544u, this, ptrFromGuest<const char>(0x101e111cu), 0u);
+            const u32 c_1110 = readGuestBits(0x101e1110u);
+            const u32 c_0118 = readGuestBits(0x101e0118u);
+            actor = reinterpret_cast<u8*>(rawPtr(mActor));
+            fieldAt<be<u32>>(actor, 0x1304u) = c_0118;
+            fieldAt<be<u32>>(actor, 0x1300u) = c_1110;
+            fieldAt<be<u32>>(actor, 0x12fcu) = c_1110;
+        }
+        return true;
+    }
+
+    if (msgType(*message) == 0x08000025u) {
+        u8* actor = reinterpret_cast<u8*>(rawPtr(mActor));
+        u8* lock = actor + 0x858u;
+        botw::abi::call<void>(0x030bb668u, lock);
+        setBitsU32(actor, 0x894u, 0u, 0x00400000u);
+        botw::abi::call<void>(0x030bb69cu, lock);
+        return true;
+    }
+
+    if (msgType(*message) == 0x08000026u) {
+        botw::abi::call<void>(0x02d0a544u, this, ptrFromGuest<const char>(0x101e111cu), 0u);
+        return true;
+    }
+
+    if (botw::abi::call<u32>(0x02b3777cu, &fieldAt<u8>(this, 0xc8u), message) == 0u)
+        return false;
+
+    bool should_change = false;
+    botw::GuestLocal<sead::SafeString> key_a(sead::SafeString::fromGuestAddr(0x101e113cu));
+    if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_a.ptr()) == 0u) {
+        botw::GuestLocal<sead::SafeString> key_b(sead::SafeString::fromGuestAddr(0x101e1124u));
+        if (botw::abi::call<u32>(kAiIsCurrentChild, this, key_b.ptr()) == 0u)
+            should_change = true;
+    }
+
+    if (should_change) {
+        botw::GuestLocal<std::array<u8, sizeof(ksys::act::ai::InlineParamPack)>> pack_buf{};
+        auto* pack = reinterpret_cast<ksys::act::ai::InlineParamPack*>(pack_buf.ptr()->data());
+        botw::abi::call<void>(0x0420cbd8u, pack, 0x20u, 0x34u, 0x02d21744u);
+        fieldAt<be<s32>>(pack, 0x680u) = 0;
+        botw::GuestLocal<sead::SafeString> key_vec(sead::SafeString::fromGuestAddr(0x101e1114u));
+        pack->addVec3(fieldAt<sead::Vector3f>(this, 0xf8u), *key_vec.ptr(), -1);
+        botw::abi::call<void>(0x02d0a544u, this, ptrFromGuest<const char>(0x101e113cu), pack);
+        botw::abi::call<void>(0x0420cd64u, pack, 0x20u, 0x34u, 0x02d217e0u, 0u, 0u);
+    }
+    return true;
+}
+
 BOTW_EXPORT(0x02d0a120, &PlayerNormal::construct);
 BOTW_EXPORT(0x02d21930, &PlayerNormal::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02d21b48, &PlayerNormal::init_);
 BOTW_EXPORT(0x02d1fecc, &PlayerNormal::leave_);
 BOTW_EXPORT(0x02d204ac, &PlayerNormal::loadParams_);
+BOTW_EXPORT(0x02d20780, &PlayerNormal::handleMessage_);
 BOTW_EXPORT(0x02d21ce0, &playerRideHorse_isFinished);
 BOTW_EXPORT(0x02d21f64, &playerRideHorse_isFailed);
 BOTW_EXPORT(0x02d22344, &playerRideHorse_isChangeable);

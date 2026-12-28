@@ -41,6 +41,55 @@ f32 quietCopyF32(f32 v) { return static_cast<f32>(static_cast<f64>(v)); }
 
 using GolemActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10486b78u, 0x10486b7cu, 0x10103378u>;
 using GolemEnemyTypeNode = sead::RuntimeTypeInfo::TypeNode<0x104867bcu, 0x104867b8u, 0x10103368u>;
+using GolemMsgActorTypeNode =
+    sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x101032c8u>;
+
+struct GolemLinkRef {
+    u8 acquired{};
+    u8 pad0[3]{};
+    be<u32> actor{};
+    u8 flag{};
+    u8 pad1[3]{};
+};
+BOTW_CHECK_SIZE(GolemLinkRef, 0x0c);
+
+void forwardGolemLinkedMessage(void* actor, const ksys::Message& message) {
+    void* obj = detail::vcallAt<void*>(actor, 0xe8, 0x32c);
+    if (obj == nullptr)
+        return;
+
+    botw::GuestLocal<sead::SafeString> key(rodataStr<0x101033a0u>("Owner"));
+    void* link_data = botw::abi::call<void*>(0x031271f0u, obj, key.ptr());
+    if (botw::abi::call<u32>(0x0378da88u, link_data) == 0u)
+        return;
+
+    botw::GuestLocal<GolemLinkRef> ref{};
+    ref->acquired = 0u;
+    ref->actor = 0u;
+    ref->flag = 0u;
+
+    const s32 handle_id = static_cast<s32>(fieldAt<be<s32>>(link_data, 0x4u));
+    if (handle_id == -1) {
+        botw::abi::call<void>(0x031f9dc0u, ref.ptr(), nullptr);
+    } else {
+        void* mgr = rawPtr(fieldAt<gptr<void>>(link_data, 0x0u));
+        void* lock = botw::abi::call<void*>(0x0378d87cu, mgr);
+        const u8 handle_flag = fieldAt<u8>(link_data, 0x8u);
+        void* target =
+            botw::abi::call<void*>(0x0378d8dcu, mgr, handle_id, static_cast<u32>(handle_flag));
+        if (target != nullptr) {
+            target = dynamicCast<GolemMsgActorTypeNode>(target, 0xe8u);
+            botw::abi::call<void>(0x031f9dc0u, ref.ptr(), target);
+        }
+        if (lock != nullptr)
+            botw::abi::call<void>(0x030bb69cu, lock);
+    }
+
+    void* sender = botw::abi::call<void*>(0x030e0414u, ref.ptr());
+    const void* type_ptr = virtualCall<const void*>(&message, 0u, 3u);
+    botw::abi::call<void>(0x03799f44u, actor, sender, type_ptr, 0u, 1u);
+    botw::abi::call<void>(0x031f9d70u, ref.ptr(), 2u);
+}
 
 [[maybe_unused]] void enableBreakContactTree(void* actor) {
     void* key = botw::abi::call<void*>(0x033a4318u);
@@ -223,11 +272,21 @@ void GolemRoot::loadParams_() {
     getAITreeVariable(&mGolemClimbedTime_a, "GolemClimbedTime");
 }
 
+bool GolemRoot::handleMessage_(const ksys::Message& message) {
+    if (msgType(message) == 0x3000003u) {
+        forwardGolemLinkedMessage(rawPtr(mActor), message);
+    } else if (msgType(message) == 0x3000004u) {
+        forwardGolemLinkedMessage(rawPtr(mActor), message);
+    }
+    return botw::abi::call<bool>(0x025e85f0u, this, &message);
+}
+
 BOTW_EXPORT(0x0266068c, &GolemRoot::construct);
 BOTW_EXPORT(0x02660ea0, &GolemRoot::init_);
 BOTW_EXPORT(0x02661424, &GolemRoot::calc_);
 BOTW_EXPORT(0x02661618, &GolemRoot::leave_);
 BOTW_EXPORT(0x02661650, &GolemRoot::loadParams_);
+BOTW_EXPORT(0x0266176c, &GolemRoot::handleMessage_);
 BOTW_EXPORT(0x02661d58, &aiHandlePendingChildChange);
 
 } // namespace uking::ai
