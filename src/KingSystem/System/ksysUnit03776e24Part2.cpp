@@ -86,6 +86,56 @@ constexpr ActorParamResConfig kConfig03737770 = {
     0x1030dd60u, 0x10495e10u, 0x10495e14u, 0x1030bf18u,
 };
 
+constexpr ActorParamResConfig kConfig03736f60 = {
+    0x1030dd00u, 0x1030dd08u, 0x1030dd14u, 0x1030dd20u,
+    0x1030dd28u, 0x1048ce2cu, 0x10495b24u, 0x1030bf18u,
+};
+
+constexpr ActorParamResConfig kConfig03736750 = {
+    0x1030dcc8u, 0x1030dcd0u, 0x1030dcdcu, 0x1030dce8u,
+    0x1030dcf0u, 0x10488e34u, 0x10495b18u, 0x1030bf18u,
+};
+
+constexpr ActorParamResConfig kConfig03735f40 = {
+    0x1030dc90u, 0x1030dc98u, 0x1030dca4u, 0x1030dcb0u,
+    0x1030dcb8u, 0x1048cdf8u, 0x10495e0cu, 0x1030bf18u,
+};
+
+constexpr ActorParamResConfig kConfig03735730 = {
+    0x1030dc58u, 0x1030dc60u, 0x1030dc6cu, 0x1030dc78u,
+    0x1030dc80u, 0x10493cecu, 0x10495b20u, 0x1030bf18u,
+};
+
+constexpr ActorParamResConfig kConfig03734f20 = {
+    0x1030dc20u, 0x1030dc28u, 0x1030dc34u, 0x1030dc40u,
+    0x1030dc48u, 0x104868acu, 0x10495b14u, 0x1030bf18u,
+};
+
+constexpr ActorParamResConfig kConfig03734710 = {
+    0x1030dbe8u, 0x1030dbf0u, 0x1030dbfcu, 0x1030dc08u,
+    0x1030dc10u, 0x10495e04u, 0x10495e08u, 0x1030bf18u,
+};
+
+constexpr ActorParamResConfig kConfig03733f00 = {
+    0x1030dbb0u, 0x1030dbb8u, 0x1030dbc4u, 0x1030dbd0u,
+    0x1030dbd8u, 0x10488600u, 0x10495e00u, 0x1030bf18u,
+};
+
+constexpr ActorParamResConfig kConfig037336f0 = {
+    0x1030db78u, 0x1030db80u, 0x1030db8cu, 0x1030db98u,
+    0x1030dba0u, 0x10486434u, 0x10495dfcu, 0x1030bf18u,
+};
+
+constexpr ActorParamResConfig kConfig03732ee0 = {
+    0x1030db40u, 0x1030db48u, 0x1030db54u, 0x1030db60u,
+    0x1030db68u, 0x10490600u, 0x10495df8u, 0x1030bf18u,
+};
+
+constexpr ActorParamResConfig kConfig037326d0 = {
+    0x1030db08u, 0x1030db10u, 0x1030db1cu, 0x1030db28u,
+    0x1030db30u, 0x10493258u, 0x10495df4u, 0x1030bf18u,
+};
+
 inline u8* addGuestOffset(u8* base, u32 offset) {
     return botw::guest_to_host<u8>(botw::host_to_guest(base) + offset);
 }
@@ -426,6 +476,226 @@ u8* loadActorParamResource_03737770(act::ActorParamMgr* mgr, u8* actor_param, u3
 #endif
 }
 
+u8* loadActorParamResource_03736f60(act::ActorParamMgr* mgr, u8* actor_param, u32 res_type,
+                                    const char* actor_name, const char* extension,
+                                    const char* resource_name, res::Handle* pack_handle,
+                                    void* res_arg, u32 lane_id) {
+#if BOTW_GUEST_LAYOUT
+    return detail_03776e24p2::loadActorParamResourceImpl(
+        mgr, actor_param, res_type, actor_name, extension, resource_name, pack_handle, res_arg,
+        lane_id, detail_03776e24p2::kConfig03736f60);
+#else
+    (void)mgr;
+    (void)actor_param;
+    (void)res_type;
+    (void)actor_name;
+    (void)extension;
+    (void)resource_name;
+    (void)pack_handle;
+    (void)res_arg;
+    (void)lane_id;
+    return nullptr;
+#endif
+}
+
+u8* loadActorParamResource_03736750(act::ActorParamMgr* mgr, u8* actor_param, u32 res_type,
+                                    const char* actor_name, const char* extension,
+                                    const char* resource_name, res::Handle* pack_handle,
+                                    void* res_arg, u32 lane_id) {
+#if BOTW_GUEST_LAYOUT
+    return detail_03776e24p2::loadActorParamResourceImpl(
+        mgr, actor_param, res_type, actor_name, extension, resource_name, pack_handle, res_arg,
+        lane_id, detail_03776e24p2::kConfig03736750);
+#else
+    (void)mgr;
+    (void)actor_param;
+    (void)res_type;
+    (void)actor_name;
+    (void)extension;
+    (void)resource_name;
+    (void)pack_handle;
+    (void)res_arg;
+    (void)lane_id;
+    return nullptr;
+#endif
+}
+
+u8* loadActorParamResource_03735f40(act::ActorParamMgr* mgr, u8* actor_param, u32 res_type,
+                                    const char* actor_name, const char* extension,
+                                    const char* resource_name, res::Handle* pack_handle,
+                                    void* res_arg, u32 lane_id) {
+#if BOTW_GUEST_LAYOUT
+    return detail_03776e24p2::loadActorParamResourceImpl(
+        mgr, actor_param, res_type, actor_name, extension, resource_name, pack_handle, res_arg,
+        lane_id, detail_03776e24p2::kConfig03735f40);
+#else
+    (void)mgr;
+    (void)actor_param;
+    (void)res_type;
+    (void)actor_name;
+    (void)extension;
+    (void)resource_name;
+    (void)pack_handle;
+    (void)res_arg;
+    (void)lane_id;
+    return nullptr;
+#endif
+}
+
+u8* loadActorParamResource_03735730(act::ActorParamMgr* mgr, u8* actor_param, u32 res_type,
+                                    const char* actor_name, const char* extension,
+                                    const char* resource_name, res::Handle* pack_handle,
+                                    void* res_arg, u32 lane_id) {
+#if BOTW_GUEST_LAYOUT
+    return detail_03776e24p2::loadActorParamResourceImpl(
+        mgr, actor_param, res_type, actor_name, extension, resource_name, pack_handle, res_arg,
+        lane_id, detail_03776e24p2::kConfig03735730);
+#else
+    (void)mgr;
+    (void)actor_param;
+    (void)res_type;
+    (void)actor_name;
+    (void)extension;
+    (void)resource_name;
+    (void)pack_handle;
+    (void)res_arg;
+    (void)lane_id;
+    return nullptr;
+#endif
+}
+
+u8* loadActorParamResource_03734f20(act::ActorParamMgr* mgr, u8* actor_param, u32 res_type,
+                                    const char* actor_name, const char* extension,
+                                    const char* resource_name, res::Handle* pack_handle,
+                                    void* res_arg, u32 lane_id) {
+#if BOTW_GUEST_LAYOUT
+    return detail_03776e24p2::loadActorParamResourceImpl(
+        mgr, actor_param, res_type, actor_name, extension, resource_name, pack_handle, res_arg,
+        lane_id, detail_03776e24p2::kConfig03734f20);
+#else
+    (void)mgr;
+    (void)actor_param;
+    (void)res_type;
+    (void)actor_name;
+    (void)extension;
+    (void)resource_name;
+    (void)pack_handle;
+    (void)res_arg;
+    (void)lane_id;
+    return nullptr;
+#endif
+}
+
+u8* loadActorParamResource_03734710(act::ActorParamMgr* mgr, u8* actor_param, u32 res_type,
+                                    const char* actor_name, const char* extension,
+                                    const char* resource_name, res::Handle* pack_handle,
+                                    void* res_arg, u32 lane_id) {
+#if BOTW_GUEST_LAYOUT
+    return detail_03776e24p2::loadActorParamResourceImpl(
+        mgr, actor_param, res_type, actor_name, extension, resource_name, pack_handle, res_arg,
+        lane_id, detail_03776e24p2::kConfig03734710);
+#else
+    (void)mgr;
+    (void)actor_param;
+    (void)res_type;
+    (void)actor_name;
+    (void)extension;
+    (void)resource_name;
+    (void)pack_handle;
+    (void)res_arg;
+    (void)lane_id;
+    return nullptr;
+#endif
+}
+
+u8* loadActorParamResource_03733f00(act::ActorParamMgr* mgr, u8* actor_param, u32 res_type,
+                                    const char* actor_name, const char* extension,
+                                    const char* resource_name, res::Handle* pack_handle,
+                                    void* res_arg, u32 lane_id) {
+#if BOTW_GUEST_LAYOUT
+    return detail_03776e24p2::loadActorParamResourceImpl(
+        mgr, actor_param, res_type, actor_name, extension, resource_name, pack_handle, res_arg,
+        lane_id, detail_03776e24p2::kConfig03733f00);
+#else
+    (void)mgr;
+    (void)actor_param;
+    (void)res_type;
+    (void)actor_name;
+    (void)extension;
+    (void)resource_name;
+    (void)pack_handle;
+    (void)res_arg;
+    (void)lane_id;
+    return nullptr;
+#endif
+}
+
+u8* loadActorParamResource_037336f0(act::ActorParamMgr* mgr, u8* actor_param, u32 res_type,
+                                    const char* actor_name, const char* extension,
+                                    const char* resource_name, res::Handle* pack_handle,
+                                    void* res_arg, u32 lane_id) {
+#if BOTW_GUEST_LAYOUT
+    return detail_03776e24p2::loadActorParamResourceImpl(
+        mgr, actor_param, res_type, actor_name, extension, resource_name, pack_handle, res_arg,
+        lane_id, detail_03776e24p2::kConfig037336f0);
+#else
+    (void)mgr;
+    (void)actor_param;
+    (void)res_type;
+    (void)actor_name;
+    (void)extension;
+    (void)resource_name;
+    (void)pack_handle;
+    (void)res_arg;
+    (void)lane_id;
+    return nullptr;
+#endif
+}
+
+u8* loadActorParamResource_03732ee0(act::ActorParamMgr* mgr, u8* actor_param, u32 res_type,
+                                    const char* actor_name, const char* extension,
+                                    const char* resource_name, res::Handle* pack_handle,
+                                    void* res_arg, u32 lane_id) {
+#if BOTW_GUEST_LAYOUT
+    return detail_03776e24p2::loadActorParamResourceImpl(
+        mgr, actor_param, res_type, actor_name, extension, resource_name, pack_handle, res_arg,
+        lane_id, detail_03776e24p2::kConfig03732ee0);
+#else
+    (void)mgr;
+    (void)actor_param;
+    (void)res_type;
+    (void)actor_name;
+    (void)extension;
+    (void)resource_name;
+    (void)pack_handle;
+    (void)res_arg;
+    (void)lane_id;
+    return nullptr;
+#endif
+}
+
+u8* loadActorParamResource_037326d0(act::ActorParamMgr* mgr, u8* actor_param, u32 res_type,
+                                    const char* actor_name, const char* extension,
+                                    const char* resource_name, res::Handle* pack_handle,
+                                    void* res_arg, u32 lane_id) {
+#if BOTW_GUEST_LAYOUT
+    return detail_03776e24p2::loadActorParamResourceImpl(
+        mgr, actor_param, res_type, actor_name, extension, resource_name, pack_handle, res_arg,
+        lane_id, detail_03776e24p2::kConfig037326d0);
+#else
+    (void)mgr;
+    (void)actor_param;
+    (void)res_type;
+    (void)actor_name;
+    (void)extension;
+    (void)resource_name;
+    (void)pack_handle;
+    (void)res_arg;
+    (void)lane_id;
+    return nullptr;
+#endif
+}
+
 } // namespace ksys
 
 BOTW_EXPORT(0x037397b0, &ksys::loadActorParamResource_037397b0);
@@ -433,3 +703,13 @@ BOTW_EXPORT(0x03738fa0, &ksys::loadActorParamResource_03738fa0);
 BOTW_EXPORT(0x03738790, &ksys::loadActorParamResource_03738790);
 BOTW_EXPORT(0x03737f80, &ksys::loadActorParamResource_03737f80);
 BOTW_EXPORT(0x03737770, &ksys::loadActorParamResource_03737770);
+BOTW_EXPORT(0x03736f60, &ksys::loadActorParamResource_03736f60);
+BOTW_EXPORT(0x03736750, &ksys::loadActorParamResource_03736750);
+BOTW_EXPORT(0x03735f40, &ksys::loadActorParamResource_03735f40);
+BOTW_EXPORT(0x03735730, &ksys::loadActorParamResource_03735730);
+BOTW_EXPORT(0x03734f20, &ksys::loadActorParamResource_03734f20);
+BOTW_EXPORT(0x03734710, &ksys::loadActorParamResource_03734710);
+BOTW_EXPORT(0x03733f00, &ksys::loadActorParamResource_03733f00);
+BOTW_EXPORT(0x037336f0, &ksys::loadActorParamResource_037336f0);
+BOTW_EXPORT(0x03732ee0, &ksys::loadActorParamResource_03732ee0);
+BOTW_EXPORT(0x037326d0, &ksys::loadActorParamResource_037326d0);
