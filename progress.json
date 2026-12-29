@@ -2,30 +2,30 @@
   "text_bytes": 36994060,
   "catalog_functions": 201784,
   "catalog_bytes": 36246484,
-  "decompiled_functions": 147941,
-  "decompiled_functions_percent": 73.3165,
-  "decompiled_bytes": 13486216,
-  "decompiled_percent": 36.4551,
+  "decompiled_functions": 147962,
+  "decompiled_functions_percent": 73.3269,
+  "decompiled_bytes": 13536012,
+  "decompiled_percent": 36.5897,
   "subsystems": {
     "Game": {
-      "functions": 43877,
-      "bytes": 8105904
+      "functions": 43883,
+      "bytes": 8119564
     },
     "KingSystem": {
-      "functions": 85565,
-      "bytes": 3307308
+      "functions": 85570,
+      "bytes": 3319444
     },
     "sead": {
-      "functions": 14518,
-      "bytes": 1362196
+      "functions": 14523,
+      "bytes": 1374228
     },
     "hkStubs": {
       "functions": 2182,
       "bytes": 435804
     },
     "agl": {
-      "functions": 732,
-      "bytes": 97864
+      "functions": 737,
+      "bytes": 109832
     },
     "xlink2": {
       "functions": 534,
@@ -56,9 +56,9 @@
       "total_bytes": 11513016
     },
     "1-4 KB": {
-      "done_functions": 1022,
+      "done_functions": 1043,
       "total_functions": 5869,
-      "done_bytes": 1843752,
+      "done_bytes": 1893548,
       "total_bytes": 10779628
     },
     ">=4 KB": {
