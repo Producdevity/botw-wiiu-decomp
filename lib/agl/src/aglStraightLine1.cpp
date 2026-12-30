@@ -436,7 +436,8 @@ void addUniformBlockMember(u8* blockObj, u32 type, u32 arrayCount, u32 vecSize, 
         writeU16(member + 6u, static_cast<u16>(elemWords));
     } else {
         const u32 vtblAddr = readU32(blockObj + 0x28u);
-        elemWords = callU32(readGuestU32(vtblAddr + 0x1cu), blockObj) & 0xffffu;
+        elemWords =
+            callU32(readGuestU32(vtblAddr + 0x1cu), blockObj, readU8(member + 8u)) & 0xffffu;
         writeU16(member + 6u, static_cast<u16>(elemWords));
         align = readU16(member + 6u) << 2;
     }
