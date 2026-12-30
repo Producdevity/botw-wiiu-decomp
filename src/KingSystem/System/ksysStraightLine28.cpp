@@ -203,7 +203,9 @@ template <typename... Args> [[maybe_unused]] inline void callVoid(u32 target, Ar
         writeGuestU32(guardAddr, 1u);
         writeGuestU32(typeNamePtrAddr, typeNameVal);
     }
-    if (res == nullptr || callS32(readGuestU32(readU32(res) + 0x0cu), res) == 0 || res == nullptr) {
+    if (res == nullptr ||
+        callS32(readGuestU32(readU32(res) + 0x0cu), res, guestPtr(typeNamePtrAddr)) == 0 ||
+        res == nullptr) {
         return 0u;
     }
     writeU32(self + 0x08u, readU32(res + 0x04u));
@@ -373,7 +375,8 @@ void applySubResValue_0362ab0c(u8* self, u8* src) {
             writeGuestU32(0x10486ce0u, 1u);
             writeGuestU32(0x10486cdcu, 0x102fd4dcu);
         }
-        if (callS32(readGuestU32(readU32(target + 0x0cu) + 0x14u), target) != 0 &&
+        if (callS32(readGuestU32(readU32(target + 0x0cu) + 0x14u), target, guestPtr(0x10486cdcu)) !=
+                0 &&
             target != nullptr) {
             callVoid(0x03489a80u, readGuestF32(0x102fd5e8u), target, self + 0x10u);
         }
