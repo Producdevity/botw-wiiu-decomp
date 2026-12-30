@@ -285,7 +285,7 @@ BOTW_EXPORT(0x02b738c4, (&forwardTailExact<0x0339ee74u, void, void*, u32, f32>))
 BOTW_EXPORT(0x02b738c8, (&forwardTail2<0x0339eec4u>));
 BOTW_EXPORT(0x02b738cc, (&forwardTailExact<0x0339ef20u, void, void*, u32>));
 BOTW_EXPORT(0x02b738d0, (&forwardTail<0x0339ef7cu>));
-BOTW_EXPORT(0x02b749bc, (&forwardTail<0x030e2cb4u, u32>));
+BOTW_EXPORT(0x02b749bc, (&forwardTail2<0x030e2cb4u>));
 BOTW_EXPORT(0x02b78714, (&forwardOffset<0x02b786a8u, 4, u32>));
 BOTW_EXPORT(0x02b7f998, (&forwardTail2<0x02b7f8a0u>));
 BOTW_EXPORT(0x02dc1600, (&forwardTail<0x031b91c8u>));
