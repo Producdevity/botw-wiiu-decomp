@@ -50,24 +50,36 @@ ParsedSig parse_sig(const std::string& s) {
     return out;
 }
 
-std::pair<uint8_t, uint8_t> sig_arg_counts(const ParsedSig& sig) {
-    uint8_t gi = 0;
+struct ArgCounts {
+    uint8_t gpr = 0;
+    uint8_t fpr = 0;
+    uint8_t stack = 0;
+};
+
+ArgCounts sig_arg_counts(const ParsedSig& sig) {
+    uint32_t words = 0;
     uint8_t fi = 0;
     for (const auto& t : sig.params) {
         if (t == "f" || t == "d") {
             if (fi < 8)
                 ++fi;
         } else if (t == "i64" || t == "u64") {
-            if (gi & 1)
-                ++gi;
-            if (gi + 1 < 8)
-                gi += 2;
+            if (words & 1u)
+                ++words;
+            words += 2u;
         } else {
-            if (gi < 8)
-                ++gi;
+            ++words;
         }
     }
-    return {gi, fi};
+    ArgCounts out;
+    out.gpr = static_cast<uint8_t>(words < 8u ? words : 8u);
+    out.fpr = fi;
+    if (words > 8u) {
+        uint32_t s = words - 8u;
+        out.stack =
+            static_cast<uint8_t>(s < CallEvent::MAX_STACK_ARGS ? s : CallEvent::MAX_STACK_ARGS);
+    }
+    return out;
 }
 
 std::unordered_map<uint32_t, uint32_t> load_function_sizes(const std::string& tsv_path) {
@@ -97,8 +109,12 @@ struct CandCallEvent {
     uint32_t gpr[8] = {};
     double fpr[8] = {};
     std::string str_arg[8];
+    uint32_t stack_args[CallEvent::MAX_STACK_ARGS] = {};
+    std::string stack_str_arg[CallEvent::MAX_STACK_ARGS];
     uint8_t num_gpr = 0;
     uint8_t num_fpr = 0;
+    uint8_t num_stack = 0;
+    uint8_t num_stack_captured = 0;
     bool is_tail = false;
 };
 
@@ -127,6 +143,14 @@ void capture_cand_arg_string(const GuestArena& arena, uint32_t ptr, std::string&
         if (w1 == 0x10263910u && read_bounded_cstr(arena, w0, out)) {
             out = "SS:" + out;
             return;
+        }
+        if (ptr + 12u < GuestArena::STACK_INIT_SP && arena.is_mapped(ptr + 11u)) {
+            uint32_t w2 = arena.r32(ptr + 8u);
+            if (w0 == ptr + 12u && (w1 & 3u) == 0u && w1 >= 0x10000000u && w1 < 0x10800000u &&
+                w2 >= 1u && w2 <= 0x10000u && read_bounded_cstr(arena, w0, out)) {
+                out = "SS:" + out;
+                return;
+            }
         }
         if (read_bounded_cstr(arena, ptr, out) && out.size() >= 2u) {
             out = "CS:" + out;
@@ -160,11 +184,26 @@ void cand_external_handler(uint32_t target, BotwCallArgs* args, bool is_tail) {
     ev.is_tail = is_tail;
     ev.num_gpr = args->num_gpr;
     ev.num_fpr = args->num_fpr;
+    ev.num_stack = args->num_stack;
     for (int i = 0; i < 8; ++i) {
         ev.gpr[i] = args->gpr[i];
         ev.fpr[i] = args->fpr[i];
         if (g_mock->arena && i < ev.num_gpr) {
             capture_cand_arg_string(*g_mock->arena, ev.gpr[i], ev.str_arg[i]);
+        }
+    }
+    constexpr uint32_t kStackEnd = GuestArena::STACK_BASE + GuestArena::STACK_SIZE;
+    const uint32_t nstack = std::min<uint32_t>(ev.num_stack, CallEvent::MAX_STACK_ARGS);
+    for (uint32_t k = 0; k < nstack; ++k) {
+        uint32_t addr = args->stack_sp + 8u + 4u * k;
+        if (g_mock->arena && args->stack_sp != 0u && addr >= GuestArena::STACK_BASE &&
+            addr + 4u <= kStackEnd && g_mock->arena->is_mapped(addr) &&
+            g_mock->arena->is_mapped(addr + 3u)) {
+            ev.stack_args[k] = g_mock->arena->r32(addr);
+            capture_cand_arg_string(*g_mock->arena, ev.stack_args[k], ev.stack_str_arg[k]);
+            ev.num_stack_captured = static_cast<uint8_t>(k + 1u);
+        } else {
+            break;
         }
     }
     g_mock->cand_calls.push_back(std::move(ev));
@@ -235,8 +274,9 @@ bool double_eq(double a, double b, uint32_t allow_ulp) {
 
 void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCallArgs& io,
                   uint32_t heap_seed_bytes, const std::vector<uint32_t>& const_hints,
-                  const std::vector<uint32_t>& str_hints,
-                  const std::vector<uint32_t>& switch_hints) {
+                  const std::vector<uint32_t>& str_hints, const std::vector<uint32_t>& switch_hints,
+                  uint8_t* stack_seed = nullptr, uint32_t stack_seed_bytes = 0) {
+    (void)heap_seed_bytes;
     static constexpr uint32_t EDGE_INTS[] = {0u,
                                              1u,
                                              2u,
@@ -256,6 +296,18 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
                                              static_cast<uint32_t>(-2),
                                              static_cast<uint32_t>(-100)};
     int gi = 0, fi = 0;
+    auto put_word = [&](uint32_t val) {
+        if (gi < 8) {
+            io.gpr[gi] = val;
+        } else if (stack_seed) {
+            uint32_t off = 8u + 4u * static_cast<uint32_t>(gi - 8);
+            if (off + 4u <= stack_seed_bytes) {
+                uint32_t be = __builtin_bswap32(val);
+                std::memcpy(stack_seed + off, &be, 4);
+            }
+        }
+        ++gi;
+    };
     for (size_t idx = 0; idx < sig.params.size(); ++idx) {
         const auto& t = sig.params[idx];
         if (t == "f" || t == "d") {
@@ -279,18 +331,14 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
                 uint32_t jitter = (iter < 8) ? 0u : ((rng.u32() & 7u) * 16u);
                 ptr = GuestArena::HEAP_BASE + slot + jitter;
             }
-            if (gi < 8)
-                io.gpr[gi++] = ptr;
+            put_word(ptr);
         } else if (t == "b") {
-            if (gi < 8)
-                io.gpr[gi++] = (iter == 0) ? 0u : (iter == 1 ? 1u : (rng.u32() & 1u));
+            put_word((iter == 0) ? 0u : (iter == 1 ? 1u : (rng.u32() & 1u)));
         } else if (t == "i64" || t == "u64") {
             if (gi & 1)
                 ++gi;
-            if (gi + 1 < 8) {
-                io.gpr[gi++] = (iter < 18) ? EDGE_INTS[iter] : rng.u32();
-                io.gpr[gi++] = rng.u32();
-            }
+            put_word((iter < 18) ? EDGE_INTS[iter] : rng.u32());
+            put_word(rng.u32());
         } else {
             uint32_t v;
             if (iter < 18) {
@@ -307,12 +355,13 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
             } else {
                 v = rng.u32();
             }
-            if (gi < 8)
-                io.gpr[gi++] = v;
+            put_word(v);
         }
     }
-    io.num_gpr = static_cast<uint8_t>(gi);
+    io.num_gpr = static_cast<uint8_t>(gi < 8 ? gi : 8);
     io.num_fpr = static_cast<uint8_t>(fi);
+    io.num_stack = static_cast<uint8_t>(
+        gi > 8 ? std::min<int>(gi - 8, static_cast<int>(CallEvent::MAX_STACK_ARGS)) : 0);
 }
 
 bool is_stack_local_ptr(uint32_t addr) {
@@ -475,7 +524,8 @@ int main(int argc, char** argv) {
     // already-decompiled C++ callees directly or via botw::abi::call seamlessly.
     std::unordered_map<uint32_t, uint32_t> follow_spans;
     std::unordered_map<uint32_t, BotwThunkFn> follow_thunks;
-    std::unordered_map<uint32_t, std::pair<uint8_t, uint8_t>> export_arg_counts;
+    std::unordered_map<uint32_t, ArgCounts> export_arg_counts;
+    std::unordered_map<uint32_t, MinArgCounts> inferred_arg_counts;
     export_arg_counts.reserve(export_count);
     for (size_t ei = 0; ei < export_count; ++ei) {
         if (exports[ei].signature && exports[ei].signature[0] != '\0') {
@@ -532,6 +582,9 @@ int main(int argc, char** argv) {
         }
 
         ParsedSig sig = parse_sig(exp.signature ? exp.signature : "v()");
+        const ArgCounts top_arg_counts = sig_arg_counts(sig);
+        constexpr uint32_t STACK_SEED_BYTES = 8u + 4u * CallEvent::MAX_STACK_ARGS;
+        uint8_t stack_seed[STACK_SEED_BYTES] = {};
         CoverageTracker cov;
         uint32_t total_insns =
             PPCVM::count_reachable_insns(arena_ppc, exp.address, exp.address + fn_size);
@@ -589,11 +642,18 @@ int main(int argc, char** argv) {
             } else {
                 fill_heap_seed(heap_seed, rng, fuzz_it, hints.consts, hints.rodata_strs,
                                &hints.switch_vals);
+                std::memset(stack_seed, 0, sizeof(stack_seed));
                 build_inputs(sig, fuzz_it, rng, in_args, HEAP_SEED_BYTES, hints.consts,
-                             hints.rodata_strs, hints.switch_vals);
+                             hints.rodata_strs, hints.switch_vals,
+                             top_arg_counts.stack > 0 ? stack_seed : nullptr,
+                             top_arg_counts.stack > 0 ? STACK_SEED_BYTES : 0u);
 
-                arena_ppc.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
-                arena_cand.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES, nullptr, 0);
+                arena_ppc.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES,
+                                          top_arg_counts.stack > 0 ? stack_seed : nullptr,
+                                          top_arg_counts.stack > 0 ? STACK_SEED_BYTES : 0u);
+                arena_cand.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES,
+                                           top_arg_counts.stack > 0 ? stack_seed : nullptr,
+                                           top_arg_counts.stack > 0 ? STACK_SEED_BYTES : 0u);
 
                 if (!bss_refs.empty() && fuzz_it >= 2u && (fuzz_it % 4u) != 0u) {
                     bss_writes.clear();
@@ -730,31 +790,65 @@ int main(int argc, char** argv) {
                     break;
                 }
                 if (auto ait = export_arg_counts.find(cb.target); ait != export_arg_counts.end()) {
-                    const uint8_t exp_gpr = ait->second.first;
-                    const uint8_t exp_fpr = ait->second.second;
-                    if (cb.num_gpr < exp_gpr || cb.num_fpr < exp_fpr) {
+                    const uint8_t exp_gpr = ait->second.gpr;
+                    const uint8_t exp_fpr = ait->second.fpr;
+                    const uint8_t exp_stack = ait->second.stack;
+                    if (cb.num_gpr < exp_gpr || cb.num_fpr < exp_fpr || cb.num_stack < exp_stack) {
                         fn_ok = false;
                         fail_iter = it;
                         std::ostringstream oss;
                         oss << "call[" << ci << "] dropped arguments for 0x" << std::hex
                             << cb.target << std::dec << ": expected gpr=" << int(exp_gpr)
-                            << " fpr=" << int(exp_fpr) << " got gpr=" << int(cb.num_gpr)
-                            << " fpr=" << int(cb.num_fpr);
+                            << " fpr=" << int(exp_fpr) << " stack=" << int(exp_stack)
+                            << " got gpr=" << int(cb.num_gpr) << " fpr=" << int(cb.num_fpr)
+                            << " stack=" << int(cb.num_stack);
+                        fail_reason = oss.str();
+                        break;
+                    }
+                } else if (auto sit = func_sizes.find(cb.target); sit != func_sizes.end()) {
+                    auto iit = inferred_arg_counts.find(cb.target);
+                    if (iit == inferred_arg_counts.end()) {
+                        MinArgCounts inferred = PPCVM::infer_min_arg_counts(
+                            arena_ppc, cb.target, cb.target + sit->second);
+                        iit = inferred_arg_counts.emplace(cb.target, inferred).first;
+                    }
+                    const MinArgCounts& req = iit->second;
+                    if (cb.num_gpr < req.min_gpr || cb.num_fpr < req.min_fpr ||
+                        cb.num_stack < req.min_stack) {
+                        fn_ok = false;
+                        fail_iter = it;
+                        std::ostringstream oss;
+                        oss << "call[" << ci << "] missing arguments for un-exported 0x" << std::hex
+                            << cb.target << std::dec << ": inferred min gpr=" << int(req.min_gpr)
+                            << " fpr=" << int(req.min_fpr) << " stack=" << int(req.min_stack)
+                            << " got gpr=" << int(cb.num_gpr) << " fpr=" << int(cb.num_fpr)
+                            << " stack=" << int(cb.num_stack);
                         fail_reason = oss.str();
                         break;
                     }
                 }
+                auto arg_words_match = [](uint32_t ppc_val, const std::string& ppc_str,
+                                          uint32_t cand_val, const std::string& cand_str) -> bool {
+                    if (ppc_val == cand_val) {
+                        if (is_stack_local_ptr(ppc_val) &&
+                            (!ppc_str.empty() || !cand_str.empty())) {
+                            return ppc_str == cand_str;
+                        }
+                        return true;
+                    }
+                    // Match captured SafeString or C-string literals by content rather than
+                    // raw stack/.rodata address so C++ code can use real string literals.
+                    if (!ppc_str.empty() && ppc_str == cand_str) {
+                        return true;
+                    }
+                    if (is_stack_local_ptr(ppc_val) && is_stack_local_ptr(cand_val) &&
+                        ppc_str.empty() && cand_str.empty()) {
+                        return true;
+                    }
+                    return false;
+                };
                 for (uint8_t gi = 0; gi < cb.num_gpr && gi < 8; ++gi) {
-                    if (pa.gpr[gi] != cb.gpr[gi]) {
-                        // Match captured SafeString or C-string literals by content rather than
-                        // raw stack/.rodata address so C++ code can use real string literals.
-                        if (!pa.str_arg[gi].empty() && pa.str_arg[gi] == cb.str_arg[gi]) {
-                            continue;
-                        }
-                        if (is_stack_local_ptr(pa.gpr[gi]) && is_stack_local_ptr(cb.gpr[gi]) &&
-                            pa.str_arg[gi].empty() && cb.str_arg[gi].empty()) {
-                            continue;
-                        }
+                    if (!arg_words_match(pa.gpr[gi], pa.str_arg[gi], cb.gpr[gi], cb.str_arg[gi])) {
                         fn_ok = false;
                         fail_iter = it;
                         std::ostringstream oss;
@@ -765,6 +859,35 @@ int main(int argc, char** argv) {
                         oss << " cand=0x" << cb.gpr[gi];
                         if (!cb.str_arg[gi].empty())
                             oss << " (" << cb.str_arg[gi] << ")";
+                        fail_reason = oss.str();
+                        break;
+                    }
+                }
+                if (!fn_ok)
+                    break;
+                for (uint8_t si = 0; si < cb.num_stack && si < CallEvent::MAX_STACK_ARGS; ++si) {
+                    if (si >= pa.num_stack_captured || si >= cb.num_stack_captured) {
+                        fn_ok = false;
+                        fail_iter = it;
+                        std::ostringstream oss;
+                        oss << "call[" << ci << "] stack[" << int(si)
+                            << "] unmapped (ppc_cap=" << int(pa.num_stack_captured)
+                            << " cand_cap=" << int(cb.num_stack_captured) << ")";
+                        fail_reason = oss.str();
+                        break;
+                    }
+                    if (!arg_words_match(pa.stack_args[si], pa.stack_str_arg[si], cb.stack_args[si],
+                                         cb.stack_str_arg[si])) {
+                        fn_ok = false;
+                        fail_iter = it;
+                        std::ostringstream oss;
+                        oss << "call[" << ci << "] stack[" << int(si) << "] mismatch: ppc=0x"
+                            << std::hex << pa.stack_args[si];
+                        if (!pa.stack_str_arg[si].empty())
+                            oss << " (" << pa.stack_str_arg[si] << ")";
+                        oss << " cand=0x" << cb.stack_args[si];
+                        if (!cb.stack_str_arg[si].empty())
+                            oss << " (" << cb.stack_str_arg[si] << ")";
                         fail_reason = oss.str();
                         break;
                     }
@@ -876,6 +999,11 @@ int main(int argc, char** argv) {
             ++passed_iters;
         }
 
+        if (top_arg_counts.stack > 0) {
+            static constexpr uint8_t zero_stack[STACK_SEED_BYTES] = {};
+            arena_ppc.begin_iteration(nullptr, 0, zero_stack, STACK_SEED_BYTES);
+            arena_cand.begin_iteration(nullptr, 0, zero_stack, STACK_SEED_BYTES);
+        }
         arena_ppc.end_iteration();
         arena_cand.end_iteration();
 

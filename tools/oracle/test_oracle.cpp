@@ -913,10 +913,214 @@ void test_abi_call_arg_counts() {
 
     // Dropping trailing integer/float args reduces num_gpr/num_fpr measurably.
     botw::abi::call<void>(0x02001234u, obj, uint32_t{42});
-    CHECK(last_io.num_gpr == 2u && last_io.num_fpr == 0u,
+    CHECK(last_io.num_gpr == 2u && last_io.num_fpr == 0u && last_io.num_stack == 0u,
           "dropped trailing args must yield smaller num_gpr/num_fpr");
 
+    // 10 GPR arguments: first 8 in r3..r10, 9th & 10th on stack at stack_sp+8 and stack_sp+12.
+    static uint32_t captured_stack0 = 0;
+    static uint32_t captured_stack1 = 0;
+    static GuestArena* active_arena = &arena;
+    auto stack_handler = [](uint32_t target, BotwCallArgs* io, bool /*is_tail*/) {
+        last_target = target;
+        last_io = *io;
+        if (io->num_stack >= 2u && io->stack_sp != 0u) {
+            captured_stack0 = active_arena->r32(io->stack_sp + 8u);
+            captured_stack1 = active_arena->r32(io->stack_sp + 12u);
+        }
+        io->ret_r3 = 0;
+    };
+    botw_bind_runtime(arena.base(), GuestArena::STACK_INIT_SP, stack_handler);
+    uint32_t fault = 0;
+    bool stack_call_ok = arena.run_guarded(
+        [&]() {
+            botw::abi::call<void>(0x02005678u, uint32_t{1}, uint32_t{2}, uint32_t{3}, uint32_t{4},
+                                  uint32_t{5}, uint32_t{6}, uint32_t{7}, uint32_t{8},
+                                  uint32_t{0xAAAA1111u}, uint32_t{0xBBBB2222u});
+        },
+        fault);
+    CHECK(stack_call_ok, "10-arg abi::call faulted");
+    CHECK(last_io.num_gpr == 8u && last_io.num_stack == 2u,
+          "10-arg call must record num_gpr=8 and num_stack=2");
+    CHECK(last_io.stack_sp != 0u && last_io.stack_sp < GuestArena::STACK_INIT_SP,
+          "10-arg call must record allocated stack_sp");
+    CHECK(captured_stack0 == 0xAAAA1111u && captured_stack1 == 0xBBBB2222u,
+          "9th and 10th stack args must be readable at stack_sp+8 and stack_sp+12");
+
     arena.end_iteration();
+}
+
+void test_stack_arg_and_fixed_safestring_capture() {
+    // PPC function at 0x0200B000:
+    //   stwu r1, -0x40(r1)
+    //   mflr r0
+    //   stw r0, 0x44(r1)
+    //   ; Store 9th arg = 0x11223344 at 8(r1), 10th arg = &FixedSafeString at 12(r1)
+    //   lis r11, 0x1122
+    //   ori r11, r11, 0x3344
+    //   stw r11, 8(r1)
+    //   addi r4, r1, 0x18       ; FixedSafeString at r1+0x18
+    //   stw r4, 12(r1)
+    //   bl +0x200               ; external call
+    //   lwz r0, 0x44(r1)
+    //   mtlr r0
+    //   addi r1, r1, 0x40
+    //   blr
+    std::vector<uint8_t> code;
+    append_be32(code, 0x9421FFC0u); // stwu r1, -0x40(r1)
+    append_be32(code, 0x7C0802A6u); // mflr r0
+    append_be32(code, 0x90010044u); // stw r0, 0x44(r1)
+    append_be32(code, 0x3D601122u); // lis r11, 0x1122
+    append_be32(code, 0x616B3344u); // ori r11, r11, 0x3344
+    append_be32(code, 0x91610008u); // stw r11, 8(r1)
+    append_be32(code, 0x38810018u); // addi r4, r1, 0x18
+    append_be32(code, 0x9081000Cu); // stw r4, 12(r1)
+    append_be32(code, 0x48000201u); // bl +0x200
+    append_be32(code, 0x80010044u); // lwz r0, 0x44(r1)
+    append_be32(code, 0x7C0803A6u); // mtlr r0
+    append_be32(code, 0x38210040u); // addi r1, r1, 0x40
+    append_be32(code, 0x4E800020u); // blr
+
+    GuestArena a;
+    std::string err;
+    CHECK(a.init(nullptr, err), "arena init: " + err);
+    a.map_extra_region(0x0200B000u, code.data(), static_cast<uint32_t>(code.size()), false);
+    a.begin_iteration(nullptr, 0, nullptr, 0);
+
+    // Pre-populate a FixedSafeString<32> at STACK_INIT_SP - 0x40 + 0x18
+    const uint32_t fss_addr = GuestArena::STACK_INIT_SP - 0x40u + 0x18u;
+    uint32_t fault = 0;
+    bool prep_ok = a.run_guarded(
+        [&]() {
+            a.w32(fss_addr + 0u, fss_addr + 12u); // mStringTop -> mBuffer
+            a.w32(fss_addr + 4u, 0x10270000u);    // TU-local FixedSafeString vtable in .rodata
+            a.w32(fss_addr + 8u, 32u);            // mBufferSize
+            const char* txt = "ParamName";
+            for (uint32_t i = 0; i <= std::strlen(txt); ++i)
+                a.w8(fss_addr + 12u + i, static_cast<uint8_t>(txt[i]));
+        },
+        fault);
+    CHECK(prep_ok, "FixedSafeString setup faulted");
+
+    PPCState st{};
+    st.r[1] = GuestArena::STACK_INIT_SP;
+    PPCVM vm;
+    VMResult res = vm.run(a, st, 0x0200B000u, 0x0200B000u + static_cast<uint32_t>(code.size()),
+                          [](uint32_t, bool, PPCState&) {});
+    CHECK(res.ok && res.calls.size() == 1u, "stack arg capture vm run failed: " + res.error);
+    if (res.calls.size() == 1u) {
+        const auto& ev = res.calls[0];
+        CHECK(ev.num_stack_captured >= 2u, "expected at least 2 stack args captured");
+        CHECK(ev.stack_args[0] == 0x11223344u, "stack_args[0] mismatch");
+        CHECK(ev.stack_args[1] == fss_addr, "stack_args[1] mismatch");
+        CHECK(ev.str_arg[1] == "SS:ParamName",
+              "FixedSafeString in r4 must be captured as SS:ParamName, got: " + ev.str_arg[1]);
+        CHECK(ev.stack_str_arg[1] == "SS:ParamName",
+              "FixedSafeString in stack_args[1] must be captured as SS:ParamName");
+    }
+    a.end_iteration();
+}
+
+void test_infer_min_arg_counts() {
+    GuestArena a;
+    std::string err;
+    CHECK(a.init(nullptr, err), "arena init: " + err);
+
+    // 1. Basic GPR (r3, r5) + FPR (f2), with r6 written before read: min_gpr=3, min_fpr=2.
+    std::vector<uint8_t> fn1;
+    append_be32(fn1, 0x38C00007u); // li r6, 7 (writes r6 before read)
+    append_be32(fn1, 0x7C632A14u); // add r3, r3, r5 (reads r3, r5)
+    append_be32(fn1, 0x7C633214u); // add r3, r3, r6 (r6 already written)
+    append_be32(fn1,
+                (63u << 26) | (1u << 21) | (2u << 16) | (2u << 11) | (21u << 1)); // fadd f1, f2, f2
+    append_be32(fn1, 0x4E800020u);                                                // blr
+    a.map_extra_region(0x0200C000u, fn1.data(), static_cast<uint32_t>(fn1.size()), false);
+    auto m1 = PPCVM::infer_min_arg_counts(a, 0x0200C000u,
+                                          0x0200C000u + static_cast<uint32_t>(fn1.size()));
+    CHECK(m1.min_gpr == 3u && m1.min_fpr == 2u && m1.min_stack == 0u,
+          "fn1 expected min_gpr=3, min_fpr=2, min_stack=0");
+
+    // 2. Reads after bl must NOT be counted as incoming arguments.
+    std::vector<uint8_t> fn2;
+    append_be32(fn2, 0x48000101u); // bl +0x100 (clobbers r3..r10, f1..f8)
+    append_be32(fn2, 0x7CA32B78u); // mr r3, r5 (after bl -> not live-in)
+    append_be32(fn2, 0x4E800020u); // blr
+    a.map_extra_region(0x0200C100u, fn2.data(), static_cast<uint32_t>(fn2.size()), false);
+    auto m2 = PPCVM::infer_min_arg_counts(a, 0x0200C100u,
+                                          0x0200C100u + static_cast<uint32_t>(fn2.size()));
+    CHECK(m2.min_gpr == 0u && m2.min_fpr == 0u && m2.min_stack == 0u,
+          "fn2 reads after bl must yield 0/0/0");
+
+    // 3. Correlated branch with uninitialized local r5 written on one branch, read after join.
+    std::vector<uint8_t> fn3;
+    append_be32(fn3, 0x2C030000u); // cmpwi r3, 0
+    append_be32(fn3, 0x41820008u); // beq +8 (skip li r5)
+    append_be32(fn3, 0x38A00001u); // li r5, 1
+    append_be32(fn3, 0x7C632A14u); // add r3, r3, r5 (join point: r5 written on one path)
+    append_be32(fn3, 0x4E800020u); // blr
+    a.map_extra_region(0x0200C200u, fn3.data(), static_cast<uint32_t>(fn3.size()), false);
+    auto m3 = PPCVM::infer_min_arg_counts(a, 0x0200C200u,
+                                          0x0200C200u + static_cast<uint32_t>(fn3.size()));
+    CHECK(m3.min_gpr == 1u && m3.min_fpr == 0u && m3.min_stack == 0u,
+          "fn3 correlated branch must not false-positive on r5");
+
+    // 4. Stack-passed arguments after stwu r1, -0x30(r1): LR at 0x34(r1) ignored,
+    //    slot 0 at 0x38(r1) and slot 1 byte at 0x3F(r1) => min_gpr=8, min_stack=2.
+    std::vector<uint8_t> fn4;
+    append_be32(fn4, 0x9421FFD0u); // stwu r1, -0x30(r1)
+    append_be32(fn4, 0x80010034u); // lwz r0, 0x34(r1) (LR slot -> entry_off=4 < 8)
+    append_be32(fn4, 0x80610038u); // lwz r3, 0x38(r1) (slot 0 -> entry_off=8)
+    append_be32(fn4, 0x8881003Fu); // lbz r4, 0x3F(r1) (slot 1 -> entry_off=15)
+    append_be32(fn4, 0x38210030u); // addi r1, r1, 0x30
+    append_be32(fn4, 0x4E800020u); // blr
+    a.map_extra_region(0x0200C300u, fn4.data(), static_cast<uint32_t>(fn4.size()), false);
+    auto m4 = PPCVM::infer_min_arg_counts(a, 0x0200C300u,
+                                          0x0200C300u + static_cast<uint32_t>(fn4.size()));
+    CHECK(m4.min_gpr == 8u && m4.min_fpr == 0u && m4.min_stack == 2u,
+          "fn4 expected min_gpr=8, min_fpr=0, min_stack=2");
+
+    // 5. Variadic prologue (cr1 bit 6 branch + stw r5..r10 + stfd f1..f8):
+    //    must NOT count r5..r10 or f1..f8, while still detecting fixed args r3, r4.
+    std::vector<uint8_t> fn5;
+    append_be32(fn5, 0x9421FF80u); // stwu r1, -0x80(r1)
+    append_be32(fn5, 0x90A10010u); // stw r5, 0x10(r1)
+    append_be32(fn5, 0x90C10014u); // stw r6, 0x14(r1)
+    append_be32(fn5, 0x90E10018u); // stw r7, 0x18(r1)
+    append_be32(fn5, 0x9101001Cu); // stw r8, 0x1C(r1)
+    append_be32(fn5, 0x91210020u); // stw r9, 0x20(r1)
+    append_be32(fn5, 0x91410024u); // stw r10, 0x24(r1)
+    append_be32(fn5, 0x40860024u); // bne cr1, +0x24 (bi == 6)
+    append_be32(fn5, 0xD8210028u); // stfd f1, 0x28(r1)
+    append_be32(fn5, 0xD8410030u); // stfd f2, 0x30(r1)
+    append_be32(fn5, 0xD8610038u); // stfd f3, 0x38(r1)
+    append_be32(fn5, 0xD8810040u); // stfd f4, 0x40(r1)
+    append_be32(fn5, 0xD8A10048u); // stfd f5, 0x48(r1)
+    append_be32(fn5, 0xD8C10050u); // stfd f6, 0x50(r1)
+    append_be32(fn5, 0xD8E10058u); // stfd f7, 0x58(r1)
+    append_be32(fn5, 0xD9010060u); // stfd f8, 0x60(r1)
+    append_be32(fn5, 0x7C632214u); // add r3, r3, r4 (fixed args r3, r4)
+    append_be32(fn5, 0x38210080u); // addi r1, r1, 0x80
+    append_be32(fn5, 0x4E800020u); // blr
+    a.map_extra_region(0x0200C400u, fn5.data(), static_cast<uint32_t>(fn5.size()), false);
+    auto m5 = PPCVM::infer_min_arg_counts(a, 0x0200C400u,
+                                          0x0200C400u + static_cast<uint32_t>(fn5.size()));
+    CHECK(m5.min_gpr == 2u && m5.min_fpr == 0u && m5.min_stack == 0u,
+          "fn5 variadic prologue must yield min_gpr=2, min_fpr=0, min_stack=0");
+
+    // 6. GHS idioms: ps_sum0 f6, f5, f6, f5 (dummy self-lane rc==rd) and rlwimi r9, r3, 27, 24, 31
+    //    into an uninitialized scratch register must NOT count f6 or r9 as live-in args.
+    std::vector<uint8_t> fn6;
+    append_be32(fn6, (56u << 26) | (5u << 21) | (3u << 16)); // psq_l f5, 0(r3), 0, 0
+    append_be32(fn6, (4u << 26) | (6u << 21) | (5u << 16) | (5u << 11) | (6u << 6) |
+                         (10u << 1)); // ps_sum0 f6, f5, f6, f5
+    append_be32(fn6, (20u << 26) | (3u << 21) | (9u << 16) | (27u << 11) | (24u << 6) |
+                         (31u << 1)); // rlwimi r9, r3, 27, 24, 31
+    append_be32(fn6, 0x5523063Eu);    // clrlwi r3, r9, 24
+    append_be32(fn6, 0x4E800020u);    // blr
+    a.map_extra_region(0x0200C500u, fn6.data(), static_cast<uint32_t>(fn6.size()), false);
+    auto m6 = PPCVM::infer_min_arg_counts(a, 0x0200C500u,
+                                          0x0200C500u + static_cast<uint32_t>(fn6.size()));
+    CHECK(m6.min_gpr == 1u && m6.min_fpr == 0u && m6.min_stack == 0u,
+          "fn6 ps_sum0 dummy lane and rlwimi scratch init must yield 1/0/0");
 }
 
 } // namespace
@@ -936,6 +1140,8 @@ int main() {
     test_recursive_collect_bss_refs();
     test_switch_table_hints_and_seeding();
     test_abi_call_arg_counts();
+    test_stack_arg_and_fixed_safestring_capture();
+    test_infer_min_arg_counts();
     if (g_failures == 0) {
         std::cout << "test_oracle: ALL PASSED\n";
         return 0;

@@ -265,6 +265,14 @@ inline void capture_arg_string(const GuestArena& arena, uint32_t ptr, std::strin
             out = "SS:" + out;
             return;
         }
+        if (ptr + 12u < GuestArena::STACK_INIT_SP && arena.is_mapped(ptr + 11u)) {
+            uint32_t w2 = arena.r32(ptr + 8u);
+            if (w0 == ptr + 12u && (w1 & 3u) == 0u && w1 >= 0x10000000u && w1 < 0x10800000u &&
+                w2 >= 1u && w2 <= 0x10000u && read_bounded_cstr(arena, w0, out)) {
+                out = "SS:" + out;
+                return;
+            }
+        }
         if (read_bounded_cstr(arena, ptr, out) && out.size() >= 2u) {
             out = "CS:" + out;
             return;
@@ -287,6 +295,18 @@ inline void record_call(const GuestArena& arena, VMResult& res, uint32_t target,
         ev.gpr[i] = st.r[3 + i];
         ev.fpr[i] = st.f[1 + i];
         capture_arg_string(arena, ev.gpr[i], ev.str_arg[i]);
+    }
+    constexpr uint32_t kStackEnd = GuestArena::STACK_BASE + GuestArena::STACK_SIZE;
+    for (uint32_t k = 0; k < CallEvent::MAX_STACK_ARGS; ++k) {
+        uint32_t addr = st.r[1] + 8u + 4u * k;
+        if (addr >= GuestArena::STACK_BASE && addr + 4u <= kStackEnd && arena.is_mapped(addr) &&
+            arena.is_mapped(addr + 3u)) {
+            ev.stack_args[k] = arena.r32(addr);
+            capture_arg_string(arena, ev.stack_args[k], ev.stack_str_arg[k]);
+            ev.num_stack_captured = static_cast<uint8_t>(k + 1u);
+        } else {
+            break;
+        }
     }
     res.calls.push_back(std::move(ev));
 }
@@ -1996,6 +2016,723 @@ bool PPCVM::has_liveout_f1_return(const GuestArena& arena, uint32_t entry, uint3
         }
     }
     return false;
+}
+
+MinArgCounts PPCVM::infer_min_arg_counts(const GuestArena& arena, uint32_t entry,
+                                         uint32_t span_end) {
+    MinArgCounts result{};
+    if (span_end <= entry || ((span_end - entry) & 3u) != 0)
+        return result;
+    const uint32_t n = (span_end - entry) / 4u;
+    if (n == 0 || n > 16384u)
+        return result;
+
+    std::vector<uint32_t> words(n);
+    for (uint32_t i = 0; i < n; ++i) {
+        uint32_t pc = entry + i * 4u;
+        if (!arena.is_mapped(pc))
+            return result;
+        words[i] = arena.r32(pc);
+    }
+
+    // Pre-scan prologue for variadic function save areas so printf/format functions never
+    // false-positive:
+    // 1. A branch testing CR1 bit 6 (bi == 6, PPC32 EABI variadic FP-args flag) before CR1 is
+    //    written.
+    // 2. Contiguous stw rK..r10 (at least 3 consecutive GPRs ending at r10) into consecutive
+    //    4-byte offsets of r1, or contiguous stfd fK..f8 (at least 4 consecutive FPRs ending at f8)
+    //    into consecutive 8-byte offsets of r1, before the first call.
+    bool is_variadic = false;
+    std::vector<uint8_t> variadic_save_insn(n, 0);
+    {
+        bool cr1_written = false;
+        int32_t gpr_store_off[11];
+        int32_t gpr_store_idx[11];
+        int32_t fpr_store_off[9];
+        int32_t fpr_store_idx[9];
+        for (int r = 0; r < 11; ++r) {
+            gpr_store_off[r] = 0;
+            gpr_store_idx[r] = -1;
+        }
+        for (int f = 0; f < 9; ++f) {
+            fpr_store_off[f] = 0;
+            fpr_store_idx[f] = -1;
+        }
+        const uint32_t scan_limit = (n < 64u) ? n : 64u;
+        for (uint32_t i = 0; i < scan_limit; ++i) {
+            uint32_t w = words[i];
+            uint32_t op = w >> 26;
+            uint32_t rd = (w >> 21) & 31u;
+            uint32_t ra = (w >> 16) & 31u;
+            if (op == 18u && (w & 1u)) // bl
+                break;
+            if (op == 19u && ((w >> 1) & 1023u) == 528u && (w & 1u)) // bctrl
+                break;
+            if (op == 16u) { // bc / bcl
+                uint32_t bo = rd;
+                uint32_t bi = ra;
+                if (((bo & 0x10u) == 0u) && bi == 6u && !cr1_written)
+                    is_variadic = true;
+            } else if (op == 10u || op == 11u) { // cmplwi / cmpwi
+                if (((w >> 23) & 7u) == 1u)
+                    cr1_written = true;
+            } else if (op == 31u) {
+                uint32_t xo = (w >> 1) & 1023u;
+                if ((xo == 0u || xo == 32u || xo == 512u) && ((w >> 23) & 7u) == 1u)
+                    cr1_written = true;
+                else if (xo == 144u && (((w >> 12) & 0x40u) != 0u))
+                    cr1_written = true;
+            } else if (op == 19u) {
+                uint32_t xo = (w >> 1) & 1023u;
+                if (xo == 0u && ((w >> 23) & 7u) == 1u)
+                    cr1_written = true;
+                else if ((xo == 33u || xo == 129u || xo == 193u || xo == 225u || xo == 257u ||
+                          xo == 289u || xo == 417u || xo == 449u) &&
+                         (rd >> 2) == 1u)
+                    cr1_written = true;
+            } else if (op == 63u) {
+                uint32_t xo10 = (w >> 1) & 1023u;
+                if ((xo10 == 0u || xo10 == 32u || xo10 == 64u) && ((w >> 23) & 7u) == 1u)
+                    cr1_written = true;
+                else if (w & 1u)
+                    cr1_written = true;
+            } else if ((op == 59u || op == 4u) && (w & 1u)) {
+                cr1_written = true;
+            } else if (op == 36u && ra == 1u && rd >= 3u && rd <= 10u) { // stw r3..r10, d(r1)
+                if (gpr_store_idx[rd] < 0) {
+                    gpr_store_idx[rd] = static_cast<int32_t>(i);
+                    gpr_store_off[rd] = sext16(w);
+                }
+            } else if (op == 54u && ra == 1u && rd >= 1u && rd <= 8u) { // stfd f1..f8, d(r1)
+                if (fpr_store_idx[rd] < 0) {
+                    fpr_store_idx[rd] = static_cast<int32_t>(i);
+                    fpr_store_off[rd] = sext16(w);
+                }
+            }
+        }
+        if (gpr_store_idx[10] >= 0) {
+            int run_start = 10;
+            while (run_start > 3 && gpr_store_idx[run_start - 1] >= 0 &&
+                   gpr_store_off[run_start - 1] + 4 == gpr_store_off[run_start]) {
+                --run_start;
+            }
+            if (10 - run_start + 1 >= 3 || (is_variadic && run_start <= 10)) {
+                is_variadic = true;
+                for (int r = run_start; r <= 10; ++r)
+                    variadic_save_insn[static_cast<uint32_t>(gpr_store_idx[r])] = 1;
+            }
+        }
+        if (fpr_store_idx[8] >= 0) {
+            int run_start = 8;
+            while (run_start > 1 && fpr_store_idx[run_start - 1] >= 0 &&
+                   fpr_store_off[run_start - 1] + 8 == fpr_store_off[run_start]) {
+                --run_start;
+            }
+            if (8 - run_start + 1 >= 4 || (is_variadic && run_start <= 8)) {
+                is_variadic = true;
+                for (int f = run_start; f <= 8; ++f)
+                    variadic_save_insn[static_cast<uint32_t>(fpr_store_idx[f])] = 1;
+            }
+        }
+    }
+
+    struct InsnRW {
+        uint32_t read_gpr = 0;
+        uint32_t write_gpr = 0;
+        uint32_t read_fpr = 0;
+        uint32_t write_fpr = 0;
+        int32_t sp_adjust = 0;
+        bool sp_clobber = false;
+        bool is_stack_int_load = false;
+        bool is_stack_store = false;
+        int32_t stack_disp = 0;
+    };
+
+    auto decode_rw = [&](uint32_t idx) -> InsnRW {
+        InsnRW rw{};
+        const uint32_t w = words[idx];
+        const uint32_t op = w >> 26;
+        const uint32_t rd = (w >> 21) & 31u;
+        const uint32_t ra = (w >> 16) & 31u;
+        const uint32_t rb = (w >> 11) & 31u;
+        const uint32_t rc = (w >> 6) & 31u;
+        const bool skip_var = variadic_save_insn[idx] != 0;
+
+        auto rd_g = [&](uint32_t r) { rw.read_gpr |= (1u << r); };
+        auto wr_g = [&](uint32_t r) { rw.write_gpr |= (1u << r); };
+        auto rd_f = [&](uint32_t f) { rw.read_fpr |= (1u << f); };
+        auto wr_f = [&](uint32_t f) { rw.write_fpr |= (1u << f); };
+
+        switch (op) {
+        case 3: // twi
+            rd_g(ra);
+            break;
+        case 4: { // Paired Singles
+            uint32_t xo5 = (w >> 1) & 31u;
+            uint32_t xo10 = (w >> 1) & 1023u;
+            if (xo10 == 0u || xo10 == 32u || xo10 == 64u || xo10 == 96u) {
+                rd_f(ra);
+                rd_f(rb);
+            } else if (xo10 == 40u || xo10 == 72u || xo10 == 136u || xo10 == 264u) {
+                rd_f(rb);
+                wr_f(rd);
+            } else if (xo10 == 528u || xo10 == 560u || xo10 == 592u || xo10 == 624u) {
+                rd_f(ra);
+                rd_f(rb);
+                wr_f(rd);
+            } else if (xo10 == 6u || xo10 == 38u) { // psq_lx / psq_lux
+                if (xo10 == 38u || ra != 0u)
+                    rd_g(ra);
+                rd_g(rb);
+                wr_f(rd);
+                if (xo10 == 38u)
+                    wr_g(ra);
+            } else if (xo10 == 7u || xo10 == 39u) { // psq_stx / psq_stux
+                if (xo10 == 39u || ra != 0u)
+                    rd_g(ra);
+                rd_g(rb);
+                rd_f(rd);
+                if (xo10 == 39u)
+                    wr_g(ra);
+            } else if (xo5 == 10u || xo5 == 11u) { // ps_sum0 / ps_sum1
+                rd_f(ra);
+                rd_f(rb);
+                if (rc != rd)
+                    rd_f(rc);
+                wr_f(rd);
+            } else if (xo5 == 14u || xo5 == 15u || xo5 == 23u || xo5 == 28u || xo5 == 29u ||
+                       xo5 == 30u || xo5 == 31u) {
+                rd_f(ra);
+                rd_f(rb);
+                rd_f(rc);
+                wr_f(rd);
+            } else if (xo5 == 12u || xo5 == 13u || xo5 == 25u) {
+                rd_f(ra);
+                rd_f(rc);
+                wr_f(rd);
+            } else if (xo5 == 18u || xo5 == 20u || xo5 == 21u) {
+                rd_f(ra);
+                rd_f(rb);
+                wr_f(rd);
+            } else if (xo5 == 24u || xo5 == 26u) {
+                rd_f(rb);
+                wr_f(rd);
+            }
+            break;
+        }
+        case 7:  // mulli
+        case 8:  // subfic
+        case 12: // addic
+        case 13: // addic.
+            rd_g(ra);
+            wr_g(rd);
+            break;
+        case 10: // cmplwi
+        case 11: // cmpwi
+            rd_g(ra);
+            break;
+        case 14: // addi
+        case 15: // addis
+            if (ra != 0u)
+                rd_g(ra);
+            wr_g(rd);
+            if (op == 14u && rd == 1u && ra == 1u)
+                rw.sp_adjust = sext16(w);
+            else if (rd == 1u)
+                rw.sp_clobber = true;
+            break;
+        case 20: // rlwimi (GHS uses this to populate a bitfield in an uninitialized scratch reg)
+            rd_g(rd);
+            wr_g(ra);
+            break;
+        case 21: // rlwinm
+            rd_g(rd);
+            wr_g(ra);
+            break;
+        case 23: // rlwnm
+            rd_g(rd);
+            rd_g(rb);
+            wr_g(ra);
+            break;
+        case 24: // ori
+        case 25: // oris
+        case 26: // xori
+        case 27: // xoris
+        case 28: // andi.
+        case 29: // andis.
+            if (w != 0x60000000u) {
+                rd_g(rd);
+                wr_g(ra);
+            }
+            break;
+        case 31: {
+            uint32_t xo = (w >> 1) & 1023u;
+            uint32_t xo_base = xo & ~512u;           // strip OE bit for ALU ops
+            if (xo == 0u || xo == 32u || xo == 4u) { // cmp, cmpl, tw
+                rd_g(ra);
+                rd_g(rb);
+            } else if (xo == 19u || xo == 339u || xo == 371u) { // mfcr, mfspr, mftb
+                wr_g(rd);
+            } else if (xo == 144u || xo == 467u) { // mtcrf, mtspr
+                rd_g(rd);
+            } else if (xo == 512u || xo == 598u || xo == 854u) { // mcrxr, sync, eieio
+                // no GPR/FPR
+            } else if (xo == 54u || xo == 86u || xo == 246u || xo == 278u || xo == 470u ||
+                       xo == 982u || xo == 1014u) { // cache ops
+                if (ra != 0u)
+                    rd_g(ra);
+                rd_g(rb);
+            } else if (xo == 20u || xo == 23u || xo == 87u || xo == 279u || xo == 343u ||
+                       xo == 534u || xo == 790u) { // lwarx, lwzx, lbzx, lhzx, lhax, lwbrx, lhbrx
+                if (ra != 0u)
+                    rd_g(ra);
+                rd_g(rb);
+                wr_g(rd);
+            } else if (xo == 55u || xo == 119u || xo == 311u || xo == 375u) { // indexed load+update
+                rd_g(ra);
+                rd_g(rb);
+                wr_g(rd);
+                wr_g(ra);
+            } else if (xo == 150u || xo == 151u || xo == 215u || xo == 407u || xo == 662u ||
+                       xo == 918u) { // stwcx., stwx, stbx, sthx, stwbrx, sthbrx
+                rd_g(rd);
+                if (ra != 0u)
+                    rd_g(ra);
+                rd_g(rb);
+            } else if (xo == 183u || xo == 247u || xo == 439u) { // stwux, stbux, sthux
+                rd_g(rd);
+                rd_g(ra);
+                rd_g(rb);
+                wr_g(ra);
+            } else if (xo == 535u || xo == 599u) { // lfsx, lfdx
+                if (ra != 0u)
+                    rd_g(ra);
+                rd_g(rb);
+                wr_f(rd);
+            } else if (xo == 567u || xo == 631u) { // lfsux, lfdux
+                rd_g(ra);
+                rd_g(rb);
+                wr_g(ra);
+                wr_f(rd);
+            } else if (xo == 663u || xo == 727u || xo == 983u) { // stfsx, stfdx, stfiwx
+                rd_f(rd);
+                if (ra != 0u)
+                    rd_g(ra);
+                rd_g(rb);
+            } else if (xo == 695u || xo == 759u) { // stfsux, stfdux
+                rd_f(rd);
+                rd_g(ra);
+                rd_g(rb);
+                wr_g(ra);
+            } else if (xo == 316u && rd == rb) { // xor rA, rS, rS (zeroing idiom)
+                wr_g(ra);
+            } else if (xo == 444u && rd == rb && rd == ra) { // mr rX, rX (nop)
+                // no-op
+            } else if (xo == 24u || xo == 28u || xo == 60u || xo == 124u || xo == 284u ||
+                       xo == 316u || xo == 412u || xo == 444u || xo == 476u || xo == 536u ||
+                       xo == 792u) { // logical & register shifts
+                rd_g(rd);
+                rd_g(rb);
+                wr_g(ra);
+            } else if (xo == 26u || xo == 824u || xo == 922u || xo == 954u) { // cntlzw, srawi, ext*
+                rd_g(rd);
+                wr_g(ra);
+            } else if (xo == 533u) { // lswx
+                if (ra != 0u)
+                    rd_g(ra);
+                rd_g(rb);
+                wr_g(rd);
+            } else if (xo == 597u) { // lswi
+                if (ra != 0u)
+                    rd_g(ra);
+                uint32_t nb = (rb == 0u) ? 32u : rb;
+                uint32_t nregs = (nb + 3u) / 4u;
+                for (uint32_t k = 0; k < nregs; ++k)
+                    wr_g((rd + k) & 31u);
+            } else if (xo == 661u) { // stswx
+                rd_g(rd);
+                if (ra != 0u)
+                    rd_g(ra);
+                rd_g(rb);
+            } else if (xo == 725u) { // stswi
+                if (ra != 0u)
+                    rd_g(ra);
+                uint32_t nb = (rb == 0u) ? 32u : rb;
+                uint32_t nregs = (nb + 3u) / 4u;
+                for (uint32_t k = 0; k < nregs; ++k)
+                    rd_g((rd + k) & 31u);
+            } else if (xo_base == 40u && ra == rb) { // subf rD, rA, rA (zeroing idiom)
+                wr_g(rd);
+            } else if (xo_base == 104u || xo_base == 200u || xo_base == 202u || xo_base == 232u ||
+                       xo_base == 234u) { // neg, subfze, addze, subfme, addme
+                rd_g(ra);
+                wr_g(rd);
+            } else if (xo_base == 8u || xo_base == 10u || xo_base == 11u || xo_base == 40u ||
+                       xo_base == 75u || xo_base == 136u || xo_base == 138u || xo_base == 235u ||
+                       xo_base == 266u || xo_base == 459u || xo_base == 491u) {
+                rd_g(ra);
+                rd_g(rb);
+                wr_g(rd);
+            }
+            if (rw.write_gpr & (1u << 1))
+                rw.sp_clobber = true;
+            break;
+        }
+        case 32: // lwz
+        case 34: // lbz
+        case 40: // lhz
+        case 42: // lha
+            if (ra != 0u)
+                rd_g(ra);
+            wr_g(rd);
+            if (ra == 1u) {
+                rw.is_stack_int_load = true;
+                rw.stack_disp = sext16(w);
+            }
+            if (rd == 1u)
+                rw.sp_clobber = true;
+            break;
+        case 33: // lwzu
+        case 35: // lbzu
+        case 41: // lhzu
+        case 43: // lhau
+            rd_g(ra);
+            wr_g(rd);
+            wr_g(ra);
+            if (ra == 1u) {
+                rw.is_stack_int_load = true;
+                rw.stack_disp = sext16(w);
+                rw.sp_adjust = sext16(w);
+            }
+            if (rd == 1u)
+                rw.sp_clobber = true;
+            break;
+        case 36: // stw
+        case 38: // stb
+        case 44: // sth
+            if (!skip_var)
+                rd_g(rd);
+            if (ra != 0u)
+                rd_g(ra);
+            if (ra == 1u) {
+                rw.is_stack_store = true;
+                rw.stack_disp = sext16(w);
+            }
+            break;
+        case 37: // stwu
+        case 39: // stbu
+        case 45: // sthu
+            if (!skip_var)
+                rd_g(rd);
+            rd_g(ra);
+            wr_g(ra);
+            if (ra == 1u)
+                rw.sp_adjust = sext16(w);
+            break;
+        case 46: // lmw
+            if (ra != 0u)
+                rd_g(ra);
+            for (uint32_t r = rd; r < 32u; ++r)
+                wr_g(r);
+            if (rw.write_gpr & (1u << 1))
+                rw.sp_clobber = true;
+            break;
+        case 47: // stmw
+            if (ra != 0u)
+                rd_g(ra);
+            for (uint32_t r = rd; r < 32u; ++r)
+                rd_g(r);
+            break;
+        case 48: // lfs
+        case 50: // lfd
+            if (ra != 0u)
+                rd_g(ra);
+            wr_f(rd);
+            break;
+        case 49: // lfsu
+        case 51: // lfdu
+            rd_g(ra);
+            wr_g(ra);
+            wr_f(rd);
+            if (ra == 1u)
+                rw.sp_adjust = sext16(w);
+            break;
+        case 52: // stfs
+        case 54: // stfd
+            if (!skip_var)
+                rd_f(rd);
+            if (ra != 0u)
+                rd_g(ra);
+            break;
+        case 53: // stfsu
+        case 55: // stfdu
+            if (!skip_var)
+                rd_f(rd);
+            rd_g(ra);
+            wr_g(ra);
+            if (ra == 1u)
+                rw.sp_adjust = sext16(w);
+            break;
+        case 56: // psq_l
+        case 57: // psq_lu
+            if (op == 57u || ra != 0u)
+                rd_g(ra);
+            wr_f(rd);
+            if (op == 57u) {
+                wr_g(ra);
+                if (ra == 1u)
+                    rw.sp_adjust = sext12(w & 0xFFFu);
+            }
+            break;
+        case 60: // psq_st
+        case 61: // psq_stu
+            rd_f(rd);
+            if (op == 61u || ra != 0u)
+                rd_g(ra);
+            if (op == 61u) {
+                wr_g(ra);
+                if (ra == 1u)
+                    rw.sp_adjust = sext12(w & 0xFFFu);
+            }
+            break;
+        case 59: { // Single-precision FP
+            uint32_t xo5 = (w >> 1) & 31u;
+            if (xo5 == 18u || xo5 == 20u || xo5 == 21u) {
+                rd_f(ra);
+                rd_f(rb);
+                wr_f(rd);
+            } else if (xo5 == 22u || xo5 == 24u) {
+                rd_f(rb);
+                wr_f(rd);
+            } else if (xo5 == 25u) {
+                rd_f(ra);
+                rd_f(rc);
+                wr_f(rd);
+            } else if (xo5 == 28u || xo5 == 29u || xo5 == 30u || xo5 == 31u) {
+                rd_f(ra);
+                rd_f(rb);
+                rd_f(rc);
+                wr_f(rd);
+            }
+            break;
+        }
+        case 63: { // Double-precision FP
+            uint32_t xo5 = (w >> 1) & 31u;
+            uint32_t xo10 = (w >> 1) & 1023u;
+            if (xo10 == 0u || xo10 == 32u) {
+                rd_f(ra);
+                rd_f(rb);
+            } else if (xo10 == 12u || xo10 == 14u || xo10 == 15u || xo10 == 40u || xo10 == 72u ||
+                       xo10 == 136u || xo10 == 264u) {
+                rd_f(rb);
+                wr_f(rd);
+            } else if (xo10 == 583u) { // mffs
+                wr_f(rd);
+            } else if (xo10 == 711u) { // mtfsf
+                rd_f(rb);
+            } else if (xo10 == 38u || xo10 == 64u || xo10 == 70u || xo10 == 134u) {
+                // FPSCR/CR only
+            } else if (xo5 == 18u || xo5 == 20u || xo5 == 21u) {
+                rd_f(ra);
+                rd_f(rb);
+                wr_f(rd);
+            } else if (xo5 == 22u || xo5 == 26u) {
+                rd_f(rb);
+                wr_f(rd);
+            } else if (xo5 == 25u) {
+                rd_f(ra);
+                rd_f(rc);
+                wr_f(rd);
+            } else if (xo5 == 23u || xo5 == 28u || xo5 == 29u || xo5 == 30u || xo5 == 31u) {
+                rd_f(ra);
+                rd_f(rb);
+                rd_f(rc);
+                wr_f(rd);
+            }
+            break;
+        }
+        default:
+            break;
+        }
+        return rw;
+    };
+
+    // Forward must-unwritten dataflow (intersection at join points) so correlated branches with
+    // uninitialized locals never cause false positives.
+    struct ArgFact {
+        uint8_t unwritten_gpr = 0xFFu;      // bit k => r(3+k) unwritten on all paths so far
+        uint8_t unwritten_fpr = 0xFFu;      // bit k => f(1+k) unwritten on all paths so far
+        uint16_t unwritten_stack = 0xFFFFu; // bit k => [entry_sp+8+4k] unwritten on all paths
+        bool sp_known = true;
+        int32_t sp_delta = 0;
+
+        bool operator==(const ArgFact& o) const {
+            return unwritten_gpr == o.unwritten_gpr && unwritten_fpr == o.unwritten_fpr &&
+                   unwritten_stack == o.unwritten_stack && sp_known == o.sp_known &&
+                   (!sp_known || sp_delta == o.sp_delta);
+        }
+        bool operator!=(const ArgFact& o) const { return !(*this == o); }
+    };
+
+    auto intersect_arg = [](const ArgFact& a, const ArgFact& b) -> ArgFact {
+        ArgFact out;
+        out.unwritten_gpr = static_cast<uint8_t>(a.unwritten_gpr & b.unwritten_gpr);
+        out.unwritten_fpr = static_cast<uint8_t>(a.unwritten_fpr & b.unwritten_fpr);
+        out.unwritten_stack = static_cast<uint16_t>(a.unwritten_stack & b.unwritten_stack);
+        out.sp_known = a.sp_known && b.sp_known && (a.sp_delta == b.sp_delta);
+        out.sp_delta = out.sp_known ? a.sp_delta : 0;
+        return out;
+    };
+
+    std::vector<uint8_t> visited(n, 0);
+    std::vector<ArgFact> in_state(n);
+    std::vector<uint32_t> worklist;
+    worklist.reserve(n);
+
+    auto push_edge = [&](uint32_t next_idx, const ArgFact& edge_state) {
+        if (next_idx >= n)
+            return;
+        if (!visited[next_idx]) {
+            visited[next_idx] = 1;
+            in_state[next_idx] = edge_state;
+            worklist.push_back(next_idx);
+        } else {
+            ArgFact joined = intersect_arg(in_state[next_idx], edge_state);
+            if (joined != in_state[next_idx]) {
+                in_state[next_idx] = joined;
+                worklist.push_back(next_idx);
+            }
+        }
+    };
+
+    push_edge(0u, ArgFact{});
+
+    while (!worklist.empty()) {
+        uint32_t idx = worklist.back();
+        worklist.pop_back();
+        ArgFact st = in_state[idx];
+        uint32_t w = words[idx];
+        uint32_t op = w >> 26;
+        bool lk = (w & 1u) != 0u;
+        uint32_t bo = (w >> 21) & 31u;
+
+        if (op == 18u) { // b / bl
+            int32_t li = sext26(w & 0x03FFFFFCu);
+            bool aa = (w & 2u) != 0u;
+            uint32_t target =
+                aa ? static_cast<uint32_t>(li) : (entry + idx * 4u + static_cast<uint32_t>(li));
+            if (lk) {
+                st.unwritten_gpr = 0;
+                st.unwritten_fpr = 0;
+                push_edge(idx + 1u, st);
+            } else if (target >= entry && target < span_end && ((target - entry) & 3u) == 0u) {
+                push_edge((target - entry) / 4u, st);
+            }
+            continue;
+        }
+        if (op == 16u) { // bc / bcl
+            int32_t bd = sext16(w & 0xFFFCu);
+            bool aa = (w & 2u) != 0u;
+            uint32_t target =
+                aa ? static_cast<uint32_t>(bd) : (entry + idx * 4u + static_cast<uint32_t>(bd));
+            bool target_in_span =
+                target >= entry && target < span_end && ((target - entry) & 3u) == 0u;
+            bool uncond = (bo & 0x14u) == 0x14u;
+            ArgFact fall_st = st;
+            if (lk) {
+                fall_st.unwritten_gpr = 0;
+                fall_st.unwritten_fpr = 0;
+            }
+            if (lk || !uncond)
+                push_edge(idx + 1u, fall_st);
+            if (target_in_span)
+                push_edge((target - entry) / 4u, st);
+            continue;
+        }
+        if (op == 19u && ((w >> 1) & 1023u) == 16u) { // bclr / blr
+            bool uncond = (bo & 0x14u) == 0x14u;
+            if (lk) {
+                st.unwritten_gpr = 0;
+                st.unwritten_fpr = 0;
+            }
+            if (lk || !uncond)
+                push_edge(idx + 1u, st);
+            continue;
+        }
+        if (op == 19u && ((w >> 1) & 1023u) == 528u) { // bcctr / bctr / bctrl
+            bool uncond = (bo & 0x14u) == 0x14u;
+            if (lk) {
+                st.unwritten_gpr = 0;
+                st.unwritten_fpr = 0;
+            }
+            if (lk || !uncond)
+                push_edge(idx + 1u, st);
+            continue;
+        }
+        if (op == 17u) { // sc
+            st.unwritten_gpr = 0;
+            st.unwritten_fpr = 0;
+            push_edge(idx + 1u, st);
+            continue;
+        }
+        if (op == 31u && ((w >> 1) & 1023u) == 4u && bo == 31u) { // unconditional trap
+            continue;
+        }
+
+        InsnRW rw = decode_rw(idx);
+        st.unwritten_gpr &= static_cast<uint8_t>(~((rw.write_gpr >> 3) & 0xFFu));
+        st.unwritten_fpr &= static_cast<uint8_t>(~((rw.write_fpr >> 1) & 0xFFu));
+        if (rw.is_stack_store && st.sp_known) {
+            int32_t entry_off = st.sp_delta + rw.stack_disp;
+            if (entry_off >= 8 &&
+                entry_off < 8 + static_cast<int32_t>(4u * CallEvent::MAX_STACK_ARGS)) {
+                uint32_t slot = static_cast<uint32_t>(entry_off - 8) / 4u;
+                st.unwritten_stack &= static_cast<uint16_t>(~(1u << slot));
+            }
+        }
+        if (rw.sp_clobber) {
+            st.sp_known = false;
+            st.sp_delta = 0;
+        } else if (rw.sp_adjust != 0 && st.sp_known) {
+            st.sp_delta += rw.sp_adjust;
+        }
+        push_edge(idx + 1u, st);
+    }
+
+    uint8_t used_gpr = 0;
+    uint8_t used_fpr = 0;
+    uint16_t used_stack = 0;
+    for (uint32_t idx = 0; idx < n; ++idx) {
+        if (!visited[idx])
+            continue;
+        const ArgFact& st = in_state[idx];
+        InsnRW rw = decode_rw(idx);
+        used_gpr |= static_cast<uint8_t>(((rw.read_gpr >> 3) & 0xFFu) & st.unwritten_gpr);
+        used_fpr |= static_cast<uint8_t>(((rw.read_fpr >> 1) & 0xFFu) & st.unwritten_fpr);
+        if (!is_variadic && rw.is_stack_int_load && st.sp_known) {
+            int32_t entry_off = st.sp_delta + rw.stack_disp;
+            if (entry_off >= 8 &&
+                entry_off < 8 + static_cast<int32_t>(4u * CallEvent::MAX_STACK_ARGS)) {
+                uint32_t slot = static_cast<uint32_t>(entry_off - 8) / 4u;
+                if (st.unwritten_stack & (1u << slot))
+                    used_stack |= static_cast<uint16_t>(1u << slot);
+            }
+        }
+    }
+
+    for (uint8_t k = 0; k < 8u; ++k) {
+        if (used_gpr & (1u << k))
+            result.min_gpr = static_cast<uint8_t>(k + 1u);
+        if (used_fpr & (1u << k))
+            result.min_fpr = static_cast<uint8_t>(k + 1u);
+    }
+    for (uint8_t k = 0; k < CallEvent::MAX_STACK_ARGS; ++k) {
+        if (used_stack & (1u << k))
+            result.min_stack = static_cast<uint8_t>(k + 1u);
+    }
+    if (result.min_stack > 0u)
+        result.min_gpr = 8u;
+    return result;
 }
 
 } // namespace botw::oracle

@@ -18,6 +18,8 @@ struct BotwCallArgs {
     double fpr[8] = {};   // f1..f8
     uint8_t num_gpr = 0;
     uint8_t num_fpr = 0;
+    uint8_t num_stack = 0;
+    uint32_t stack_sp = 0;
     uint32_t ret_r3 = 0;
     uint32_t ret_r4 = 0;
     double ret_f1 = 0.0;
@@ -280,6 +282,10 @@ template <typename R, typename... Args> inline R call(uint32_t target, Args&&...
     (pack_arg(io, gi, fi, std::forward<Args>(args)), ...);
     io.num_gpr = static_cast<uint8_t>(gi < kArgRegisterWords ? gi : kArgRegisterWords);
     io.num_fpr = static_cast<uint8_t>(fi);
+    io.num_stack = static_cast<uint8_t>(gi > kArgRegisterWords ? (gi - kArgRegisterWords) : 0);
+#if BOTW_GUEST_LAYOUT
+    io.stack_sp = botw_guest_sp;
+#endif
     botw_invoke_external(target, &io, false);
     return load_ret<R>(io);
 }
@@ -293,6 +299,10 @@ template <typename R, typename... Args> inline R tail_call(uint32_t target, Args
     (pack_arg(io, gi, fi, std::forward<Args>(args)), ...);
     io.num_gpr = static_cast<uint8_t>(gi < kArgRegisterWords ? gi : kArgRegisterWords);
     io.num_fpr = static_cast<uint8_t>(fi);
+    io.num_stack = static_cast<uint8_t>(gi > kArgRegisterWords ? (gi - kArgRegisterWords) : 0);
+#if BOTW_GUEST_LAYOUT
+    io.stack_sp = botw_guest_sp;
+#endif
     botw_invoke_external(target, &io, true);
     return load_ret<R>(io);
 }

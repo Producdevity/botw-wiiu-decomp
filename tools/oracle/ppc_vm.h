@@ -28,11 +28,21 @@ struct PPCState {
 };
 
 struct CallEvent {
+    static constexpr uint32_t MAX_STACK_ARGS = 16;
     uint32_t target = 0;
     uint32_t gpr[8] = {}; // r3..r10
     double fpr[8] = {};   // f1..f8
     std::string str_arg[8];
+    uint32_t stack_args[MAX_STACK_ARGS] = {}; // [r1+8], [r1+12], ...
+    std::string stack_str_arg[MAX_STACK_ARGS];
+    uint8_t num_stack_captured = 0;
     bool is_tail = false;
+};
+
+struct MinArgCounts {
+    uint8_t min_gpr = 0;
+    uint8_t min_fpr = 0;
+    uint8_t min_stack = 0;
 };
 
 struct VMResult {
@@ -72,6 +82,10 @@ class PPCVM {
 
     // Detect PPC functions that produce a live-out floating-point value in f1 directly before blr.
     static bool has_liveout_f1_return(const GuestArena& arena, uint32_t entry, uint32_t span_end);
+
+    // Conservative static lower bound on r3..r10, f1..f8, and stack args read-before-write.
+    static MinArgCounts infer_min_arg_counts(const GuestArena& arena, uint32_t entry,
+                                             uint32_t span_end);
 };
 
 } // namespace botw::oracle
