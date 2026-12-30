@@ -552,12 +552,12 @@ void stepGameSceneLoadState_02c2a30c(u8* self) {
 
         if (u8* const stage = readPtr(self, 0x204u); stage != nullptr) {
             const u32 vtbl = readU32(stage, 0x04u);
-            const u32 arg1 =
+            const u32 stageParamB =
                 botw::abi::call<u32>(readGuestU32(vtbl + 0x4cu), readPtr(self, 0x204u));
-            const u32 arg2 =
+            const u32 stageParamC =
                 botw::abi::call<u32>(readGuestU32(vtbl + 0x54u), readPtr(self, 0x204u));
-            const u32 arg0 = botw::abi::call<u32>(readGuestU32(vtbl + 0x44u), stage);
-            callVoid(0x02c4fe94u, arg0, arg1, arg2);
+            const u32 stageParamA = botw::abi::call<u32>(readGuestU32(vtbl + 0x44u), stage);
+            callVoid(0x02c4fe94u, stageParamA, stageParamB, stageParamC);
         }
 
         callVoid(0x0378fd40u, readGuestPtr(0x1047c244u));
