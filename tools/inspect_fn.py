@@ -106,31 +106,276 @@ def load_rpx_sections(rpx_path: Path):
     return secs
 
 
+_LLVM_MC_SENTINEL = 0x63FF5A5A  # ori 31, 31, 0x5a5a (all 32 bits fixed, unambiguous)
+
+_PSQ_D_FORM: dict[int, tuple[str, bool]] = {
+    56: ("psq_l", False),
+    57: ("psq_lu", True),
+    60: ("psq_st", False),
+    61: ("psq_stu", True),
+}
+
+_PSQ_X_FORM: dict[int, tuple[str, bool]] = {
+    6: ("psq_lx", False),
+    7: ("psq_stx", False),
+    38: ("psq_lux", True),
+    39: ("psq_stux", True),
+}
+
+_PS_A_FORM: dict[int, tuple[str, str]] = {
+    10: ("ps_sum0", "dacb"),
+    11: ("ps_sum1", "dacb"),
+    12: ("ps_muls0", "dac"),
+    13: ("ps_muls1", "dac"),
+    14: ("ps_madds0", "dacb"),
+    15: ("ps_madds1", "dacb"),
+    18: ("ps_div", "dab"),
+    20: ("ps_sub", "dab"),
+    21: ("ps_add", "dab"),
+    23: ("ps_sel", "dacb"),
+    24: ("ps_res", "db"),
+    25: ("ps_mul", "dac"),
+    26: ("ps_rsqrte", "db"),
+    28: ("ps_msub", "dacb"),
+    29: ("ps_madd", "dacb"),
+    30: ("ps_nmsub", "dacb"),
+    31: ("ps_nmadd", "dacb"),
+}
+
+_PS_CMP_FORM: dict[int, str] = {
+    0: "ps_cmpu0",
+    32: "ps_cmpo0",
+    64: "ps_cmpu1",
+    96: "ps_cmpo1",
+}
+
+_PS_UNARY_FORM: dict[int, str] = {
+    40: "ps_neg",
+    72: "ps_mr",
+    136: "ps_nabs",
+    264: "ps_abs",
+}
+
+_PS_MERGE_FORM: dict[int, str] = {
+    528: "ps_merge00",
+    560: "ps_merge01",
+    592: "ps_merge10",
+    624: "ps_merge11",
+}
+
+
+def _sign_extend(value: int, bits: int) -> int:
+    sign_bit = 1 << (bits - 1)
+    return ((value & ((1 << bits) - 1)) ^ sign_bit) - sign_bit
+
+
+def decode_paired_single(word: int) -> str | None:
+    """Decode Espresso/Broadway/Gekko paired-single and dcbz_l instructions.
+
+    Returns None for non-paired-single primary opcodes. Primary opcodes 4, 56,
+    57, 60, and 61 are owned exclusively by Espresso paired-single/locked-cache
+    extensions and are never delegated to llvm-mc (which drops them or misdecodes
+    them as AltiVec/VSX/POWER64 instructions).
+    """
+    word &= 0xFFFFFFFF
+    op = word >> 26
+    rd = (word >> 21) & 31
+    ra = (word >> 16) & 31
+
+    if op in _PSQ_D_FORM:
+        mnem, is_update = _PSQ_D_FORM[op]
+        w_bit = (word >> 15) & 1
+        i_reg = (word >> 12) & 7
+        disp = _sign_extend(word & 0xFFF, 12)
+        base = "0" if (not is_update and ra == 0) else f"r{ra}"
+        return f"{mnem} f{rd}, {disp}({base}), {w_bit}, qr{i_reg}"
+
+    if op != 4:
+        return None
+
+    rb = (word >> 11) & 31
+    rc_f = (word >> 6) & 31
+    rc_bit = word & 1
+    rc_suffix = "." if rc_bit else ""
+
+    xo5 = (word >> 1) & 31
+    if xo5 in _PS_A_FORM:
+        mnem, fmt = _PS_A_FORM[xo5]
+        if fmt == "dacb":
+            return f"{mnem}{rc_suffix} f{rd}, f{ra}, f{rc_f}, f{rb}"
+        if fmt == "dac":
+            if rb != 0:
+                return f".long 0x{word:08x}"
+            return f"{mnem}{rc_suffix} f{rd}, f{ra}, f{rc_f}"
+        if fmt == "dab":
+            if rc_f != 0:
+                return f".long 0x{word:08x}"
+            return f"{mnem}{rc_suffix} f{rd}, f{ra}, f{rb}"
+        if ra != 0 or rc_f != 0:
+            return f".long 0x{word:08x}"
+        return f"{mnem}{rc_suffix} f{rd}, f{rb}"
+
+    xo6 = (word >> 1) & 63
+    if xo6 in _PSQ_X_FORM:
+        if rc_bit != 0:
+            return f".long 0x{word:08x}"
+        mnem, is_update = _PSQ_X_FORM[xo6]
+        w_bit = (word >> 10) & 1
+        i_reg = (word >> 7) & 7
+        base = "0" if (not is_update and ra == 0) else f"r{ra}"
+        return f"{mnem} f{rd}, {base}, r{rb}, {w_bit}, qr{i_reg}"
+
+    xo10 = (word >> 1) & 1023
+    if xo10 in _PS_CMP_FORM:
+        if (rd & 3) != 0 or rc_bit != 0:
+            return f".long 0x{word:08x}"
+        return f"{_PS_CMP_FORM[xo10]} cr{rd >> 2}, f{ra}, f{rb}"
+
+    if xo10 in _PS_UNARY_FORM:
+        if ra != 0:
+            return f".long 0x{word:08x}"
+        return f"{_PS_UNARY_FORM[xo10]}{rc_suffix} f{rd}, f{rb}"
+
+    if xo10 in _PS_MERGE_FORM:
+        return f"{_PS_MERGE_FORM[xo10]}{rc_suffix} f{rd}, f{ra}, f{rb}"
+
+    if xo10 == 1014:
+        if rd != 0 or rc_bit != 0:
+            return f".long 0x{word:08x}"
+        base = "0" if ra == 0 else f"r{ra}"
+        return f"dcbz_l {base}, r{rb}"
+
+    return f".long 0x{word:08x}"
+
+
+def _find_llvm_mc() -> str | None:
+    for candidate in (
+        "llvm-mc",
+        "/opt/homebrew/opt/llvm/bin/llvm-mc",
+        "/usr/local/opt/llvm/bin/llvm-mc",
+    ):
+        found = shutil.which(candidate)
+        if found:
+            return found
+    return None
+
+
+def _format_mc_hex_word(word: int) -> str:
+    return (
+        f"0x{(word >> 24) & 0xFF:02x} 0x{(word >> 16) & 0xFF:02x} "
+        f"0x{(word >> 8) & 0xFF:02x} 0x{word & 0xFF:02x}"
+    )
+
+
+def _extract_mc_asm_lines(stdout: str) -> list[str]:
+    return [line.strip() for line in stdout.splitlines() if line.strip() and not line.strip().startswith(".")]
+
+
+def _disassemble_single_with_llvm_mc(mc: str, word: int) -> str | None:
+    p = subprocess.run(
+        [mc, "-disassemble", "-triple=powerpc-unknown-eabi", "-mcpu=750"],
+        input=_format_mc_hex_word(word),
+        capture_output=True,
+        text=True,
+    )
+    if p.returncode != 0:
+        return None
+    lines = _extract_mc_asm_lines(p.stdout)
+    return lines[0] if len(lines) == 1 else None
+
+
+def _disassemble_with_llvm_mc(mc: str, unique_words: list[int]) -> dict[int, str]:
+    """Disassemble unique non-PS words with sentinel bracketing so dropped words never shift alignment."""
+    if not unique_words:
+        return {}
+
+    has_sentinel = _LLVM_MC_SENTINEL in unique_words
+    batch = [w for w in unique_words if w != _LLVM_MC_SENTINEL]
+
+    stream: list[int] = [_LLVM_MC_SENTINEL]
+    for w in batch:
+        stream.append(w)
+        stream.append(_LLVM_MC_SENTINEL)
+
+    hex_in = "\n".join(_format_mc_hex_word(w) for w in stream)
+    p = subprocess.run(
+        [mc, "-disassemble", "-triple=powerpc-unknown-eabi", "-mcpu=750"],
+        input=hex_in,
+        capture_output=True,
+        text=True,
+    )
+    if p.returncode != 0:
+        return {}
+
+    lines = _extract_mc_asm_lines(p.stdout)
+    if not lines:
+        return {}
+
+    sentinel_asm = lines[0]
+    chunks: list[list[str]] = []
+    current: list[str] = []
+    for line in lines[1:]:
+        if line == sentinel_asm:
+            chunks.append(current)
+            current = []
+        else:
+            current.append(line)
+
+    if len(chunks) != len(batch) or current:
+        decoded: dict[int, str] = {}
+        for w in unique_words:
+            asm = _disassemble_single_with_llvm_mc(mc, w)
+            if asm is not None:
+                decoded[w] = asm
+        return decoded
+
+    decoded = {}
+    if has_sentinel:
+        decoded[_LLVM_MC_SENTINEL] = sentinel_asm
+    for w, chunk in zip(batch, chunks):
+        if len(chunk) == 1:
+            decoded[w] = chunk[0]
+    return decoded
+
+
 def disassemble_words(words: list[int], base_addr: int) -> list[str]:
-    objdump = shutil.which("llvm-objdump") or shutil.which("/opt/homebrew/opt/llvm/bin/llvm-objdump")
-    if not objdump:
-        return [f"0x{base_addr + i*4:08x}:  {w:08x}" for i, w in enumerate(words)]
-    # Emit a tiny raw big-endian PPC binary and disassemble with llvm-objdump --disassemble-all -m powerpc
-    mc = shutil.which("llvm-mc") or shutil.which("/opt/homebrew/opt/llvm/bin/llvm-mc")
-    if mc:
-        hex_in = "\n".join(
-            f"0x{(w>>24)&0xFF:02x} 0x{(w>>16)&0xFF:02x} 0x{(w>>8)&0xFF:02x} 0x{w&0xFF:02x}"
-            for w in words
-        )
-        p = subprocess.run(
-            [mc, "-disassemble", "-triple=powerpc-unknown-eabi", "-mcpu=750"],
-            input=hex_in,
-            capture_output=True,
-            text=True,
-        )
-        if p.returncode == 0:
-            out = []
-            lines = [l.strip() for l in p.stdout.splitlines() if l.strip() and not l.strip().startswith(".")]
-            for i, w in enumerate(words):
-                asm = lines[i] if i < len(lines) else f".long 0x{w:08x}"
-                out.append(f"0x{base_addr + i*4:08x}:  {w:08x}    {asm}")
-            return out
-    return [f"0x{base_addr + i*4:08x}:  {w:08x}" for i, w in enumerate(words)]
+    if not words:
+        return []
+
+    ps_decoded: dict[int, str] = {}
+    non_ps_unique: list[int] = []
+    seen_non_ps: set[int] = set()
+    for raw_w in words:
+        w = raw_w & 0xFFFFFFFF
+        if w in ps_decoded or w in seen_non_ps:
+            continue
+        ps = decode_paired_single(w)
+        if ps is not None:
+            ps_decoded[w] = ps
+        else:
+            seen_non_ps.add(w)
+            non_ps_unique.append(w)
+
+    mc = _find_llvm_mc()
+    mc_decoded = _disassemble_with_llvm_mc(mc, non_ps_unique) if (mc and non_ps_unique) else {}
+
+    out: list[str] = []
+    for i, raw_w in enumerate(words):
+        w = raw_w & 0xFFFFFFFF
+        pc = (base_addr + i * 4) & 0xFFFFFFFF
+        if w in ps_decoded:
+            asm = ps_decoded[w]
+        elif w in mc_decoded:
+            asm = mc_decoded[w]
+        elif mc:
+            asm = f".long 0x{w:08x}"
+        else:
+            asm = ""
+        if asm:
+            out.append(f"0x{pc:08x}:  {w:08x}    {asm}")
+        else:
+            out.append(f"0x{pc:08x}:  {w:08x}")
+    return out
 
 
 def annotate_decomp_symbols(
