@@ -492,8 +492,8 @@ void updateEnvFogAndWeatherWeights_03657fac(u8* self) {
             ppcSubF32(static_cast<f64>(kOne),
                       static_cast<f64>(readF32(guestAdd(getWorldSubEntry(curWorldC, 3u), 0x2f0u))));
         writeF32(guestAdd(self, 0x2140u), param2140);
-        const f32 arg2 = ppcMulF32(static_cast<f64>(cur2174), static_cast<f64>(factor2));
-        callVoid(kFnSetEnvFogParams, readGuestPtr(kEventFlagMgrAddr), param2140, arg2);
+        const f32 fogScale = ppcMulF32(static_cast<f64>(cur2174), static_cast<f64>(factor2));
+        callVoid(kFnSetEnvFogParams, readGuestPtr(kEventFlagMgrAddr), param2140, fogScale);
     }
 
     if (readU32(guestAdd(self, 0x2180u)) != 0u) {
