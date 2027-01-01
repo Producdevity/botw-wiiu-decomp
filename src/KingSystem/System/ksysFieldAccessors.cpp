@@ -1343,9 +1343,10 @@ template <s32 Offset, u32 Mask> [[maybe_unused]] void clearFieldBits32(u8* self)
     static constexpr FieldOp kOps[] = {{FieldOpKind::Copy32, 0, 1, 4, 0, 0u}};
     applyFieldOps(dst, src, 0u, 0u, 0.0f, 0.0f, kOps, 1);
 }
-[[maybe_unused]] void updateFields_037e5f5c(u8* dst, u8* src) {
+[[maybe_unused]] u8* updateFields_037e5f5c(u8* dst, u8* src) {
     static constexpr FieldOp kOps[] = {{FieldOpKind::Copy32, 0, 1, 4, 0, 0u}};
     applyFieldOps(dst, src, 0u, 0u, 0.0f, 0.0f, kOps, 1);
+    return dst;
 }
 [[maybe_unused]] void updateFields_037f61dc(u8* dst, u8* src) {
     static constexpr FieldOp kOps[] = {{FieldOpKind::StoreConst32, 1, 0, 8, 0, 0x0u}};

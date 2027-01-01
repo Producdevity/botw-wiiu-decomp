@@ -168,6 +168,12 @@ DirectResource* DirectResourceFactory::newResource_(Heap* heap, s32 alignment) {
 
 namespace {
 
+[[maybe_unused]] Resource* constructResource(Resource* self) {
+    if (!self)
+        self = botw::abi::call<Resource*>(kOperatorNew, static_cast<u32>(sizeof(Resource)));
+    return self ? new (self) Resource(0x1027a58c) : nullptr;
+}
+
 [[maybe_unused]] DirectResource* constructDirectResource(DirectResource* self) {
     if (!self) {
         self = botw::abi::call<DirectResource*>(kOperatorNew,
@@ -191,6 +197,7 @@ template <typename T> [[maybe_unused]] void destroyFromDisposer(IDisposer* dispo
 
 } // namespace
 
+BOTW_EXPORT(0x030b70a8, &constructResource);
 BOTW_EXPORT(0x030b70fc, &constructDirectResource);
 BOTW_EXPORT(0x030b7184, &destroy<DirectResource>);
 BOTW_EXPORT(0x030b71ec, &DirectResource::create);

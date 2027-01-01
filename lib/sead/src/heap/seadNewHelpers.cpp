@@ -61,7 +61,6 @@ BOTW_EXPORT(0x030cbe50, &allocAndSetWord<4u, 0u>);
 BOTW_EXPORT(0x030a2ca8, &allocAndSetVtbl<1308u, 0x10260928u>);
 BOTW_EXPORT(0x030a3810, &allocAndSetVtbl<1312u, 0x10260a08u>);
 BOTW_EXPORT(0x030a5024, &allocAndSetVtbl<4u, 0x10260c2cu>);
-BOTW_EXPORT(0x030b70a8, &allocAndSetVtbl<4u, 0x1027a58cu>);
 BOTW_EXPORT(0x030da474, &allocAndSetVtbl<4u, 0x1027cb34u>);
 BOTW_EXPORT(0x030db9dc, &allocAndSetVtbl<304u, 0x1027cf3cu>);
 BOTW_EXPORT(0x030fe6b0, &allocIfNull<12u>);

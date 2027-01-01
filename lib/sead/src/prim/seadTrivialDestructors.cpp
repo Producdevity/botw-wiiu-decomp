@@ -16,6 +16,13 @@ constexpr u32 kOperatorDeleteAddr = 0x0308e6d0u;
     botw::abi::call<void>(kOperatorDeleteAddr, self);
 }
 
+// The non-deleting path preserves this in the guest return register.
+[[maybe_unused]] void* destroyTrivialObjectWithResult(void* self, s32 flags) {
+    if (!self || !(flags & 1))
+        return self;
+    return botw::abi::tail_call<void*>(kOperatorDeleteAddr, self);
+}
+
 } // namespace
 
 BOTW_EXPORT(0x03080148, &destroyTrivialObject);
@@ -79,7 +86,7 @@ BOTW_EXPORT(0x030a38f0, &destroyTrivialObject);
 BOTW_EXPORT(0x030a5064, &destroyTrivialObject);
 BOTW_EXPORT(0x030a5120, &destroyTrivialObject);
 BOTW_EXPORT(0x030a815c, &destroyTrivialObject);
-BOTW_EXPORT(0x030a8318, &destroyTrivialObject);
+BOTW_EXPORT(0x030a8318, &destroyTrivialObjectWithResult);
 BOTW_EXPORT(0x030a91fc, &destroyTrivialObject);
 BOTW_EXPORT(0x030a93b8, &destroyTrivialObject);
 BOTW_EXPORT(0x030a9b28, &destroyTrivialObject);
