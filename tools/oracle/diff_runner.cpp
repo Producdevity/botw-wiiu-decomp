@@ -1,5 +1,6 @@
 #include <dlfcn.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -9,12 +10,14 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <span>
 #include <sstream>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
+#include "allocation_input.h"
 #include "botw/abi.h"
 #include "fuzz_hints.h"
 #include "guest_arena.h"
@@ -116,6 +119,7 @@ struct CandCallEvent {
     uint8_t num_stack = 0;
     uint8_t num_stack_captured = 0;
     bool is_tail = false;
+    std::optional<uint32_t> allocation_size;
 };
 
 struct MockContext {
@@ -130,6 +134,7 @@ struct MockContext {
     const std::vector<uint32_t>* str_hints = nullptr;
     const std::vector<uint32_t>* switch_hints = nullptr;
     const TraceCase* trace_case = nullptr;
+    std::span<const CallEvent> reference_calls;
     std::vector<CandCallEvent> cand_calls;
 };
 
@@ -179,6 +184,9 @@ void cand_external_handler(uint32_t target, BotwCallArgs* args, bool is_tail) {
             return;
         }
     }
+    const auto calls = g_mock->reference_calls;
+    const auto size_index =
+        g_mock->seq < calls.size() ? calls[g_mock->seq].allocation_size_index : 0;
     CandCallEvent ev;
     ev.target = target;
     ev.is_tail = is_tail;
@@ -189,7 +197,10 @@ void cand_external_handler(uint32_t target, BotwCallArgs* args, bool is_tail) {
         ev.gpr[i] = args->gpr[i];
         ev.fpr[i] = args->fpr[i];
         if (g_mock->arena && i < ev.num_gpr) {
-            capture_cand_arg_string(*g_mock->arena, ev.gpr[i], ev.str_arg[i]);
+            if (size_index && i == size_index)
+                ev.allocation_size = read_stack_size(*g_mock->arena, ev.gpr[i]);
+            else
+                capture_cand_arg_string(*g_mock->arena, ev.gpr[i], ev.str_arg[i]);
         }
     }
     constexpr uint32_t kStackEnd = GuestArena::STACK_BASE + GuestArena::STACK_SIZE;
@@ -728,6 +739,7 @@ int main(int argc, char** argv) {
 
             // 2. Run Candidate C++
             MockContext mctx;
+            mctx.reference_calls = ppc_res.calls;
             mctx.iter_seed = iter_seed;
             mctx.iter = fuzz_it;
             mctx.current_entry = exp.address;
@@ -826,6 +838,17 @@ int main(int argc, char** argv) {
                         fail_reason = oss.str();
                         break;
                     }
+                }
+                if (pa.allocation_size_index) {
+                    if (cb.num_gpr != pa.allocation_size_index + 1 || cb.num_fpr || cb.num_stack ||
+                        !std::equal(pa.gpr, pa.gpr + pa.allocation_size_index, cb.gpr) ||
+                        !pa.allocation_size || pa.allocation_size != cb.allocation_size) {
+                        fn_ok = false;
+                        fail_iter = it;
+                        fail_reason = "call[" + std::to_string(ci) + "] allocation input mismatch";
+                        break;
+                    }
+                    continue;
                 }
                 auto arg_words_match = [](uint32_t ppc_val, const std::string& ppc_str,
                                           uint32_t cand_val, const std::string& cand_str) -> bool {

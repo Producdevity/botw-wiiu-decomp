@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -36,6 +37,8 @@ struct CallEvent {
     uint32_t stack_args[MAX_STACK_ARGS] = {}; // [r1+8], [r1+12], ...
     std::string stack_str_arg[MAX_STACK_ARGS];
     uint8_t num_stack_captured = 0;
+    uint8_t allocation_size_index = 0;
+    std::optional<uint32_t> allocation_size;
     bool is_tail = false;
 };
 

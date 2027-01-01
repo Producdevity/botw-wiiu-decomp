@@ -5,6 +5,7 @@
 #include <iostream>
 #include <vector>
 
+#include "allocation_input.h"
 #include "botw/abi.h"
 #include "botw/mem.h"
 #include "fuzz_hints.h"
@@ -1020,6 +1021,50 @@ void test_stack_arg_and_fixed_safestring_capture() {
     a.end_iteration();
 }
 
+void test_allocator_input_capture() {
+    GuestArena arena;
+    std::string err;
+    CHECK(arena.init(nullptr, err), "arena init: " + err);
+    constexpr uint32_t base = 0x03f76000u;
+    std::vector<uint8_t> code;
+    for (unsigned i = 0; i < 1024; ++i)
+        append_be32(code, (19u << 26) | (20u << 21) | (528u << 1));
+    arena.map_extra_region(base, code.data(), static_cast<uint32_t>(code.size()), false);
+    constexpr auto addr = GuestArena::STACK_INIT_SP - 32u;
+    CHECK(!read_stack_size(arena, addr + 1), "misaligned size");
+    CHECK(!read_stack_size(arena, GuestArena::STACK_INIT_SP), "size outside frame");
+    CHECK(!read_stack_size(arena, GuestArena::HEAP_BASE), "non-stack size");
+    PPCVM vm;
+    for (auto [pc, index] : {std::pair{0x03f765ccu, 3},
+                             {0x03f765f0u, 1},
+                             {0x03f766b4u, 3},
+                             {0x03f766d8u, 1},
+                             {base, 0}}) {
+        arena.begin_iteration(nullptr, 0, nullptr, 0);
+        PPCState st{};
+        st.r[1] = addr - 16u;
+        st.ctr = 0x50000000u;
+        st.r[3 + index] = addr;
+        constexpr uint8_t input[] = {'A', 'B', 'C', 'D', 'x', 0};
+        arena.seed_trace_bytes(addr, input, sizeof(input));
+        auto res =
+            vm.run(arena, st, pc, pc + 4, [&](uint32_t, bool, PPCState&) { arena.w32(addr, 64); });
+        CHECK(res.ok && res.calls.size() == 1, "allocator call missing");
+        if (res.calls.size() != 1)
+            continue;
+        const auto& call = res.calls.front();
+        CHECK(call.allocation_size_index == index, "wrong size argument");
+        if (index) {
+            CHECK(call.allocation_size == 0x41424344u, "expected size before mock writeback");
+            CHECK(call.str_arg[index].empty(), "captured size as text");
+            CHECK(read_stack_size(arena, addr) == 64, "mock writeback missing");
+        } else {
+            CHECK(!call.allocation_size && call.str_arg[0] == "CS:ABCDx", "lost C string");
+        }
+    }
+    arena.end_iteration();
+}
+
 void test_infer_min_arg_counts() {
     GuestArena a;
     std::string err;
@@ -1141,6 +1186,7 @@ int main() {
     test_switch_table_hints_and_seeding();
     test_abi_call_arg_counts();
     test_stack_arg_and_fixed_safestring_capture();
+    test_allocator_input_capture();
     test_infer_min_arg_counts();
     if (g_failures == 0) {
         std::cout << "test_oracle: ALL PASSED\n";

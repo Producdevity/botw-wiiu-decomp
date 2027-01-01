@@ -1,5 +1,7 @@
 #include "ppc_vm.h"
 
+#include "allocation_input.h"
+
 #include "botw/float_bits.h"
 
 #include <cmath>
@@ -291,10 +293,14 @@ inline void record_call(const GuestArena& arena, VMResult& res, uint32_t target,
     CallEvent ev;
     ev.target = target;
     ev.is_tail = is_tail;
+    ev.allocation_size_index = allocation_size_index(st.pc);
     for (int i = 0; i < 8; ++i) {
         ev.gpr[i] = st.r[3 + i];
         ev.fpr[i] = st.f[1 + i];
-        capture_arg_string(arena, ev.gpr[i], ev.str_arg[i]);
+        if (ev.allocation_size_index && i == ev.allocation_size_index)
+            ev.allocation_size = read_stack_size(arena, ev.gpr[i]);
+        else
+            capture_arg_string(arena, ev.gpr[i], ev.str_arg[i]);
     }
     constexpr uint32_t kStackEnd = GuestArena::STACK_BASE + GuestArena::STACK_SIZE;
     for (uint32_t k = 0; k < CallEvent::MAX_STACK_ARGS; ++k) {
