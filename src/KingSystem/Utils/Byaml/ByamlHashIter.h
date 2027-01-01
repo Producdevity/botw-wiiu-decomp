@@ -13,6 +13,8 @@ class ByamlHashIter {
     ByamlHashIter() = default;
     explicit ByamlHashIter(const u8* data) : mData(data) {}
 
+    static ByamlHashIter* construct(ByamlHashIter* self, const u8* data);
+
     s32 getSize() const;
     const ByamlHashPair* getPairTable() const;
     bool getDataByIndex(ByamlData* data, s32 index) const;

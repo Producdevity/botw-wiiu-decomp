@@ -6,6 +6,13 @@
 
 namespace al {
 
+ByamlStringTableIter* ByamlStringTableIter::construct(ByamlStringTableIter* self, const u8* data) {
+    self = allocateIfNull(self);
+    if (self)
+        self->mData = data;
+    return self;
+}
+
 s32 ByamlStringTableIter::getSize() const { return getByamlContainerSize(mData); }
 
 const be<u32>* ByamlStringTableIter::getAddressTable() const {
@@ -40,6 +47,7 @@ s32 ByamlStringTableIter::findStringIndex(const char* str) const {
     return -1;
 }
 
+BOTW_EXPORT(0x0396cf54, &ByamlStringTableIter::construct);
 BOTW_EXPORT(0x0396cf98, &ByamlStringTableIter::getSize);
 BOTW_EXPORT(0x0396cfa8, &ByamlStringTableIter::getAddressTable);
 BOTW_EXPORT(0x0396cfb4, &ByamlStringTableIter::getStringAddress);

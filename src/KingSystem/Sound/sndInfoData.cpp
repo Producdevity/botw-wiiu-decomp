@@ -10,7 +10,7 @@ namespace {
 sead::SafeString* getStringSetting(sead::SafeString* out, const al::ByamlIter* iter,
                                    const char* default_val, const char* key) {
     botw::GuestLocal<gptr<const char>> value(botw::guest_rodata_cstr(default_val));
-    iter->tryGetStringByKey(value.ptr(), key);
+    iter->tryGetStringByKey(reinterpret_cast<const char**>(value.ptr()), key);
     if (!out) {
         out = botw::abi::call<sead::SafeString*>(agl::utl::kOperatorNew,
                                                  static_cast<u32>(sizeof(sead::SafeString)));
@@ -103,7 +103,7 @@ sead::SafeString* InfoData::getEquipSoundSettingEquipMaterial(sead::SafeString* 
 
 bool InfoData::getMiscInDoorOcclusion(const al::ByamlIter* iter) const {
     botw::GuestLocal<be<bool>> value(true);
-    iter->tryGetBoolByKey(value.ptr(), "MiscInDoorOcclusion");
+    iter->tryGetBoolByKey(reinterpret_cast<bool*>(value.ptr()), "MiscInDoorOcclusion");
     return static_cast<bool>(*value);
 }
 

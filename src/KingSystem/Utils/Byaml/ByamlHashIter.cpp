@@ -7,6 +7,13 @@
 
 namespace al {
 
+ByamlHashIter* ByamlHashIter::construct(ByamlHashIter* self, const u8* data) {
+    self = allocateIfNull(self);
+    if (self)
+        self->mData = data;
+    return self;
+}
+
 s32 ByamlHashIter::getSize() const {
     if (!mData)
         return 0;
@@ -68,6 +75,7 @@ const ByamlHashPair* ByamlHashIter::getPairByIndex(s32 index) const {
     return getPairTable() + index;
 }
 
+BOTW_EXPORT(0x0396d1f8, &ByamlHashIter::construct);
 BOTW_EXPORT(0x0396d23c, &ByamlHashIter::getSize);
 BOTW_EXPORT(0x0396d25c, &ByamlHashIter::getPairTable);
 BOTW_EXPORT(0x0396d270, &ByamlHashIter::getDataByIndex);

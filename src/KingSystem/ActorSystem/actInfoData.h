@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
 #pragma once
 
+#include "KingSystem/Utils/Byaml/Byaml.h"
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
 #include "math/seadVector.h"
@@ -9,14 +10,6 @@
 namespace sead {
 class Heap;
 }
-
-namespace al {
-struct ByamlIter {
-    gptr<const u8> mData;
-    gptr<const u8> mRootNode;
-};
-BOTW_CHECK_SIZE(ByamlIter, 0x08);
-} // namespace al
 
 namespace ksys::act {
 
@@ -76,6 +69,8 @@ class InfoData {
     BOTW_CHECK_OFFSET(RecipeInfo, items, 0x04);
 
     void init(u8* data, sead::Heap* heap, sead::Heap* debug_heap);
+    /// Finds the entry of an actor by the CRC32 hash of its name.
+    bool getActorIter(al::ByamlIter* iter, const char* actor, bool log_failure) const;
     bool logFailure(const sead::SafeString& actor) const;
     s32 getTerrainTextures(const char* actor, u8* out_textures) const;
     void getModelInfo(const char* actor, ModelInfo& info) const;
@@ -105,9 +100,9 @@ class InfoData {
     gptr<al::ByamlIter> mHashesIter;
     gptr<al::ByamlIter> mActorsIter;
     gptr<const u8> mHashesBytes;
-    gptr<const u32> mHashes;
+    gptr<const be<u32>> mHashes;
     gptr<const u8> mActorsBytes;
-    gptr<const u32> mActorOffsets;
+    gptr<const be<u32>> mActorOffsets;
     be<s32> mTagsIdx;
     be<s32> mInvalidWeathersIdx;
     be<s32> mInvalidTimesIdx;

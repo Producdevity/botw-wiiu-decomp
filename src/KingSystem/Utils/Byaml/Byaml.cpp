@@ -3,6 +3,7 @@
 
 #include <bit>
 
+#include "KingSystem/Utils/Byaml/ByamlArrayIter.h"
 #include "KingSystem/Utils/Byaml/ByamlHashIter.h"
 #include "KingSystem/Utils/Byaml/ByamlLocal.h"
 #include "KingSystem/Utils/Byaml/ByamlStringTableIter.h"
@@ -16,6 +17,132 @@ bool verifiByamlHeader(const ByamlHeader* header) {
         return false;
     const u32 version = header->mVersion;
     return version - 1u < 2u;
+}
+
+bool verifiByamlStringTable(const u8* node) {
+    if (static_cast<ByamlDataType>(*node) != ByamlDataType::StringTable)
+        return false;
+    const ByamlStringTableIter table(node);
+    const s32 size = table.getSize();
+    if (size < 1)
+        return false;
+
+    // Every string ends right before the next one starts.
+    const be<u32>* addresses = table.getAddressTable();
+    for (s32 i = 1; i <= size; ++i) {
+        if (*offsetByamlPtr<u8>(node, addresses[i] - 1u) != 0)
+            return false;
+    }
+    for (s32 i = 0; i < size; ++i) {
+        if (addresses[i] >= addresses[i + 1])
+            return false;
+    }
+    // The first string follows the node header and the address table.
+    if (addresses[0] != static_cast<u32>(size) * 4u + 8u)
+        return false;
+
+    for (s32 i = 0; i < size - 1; ++i) {
+        if (compareByamlString(table.getString(i), table.getString(i + 1)) > 0)
+            return false;
+    }
+    return true;
+}
+
+bool verifiByaml(const u8* data) {
+    const auto* header = reinterpret_cast<const ByamlHeader*>(data);
+    if (!verifiByamlHeader(header))
+        return false;
+
+    const u32 keyTableOffset = header->mHashKeyTableOffset;
+    u32 keyTableEnd = 0;
+    if (keyTableOffset != 0) {
+        const u8* keyTable = offsetByamlPtr<u8>(data, keyTableOffset);
+        if (!verifiByamlStringTable(keyTable))
+            return false;
+        keyTableEnd = ByamlStringTableIter(keyTable).getEndAddress();
+    }
+
+    const u32 stringTableOffset = header->mStringTableOffset;
+    u32 stringTableEnd = 0;
+    if (stringTableOffset != 0) {
+        const u8* stringTable = offsetByamlPtr<u8>(data, stringTableOffset);
+        if (!verifiByamlStringTable(stringTable))
+            return false;
+        stringTableEnd = ByamlStringTableIter(stringTable).getEndAddress();
+    }
+
+    const u32 rootOffset = header->mRootOffset;
+    if (rootOffset == 0)
+        return keyTableOffset == 0 && stringTableOffset == 0;
+    // The end addresses are relative to their table, so these are only lower bounds.
+    if (keyTableOffset != 0) {
+        if (stringTableOffset != 0 && keyTableEnd > stringTableOffset)
+            return false;
+        if (keyTableEnd > rootOffset)
+            return false;
+    }
+    return stringTableOffset == 0 || stringTableEnd <= rootOffset;
+}
+
+namespace {
+
+constexpr u32 cOSBlockMoveAddr = 0x04004fd0u;
+
+[[maybe_unused]] ByamlData* constructByamlData(ByamlData* self) {
+    self = allocateIfNull(self);
+    if (self) {
+        self->mType = ByamlDataType{};
+        self->mValue = 0;
+    }
+    return self;
+}
+
+} // namespace
+
+ByamlIter* ByamlIter::constructEmpty(ByamlIter* self) {
+    return constructNode(self, nullptr, nullptr);
+}
+
+ByamlIter* ByamlIter::constructNode(ByamlIter* self, const u8* data, const u8* rootNode) {
+    self = allocateIfNull(self);
+    if (self) {
+        self->mData = data;
+        self->mRootNode = rootNode;
+    }
+    return self;
+}
+
+ByamlIter* ByamlIter::construct(ByamlIter* self, const u8* data) {
+    self = allocateIfNull(self);
+    if (!self)
+        return nullptr;
+    self->mData = data;
+    self->mRootNode = nullptr;
+    if (!data)
+        return self;
+    if (!verifiByaml(data)) {
+        self->mData = nullptr;
+        self->mRootNode = nullptr;
+        return self;
+    }
+    const u32 rootOffset = self->getHeader()->mRootOffset;
+    if (rootOffset != 0)
+        self->mRootNode = offsetByamlPtr<u8>(self->mData, rootOffset);
+    return self;
+}
+
+ByamlIter* ByamlIter::constructCopy(ByamlIter* self, const ByamlIter* other) {
+    self = allocateIfNull(self);
+    // The source is only read once the destination exists.
+    return self ? constructNode(self, other->mData, other->mRootNode) : nullptr;
+}
+
+ByamlIter& ByamlIter::operator=(const ByamlIter& other) {
+    if (this != &other) {
+        botw::abi::call<void>(cOSBlockMoveAddr, this, &other, static_cast<u32>(sizeof(ByamlIter)),
+                              0u);
+    }
+    return *this;
 }
 
 const ByamlHeader* ByamlIter::getHeader() const {
@@ -84,6 +211,118 @@ bool ByamlIter::getByamlDataByKey(ByamlData* data, const char* key) const {
     return false;
 }
 
+bool ByamlIter::getByamlDataByIndex(ByamlData* data, s32 index) const {
+    if (isTypeArray())
+        return ByamlArrayIter(mRootNode).getDataByIndex(data, index);
+    if (isTypeHash())
+        return ByamlHashIter(mRootNode).getDataByIndex(data, index);
+    return false;
+}
+
+bool ByamlIter::getByamlDataAndKeyName(ByamlData* data, const char** key, s32 index) const {
+    if (!isTypeHash())
+        return false;
+    const ByamlHashPair* pair = ByamlHashIter(mRootNode).getPairByIndex(index);
+    if (!pair)
+        return false;
+    if (data)
+        data->set(pair);
+    const ByamlStringTableIter keyTable(
+        offsetByamlPtr<u8>(mData, getHeader()->mHashKeyTableOffset));
+    *reinterpret_cast<gptr<const char>*>(key) = keyTable.getString(pair->getKey());
+    return true;
+}
+
+bool ByamlIter::getKeyName(const char** key, s32 index) const {
+    return getByamlDataAndKeyName(nullptr, key, index);
+}
+
+void ByamlIter::getIterFromData(ByamlIter* iter, const ByamlData& data) const {
+    const ByamlDataType type = data.getType();
+    const u8* file = nullptr;
+    const u8* node = nullptr;
+    if (type == ByamlDataType::Array || type == ByamlDataType::Hash) {
+        file = mData;
+        node = offsetByamlPtr<u8>(mData, data.getValue());
+    } else if (type == ByamlDataType::Null) {
+        file = mData;
+    }
+    constructNode(iter, file, node);
+}
+
+void ByamlIter::getIterByIndex(ByamlIter* iter, s32 index) const {
+    ByamlData data;
+    if (!getByamlDataByIndex(&data, index))
+        data = ByamlData{};
+    getIterFromData(iter, data);
+}
+
+void ByamlIter::getIterByKey(ByamlIter* iter, const char* key) const {
+    ByamlData data;
+    if (!getByamlDataByKey(&data, key))
+        data = ByamlData{};
+    getIterFromData(iter, data);
+}
+
+bool ByamlIter::tryGetIterByIndex(ByamlIter* iter, s32 index) const {
+    botw::GuestLocal<ByamlIter> child;
+    getIterByIndex(child.ptr(), index);
+    *iter = *child;
+    return iter->isValid();
+}
+
+bool ByamlIter::tryGetIterByKey(ByamlIter* iter, const char* key) const {
+    botw::GuestLocal<ByamlIter> child;
+    getIterByKey(child.ptr(), key);
+    *iter = *child;
+    return iter->isValid();
+}
+
+bool ByamlIter::tryGetStringByIndex(const char** value, s32 index) const {
+    ByamlData data;
+    return getByamlDataByIndex(&data, index) && tryConvertString(value, &data);
+}
+
+bool ByamlIter::tryGetIntByIndex(be<s32>* value, s32 index) const {
+    ByamlData data;
+    return getByamlDataByIndex(&data, index) && tryConvertInt(value, &data);
+}
+
+bool ByamlIter::tryGetUIntByIndex(be<u32>* value, s32 index) const {
+    ByamlData data;
+    return getByamlDataByIndex(&data, index) && tryConvertUInt(value, &data);
+}
+
+bool ByamlIter::tryGetFloatByIndex(be<f32>* value, s32 index) const {
+    ByamlData data;
+    return getByamlDataByIndex(&data, index) && tryConvertFloat(value, &data);
+}
+
+bool ByamlIter::tryGetBoolByIndex(bool* value, s32 index) const {
+    ByamlData data;
+    return getByamlDataByIndex(&data, index) && tryConvertBool(value, &data);
+}
+
+bool ByamlIter::tryGetIntByKey(be<s32>* value, const char* key) const {
+    ByamlData data;
+    return getByamlDataByKey(&data, key) && tryConvertInt(value, &data);
+}
+
+bool ByamlIter::tryGetUIntByKey(be<u32>* value, const char* key) const {
+    ByamlData data;
+    return getByamlDataByKey(&data, key) && tryConvertUInt(value, &data);
+}
+
+bool ByamlIter::tryGetFloatByKey(be<f32>* value, const char* key) const {
+    ByamlData data;
+    return getByamlDataByKey(&data, key) && tryConvertFloat(value, &data);
+}
+
+bool ByamlIter::tryGetBoolByKey(bool* value, const char* key) const {
+    ByamlData data;
+    return getByamlDataByKey(&data, key) && tryConvertBool(value, &data);
+}
+
 bool ByamlIter::tryGetStringByKey(const char** value, const char* key) const {
     ByamlData data;
     if (!getByamlDataByKey(&data, key))
@@ -147,6 +386,30 @@ bool ByamlIter::isEqualData(const ByamlIter& other) const {
     return mData == other.mData && mRootNode == other.mRootNode;
 }
 
+BOTW_EXPORT(0x0396d464, &verifiByamlStringTable);
+BOTW_EXPORT(0x0396d5ac, &verifiByaml);
+BOTW_EXPORT(0x0396bd98, &ByamlIter::constructEmpty);
+BOTW_EXPORT(0x0396bec8, &ByamlIter::constructNode);
+BOTW_EXPORT(0x0396cf14, &constructByamlData);
+BOTW_EXPORT(0x0396bdd8, &ByamlIter::construct);
+BOTW_EXPORT(0x0396be78, &ByamlIter::constructCopy);
+BOTW_EXPORT(0x0396bf1c, &ByamlIter::operator=);
+BOTW_EXPORT(0x0396c1dc, &ByamlIter::getIterByKey);
+BOTW_EXPORT(0x0396c2bc, &ByamlIter::tryGetIterByKey);
+BOTW_EXPORT(0x0396c450, &ByamlIter::tryGetIntByKey);
+BOTW_EXPORT(0x0396c540, &ByamlIter::tryGetUIntByKey);
+BOTW_EXPORT(0x0396c600, &ByamlIter::tryGetFloatByKey);
+BOTW_EXPORT(0x0396c6c8, &ByamlIter::tryGetBoolByKey);
+BOTW_EXPORT(0x0396c764, &ByamlIter::getByamlDataByIndex);
+BOTW_EXPORT(0x0396c824, &ByamlIter::getIterByIndex);
+BOTW_EXPORT(0x0396c904, &ByamlIter::tryGetIterByIndex);
+BOTW_EXPORT(0x0396c948, &ByamlIter::getByamlDataAndKeyName);
+BOTW_EXPORT(0x0396cb30, &ByamlIter::tryGetStringByIndex);
+BOTW_EXPORT(0x0396cbcc, &ByamlIter::tryGetIntByIndex);
+BOTW_EXPORT(0x0396cc68, &ByamlIter::tryGetUIntByIndex);
+BOTW_EXPORT(0x0396cd04, &ByamlIter::tryGetFloatByIndex);
+BOTW_EXPORT(0x0396cda0, &ByamlIter::tryGetBoolByIndex);
+BOTW_EXPORT(0x0396ce88, &ByamlIter::getKeyName);
 BOTW_EXPORT(0x0396d438, &verifiByamlHeader);
 BOTW_EXPORT(0x0396bf60, &ByamlIter::isValid);
 BOTW_EXPORT(0x0396bf70, &ByamlIter::isTypeHash);
