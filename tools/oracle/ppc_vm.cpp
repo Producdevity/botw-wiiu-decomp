@@ -288,6 +288,61 @@ inline void capture_arg_string(const GuestArena& arena, uint32_t ptr, std::strin
     out.clear();
 }
 
+// Size of a Green Hills register save or restore helper at `target`, or 0 for any other code.
+//
+// Functions that keep many registers save them with a call, and restore them with a tail call into
+// shared code. Each register has its own entry point: rN..r31 are at -4 * (32 - N)(r11), and the
+// link register is at 4(r11). The helpers do not follow the calling convention, so they have to be
+// executed as a part of their caller instead of being mocked.
+inline uint32_t register_helper_size(const GuestArena& arena, uint32_t target) {
+    constexpr uint32_t STW_R0_LR = 0x900B0004u; // stw r0, 4(r11)
+    constexpr uint32_t LWZ_R0_LR = 0x800B0004u; // lwz r0, 4(r11)
+    constexpr uint32_t MFLR_R31 = 0x7FE802A6u;  // mflr r31
+    constexpr uint32_t MTLR_R0 = 0x7C0803A6u;   // mtlr r0
+    constexpr uint32_t MR_R1_R11 = 0x7D615B78u; // mr r1, r11
+    constexpr uint32_t BLR = 0x4E800020u;
+    auto slot = [](uint32_t op, uint32_t reg) {
+        return (op << 26) | (reg << 21) | (11u << 16) | ((0u - 4u * (32u - reg)) & 0xFFFFu);
+    };
+
+    // Call targets can be imports or garbage, which must not fault before the call is recorded.
+    auto read = [&](uint32_t pc) {
+        return arena.is_mapped(pc) && arena.is_mapped(pc + 3u) ? arena.r32(pc) : 0u;
+    };
+    const uint32_t first = read(target);
+    const uint32_t op = first >> 26;
+    const uint32_t first_reg = (first >> 21) & 31u;
+    const bool is_save = op == 36u;
+    if ((!is_save && op != 32u) || first_reg < 14u || first != slot(op, first_reg))
+        return 0;
+
+    uint32_t pc = target;
+    auto match = [&](uint32_t word) {
+        if (read(pc) != word)
+            return false;
+        pc += 4u;
+        return true;
+    };
+    for (uint32_t reg = first_reg; reg < 31u; ++reg) {
+        if (!match(slot(op, reg)))
+            return 0;
+    }
+    // The variants for leaf functions leave the link register alone.
+    if (is_save) {
+        if (!match(slot(op, 31u)))
+            return 0;
+        if (match(STW_R0_LR) && !match(MFLR_R31))
+            return 0;
+    } else {
+        const bool restores_lr = match(LWZ_R0_LR);
+        if (!match(slot(op, 31u)))
+            return 0;
+        if (restores_lr && !(match(MTLR_R0) && match(MR_R1_R11)))
+            return 0;
+    }
+    return match(BLR) ? pc - target : 0;
+}
+
 inline void record_call(const GuestArena& arena, VMResult& res, uint32_t target, bool is_tail,
                         const PPCState& st) {
     CallEvent ev;
@@ -729,20 +784,25 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                 uint32_t next_pc = pc + 4u;
 
                 auto try_follow = [&](uint32_t target, bool is_tail, uint32_t ret_pc) -> bool {
-                    if (!follow_spans || frames.size() >= 16)
-                        return false;
                     // Never follow recursive calls back into the top-level function under test.
                     if (target == entry)
                         return false;
-                    auto it = follow_spans->find(target);
-                    if (it == follow_spans->end() || it->second == 0)
+                    uint32_t size = 0;
+                    if (follow_spans && frames.size() < 16) {
+                        auto it = follow_spans->find(target);
+                        if (it != follow_spans->end())
+                            size = it->second;
+                    }
+                    if (size == 0)
+                        size = register_helper_size(arena, target);
+                    if (size == 0)
                         return false;
                     if (is_tail) {
                         frames.back().start = target;
-                        frames.back().end = target + it->second;
+                        frames.back().end = target + size;
                     } else {
                         st.lr = ret_pc;
-                        frames.push_back({target, target + it->second, ret_pc});
+                        frames.push_back({target, target + size, ret_pc});
                     }
                     next_pc = target;
                     return true;

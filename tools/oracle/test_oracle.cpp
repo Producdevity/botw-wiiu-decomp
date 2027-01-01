@@ -172,6 +172,100 @@ void test_ppc_paired_singles_and_calls() {
     CHECK(f0 == 4.5f && f1 == 2.5f, "paired-single add result mismatch");
 }
 
+// Builds a function that keeps r29..r31 with out-of-line helpers, overwrites them, and calls `bl`
+// targets at +0x80 (save) and +0xC0 (restore).
+struct RegisterHelperRun {
+    VMResult result;
+    PPCState state;
+    std::vector<uint32_t> targets;
+};
+
+RegisterHelperRun run_register_helpers(bool link_register, bool damaged) {
+    constexpr uint32_t BASE = 0x02002000u;
+    auto d_form = [](uint32_t op, uint32_t rd, uint32_t ra, int32_t d) {
+        return (op << 26) | (rd << 21) | (ra << 16) | (static_cast<uint32_t>(d) & 0xFFFFu);
+    };
+    std::vector<uint8_t> code;
+    auto pad_to = [&](size_t size) {
+        while (code.size() < size)
+            append_be32(code, 0u);
+    };
+    append_be32(code, 0x7C0802A6u);           // mflr r0
+    append_be32(code, 0x7C2B0B78u);           // mr r11, r1
+    append_be32(code, d_form(37, 1, 1, -32)); // stwu r1, -32(r1)
+    append_be32(code, (18u << 26) | 0x75u);   // bl save
+    append_be32(code, d_form(14, 29, 0, 1));  // li r29, 1
+    append_be32(code, d_form(14, 30, 0, 2));  // li r30, 2
+    append_be32(code, d_form(14, 31, 0, 3));  // li r31, 3
+    append_be32(code, d_form(14, 3, 3, 5));   // addi r3, r3, 5
+    append_be32(code, d_form(14, 11, 1, 32)); // addi r11, r1, 32
+    if (link_register) {
+        append_be32(code, (18u << 26) | 0x9Cu); // b restore
+    } else {
+        append_be32(code, (18u << 26) | 0x9Du);  // bl restore
+        append_be32(code, d_form(14, 1, 11, 0)); // addi r1, r11, 0
+        append_be32(code, 0x7C0803A6u);          // mtlr r0
+        append_be32(code, 0x4E800020u);          // blr
+    }
+    const uint32_t span = static_cast<uint32_t>(code.size());
+
+    pad_to(0x80);
+    append_be32(code, d_form(36, 29, 11, -12));
+    append_be32(code, d_form(36, 30, 11, damaged ? -16 : -8));
+    append_be32(code, d_form(36, 31, 11, -4));
+    if (link_register) {
+        append_be32(code, d_form(36, 0, 11, 4)); // stw r0, 4(r11)
+        append_be32(code, 0x7FE802A6u);          // mflr r31
+    }
+    append_be32(code, 0x4E800020u);
+
+    pad_to(0xC0);
+    append_be32(code, d_form(32, 29, 11, -12));
+    append_be32(code, d_form(32, 30, 11, -8));
+    if (link_register)
+        append_be32(code, d_form(32, 0, 11, 4)); // lwz r0, 4(r11)
+    append_be32(code, d_form(32, 31, 11, -4));
+    if (link_register) {
+        append_be32(code, 0x7C0803A6u); // mtlr r0
+        append_be32(code, 0x7D615B78u); // mr r1, r11
+    }
+    append_be32(code, 0x4E800020u);
+
+    GuestArena a;
+    std::string err;
+    CHECK(a.init(nullptr, err), "arena init: " + err);
+    a.map_extra_region(BASE, code.data(), static_cast<uint32_t>(code.size()), false);
+    a.begin_iteration(nullptr, 0, nullptr, 0);
+
+    RegisterHelperRun run;
+    run.state.r[1] = GuestArena::STACK_INIT_SP;
+    run.state.r[3] = 37;
+    for (uint32_t reg = 29; reg < 32; ++reg)
+        run.state.r[reg] = 100 + reg;
+    PPCVM vm;
+    run.result =
+        vm.run(a, run.state, BASE, BASE + span, [&](uint32_t target, bool /*is_tail*/, PPCState&) {
+            run.targets.push_back(target - BASE);
+        });
+    return run;
+}
+
+void test_ppc_register_save_helpers() {
+    for (bool link_register : {false, true}) {
+        const RegisterHelperRun run = run_register_helpers(link_register, false);
+        CHECK(run.result.ok, "register helper run failed: " + run.result.error);
+        CHECK(run.targets.empty() && run.result.calls.empty(), "register helper was mocked");
+        CHECK(run.state.r[3] == 42u, "register helper changed the return value");
+        CHECK(run.state.r[1] == GuestArena::STACK_INIT_SP, "stack pointer was not restored");
+        for (uint32_t reg = 29; reg < 32; ++reg)
+            CHECK(run.state.r[reg] == 100u + reg, "register was not restored");
+
+        // Code that only resembles a helper is still an external call.
+        const RegisterHelperRun other = run_register_helpers(link_register, true);
+        CHECK(!other.targets.empty() && other.targets[0] == 0x80u, "similar code was executed");
+    }
+}
+
 void test_ppc_signalling_nan_copies() {
     // lfs, stfs, psq_l and psq_st move the bits of a NaN unchanged; only arithmetic makes a
     // signalling NaN quiet:
@@ -1174,6 +1268,7 @@ int main() {
     test_sha256();
     test_ppc_xorshift_and_memory_diff();
     test_ppc_paired_singles_and_calls();
+    test_ppc_register_save_helpers();
     test_ppc_signalling_nan_copies();
     test_gptr_and_guest_local();
     test_bss_seeding_and_large_heap();
