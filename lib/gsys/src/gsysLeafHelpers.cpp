@@ -39,8 +39,18 @@ template <u32 Dst1, u32 Imm1, u32 Dst2, u32 Src2, u32 Dst3, u32 Src3>
 #endif
 }
 
+/// Passes a call on to the object at Offset, if there is one.
+template <u32 Offset, u32 Function>
+[[maybe_unused]] u32 callMemberIfPresent(const u8* self, u32 a, u32 b, u32 c) {
+    const u32 member = *reinterpret_cast<const be<u32>*>(self + Offset);
+    if (member == 0)
+        return 0;
+    return botw::abi::tail_call<u32>(Function, member, a, b, c);
+}
+
 } // namespace
 
+BOTW_EXPORT(0x039d7b1c, (&callMemberIfPresent<0x3a8u, 0x039d9370u>));
 BOTW_EXPORT(0x039a5744, &isSameRttiPtr<0x0cu, 0x00u, 0x00u>);
 BOTW_EXPORT(0x039bc8bc, &isSameRttiPtr<0x0cu, 0x00u, 0x00u>);
 BOTW_EXPORT(0x039bc8dc, &isSameRttiPtr<0x10u, 0x00u, 0x00u>);
