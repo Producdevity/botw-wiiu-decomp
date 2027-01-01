@@ -12,6 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import progress  # noqa: E402
+from worktree import changed_paths  # noqa: E402
 
 FORBIDDEN_CODE_RE = re.compile(
     r"\b(?:asm|__asm|__asm__|_Pragma|__pragma)\b|^\s*#\s*(?:embed|include_next|pragma(?!\s+once\b))\b",
@@ -62,11 +63,7 @@ def warn_newly_added_exported_abi_calls(base: str, cpp_files: list[Path]) -> Non
 
 def candidate_files(base: str | None) -> list[Path]:
     if base:
-        out = subprocess.check_output(
-            ["git", "-C", str(ROOT), "diff", "--name-only", "--diff-filter=AM", base],
-            text=True,
-        )
-        return [ROOT / line.strip() for line in out.splitlines() if line.strip()]
+        return changed_paths(ROOT, base)
     out = subprocess.check_output(["git", "-C", str(ROOT), "ls-files"], text=True)
     return [ROOT / line.strip() for line in out.splitlines() if line.strip()]
 

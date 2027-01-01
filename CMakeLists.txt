@@ -59,6 +59,9 @@ target_precompile_headers(botw_game_objs PRIVATE "${PROJECT_SOURCE_DIR}/src/King
 if(NOT BOTW_NATIVE_LAYOUT)
     add_library(botw_decomp SHARED $<TARGET_OBJECTS:botw_lib_objs> $<TARGET_OBJECTS:botw_game_objs>)
     target_link_libraries(botw_decomp PRIVATE botw_runtime)
+    add_library(botw_mutation_deps STATIC EXCLUDE_FROM_ALL
+        $<TARGET_OBJECTS:botw_lib_objs> $<TARGET_OBJECTS:botw_game_objs>)
+
 else()
     add_library(botw_decomp STATIC $<TARGET_OBJECTS:botw_lib_objs> $<TARGET_OBJECTS:botw_game_objs>)
     target_link_libraries(botw_decomp PUBLIC botw_runtime)

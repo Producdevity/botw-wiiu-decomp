@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
+import os
 import platform
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
+
+from runner import run_shards
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORT_RE = re.compile(r"\bBOTW_EXPORT(?:_OVERLOAD)?\s*\(\s*(0x[0-9a-fA-F]+)\s*,")
@@ -19,7 +22,7 @@ MUTATION_RULES: list[tuple[str, str, str]] = [
     ("flip_eq", r"==", "!="),
     ("flip_ne", r"!=", "=="),
     ("flip_lt", r"(?<!<)<(?![<=])", "<="),
-    ("flip_gt", r"(?<!>)>(?![>=])", ">="),
+    ("flip_gt", r"(?<![>\-])>(?![>=])", ">="),
     ("flip_le", r"<=", "<"),
     ("flip_ge", r">=", ">"),
     ("flip_plus", r"(?<!\+)\+(?![+=])", "-"),
@@ -36,53 +39,82 @@ def lib_ext() -> str:
     return ".dylib" if platform.system() == "Darwin" else ".so"
 
 
+_TEMPLATE_ARGS = re.compile(r"(?<=[a-zA-Z0-9_])<[^<>;{}]*>")
+_NON_CODE = re.compile(r"""//.*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""")
+
+
+def operator_candidates(line: str) -> str:
+    """Mask non-operators while preserving source offsets, including nested template closers."""
+    def mask(match: re.Match) -> str:
+        return " " * len(match.group())
+
+    code = _NON_CODE.sub(mask, line)
+    while True:
+        code, count = _TEMPLATE_ARGS.subn(mask, code)
+        if not count:
+            return code
+
+
 def candidate_mutants(source: str, max_mutants: int) -> list[tuple[str, int, str]]:
     lines = source.splitlines(keepends=True)
     mutants: list[tuple[str, int, str]] = []
     in_body = 0
-    # Track #if BOTW_GUEST_LAYOUT ... #else ... #endif so we never waste mutant slots on
-    # native-only #else branches that are not compiled under -DBOTW_NATIVE_LAYOUT=0.
-    pp_stack: list[tuple[bool, bool]] = []  # (is_guest_guard, in_else)
+    # None keeps both branches of a condition unrelated to the selected layout.
+    pp_stack: list[bool | None] = []
+    in_export = False
+    in_template = False
     for idx, line in enumerate(lines):
         stripped = line.strip()
         if stripped.startswith("#if"):
-            is_guest = "BOTW_GUEST_LAYOUT" in stripped and not stripped.startswith("#ifndef")
-            pp_stack.append((is_guest, False))
+            guard = re.fullmatch(r"#if\s+(!?)\s*BOTW_(GUEST|NATIVE)_LAYOUT", stripped.split("//")[0].strip())
+            active = (guard[2] == "GUEST") != bool(guard[1]) if guard else None
+            pp_stack.append(active)
             continue
-        if stripped.startswith("#else"):
-            if pp_stack:
-                pp_stack[-1] = (pp_stack[-1][0], True)
+        if stripped.startswith("#elif") and pp_stack:
+            pp_stack[-1] = None
             continue
-        if stripped.startswith("#endif"):
-            if pp_stack:
-                pp_stack.pop()
+        if stripped.startswith("#else") and pp_stack:
+            if pp_stack[-1] is not None:
+                pp_stack[-1] = not pp_stack[-1]
             continue
-        if any(is_g and in_e for is_g, in_e in pp_stack):
+        if stripped.startswith("#endif") and pp_stack:
+            pp_stack.pop()
+            continue
+        if False in pp_stack:
+            continue
+        if in_export or stripped.startswith("BOTW_EXPORT"):
+            in_export = ";" not in stripped
+            continue
+        if in_template or stripped.startswith(("template ", "template<")):
+            in_template = ">" not in stripped
+            in_body += line.count("{") - line.count("}")
             continue
         if stripped.startswith(("#", "//", "/*", "*", "BOTW_EXPORT", "BOTW_CHECK", "constexpr")):
             in_body += line.count("{") - line.count("}")
             continue
         if in_body > 0 and stripped and not stripped.startswith(("namespace", "class", "struct", "public:", "private:", "protected:")):
+            code = operator_candidates(line)
             for mname, pat, repl in MUTATION_RULES:
-                m = re.search(pat, line)
+                m = re.search(pat, code)
                 if not m:
-                    continue
-                # Avoid mutating template angle brackets or header paths
-                if mname in ("flip_lt", "flip_gt") and ("<" in line and ">" in line and ("static_cast" in line or "reinterpret_cast" in line or "be<" in line or "gptr<" in line or "call<" in line or "std::" in line)):
                     continue
                 mutated_line = line[: m.start()] + repl + line[m.end() :]
                 if mutated_line != line:
-                    new_src = "".join(lines[:idx] + [mutated_line] + lines[idx + 1 :])
-                    mutants.append((mname, idx + 1, new_src))
+                    mutants.append((mname, idx, mutated_line))
                     break  # At most 1 mutant per source line to spread coverage evenly.
         in_body += line.count("{") - line.count("}")
+    if max_mutants <= 0:
+        return []
     if len(mutants) > max_mutants:
         step = len(mutants) / max_mutants
         mutants = [mutants[int(i * step)] for i in range(max_mutants)]
-    return mutants
+    return [
+        (kind, idx + 1, "".join(lines[:idx] + [line] + lines[idx + 1 :]))
+        for kind, idx, line in mutants
+    ]
 
 
-def compile_single_lib(cpp_path: Path, out_lib: Path) -> bool:
+def compile_single_lib(cpp_path: Path, out_lib: Path, dependencies: Path | None = None) -> bool:
     cxx = shutil.which("clang++") or shutil.which("c++")
     if not cxx:
         raise RuntimeError("No C++ compiler found")
@@ -99,18 +131,22 @@ def compile_single_lib(cpp_path: Path, out_lib: Path) -> bool:
     ]
     cmd = [
         cxx, "-std=c++20", "-O1", "-fPIC", "-shared",
-        "-DBOTW_NATIVE_LAYOUT=0", "-fno-strict-aliasing",
+        "-DBOTW_NATIVE_LAYOUT=0", "-fno-strict-aliasing", "-fno-delete-null-pointer-checks",
         *inc_flags,
-        str(cpp_path), str(runtime_lib),
+        str(cpp_path),
+        *([str(dependencies)] if dependencies else []),
+        str(runtime_lib),
         "-o", str(out_lib),
     ]
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run(cmd, capture_output=True, text=True, check=False)
     return p.returncode == 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file", type=Path, action="append", required=True)
+    parser.add_argument("--jobs", type=int, default=0, help="Workers for large mutation batches (0 = auto)")
+    parser.add_argument("--timeout", type=float, default=300, help="Seconds per mutation shard (0 = unlimited)")
     parser.add_argument("--addr", help="Optional single address filter")
     parser.add_argument("--max-mutants", type=int, default=12, help="Max mutants per file (default 12)")
     parser.add_argument(
@@ -130,49 +166,65 @@ def main(argv: list[str] | None = None) -> int:
     skipped = 0
     runner_errors = []
 
-    def run_isolated(mlib: Path) -> tuple[str, str]:
+    def run_isolated(mlib: Path, iterations: int) -> tuple[str, str]:
         cmd = [
             str(runner),
             "--rpx", cfg["rpx"],
             "--sha256", target["rpx_sha256"],
             "--lib", str(mlib),
             "--func-table", str(ROOT / "config/functions.tsv"),
-            "--iters", str(args.iters),
+            "--iters", str(iterations),
         ]
-        if args.addr:
-            cmd.extend(["--addr", args.addr])
+        cmd.extend(["--addrs-file", str(addresses)])
         if args.trace:
             cmd.extend(["--trace", str(args.trace.resolve())])
-        p = subprocess.run(cmd, capture_output=True, text=True)
-        out = p.stdout.strip()
-        if not out:
-            return "error", (p.stderr.strip() or f"diff_runner exited with code {p.returncode}")
+        jobs = max(1, args.jobs or min(4, os.cpu_count() or 1))
+        if iterations * len(selected) < 16000:
+            jobs = 1
+        jobs = min(jobs, len(selected))
         try:
-            data = json.loads(out)
-        except json.JSONDecodeError:
-            return "error", f"invalid diff_runner JSON (rc={p.returncode})"
-        if not data.get("ok"):
-            return "error", str(data.get("error", "runner error"))
-        results = data.get("results", [])
-        if not results:
-            return "error", "runner returned 0 results"
-        if any(not r.get("passed", False) for r in results):
-            return "killed", ""
+            results = run_shards(cmd, jobs, timeout=args.timeout or None)
+        except RuntimeError as exc:
+            return "error", str(exc)
+        if len(results) != len(selected) or {int(r["address"], 16) for r in results} != selected:
+            return "error", "runner export set differs from requested set"
+        for result in results:
+            if not result.get("passed", False):
+                return "killed", f"mismatch at {result['address']}"
         return "survived", ""
 
     with tempfile.TemporaryDirectory(prefix="botw-mutate-") as tmp:
         tmp_dir = Path(tmp)
+        addresses = tmp_dir / "exports.txt"
+        dependencies = ROOT / "build/guest/libbotw_mutation_deps.a"
+        subprocess.run(["cmake", "--build", str(ROOT / "build/guest"), "--target", "botw_mutation_deps"],
+                       check=True, stdout=sys.stderr)
+        # A concurrent rebuild can replace the archive between mutant links.
+        snapshot = tmp_dir / dependencies.name
+        try:
+            os.link(dependencies, snapshot)
+        except OSError:
+            shutil.copyfile(dependencies, snapshot)
+        dependencies = snapshot
         for fidx, fpath in enumerate(args.file):
             fpath = fpath.resolve()
             rel = fpath.relative_to(ROOT).as_posix()
             src = fpath.read_text(encoding="utf-8")
+            cleaned = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", " ", src)
+            selected = {int(a, 16) for a in EXPORT_RE.findall(cleaned)}
+            if args.addr:
+                selected.intersection_update({int(args.addr, 16)})
+            if not selected:
+                runner_errors.append({"file": rel, "stage": "no_matching_exports"})
+                continue
+            addresses.write_text("".join(f"0x{a:08x}\n" for a in sorted(selected)))
             base_cpp = tmp_dir / f"base_{fidx}.cpp"
             base_lib = tmp_dir / f"base_{fidx}{lib_ext()}"
             base_cpp.write_text(src, encoding="utf-8")
-            if not compile_single_lib(base_cpp, base_lib):
+            if not compile_single_lib(base_cpp, base_lib, dependencies):
                 runner_errors.append({"file": rel, "stage": "baseline_compile"})
                 continue
-            bstatus, berr = run_isolated(base_lib)
+            bstatus, berr = run_isolated(base_lib, args.iters)
             if bstatus != "survived":
                 runner_errors.append({"file": rel, "stage": "baseline_run", "detail": berr or bstatus})
                 continue
@@ -182,10 +234,13 @@ def main(argv: list[str] | None = None) -> int:
                 mcpp = tmp_dir / f"mut_{fidx}_{idx}.cpp"
                 mlib = tmp_dir / f"mut_{fidx}_{idx}{lib_ext()}"
                 mcpp.write_text(msrc, encoding="utf-8")
-                if not compile_single_lib(mcpp, mlib):
+                if not compile_single_lib(mcpp, mlib, dependencies):
                     skipped += 1
                     continue
-                mstatus, merr = run_isolated(mlib)
+                preview = min(16, args.iters) if len(selected) >= 16 else args.iters
+                mstatus, merr = run_isolated(mlib, preview)
+                if mstatus == "survived" and preview < args.iters:
+                    mstatus, merr = run_isolated(mlib, args.iters)
                 if mstatus == "killed":
                     killed += 1
                 elif mstatus == "survived":

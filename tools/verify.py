@@ -5,12 +5,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 import platform
 import re
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
+
+from runner import run_shards
+from verification_cases import write_cases
+from worktree import changed_paths
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORT_RE = re.compile(r"\bBOTW_EXPORT(?:_OVERLOAD)?\s*\(\s*(0x[0-9a-fA-F]+)\s*,")
@@ -28,9 +32,10 @@ def ensure_built(build_dir: Path, native: bool = False) -> None:
                 f"-DBOTW_NATIVE_LAYOUT={'ON' if native else 'OFF'}",
             ],
             cwd=ROOT,
+            stdout=sys.stderr,
             check=True,
         )
-    subprocess.run(["cmake", "--build", str(build_dir)], cwd=ROOT, check=True)
+    subprocess.run(["cmake", "--build", str(build_dir)], cwd=ROOT, stdout=sys.stderr, check=True)
 
 
 def exports_in_file(path: Path) -> list[str]:
@@ -40,16 +45,11 @@ def exports_in_file(path: Path) -> list[str]:
 
 
 def changed_files(base: str) -> tuple[list[Path], list[Path]]:
-    out = subprocess.check_output(
-        ["git", "-C", str(ROOT), "diff", "--name-only", "--diff-filter=AM", base],
-        text=True,
-    )
     cpps: list[Path] = []
     headers: list[Path] = []
-    for line in out.splitlines():
-        rel = line.strip()
-        p = ROOT / rel
-        if not (rel.startswith("lib/") or rel.startswith("src/")) or rel.startswith("src/runtime/"):
+    for p in changed_paths(ROOT, base):
+        rel = p.relative_to(ROOT).as_posix()
+        if not rel.startswith(("lib/", "src/", "include/")) or rel.startswith("src/runtime/"):
             continue
         if p.suffix == ".cpp":
             cpps.append(p)
@@ -60,9 +60,10 @@ def changed_files(base: str) -> tuple[list[Path], list[Path]]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--addr", help="Verify a single function address (e.g. 0x030c48dc)")
+    parser.add_argument("--addr", action="append", default=[], help="Verify an address (repeatable, e.g. 0x030c48dc)")
     parser.add_argument("--file", type=Path, action="append", default=[], help="Verify all BOTW_EXPORTs in file")
     parser.add_argument("--changed", metavar="BASE", help="Verify all changed .cpp files against git BASE")
+    parser.add_argument("--callers", action="store_true", help="Also verify exported direct callers of the selected addresses")
     parser.add_argument("--iters", type=int, default=2000, help="Fuzz iterations per function (default 2000)")
     parser.add_argument("--min-coverage", type=float, default=0.75, help="Minimum instruction coverage ratio (default 0.75)")
     parser.add_argument("--allow-ulp", type=int, default=0, help="Allowed floating-point ULP tolerance (default 0)")
@@ -75,6 +76,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--verbose", action="store_true", help="Print every passing function even on large runs")
     parser.add_argument("--json", action="store_true", help="Emit raw JSON report")
     args = parser.parse_args(argv)
+
+    if args.callers and not (args.file or args.addr or args.changed):
+        parser.error("--callers requires an explicit selection")
+    if args.mutate and len(args.addr) > 1:
+        parser.error("mutation testing accepts at most one --addr filter. Use --file for batches")
 
     cfg_path = ROOT / ".local/config.json"
     if not cfg_path.is_file():
@@ -100,9 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         print("ERROR: --mutate requires --file (or --changed with .cpp files); cannot mutate from --addr alone.", file=sys.stderr)
         return 2
 
-    filter_addrs: list[str] = []
-    if args.addr:
-        filter_addrs.append(args.addr.lower())
+    filter_addrs = [addr.lower() for addr in args.addr]
     for fpath in target_files:
         filter_addrs.extend(exports_in_file(fpath))
 
@@ -118,6 +122,28 @@ def main(argv: list[str] | None = None) -> int:
             print("ERROR: target selection matched 0 BOTW_EXPORT addresses.", file=sys.stderr)
         return 2
 
+    if args.callers:
+        import progress
+        from call_graph import load_graph
+
+        graph = load_graph(ROOT, progress.load_catalog(), set(progress.scan_exports()[0]))
+        selected = {int(addr, 16) for addr in filter_addrs}
+        filter_addrs.extend(graph.impact(selected, details=True)["callers_to_reverify"])
+
+    with tempfile.TemporaryDirectory(prefix="botw-verify-") as temp:
+        if not args.trace:
+            trace = Path(temp) / "synthetic.btrc"
+            if write_cases(trace, filter_addrs):
+                args.trace = trace
+                if args.mutate:
+                    isolated = Path(temp) / "mutation.btrc"
+                    if write_cases(isolated, filter_addrs, linked=False):
+                        args.mutation_trace = isolated
+        return run_verification(args, cfg, target, guest_build, filter_addrs, target_files)
+
+
+def run_verification(args: argparse.Namespace, cfg: dict, target: dict, guest_build: Path,
+                     filter_addrs: list[str], target_files: list[Path]) -> int:
     runner = guest_build / "tools/oracle/diff_runner"
     lib_path = guest_build / f"libbotw_decomp{lib_ext()}"
 
@@ -148,41 +174,18 @@ def main(argv: list[str] | None = None) -> int:
     if len(dedup_addrs) > 0:
         jobs = min(jobs, len(dedup_addrs))
 
-    def run_shard(shard_args: list[str]) -> list[dict]:
-        proc = subprocess.run(base_cmd + shard_args, capture_output=True, text=True)
-        if not proc.stdout.strip():
-            raise RuntimeError(proc.stderr or f"diff_runner exited with code {proc.returncode}")
-        return json.loads(proc.stdout).get("results", [])
-
     temp_addrs_path: Path | None = None
     try:
         extra_filter: list[str] = []
         if len(dedup_addrs) == 1:
             extra_filter = ["--addr", dedup_addrs[0]]
         elif len(dedup_addrs) > 1:
-            tf = tempfile.NamedTemporaryFile("w", prefix="botw_addrs_", suffix=".txt", delete=False)
-            tf.write("\n".join(dedup_addrs) + "\n")
-            tf.close()
-            temp_addrs_path = Path(tf.name)
+            with tempfile.NamedTemporaryFile("w", prefix="botw_addrs_", suffix=".txt", delete=False) as tf:
+                temp_addrs_path = Path(tf.name)
+                tf.write("\n".join(dedup_addrs) + "\n")
             extra_filter = ["--addrs-file", str(temp_addrs_path)]
 
-        if jobs <= 1:
-            all_results = run_shard(extra_filter)
-        else:
-            procs = [
-                subprocess.Popen(
-                    base_cmd + extra_filter + ["--shard", f"{k}/{jobs}"],
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                    text=True,
-                )
-                for k in range(jobs)
-            ]
-            for proc in procs:
-                out, err = proc.communicate()
-                if not out.strip():
-                    raise RuntimeError(err or f"diff_runner exited with code {proc.returncode}")
-                all_results.extend(json.loads(out).get("results", []))
+        all_results = run_shards(base_cmd + extra_filter, jobs)
     except RuntimeError as exc:
         print(str(exc), file=sys.stderr)
         return 1
@@ -194,6 +197,12 @@ def main(argv: list[str] | None = None) -> int:
     failed = 0
     low_cov = 0
     returned_addrs = {r["address"].lower() for r in all_results if "address" in r}
+    if len(returned_addrs) != len(all_results):
+        print("ERROR: runner reported duplicate or unaddressed exports", file=sys.stderr)
+        return 1
+    if dedup_addrs and returned_addrs.difference(dedup_addrs):
+        print("ERROR: runner returned unrequested exports", file=sys.stderr)
+        return 1
     missing_addrs = [a for a in dedup_addrs if a not in returned_addrs]
     for ma in missing_addrs:
         failed += 1
@@ -218,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
         if r.get("name") == "<missing>":
             continue
         cov_ok = r["coverage"] >= args.min_coverage
-        completed_ok = r.get("iters_completed", 1) > 0
+        completed_ok = r["iters_completed"] > 0
         if r["passed"] and cov_ok and completed_ok:
             passed += 1
         else:
@@ -243,14 +252,16 @@ def main(argv: list[str] | None = None) -> int:
                 if not p.relative_to(ROOT).as_posix().startswith("src/runtime/")
             )
         if mut_files:
-            mcmd = [sys.executable, str(ROOT / "tools/mutate.py"), "--json"]
+            mcmd = [sys.executable, str(ROOT / "tools/mutate.py"), "--json", "--jobs", str(args.jobs)]
             for mf in mut_files:
                 mcmd.extend(["--file", str(mf)])
             if args.addr:
-                mcmd.extend(["--addr", args.addr])
+                mcmd.extend(["--addr", args.addr[0]])
             if args.trace:
-                mcmd.extend(["--trace", str(args.trace.resolve())])
-            mp = subprocess.run(mcmd, capture_output=True, text=True)
+                mcmd.extend(["--trace", str(getattr(args, "mutation_trace", args.trace).resolve())])
+            mp = subprocess.run(mcmd, capture_output=True, text=True, check=False)
+            if mp.returncode and mp.stderr:
+                print(mp.stderr.strip(), file=sys.stderr)
             if mp.stdout.strip():
                 mutate_report = json.loads(mp.stdout)
             if mp.returncode != 0:
@@ -286,7 +297,9 @@ def main(argv: list[str] | None = None) -> int:
             kr_str = f"{kr*100:.1f}%" if kr is not None else "N/A"
             print(
                 f"Mutation testing: {mutate_report['killed']}/{mutate_report['total']} killed "
-                f"({kr_str})"
+                f"({kr_str}), {mutate_report['survived']} survived, "
+                f"{mutate_report['skipped_uncompilable']} skipped, "
+                f"{mutate_report['runner_errors']} runner errors"
             )
         print(f"Summary: {passed}/{len(all_results)} passed, {failed} failed, {low_cov} low-coverage")
 

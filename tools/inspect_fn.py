@@ -169,6 +169,12 @@ def _sign_extend(value: int, bits: int) -> int:
     return ((value & ((1 << bits) - 1)) ^ sign_bit) - sign_bit
 
 
+def direct_branch_target(word: int, pc: int) -> int:
+    """Resolve an opcode-18 branch, including absolute and negative displacements."""
+    base = 0 if word & 2 else pc
+    return (base + _sign_extend(word & 0x03FFFFFC, 26)) & 0xFFFFFFFF
+
+
 def decode_paired_single(word: int) -> str | None:
     """Decode Espresso/Broadway/Gekko paired-single and dcbz_l instructions.
 
@@ -520,11 +526,7 @@ def main(argv: list[str] | None = None) -> int:
             pc = addr + i * 4
             if (w >> 26) == 18:
                 lk = w & 1
-                aa = (w >> 1) & 1
-                li = w & 0x03FFFFFC
-                if li & 0x02000000:
-                    li -= 0x04000000
-                t = (li if aa else (pc + li)) & 0xFFFFFFFF
+                t = direct_branch_target(w, pc)
                 if (lk and t != pc + 4) or (not lk and not (addr <= t < fn_end)):
                     info = catalog.get(t)
                     entry = {

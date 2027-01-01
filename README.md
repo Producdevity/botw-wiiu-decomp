@@ -46,6 +46,12 @@ python3 tools/progress.py
 python3 tools/queue.py --named-only --group-by-file --limit 25
 ```
 
+### Prioritizing shared functions
+
+With a local RPX, use `python3 tools/queue.py --by-callers --min-size 400` to rank by distinct open callers. Analyze open targets together with `--impact 0x03223bd8 unit_03776e24 --json`. Use `python3 tools/queue.py --impact-since HEAD --json` to review new exports, including untracked files.
+
+`callers_to_reverify` lists existing exports. `follow_up` lists open callers whose remaining known direct callees are all in the batch. These estimates omit indirect calls, conditional branches and targets outside the catalog. Caller bytes do not count toward progress.
+
 ## Contributing
 
 See [AGENTS.md](AGENTS.md) for the contributor and coding-agent workflow.

@@ -12,6 +12,12 @@
 4. **Instruction coverage gate:** The PPC VM tracks every executed instruction PC of the target function; `verify.py` rejects functions with low coverage (default `<75%`) so untested branches cannot silently pass.
 5. **Mutation testing (`tools/mutate.py`):** Injects 1-operator C++ mutations (`==`↔`!=`, `<`↔`<=`, `+`↔`-`, `^`↔`|`, `&&`↔`||`, etc.), recompiles in a temporary directory, and requires `diff_runner` to catch ≥85% of mutants.
 
+## Local batches
+
+`verify.py --changed BASE` includes untracked source files. Use repeated `--addr` or `--file` options for batches. Add `--callers` to recheck exported direct callers. Mutation testing applies to the selected files only.
+
+`tools/verification_cases/` adds synthetic cases for allocation, resources, Player and UI before fuzzing. The requested fuzz count stays unchanged. An explicit `--trace` replaces the synthetic cases. Mutation builds link referenced guest objects from `botw_mutation_deps` and check only the selected exports.
+
 ## Public CI vs. Self-Hosted Verification
 
 - **Public GitHub Actions (`ci.yml`, $0 cost):** Runs on every PR with **zero game files**—builds both `BOTW_GUEST_LAYOUT` and `BOTW_NATIVE_LAYOUT`, runs `test_oracle` unit tests (testing the PPC VM, paired singles, COW diffing, `be<T>`, `gptr<T>`, and `GuestLocal<T>` on synthetic PowerPC code), and runs `style_lint.py` + `progress.py --check`.
