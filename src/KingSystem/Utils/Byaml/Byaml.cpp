@@ -86,7 +86,7 @@ bool verifiByaml(const u8* data) {
 
 namespace {
 
-constexpr u32 cOSBlockMoveAddr = 0x04004fd0u;
+[[maybe_unused]] constexpr u32 cOSBlockMoveAddr = 0x04004fd0u;
 
 [[maybe_unused]] ByamlData* constructByamlData(ByamlData* self) {
     self = allocateIfNull(self);
@@ -138,10 +138,15 @@ ByamlIter* ByamlIter::constructCopy(ByamlIter* self, const ByamlIter* other) {
 }
 
 ByamlIter& ByamlIter::operator=(const ByamlIter& other) {
+#if BOTW_GUEST_LAYOUT
     if (this != &other) {
         botw::abi::call<void>(cOSBlockMoveAddr, this, &other, static_cast<u32>(sizeof(ByamlIter)),
                               0u);
     }
+#else
+    mData = other.mData;
+    mRootNode = other.mRootNode;
+#endif
     return *this;
 }
 
