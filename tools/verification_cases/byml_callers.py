@@ -17,6 +17,7 @@ from .byml import (
     KEY,
     OUT,
     STRING,
+    UINT,
     case,
     string_table,
     words,
@@ -54,8 +55,12 @@ def build(root):
 
     collect(root)
     keys, strings = sorted(keys), sorted(strings)
-    key_table, text_table = string_table(keys), string_table(strings)
-    body = bytearray(struct.pack(">HHIII", 0x4259, 2, 16, 16 + len(key_table), 0))
+    # Tables are left out if they are empty. Files with empty tables are rejected.
+    key_table = string_table(keys) if keys else b""
+    text_table = string_table(strings) if strings else b""
+    key_offset = 16 if keys else 0
+    text_offset = 16 + len(key_table) if strings else 0
+    body = bytearray(struct.pack(">HHIII", 0x4259, 2, key_offset, text_offset, 0))
     body += key_table + text_table
 
     def scalar(value):
@@ -65,7 +70,7 @@ def build(root):
             return FLOAT, struct.unpack(">I", struct.pack(">f", value))[0]
         if isinstance(value, str):
             return STRING, strings.index(value)
-        return INT, value
+        return (INT if value < 0x80000000 else UINT), value
 
     def write(value):
         start = len(body)
