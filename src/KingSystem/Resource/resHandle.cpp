@@ -179,7 +179,11 @@ bool startsWith(const char* name, const char* prefix) {
 }
 
 void HandleView::checkLoadStatus() {
+#if BOTW_GUEST_LAYOUT
     botw::GuestLocal<sead::SafeString> fallback(sead::SafeString::fromGuestAddr(0x1031f1f8));
+#else
+    botw::GuestLocal<sead::SafeString> fallback("");
+#endif
     botw::GuestLocal<sead::FixedSafeString<128>> path(*fallback, 0x1031f020u);
 #if BOTW_GUEST_LAYOUT
     path->mVtable = gptr<const void>::from_raw(0x1031f050);
