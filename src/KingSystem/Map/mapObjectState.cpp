@@ -194,15 +194,15 @@ bool Object::isBlockedByLinks() const {
     return links && (links->isGenerated() || links->isUngenerated());
 }
 
-s32 Object::getCreationState() const {
+s32 ActorData::getCreationState() const {
     constexpr s32 cNone = -1;
     if ((mFlags0 & 0x10u) != 0 || (mFlags0 & 0x80u) != 0)
         return cNone;
     if ((mFlags0 & 0x02u) == 0 && (mFlags0 & 0x04u) == 0)
         return (mFlags0 & 0x20u) != 0 ? 2 : cNone;
-    if ((mFlags6 & 0x80u) != 0)
+    if ((mFlags4 & 0x80u) != 0)
         return 0;
-    if ((mFlags6 & 0x100u) == 0)
+    if ((mFlags4 & 0x100u) == 0)
         return 1;
     return (getPlacementMgr()->mStateFlags & 0x01000000u) != 0 ? 0 : 1;
 }
@@ -235,7 +235,7 @@ const char* Object::getActorName() const {
 using IsActorFlagOnIn = bool (Object::*)(const PlacementActors*, s32) const;
 using IsActorFlagOn = bool (Object::*)(s32) const;
 
-BOTW_EXPORT(0x031372bc, &Object::getCreationState);
+BOTW_EXPORT(0x031372bc, &ActorData::getCreationState);
 BOTW_EXPORT(0x031375c8, &Object::getUnitConfigName);
 BOTW_EXPORT(0x031378ec, &Object::getActorName);
 BOTW_EXPORT(0x0313aad8, &Object::isRevivalActorFlagOn);

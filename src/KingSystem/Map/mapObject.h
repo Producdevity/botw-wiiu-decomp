@@ -19,11 +19,27 @@ BOTW_CHECK_SIZE(MubinIter, 0x08);
 
 /// Per-actor data that is shared by all placement objects with the same actor.
 struct ActorData {
-    BOTW_PAD(0x00, 0xd8);
+    /// Returns the priority with which the actor must be created, or -1.
+    s32 getCreationState() const;
+
+    be<u32> mFlags0;
+    be<u32> mFlags4;
+    BOTW_PAD(0x08, 0x01);
+    u8 mUnloadDelay;
+    u8 mLastFrame;
+    BOTW_PAD(0x0b, 0x01);
+    be<u32> mActor;
+    BOTW_PAD(0x10, 0x3c);
+    u8 mResourceHandle[0x44];
+    gptr<const u8> mResources;
+    be<u32> mCheckResources;
+    BOTW_PAD(0x98, 0x40);
     sead::SafeString mName;
     BOTW_PAD(0xe0, 0x44);
 };
 BOTW_CHECK_SIZE(ActorData, 0x124);
+BOTW_CHECK_OFFSET(ActorData, mResourceHandle, 0x4c);
+BOTW_CHECK_OFFSET(ActorData, mResources, 0x90);
 BOTW_CHECK_OFFSET(ActorData, mName, 0xd8);
 
 class PlacementActors {
@@ -37,8 +53,11 @@ class PlacementActors {
 
     BOTW_PAD(0x00, 0x2d0);
     ActorData mActors[cNumActors];
+    BOTW_PAD(0x1abe90, 0x29054);
+    be<s32> mNumActors;
 };
 BOTW_CHECK_OFFSET(PlacementActors, mActors, 0x2d0);
+BOTW_CHECK_OFFSET(PlacementActors, mNumActors, 0x1d4ee4);
 
 struct ObjectLinks;
 
@@ -63,7 +82,6 @@ class Object {
     bool isBlockedByGlobalFlagBOn() const;
     u8 isOutsideArea() const;
 
-    s32 getCreationState() const;
     const char* getActorName() const;
     const char* getUnitConfigName() const;
 
