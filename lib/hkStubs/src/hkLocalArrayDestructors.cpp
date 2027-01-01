@@ -77,7 +77,11 @@ template <u32 Stride>
     }
     self->localMemory = data;
     self->array.mData = data;
+#if BOTW_GUEST_LAYOUT
     self->array.mCapacityAndFlags = static_cast<u32>(count) | 0x80000000u;
+#else
+    self->array.mCapacityAndFlags = data ? (static_cast<u32>(count) | 0x80000000u) : 0x80000000u;
+#endif
     return self;
 }
 
@@ -94,6 +98,8 @@ template <u32 Stride, u32 ObjectSize = sizeof(HkLocalArrayHeader)>
     freeLocal((*router)->stack, self->localMemory, localBytes(self->initialCapacity, Stride));
 #else
     ::operator delete(self->localMemory, std::align_val_t{128});
+    if ((self->array.mCapacityAndFlags & 0x80000000u) == 0u)
+        hk::arrayAllocator()->blockFree(static_cast<u8*>(self->array.mData), 0);
 #endif
     self->array.clearAndFree(Stride, true);
     if (flags & 1u) {

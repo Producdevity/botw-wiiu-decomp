@@ -51,10 +51,14 @@ template <typename T> T& endpoint(T* data, u32 index) {
 template <u32 Axis>
 s32 shiftTail(hk::HkArrayBase* points, Node* nodes, const Endpoint* extra, u32 count) {
     const u32 size = points->mSize;
+#if !BOTW_GUEST_LAYOUT
+    if (size < 2 || count == 0)
+        return 0;
+#endif
     resize(*points, static_cast<s32>(size + count));
     auto* data = static_cast<Endpoint*>(static_cast<void*>(points->mData));
 #if !BOTW_GUEST_LAYOUT
-    if (!data || size < 2 || count == 0)
+    if (!data)
         return 0;
 #endif
     u32 cursor = size;
@@ -64,7 +68,11 @@ s32 shiftTail(hk::HkArrayBase* points, Node* nodes, const Endpoint* extra, u32 c
         dst.value = endpoint(data, cursor).value;
         dst.node = endpoint(data, cursor).node;
         updateIndex<Axis>(nodes, dst, cursor + count);
-    } while (endpoint(data, cursor - 1).value > endpoint(extra, count - 1).value);
+    } while (
+#if !BOTW_GUEST_LAYOUT
+        cursor > 0 &&
+#endif
+        endpoint(data, cursor - 1).value > endpoint(extra, count - 1).value);
     return static_cast<s32>(cursor + count);
 }
 

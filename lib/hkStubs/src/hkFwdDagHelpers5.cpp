@@ -923,36 +923,16 @@ namespace {
 }
 
 template <u32 Words> void appendRecord(hk::HkArrayBase* self, const be<u32>* record) {
-#if BOTW_GUEST_LAYOUT
     constexpr u32 stride = Words * sizeof(u32);
-#else
-    std::unique_ptr<u32[]> previous;
-#endif
     const u32 size = self->mSize;
-    if (size == (self->mCapacityAndFlags & 0x3fffffffu)) {
-#if BOTW_GUEST_LAYOUT
-        hk::reserveMore(botw::guest_to_host<hk::MemoryAllocator>(hk::kMemoryRouterPtrAddr), self,
-                        stride);
-#else
-        const u32 capacity = size == 0 ? 1u : size * 2u;
-        auto* data = new (std::nothrow) u32[static_cast<std::size_t>(capacity) * Words];
-        if (!data)
-            return;
-        auto* old = static_cast<u32*>(self->mData);
-        if (size)
-            std::copy_n(old, size * Words, data);
-        if (!(self->mCapacityAndFlags & 0x80000000u))
-            previous.reset(old);
-        self->mData = data;
-        self->mCapacityAndFlags = capacity;
-#endif
-    }
+    if (size == (self->mCapacityAndFlags & 0x3fffffffu))
+        hk::reserveMore(hk::arrayAllocator(), self, static_cast<s32>(stride));
 #if BOTW_GUEST_LAYOUT
     const u32 offset = static_cast<u32>(self->mSize) * stride;
     auto* out = botw::guest_to_host<be<u32>>(self->mData.raw() + offset);
 #else
-    auto* data = static_cast<u32*>(self->mData);
-    auto* out = data ? data + static_cast<std::size_t>(size) * Words : nullptr;
+    auto* data = static_cast<be<u32>*>(self->mData);
+    auto* out = data ? data + static_cast<std::size_t>(self->mSize) * Words : nullptr;
 #endif
     if (out) {
         for (u32 i = 0; i < Words; ++i)
@@ -2897,15 +2877,8 @@ BOTW_CHECK_OFFSET(HkVectorList, vectors, 0x04);
     using Vector = std::array<be<u16>, 4>;
     auto& vectors = self->vectors;
     vectors.mSize = 0;
-    if ((vectors.mCapacityAndFlags & 0x3fffffffu) == 0u) {
-#if BOTW_GUEST_LAYOUT
-        hk::reserveMore(botw::guest_to_host<hk::MemoryAllocator>(hk::kMemoryRouterPtrAddr),
-                        &vectors, sizeof(Vector));
-#else
-        vectors.mData = new (std::nothrow) Vector;
-        vectors.mCapacityAndFlags = vectors.mData ? 1u : 0u;
-#endif
-    }
+    if ((vectors.mCapacityAndFlags & 0x3fffffffu) == 0u)
+        hk::reserveMore(hk::arrayAllocator(), &vectors, static_cast<s32>(sizeof(Vector)));
     auto* data = static_cast<Vector*>(static_cast<void*>(vectors.mData));
     if (data)
         data[vectors.mSize] = {value, 0, 0, 0};
