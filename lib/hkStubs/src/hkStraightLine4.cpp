@@ -216,6 +216,14 @@ template <typename... Args> inline void callVoid(u32 target, Args&&... args) {
     return (sh >= 32u) ? 0u : (val << sh);
 }
 
+inline u8* meshRecord(u8* table, s32 index, u32 stride = 8) {
+#if BOTW_GUEST_LAYOUT
+    return guestPtr(botw::host_to_guest(table) + static_cast<u32>(index) * stride);
+#else
+    return table + static_cast<std::ptrdiff_t>(index) * stride;
+#endif
+}
+
 [[maybe_unused]] inline u32 splitMeshFaceEdges(u8* mesh, u8* inOutFaceIdx, bool swapNewEdges) {
     const u32 edgeCap = readU32(mesh + 0xdcu) & 0x3fffffffu;
     const s32 oldEdgeCount = readS32(mesh + 0xd8u);
@@ -242,23 +250,23 @@ template <typename... Args> inline void callVoid(u32 target, Args&&... args) {
 
     u8* faces = readPtr(mesh + 0xc8u);
     u8* edges = readPtr(mesh + 0xd4u);
-    u8* targetFace = faces + static_cast<s32>(readS16(inOutFaceIdx)) * 8;
+    u8* targetFace = meshRecord(faces, readS16(inOutFaceIdx));
     const s16 oldEdge1 = readS16(targetFace + 2u);
     const s16 oldEdge0 = readS16(targetFace + 0u);
 
     const s16 firstNewEdge = swapNewEdges ? edge1 : baseEdge;
     const s16 secondNewEdge = swapNewEdges ? baseEdge : edge1;
 
-    u8* oldEdge1Ptr = edges + static_cast<s32>(oldEdge1) * 8;
-    u8* firstEdgePtr = edges + static_cast<s32>(firstNewEdge) * 8;
-    u8* secondEdgePtr = edges + static_cast<s32>(secondNewEdge) * 8;
+    u8* oldEdge1Ptr = meshRecord(edges, oldEdge1);
+    u8* firstEdgePtr = meshRecord(edges, firstNewEdge);
+    u8* secondEdgePtr = meshRecord(edges, secondNewEdge);
 
     writeU16(oldEdge1Ptr + 4u,
              static_cast<u16>((static_cast<u16>(firstNewEdge) & 0x3fffu) | 0x8000u));
     writeU16(oldEdge1Ptr + 2u, static_cast<u16>(oldEdge0));
 
     writeU16(firstEdgePtr + 2u, static_cast<u16>(secondNewEdge));
-    writeU16(firstEdgePtr + 0u, readU16(edges + static_cast<s32>(oldEdge0) * 8));
+    writeU16(firstEdgePtr + 0u, readU16(meshRecord(edges, oldEdge0)));
     writeU16(firstEdgePtr + 4u, static_cast<u16>((static_cast<u16>(oldEdge1) & 0x3fffu) | 0x8000u));
 
     writeU16(secondEdgePtr + 2u, 0xffffu);
@@ -267,7 +275,7 @@ template <typename... Args> inline void callVoid(u32 target, Args&&... args) {
 
     writeU16(targetFace + 2u, static_cast<u16>(oldEdge0));
 
-    u8* newFacePtr = faces + static_cast<s32>(newFaceIdx) * 8;
+    u8* newFacePtr = meshRecord(faces, newFaceIdx);
     writeU16(newFacePtr + 0u, static_cast<u16>(firstNewEdge));
     writeU16(newFacePtr + 2u, static_cast<u16>(secondNewEdge));
     newFacePtr[4] = targetFace[4];
@@ -1052,8 +1060,9 @@ void deactivateWorldBody(u8* world, u8* entity) {
 s32 addDegenerateMeshFace(u8* mesh, const u8* vertexValPtr, u8 flagByte) {
     const u32 vertexCount = readU32(mesh + 0xe4u);
     s16 vertIdx = 0;
-    if (vertexCount == 0u || readU32(readPtr(mesh + 0xe0u) + static_cast<s32>(vertexCount) * 4 -
-                                     4) != readU32(vertexValPtr)) {
+    if (vertexCount == 0u ||
+        readU32(meshRecord(readPtr(mesh + 0xe0u), static_cast<s32>(vertexCount - 1u), 4)) !=
+            readU32(vertexValPtr)) {
         botw::GuestLocal<be<u32>> localVert(readU32(vertexValPtr));
         vertIdx = static_cast<s16>(callU32(0x0426cd80u, mesh, localVert.ptr()));
     } else {
@@ -1065,7 +1074,7 @@ s32 addDegenerateMeshFace(u8* mesh, const u8* vertexValPtr, u8 flagByte) {
         callVoid(0x03f76650u, kHkMemoryRouterPtrAddr, mesh + 0xd4u, 8u);
     }
     writeU32(mesh + 0xd8u, readU32(mesh + 0xd8u) + 1u);
-    u8* edgePtr = readPtr(mesh + 0xd4u) + edgeIdx * 8;
+    u8* edgePtr = meshRecord(readPtr(mesh + 0xd4u), edgeIdx);
     writeU16(edgePtr + 0u, static_cast<u16>(vertIdx));
     writeU16(edgePtr + 2u, 0xffffu);
     writeU16(edgePtr + 4u, 0xc000u);
@@ -1075,7 +1084,7 @@ s32 addDegenerateMeshFace(u8* mesh, const u8* vertexValPtr, u8 flagByte) {
         callVoid(0x03f76650u, kHkMemoryRouterPtrAddr, mesh + 0xc8u, 8u);
     }
     writeU32(mesh + 0xccu, readU32(mesh + 0xccu) + 1u);
-    u8* facePtr = readPtr(mesh + 0xc8u) + faceIdx * 8;
+    u8* facePtr = meshRecord(readPtr(mesh + 0xc8u), faceIdx);
     writeU16(facePtr + 0u, static_cast<u16>(edgeIdx));
     writeU16(facePtr + 2u, static_cast<u16>(edgeIdx));
     facePtr[4] = flagByte;
