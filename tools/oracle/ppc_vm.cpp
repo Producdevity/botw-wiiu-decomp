@@ -1497,6 +1497,15 @@ VMResult PPCVM::run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t sp
                         break;
                     case 371: { // mftb
                         uint32_t tbr = ((rb & 31u) << 5) | (ra & 31u);
+                        if (tbr == 268u && on_call) {
+                            // The time differs between runs, so both sides have to get it from the
+                            // mocked call. Only the destination register is changed.
+                            record_call(arena, res, READ_TIME_BASE_TARGET, false, st);
+                            PPCState call_state = st;
+                            on_call(READ_TIME_BASE_TARGET, false, call_state);
+                            st.r[rd] = call_state.r[3];
+                            break;
+                        }
                         uint64_t tb = res.steps;
                         if (tbr == 268u)
                             st.r[rd] = static_cast<uint32_t>(tb);

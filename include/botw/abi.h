@@ -307,6 +307,18 @@ template <typename R, typename... Args> inline R tail_call(uint32_t target, Args
     return load_ret<R>(io);
 }
 
+// Pseudo address of a function that returns the lower half of the time base register (mftb).
+// Hosts have to handle it in their external call handler.
+inline constexpr uint32_t kReadTimeBaseTarget = 0xFFFFFF00u;
+
+inline uint32_t read_time_base() {
+#if BOTW_GUEST_LAYOUT
+    return call<uint32_t>(kReadTimeBaseTarget);
+#else
+    return 0; // Only used for profiling.
+#endif
+}
+
 // Dispatch a Wii U GHS virtual call through a GHS vtable (8-byte header + {s16 delta, s16 pad, u32
 // fn}).
 template <typename R, typename Obj, typename... Args>
