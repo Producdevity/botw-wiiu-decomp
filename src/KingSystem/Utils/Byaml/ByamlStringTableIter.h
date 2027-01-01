@@ -10,6 +10,8 @@ class ByamlStringTableIter {
     ByamlStringTableIter() = default;
     explicit ByamlStringTableIter(const u8* data) : mData(data) {}
 
+    static ByamlStringTableIter* construct(ByamlStringTableIter* self, const u8* data);
+
     s32 getSize() const;
     const be<u32>* getAddressTable() const;
     u32 getStringAddress(s32 index) const;

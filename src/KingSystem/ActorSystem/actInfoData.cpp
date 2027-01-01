@@ -1,5 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/Utils/Byaml/ByamlLocal.h"
+#include "codec/seadHashCRC32.h"
 #include "prim/seadSafeString.h"
 
 namespace ksys::act {
@@ -352,21 +354,19 @@ void InfoData::init(u8* data, sead::Heap* heap, sead::Heap* debug_heap) {
 
     if (botw::abi::call<bool>(kTryGetIterByKeyAddr, mRootIter.get(), mHashesIter.get(),
                               botw::guest_rodata_cstr("Hashes"))) {
-        mHashesBytes = mHashesIter->mData;
+        mHashesBytes = mHashesIter->getData();
         botw::GuestLocal<gptr<const u8>> arr_iter;
-        botw::abi::call<void>(kByamlArrayIterCtorAddr, arr_iter.ptr(),
-                              mHashesIter->mRootNode.get());
-        mHashes = botw::abi::call<const u32*>(kByamlArrayIterGetDataTableAddr, arr_iter.ptr());
+        botw::abi::call<void>(kByamlArrayIterCtorAddr, arr_iter.ptr(), mHashesIter->getRootNode());
+        mHashes = botw::abi::call<const be<u32>*>(kByamlArrayIterGetDataTableAddr, arr_iter.ptr());
     }
 
     if (botw::abi::call<bool>(kTryGetIterByKeyAddr, mRootIter.get(), mActorsIter.get(),
                               botw::guest_rodata_cstr("Actors"))) {
-        mActorsBytes = mActorsIter->mData;
+        mActorsBytes = mActorsIter->getData();
         botw::GuestLocal<gptr<const u8>> arr_iter;
-        botw::abi::call<void>(kByamlArrayIterCtorAddr, arr_iter.ptr(),
-                              mActorsIter->mRootNode.get());
+        botw::abi::call<void>(kByamlArrayIterCtorAddr, arr_iter.ptr(), mActorsIter->getRootNode());
         mActorOffsets =
-            botw::abi::call<const u32*>(kByamlArrayIterGetDataTableAddr, arr_iter.ptr());
+            botw::abi::call<const be<u32>*>(kByamlArrayIterGetDataTableAddr, arr_iter.ptr());
     }
 
     mNumActors = botw::abi::call<s32>(kByamlGetSizeAddr, mActorsIter.get());
@@ -608,6 +608,31 @@ void InfoData::getLocators(const char* actor, Locators& info) const {
 #endif
 }
 
+bool InfoData::getActorIter(al::ByamlIter* iter, const char* actor, bool log_failure) const {
+    const u32 hash = sead::HashCRC32::calcStringHash(actor);
+    s32 lower = 0;
+    s32 upper = mNumActors;
+    while (lower < upper) {
+        const s32 middle = (lower + upper) / 2;
+        const u32 candidate = mHashes[middle];
+        if (candidate > hash) {
+            upper = middle;
+        } else if (candidate < hash) {
+            lower = middle + 1;
+        } else {
+            botw::GuestLocal<al::ByamlIter> actor_iter(
+                mActorsBytes, al::offsetByamlPtr<u8>(mActorsBytes, mActorOffsets[middle]));
+            *iter = *actor_iter;
+            return true;
+        }
+    }
+    if (log_failure) {
+        botw::GuestLocal<sead::SafeString> name(actor);
+        logFailure(*name);
+    }
+    return false;
+}
+
 bool InfoData::logFailure(const sead::SafeString& actor) const {
 #if BOTW_GUEST_LAYOUT
     if (!botw::abi::call<bool>(0x0310e2e8u, this))
@@ -719,6 +744,7 @@ void InfoData::getRecipeInfo(const char* actor, RecipeInfo& info) const {
 
 BOTW_EXPORT(0x0310e064, &InfoData::init);
 BOTW_EXPORT(0x0310e370, &InfoData::logFailure);
+BOTW_EXPORT(0x0310e564, &InfoData::getActorIter);
 BOTW_EXPORT(0x0310eb98, &InfoData::getScale);
 BOTW_EXPORT(0x0310ebb0, &InfoData::getTraverseDist);
 BOTW_EXPORT(0x0310ebc8, &InfoData::getInstSize);

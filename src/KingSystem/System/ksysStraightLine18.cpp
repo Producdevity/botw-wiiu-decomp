@@ -856,21 +856,6 @@ u32 initParamGroupNode_0392cf78(u8* self) {
     return 1u;
 }
 
-u32 dispatchTaggedEntry_0396c764(u8* self, u32 a1, u32 a2) {
-    if (callU32(0x0396bf98u, self) != 0u) {
-        botw::GuestLocal<std::array<u8, 4>> localA;
-        callVoid(0x0396d0ecu, localA.ptr()->data(), readU32(self + 0x04u));
-        return callU32(0x0396d184u, localA.ptr()->data(), a1, a2);
-    }
-    if (callU32(0x0396bf70u, self) == 0u) {
-        return 0u;
-    }
-
-    botw::GuestLocal<std::array<u8, 4>> localB;
-    callVoid(0x0396d1f8u, localB.ptr()->data(), readU32(self + 0x04u));
-    return callU32(0x0396d270u, localB.ptr()->data(), a1, a2);
-}
-
 bool isActorOutsideRadius_03152a74(u8* self, u8* actor, u32 useGlobal) {
     f32 distSq = 0.0f;
     f32 radius = 0.0f;
@@ -1025,7 +1010,6 @@ BOTW_EXPORT(0x0369da88, &ksys::dispatchConditionalPose_0369da88);
 BOTW_EXPORT(0x036f5304, &ksys::queryFormattedFlag_036f5304);
 BOTW_EXPORT(0x0379341c, &ksys::updateCoreSlotFlags_0379341c);
 BOTW_EXPORT(0x0392cf78, &ksys::initParamGroupNode_0392cf78);
-BOTW_EXPORT(0x0396c764, &ksys::dispatchTaggedEntry_0396c764);
 BOTW_EXPORT(0x03152a74, &ksys::isActorOutsideRadius_03152a74);
 BOTW_EXPORT(0x03154310, &ksys::isActorInsideRadius_03154310);
 BOTW_EXPORT(0x0338c92c, &ksys::initStaticSafeStrings_0338c92c);

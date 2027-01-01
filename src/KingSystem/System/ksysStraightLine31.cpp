@@ -281,17 +281,6 @@ template <typename... Args> [[maybe_unused]] inline void callVoid(u32 target, Ar
     return 1u;
 }
 
-[[maybe_unused]] inline u32 resolveAndReadEntry(u8* self, u8* outVal, u32 key, u32 resolveFnAddr,
-                                                u32 readFnAddr) {
-    botw::GuestLocal<std::array<u8, 0x0c>> entryBuf;
-    callVoid(0x0396cf14u, entryBuf.ptr()->data());
-    if (callS32(resolveFnAddr, self, entryBuf.ptr()->data(), key) == 0 ||
-        callS32(readFnAddr, self, outVal, entryBuf.ptr()->data()) == 0) {
-        return 0u;
-    }
-    return 1u;
-}
-
 } // namespace
 
 namespace ksys {
@@ -883,22 +872,6 @@ f32 evalHermiteSegment_0381d510(f32 x, u32 unusedArg, const u8* keyA, const u8* 
     return std::fma(m1, h11, m0y0y1);
 }
 
-u32 readConfigEntryA0_0396c450(u8* self, u8* outVal, u32 key) {
-    return resolveAndReadEntry(self, outVal, key, 0x0396c0c0u, 0x0396c42cu);
-}
-
-u32 readConfigEntryA1_0396c540(u8* self, u8* outVal, u32 key) {
-    return resolveAndReadEntry(self, outVal, key, 0x0396c0c0u, 0x0396c4ecu);
-}
-
-u32 readConfigEntryA2_0396c600(u8* self, u8* outVal, u32 key) {
-    return resolveAndReadEntry(self, outVal, key, 0x0396c0c0u, 0x0396c5dcu);
-}
-
-u32 readConfigEntryA3_0396c6c8(u8* self, u8* outVal, u32 key) {
-    return resolveAndReadEntry(self, outVal, key, 0x0396c0c0u, 0x0396c69cu);
-}
-
 void setUniformColorAndFlush_03971de8(f32 r, f32 g, f32 b, f32 a, u8* self) {
     botw::GuestLocal<std::array<u8, 0x10>> colorBuf;
     u8* color = colorBuf.ptr()->data();
@@ -1009,10 +982,6 @@ BOTW_EXPORT(0x037dc16c, &ksys::selectActiveModeSlot_037dc16c);
 BOTW_EXPORT(0x037e39dc, &ksys::moveNodeToLockedList_037e39dc);
 BOTW_EXPORT(0x038155b4, &ksys::createSplineSampler_038155b4);
 BOTW_EXPORT(0x0381d510, &ksys::evalHermiteSegment_0381d510);
-BOTW_EXPORT(0x0396c450, &ksys::readConfigEntryA0_0396c450);
-BOTW_EXPORT(0x0396c540, &ksys::readConfigEntryA1_0396c540);
-BOTW_EXPORT(0x0396c600, &ksys::readConfigEntryA2_0396c600);
-BOTW_EXPORT(0x0396c6c8, &ksys::readConfigEntryA3_0396c6c8);
 BOTW_EXPORT(0x03971de8, &ksys::setUniformColorAndFlush_03971de8);
 BOTW_EXPORT(0x0314ed3c, &ksys::loadActorMapPairParams_0314ed3c);
 BOTW_EXPORT(0x0314f144, &ksys::initActorTagHashes_0314f144);

@@ -879,27 +879,6 @@ void pushEventEntry_03841f6c(u8* self, u32 a, u32 b) {
     writeU32(nullNode + 0x08u, readU32(self + 0x6b8u));
 }
 
-u32 findByamlEntryAndValue_0396c948(const u8* self, u8* outInfo, u8* outValue, const u8* key) {
-    if (callS32(0x0396bf70u, self) != 0) {
-        botw::GuestLocal<std::array<u8, 4>> arrIter{};
-        callVoid(0x0396d1f8u, arrIter.ptr()->data(), readU32(self + 0x04u));
-        const u8* entry = callPtr(0x0396d3dcu, arrIter.ptr()->data(), key);
-        if (entry != nullptr) {
-            if (outInfo != nullptr) {
-                writeU8(outInfo + 0x04u, readU8(entry + 0x03u));
-                writeU32(outInfo + 0x00u, readU32(entry + 0x04u));
-            }
-            botw::GuestLocal<std::array<u8, 4>> dataIter{};
-            const u8* base = readPtr(self);
-            callVoid(0x0396cf54u, dataIter.ptr()->data(), base + readS32(base + 0x04u));
-            const u32 val = callU32(0x0396cfdcu, dataIter.ptr()->data(), readU32(entry) >> 8u);
-            writeU32(outValue, val);
-            return 1u;
-        }
-    }
-    return 0u;
-}
-
 void setupEffectTarget_031753e8(u8* self, u8* target, u32 arg) {
     writeGuestU32(0x1046e200u, 2u);
     if (target != nullptr) {
@@ -1110,7 +1089,6 @@ BOTW_EXPORT(0x03593ae4, &ksys::initLayoutPanel_03593ae4);
 BOTW_EXPORT(0x035d5fb0, &ksys::findOrMarkByamlKey_035d5fb0);
 BOTW_EXPORT(0x037cc71c, &ksys::findMipLevel_037cc71c);
 BOTW_EXPORT(0x03841f6c, &ksys::pushEventEntry_03841f6c);
-BOTW_EXPORT(0x0396c948, &ksys::findByamlEntryAndValue_0396c948);
 BOTW_EXPORT(0x031753e8, &ksys::setupEffectTarget_031753e8);
 BOTW_EXPORT(0x035b7c08, &ksys::getGdtEnumParam_035b7c08);
 BOTW_EXPORT(0x037aaad8, &ksys::openEffectFileA_037aaad8);

@@ -7,6 +7,13 @@
 
 namespace al {
 
+ByamlArrayIter* ByamlArrayIter::construct(ByamlArrayIter* self, const u8* data) {
+    self = allocateIfNull(self);
+    if (self)
+        self->mData = data;
+    return self;
+}
+
 s32 ByamlArrayIter::getSize() const { return getByamlContainerSize(mData); }
 
 const u8* ByamlArrayIter::getTypeTable() const {
@@ -29,6 +36,7 @@ bool ByamlArrayIter::getDataByIndex(ByamlData* data, s32 index) const {
     return true;
 }
 
+BOTW_EXPORT(0x0396d0ec, &ByamlArrayIter::construct);
 BOTW_EXPORT(0x0396d130, &ByamlArrayIter::getSize);
 BOTW_EXPORT(0x0396d140, &ByamlArrayIter::getTypeTable);
 BOTW_EXPORT(0x0396d14c, &ByamlArrayIter::getDataTable);

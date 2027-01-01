@@ -12,6 +12,8 @@ class ByamlArrayIter {
     ByamlArrayIter() = default;
     explicit ByamlArrayIter(const u8* data) : mData(data) {}
 
+    static ByamlArrayIter* construct(ByamlArrayIter* self, const u8* data);
+
     s32 getSize() const;
     const u8* getTypeTable() const;
     const be<u32>* getDataTable() const;

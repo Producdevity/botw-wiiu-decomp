@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #pragma once
 
+#include "botw/abi.h"
 #include "botw/mem.h"
 
 namespace al {
@@ -38,6 +39,16 @@ inline s32 compareByamlString(const char* lhs, const char* rhs) {
     return static_cast<s32>(*a) - static_cast<s32>(*b);
 }
 
+// Constructors allocate the object if they are called without one.
+template <typename T> inline T* allocateIfNull(T* self) {
+    constexpr u32 cOperatorNewAddr = 0x0308e578u;
+    if (self)
+        return self;
+    return botw::abi::call<T*>(cOperatorNewAddr, static_cast<u32>(sizeof(T)));
+}
+
 bool verifiByamlHeader(const ByamlHeader* header);
+bool verifiByamlStringTable(const u8* node);
+bool verifiByaml(const u8* data);
 
 } // namespace al
