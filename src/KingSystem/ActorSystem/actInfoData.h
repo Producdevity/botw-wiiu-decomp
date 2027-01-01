@@ -71,6 +71,8 @@ class InfoData {
     void init(u8* data, sead::Heap* heap, sead::Heap* debug_heap);
     /// Finds the entry of an actor by the CRC32 hash of its name.
     bool getActorIter(al::ByamlIter* iter, const char* actor, bool log_failure) const;
+    /// Checks whether an actor has a tag, which is given by the CRC32 hash of its name.
+    bool hasTag(const al::ByamlIter& iter, u32 tag) const;
     bool logFailure(const sead::SafeString& actor) const;
     s32 getTerrainTextures(const char* actor, u8* out_textures) const;
     void getModelInfo(const char* actor, ModelInfo& info) const;

@@ -1,5 +1,6 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "KingSystem/ActorSystem/actInfoData.h"
+#include "KingSystem/Utils/Byaml/ByamlHashIter.h"
 #include "KingSystem/Utils/Byaml/ByamlLocal.h"
 #include "codec/seadHashCRC32.h"
 #include "prim/seadSafeString.h"
@@ -633,6 +634,39 @@ bool InfoData::getActorIter(al::ByamlIter* iter, const char* actor, bool log_fai
     return false;
 }
 
+bool InfoData::hasTag(const al::ByamlIter& iter, u32 tag) const {
+    al::ByamlData data;
+    if (!al::ByamlHashIter(iter.getRootNode()).getDataByKey(&data, mTagsIdx))
+        return false;
+    const al::ByamlIter tags(iter.getData(),
+                             al::offsetByamlPtr<u8>(iter.getData(), data.getValue()));
+    if (!tags.isValid())
+        return false;
+
+    // The tags are sorted by their hash.
+    const al::ByamlHashPair* pairs = al::ByamlHashIter(tags.getRootNode()).getPairTable();
+    s32 lower = 0;
+    s32 upper = tags.getSize();
+    while (lower < upper) {
+        const s32 middle = (lower + upper) / 2;
+        const auto* pair =
+            al::offsetByamlPtr<al::ByamlHashPair>(pairs, static_cast<u32>(middle) * 8u);
+        if (!pair)
+            return false;
+        data.set(pair);
+        be<u32> value;
+        if (!tags.tryConvertUInt(&value, &data))
+            return false;
+        if (value > tag)
+            upper = middle;
+        else if (value < tag)
+            lower = middle + 1;
+        else
+            return true;
+    }
+    return false;
+}
+
 bool InfoData::logFailure(const sead::SafeString& actor) const {
 #if BOTW_GUEST_LAYOUT
     if (!botw::abi::call<bool>(0x0310e2e8u, this))
@@ -745,6 +779,7 @@ void InfoData::getRecipeInfo(const char* actor, RecipeInfo& info) const {
 BOTW_EXPORT(0x0310e064, &InfoData::init);
 BOTW_EXPORT(0x0310e370, &InfoData::logFailure);
 BOTW_EXPORT(0x0310e564, &InfoData::getActorIter);
+BOTW_EXPORT(0x0310e678, &InfoData::hasTag);
 BOTW_EXPORT(0x0310eb98, &InfoData::getScale);
 BOTW_EXPORT(0x0310ebb0, &InfoData::getTraverseDist);
 BOTW_EXPORT(0x0310ebc8, &InfoData::getInstSize);
