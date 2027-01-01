@@ -237,7 +237,9 @@ def run_verification(args: argparse.Namespace, cfg: dict, target: dict, guest_bu
             elif not completed_ok:
                 failed += 1
                 r["passed"] = False
-                r["reason"] = f"all {r['iters_total']} iterations faulted (0 completed)"
+                r["reason"] = (
+                    f"all {r['iters_total']} iterations faulted or timed out (0 completed)"
+                )
             else:
                 low_cov += 1
                 r["passed"] = False
@@ -288,9 +290,11 @@ def run_verification(args: argparse.Namespace, cfg: dict, target: dict, guest_bu
                 continue
             tag = "PASS" if r["passed"] else "FAIL"
             extra = f" — {r.get('reason', '')}" if not r["passed"] else ""
+            timed_out = r.get("iters_timed_out", 0)
+            unfinished = f" ({timed_out} hit the step limit)" if timed_out else ""
             print(
                 f"[{tag}] {r['address']} {r['name']} ({r['size']} B, {r['signature']}) "
-                f"{r['iters_passed']}/{r['iters_total']} iters, "
+                f"{r['iters_passed']}/{r['iters_total']} iters{unfinished}, "
                 f"cov {r['coverage']*100:.1f}% ({r['insns_covered']}/{r['insns_total']}), "
                 f"{r['elapsed_ms']:.1f} ms{extra}"
             )

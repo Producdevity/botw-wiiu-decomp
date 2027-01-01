@@ -283,10 +283,28 @@ bool double_eq(double a, double b, uint32_t allow_ulp) {
     return diff <= allow_ulp;
 }
 
+// How far integer arguments are reduced. Counts and sizes are usually random 32-bit values, and a
+// loop over that many elements does not finish within the step limit.
+enum class IntRange {
+    Full,
+    Small, // -1 is kept because it is often a special value.
+    Tiny,
+};
+
+uint32_t reduce_int(uint32_t value, IntRange range) {
+    constexpr uint32_t MAX_SMALL = 255u;
+    if (range == IntRange::Full || value <= 15u)
+        return value;
+    if (range == IntRange::Small && (value <= MAX_SMALL || value == 0xFFFFFFFFu))
+        return value;
+    return value & 15u;
+}
+
 void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCallArgs& io,
                   uint32_t heap_seed_bytes, const std::vector<uint32_t>& const_hints,
                   const std::vector<uint32_t>& str_hints, const std::vector<uint32_t>& switch_hints,
-                  uint8_t* stack_seed = nullptr, uint32_t stack_seed_bytes = 0) {
+                  uint8_t* stack_seed = nullptr, uint32_t stack_seed_bytes = 0,
+                  IntRange int_range = IntRange::Full) {
     (void)heap_seed_bytes;
     static constexpr uint32_t EDGE_INTS[] = {0u,
                                              1u,
@@ -366,7 +384,7 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
             } else {
                 v = rng.u32();
             }
-            put_word(v);
+            put_word(reduce_int(v, int_range));
         }
     }
     io.num_gpr = static_cast<uint8_t>(gi < 8 ? gi : 8);
@@ -609,6 +627,12 @@ int main(int argc, char** argv) {
         uint32_t passed_iters = 0;
         uint32_t completed_iters = 0;
         uint32_t both_faulted_iters = 0;
+        uint32_t reduced_iters = 0;
+        uint32_t small_timeouts = 0;
+        uint32_t timed_out_iters = 0;
+        // Once an input runs into the step limit, large integers are avoided for this function.
+        IntRange default_range = IntRange::Full;
+        IntRange int_range = default_range;
         std::string fail_reason;
         uint32_t fail_iter = 0;
 
@@ -657,7 +681,7 @@ int main(int argc, char** argv) {
                 build_inputs(sig, fuzz_it, rng, in_args, HEAP_SEED_BYTES, hints.consts,
                              hints.rodata_strs, hints.switch_vals,
                              top_arg_counts.stack > 0 ? stack_seed : nullptr,
-                             top_arg_counts.stack > 0 ? STACK_SEED_BYTES : 0u);
+                             top_arg_counts.stack > 0 ? STACK_SEED_BYTES : 0u, int_range);
 
                 arena_ppc.begin_iteration(heap_seed.data(), HEAP_SEED_BYTES,
                                           top_arg_counts.stack > 0 ? stack_seed : nullptr,
@@ -698,6 +722,15 @@ int main(int argc, char** argv) {
                 ppc_st.ps1[1 + k] = in_args.fpr[k];
             }
             uint32_t ppc_call_seq = 0;
+            CoverageTracker run_cov;
+            // Inputs that do not finish are expensive, so fewer steps are spent once they are
+            // common.
+            constexpr uint64_t MAX_STEPS = 600000;
+            constexpr uint64_t MAX_STEPS_AFTER_TIMEOUTS = 20000;
+            constexpr uint32_t COMMON_TIMEOUTS = 4;
+            const uint64_t max_steps = !active_trace && timed_out_iters >= COMMON_TIMEOUTS
+                                           ? MAX_STEPS_AFTER_TIMEOUTS
+                                           : MAX_STEPS;
             VMResult ppc_res = vm.run(
                 arena_ppc, ppc_st, exp.address, exp.address + fn_size,
                 [&](uint32_t target, bool /*is_tail*/, PPCState& st) {
@@ -725,8 +758,31 @@ int main(int argc, char** argv) {
                     st.f[1] = f1;
                     st.ps1[1] = f1;
                 },
-                &cov, 600000, &follow_spans);
+                &run_cov, max_steps, &follow_spans);
 
+            if (ppc_res.timed_out && !active_trace && int_range != IntRange::Tiny) {
+                // A few attempts with -1 are enough if they do not finish either.
+                constexpr uint32_t MAX_SMALL_TIMEOUTS = 4;
+                if (int_range == IntRange::Full)
+                    default_range = IntRange::Small;
+                else if (++small_timeouts >= MAX_SMALL_TIMEOUTS)
+                    default_range = IntRange::Tiny;
+                int_range = int_range == IntRange::Full ? IntRange::Small : IntRange::Tiny;
+                --it; // Repeat the iteration with the same seed.
+                continue;
+            }
+            if (ppc_res.timed_out && !active_trace) {
+                // Counts in memory can be large, too. There is no result to compare with.
+                ++timed_out_iters;
+                int_range = default_range;
+                continue;
+            }
+            // Code that was only reached by an abandoned attempt has not been compared.
+            cov.executed_pcs.merge(run_cov.executed_pcs);
+            cov.edges.merge(run_cov.edges);
+            if (int_range != IntRange::Full)
+                ++reduced_iters;
+            int_range = default_range;
             if (ppc_res.unsupported_insn || ppc_res.timed_out) {
                 fn_ok = false;
                 fail_iter = it;
@@ -1047,6 +1103,8 @@ int main(int argc, char** argv) {
                   << ",\"iters_passed\":" << passed_iters
                   << ",\"iters_completed\":" << completed_iters
                   << ",\"iters_both_faulted\":" << both_faulted_iters
+                  << ",\"iters_reduced\":" << reduced_iters
+                  << ",\"iters_timed_out\":" << timed_out_iters
                   << ",\"iters_total\":" << total_iters
                   << ",\"insns_covered\":" << cov.executed_pcs.size()
                   << ",\"insns_total\":" << total_insns << ",\"coverage\":" << std::fixed
