@@ -3,6 +3,8 @@
 
 #include <array>
 
+#include "KingSystem/ActorSystem/actInfoData.h"
+#include "basis/seadArrayRuntime.h"
 #include "botw/abi.h"
 
 namespace ksys::map {
@@ -94,9 +96,12 @@ bool isGlobalFlagAOn() { return isGameDataBool(cFlagAHandleAddr, true); }
 struct ObjectLinks {
     bool isUngenerated() const;
     bool isGenerated() const;
+    bool isOccupied() const;
 
     gptr<const void> mGenerators;
     gptr<const void> mAntiGenerators;
+    BOTW_PAD(0x08, 0x28);
+    be<u32> mOccupant;
 };
 
 bool PlacementActors::isFlagOn(u32 actor_index, s32 flag) const {
@@ -189,6 +194,65 @@ bool ObjectLinks::isGenerated() const {
                                 1u) != 0;
 }
 
+bool ObjectLinks::isOccupied() const {
+    constexpr u32 cIsOccupantActiveAddr = 0x03140430u;
+    return mOccupant != 0 &&
+           botw::abi::tail_call<u32>(cIsOccupantActiveAddr, static_cast<u32>(mOccupant)) != 0;
+}
+
+bool Object::hasSkipFlag() const { return (mFlags0 & 0x500400u) != 0; }
+
+bool Object::isActorBlocked(bool ignore_conditions) const {
+    constexpr s32 cRevivalFlag = 18;
+    constexpr u32 cDisabled = 0x8000;
+    constexpr u32 cWaitsForActor = 0x80;
+    constexpr u32 cIgnoresLinks = 0x200;
+
+    if (!ignore_conditions && hasSkipFlag())
+        return true;
+    if (isCreationBlocked(false) || (mLinks && mLinks->isOccupied()))
+        return true;
+    if ((mFlags0 & cDisabled) != 0)
+        return true;
+    if (isBlockedByLinks() && (mFlags6 & cIgnoresLinks) == 0)
+        return true;
+    if (isRevivalFlagSet(cRevivalFlag) != 0)
+        return true;
+    if (mActor == 0 && (mFlags0 & cWaitsForActor) != 0)
+        return true;
+    if (ignore_conditions)
+        return false;
+
+#if BOTW_GUEST_LAYOUT
+    constexpr u32 cInfoDataAddr = 0x1046ca84u;
+    constexpr u32 cListSize = 0x84;
+    constexpr s32 cNumNames = 16;
+    const void* construct = botw::guest_to_host<const void>(0x02a38354u);
+    const void* destroy = botw::guest_to_host<const void>(0x02a38340u);
+
+    botw::GuestLocal<std::array<u8, sizeof(act::InvalidConditions)>> storage;
+    u8* lists = storage->data();
+    for (u32 offset = 0; offset < 2 * cListSize; offset += cListSize) {
+        *reinterpret_cast<be<u32>*>(lists + offset) = 0;
+        sead::array_runtime::constructArray(lists + offset + 4, cNumNames, 8, construct);
+    }
+    auto* conditions = reinterpret_cast<act::InvalidConditions*>(lists);
+    const char* name = getActorName();
+    (*botw::guest_to_host<gptr<const act::InfoData>>(cInfoDataAddr))
+        ->getInvalidConditions(name, conditions);
+
+    botw::GuestLocal<std::array<be<u32>, 3>> position;
+    *position = {mTranslate[0], mTranslate[1], mTranslate[2]};
+    const bool is_invalid =
+        conditions->isInvalidAt(*reinterpret_cast<const sead::Vector3f*>(position.ptr()));
+    sead::array_runtime::destroyArray(lists + cListSize + 4, cNumNames, 8, destroy, 0);
+    sead::array_runtime::destroyArray(lists + 4, cNumNames, 8, destroy, 0);
+    return is_invalid;
+#else
+    return false;
+#endif
+}
+
 bool Object::isBlockedByLinks() const {
     const ObjectLinks* links = mLinks;
     return links && (links->isGenerated() || links->isUngenerated());
@@ -236,6 +300,9 @@ using IsActorFlagOnIn = bool (Object::*)(const PlacementActors*, s32) const;
 using IsActorFlagOn = bool (Object::*)(s32) const;
 
 BOTW_EXPORT(0x031372bc, &ActorData::getCreationState);
+BOTW_EXPORT(0x02a3577c, &Object::isActorBlocked);
+BOTW_EXPORT(0x0313b68c, &Object::hasSkipFlag);
+BOTW_EXPORT(0x0313e798, &ObjectLinks::isOccupied);
 BOTW_EXPORT(0x031375c8, &Object::getUnitConfigName);
 BOTW_EXPORT(0x031378ec, &Object::getActorName);
 BOTW_EXPORT(0x0313aad8, &Object::isRevivalActorFlagOn);

@@ -23,6 +23,7 @@ from . import (
     resource_callers,
     resource_table,
     szs,
+    terrain,
     transition,
     ui,
 )
@@ -49,6 +50,7 @@ def write_cases(path: Path, addresses: list[str], *, linked: bool = True) -> boo
             gpu_buffer.cases(),
             szs.cases(),
             placement.cases(),
+            terrain.cases(),
             ui.ui_cases(linked),
             ui.update_cases(),
             ui.accessor_cases(),

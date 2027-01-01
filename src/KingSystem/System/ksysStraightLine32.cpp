@@ -842,32 +842,6 @@ void triggerLockedSlotAction_036af2e4(u8* self, u32 idx, u32 argA, u32 argB) {
     }
 }
 
-void transformClipRect_036ce424(u8* outRect, const u8* minPt, const u8* maxPt, const u8* xform,
-                                const u8* weights) {
-    const f32 minX = readF32(minPt + 0x00u);
-    const f32 dx = readF32(maxPt + 0x00u) - minX;
-    const f32 sx = readF32(xform + 0x00u);
-    const f32 tx = readF32(xform + 0x08u);
-    const f32 lerpX0 = std::fmaf(dx, readF32(weights + 0x00u), minX);
-    writeF32(outRect + 0x00u, std::fmaf(lerpX0, sx, tx));
-
-    const f32 minY = readF32(minPt + 0x04u);
-    const f32 dy = readF32(maxPt + 0x04u) - minY;
-    const f32 sy = readF32(xform + 0x00u);
-    const f32 ty = readF32(xform + 0x0cu);
-    const f32 lerpY0 = std::fmaf(dy, readF32(weights + 0x04u), minY);
-    writeF32(outRect + 0x08u, std::fmaf(lerpY0, sy, ty));
-
-    const f32 dx2 = readF32(maxPt + 0x00u) - readF32(minPt + 0x00u);
-    const f32 lerpX1 = std::fmaf(dx2, readF32(weights + 0x08u), readF32(minPt + 0x00u));
-    writeF32(outRect + 0x0cu, std::fmaf(lerpX1, readF32(xform + 0x00u), readF32(xform + 0x08u)));
-
-    const f32 minY2 = readF32(minPt + 0x04u);
-    const f32 dy2 = readF32(maxPt + 0x04u) - minY2;
-    const f32 lerpY1 = std::fmaf(dy2, readF32(weights + 0x0cu), minY2);
-    writeF32(outRect + 0x14u, std::fmaf(lerpY1, readF32(xform + 0x00u), readF32(xform + 0x0cu)));
-}
-
 void updateSmoothedRate_03793fcc(u8* state) {
     const f32 dt = readCoreSlotDeltaTime();
     const f32 cur = readF32(state + 0x00u);
@@ -1020,7 +994,6 @@ BOTW_EXPORT(0x035d84f0, &ksys::getWorldBoundMinY_035d84f0);
 BOTW_EXPORT(0x035d858c, &ksys::getWorldBoundMaxY_035d858c);
 BOTW_EXPORT(0x0360ce8c, &ksys::createTaskWrapper_0360ce8c);
 BOTW_EXPORT(0x036af2e4, &ksys::triggerLockedSlotAction_036af2e4);
-BOTW_EXPORT(0x036ce424, &ksys::transformClipRect_036ce424);
 BOTW_EXPORT(0x03793fcc, &ksys::updateSmoothedRate_03793fcc);
 BOTW_EXPORT(0x037a8014, &ksys::createAndSetupSubObject_037a8014);
 BOTW_EXPORT(0x037dd554, &ksys::dispatchSubsystemUpdates_037dd554);

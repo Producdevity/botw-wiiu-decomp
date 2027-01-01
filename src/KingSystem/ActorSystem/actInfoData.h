@@ -13,6 +13,30 @@ class Heap;
 
 namespace ksys::act {
 
+/// Times of the day and weathers in which an actor must not appear.
+class InvalidConditions {
+  public:
+    void addTime(const sead::SafeString& name);
+    void addWeather(const sead::SafeString& name);
+    /// Checks the current conditions at a position.
+    bool isInvalidAt(const sead::Vector3f& position) const;
+
+  private:
+    struct NameList {
+        static constexpr u32 cMaxNames = 16;
+
+        void add(const sead::SafeString& name);
+
+        be<u32> mSize;
+        sead::SafeString mNames[cMaxNames];
+    };
+    BOTW_CHECK_SIZE(NameList, 0x84);
+
+    NameList mTimes;
+    NameList mWeathers;
+};
+BOTW_CHECK_SIZE(InvalidConditions, 0x108);
+
 class InfoData {
   public:
     struct Color4f {
@@ -73,6 +97,7 @@ class InfoData {
     bool getActorIter(al::ByamlIter* iter, const char* actor, bool log_failure) const;
     /// Checks whether an actor has a tag, which is given by the CRC32 hash of its name.
     bool hasTag(const al::ByamlIter& iter, u32 tag) const;
+    void getInvalidConditions(const char* actor, InvalidConditions* conditions) const;
     bool logFailure(const sead::SafeString& actor) const;
     s32 getTerrainTextures(const char* actor, u8* out_textures) const;
     void getModelInfo(const char* actor, ModelInfo& info) const;

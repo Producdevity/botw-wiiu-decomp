@@ -75,6 +75,9 @@ class Object {
     /// Whether the object must not be created at the moment.
     bool isCreationBlocked(bool check_actor_flag) const;
     bool isBlockedByLinks() const;
+    bool hasSkipFlag() const;
+    /// Whether the actor of the object cannot be created at the moment.
+    bool isActorBlocked(bool ignore_conditions) const;
 
     bool isBlockedByGlobalFlagA() const;
     /// Bits 6 and 7 of mFlags6 select which value of the flag blocks the object.
@@ -90,7 +93,7 @@ class Object {
     be<u16> mFlags6;
     BOTW_PAD(0x08, 0x14);
     MubinIter mMubinIter;
-    BOTW_PAD(0x24, 0x04);
+    be<u32> mActor;
     gptr<const ObjectLinks> mLinks;
     be<u32> mRevivalFlagHandle;
     BOTW_PAD(0x30, 0x08);

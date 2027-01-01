@@ -155,6 +155,59 @@ def effect_cases():
                 )
 
 
+def spawn_cases():
+    """Whether actors may appear, including the times and weathers that their data excludes."""
+    links = 0x88006000
+    clear = bytes(0x80)
+    for actor in [
+        {"name": "x"},
+        {"times": ["Night", 3, "Noon"], "weathers": ["Rain"]},
+        {"times": [], "weathers": [f"W{i}" for i in range(18)]},
+        {"times": 1, "weathers": ["Rain"]},
+    ]:
+        data, root = build(actor)
+        keys = sorted(actor)
+        info = [
+            *actor_info({"name": "x"}),
+            (FILE, data),
+            (OFFSETS, words(root)),
+            (INFO + 0x30, words(keys.index("weathers") if "weathers" in keys else 7)),
+            (INFO + 0x34, words(keys.index("times") if "times" in keys else 7)),
+        ]
+        lists = b"".join(words(0) + words(0, 0x10263910) * 16 for _ in range(2))
+        for name in (b"Actor\0", b"Missing\0"):
+            state = [*info, (FLAGS, name)]
+            yield copies(
+                case(0x031107C4, [INFO, FLAGS, OBJECT], *state, (OBJECT, lists)),
+                [0] * 60,
+                FILE + root,
+            )
+
+        actors = [
+            (0x1047C318, words(PLACEMENT_MGR)),
+            (PLACEMENT_MGR + 0x11C, words(ACTORS)),
+            (ACTORS + 0x2D0 + 0xD8, words(FLAGS, 0x10263910)),
+            (FLAGS, b"Actor\0"),
+        ]
+        for flags0, flags6, owner, has_links, skip in product(
+            (0, 0x400, 0x8000, 0x80), (0, 0x200), (0, 1), (0, links), (0, 1)
+        ):
+            for results in ([0] * 12, [1] * 12, [0] * 4 + [1] * 8, [0, 1] * 6):
+                run = case(
+                    0x02A3577C,
+                    [OBJECT, skip],
+                    *info,
+                    *actors,
+                    (OBJECT, clear),
+                    (OBJECT, words(flags0, flags6)),
+                    (OBJECT + 0x24, words(owner, has_links)),
+                    (links, clear),
+                    (links, words(links, 0)),
+                    (links + 0x30, words(links if skip else 0)),
+                )
+                yield copies(run, results, FILE + root)
+
+
 def dictionary_cases():
     names = [b"", b"a", b"b", b"ab"]
     nodes = 0x88000108
@@ -186,4 +239,5 @@ def cases():
     yield from tag_cases()
     yield from tag_caller_cases()
     yield from effect_cases()
+    yield from spawn_cases()
     yield from dictionary_cases()
