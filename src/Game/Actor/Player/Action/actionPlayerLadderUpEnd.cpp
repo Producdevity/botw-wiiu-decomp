@@ -1,17 +1,16 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerLadderUpEnd.h"
 
-#include "Game/Actor/Player/Action/playerActorView.h"
-
-#include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionMath.h"
 
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Player/Action/playerActorView.h"
+#include "Game/Actor/Player/Action/playerLadder.h"
 
 namespace uking::action {
 
 void PlayerLadderUpEnd::enter_(ksys::act::ai::InlineParamPack* params) {
-    botw::abi::call<void>(0x02c64378u, this, params); // uking::action::PlayerAction::enter_
+    PlayerAction::enter_(params);
     auto* player = playerView(this);
     player->mFlagsB = static_cast<u32>(player->mFlagsB) | 0x00200000u;
     player->mFlagsB = static_cast<u32>(player->mFlagsB) | 0x200u;
@@ -19,6 +18,14 @@ void PlayerLadderUpEnd::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x02d4ad40u, detail::ptrOf(mActor), -1.0f, 0x101d2be0u, 1);
     player = playerView(this);
     player->mLadderOffset = detail::nmsub(0.5f, 4.0f, static_cast<f32>(player->mBaseHeight));
+}
+
+void PlayerLadderUpEnd::calc_() {
+    botw::GuestLocal<sead::Vector3f> motion;
+    ladder::getRootMotion(this, motion.ptr());
+    ladder::applyMotion(this, *motion);
+    ladder::setPosition(this);
+    detail::vcallAt<void>(this, 0x0c, 0x104);
 }
 
 bool PlayerLadderUpEnd::checkDerivedRuntimeTypeInfo(
@@ -31,12 +38,10 @@ bool PlayerLadderUpEnd::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d2b88u>>(type);
 }
 
-bool PlayerLadderUpEnd::isChangeable() const {
-    u8 val_1 = detail::readField<u8>(this, 0x10);
-    return (val_1) != 0;
-}
+bool PlayerLadderUpEnd::isChangeable() const { return mChangeableFlag != 0; }
 
 BOTW_EXPORT(0x02ca72cc, &PlayerLadderUpEnd::enter_);
+BOTW_EXPORT(0x02ca735c, &PlayerLadderUpEnd::calc_);
 BOTW_EXPORT(0x02ca7974, &PlayerLadderUpEnd::isChangeable);
 BOTW_EXPORT(0x02ca77e0, &PlayerLadderUpEnd::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02ca7920, &ksys::act::ai::ActionBase::destroyActionDefault);

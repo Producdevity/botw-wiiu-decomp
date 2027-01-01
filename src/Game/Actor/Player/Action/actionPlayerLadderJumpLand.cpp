@@ -168,8 +168,7 @@ void PlayerLadderJumpLand::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 void PlayerLadderJumpLand::calc_() {
-    const u32 core_id = botw::abi::call<u32>(0x0434c300u);
-    const f32 dt = detail::getWorldDelta(core_id);
+    const f32 dt = detail::getWorldDelta();
     const f32 t = detail::readGlobal<f32>(0x101d2704u) * dt;
     void* player = detail::ptrOf(mActor);
     botw::abi::call<void>(0x020077e4u, detail::fieldPtr(player, 0x12d4),
@@ -191,23 +190,24 @@ void PlayerLadderJumpLand::calc_() {
     }
 
     player = detail::ptrOf(mActor);
-    if (detail::readField<u8>(player, 0x12a8) == 0u) {
-        botw::GuestLocal<sead::SafeString> key_16{};
-        initSafeStringPair(key_16.ptr(), 0x101d2654u, 0x101d2658u);
-        if (botw::abi::call<u32>(0x0370f4fcu, detail::readPtr(player, 0x394), 0x16u, 0u,
-                                 key_16.ptr(), 1u) == 0u) {
-            return;
-        }
-        player = detail::ptrOf(mActor);
-        botw::GuestLocal<sead::Vector3f> diff{};
-        diff->x = detail::readField<f32>(player, 0x1238) - detail::readField<f32>(player, 0x12c8);
-        diff->y = detail::readField<f32>(player, 0x123c) - detail::readField<f32>(player, 0x12cc);
-        diff->z = detail::readField<f32>(player, 0x1240) - detail::readField<f32>(player, 0x12d0);
-        const f32 len = botw::abi::call<f32>(0x03c6fcf0u, diff.ptr());
-        if (!(len < detail::readGlobal<f32>(0x101d2708u)))
-            return;
-        detail::writeField<u8>(detail::ptrOf(mActor), 0x12a8, 1u);
+    if (detail::readField<u8>(player, 0x12a8) != 0u)
+        return;
+
+    botw::GuestLocal<sead::SafeString> key_16{};
+    initSafeStringPair(key_16.ptr(), 0x101d2654u, 0x101d2658u);
+    if (botw::abi::call<u32>(0x0370f4fcu, detail::readPtr(player, 0x394), 0x16u, 0u, key_16.ptr(),
+                             1u) != 0u) {
+        return;
     }
+    player = detail::ptrOf(mActor);
+    botw::GuestLocal<sead::Vector3f> diff{};
+    diff->x = detail::readField<f32>(player, 0x1238) - detail::readField<f32>(player, 0x12c8);
+    diff->y = detail::readField<f32>(player, 0x123c) - detail::readField<f32>(player, 0x12cc);
+    diff->z = detail::readField<f32>(player, 0x1240) - detail::readField<f32>(player, 0x12d0);
+    const f32 len = botw::abi::call<f32>(0x03c6fcf0u, diff.ptr());
+    if (!(len < detail::readGlobal<f32>(0x101d2708u)))
+        return;
+    detail::writeField<u8>(detail::ptrOf(mActor), 0x12a8, 1u);
 
     sendPhysicsFlags(detail::ptrOf(mActor), 0x0344baccu);
     setFinished();
@@ -239,9 +239,16 @@ bool PlayerLadderJumpLand::checkDerivedRuntimeTypeInfo(
         sead::RuntimeTypeInfo::TypeNode<0x10485ed0u, 0x10486d38u, 0x101d265cu>>(type);
 }
 
-void PlayerLadderJumpLand::loadParams_() { getDynamicParam(&mMoveDir_d, "MoveDir"); }
+void PlayerLadderJumpLand::loadParams_() {
+    botw::GuestCString name("MoveDir");
+    botw::GuestLocal<sead::SafeString> key(name.cstr());
+    botw::GuestLocal<gptr<be<s32>>> fallback(botw::abi::call<be<s32>*>(kGetDefaultInt));
+    botw::GuestLocal<ksys::act::ai::GhsPmf> getter(ksys::act::ai::GhsPmf{0, -1, 0x02ca59e8u});
+    getDynamicParamImpl<0x02ca5ac0u, false>(&mMoveDir_d, key.ptr(), getter.ptr(), fallback.ptr());
+}
 
 BOTW_EXPORT(0x02ca4da8, &PlayerLadderJumpLand::enter_);
+BOTW_EXPORT(0x02ca5350, &PlayerLadderJumpLand::calc_);
 BOTW_EXPORT(0x02ca55dc, &PlayerLadderJumpLand::leave_);
 BOTW_EXPORT(0x02ca5658, &PlayerLadderJumpLand::loadParams_);
 BOTW_EXPORT(0x02ca5c58, &PlayerLadderJumpLand::checkDerivedRuntimeTypeInfo);

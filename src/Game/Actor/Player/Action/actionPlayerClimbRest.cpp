@@ -241,6 +241,7 @@ bool PlayerClimbRest::handleMessage_(const ksys::Message& message) {
     return (((val_2 ^ 0x7800005u) == 0 ? 1u : 0u)) != 0;
 }
 
+BOTW_EXPORT(0x02c68de8, &PlayerClimbRest::calc_);
 BOTW_EXPORT(0x02c69664, &PlayerClimbRest::leave_);
 BOTW_EXPORT(0x02c69910, &PlayerClimbRest::handleMessage_);
 BOTW_EXPORT(0x02c698d0, &PlayerClimbRest::loadParams_);

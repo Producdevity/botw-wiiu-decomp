@@ -331,6 +331,7 @@ void PlayerCutFall::leave_() {
     player::putRemoteBombAway(mActor);
 }
 
+BOTW_EXPORT(0x02c6d58c, &PlayerCutFall::enter_);
 BOTW_EXPORT(0x02c6e6f4, &PlayerCutFall::isChangeable);
 BOTW_EXPORT(0x02c6e128, &PlayerCutFall::loadParams_);
 

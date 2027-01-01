@@ -1,19 +1,15 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/Action/actionPlayerAtnWait.h"
 
-#include "Game/Actor/Action/actionCommon.h"
+#include <array>
+#include <cmath>
 
 #include "Game/Actor/Action/actionSkeleton.h"
+#include "Game/Actor/Player/Action/playerAttention.h"
 
 namespace uking::action {
 
 namespace {
-
-struct AtnWaitPlayerView {
-    BOTW_PAD(0x00, 0x394);
-    gptr<void> mSub394{};
-};
-BOTW_CHECK_OFFSET(AtnWaitPlayerView, mSub394, 0x394);
 
 bool safeStringsEqual(const sead::SafeString* lhs, const sead::SafeString* rhs) {
     detail::vcallAt<void>(lhs, 0x04, 0x1c);
@@ -79,8 +75,45 @@ void PlayerAtnWait::enter_(ksys::act::ai::InlineParamPack* params) {
     detail::writeField<f32>(detail::ptrOf(mActor), 0x12c8, 0.0f);
 }
 
+void PlayerAtnWait::calc_() {
+    attention::updateTimer(this, detail::readGlobal<f32>(0x101c86b4u));
+    attention::updateRunes(this);
+    if (botw::abi::call<u32>(0x02d7e164u, attention::getPlayer(this)) != 0)
+        botw::abi::call<void>(0x02da0208u, attention::getPlayer(this));
+    else
+        botw::abi::call<void>(0x02da0e5cu, attention::getPlayer(this));
+    if (botw::abi::call<u32>(0x02d82148u, attention::getPlayer(this)) != 0)
+        botw::abi::call<void>(0x02d7aa70u, attention::getPlayer(this));
+
+    auto* player = attention::getPlayer(this);
+    const bool turning = player->mTurning != 0;
+    f32 threshold = detail::readGlobal<f32>(0x101c86b8u);
+    if (!turning &&
+        botw::abi::call<u32>(0x02de4280u, detail::ptrOf(player->mEquipment), 13u) != 0 &&
+        detail::vcallAt<u32>(player, 0xe8, 0x654) == 0 &&
+        (static_cast<u32>(player->mFlags840) & 0x2000u) == 0 &&
+        detail::vcallAt<u32>(player, 0xe8, 0x594) == 0 && player->mState900 != 0)
+        threshold = *detail::ptrOf(mAtnTurnDiffAng_s);
+
+    botw::GuestLocal<std::array<be<u32>, 2>> key;
+    (*key)[0] = detail::readGlobal<u32>(0x101c8654u);
+    (*key)[1] = detail::readGlobal<u32>(0x101c8658u);
+    const f32 angle = botw::abi::call<f32>(
+        0x03712f44u, detail::ptrOf(attention::getPlayer(this)->mSub394), 0x1au, key.ptr(), 0u);
+    const bool should_turn =
+        turning ? angle != detail::readGlobal<f32>(0x101c86acu) : std::fabs(angle) > threshold;
+    if (turning != should_turn)
+        attention::getPlayer(this)->mTurning = should_turn;
+    if (should_turn)
+        botw::abi::call<void>(0x02d7edbcu, attention::getPlayer(this));
+    else
+        botw::abi::call<void>(0x02d4b63cu, attention::getPlayer(this),
+                              detail::readGlobal<f32>(0x101c86bcu));
+    attention::updateGroundNormal(this);
+}
+
 void PlayerAtnWait::leave_() {
-    auto* player = reinterpret_cast<AtnWaitPlayerView*>(detail::ptrOf(mActor));
+    auto* player = attention::getPlayer(this);
     botw::GuestLocal<sead::SafeString> target(
         reinterpret_cast<const char*>(detail::globalPtr(0x101c86c0u)));
     const auto* cur = botw::abi::call<const sead::SafeString*>(
@@ -91,6 +124,7 @@ void PlayerAtnWait::leave_() {
 }
 
 BOTW_EXPORT(0x02c6161c, &PlayerAtnWait::enter_);
+BOTW_EXPORT(0x02c61724, &PlayerAtnWait::calc_);
 BOTW_EXPORT(0x02c61bfc, &PlayerAtnWait::leave_);
 BOTW_EXPORT(0x02c61d1c, &PlayerAtnWait::loadParams_);
 BOTW_EXPORT(0x02c62020, &PlayerAtnWait::checkDerivedRuntimeTypeInfo);
