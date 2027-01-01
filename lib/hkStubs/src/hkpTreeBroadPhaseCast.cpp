@@ -239,13 +239,13 @@ void castRayThroughTree(const hkcdTree& tree, Ray* ray, const Bounds& bounds,
     }
 }
 
-/// Initial value of the fraction. All four values of the vector are equal.
+/// Fraction at the end of the cast. This is a component of a vector that is set to one at startup.
 f32 getMaxFraction(u32 component) {
 #if BOTW_GUEST_LAYOUT
     return botw::guest_to_host<hkVector4>(0x105bb120u)->v[component];
 #else
     (void)component;
-    return std::numeric_limits<f32>::max();
+    return 1.0f;
 #endif
 }
 

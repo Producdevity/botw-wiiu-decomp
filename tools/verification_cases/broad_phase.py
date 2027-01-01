@@ -19,7 +19,6 @@ NODES = 0x88010000
 HANDLES = 0x88020000
 STACK = 0x88030000
 METHOD = 0x04009000
-LARGE = 0x7F7FFFEE
 
 
 def floats(*values):
@@ -71,7 +70,7 @@ def memory(trees, slab=4096, end=STACK + 0x4000, first_non_lifo=0):
         (VTABLE + 0x14, words(METHOD)),
         (TLS, words(ROUTER)),
         (ROUTER + 8, words(slab, STACK, end, first_non_lifo)),
-        (0x105BB120, words(*[LARGE] * 4)),
+        (0x105BB120, floats(1, 1, 1, 1)),
         (0x105BB210, floats(0.5, 0.5, 0.5, 0.5)),
         (0x105BAF54, words(HEAP_VTABLE)),
         (HEAP_VTABLE + 0x2C, words(METHOD + 8)),
@@ -97,7 +96,28 @@ def run(entry, registers, state, fractions, blocks=()):
     return scene
 
 
+def shape_cases():
+    """Convex shapes with equal and with different distances."""
+    source = random.Random(11)
+    vertices, direction, result = 0x88001000, 0x88000900, 0x88000940
+    lowest = (0x105BB350, floats(*[-3.0e38] * 4))
+    for groups in (0, 1, 2, 3, 5):
+        for spread in (1, 2, 50):
+            for _ in range(12):
+                values = [float(source.randrange(-spread, spread + 1)) for _ in range(12 * groups)]
+                towards = [float(source.randrange(-2, 3)) for _ in range(3)]
+                yield case(
+                    0x0402C690,
+                    [WORLD, direction, result],
+                    lowest,
+                    (WORLD + 0x40, words(vertices, groups)),
+                    (vertices, floats(*values, *[1.0] * 12)),
+                    (direction, floats(*towards, 0)),
+                )
+
+
 def cases():
+    yield from shape_cases()
     source = random.Random(7)
     rays = [
         ((-20, 0, 0), (20, 0, 0)),
