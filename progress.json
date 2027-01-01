@@ -2,26 +2,26 @@
   "text_bytes": 36994060,
   "catalog_functions": 201784,
   "catalog_bytes": 36246484,
-  "decompiled_functions": 149339,
-  "decompiled_functions_percent": 74.0093,
-  "decompiled_bytes": 15506700,
-  "decompiled_percent": 41.9167,
+  "decompiled_functions": 149609,
+  "decompiled_functions_percent": 74.1431,
+  "decompiled_bytes": 15581784,
+  "decompiled_percent": 42.1197,
   "subsystems": {
     "Game": {
-      "functions": 44783,
-      "bytes": 9223852
+      "functions": 44784,
+      "bytes": 9224720
     },
     "KingSystem": {
-      "functions": 86006,
-      "bytes": 4149660
+      "functions": 86007,
+      "bytes": 4153780
     },
     "sead": {
       "functions": 14549,
       "bytes": 1378460
     },
     "hkStubs": {
-      "functions": 2182,
-      "bytes": 435804
+      "functions": 2449,
+      "bytes": 505272
     },
     "gsys": {
       "functions": 548,
@@ -32,39 +32,39 @@
       "bytes": 109832
     },
     "xlink2": {
-      "functions": 534,
-      "bytes": 94272
+      "functions": 535,
+      "bytes": 94900
     }
   },
   "size_buckets": {
     "<=64 B": {
-      "done_functions": 100947,
+      "done_functions": 100956,
       "total_functions": 117665,
-      "done_bytes": 1210808,
+      "done_bytes": 1211256,
       "total_bytes": 1655840
     },
     "65-255 B": {
-      "done_functions": 34375,
+      "done_functions": 34529,
       "total_functions": 53404,
-      "done_bytes": 4830204,
+      "done_bytes": 4856336,
       "total_bytes": 7456988
     },
     "256-1023 B": {
-      "done_functions": 12087,
+      "done_functions": 12192,
       "total_functions": 24113,
-      "done_bytes": 5248124,
+      "done_bytes": 5290332,
       "total_bytes": 11513016
     },
     "1-4 KB": {
-      "done_functions": 1802,
+      "done_functions": 1803,
       "total_functions": 5869,
-      "done_bytes": 3355744,
+      "done_bytes": 3357920,
       "total_bytes": 10779628
     },
     ">=4 KB": {
-      "done_functions": 128,
+      "done_functions": 129,
       "total_functions": 733,
-      "done_bytes": 861820,
+      "done_bytes": 865940,
       "total_bytes": 4841012
     }
   },
