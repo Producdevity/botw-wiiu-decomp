@@ -41,7 +41,9 @@ GraphicsContext* GraphicsContext::construct(GraphicsContext* storage) {
     storage->mAlphaTest[1] = 0;
     storage->mAlphaTest[0] = 4;
     storage->mTargetChannelMasks = 0xffffffffu;
+#if BOTW_GUEST_LAYOUT
     storage->mBlendColor = botw::global_at<Color4f, 0x1054a51cu>();
+#endif
     storage->mBlendConstantColor = storage->mBlendColor;
     storage->mDepthClipEnabled = 0;
     return storage;

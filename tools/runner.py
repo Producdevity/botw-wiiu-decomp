@@ -13,6 +13,8 @@ def runner_results(proc: subprocess.CompletedProcess) -> list[dict]:
         raise RuntimeError(
             f"invalid diff_runner output (exit {proc.returncode})"
         ) from exc
+    if not isinstance(data, dict):
+        raise RuntimeError(f"invalid diff_runner response (exit {proc.returncode})")
     if not data.get("ok") or not isinstance(data.get("results"), list):
         raise RuntimeError(data.get("error", "missing diff_runner results"))
     results = data["results"]

@@ -154,11 +154,15 @@ struct FrameBufferRect {
     }
 
     void apply(u32 offset) const {
+#if BOTW_GUEST_LAYOUT
         GraphicsDevice* device = botw::global_at<gptr<GraphicsDevice>, 0x1046c92cu>();
         const u32 target = device->vtable[offset / sizeof(u32)];
         botw::abi::call<void>(target, device, static_cast<f32>(position.x),
                               static_cast<f32>(position.y), static_cast<f32>(size.x),
                               static_cast<f32>(size.y));
+#else
+        (void)offset;
+#endif
     }
 };
 

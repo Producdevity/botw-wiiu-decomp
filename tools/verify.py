@@ -131,6 +131,7 @@ def main(argv: list[str] | None = None) -> int:
         filter_addrs.extend(graph.impact(selected, details=True)["callers_to_reverify"])
 
     with tempfile.TemporaryDirectory(prefix="botw-verify-") as temp:
+        args.mutation_trace = args.trace
         if not args.trace:
             trace = Path(temp) / "synthetic.btrc"
             if write_cases(trace, filter_addrs):
@@ -257,8 +258,9 @@ def run_verification(args: argparse.Namespace, cfg: dict, target: dict, guest_bu
                 mcmd.extend(["--file", str(mf)])
             if args.addr:
                 mcmd.extend(["--addr", args.addr[0]])
-            if args.trace:
-                mcmd.extend(["--trace", str(getattr(args, "mutation_trace", args.trace).resolve())])
+            mutation_trace = getattr(args, "mutation_trace", None)
+            if mutation_trace:
+                mcmd.extend(["--trace", str(mutation_trace.resolve())])
             mp = subprocess.run(mcmd, capture_output=True, text=True, check=False)
             if mp.returncode and mp.stderr:
                 print(mp.stderr.strip(), file=sys.stderr)

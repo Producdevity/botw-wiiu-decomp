@@ -14,7 +14,7 @@
 
 ## Local batches
 
-`verify.py --changed BASE` includes untracked source files. Use repeated `--addr` or `--file` options for batches. Add `--callers` to recheck exported direct callers. Mutation testing applies to the selected files only.
+`verify.py --changed BASE` includes untracked source files. Use repeated `--addr` or `--file` options for differential batches; `--mutate` rejects repeated `--addr`, so select mutation batches with `--file` or `--changed`. Add `--callers` to recheck exported direct callers. Mutation testing applies to the selected files only.
 
 `tools/verification_cases/` adds synthetic cases for allocation, resources, Player and UI before fuzzing. The requested fuzz count stays unchanged. An explicit `--trace` replaces the synthetic cases. Mutation builds link referenced guest objects from `botw_mutation_deps` and check only the selected exports.
 

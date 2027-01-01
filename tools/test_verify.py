@@ -31,6 +31,19 @@ print(json.dumps({"ok": True, "results": [{"shard":sys.argv[-1]}]}))""",
         ]
         self.assertEqual(run_shards(command, 2), [{"shard": "0/2"}, {"shard": "1/2"}])
 
+    def test_partial_shard_failure_raises(self):
+        command = [
+            sys.executable,
+            "-c",
+            """import json, sys
+if sys.argv[-1] == "1/2":
+    sys.stderr.write("shard failed\\n")
+    sys.exit(2)
+print(json.dumps({"ok": True, "results": [{"passed": True}]}))""",
+        ]
+        with self.assertRaises(RuntimeError):
+            run_shards(command, 2)
+
     def test_timeout_is_an_error(self):
         with self.assertRaisesRegex(RuntimeError, "timed out"):
             run_shards(

@@ -40,7 +40,7 @@ def cases(linked=True):
         TraceMemPatch(0x8800B000, b"Weapon\0"),
         patch(0x10470628, 0x8800C000),
     ]
-    for first, second, hit in [(0, 0, 0), (1, 0, 0), (1, 1, 0), (1, 1, 1)]:
+    for first, second, hit in [(0, 0, 0), (0, 1, 0), (1, 0, 0), (1, 1, 1)]:
         calls = []
         if not linked:
             calls.append(TraceCallMock(0x02D82148, 0))
@@ -60,7 +60,7 @@ def cases(linked=True):
             if not linked:
                 calls.append(TraceCallMock(0x0378DCA0))
             calls.append(TraceCallMock(0x02D71FE8, first))
-            if first:
+            if not first:
                 calls.append(TraceCallMock(0x03292A28, second))
             if linked:
                 calls.extend([TraceCallMock(kind, 0), TraceCallMock(kind, 0)])

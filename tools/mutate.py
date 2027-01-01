@@ -22,7 +22,7 @@ MUTATION_RULES: list[tuple[str, str, str]] = [
     ("flip_eq", r"==", "!="),
     ("flip_ne", r"!=", "=="),
     ("flip_lt", r"(?<!<)<(?![<=])", "<="),
-    ("flip_gt", r"(?<![>\-])>(?![>=])", ">="),
+    ("flip_gt", r"(?<!>)(?:(?<=--)|(?<!-))>(?![>=])", ">="),
     ("flip_le", r"<=", "<"),
     ("flip_ge", r">=", ">"),
     ("flip_plus", r"(?<!\+)\+(?![+=])", "-"),
@@ -43,12 +43,52 @@ _TEMPLATE_ARGS = re.compile(r"(?<=[a-zA-Z0-9_])<[^<>;{}]*>")
 _NON_CODE = re.compile(r"""//.*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""")
 
 
-def operator_candidates(line: str) -> str:
+def strip_block_comments(line: str, in_block_comment: bool) -> tuple[str, bool]:
+    out: list[str] = []
+    i = 0
+    n = len(line)
+    while i < n:
+        if in_block_comment:
+            end = line.find("*/", i)
+            if end == -1:
+                out.append(" " * (n - i))
+                return "".join(out), True
+            out.append(" " * (end + 2 - i))
+            i = end + 2
+            in_block_comment = False
+            continue
+        if line[i] in ('"', "'"):
+            quote = line[i]
+            j = i + 1
+            while j < n and line[j] != quote:
+                j += 2 if line[j] == "\\" else 1
+            j = min(j + 1, n)
+            out.append(line[i:j])
+            i = j
+            continue
+        if line.startswith("//", i):
+            out.append(line[i:])
+            return "".join(out), False
+        if line.startswith("/*", i):
+            end = line.find("*/", i + 2)
+            if end == -1:
+                out.append(" " * (n - i))
+                return "".join(out), True
+            out.append(" " * (end + 2 - i))
+            i = end + 2
+            continue
+        out.append(line[i])
+        i += 1
+    return "".join(out), False
+
+
+def operator_candidates(line: str, in_block_comment: bool = False) -> str:
     """Mask non-operators while preserving source offsets, including nested template closers."""
     def mask(match: re.Match) -> str:
         return " " * len(match.group())
 
-    code = _NON_CODE.sub(mask, line)
+    cleaned, _ = strip_block_comments(line, in_block_comment)
+    code = _NON_CODE.sub(mask, cleaned)
     while True:
         code, count = _TEMPLATE_ARGS.subn(mask, code)
         if not count:
@@ -63,37 +103,47 @@ def candidate_mutants(source: str, max_mutants: int) -> list[tuple[str, int, str
     pp_stack: list[bool | None] = []
     in_export = False
     in_template = False
+    in_block_comment = False
     for idx, line in enumerate(lines):
-        stripped = line.strip()
+        cleaned_line, next_block_comment = strip_block_comments(line, in_block_comment)
+        stripped = cleaned_line.strip()
         if stripped.startswith("#if"):
             guard = re.fullmatch(r"#if\s+(!?)\s*BOTW_(GUEST|NATIVE)_LAYOUT", stripped.split("//")[0].strip())
             active = (guard[2] == "GUEST") != bool(guard[1]) if guard else None
             pp_stack.append(active)
+            in_block_comment = next_block_comment
             continue
         if stripped.startswith("#elif") and pp_stack:
             pp_stack[-1] = None
+            in_block_comment = next_block_comment
             continue
         if stripped.startswith("#else") and pp_stack:
             if pp_stack[-1] is not None:
                 pp_stack[-1] = not pp_stack[-1]
+            in_block_comment = next_block_comment
             continue
         if stripped.startswith("#endif") and pp_stack:
             pp_stack.pop()
+            in_block_comment = next_block_comment
             continue
         if False in pp_stack:
+            in_block_comment = next_block_comment
             continue
         if in_export or stripped.startswith("BOTW_EXPORT"):
             in_export = ";" not in stripped
+            in_block_comment = next_block_comment
             continue
         if in_template or stripped.startswith(("template ", "template<")):
             in_template = ">" not in stripped
-            in_body += line.count("{") - line.count("}")
+            in_body += cleaned_line.count("{") - cleaned_line.count("}")
+            in_block_comment = next_block_comment
             continue
         if stripped.startswith(("#", "//", "/*", "*", "BOTW_EXPORT", "BOTW_CHECK", "constexpr")):
-            in_body += line.count("{") - line.count("}")
+            in_body += cleaned_line.count("{") - cleaned_line.count("}")
+            in_block_comment = next_block_comment
             continue
         if in_body > 0 and stripped and not stripped.startswith(("namespace", "class", "struct", "public:", "private:", "protected:")):
-            code = operator_candidates(line)
+            code = operator_candidates(line, in_block_comment)
             for mname, pat, repl in MUTATION_RULES:
                 m = re.search(pat, code)
                 if not m:
@@ -102,7 +152,8 @@ def candidate_mutants(source: str, max_mutants: int) -> list[tuple[str, int, str
                 if mutated_line != line:
                     mutants.append((mname, idx, mutated_line))
                     break  # At most 1 mutant per source line to spread coverage evenly.
-        in_body += line.count("{") - line.count("}")
+        in_body += cleaned_line.count("{") - cleaned_line.count("}")
+        in_block_comment = next_block_comment
     if max_mutants <= 0:
         return []
     if len(mutants) > max_mutants:
