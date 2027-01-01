@@ -673,6 +673,8 @@ void test_ppc_lswi_stswi_mftb_tw() {
                    s.r[4] = 0u;
                });
     CHECK(mocked_res.ok && mocked_res.calls.size() == 1u, "mftb was not reported as a call");
+    static_assert(PPCVM::READ_TIME_BASE_TARGET == botw::abi::kReadTimeBaseTarget,
+                  "the oracle and candidates must use the same target");
     CHECK(time_target == PPCVM::READ_TIME_BASE_TARGET, "mftb call target mismatch");
     CHECK(mocked_st.r[7] == 0x1234u, "mftb must return the mocked time");
     CHECK(mocked_st.r[3] == GuestArena::HEAP_BASE && mocked_st.r[4] == GuestArena::HEAP_BASE + 16u,
