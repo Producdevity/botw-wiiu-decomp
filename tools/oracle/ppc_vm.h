@@ -8,6 +8,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "botw/abi.h"
 #include "guest_arena.h"
 
 namespace botw::oracle {
@@ -74,7 +75,7 @@ class PPCVM {
   public:
     static constexpr uint32_t RETURN_SENTINEL = 0xFFFFFFFCu;
     // Reads of the time base are reported as calls of this address. See botw::abi::read_time_base.
-    static constexpr uint32_t READ_TIME_BASE_TARGET = 0xFFFFFF00u;
+    static constexpr uint32_t READ_TIME_BASE_TARGET = botw::abi::kReadTimeBaseTarget;
 
     VMResult run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t span_end,
                  const CallInterceptor& on_call, CoverageTracker* cov = nullptr,

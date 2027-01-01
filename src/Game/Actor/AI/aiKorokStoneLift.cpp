@@ -87,7 +87,8 @@ f32 readVfrDeltaTime() {
 #if BOTW_GUEST_LAYOUT
     const u32 slot = static_cast<u32>(*botw::guest_to_host<be<u32>>(0x1054aba0u + core * 4u));
 #else
-    const u32 slot = core;
+    const u32 slot =
+        (core < 3u) ? static_cast<u32>(botw::global_at<be<u32>[3], 0x1054aba0u>()[core]) : 0u;
 #endif
     const u32 offset = 0xc0u + (slot < 3u ? slot * 4u : 0u);
     const void* dt_ptr = rawPtr(fieldAt<gptr<void>>(vfr_mgr, offset));
@@ -160,21 +161,7 @@ void KorokStoneLift::enter_(ksys::act::ai::InlineParamPack* params) {
         copyVec3Words(mOffsetPos, entry_pos);
 
         botw::GuestLocal<std::array<be<u32>, 12>> mtx_buf{};
-        const auto pair_c = botw::global_at<std::array<be<u32>, 2>, 0x10118eccu>();
-        const auto pair_a = botw::global_at<std::array<be<u32>, 2>, 0x10118ec4u>();
-        const auto pair_d = botw::global_at<std::array<be<u32>, 2>, 0x10118ed4u>();
-        (*mtx_buf)[0] = pair_c[0];
-        (*mtx_buf)[1] = pair_c[1];
-        (*mtx_buf)[2] = pair_a[0];
-        (*mtx_buf)[3] = pair_a[1];
-        (*mtx_buf)[4] = pair_d[0];
-        (*mtx_buf)[5] = pair_d[1];
-        (*mtx_buf)[6] = pair_a[0];
-        (*mtx_buf)[7] = pair_a[1];
-        (*mtx_buf)[8] = pair_a[0];
-        (*mtx_buf)[9] = pair_a[1];
-        (*mtx_buf)[10] = pair_c[0];
-        (*mtx_buf)[11] = pair_c[1];
+        initIdentityMtx(*mtx_buf);
 
         botw::abi::call<void>(0x031380f0u, rot_vec.ptr(), entry);
         botw::abi::call<void>(0x020225b4u, mtx_buf.ptr(), rot_vec.ptr());

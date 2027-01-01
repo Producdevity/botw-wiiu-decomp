@@ -24,7 +24,18 @@ class IParameterIO : public IParameterList {
         botw::abi::call<void>(kIParameterIOCtor, this, &name, version);
 #else
         (void)name;
-        (void)version;
+        mpChildObjHead = nullptr;
+        mpChildObjTail = nullptr;
+        mpChildListHead = nullptr;
+        mpChildListTail = nullptr;
+        mNameHash = 0u;
+        mNext = nullptr;
+        mParent = nullptr;
+        mName = nullptr;
+        mVersion = version;
+        mDelegate = nullptr;
+        mResFileSize = 0u;
+        mFlags = 0u;
 #endif
     }
 

@@ -224,7 +224,7 @@ def as_parse_cases():
             mem_patches=base_patches(),
             calls=[
                 TraceCallMock(ret_r3=1),
-                TraceCallMock(target=0x030A7E80, ret_r3=100),
+                TraceCallMock(target=0x03625228, ret_r3=100),
                 TraceCallMock(target=0x03624108, ret_r3=0),
             ],
         )

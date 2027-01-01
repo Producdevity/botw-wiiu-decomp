@@ -36,6 +36,7 @@ def cases():
 
     base_patches = [
         _cstr(empty_str, b""),
+        words(0x1046F608, empty_str),
         words(0x10549FEC, empty_str, SAFESTRING_VTABLE),
         *(_cstr(addr, text) for addr, text in rot_names),
         *(_cstr(addr, text) for addr, text in rot_labels),

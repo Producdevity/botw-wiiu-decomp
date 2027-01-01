@@ -59,9 +59,9 @@ template <u32 Stride> u8* safeArrayAt4(u8* base, u32 idx) {
 #if BOTW_GUEST_LAYOUT
     botw::GuestLocal<sead::SafeString> meta(sead::SafeString::fromGuestAddr(0x102c46e7u));
     param->initializeListNode(*name, *label, *meta, obj);
-    param->mValue.x = static_cast<f32>(static_cast<f64>(static_cast<f32>(val->x)));
-    param->mValue.y = static_cast<f32>(static_cast<f64>(static_cast<f32>(val->y)));
-    param->mValue.z = static_cast<f32>(static_cast<f64>(static_cast<f32>(val->z)));
+    param->mValue.x = val->x;
+    param->mValue.y = val->y;
+    param->mValue.z = val->z;
 #else
     (void)name;
     (void)label;
