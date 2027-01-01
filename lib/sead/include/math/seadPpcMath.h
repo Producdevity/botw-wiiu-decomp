@@ -20,6 +20,13 @@ inline f32 nmsub(f32 a, f32 b, f32 c) {
         -std::fma(static_cast<f64>(a), static_cast<f64>(b), -static_cast<f64>(c)));
 }
 
+/// Single step of the Newton-Raphson method that compilers add to ps_res. The instruction itself is
+/// only an estimate on the console, which is replaced by the rounded quotient here.
+inline f32 reciprocal(f32 value) {
+    const f32 estimate = static_cast<f32>(1.0 / static_cast<f64>(value));
+    return madd(nmsub(estimate, value, 1.0f), estimate, estimate);
+}
+
 /// The second value is selected for negative numbers and NaN.
 inline f32 select(f32 condition, f32 a, f32 b) { return condition >= 0.0f ? a : b; }
 

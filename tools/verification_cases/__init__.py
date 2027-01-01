@@ -10,6 +10,7 @@ from trace_io import save_trace
 from . import (
     actor_param,
     array_runtime,
+    broad_phase,
     byml,
     byml_callers,
     flags,
@@ -51,6 +52,7 @@ def write_cases(path: Path, addresses: list[str], *, linked: bool = True) -> boo
             szs.cases(),
             placement.cases(),
             terrain.cases(),
+            broad_phase.cases(),
             ui.ui_cases(linked),
             ui.update_cases(),
             ui.accessor_cases(),
