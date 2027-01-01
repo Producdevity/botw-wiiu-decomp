@@ -366,8 +366,10 @@ void build_inputs(const ParsedSig& sig, uint32_t iter, SplitMix64& rng, BotwCall
         } else if (t == "i64" || t == "u64") {
             if (gi & 1)
                 ++gi;
-            put_word((iter < 18) ? EDGE_INTS[iter] : rng.u32());
-            put_word(rng.u32());
+            const uint32_t high = (iter < 18) ? EDGE_INTS[iter] : rng.u32();
+            const uint32_t low = rng.u32();
+            put_word((int_range == IntRange::Full) ? high : 0u);
+            put_word(reduce_int(low, int_range));
         } else {
             uint32_t v;
             if (iter < 18) {
