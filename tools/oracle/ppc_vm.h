@@ -73,6 +73,8 @@ using CallInterceptor = std::function<void(uint32_t target, bool is_tail, PPCSta
 class PPCVM {
   public:
     static constexpr uint32_t RETURN_SENTINEL = 0xFFFFFFFCu;
+    // Reads of the time base are reported as calls of this address. See botw::abi::read_time_base.
+    static constexpr uint32_t READ_TIME_BASE_TARGET = 0xFFFFFF00u;
 
     VMResult run(GuestArena& arena, PPCState& st, uint32_t entry, uint32_t span_end,
                  const CallInterceptor& on_call, CoverageTracker* cov = nullptr,

@@ -658,6 +658,26 @@ void test_ppc_lswi_stswi_mftb_tw() {
         CHECK(a.r8(GuestArena::HEAP_BASE + 16u + i) == payload[i], "stswi byte mismatch");
     }
 
+    // With a call handler, the time comes from a mocked call that leaves other registers alone.
+    a.begin_iteration(seed, sizeof(seed), nullptr, 0);
+    PPCState mocked_st{};
+    mocked_st.r[1] = GuestArena::STACK_INIT_SP;
+    mocked_st.r[3] = GuestArena::HEAP_BASE;
+    mocked_st.r[4] = GuestArena::HEAP_BASE + 16u;
+    uint32_t time_target = 0;
+    VMResult mocked_res =
+        vm.run(a, mocked_st, 0x02006000u, 0x02006000u + static_cast<uint32_t>(code.size()),
+               [&](uint32_t target, bool /*is_tail*/, PPCState& s) {
+                   time_target = target;
+                   s.r[3] = 0x1234u;
+                   s.r[4] = 0u;
+               });
+    CHECK(mocked_res.ok && mocked_res.calls.size() == 1u, "mftb was not reported as a call");
+    CHECK(time_target == PPCVM::READ_TIME_BASE_TARGET, "mftb call target mismatch");
+    CHECK(mocked_st.r[7] == 0x1234u, "mftb must return the mocked time");
+    CHECK(mocked_st.r[3] == GuestArena::HEAP_BASE && mocked_st.r[4] == GuestArena::HEAP_BASE + 16u,
+          "mftb changed other registers");
+
     // Re-run with r3 == r4 so tw traps cleanly.
     a.begin_iteration(seed, sizeof(seed), nullptr, 0);
     PPCState trap_st{};
