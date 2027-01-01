@@ -7,7 +7,6 @@ namespace sead {
 
 namespace {
 constexpr u32 kOperatorNew = 0x0308e578u;
-constexpr u32 kDetachSubTree = 0x0308ed3cu;
 } // namespace
 
 void TreeNode::clearLinks() {
@@ -58,7 +57,11 @@ void TreeNode::clearChildLinksRecursively_() {
     while (node != nullptr) {
         TreeNode* cur = node;
         node = node->mNext;
+#if BOTW_GUEST_LAYOUT
+        botw::abi::call<void>(0x0308edccu, cur);
+#else
         cur->clearChildLinksRecursively_();
+#endif
         cur->clearLinks();
     }
 }
@@ -70,11 +73,7 @@ void TreeNode::detachAll() {
 }
 
 void TreeNode::pushBackSibling(TreeNode* node) {
-#if BOTW_GUEST_LAYOUT
-    botw::abi::call<void>(kDetachSubTree, node);
-#else
     node->detachSubTree();
-#endif
 
     TreeNode* target = this;
     TreeNode* parent = mParent;
@@ -92,11 +91,7 @@ void TreeNode::pushBackSibling(TreeNode* node) {
 }
 
 void TreeNode::pushBackChild(TreeNode* node) {
-#if BOTW_GUEST_LAYOUT
-    botw::abi::call<void>(kDetachSubTree, node);
-#else
     node->detachSubTree();
-#endif
 
     TreeNode* first = mChild;
     if (first != nullptr) {
@@ -113,11 +108,7 @@ void TreeNode::pushBackChild(TreeNode* node) {
 }
 
 void TreeNode::pushFrontChild(TreeNode* node) {
-#if BOTW_GUEST_LAYOUT
-    botw::abi::call<void>(kDetachSubTree, node);
-#else
     node->detachSubTree();
-#endif
 
     TreeNode* first = mChild;
     if (first != nullptr) {
@@ -133,6 +124,11 @@ void TreeNode::pushFrontChild(TreeNode* node) {
     }
 }
 
+BOTW_EXPORT(0x0308ecec, &TreeNode::clearLinks);
 BOTW_EXPORT(0x0308ed04, &TreeNode::construct);
+BOTW_EXPORT(0x0308ed3c, &TreeNode::detachSubTree);
+BOTW_EXPORT(0x0308edcc, &TreeNode::clearChildLinksRecursively_);
+BOTW_EXPORT(0x0308eee4, &TreeNode::pushBackChild);
+BOTW_EXPORT(0x0308ef50, &TreeNode::pushFrontChild);
 
 } // namespace sead

@@ -11,13 +11,6 @@ namespace {
 [[maybe_unused]] inline void writeU16(u8* p, u16 v) { *reinterpret_cast<be<u16>*>(p) = v; }
 [[maybe_unused]] inline void writeU8(u8* p, u8 v) { *p = v; }
 
-[[maybe_unused]] void leafFn_0308ecec(u8* a0) {
-    writeU32(a0 + 12u, 0x00000000u);
-    writeU32(a0, 0x00000000u);
-    writeU32(a0 + 8u, 0x00000000u);
-    writeU32(a0 + 4u, 0x00000000u);
-}
-
 [[maybe_unused]] u32 leafFn_03097e28(u32 a0, u8* a1) {
     const u32 v0 = readU32(a1);
     const u32 v1 = (v0 ^ a0);
@@ -551,7 +544,6 @@ namespace {
 
 } // namespace
 
-BOTW_EXPORT(0x0308ecec, &leafFn_0308ecec);
 BOTW_EXPORT(0x03097e28, &leafFn_03097e28);
 BOTW_EXPORT(0x030a58b4, &leafFn_030a58b4);
 BOTW_EXPORT(0x030a5900, &leafFn_030a5900);

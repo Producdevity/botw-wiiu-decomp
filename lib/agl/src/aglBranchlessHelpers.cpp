@@ -1,6 +1,7 @@
 // Verified against Wii U v208.
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
+#include "gfx/seadViewport.h"
 
 namespace {
 
@@ -211,21 +212,20 @@ namespace {
     return c2;
 }
 
-[[maybe_unused]] u32 branchlessFn_03aea874(u8* a0, u32 a1) {
-    [[maybe_unused]] const u32 v0 = readU32(a0 + 12u);
-#if BOTW_GUEST_LAYOUT
-    [[maybe_unused]] const u32 c1 = botw::abi::call<u32>(0x030c078cu, v0);
-#else
-    [[maybe_unused]] const u32 c1 = 0u;
-#endif
-    [[maybe_unused]] const u32 v2 = readU32(a0 + 32u);
-    [[maybe_unused]] const u32 v3 = readU32(a0 + 12u);
-#if BOTW_GUEST_LAYOUT
-    [[maybe_unused]] const u32 c4 = botw::abi::call<u32>(0x030c44ccu, v2, a1, readU32(a0 + 0x0cu));
-#else
-    [[maybe_unused]] const u32 c4 = 0u;
-#endif
-    return c4;
+struct RenderView {
+    BOTW_PAD(0x00, 0x0c);
+    gptr<sead::LogicalFrameBuffer> frameBuffer;
+    BOTW_PAD(0x10, 0x10);
+    gptr<const sead::Viewport> viewport;
+};
+BOTW_CHECK_SIZE(RenderView, 0x24);
+BOTW_CHECK_OFFSET(RenderView, frameBuffer, 0x0c);
+BOTW_CHECK_OFFSET(RenderView, viewport, 0x20);
+
+[[maybe_unused]] void applyRenderView(const RenderView* view, sead::DrawContext* context) {
+    auto* frameBuffer = static_cast<sead::LogicalFrameBuffer*>(view->frameBuffer);
+    botw::abi::call<void>(0x030c078cu, frameBuffer, context);
+    view->viewport->apply(context, *view->frameBuffer);
 }
 
 [[maybe_unused]] u32 branchlessFn_03b22540(u32 a0) {
@@ -429,7 +429,7 @@ BOTW_EXPORT(0x03a80500, &branchlessFn_03a80500);
 BOTW_EXPORT(0x03a9b1fc, &branchlessFn_03a9b1fc);
 BOTW_EXPORT(0x03aa3664, &branchlessFn_03aa3664);
 BOTW_EXPORT(0x03ad5dd8, &branchlessFn_03ad5dd8);
-BOTW_EXPORT(0x03aea874, &branchlessFn_03aea874);
+BOTW_EXPORT(0x03aea874, &applyRenderView);
 BOTW_EXPORT(0x03b22540, &branchlessFn_03b22540);
 BOTW_EXPORT(0x03b492fc, &branchlessFn_03b492fc);
 BOTW_EXPORT(0x03b4aac4, &branchlessFn_03b4aac4);

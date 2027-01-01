@@ -1,6 +1,7 @@
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
 #include "botw/globals.h"
+#include "gfx/seadGraphicsContext.h"
 
 #include <array>
 #include <cstdint>
@@ -336,17 +337,17 @@ void loadActorModel03274af0(u8* heap) {
     callVoid(0x037e5be8u, r1 + 0x08u, 0u);
 }
 
-void drawDebugBox035705b0(u8* owner, u8* drawCtx, u8* paramA, u8* paramB) {
+void drawDebugBox035705b0(u8* owner, sead::DrawContext* drawCtx, u8* paramA, u8* paramB) {
     if (readU32(owner + 0x288u) == 0u) {
         return;
     }
 
     if (readU8(owner + 0x28cu) != 0u) {
-        botw::GuestLocal<std::array<be<u32>, 2>> depthState{};
-        callVoid(0x030c0928u, depthState.ptr());
-        (*depthState)[0] = (static_cast<u32>((*depthState)[0]) & 0xfffffffeu) | 2u;
-        (*depthState)[1] = static_cast<u32>((*depthState)[1]) | 6u;
-        callVoid(0x030c0a80u, depthState.ptr(), drawCtx);
+        botw::GuestLocal<sead::GraphicsContext> graphics;
+        sead::GraphicsContext::construct(graphics.ptr());
+        graphics->mPolygonControl = (graphics->mPolygonControl & ~1u) | 2u;
+        graphics->mDepthStencilControl = graphics->mDepthStencilControl | 6u;
+        graphics->apply(drawCtx);
     }
 
     botw::GuestLocal<std::array<u8, 20>> drawer{};

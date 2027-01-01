@@ -6,6 +6,7 @@
 namespace sead {
 
 class Camera;
+class DrawContext;
 class Projection;
 struct LogicalFrameBuffer {
     Vector2f mVirtualSize;
@@ -24,6 +25,13 @@ class Viewport : public BoundBox2f {
     static constexpr u32 kProjUnprojectVec3 = 0x030c11acu;
     static constexpr u32 kProjUnprojectRay = 0x030c11f8u;
 
+    static Viewport* construct(Viewport* storage);
+    static Viewport* constructWithSize(Viewport* storage, f32 x, f32 y, f32 width, f32 height);
+    void setToFrameBuffer(const LogicalFrameBuffer& fb);
+    void apply(DrawContext* context, const LogicalFrameBuffer& fb) const;
+    void applyViewport(DrawContext* context, const LogicalFrameBuffer& fb) const;
+    void applyScissor(DrawContext* context, const LogicalFrameBuffer& fb) const;
+    void getOnFrameBufferPos(Vector2f* dst, const LogicalFrameBuffer& fb) const;
     void getOnFrameBufferSize(Vector2f* dst, const LogicalFrameBuffer& fb) const;
     void project(Vector2f* out, const Vector3f& pos) const;
     void project(Vector2f* out, const Vector2f& pos) const;
