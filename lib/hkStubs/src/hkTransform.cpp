@@ -3,40 +3,12 @@
 
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
+#include "hkTransform.h"
 #include "math/seadPpcMath.h"
-
-namespace {
 
 using sead::ppc::madd;
 
-/// Vectors are processed in pairs, so the unused fourth component is calculated as well.
-struct hkVector4 {
-    be<f32> v[4];
-};
-BOTW_CHECK_SIZE(hkVector4, 0x10);
-
-struct hkQuaternion {
-    be<f32> x;
-    be<f32> y;
-    be<f32> z;
-    be<f32> w;
-};
-
-/// The columns of the matrix.
-struct hkRotation {
-    void set(const hkQuaternion* quaternion);
-
-    hkVector4 mColumns[3];
-};
-BOTW_CHECK_SIZE(hkRotation, 0x30);
-
-struct hkTransform {
-    void setInverse(const hkTransform* transform);
-
-    hkRotation mRotation;
-    hkVector4 mTranslation;
-};
-BOTW_CHECK_SIZE(hkTransform, 0x40);
+// Vectors are processed in pairs, so the unused fourth component is calculated as well.
 
 void hkRotation::set(const hkQuaternion* quaternion) {
     const f32 x = quaternion->x;
@@ -94,6 +66,13 @@ void hkTransform::setInverse(const hkTransform* transform) {
         mTranslation.v[i] = madd(columns[2].v[i], z, madd(columns[1].v[i], y, columns[0].v[i] * x));
     }
 }
+
+void hkQsTransform::copyToTransform(hkTransform* transform) const {
+    transform->mRotation.set(&mRotation);
+    transform->mTranslation = mTranslation;
+}
+
+namespace {
 
 struct hkAabb {
     hkVector4 mMin;
@@ -206,6 +185,7 @@ void hkpConvexVerticesShape::getSupportingVertex(const hkVector4* direction,
 
 } // namespace
 
+BOTW_EXPORT(0x03f9522c, &hkQsTransform::copyToTransform);
 BOTW_EXPORT(0x03f988ac, &hkRotation::set);
 BOTW_EXPORT(0x03f9f688, &hkTransform::setInverse);
 BOTW_EXPORT(0x0402c690, &hkpConvexVerticesShape::getSupportingVertex);

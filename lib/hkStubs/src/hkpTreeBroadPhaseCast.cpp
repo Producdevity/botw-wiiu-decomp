@@ -1,20 +1,12 @@
 // Ray and box casts against the trees of Havok's broad phase. Names follow Havok's conventions, but
 // are inferred from how the members are used.
-#include <cmath>
-#include <limits>
-
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
-#include "botw/globals.h"
 #include "hkLifoMemory.h"
-#include "math/seadPpcMath.h"
+#include "hkLocalStack.h"
+#include "hkcdRay.h"
 
 namespace {
-
-struct hkVector4 {
-    be<f32> v[4];
-};
-BOTW_CHECK_SIZE(hkVector4, 0x10);
 
 /// Node of a bounding volume tree. Leaves have no second child, and a value instead of the first.
 struct hkcdTreeNode {
@@ -80,137 +72,25 @@ struct hkpBroadPhaseCastCollector {
     gptr<const u8> mVtable;
 };
 
-/// hkArray<hkUint16> that starts with 64 elements of temporary memory.
-class NodeStack {
-  public:
-    explicit NodeStack(const hkLifoAllocator::ThreadLocal& lifo) : mLifo(lifo) {
-        mBlock = mLifo->allocate(cBlockSize);
-        mArray->mData = reinterpret_cast<be<u16>*>(mBlock);
-        mArray->mSize = 0;
-        mArray->mCapacityAndFlags = cIsNotOwned | cNumLocal;
-    }
-
-    ~NodeStack() {
-        constexpr u32 cDeallocateVtableOffset = 0x2c;
-        mLifo->free(mBlock, cBlockSize);
-        const u32 capacity = mArray->mCapacityAndFlags;
-        if ((capacity & cIsNotOwned) != 0)
-            return;
-        const u32 vtable = botw::global_at<be<u32>, cHeapAllocatorAddr>();
-        botw::abi::call<void>(readWord(vtable + cDeallocateVtableOffset), cHeapAllocatorAddr,
-                              static_cast<be<u16>*>(mArray->mData), (capacity * 2u) & 0x7ffffffeu);
-    }
-
-    NodeStack(const NodeStack&) = delete;
-    NodeStack& operator=(const NodeStack&) = delete;
-
-    bool isEmpty() const { return mArray->mSize <= 0; }
-
-    void push(u16 node) {
-        constexpr u32 cReserveMoreAddr = 0x03f76650u;
-        constexpr u32 cCapacityMask = 0x3fffffff;
-        if (static_cast<u32>(static_cast<s32>(mArray->mSize)) ==
-            (mArray->mCapacityAndFlags & cCapacityMask)) {
-            botw::abi::call<void>(cReserveMoreAddr, cHeapAllocatorAddr, mArray.ptr(),
-                                  static_cast<u32>(sizeof(u16)));
-        }
-        const s32 index = mArray->mSize;
-        mArray->mSize = index + 1;
-        mArray->mData[index] = node;
-    }
-
-    u16 pop() {
-        mArray->mSize -= 1;
-        return mArray->mData[mArray->mSize];
-    }
-
-  private:
-    static constexpr u32 cHeapAllocatorAddr = 0x105baf54u;
-    static constexpr u32 cIsNotOwned = 0x80000000u;
-    static constexpr u32 cNumLocal = 64;
-    static constexpr u32 cBlockSize = 128;
-
-    struct Array {
-        gptr<be<u16>> mData;
-        be<s32> mSize;
-        be<u32> mCapacityAndFlags;
-    };
-
-    static u32 readWord(u32 address) {
-#if BOTW_GUEST_LAYOUT
-        return *botw::guest_to_host<be<u32>>(address);
-#else
-        (void)address;
-        return 0;
-#endif
-    }
-
-    const hkLifoAllocator::ThreadLocal& mLifo;
-    u8* mBlock;
-    mutable botw::GuestLocal<Array> mArray;
-};
-
-struct Ray {
-    void setDirection(u32 axis, f32 value) {
-        constexpr f32 cMinDirection = std::numeric_limits<f32>::min();
-        constexpr f32 cHugeValue = 3.402820018375656e+38f;
-        const f32 direction = value == 0.0f ? 0.0f : value;
-        mInverse[axis] = std::fabs(direction) - cMinDirection >= 0.0f
-                             ? sead::ppc::reciprocal(direction)
-                             : cHugeValue;
-    }
-
-    /// Returns whether the ray enters the box before mMaxFraction, and where.
-    template <typename Bounds>
-    bool intersect(const hkcdTreeNode& node, const Bounds& bounds, f32* entry) const {
-        using sead::ppc::select;
-        f32 near = 0.0f;
-        f32 far = mMaxFraction;
-        for (u32 axis = 0; axis < 3; ++axis) {
-            const f32 a = (bounds.min(node, axis) - mOrigin[axis]) * mInverse[axis];
-            const f32 b = (bounds.max(node, axis) - mOrigin[axis]) * mInverse[axis];
-            const f32 first = a > b ? b : a;
-            const f32 last = a > b ? a : b;
-            near = axis == 0 ? select(first, first, near) : select(first - near, first, near);
-            far = select(last - far, far, last);
-        }
-        *entry = near;
-        return !(near > far);
-    }
-
-    f32 mOrigin[3];
-    f32 mInverse[3];
-    f32 mMaxFraction;
-};
-
-/// Bounds for rays.
-struct NodeBounds {
-    static f32 min(const hkcdTreeNode& node, u32 axis) { return node.min(axis); }
-    static f32 max(const hkcdTreeNode& node, u32 axis) { return node.max(axis); }
-};
-
 /// A box is cast like a ray, against nodes that are larger by half of its size.
-struct ExpandedNodeBounds {
-    f32 min(const hkcdTreeNode& node, u32 axis) const {
-        return node.min(axis) - mHalfExtents[axis];
-    }
-    f32 max(const hkcdTreeNode& node, u32 axis) const {
-        return node.max(axis) + mHalfExtents[axis];
-    }
+struct ExpandedNodeBox {
+    f32 min(u32 axis) const { return mNode.min(axis) - mHalfExtents[axis]; }
+    f32 max(u32 axis) const { return mNode.max(axis) + mHalfExtents[axis]; }
 
-    f32 mHalfExtents[3];
+    const hkcdTreeNode& mNode;
+    const f32* mHalfExtents;
 };
 
 /// Visits the leaves that the ray hits. Nearer children are visited first.
-template <typename Bounds, typename Visitor>
-void castRayThroughTree(const hkcdTree& tree, Ray* ray, const Bounds& bounds,
+template <typename GetBox, typename Visitor>
+void castRayThroughTree(const hkcdTree& tree, hkcdRay* ray, const GetBox& getBox,
                         const hkLifoAllocator::ThreadLocal& lifo, const Visitor& visitLeaf) {
-    NodeStack stack(lifo);
+    hkLocalStack<be<u16>> stack(lifo);
     if (tree.mRoot == 0)
         return;
     const hkcdTreeNode* node = tree.getNode(tree.mRoot);
     f32 entry;
-    if (!ray->intersect(*node, bounds, &entry))
+    if (!ray->intersect(getBox(*node), &entry))
         return;
 
     while (true) {
@@ -218,11 +98,11 @@ void castRayThroughTree(const hkcdTree& tree, Ray* ray, const Bounds& bounds,
             const u16 children[2] = {node->mChildren[1], node->mChildren[0]};
             const hkcdTreeNode* nodes[2] = {tree.getNode(children[0]), tree.getNode(children[1])};
             f32 entries[2];
-            const bool is_hit[2] = {ray->intersect(*nodes[0], bounds, &entries[0]),
-                                    ray->intersect(*nodes[1], bounds, &entries[1])};
+            const bool is_hit[2] = {ray->intersect(getBox(*nodes[0]), &entries[0]),
+                                    ray->intersect(getBox(*nodes[1]), &entries[1])};
             if (is_hit[0] && is_hit[1]) {
                 const u32 nearest = entries[1] < entries[0] ? 1 : 0;
-                stack.push(children[1 - nearest]);
+                stack.push() = children[1 - nearest];
                 node = nodes[nearest];
                 continue;
             }
@@ -274,12 +154,13 @@ class hkpTreeBroadPhase {
     /// The last tree has its own handles.
     const hkpHandleArray& getHandles(u32 tree) const { return mHandles[tree == cNumTrees - 1]; }
 
-    template <typename Bounds>
-    void castThroughTrees(Ray* ray, const Bounds& bounds, const hkLifoAllocator::ThreadLocal& lifo,
+    template <typename GetBox>
+    void castThroughTrees(hkcdRay* ray, const GetBox& getBox,
+                          const hkLifoAllocator::ThreadLocal& lifo,
                           hkpBroadPhaseCastCollector* collector) const {
         for (u32 i = 0; i < cNumTrees; ++i) {
             const hkpBroadPhaseHandleEntry* entries = getHandles(i).mEntries;
-            castRayThroughTree(mTrees[i], ray, bounds, lifo, [&](u16 value) {
+            castRayThroughTree(mTrees[i], ray, getBox, lifo, [&](u16 value) {
                 return collector->addBroadPhaseHandle(entries[value].mHandle, 0);
             });
         }
@@ -299,14 +180,16 @@ void hkpTreeBroadPhase::castRay(const hkpCastRayInput* input,
         castRays(input, collectors, collectorStride, lifo);
         return;
     }
-    Ray ray;
+    hkcdRay ray;
     const hkVector4* to = input->mToBase;
     for (u32 axis = 0; axis < 3; ++axis) {
         ray.mOrigin[axis] = input->mFrom.v[axis];
         ray.setDirection(axis, to->v[axis] - input->mFrom.v[axis]);
     }
     ray.mMaxFraction = getMaxFraction(1);
-    castThroughTrees(&ray, NodeBounds{}, lifo, collectors);
+    castThroughTrees(
+        &ray, [](const hkcdTreeNode& node) -> const hkcdTreeNode& { return node; }, lifo,
+        collectors);
 }
 
 /// Arguments for casts of several rays with the same start.
@@ -365,8 +248,8 @@ void hkpTreeBroadPhase::castRays(const hkpCastRayInput* input,
 
 void hkpTreeBroadPhase::castAabb(const hkpCastAabbInput* input,
                                  hkpBroadPhaseCastCollector* collector) const {
-    Ray ray;
-    ExpandedNodeBounds bounds;
+    hkcdRay ray;
+    f32 half_extents[3];
     f32 center[3];
     const f32 half = getOneHalf();
     for (u32 axis = 0; axis < 3; ++axis) {
@@ -374,7 +257,7 @@ void hkpTreeBroadPhase::castAabb(const hkpCastAabbInput* input,
         const f32 max = input->mFrom.v[axis] + input->mHalfExtents.v[axis];
         const f32 min = input->mFrom.v[axis] - input->mHalfExtents.v[axis];
         center[axis] = (min + max) * half;
-        bounds.mHalfExtents[axis] = (max - min) * half;
+        half_extents[axis] = (max - min) * half;
     }
     const f32 max_fraction = getMaxFraction(0);
     const hkLifoAllocator::ThreadLocal lifo;
@@ -383,7 +266,9 @@ void hkpTreeBroadPhase::castAabb(const hkpCastAabbInput* input,
         ray.setDirection(axis, input->mTo.v[axis] - center[axis]);
     }
     ray.mMaxFraction = max_fraction;
-    castThroughTrees(&ray, bounds, lifo, collector);
+    castThroughTrees(
+        &ray, [&](const hkcdTreeNode& node) { return ExpandedNodeBox{node, half_extents}; }, lifo,
+        collector);
 }
 
 } // namespace
