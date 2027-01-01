@@ -849,18 +849,6 @@ namespace {
     return v2;
 }
 
-[[maybe_unused]] void leafFn_04215a48(u8* a0, u32 a1) {
-    writeU32(a0, a1);
-    writeU16(a0 + 20u, static_cast<u16>(0x00000000u));
-    writeU8(a0 + 22u, static_cast<u8>(0x00000010u));
-    writeU32(a0 + 8u, 0x00000000u);
-    writeU32(a0 + 16u, 0x00000000u);
-    writeU8(a0 + 13u, static_cast<u8>(0x00000000u));
-    writeU8(a0 + 14u, static_cast<u8>(0x00000000u));
-    writeU8(a0 + 12u, static_cast<u8>(0x00000000u));
-    writeU32(a0 + 4u, 0x00000000u);
-}
-
 [[maybe_unused]] void leafFn_04216228(u8* a0, u8* a1) {
     const u32 f0 = readU32(a1);
     writeU32(a0, f0);
@@ -1320,7 +1308,6 @@ BOTW_EXPORT(0x041e4a54, &leafFn_041e4a54);
 BOTW_EXPORT(0x041e4a88, &leafFn_041e4a88);
 BOTW_EXPORT(0x041e4abc, &leafFn_041e4abc);
 BOTW_EXPORT(0x04213640, &leafFn_04213640);
-BOTW_EXPORT(0x04215a48, &leafFn_04215a48);
 BOTW_EXPORT(0x04217c14, &leafFn_04217c14);
 BOTW_EXPORT(0x04218444, &leafFn_04218444);
 BOTW_EXPORT(0x04255f4c, &leafFn_04255f4c);

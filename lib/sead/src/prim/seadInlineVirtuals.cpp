@@ -33,6 +33,7 @@ template <u32 BaseDtorAddr> [[maybe_unused]] void destroyDerivedObject(void* sel
 [[maybe_unused]] void noopVirtual(void* self) { (void)self; }
 [[maybe_unused]] void* returnSelf(void* self) { return self; }
 [[maybe_unused]] u32 returnArgument(u32 value) { return value; }
+[[maybe_unused]] u64 returnArgument64(u64 value) { return value; }
 
 template <s32 Value> [[maybe_unused]] s32 returnConstant(const void* self) {
     (void)self;
@@ -235,8 +236,8 @@ BOTW_EXPORT(0x030a9b24, &noopVirtual);
 BOTW_EXPORT(0x030ac588, &noopVirtual);
 BOTW_EXPORT(0x030ac58c, &noopVirtual);
 BOTW_EXPORT(0x030ac590, &noopVirtual);
-BOTW_EXPORT(0x030ac594, &noopVirtual);
-BOTW_EXPORT(0x030ac598, &noopVirtual);
+BOTW_EXPORT(0x030ac594, &returnArgument);
+BOTW_EXPORT(0x030ac598, &returnArgument64);
 BOTW_EXPORT(0x030b0c3c, &noopVirtual);
 BOTW_EXPORT(0x030b76c4, &noopVirtual);
 BOTW_EXPORT(0x030b8f80, &noopVirtual);

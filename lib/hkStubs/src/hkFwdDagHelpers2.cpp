@@ -1540,57 +1540,6 @@ namespace {
     }
 }
 
-[[maybe_unused]] u32 fwdHelper2_042146a8(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5) {
-    [[maybe_unused]] u32 v0 = readGuestU32((a0 + 292u));
-    [[maybe_unused]] u32 m18 = a0;
-    if (static_cast<s32>(v0) >= static_cast<s32>(0x00000000u)) {
-        [[maybe_unused]] u32 v1 = static_cast<u32>(a1 - 1u);
-        [[maybe_unused]] u32 v2 = readGuestU32((a0 + 288u));
-        [[maybe_unused]] u32 v3 = (v1 & 0x00000001u);
-        [[maybe_unused]] u32 v4 = readGuestU32((a0 + 280u));
-        [[maybe_unused]] u32 m6 = v4;
-        if (static_cast<s32>(v3) != static_cast<s32>(0u)) {
-            [[maybe_unused]] u32 v5 = (v4 + v2);
-            m6 = v5;
-        }
-        [[maybe_unused]] u32 v7 = (v1 * v2);
-        [[maybe_unused]] u32 v8 = readGuestU32((a0 + 284u));
-        [[maybe_unused]] u32 v9 = (v8 - v7);
-        [[maybe_unused]] u32 v10 = static_cast<u32>(a0 + 152u);
-        [[maybe_unused]] u32 m11 = v9;
-        if (v2 < v9) {
-            m11 = v2;
-        }
-#if BOTW_GUEST_LAYOUT
-        [[maybe_unused]] const u32 c12 =
-            botw::abi::call<u32>(0x04215778u, v10, m6, m11, a3, a4, a5, v7, v0);
-#else
-        [[maybe_unused]] const u32 c12 = 0u;
-#endif
-        [[maybe_unused]] u32 m15 = c12;
-        if (static_cast<s32>(c12) <= static_cast<s32>(0x00000000u)) {
-            if (static_cast<s32>(c12) < static_cast<s32>(0x00000000u)) {
-                writeGuestU32((a0 + 292u), c12);
-            }
-            [[maybe_unused]] u32 v13 = static_cast<u32>(a0 + 176u);
-#if BOTW_GUEST_LAYOUT
-            [[maybe_unused]] const u32 c14 = botw::abi::call<u32>(0x030deb24u, v13);
-#else
-            [[maybe_unused]] const u32 c14 = 0u;
-#endif
-            m15 = c14;
-        }
-        [[maybe_unused]] u32 v16 = static_cast<u32>(a0 + 228u);
-#if BOTW_GUEST_LAYOUT
-        [[maybe_unused]] const u32 c17 = botw::abi::call<u32>(0x030deb24u, v16);
-#else
-        [[maybe_unused]] const u32 c17 = 0u;
-#endif
-        m18 = c17;
-    }
-    return m18;
-}
-
 [[maybe_unused]] void fwdHelper2_04214748(u32 self, u32 flags) {
     if (self != 0u) {
         writeGuestU32(self + 76u, 0x1041839cu);
@@ -2907,7 +2856,6 @@ BOTW_EXPORT(0x04212f74, &fwdHelper2_04212f74);
 BOTW_EXPORT(0x04213678, &fwdHelper2_04213678);
 BOTW_EXPORT(0x042136a4, &fwdHelper2_042136a4);
 BOTW_EXPORT(0x042136f0, &fwdHelper2_042136f0);
-BOTW_EXPORT(0x042146a8, &fwdHelper2_042146a8);
 BOTW_EXPORT(0x04214748, &fwdHelper2_04214748);
 BOTW_EXPORT(0x042147cc, &fwdHelper2_042147cc);
 BOTW_EXPORT(0x04216f7c, &fwdHelper2_04216f7c);

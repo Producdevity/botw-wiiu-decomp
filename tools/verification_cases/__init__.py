@@ -21,6 +21,7 @@ from . import (
     resource,
     resource_callers,
     resource_table,
+    szs,
     transition,
     ui,
 )
@@ -45,6 +46,7 @@ def write_cases(path: Path, addresses: list[str], *, linked: bool = True) -> boo
             byml_callers.cases(),
             map_object.cases(),
             gpu_buffer.cases(),
+            szs.cases(),
             ui.ui_cases(linked),
             ui.update_cases(),
             ui.accessor_cases(),
