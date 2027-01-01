@@ -9,6 +9,7 @@ from trace_io import save_trace
 
 from . import (
     actor_param,
+    array_runtime,
     flags,
     havok,
     heap,
@@ -35,6 +36,7 @@ def write_cases(path: Path, addresses: list[str], *, linked: bool = True) -> boo
             transition.cases(linked),
             resource_callers.cases(),
             actor_param.cases(),
+            array_runtime.cases(),
             ui.ui_cases(linked),
             ui.update_cases(),
             ui.accessor_cases(),

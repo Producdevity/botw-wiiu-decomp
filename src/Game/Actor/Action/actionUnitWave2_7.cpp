@@ -10616,22 +10616,14 @@ ksys::act::ai::ActionBase* action_helper_03325c48(void* param_p0) {
 }
 BOTW_EXPORT(0x03325c48, &action_helper_03325c48);
 
-ksys::act::ai::ActionBase* action_helper_0333fed8(void* param_p0, u32 param_u1) {
-    u32 mval_1 = detail::guestAddrOf(param_p0);
-    if (!((static_cast<s32>(detail::guestAddrOf(param_p0)) == 0))) {
-        u32 val_2 = (0x102b0000u + 0x3d30u);
-        detail::writeField<u32>(param_p0, 0x18c, val_2);
-        u32 res_3 = botw::abi::call<u32>(0x0420cd64u, detail::addOffset(param_p0, 0x190), 0x2u,
-                                         0x1340u, 0x3340b5cu, 0x0u);
-        u32 val_4 = (param_u1 & 0x1u);
-        u32 mval_5 = res_3;
-        if (!((static_cast<s32>(val_4) == 0))) {
-            u32 res_6 = botw::abi::call<u32>(0x0308e6d0u, param_p0);
-            mval_5 = res_6;
-        }
-        mval_1 = mval_5;
-    }
-    return detail::globalPtr<ksys::act::ai::ActionBase>(mval_1);
+void action_helper_0333fed8(void* object, u32 delete_flags) {
+    if (detail::guestAddrOf(object) == 0u)
+        return;
+    detail::writeField<u32>(object, 0x18c, 0x102b3d30u);
+    botw::abi::call<void>(0x0420cd64u, detail::addOffset(object, 0x190), 2u, 0x1340u, 0x03340b5cu,
+                          0u);
+    if ((delete_flags & 1u) != 0u)
+        botw::abi::call<void>(0x0308e6d0u, object);
 }
 BOTW_EXPORT(0x0333fed8, &action_helper_0333fed8);
 
@@ -10849,43 +10841,28 @@ ksys::act::ai::ActionBase* action_helper_03340a78(void* param_p0, void* param_p1
 }
 BOTW_EXPORT(0x03340a78, &action_helper_03340a78);
 
-ksys::act::ai::ActionBase* action_helper_03340ac8(void* param_p0, u32 param_u1) {
-    u32 mval_1 = detail::guestAddrOf(param_p0);
-    if (!((static_cast<s32>(detail::guestAddrOf(param_p0)) == 0))) {
-        detail::writeField<u32>(param_p0, 0x24, 0x102b343cu);
-        botw::abi::call<void>(0x0420cd64u, detail::addOffset(param_p0, 0x220), 0x5u, 0xc8u,
-                              0x3340ab4u, 0x0u);
-        u32 res_3 = botw::abi::call<u32>(0x0420cd64u, detail::addOffset(param_p0, 0x28), 0x3u,
-                                         0xa8u, 0x3340aa0u, 0x0u);
-        u32 val_4 = (param_u1 & 0x1u);
-        u32 mval_5 = res_3;
-        if (!((static_cast<s32>(val_4) == 0))) {
-            u32 res_6 = botw::abi::call<u32>(0x0308e6d0u, param_p0);
-            mval_5 = res_6;
-        }
-        mval_1 = mval_5;
-    }
-    return detail::globalPtr<ksys::act::ai::ActionBase>(mval_1);
+void action_helper_03340ac8(void* object, u32 delete_flags) {
+    if (detail::guestAddrOf(object) == 0u)
+        return;
+    detail::writeField<u32>(object, 0x24, 0x102b343cu);
+    botw::abi::call<void>(0x0420cd64u, detail::addOffset(object, 0x220), 5u, 0xc8u, 0x03340ab4u,
+                          0u);
+    botw::abi::call<void>(0x0420cd64u, detail::addOffset(object, 0x28), 3u, 0xa8u, 0x03340aa0u, 0u);
+    if ((delete_flags & 1u) != 0u)
+        botw::abi::call<void>(0x0308e6d0u, object);
 }
 BOTW_EXPORT(0x03340ac8, &action_helper_03340ac8);
 
-ksys::act::ai::ActionBase* action_helper_03340b5c(void* param_p0, u32 param_u1) {
-    u32 mval_1 = detail::guestAddrOf(param_p0);
-    if (!((static_cast<s32>(detail::guestAddrOf(param_p0)) == 0))) {
-        detail::writeField<u32>(param_p0, 0x24, 0x102b3484u);
-        botw::abi::call<void>(0x0420cd64u, detail::addOffset(param_p0, 0x1310), 0x3u, 0x10u,
-                              0x334052cu, 0x0u);
-        u32 res_3 = botw::abi::call<u32>(0x0420cd64u, detail::addOffset(param_p0, 0x28), 0x3u,
-                                         0x644u, 0x3340ac8u, 0x0u);
-        u32 val_4 = (param_u1 & 0x1u);
-        u32 mval_5 = res_3;
-        if (!((static_cast<s32>(val_4) == 0))) {
-            u32 res_6 = botw::abi::call<u32>(0x0308e6d0u, param_p0);
-            mval_5 = res_6;
-        }
-        mval_1 = mval_5;
-    }
-    return detail::globalPtr<ksys::act::ai::ActionBase>(mval_1);
+void action_helper_03340b5c(void* object, u32 delete_flags) {
+    if (detail::guestAddrOf(object) == 0u)
+        return;
+    detail::writeField<u32>(object, 0x24, 0x102b3484u);
+    botw::abi::call<void>(0x0420cd64u, detail::addOffset(object, 0x1310), 3u, 0x10u, 0x0334052cu,
+                          0u);
+    botw::abi::call<void>(0x0420cd64u, detail::addOffset(object, 0x28), 3u, 0x644u, 0x03340ac8u,
+                          0u);
+    if ((delete_flags & 1u) != 0u)
+        botw::abi::call<void>(0x0308e6d0u, object);
 }
 BOTW_EXPORT(0x03340b5c, &action_helper_03340b5c);
 
