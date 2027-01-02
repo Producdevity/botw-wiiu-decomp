@@ -253,7 +253,7 @@ void ChemicalStayObject::enter_(ksys::act::ai::InlineParamPack* params) {
 void ChemicalStayObject::startGrowing() {
     auto* owner = actor::actorView(mActor);
     mTargetScale = owner->mScale.x;
-    const auto scale_time = static_cast<f32>(static_cast<s32>(*detail::ptrOf(mScaleTime_m)));
+    const f32 scale_time = static_cast<f32>(*detail::ptrOf(mScaleTime_m));
     if (!(scale_time > 1.0f)) {
         mScaleStep = 0.0f;
         return;

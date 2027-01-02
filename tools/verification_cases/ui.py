@@ -474,6 +474,8 @@ def ui_cases(linked=True):
         TraceCallMock(0x0308E6D0),
     ]
     ib_d_full_calls = [TraceCallMock(ib_fn_rtti, 1)]
+    if not linked:
+        ib_d_full_calls.append(TraceCallMock(0x030B0FBC))
     for _ in range(2):
         ib_d_full_calls.extend(
             [

@@ -187,30 +187,7 @@ void PlayerSelfCamera::calc_() {
                 param_key.ptr(), 0u);
             void* cur_actor = detail::ptrOf(mActor);
             if (pose_angle == 90.0f) {
-                if (botw::abi::call<u32>(kIsButtonHeldAddr, detail::readPtr(cur_actor, 0x1298),
-                                         13u) != 0u &&
-                    botw::abi::call<u32>(kHasRightWeaponAddr, detail::ptrOf(mActor)) != 0u) {
-                    botw::abi::call<void>(kShowEquipSlotAddr, detail::ptrOf(mActor), 1u);
-                    void* equip_actor_owner = detail::ptrOf(mActor);
-                    const u32 slot =
-                        botw::abi::call<u32>(kGetRightEquipIndexAddr, equip_actor_owner);
-                    void* equip_mgr = detail::vcallAt<void*>(equip_actor_owner, 0xe8, 0x314);
-                    void* weapon = botw::abi::call<void*>(kGetEquipActorAddr, equip_mgr, slot);
-                    if (detail::readGlobal<u32>(kWeaponRttiGuardAddr) == 0u) {
-                        detail::writeGlobal<u32>(kWeaponRttiGuardAddr, 1u);
-                        detail::writeGlobal<u32>(kWeaponRttiInfoAddr, kWeaponRttiVtblAddr);
-                    }
-                    if (weapon != nullptr &&
-                        detail::vcallAt<u32>(weapon, 0xe8, 0x0c,
-                                             detail::globalPtr(kWeaponRttiInfoAddr)) != 0u) {
-                        void* as_list = detail::readPtr(detail::ptrOf(mActor), 0x394);
-                        const void* weapon_name =
-                            botw::abi::call<const void*>(kGetWeaponAsNameAddr, weapon);
-                        botw::abi::call<void>(kSetAsStringParamAddr, as_list, 44u, weapon_name, 0u);
-                    }
-                } else {
-                    clearWeaponPose(this);
-                }
+                applyRightHandWeaponPose(this, true);
             } else {
                 botw::GuestLocal<std::array<be<u32>, 2>> param_key_b{};
                 const f32 pose_angle_b =

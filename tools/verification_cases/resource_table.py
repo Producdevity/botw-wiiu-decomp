@@ -1500,7 +1500,7 @@ def remains_fire_drone_cases(linked):
 
     def bone_mtx_out(px=1.0, py=2.0, pz=3.0):
         buf = struct.pack(">12f", 1.0, 0.0, 0.0, px, 0.0, 1.0, 0.0, py, 0.0, 0.0, 1.0, pz)
-        return TraceOutWrite(1, 0, 0, buf)
+        return TraceOutWrite(0, 1, 0, buf)
 
     def base_patches(slot_val=1, bones_on=True, f104=0, f15c=0, f165=0, f166=0,
                      timer218=0.0, hp_val=10, xlink_mode="valid"):
@@ -1631,7 +1631,7 @@ def remains_fire_drone_cases(linked):
             cx_bytes = struct.pack(">3f", 1.0, 2.0, 3.0) if cross_nonzero else struct.pack(">3f", 0.0, 0.0, 0.0)
             out.extend([
                 TraceCallMock(v_bone_mtx, out_writes=[bone_mtx_out(7.0, 8.0, 9.0)]),
-                TraceCallMock(0x03C6FC8C, out_writes=[TraceOutWrite(2, 0, 0, cx_bytes)]),
+                TraceCallMock(0x03C6FC8C, out_writes=[TraceOutWrite(0, 2, 0, cx_bytes)]),
                 TraceCallMock(0x03C6FC8C),
                 TraceCallMock(0x03986004),
             ])

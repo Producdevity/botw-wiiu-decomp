@@ -306,9 +306,9 @@ def _user_bin_cases(linked):
             n_slot, n_act, n_atrig, n_prop, n_ptrig, n_always = 2, 2, 2, 2, 2, 2
             sorted_bytes = _be_u16(0, 1, 2, 0)
             calls_bytes = (
-                struct.pack(">IhHiiiii", 10, 0, 1, 0, -1, 0, 0, 0x100)
-                + struct.pack(">IhHiiiii", 20, -1, 0, 0, 0, 0, 0x20, 0x120)
-                + struct.pack(">IhHiiiii", 30, 1, 2, 0, 1, 0, 0x40, 0x140)
+                struct.pack(">IhHiiiiii", 10, 0, 1, 0, 0, -1, 0, 0, 0x100)
+                + struct.pack(">IhHiiiiii", 20, -1, 0, 0, 0, 0, 0, 0x20, 0x120)
+                + struct.pack(">IhHiiiiii", 30, 1, 2, 0, 0, 1, 0, 0x40, 0x140)
             )
             cont_bytes = struct.pack(">IIIIIhBB", 0, 1, 2, 50, 7, -1, 1, 0) + struct.pack(
                 ">III", 1, 1, 1
@@ -318,8 +318,8 @@ def _user_bin_cases(linked):
             n_lp, n_up, n_call, n_asset = 0, 0, 2, 2
             n_slot, n_act, n_atrig, n_prop, n_ptrig, n_always = 0, 0, 0, 0, 0, 0
             sorted_bytes = _be_u16(0, 1)
-            calls_bytes = struct.pack(">IhHiiiii", 10, 0, 0, 0, -1, 0, 0, 0) + struct.pack(
-                ">IhHiiiii", 20, 1, 0, 0, 0, 0, 0, 0
+            calls_bytes = struct.pack(">IhHiiiiii", 10, 0, 0, 0, 0, -1, 0, 0, 0) + struct.pack(
+                ">IhHiiiiii", 20, 1, 0, 0, 0, 0, 0, 0, 0
             )
             cont_bytes = b""
             line_count = 47

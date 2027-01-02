@@ -122,8 +122,8 @@ f32 getWorldDeltaTime(const void* world_mgr, u32 tid) {
 #if BOTW_GUEST_LAYOUT
     const u32 slot = static_cast<u32>(*botw::guest_to_host<be<u32>>(0x1054aba0u + tid * 4u));
 #else
-    (void)tid;
-    const u32 slot = 0u;
+    const u32 slot =
+        (tid < 3u) ? static_cast<u32>(botw::global_at<be<u32>[3], 0x1054aba0u>()[tid]) : 0u;
 #endif
     const u32 idx = slot < 3u ? slot : 0u;
     const auto* dt_ptr = rawPtr(fieldAt<gptr<const be<f32>>>(world_mgr, 0xc0u + idx * 4u));
