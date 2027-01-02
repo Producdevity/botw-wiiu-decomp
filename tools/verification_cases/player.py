@@ -5,6 +5,7 @@ from . import (
     player_movement,
     player_normal,
     player_ride_horse,
+    player_step_dive,
     player_throw,
     player_traversal,
 )
@@ -17,3 +18,4 @@ def cases(linked=True):
     yield from player_movement.cases(linked)
     yield from player_throw.cases(linked)
     yield from player_ride_horse.cases(linked)
+    yield from player_step_dive.cases(linked)
