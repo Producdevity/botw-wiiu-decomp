@@ -483,24 +483,6 @@ namespace {
     }
 }
 
-[[maybe_unused]] u32 fwdHelper2_0309660c(u32 a0, u32 a1, u32 a2) {
-    if (static_cast<s32>(a2) == static_cast<s32>(0u)) {
-        return 0x00000000u;
-    }
-    [[maybe_unused]] u32 v0 = readGuestU32((a0 + 84u));
-    if (static_cast<s32>(v0) != static_cast<s32>(0x00000000u)) {
-#if BOTW_GUEST_LAYOUT
-        [[maybe_unused]] const u32 c1 = botw::abi::call<u32>(0x03096278u, a0, a2);
-#else
-        [[maybe_unused]] const u32 c1 = 0u;
-#endif
-        [[maybe_unused]] u32 v2 = readGuestU32((c1 + 8u));
-        writeGuestU32(a1, v2);
-        return 0x00000001u;
-    }
-    return 0x00000000u;
-}
-
 [[maybe_unused]] void fwdHelper2_03096a5c(u32 self, u32 flags) {
     if (self != 0u) {
         writeGuestU32(self + 80u, 0x1025f928u);
@@ -4815,7 +4797,6 @@ BOTW_EXPORT(0x0308fe90, &fwdHelper2_0308fe90);
 BOTW_EXPORT(0x030916b0, &fwdHelper2_030916b0);
 BOTW_EXPORT(0x0309451c, &fwdHelper2_0309451c);
 BOTW_EXPORT(0x0309459c, &fwdHelper2_0309459c);
-BOTW_EXPORT(0x0309660c, &fwdHelper2_0309660c);
 BOTW_EXPORT(0x03096a5c, &fwdHelper2_03096a5c);
 BOTW_EXPORT(0x03098a64, &fwdHelper2_03098a64);
 BOTW_EXPORT(0x0309faf0, &fwdHelper2_0309faf0);

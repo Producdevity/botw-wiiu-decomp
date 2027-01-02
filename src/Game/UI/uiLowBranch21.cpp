@@ -315,40 +315,6 @@ void getActorBoundingCenter_030e4160(u8* query, u8* outVec3) {
     writeU32(outVec3 + 0x08u, readGuestU32(0x10549dd8u));
 }
 
-s32 queryFileSizeOrRange_0309617c(u8* self, u8* req) {
-    u8* const device = readPtr(self + 0x54u);
-    if (device == nullptr) {
-        return 0;
-    }
-    if (readU32(req + 0x08u) != 0u || readU32(req + 0x10u) != 0u) {
-        return callS32(0x03097e3cu, self, req);
-    }
-
-    botw::GuestLocal<std::array<u8, 8>> outInfo;
-    writeU32(outInfo.ptr()->data() + 0x00u, 0u);
-    writeU32(outInfo.ptr()->data() + 0x04u, 0u);
-    const s32 ok = vcallAt<s32>(device, 0x00u, 0x34u, req, outInfo.ptr()->data());
-    if (ok == 0) {
-        return 0;
-    }
-
-    const u32 fileSize = readU32(outInfo.ptr()->data() + 0x04u);
-    const u32 align = readU32(req + 0x18u);
-    if (align == 0u) {
-        writeU32(req + 0x24u, fileSize);
-        writeU8(req + 0x2cu, 0u);
-        writeU32(req + 0x28u, fileSize);
-    } else {
-        if (fileSize != (fileSize / align) * align) {
-            return 0;
-        }
-        writeU32(req + 0x24u, fileSize);
-        writeU32(req + 0x28u, fileSize);
-        writeU8(req + 0x2cu, 0u);
-    }
-    return ok;
-}
-
 u32 applySubScreenPauseState_02e33b58(u8* self) {
     callVoid(0x03071f14u);
     callVoid(0x03046fc4u);
@@ -1131,7 +1097,6 @@ void updateBossGaugeProgress_02f97770(u8* self) {
 
 BOTW_EXPORT(0x02ec11c8, &uking::ui::compareActorEntryOrder_02ec11c8);
 BOTW_EXPORT(0x030e4160, &uking::ui::getActorBoundingCenter_030e4160);
-BOTW_EXPORT(0x0309617c, &uking::ui::queryFileSizeOrRange_0309617c);
 BOTW_EXPORT(0x02e33b58, &uking::ui::applySubScreenPauseState_02e33b58);
 BOTW_EXPORT(0x02b67054, &uking::ui::isSpecialTargetActor_02b67054);
 BOTW_EXPORT(0x03083874, &uking::ui::logFormattedTag_03083874);
