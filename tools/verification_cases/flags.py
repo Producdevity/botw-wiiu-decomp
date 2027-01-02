@@ -104,6 +104,7 @@ def cases(linked=True):
     yield from _placement_area_cases(linked)
     yield from _music_definition_cases(linked)
     yield from _trigger_param_cases(linked)
+    yield from _wave8_player_action_cases(linked)
 
 
 def _build_byaml_hash(entries):
@@ -1380,3 +1381,1390 @@ def _trigger_param_cases(linked):
         mem_patches=common_patches + [p_u32(0x1046CA84, 0)],
         calls=[TraceCallMock(0x03204F74, 1, out_writes=[iter_write(byaml_item, item_root)])],
     )
+
+
+def _wave8_player_action_cases(linked):
+    yield from _player_self_camera_calc_cases(linked)
+    yield from _player_talk_enter_cases(linked)
+    yield from _player_talk_calc_cases(linked)
+    yield from _player_action_climb_enter_cases(linked)
+    yield from _player_action_climb_calc_cases(linked)
+    yield from _player_action_climb_leave_cases(linked)
+
+
+def _player_self_camera_calc_cases(linked):
+    entry = 0x02CCA0E0
+    action = 0x88001000
+    actor = 0x88002000
+    as_list = 0x88004000
+    input_ctrl = 0x88004400
+    equip_mgr = 0x88004800
+    weapon = 0x88005000
+    weapon_name = 0x88005400
+    str_pool = 0x88006000
+    actor_vtbl = 0x88008000
+    weapon_vtbl = 0x88009000
+    ss_vt = 0x10263910
+    mode_names = 0x10523770
+    deg_per_unit = 360.0 / (2**32)
+
+    fn_equip_mgr = 0x04F20314
+    fn_check_70c = 0x04F2070C
+    fn_weapon_rtti = 0x04F3000C
+
+    def p_u32(addr, *vals):
+        return TraceMemPatch(
+            addr, struct.pack(">" + str(len(vals)) + "I", *[v & 0xFFFFFFFF for v in vals])
+        )
+
+    def p_f32(addr, *vals):
+        return TraceMemPatch(addr, struct.pack(">" + str(len(vals)) + "f", *vals))
+
+    def p_u8(addr, val):
+        return TraceMemPatch(addr, bytes([val & 0xFF]))
+
+    def assures(n):
+        return [] if linked else [TraceCallMock(0x030B0C38) for _ in range(n)]
+
+    def make_case(
+        *,
+        stick_len=0.5,
+        prev_stick_len=0.0,
+        raw_angle=0x40000000,
+        wrapped_angle=0x40000000,
+        cur_as_text="SelfCameraPause",
+        cur_as_direct=False,
+        pose_angle=90.0,
+        pose_angle_b=270.0,
+        btn13=1,
+        has_right=1,
+        has_bow=1,
+        weapon_ptr=weapon,
+        weapon_rtti=1,
+        rtti_guard=1,
+        check_70c=0,
+        flag_12a8=0,
+        flag_901=0,
+        should_end=0,
+        cur_mode="Swim",
+        swim_mode="Swim",
+        same_mode_ptr=False,
+        flag_19b4=0,
+        as_finished=0,
+        as_state_ok=1,
+    ):
+        cur_as_ss = str_pool + 0x00
+        cur_as_txt = str_pool + 0x20
+        cur_mode_txt = str_pool + 0x60
+        swim_mode_txt = str_pool + 0x80
+
+        cur_as_ptr = 0x101D6FE8 if cur_as_direct else cur_as_txt
+        swim_txt_ptr = cur_mode_txt if same_mode_ptr else swim_mode_txt
+
+        patches = [
+            p_u32(0x1058039C, struct.unpack(">I", struct.pack(">f", deg_per_unit))[0]),
+            p_u32(0x10486440, rtti_guard),
+            p_u32(0x104864A4, 0x101D6F80 if rtti_guard else 0),
+            p_u32(action, actor),
+            p_u32(actor + 0xE8, actor_vtbl),
+            p_u32(actor + 0x394, as_list),
+            p_u32(actor + 0x1298, input_ctrl),
+            p_u32(actor + 0x169C, raw_angle),
+            p_u32(actor + 0x19B4, flag_19b4),
+            p_f32(actor + 0x1AC4, stick_len, prev_stick_len),
+            p_u8(actor + 0x901, flag_901),
+            p_u8(actor + 0x12A8, flag_12a8),
+            p_u32(actor + 0x91C, cur_mode_txt, ss_vt),
+            p_u32(mode_names + 24, swim_txt_ptr, ss_vt),
+            p_u32(actor_vtbl + 0x314, fn_equip_mgr),
+            p_u32(actor_vtbl + 0x70C, fn_check_70c),
+            p_u32(weapon + 0xE8, weapon_vtbl),
+            p_u32(weapon_vtbl + 0x0C, fn_weapon_rtti),
+            p_u32(cur_as_ss, cur_as_ptr, ss_vt),
+            TraceMemPatch(cur_as_txt, cur_as_text.encode("ascii") + b"\x00"),
+            TraceMemPatch(cur_mode_txt, cur_mode.encode("ascii") + b"\x00"),
+            TraceMemPatch(swim_mode_txt, swim_mode.encode("ascii") + b"\x00"),
+        ]
+
+        calls = [TraceCallMock(0x02D4DB2C)]
+
+        def append_clear():
+            calls.append(TraceCallMock(0x02D97C40))
+            calls.append(TraceCallMock(0x0370EE34))
+
+        def append_right_weapon(clear_if_unheld):
+            calls.append(TraceCallMock(0x02DE4280, btn13))
+            if btn13:
+                calls.append(TraceCallMock(0x02DA2328, has_right))
+            if btn13 and has_right:
+                calls.append(TraceCallMock(0x02D9B938))
+                if not linked:
+                    calls.append(TraceCallMock(0x02DA588C, 0))
+                calls.append(TraceCallMock(fn_equip_mgr, equip_mgr))
+                calls.append(TraceCallMock(0x033BCCD8, weapon_ptr))
+                if weapon_ptr != 0:
+                    calls.append(TraceCallMock(fn_weapon_rtti, weapon_rtti))
+                    if weapon_rtti:
+                        calls.append(TraceCallMock(0x03798BF0, weapon_name))
+                        calls.append(TraceCallMock(0x0370EE34))
+            elif clear_if_unheld:
+                append_clear()
+
+        def append_bow(clear_if_unheld):
+            calls.append(TraceCallMock(0x02DE4280, btn13))
+            if btn13:
+                calls.append(TraceCallMock(0x02D89C14, has_bow))
+            if btn13 and has_bow:
+                calls.append(TraceCallMock(0x02D9B938))
+                calls.append(TraceCallMock(0x0370EE34))
+            elif clear_if_unheld:
+                append_clear()
+
+        def append_directional(clear_if_unheld):
+            calls.append(TraceCallMock(0x037CD5AC, wrapped_angle & 0xFFFFFFFF))
+            signed_w = wrapped_angle - (1 << 32) if wrapped_angle >= (1 << 31) else wrapped_angle
+            abs_deg = abs(float(signed_w) * deg_per_unit)
+            calls.append(TraceCallMock(0x03713060))
+            if abs_deg < 45.0 or abs_deg > 135.0:
+                if clear_if_unheld:
+                    append_clear()
+            elif (raw_angle & 0xFFFFFFFF) < 0x80000000:
+                append_right_weapon(clear_if_unheld)
+            else:
+                append_bow(clear_if_unheld)
+
+        if stick_len > 0.05:
+            append_directional(True)
+        else:
+            calls.append(TraceCallMock(0x0370E458, cur_as_ss))
+            calls.extend(assures(3))
+            if cur_as_direct or cur_as_text == "SelfCameraPause":
+                calls.append(TraceCallMock(0x03712F44, ret_f1=pose_angle))
+                if pose_angle == 90.0:
+                    append_right_weapon(True)
+                else:
+                    calls.append(TraceCallMock(0x03712F44, ret_f1=pose_angle_b))
+                    if pose_angle_b == 270.0:
+                        append_bow(True)
+
+        calls.append(TraceCallMock(fn_check_70c, check_70c))
+        if check_70c == 0 and flag_12a8 != 0 and stick_len > 0.05 and not (prev_stick_len > 0.05):
+            if flag_901 != 0:
+                calls.append(TraceCallMock(0x02CCA05C))
+            append_clear()
+            if stick_len > 0.05:
+                append_directional(False)
+            calls.append(TraceCallMock(0x02D4AD40))
+
+        calls.append(TraceCallMock(0x02D96720))
+        calls.append(TraceCallMock(0x02D97270))
+        calls.append(TraceCallMock(0x02D95CC8, should_end))
+        if should_end and not linked:
+            calls.append(TraceCallMock(0x030EA2CC))
+
+        if not linked:
+            calls.append(TraceCallMock(0x02D331B4, mode_names + 24))
+        calls.extend(assures(3))
+        if same_mode_ptr or cur_mode == swim_mode:
+            calls.append(TraceCallMock(0x02D8BA7C))
+            if flag_19b4 != 0 and not linked:
+                calls.append(TraceCallMock(0x030EA2CC))
+
+        calls.append(TraceCallMock(0x0370E3BC, as_finished))
+        if as_finished == 0:
+            calls.append(TraceCallMock(0x03712D8C, as_state_ok))
+        calls.append(TraceCallMock(0x02D6B514))
+
+        return TraceCase(entry, [action], mem_patches=patches, calls=calls)
+
+    # Stick active: 0 deg, 180 deg, 90 deg (all weapon subpaths), 270 deg (all bow subpaths),
+    # plus middle pause transition with flag_901=0/1 and tail variations.
+    yield make_case(
+        stick_len=0.5, raw_angle=0, wrapped_angle=0, check_70c=1, should_end=1, cur_mode="Normal"
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0x70000000,
+        wrapped_angle=0x70000000,
+        check_70c=0,
+        flag_12a8=1,
+        prev_stick_len=0.5,
+        same_mode_ptr=True,
+        flag_19b4=1,
+        as_finished=0,
+        as_state_ok=0,
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0x70000000,
+        wrapped_angle=0x70000000,
+        check_70c=0,
+        flag_12a8=0,
+        as_finished=1,
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0x40000000,
+        wrapped_angle=0x40000000,
+        btn13=0,
+        check_70c=0,
+        flag_12a8=1,
+        prev_stick_len=0.0,
+        flag_901=1,
+        as_state_ok=0,
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0x40000000,
+        wrapped_angle=0x40000000,
+        btn13=1,
+        has_right=0,
+        check_70c=0,
+        flag_12a8=1,
+        prev_stick_len=0.0,
+        flag_901=0,
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0x40000000,
+        wrapped_angle=0x40000000,
+        btn13=1,
+        has_right=1,
+        weapon_ptr=0,
+        rtti_guard=0,
+        check_70c=0,
+        flag_12a8=1,
+        prev_stick_len=0.0,
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0x40000000,
+        wrapped_angle=0x40000000,
+        btn13=1,
+        has_right=1,
+        weapon_ptr=weapon,
+        weapon_rtti=0,
+        rtti_guard=1,
+        check_70c=0,
+        flag_12a8=1,
+        prev_stick_len=0.0,
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0x40000000,
+        wrapped_angle=0x40000000,
+        btn13=1,
+        has_right=1,
+        weapon_ptr=weapon,
+        weapon_rtti=1,
+        rtti_guard=0,
+        check_70c=0,
+        flag_12a8=1,
+        prev_stick_len=0.0,
+        flag_901=1,
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0xC0000000,
+        wrapped_angle=-0x40000000,
+        btn13=0,
+        check_70c=0,
+        flag_12a8=1,
+        prev_stick_len=0.0,
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0xC0000000,
+        wrapped_angle=-0x40000000,
+        btn13=1,
+        has_bow=0,
+        check_70c=0,
+        flag_12a8=1,
+        prev_stick_len=0.0,
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0xC0000000,
+        wrapped_angle=-0x40000000,
+        btn13=1,
+        has_bow=1,
+        check_70c=0,
+        flag_12a8=1,
+        prev_stick_len=0.0,
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0,
+        wrapped_angle=0,
+        check_70c=0,
+        flag_12a8=1,
+        prev_stick_len=0.0,
+    )
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0x70000000,
+        wrapped_angle=0x70000000,
+        check_70c=0,
+        flag_12a8=1,
+        prev_stick_len=0.0,
+    )
+
+    yield make_case(
+        stick_len=0.5,
+        raw_angle=0x80000000,
+        wrapped_angle=0x40000000,
+        btn13=1,
+        has_bow=1,
+        check_70c=1,
+        cur_mode="Swam",
+    )
+    # Stick inactive: SelfCameraPause check and pose_angle branches (90, 270, other).
+    yield make_case(stick_len=0.0, cur_as_text="SelfCameraOther", check_70c=0, flag_12a8=1)
+    yield make_case(
+        stick_len=0.0, cur_as_direct=True, pose_angle=90.0, btn13=0, check_70c=0, flag_12a8=0
+    )
+    yield make_case(
+        stick_len=0.0,
+        cur_as_text="SelfCameraPause",
+        pose_angle=90.0,
+        btn13=1,
+        has_right=0,
+        check_70c=1,
+    )
+    yield make_case(
+        stick_len=0.0,
+        cur_as_text="SelfCameraPause",
+        pose_angle=90.0,
+        btn13=1,
+        has_right=1,
+        weapon_ptr=0,
+        rtti_guard=0,
+        check_70c=1,
+    )
+    yield make_case(
+        stick_len=0.0,
+        cur_as_text="SelfCameraPause",
+        pose_angle=90.0,
+        btn13=1,
+        has_right=1,
+        weapon_ptr=weapon,
+        weapon_rtti=0,
+        rtti_guard=1,
+        check_70c=1,
+    )
+    yield make_case(
+        stick_len=0.0,
+        cur_as_text="SelfCameraPause",
+        pose_angle=90.0,
+        btn13=1,
+        has_right=1,
+        weapon_ptr=weapon,
+        weapon_rtti=1,
+        rtti_guard=0,
+        check_70c=1,
+    )
+    yield make_case(
+        stick_len=0.0,
+        cur_as_text="SelfCameraPause",
+        pose_angle=0.0,
+        pose_angle_b=270.0,
+        btn13=0,
+        check_70c=1,
+    )
+    yield make_case(
+        stick_len=0.0,
+        cur_as_text="SelfCameraPause",
+        pose_angle=0.0,
+        pose_angle_b=270.0,
+        btn13=1,
+        has_bow=0,
+        check_70c=1,
+    )
+    yield make_case(
+        stick_len=0.0,
+        cur_as_text="SelfCameraPause",
+        pose_angle=0.0,
+        pose_angle_b=270.0,
+        btn13=1,
+        has_bow=1,
+        check_70c=1,
+    )
+    yield make_case(
+        stick_len=0.0,
+        cur_as_text="SelfCameraPause",
+        pose_angle=0.0,
+        pose_angle_b=180.0,
+        check_70c=1,
+    )
+    # Exactly at the limits: 45 and 135 degrees count as sideways, a stick at 0.05 as released.
+    yield make_case(raw_angle=0x20000000, wrapped_angle=0x20000000)
+    yield make_case(raw_angle=0x60000000, wrapped_angle=0x60000000)
+    yield make_case(stick_len=0.05, cur_as_text="SelfCameraOther", flag_12a8=1)
+    yield make_case(stick_len=0.5, prev_stick_len=0.05, flag_12a8=1)
+
+
+def _player_talk_calc_cases(linked):
+    entry = 0x02CE888C
+    action = 0x88001000
+    actor = 0x88002000
+    other_actor = 0x8800A000
+    as_list = 0x88004000
+    other_as_list = 0x88004200
+    talk_mgr = 0x88004400
+    phys = 0x88004800
+    rot_vec = 0x88004C00
+    str_pool = 0x88006000
+    actor_vtbl = 0x88008000
+    ss_vt = 0x10263910
+    mode_names = 0x10523770
+    deg_per_unit = 360.0 / (2**32)
+
+    fn_is_held = 0x04F4058C
+
+    def p_u32(addr, *vals):
+        return TraceMemPatch(
+            addr, struct.pack(">" + str(len(vals)) + "I", *[v & 0xFFFFFFFF for v in vals])
+        )
+
+    def p_f32(addr, *vals):
+        return TraceMemPatch(addr, struct.pack(">" + str(len(vals)) + "f", *vals))
+
+    def p_u8(addr, val):
+        return TraceMemPatch(addr, bytes([val & 0xFF]))
+
+    def assures(n):
+        return [] if linked else [TraceCallMock(0x030B0C38) for _ in range(n)]
+
+    def make_case(
+        *,
+        flag_12a8=0,
+        flag_12a9=0,
+        held_first=0,
+        held_last=0,
+        phys_ptr=phys,
+        zora_ride=0,
+        actor_mode="Ride",
+        ride_mode="Ride",
+        other_mode=None,
+        as_swaps_actor=False,
+        as_demo_wait="Other",
+        query_ok=0,
+        as_swim_or_turn="Other",
+        as_turn_done=0,
+        as_upper="Other",
+        as_upper_done=0,
+        as_lower="Other",
+        as_lower_done=0,
+        as_tail="Other",
+    ):
+        ss_demo_wait = str_pool + 0x00
+        ss_main = str_pool + 0x08
+        ss_upper = str_pool + 0x10
+        ss_lower = str_pool + 0x18
+        ss_tail = str_pool + 0x20
+
+        txt_actor_mode = str_pool + 0x40
+        txt_ride_mode = str_pool + 0x60
+        txt_demo_wait = str_pool + 0x80
+        txt_main = str_pool + 0xA0
+        txt_upper = str_pool + 0xC0
+        txt_lower = str_pool + 0xE0
+        txt_tail = str_pool + 0x100
+        txt_other_mode = str_pool + 0x120
+
+        patches = [
+            p_u32(0x1046407C, talk_mgr),
+            p_u32(0x1031C9F4, 0xFFFFFFFF),
+            p_u32(0x1058039C, struct.unpack(">I", struct.pack(">f", deg_per_unit))[0]),
+            p_f32(0x10549DD0, 0.0, 0.0, 0.0),
+            p_u32(action, actor),
+            p_u32(actor + 0xE8, actor_vtbl),
+            p_u32(actor + 0x394, as_list),
+            p_f32(actor + 0x1238, 1.0, 0.0, 2.0),
+            p_u8(actor + 0x12A8, flag_12a8),
+            p_u8(actor + 0x12A9, flag_12a9),
+            TraceMemPatch(actor + 0x1568, b"\x00" * 0x30),
+            p_f32(actor + 0x1B18, 1.0),
+            p_u32(actor + 0x91C, txt_actor_mode, ss_vt),
+            p_u32(mode_names + 8, txt_ride_mode, ss_vt),
+            p_u32(actor_vtbl + 0x58C, fn_is_held),
+            p_f32(rot_vec, 0.0, 0.25, 0.0),
+            p_u32(ss_demo_wait, txt_demo_wait, ss_vt),
+            p_u32(ss_main, txt_main, ss_vt),
+            p_u32(ss_upper, txt_upper, ss_vt),
+            p_u32(ss_lower, txt_lower, ss_vt),
+            p_u32(ss_tail, txt_tail, ss_vt),
+            TraceMemPatch(txt_actor_mode, actor_mode.encode("ascii") + b"\x00"),
+            TraceMemPatch(txt_ride_mode, ride_mode.encode("ascii") + b"\x00"),
+            TraceMemPatch(txt_demo_wait, as_demo_wait.encode("ascii") + b"\x00"),
+            TraceMemPatch(txt_main, as_swim_or_turn.encode("ascii") + b"\x00"),
+            TraceMemPatch(txt_upper, as_upper.encode("ascii") + b"\x00"),
+            TraceMemPatch(txt_lower, as_lower.encode("ascii") + b"\x00"),
+            TraceMemPatch(txt_tail, as_tail.encode("ascii") + b"\x00"),
+        ]
+
+        # other_mode / as_swaps_actor: the action gets another actor while it asks for the Zora ride
+        # or the AS name, and the game reads mActor again afterwards.
+        new_actor = TraceOutWrite(1, 0, action, struct.pack(">I", other_actor))
+        if other_mode is not None or as_swaps_actor:
+            patches += [
+                TraceMemPatch(mp.addr + other_actor - actor, mp.data)
+                for mp in patches
+                if actor <= mp.addr < actor + 0x2000
+            ]
+            patches.append(p_u32(other_actor + 0x394, other_as_list))
+        if other_mode is not None:
+            patches.append(p_u32(other_actor + 0x91C, txt_other_mode, ss_vt))
+            patches.append(TraceMemPatch(txt_other_mode, other_mode.encode("ascii") + b"\x00"))
+
+        calls = []
+
+        def append_matches_ride():
+            swap = [new_actor] if other_mode is not None else []
+            calls.append(TraceCallMock(0x02DA2A88, zora_ride, out_writes=swap))
+            if zora_ride:
+                if not linked:
+                    calls.append(TraceCallMock(0x02D331B4, mode_names + 8))
+                calls.extend(assures(3))
+                return (other_mode or actor_mode) == ride_mode
+            return False
+
+        if flag_12a8 != 0:
+            calls.append(TraceCallMock(fn_is_held, held_first))
+            if held_first == 0:
+                calls.append(TraceCallMock(0x037966A8, phys_ptr))
+                if phys_ptr != 0:
+                    calls.append(TraceCallMock(0x0344A064))
+                calls.append(TraceCallMock(0x02D68CEC))
+                calls.append(TraceCallMock(0x0370EE34))
+                if append_matches_ride():
+                    swap = [new_actor] if as_swaps_actor else []
+                    calls.append(TraceCallMock(0x0370E458, ss_demo_wait, out_writes=swap))
+                    calls.extend(assures(3))
+                    if as_demo_wait != "DemoWait":
+                        calls.append(TraceCallMock(0x02D4AD40))
+                else:
+                    if linked:
+                        calls.append(TraceCallMock(0x03712D8C, 0))
+                    else:
+                        calls.append(TraceCallMock(0x02D4B3D4))
+                    calls.append(TraceCallMock(0x02D4AD40))
+
+        calls.append(
+            TraceCallMock(
+                0x032BD65C,
+                query_ok,
+                out_writes=[TraceOutWrite(0, 1, 0, struct.pack(">fff", 5.0, 0.0, 6.0))]
+                if query_ok
+                else [],
+            )
+        )
+        if query_ok:
+            calls.append(TraceCallMock(0x04210E90, ret_f1=0.5))
+            calls.append(TraceCallMock(0x0421184C, 0, 0x12345678))
+            calls.append(TraceCallMock(0x0370E458, ss_main))
+            calls.extend(assures(3))
+            if as_swim_or_turn == "SwimWait":
+                calls.append(TraceCallMock(0x02D4DB2C))
+            else:
+                if not linked:
+                    calls.append(
+                        TraceCallMock(
+                            0x02D5A5D8,
+                            out_writes=[TraceOutWrite(0, 1, 0, struct.pack(">I", 0x10000000))],
+                        )
+                    )
+                calls.append(TraceCallMock(0x037CD5AC, 0x12345678))
+                calls.append(TraceCallMock(0x03713060))
+                calls.append(TraceCallMock(0x0370E458, ss_main))
+                calls.extend(assures(3))
+                if as_swim_or_turn == "DemoTurn":
+                    calls.append(TraceCallMock(0x0370EDEC, rot_vec))
+                    if linked:
+                        calls.append(TraceCallMock(0x020344EC))
+                        calls.append(TraceCallMock(0x03C6FE5C))
+                    else:
+                        calls.append(TraceCallMock(0x02D68564))
+                    if not linked:
+                        calls.append(
+                            TraceCallMock(
+                                0x02D5A5D8,
+                                out_writes=[TraceOutWrite(0, 1, 0, struct.pack(">I", 0x23456789))],
+                            )
+                        )
+                    calls.append(TraceCallMock(0x0370E3BC, as_turn_done))
+                    if as_turn_done:
+                        append_matches_ride()
+                        calls.append(TraceCallMock(0x02D4AD40))
+
+        if flag_12a9 != 0:
+            calls.append(TraceCallMock(0x0370E458, ss_upper))
+            calls.extend(assures(3))
+            if as_upper == "TalkHello":
+                calls.append(TraceCallMock(0x0370E3BC, as_upper_done))
+                if as_upper_done:
+                    calls.append(TraceCallMock(0x02D4B14C))
+            calls.append(TraceCallMock(0x0370E458, ss_lower))
+            calls.extend(assures(3))
+            if as_lower == "TalkHello":
+                calls.append(TraceCallMock(0x0370E3BC, as_lower_done))
+                if as_lower_done:
+                    calls.append(TraceCallMock(0x02D4AD40))
+
+        calls.append(TraceCallMock(0x02D6B514))
+        calls.append(TraceCallMock(0x0370E458, ss_tail))
+        calls.extend(assures(3))
+        if as_tail != "DemoTurn" and not linked:
+            calls.append(TraceCallMock(0x030EA2CC))
+        calls.append(TraceCallMock(fn_is_held, held_last))
+        if held_last:
+            calls.append(TraceCallMock(0x02D7A668))
+
+        return TraceCase(entry, [action], mem_patches=patches, calls=calls)
+
+    yield make_case(flag_12a8=0, flag_12a9=0, query_ok=0, as_tail="Talk", held_last=0)
+    yield make_case(flag_12a8=1, held_first=1, flag_12a9=0, query_ok=0, as_tail="DemoTurn", held_last=1)
+    yield make_case(
+        flag_12a8=1, held_first=0, phys_ptr=0, zora_ride=0, query_ok=0, flag_12a9=0
+    )
+    yield make_case(
+        flag_12a8=1,
+        held_first=0,
+        phys_ptr=phys,
+        zora_ride=1,
+        actor_mode="Normal",
+        ride_mode="Ride",
+        query_ok=0,
+    )
+    yield make_case(
+        flag_12a8=1,
+        held_first=0,
+        phys_ptr=phys,
+        zora_ride=1,
+        actor_mode="Ride",
+        ride_mode="Ride",
+        as_demo_wait="DemoWait",
+        query_ok=0,
+    )
+    yield make_case(
+        flag_12a8=1,
+        held_first=0,
+        phys_ptr=phys,
+        zora_ride=1,
+        actor_mode="Ride",
+        ride_mode="Ride",
+        as_demo_wait="Talk",
+        query_ok=1,
+        as_swim_or_turn="SwimWait",
+    )
+    yield make_case(query_ok=1, as_swim_or_turn="Talk", flag_12a9=0)
+    yield make_case(query_ok=1, as_swim_or_turn="DemoTurn", as_turn_done=0, as_tail="DemoTurn")
+    yield make_case(
+        query_ok=1,
+        as_swim_or_turn="DemoTurn",
+        as_turn_done=1,
+        zora_ride=1,
+        actor_mode="Ride",
+        ride_mode="Ride",
+    )
+    yield make_case(
+        query_ok=1,
+        as_swim_or_turn="DemoTurn",
+        as_turn_done=1,
+        zora_ride=0,
+        flag_12a9=1,
+        as_upper="TalkHello",
+        as_upper_done=1,
+        as_lower="TalkHello",
+        as_lower_done=1,
+    )
+    yield make_case(
+        query_ok=1,
+        as_swim_or_turn="DemoTurn",
+        as_turn_done=1,
+        zora_ride=1,
+        actor_mode="Normal",
+        ride_mode="Ride",
+        flag_12a9=0,
+    )
+    yield make_case(
+        query_ok=0,
+        flag_12a9=1,
+        as_upper="TalkHello",
+        as_upper_done=0,
+        as_lower="TalkHello",
+        as_lower_done=0,
+    )
+    yield make_case(
+        query_ok=0,
+        flag_12a9=1,
+        as_upper="Other",
+        as_lower="Other",
+        held_last=1,
+    )
+    yield make_case(
+        flag_12a8=1, zora_ride=1, actor_mode="Normal", other_mode="Ride", as_demo_wait="Talk"
+    )
+    yield make_case(flag_12a8=1, zora_ride=1, actor_mode="Ride", other_mode="Normal")
+    yield make_case(flag_12a8=1, zora_ride=1, as_demo_wait="Talk", as_swaps_actor=True)
+    yield make_case(
+        query_ok=1,
+        as_swim_or_turn="DemoTurn",
+        as_turn_done=1,
+        zora_ride=1,
+        actor_mode="Normal",
+        other_mode="Ride",
+    )
+
+
+def _player_action_climb_enter_cases(linked):
+    entry = 0x0334149C
+    action = 0x88001000
+    actor = 0x88002000
+    ctrl = 0x88003000
+    ctrl_sub14 = 0x88003200
+    ctrl_sub74 = 0x88003400
+    sub68 = 0x88003600
+    sub38 = 0x88003800
+    wall_info = 0x88003A00
+    phys = 0x88004000
+    phys_inner = 0x88004200
+    as_list = 0x88004400
+    sub398 = 0x88004600
+    params_base = 0x88005000
+    actor_vtbl = 0x88008000
+    ctrl_vtbl = 0x88008800
+
+    fn_actor_40c = 0x04F5040C
+    fn_ctrl_14 = 0x04F60014
+    fn_ctrl_74 = 0x04F60074
+    fn_ctrl_dc = 0x04F600DC
+
+    def p_u32(addr, *vals):
+        return TraceMemPatch(
+            addr, struct.pack(">" + str(len(vals)) + "I", *[v & 0xFFFFFFFF for v in vals])
+        )
+
+    def p_f32(addr, *vals):
+        return TraceMemPatch(addr, struct.pack(">" + str(len(vals)) + "f", *vals))
+
+    def p_u8(addr, val):
+        return TraceMemPatch(addr, bytes([val & 0xFF]))
+
+    def make_case(
+        *,
+        enable_start=1,
+        enable_climb_down=0,
+        from_parashawl=0,
+        phys_state=1,
+        stick_vec=(0.0, 0.0),
+        wall_kind=0,
+        ctrl_dc=0,
+        wall_flags=0,
+        target_pos=(3.0, 4.0, 5.0),
+        phys_pos=(0.0, 0.0, 0.0),
+        wall_normal=(1.0, 0.0, 0.0),
+    ):
+        p_charge_max = params_base + 0x00
+        p_stamina_lv3 = params_base + 0x04
+        p_end_wait = params_base + 0x08
+        p_enable_start = params_base + 0x0C
+        p_climb_down = params_base + 0x10
+        p_parashawl = params_base + 0x14
+
+        mtx_bytes = struct.pack(
+            ">12f",
+            1.0,
+            0.0,
+            0.0,
+            phys_pos[0],
+            0.0,
+            1.0,
+            0.0,
+            phys_pos[1],
+            0.0,
+            0.0,
+            1.0,
+            phys_pos[2],
+        )
+
+        patches = [
+            p_f32(0x10549DD0, 0.0, 0.0, 0.0),
+            TraceMemPatch(action, b"\x00" * 0x278),
+            p_u32(action + 0x00, actor),
+            p_u32(action + 0x204, p_charge_max),
+            p_u32(action + 0x214, p_stamina_lv3),
+            p_u32(action + 0x24C, p_end_wait),
+            p_u32(action + 0x26C, p_enable_start),
+            p_u32(action + 0x270, p_climb_down),
+            p_u32(action + 0x274, p_parashawl),
+            p_f32(p_charge_max, 1.5, 2.5, 0.75),
+            p_u8(p_enable_start, enable_start),
+            p_u8(p_climb_down, enable_climb_down),
+            p_u8(p_parashawl, from_parashawl),
+            p_u32(actor + 0xE8, actor_vtbl),
+            p_u32(actor + 0x394, as_list),
+            p_u32(actor + 0x398, sub398),
+            p_u32(actor_vtbl + 0x40C, fn_actor_40c),
+            p_u32(ctrl + 0x00, ctrl_vtbl),
+            p_u32(ctrl_vtbl + 0x14, fn_ctrl_14),
+            p_u32(ctrl_vtbl + 0x74, fn_ctrl_74),
+            p_u32(ctrl_vtbl + 0xDC, fn_ctrl_dc),
+            p_u32(ctrl_sub74 + 0x68, sub68),
+            p_u32(ctrl_sub74 + 0x74, wall_info),
+            p_u32(sub68 + 0x34, 0),
+            p_u32(sub68 + 0x38, sub38),
+            p_u32(sub68 + 0x134, wall_kind),
+            p_u32(wall_info + 0x1B8, wall_flags),
+            p_f32(wall_info + 0x170, *target_pos),
+            p_f32(wall_info + 0x17C, *wall_normal),
+            p_u32(phys + 0x04, phys_inner),
+            p_u32(phys + 0xE8, 0x1F),
+        ]
+
+        stick_nonzero = 1 if (stick_vec[0] != 0.0 or stick_vec[1] != 0.0) else 0
+        calls = [
+            TraceCallMock(0x0334100C, ret_f1=3.25),
+            TraceCallMock(fn_actor_40c, ctrl),
+            TraceCallMock(fn_ctrl_14, ctrl_sub14),
+            TraceCallMock(
+                0x03341088,
+                out_writes=[TraceOutWrite(0, 1, 0, struct.pack(">ff", *stick_vec))],
+            ),
+            TraceCallMock(0x037966A8, phys),
+            TraceCallMock(
+                0x03488AEC if linked else 0x0344A890,
+                out_writes=[TraceOutWrite(0, 1, 0, struct.pack(">fff", 1.0, -6.0, 2.0))],
+            ),
+        ]
+
+        start_state = 1
+        if enable_start:
+            calls.append(TraceCallMock(0x0344A464, phys_state))
+        if not enable_start or not phys_state:
+            if not linked:
+                calls.append(TraceCallMock(0x033411F8, stick_nonzero))
+            start_state = 2 if stick_nonzero else 3
+
+        calls.append(TraceCallMock(fn_ctrl_74, ctrl_sub74))
+        if enable_climb_down:
+            start_state = 7
+        elif wall_kind == 1 and from_parashawl == 0:
+            start_state = 5
+
+        if linked:
+            if start_state == 3:
+                calls.append(TraceCallMock(0x0370F324, 0))
+        else:
+            calls.append(TraceCallMock(0x03341228, 1))
+
+        calls.append(TraceCallMock(0x03713060))
+        calls.append(TraceCallMock(0x03351800))
+        calls.append(TraceCallMock(fn_ctrl_dc, ctrl_dc))
+        calls.append(TraceCallMock(0x0344A898))
+        if not linked:
+            calls.append(TraceCallMock(0x0344BAC4))
+
+        use_wall_query = (ctrl_dc == 0) and (enable_climb_down == 0)
+        if use_wall_query:
+            calls.append(TraceCallMock(fn_ctrl_74, ctrl_sub74))
+            calls.append(TraceCallMock(fn_ctrl_74, ctrl_sub74))
+            if (wall_flags >> 4) & 1:
+                calls.append(TraceCallMock(0x033503BC))
+            else:
+                calls.append(TraceCallMock(0x0335044C))
+        elif start_state == 7:
+            calls.append(TraceCallMock(fn_ctrl_74, ctrl_sub74))
+            if (wall_flags >> 1) & 1:
+                calls.append(TraceCallMock(fn_ctrl_74, ctrl_sub74))
+        calls.append(TraceCallMock(0x03358448))
+
+        if start_state == 7:
+            calls.append(TraceCallMock(fn_ctrl_74, ctrl_sub74))
+            calls.append(
+                TraceCallMock(
+                    0x0344E6A0,
+                    out_writes=[TraceOutWrite(0, 1, 0, mtx_bytes)],
+                )
+            )
+
+        calls.append(TraceCallMock(0x03485C18))
+        calls.append(TraceCallMock(0x03485E4C))
+        calls.append(TraceCallMock(0x0348D0B0 if linked else 0x0344E9D8, ret_f1=0.75))
+        calls.append(TraceCallMock(0x0348D05C))
+        calls.append(TraceCallMock(0x0348D10C))
+        calls.append(TraceCallMock(0x0348D39C if linked else 0x0344EB68, 7))
+        calls.append(TraceCallMock(0x0348D300))
+        calls.append(TraceCallMock(0x0344E9E0))
+        calls.append(TraceCallMock(0x033412D8))
+        calls.append(TraceCallMock(fn_ctrl_74, ctrl_sub74))
+        calls.append(TraceCallMock(0x0335D4B8))
+        calls.append(TraceCallMock(0x03341418))
+        calls.append(TraceCallMock(0x0382C71C if linked else 0x03341460))
+
+        return TraceCase(entry, [action, 0], mem_patches=patches, calls=calls)
+
+    yield make_case(enable_start=1, phys_state=1, wall_kind=0, ctrl_dc=0, wall_flags=0x10)
+    yield make_case(enable_start=1, phys_state=0, stick_vec=(0.0, 0.0), wall_kind=0, ctrl_dc=0, wall_flags=0x0)
+    yield make_case(enable_start=0, stick_vec=(0.5, 0.0), wall_kind=1, from_parashawl=0, ctrl_dc=1)
+    yield make_case(enable_start=0, stick_vec=(0.0, 0.5), wall_kind=1, from_parashawl=1, ctrl_dc=0)
+    # Climb-down (state == 7) with wall_flags bit 1 clear/set, and all 4 geometry subpaths:
+    # 1) len_sq == 0 -> uses wall_normal
+    yield make_case(
+        enable_climb_down=1,
+        wall_flags=0x0,
+        target_pos=(2.0, 1.0, 3.0),
+        phys_pos=(2.0, 1.0, 3.0),
+        wall_normal=(0.0, 0.0, 1.0),
+    )
+    # 2) len_sq > 0 but len <= FLT_EPSILON -> invSqrt runs, uses wall_normal
+    yield make_case(
+        enable_climb_down=1,
+        wall_flags=0x2,
+        target_pos=(1e-8, 0.0, 0.0),
+        phys_pos=(0.0, 0.0, 0.0),
+        wall_normal=(0.0, 0.0, -1.0),
+    )
+    # 3) len > FLT_EPSILON and dot < 0 -> uses wall_normal
+    yield make_case(
+        enable_climb_down=1,
+        wall_flags=0x2,
+        target_pos=(3.0, 0.0, 4.0),
+        phys_pos=(0.0, 0.0, 0.0),
+        wall_normal=(-1.0, 0.0, 0.0),
+    )
+    # 4) len > FLT_EPSILON and dot >= 0 -> keeps normalized horizontal dir
+    yield make_case(
+        enable_climb_down=1,
+        wall_flags=0x2,
+        target_pos=(3.0, 1.5, 4.0),
+        phys_pos=(0.0, 0.0, 0.0),
+        wall_normal=(0.6, 0.0, 0.8),
+    )
+    # 5) general position and normal, once for each side of the dot product
+    for normal in ((0.5, 0.25, 0.75), (-0.5, 0.25, -0.75)):
+        yield make_case(
+            enable_climb_down=1,
+            wall_flags=0x2,
+            target_pos=(3.0, 1.5, 4.0),
+            phys_pos=(1.0, 2.0, -1.5),
+            wall_normal=normal,
+        )
+    # the runner compares text on the stack, so the three negated values are seen in the call
+    yield make_case(
+        enable_climb_down=1,
+        wall_flags=0x2,
+        target_pos=(3.0, 1.5, 4.0),
+        wall_normal=[-x for x in struct.unpack(">3f", b"wall normal\x00")],
+    )
+    # 6) dot == 0 -> keeps normalized horizontal dir
+    yield make_case(
+        enable_climb_down=1,
+        wall_flags=0x2,
+        target_pos=(3.0, 0.0, 4.0),
+        wall_normal=(0.0, 1.0, 0.0),
+    )
+
+
+def _player_talk_enter_cases(linked):
+    entry = 0x02CE7D98
+    action = 0x88001000
+    actor = 0x88002000
+    other_actor = 0x8800A000
+    as_list = 0x88004000
+    other_as_list = 0x88004200
+    talk_mgr = 0x88004400
+    str_pool = 0x88006000
+    actor_vtbl = 0x88008000
+    ss_vt = 0x10263910
+    mode_names = 0x10523770
+    deg_per_unit = 360.0 / (2**32)
+
+    fn_is_held = 0x04F4058C
+    fn_saved_state = 0x04F405E4
+    fn_63c = 0x04F4063C
+    fn_414 = 0x04F40414
+
+    def p_u32(addr, *vals):
+        return TraceMemPatch(
+            addr, struct.pack(">" + str(len(vals)) + "I", *[v & 0xFFFFFFFF for v in vals])
+        )
+
+    def p_u16(addr, val):
+        return TraceMemPatch(addr, struct.pack(">H", val & 0xFFFF))
+
+    def p_f32(addr, *vals):
+        return TraceMemPatch(addr, struct.pack(">" + str(len(vals)) + "f", *vals))
+
+    def assures(n):
+        return [] if linked else [TraceCallMock(0x030B0C38) for _ in range(n)]
+
+    def include_assures(text, sub):
+        if linked:
+            return []
+        max_idx = len(text) - len(sub)
+        if max_idx < 0:
+            return assures(2)
+        pos = text.find(sub)
+        iters = (pos + 1) if pos >= 0 else (max_idx + 1)
+        return assures(2 + 3 * iters)
+
+    def make_case(
+        *,
+        greeting="FollowAISchedule",
+        talk_flag=1,
+        flag_8e4=0,
+        saved_state=0,
+        is_held=0,
+        held_special=0,
+        zora_ride=0,
+        actor_mode="Ride",
+        ride_mode="Ride",
+        other_mode=None,
+        as_swaps_actor=False,
+        angle_swaps_actor=False,
+        query1=0,
+        query2=0,
+        turn_wrapped=0x40000000,
+        as_name="Other",
+    ):
+        txt_greeting = str_pool + 0x00
+        txt_actor_mode = str_pool + 0x40
+        txt_ride_mode = str_pool + 0x60
+        ss_as = str_pool + 0x80
+        txt_as = str_pool + 0xA0
+        txt_other_mode = str_pool + 0xC0
+
+        patches = [
+            p_u32(0x1046407C, talk_mgr),
+            p_u16(talk_mgr + 0xE8, talk_flag),
+            p_u32(0x1031C9F4, 0xFFFFFFFF),
+            p_u32(0x1058039C, struct.unpack(">I", struct.pack(">f", deg_per_unit))[0]),
+            p_f32(0x10549DD0, 0.0, 0.0, 0.0),
+            TraceMemPatch(action, b"\x00" * 0x8C),
+            p_u32(action + 0x00, actor),
+            p_u32(action + 0x84, txt_greeting, ss_vt),
+            TraceMemPatch(txt_greeting, greeting.encode("ascii") + b"\x00"),
+            TraceMemPatch(actor, b"\x00" * 0x1B00),
+            p_u32(actor + 0xE8, actor_vtbl),
+            p_u32(actor + 0x394, as_list),
+            p_u32(actor + 0x8E4, flag_8e4),
+            p_u32(actor + 0x91C, txt_actor_mode, ss_vt),
+            p_f32(actor + 0x1238, 1.0, 0.0, 2.0),
+            p_u32(mode_names + 8, txt_ride_mode, ss_vt),
+            p_u32(actor_vtbl + 0x414, fn_414),
+            p_u32(actor_vtbl + 0x58C, fn_is_held),
+            p_u32(actor_vtbl + 0x5E4, fn_saved_state),
+            p_u32(actor_vtbl + 0x63C, fn_63c),
+            p_u32(ss_as, txt_as, ss_vt),
+            TraceMemPatch(txt_actor_mode, actor_mode.encode("ascii") + b"\x00"),
+            TraceMemPatch(txt_ride_mode, ride_mode.encode("ascii") + b"\x00"),
+            TraceMemPatch(txt_as, as_name.encode("ascii") + b"\x00"),
+        ]
+
+        # other_mode / as_swaps_actor / angle_swaps_actor: the action gets another actor while it
+        # asks for the Zora ride, the AS name or the target angle, and the game reads mActor again
+        # afterwards.
+        new_actor = TraceOutWrite(1, 0, action, struct.pack(">I", other_actor))
+        if other_mode is not None or as_swaps_actor or angle_swaps_actor:
+            patches += [
+                TraceMemPatch(mp.addr + other_actor - actor, mp.data)
+                for mp in patches
+                if actor <= mp.addr < actor + 0x2000
+            ]
+            patches.append(p_u32(other_actor + 0x394, other_as_list))
+        if other_mode is not None:
+            patches.append(p_u32(other_actor + 0x91C, txt_other_mode, ss_vt))
+            patches.append(TraceMemPatch(txt_other_mode, other_mode.encode("ascii") + b"\x00"))
+
+        as_writes = [new_actor] if as_swaps_actor else []
+        angle_writes = [new_actor] if angle_swaps_actor else []
+
+        calls = [
+            TraceCallMock(fn_saved_state, saved_state),
+            TraceCallMock(0x04004FD8),
+            TraceCallMock(0x02D5A5A4),
+        ]
+
+        calls.extend(assures(3))
+        if greeting != "FollowAISchedule":
+            calls.extend(include_assures(greeting, "DoAnd"))
+
+        calls.append(
+            TraceCallMock(
+                0x032BD65C,
+                query1,
+                out_writes=[TraceOutWrite(0, 1, 0, struct.pack(">fff", 5.0, 0.0, 6.0))]
+                if query1
+                else [],
+            )
+        )
+        if query1:
+            calls.append(TraceCallMock(0x04210E90, ret_f1=0.5))
+            calls.append(TraceCallMock(0x0421184C, 0, 0x12345678, out_writes=angle_writes))
+            if not linked:
+                calls.append(
+                    TraceCallMock(
+                        0x02D5A5D8,
+                        out_writes=[TraceOutWrite(0, 1, 0, struct.pack(">I", 0x10000000))],
+                    )
+                )
+            calls.append(TraceCallMock(0x037CD5AC, turn_wrapped & 0xFFFFFFFF))
+            calls.append(TraceCallMock(0x03713060))
+
+        def append_matches_ride():
+            swap = [new_actor] if other_mode is not None else []
+            calls.append(TraceCallMock(0x02DA2A88, zora_ride, out_writes=swap))
+            if zora_ride:
+                if not linked:
+                    calls.append(TraceCallMock(0x02D331B4, mode_names + 8))
+                calls.extend(assures(3))
+                return (other_mode or actor_mode) == ride_mode
+            return False
+
+        calls.append(TraceCallMock(fn_is_held, is_held))
+        if is_held:
+            if linked:
+                calls.append(TraceCallMock(fn_414, 0))
+            else:
+                calls.append(TraceCallMock(0x02D33884, held_special))
+            calls.append(TraceCallMock(0x02D4AD40))
+            if not append_matches_ride():
+                calls.append(TraceCallMock(0x02D4B14C))
+        elif (flag_8e4 >> 1) & 1:
+            pass
+        elif saved_state:
+            calls.append(TraceCallMock(0x0370E458, ss_as, out_writes=as_writes))
+            calls.extend(assures(3))
+            if as_name != "SwimWait":
+                calls.append(TraceCallMock(0x02D4AD40))
+        else:
+            calls.append(
+                TraceCallMock(
+                    0x032BD65C,
+                    query2,
+                    out_writes=[TraceOutWrite(0, 1, 0, struct.pack(">fff", 5.0, 0.0, 6.0))]
+                    if query2
+                    else [],
+                )
+            )
+            if query2:
+                calls.append(TraceCallMock(0x04210E90, ret_f1=0.5))
+                calls.append(TraceCallMock(0x0421184C, 0, 0x12345678, out_writes=angle_writes))
+                if not linked:
+                    calls.append(
+                        TraceCallMock(
+                            0x02D5A5D8,
+                            out_writes=[TraceOutWrite(0, 1, 0, struct.pack(">I", 0x10000000))],
+                        )
+                    )
+                calls.append(TraceCallMock(0x037CD5AC, turn_wrapped & 0xFFFFFFFF))
+                signed_w = turn_wrapped - (1 << 32) if turn_wrapped >= (1 << 31) else turn_wrapped
+                if abs(float(signed_w) * deg_per_unit) > 1.0:
+                    calls.append(TraceCallMock(0x03713060))
+                    calls.append(TraceCallMock(0x02D4AD40))
+            if append_matches_ride():
+                calls.append(TraceCallMock(0x0370E458, ss_as, out_writes=as_writes))
+                calls.extend(assures(3))
+                if as_name != "DemoWait":
+                    calls.append(TraceCallMock(0x02D4AD40))
+            else:
+                calls.append(TraceCallMock(0x0370E458, ss_as))
+                calls.extend(assures(3))
+                if as_name != "DemoTurn":
+                    calls.append(TraceCallMock(0x0370E458, ss_as, out_writes=as_writes))
+                    calls.extend(assures(3))
+                    has_greet = (
+                        (talk_flag & 1) != 0
+                        if greeting == "FollowAISchedule"
+                        else ("DoAnd" in greeting)
+                    )
+                    target_as = "TalkHello" if has_greet else "Talk"
+                    if as_name != target_as:
+                        calls.append(TraceCallMock(0x02D4AD40))
+
+        return TraceCase(entry, [action, 0], mem_patches=patches, calls=calls)
+
+    yield make_case(greeting="FollowAISchedule", talk_flag=1, is_held=1, held_special=1, zora_ride=0)
+    yield make_case(greeting="DoAndTalk", is_held=1, held_special=0, zora_ride=1, actor_mode="Ride")
+    yield make_case(greeting="NoMatch", flag_8e4=2)
+    yield make_case(greeting="NoMatch", saved_state=1, as_name="Talk")
+    yield make_case(greeting="DoAndTalk", query1=1, query2=1, turn_wrapped=0x40000000, as_name="Other")
+    yield make_case(
+        greeting="NoMatch", query2=1, turn_wrapped=0, zora_ride=1, actor_mode="Ride", as_name="Other"
+    )
+    yield make_case(greeting="NoMatch", query2=0, as_name="DemoTurn")
+    yield make_case(is_held=1, zora_ride=1, actor_mode="Normal", other_mode="Ride")
+    yield make_case(greeting="NoMatch", zora_ride=1, actor_mode="Normal", other_mode="Ride")
+    yield make_case(greeting="NoMatch", zora_ride=1, actor_mode="Ride", other_mode="Normal")
+    yield make_case(greeting="NoMatch", saved_state=1, as_swaps_actor=True)
+    yield make_case(greeting="NoMatch", zora_ride=1, as_swaps_actor=True)
+    yield make_case(greeting="NoMatch", as_swaps_actor=True)
+    yield make_case(greeting="NoMatch", query1=1, angle_swaps_actor=True)
+    yield make_case(greeting="NoMatch", query2=1, angle_swaps_actor=True)
+
+
+def _player_action_climb_calc_cases(linked):
+    entry = 0x033478E0
+    action = 0x88001000
+    actor = 0x88002000
+    sub80 = 0x88003000
+    as_list = 0x88004000
+    state_330 = 0x88004400
+    str_pool = 0x88006000
+    ss_vt = 0x10263910
+
+    def p_u32(addr, *vals):
+        return TraceMemPatch(
+            addr, struct.pack(">" + str(len(vals)) + "I", *[v & 0xFFFFFFFF for v in vals])
+        )
+
+    def p_f32(addr, *vals):
+        return TraceMemPatch(addr, struct.pack(">" + str(len(vals)) + "f", *vals))
+
+    def p_u8(addr, val):
+        return TraceMemPatch(addr, bytes([val & 0xFF]))
+
+    def assures(n):
+        return [] if linked else [TraceCallMock(0x030B0C38) for _ in range(n)]
+
+    def make_case(*, sub80_flags=0, flag_12d=0, timer_130=1.0, as_text="WallOff", as_done=1):
+        ss_as = str_pool + 0x00
+        txt_as = str_pool + 0x20
+        patches = [
+            TraceMemPatch(action, b"\x00" * 0x278),
+            p_u32(action + 0x00, actor),
+            p_u32(action + 0x10, 4),
+            p_u32(action + 0x80, sub80),
+            p_u8(action + 0x12D, flag_12d),
+            p_f32(action + 0x130, timer_130),
+            p_u32(actor + 0x330, state_330),
+            p_u32(actor + 0x394, as_list),
+            p_u32(sub80 + 0x34, sub80_flags),
+            p_u32(ss_as, txt_as, ss_vt),
+            TraceMemPatch(txt_as, as_text.encode("ascii") + b"\x00"),
+        ]
+        calls = []
+        if (sub80_flags >> 23) & 1:
+            if not linked:
+                calls.append(TraceCallMock(0x030EA2E0))
+        elif flag_12d == 0:
+            calls.append(TraceCallMock(0x03343494))
+            calls.append(TraceCallMock(0x03344078))
+            calls.append(TraceCallMock(0x03344ACC))
+            calls.append(TraceCallMock(0x0334271C, 0))
+            if linked:
+                calls.append(TraceCallMock(0x0334311C, 1))
+                calls.append(TraceCallMock(0x03357BC8, 0))
+                calls.append(TraceCallMock(0x0334511C))
+                calls.append(TraceCallMock(0x03713060))
+                calls.append(TraceCallMock(0x03C6FE5C))
+            else:
+                calls.append(TraceCallMock(0x033431D0, 0))
+                calls.append(TraceCallMock(0x03345410))
+            calls.append(TraceCallMock(0x033454EC))
+            calls.append(TraceCallMock(0x03346064))
+            calls.append(TraceCallMock(0x03346204))
+            if linked:
+                calls.append(TraceCallMock(0x03346418))
+            else:
+                calls.append(TraceCallMock(0x033477DC))
+        else:
+            calls.append(TraceCallMock(0x03346418))
+            if not (timer_130 < 1.0):
+                matched = False
+                for target in ("WallOff", "WallOffSquat", "ClimbJumpOffSt"):
+                    calls.append(TraceCallMock(0x0370E458, ss_as))
+                    calls.extend(assures(3))
+                    if as_text == target:
+                        matched = True
+                        break
+                if matched:
+                    calls.append(TraceCallMock(0x0370E3BC, as_done))
+                    if as_done and not linked:
+                        calls.append(TraceCallMock(0x030EA2E0))
+        return TraceCase(entry, [action], mem_patches=patches, calls=calls)
+
+    yield make_case(sub80_flags=1 << 23)
+    yield make_case(flag_12d=0)
+    yield make_case(flag_12d=1, timer_130=0.5)
+    yield make_case(flag_12d=1, timer_130=1.0, as_text="WallOff", as_done=1)
+    yield make_case(flag_12d=1, timer_130=1.0, as_text="WallOffSquat", as_done=0)
+    yield make_case(flag_12d=1, timer_130=1.0, as_text="ClimbJumpOffSt", as_done=1)
+    yield make_case(flag_12d=1, timer_130=1.0, as_text="Other", as_done=0)
+
+
+def _player_action_climb_leave_cases(linked):
+    entry = 0x03347CA0
+    action = 0x88001000
+    actor = 0x88002000
+    ctrl = 0x88003000
+    ctrl_sub74 = 0x88003400
+    sub68 = 0x88003600
+    sub38 = 0x88003800
+    phys = 0x88004000
+    phys_inner = 0x88004200
+    action_vtbl = 0x88008000
+    actor_vtbl = 0x88008400
+    ctrl_vtbl = 0x88008800
+
+    fn_action_24 = 0x04F70024
+    fn_action_2c = 0x04F7002C
+    fn_actor_40c = 0x04F5040C
+    fn_ctrl_74 = 0x04F60074
+
+    def p_u32(addr, *vals):
+        return TraceMemPatch(
+            addr, struct.pack(">" + str(len(vals)) + "I", *[v & 0xFFFFFFFF for v in vals])
+        )
+
+    def p_u8(addr, val):
+        return TraceMemPatch(addr, bytes([val & 0xFF]))
+
+    for changeable, flag_19c, vcall_24 in ((1, 1, 1), (0, 0, 0)):
+        patches = [
+            TraceMemPatch(action, b"\x00" * 0x278),
+            p_u32(action + 0x00, actor),
+            p_u32(action + 0x0C, action_vtbl),
+            p_u8(action + 0x19C, flag_19c),
+            p_u32(action_vtbl + 0x24, fn_action_24),
+            p_u32(action_vtbl + 0x2C, fn_action_2c),
+            p_u32(actor + 0xE8, actor_vtbl),
+            p_u32(actor_vtbl + 0x40C, fn_actor_40c),
+            p_u32(ctrl + 0x00, ctrl_vtbl),
+            p_u32(ctrl_vtbl + 0x74, fn_ctrl_74),
+            p_u32(ctrl_sub74 + 0x68, sub68),
+            p_u32(sub68 + 0x38, sub38),
+            p_u32(phys + 0x04, phys_inner),
+        ]
+        calls = [
+            TraceCallMock(fn_actor_40c, ctrl),
+            TraceCallMock(0x037966A8, phys),
+            TraceCallMock(fn_ctrl_74, ctrl_sub74),
+            TraceCallMock(0x03488A30),
+            TraceCallMock(fn_action_2c, changeable),
+            TraceCallMock(fn_ctrl_74, ctrl_sub74),
+            TraceCallMock(0x0335D628),
+            TraceCallMock(0x03488AEC if linked else 0x0344A890),
+            TraceCallMock(0x0344A898),
+        ]
+        if flag_19c:
+            calls.append(TraceCallMock(0x0344AE90))
+        calls.extend(
+            [
+                TraceCallMock(0x033518E8),
+                TraceCallMock(0x0348D10C),
+                TraceCallMock(0x0344E9E0),
+                TraceCallMock(0x0344E6A0),
+                TraceCallMock(0x0344A29C),
+                TraceCallMock(0x0344BAFC),
+                TraceCallMock(0x0348C390 if linked else 0x0344EC48),
+                TraceCallMock(fn_action_24, vcall_24),
+            ]
+        )
+        if vcall_24:
+            calls.append(TraceCallMock(0x03488AEC if linked else 0x0344A890))
+            calls.append(TraceCallMock(0x0344AE90))
+        calls.append(TraceCallMock(0x03351794))
+        calls.append(TraceCallMock(0x03347C64))
+        yield TraceCase(entry, [action], mem_patches=patches, calls=calls)

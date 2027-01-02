@@ -1,6 +1,7 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionPlayerActionClimb.h"
 
+#include <bit>
 #include <cmath>
 
 #include "Game/Actor/Action/actionCommon.h"
@@ -44,10 +45,7 @@ void copyVec3Global(void* base, s32 offset, u32 global_addr) {
 }
 
 void copyMatrix34fIdent(void* base, s32 offset) {
-    for (u32 i = 0; i < 12u; ++i) {
-        detail::writeField<u32>(base, offset + static_cast<s32>(i * 4u),
-                                detail::readGlobal<u32>(0x10549864u + i * 4u));
-    }
+    detail::copyWords(detail::fieldPtr(base, offset), detail::globalPtr(0x10549864u), 12u);
 }
 
 } // namespace
@@ -153,6 +151,233 @@ bool PlayerActionClimb::checkDerivedRuntimeTypeInfo(
 }
 
 bool PlayerActionClimb::init_(sead::Heap* heap) { return true; }
+
+void PlayerActionClimb::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+#if BOTW_GUEST_LAYOUT
+    constexpr u32 kZeroBits = 0x00000000u;
+    constexpr u32 kOneBits = 0x3f800000u;
+    constexpr u32 kHalfTurnBits = 0x43340000u;
+    constexpr f32 kVerticalSpeedScale = 30.0f;
+    constexpr f32 kMinHorizontalLen = 1.1920928955078125e-07f;
+
+    detail::writeField<u32>(this, 0x18, 0u);
+    detail::writeField<u8>(this, 0x1c, 0u);
+    detail::writeField<u32>(this, 0x14, 0u);
+    detail::writeField<u32>(this, 0x70,
+                            detail::readField<u32>(detail::ptrOf(mChargeJumpScaleMax_s), 0));
+    detail::writeField<u32>(
+        this, 0x74, detail::readField<u32>(detail::ptrOf(mStaminaScaleTriggerJumpLv3_s), 0));
+    detail::writeField<u32>(this, 0x128, kHalfTurnBits);
+    detail::writeField<u32>(this, 0x124, kOneBits);
+    detail::writeField<u8>(this, 0x11c, 0u);
+    detail::writeField<u8>(this, 0x12c, 0u);
+    detail::writeField<u32>(this, 0x6c, kZeroBits);
+    detail::writeField<u8>(this, 0x12d, 0u);
+    detail::writeField<u8>(this, 0x11d, 0u);
+    detail::writeField<u32>(this, 0x134, kZeroBits);
+    detail::writeField<u32>(this, 0x138, detail::readField<u32>(detail::ptrOf(mEndWaitRate_s), 0));
+    detail::writeField<u32>(this, 0x130, kZeroBits);
+
+    const f32 slip_count = botw::abi::call<f32>(0x0334100cu, this);
+    const u32 slip_bits = std::bit_cast<u32>(slip_count);
+
+    detail::writeField<u32>(this, 0x13c, kZeroBits);
+    detail::writeField<u32>(this, 0x140, kZeroBits);
+    detail::writeField<u32>(this, 0x144, kZeroBits);
+    detail::writeField<u32>(this, 0x148, kOneBits);
+    detail::writeField<u32>(this, 0x14c, kZeroBits);
+    detail::writeField<u32>(this, 0x150, kZeroBits);
+    detail::writeField<u32>(this, 0x154, kZeroBits);
+    detail::writeField<u32>(this, 0x158, kOneBits);
+    detail::writeField<u32>(this, 0x15c, slip_bits);
+    detail::writeField<u32>(this, 0x160, slip_bits);
+    detail::writeField<u32>(this, 0x168, kZeroBits);
+    detail::writeField<u32>(this, 0x16c, 0u);
+    detail::writeField<u32>(this, 0x170, kZeroBits);
+    detail::writeField<u32>(this, 0x174, kOneBits);
+    detail::writeField<u32>(this, 0x178, kZeroBits);
+    detail::writeField<u32>(this, 0x17c, kZeroBits);
+    detail::writeField<u32>(this, 0x180, kZeroBits);
+    detail::writeField<u8>(this, 0x184, 0u);
+    detail::writeField<u32>(this, 0x188, kZeroBits);
+    detail::writeField<u32>(this, 0x18c, kZeroBits);
+    detail::writeField<u32>(this, 0x190, kZeroBits);
+    detail::writeField<u32>(this, 0x194, kZeroBits);
+    detail::writeField<u32>(this, 0x198, kZeroBits);
+    detail::writeField<u8>(this, 0x19c, 0u);
+    detail::writeField<u32>(this, 0x1a0, kZeroBits);
+    detail::writeField<u32>(this, 0x1a4, kZeroBits);
+    detail::writeField<u32>(this, 0x1a8, kZeroBits);
+    detail::writeField<u8>(this, 0x1ac, 0u);
+    detail::writeField<u8>(this, 0x1ad, 0u);
+    detail::writeField<u32>(this, 0x1b0, kZeroBits);
+    detail::writeField<u32>(this, 0x1b4, kZeroBits);
+
+    void* ctrl = detail::vcallAt<void*>(detail::ptrOf(mActor), 0xe8, 0x40c);
+    void* ctrl_sub14 = detail::vcallAt<void*>(ctrl, 0x00, 0x14);
+    botw::GuestLocal<sead::Vector2f> stick_dir{};
+    botw::abi::call<void>(0x03341088u, this, stick_dir.ptr(), detail::fieldPtr(ctrl_sub14, 0x118));
+
+    void* phys = botw::abi::call<void*>(0x037966a8u, detail::ptrOf(mActor));
+    botw::GuestLocal<sead::Vector3f> vel{};
+    botw::abi::call<void>(0x0344a890u, phys, vel.ptr());
+
+    const u8 enable_start_anm = detail::readField<u8>(detail::ptrOf(mEnableStartAnm_d), 0);
+    const u8 from_parashawl = detail::readField<u8>(detail::ptrOf(mFromParashawl_d), 0);
+    u32 start_state = 1u;
+    if (enable_start_anm == 0u || botw::abi::call<u32>(0x0344a464u, phys) == 0u) {
+        start_state = 3u;
+        if (botw::abi::call<u32>(0x033411f8u, this, stick_dir.ptr()) != 0u)
+            start_state = 2u;
+    }
+
+    void* ctrl_sub74 = detail::vcallAt<void*>(ctrl, 0x00, 0x74);
+    void* sub68 = detail::readPtr(ctrl_sub74, 0x68);
+    const u32 wall_kind = detail::readField<u32>(sub68, 0x134);
+    if (detail::readField<u8>(detail::ptrOf(mEnableClimbDown_d), 0) != 0u) {
+        start_state = 7u;
+    } else if (wall_kind == 1u && from_parashawl == 0u) {
+        start_state = 5u;
+    }
+
+    botw::abi::call<void>(0x03341228u, this, start_state, 1u);
+    const f32 speed_y_rate = std::fabs(static_cast<f32>(vel->y)) / kVerticalSpeedScale;
+    botw::abi::call<void>(0x03713060u, detail::readPtr(detail::ptrOf(mActor), 0x394), 10u, 0u,
+                          speed_y_rate);
+    botw::abi::call<void>(0x03351800u, sub68);
+
+    detail::writeField<u32>(sub68, 0x34, detail::readField<u32>(sub68, 0x34) | 0x01000000u);
+    if (detail::vcallAt<u32>(ctrl, 0x00, 0xdc) != 0u) {
+        detail::writeField<u8>(this, 0x11d, 1u);
+        detail::writeField<u8>(this, 0x11c, 1u);
+        detail::writeField<u32>(sub68, 0x34, detail::readField<u32>(sub68, 0x34) | 0x00000200u);
+    }
+    detail::writeField<u32>(this, 0x120, kZeroBits);
+
+    botw::GuestLocal<be<u32>> motion_mode(2u);
+    botw::abi::call<void>(0x0344a898u, phys, motion_mode.ptr());
+    botw::abi::call<void>(0x0344bac4u, phys);
+    detail::writeField<u32>(phys, 0xe8, detail::readField<u32>(phys, 0xe8) & ~0x8u);
+
+    botw::GuestLocal<sead::Vector3f> wall_dir{};
+    copyVec3Global(wall_dir.ptr(), 0, 0x10549dd0u);
+    const u32 use_wall_query = (detail::readField<u8>(this, 0x11c) == 0u &&
+                                detail::readField<u8>(detail::ptrOf(mEnableClimbDown_d), 0) == 0u)
+                                   ? 1u
+                                   : 0u;
+    u32 use_neg_normal = 0u;
+    if (use_wall_query != 0u) {
+        void* wall_sub74_a = detail::vcallAt<void*>(ctrl, 0x00, 0x74);
+        void* wall_info_a = detail::readPtr(wall_sub74_a, 0x74);
+        const u32 use_alt_query = (detail::readField<u32>(wall_info_a, 0x1b8) >> 4) & 1u;
+        void* wall_sub74_b = detail::vcallAt<void*>(ctrl, 0x00, 0x74);
+        void* wall_info_b = detail::readPtr(wall_sub74_b, 0x74);
+        if (use_alt_query != 0u)
+            botw::abi::call<void>(0x033503bcu, wall_info_b, wall_dir.ptr());
+        else
+            botw::abi::call<void>(0x0335044cu, wall_info_b, wall_dir.ptr());
+    } else if (start_state == 7u) {
+        void* wall_sub74_a = detail::vcallAt<void*>(ctrl, 0x00, 0x74);
+        void* wall_info_a = detail::readPtr(wall_sub74_a, 0x74);
+        if (((detail::readField<u32>(wall_info_a, 0x1b8) >> 1) & 1u) != 0u) {
+            void* wall_sub74_b = detail::vcallAt<void*>(ctrl, 0x00, 0x74);
+            void* wall_info_b = detail::readPtr(wall_sub74_b, 0x74);
+            wall_dir->x = -detail::readField<f32>(wall_info_b, 0x17c);
+            wall_dir->y = -detail::readField<f32>(wall_info_b, 0x180);
+            wall_dir->z = -detail::readField<f32>(wall_info_b, 0x184);
+            use_neg_normal = 1u;
+        }
+    }
+    botw::abi::call<void>(0x03358448u, sub68, phys, wall_dir.ptr(), use_wall_query, use_neg_normal);
+
+    detail::writeField<u32>(sub68, 0x34, detail::readField<u32>(sub68, 0x34) | 2u);
+    if (start_state == 7u) {
+        detail::writeField<u32>(sub68, 0x34, detail::readField<u32>(sub68, 0x34) | 0x100u);
+        void* climb_sub74 = detail::vcallAt<void*>(ctrl, 0x00, 0x74);
+        void* wall_info = detail::readPtr(climb_sub74, 0x74);
+        const f32 target_x = detail::readField<f32>(wall_info, 0x170);
+        const f32 target_z = detail::readField<f32>(wall_info, 0x178);
+
+        botw::GuestLocal<detail::LocalStorage<0x30>> phys_mtx{};
+        botw::abi::call<void>(0x0344e6a0u, phys, phys_mtx.ptr());
+
+        const f32 pos_x = detail::readField<f32>(phys_mtx.ptr(), 0x0c);
+        const f32 pos_y = detail::readField<f32>(phys_mtx.ptr(), 0x1c);
+        const f32 pos_z = detail::readField<f32>(phys_mtx.ptr(), 0x2c);
+
+        f32 dir_x = target_x - pos_x;
+        f32 dir_y = 0.0f;
+        f32 dir_z = target_z - pos_z;
+        const f32 len_sq = std::fmaf(dir_x, dir_x, dir_z * dir_z);
+        f32 len = len_sq;
+        if (len_sq > 0.0f) {
+            const f32 inv_len = detail::invSqrt(len_sq);
+            dir_x *= inv_len;
+            dir_y *= inv_len;
+            dir_z *= inv_len;
+            len = len_sq * inv_len;
+        }
+
+        const f32 wn_z = detail::readField<f32>(wall_info, 0x184);
+        bool use_wall_normal = true;
+        if (len > kMinHorizontalLen) {
+            const f32 wn_x = detail::readField<f32>(wall_info, 0x17c);
+            const f32 wn_y = detail::readField<f32>(wall_info, 0x180);
+            const f32 dot = std::fmaf(dir_z, wn_z, dir_x * wn_x + dir_y * wn_y);
+            if (!(dot < 0.0f))
+                use_wall_normal = false;
+        }
+        if (use_wall_normal) {
+            dir_x = detail::readField<f32>(wall_info, 0x17c);
+            dir_y = detail::readField<f32>(wall_info, 0x180);
+            dir_z = wn_z;
+        }
+
+        detail::writeField<f32>(sub68, 0xbc, pos_x);
+        detail::writeField<f32>(sub68, 0xc0, pos_y);
+        detail::writeField<f32>(sub68, 0xc4, pos_z);
+        detail::writeField<f32>(sub68, 0xc8, dir_x);
+        detail::writeField<f32>(sub68, 0xcc, dir_y);
+        detail::writeField<f32>(sub68, 0xd0, dir_z);
+        detail::writeField<u32>(sub68, 0xd4, detail::readField<u32>(wall_info, 0x170));
+        detail::writeField<u32>(sub68, 0xd8, detail::readField<u32>(wall_info, 0x174));
+        detail::writeField<u32>(sub68, 0xdc, detail::readField<u32>(wall_info, 0x178));
+        detail::writeField<u32>(sub68, 0xe0, detail::readField<u32>(wall_info, 0x17c));
+        detail::writeField<u32>(sub68, 0xe4, detail::readField<u32>(wall_info, 0x180));
+        detail::writeField<u32>(sub68, 0xe8, detail::readField<u32>(wall_info, 0x184));
+        detail::writeField<f32>(sub68, 0xec, -dir_x);
+        detail::writeField<f32>(sub68, 0xf0, -dir_y);
+        detail::writeField<f32>(sub68, 0xf4, -dir_z);
+        detail::writeField<f32>(sub68, 0xf8, dir_x);
+        detail::writeField<f32>(sub68, 0xfc, dir_y);
+        detail::writeField<f32>(sub68, 0x100, dir_z);
+    }
+
+    botw::abi::call<void>(0x03485c18u, detail::readPtr(sub68, 0x38));
+    botw::abi::call<void>(0x03485e4cu, detail::readPtr(sub68, 0x38));
+    void* sub38 = detail::readPtr(sub68, 0x38);
+    const f32 phys_val_f = botw::abi::call<f32>(0x0344e9d8u, phys);
+    botw::abi::call<void>(0x0348d05cu, sub38, phys_val_f);
+    botw::abi::call<void>(0x0348d10cu, sub38, 1u);
+    const u32 phys_val_u = botw::abi::call<u32>(0x0344eb68u, phys);
+    botw::abi::call<void>(0x0348d300u, sub38, phys_val_u);
+    botw::abi::call<void>(0x0344e9e0u, phys, 0u);
+
+    detail::writeField<u32>(this, 0x5c, kZeroBits);
+    detail::writeField<u32>(this, 0x60, kZeroBits);
+    detail::writeField<u32>(this, 0x64, kZeroBits);
+    detail::writeField<u8>(this, 0x1d, 0u);
+    botw::abi::call<void>(0x033412d8u, this, detail::fieldPtr(this, 0x78),
+                          static_cast<u32>(from_parashawl));
+
+    void* ctrl_sub74_end = detail::vcallAt<void*>(ctrl, 0x00, 0x74);
+    botw::abi::call<void>(0x0335d4b8u, ctrl_sub74_end);
+    botw::abi::call<void>(0x03341418u, this);
+    botw::abi::call<void>(0x03341460u, this);
+    detail::writeField<u32>(sub68, 0x34, detail::readField<u32>(sub68, 0x34) & 0xfeffffffu);
+#endif
+}
 
 void PlayerActionClimb::calc_() {
     void* state_78 = detail::fieldPtr(this, 0x78);
@@ -293,15 +518,29 @@ void PlayerActionClimb::loadParams_() {
     getStaticParam(&mDownStaminaSlipInRain_s, "DownStaminaSlipInRain");
     getStaticParam(&mOcclusionCheckLength_s, "OcclusionCheckLength");
     getStaticParam(&mStaminaDownAlwaysMaxSpeed_s, "StaminaDownAlwaysMaxSpeed");
+#if BOTW_GUEST_LAYOUT
+    const auto load_bool_dynamic = [this](gptr<be<bool>>* out, const char* key_name) {
+        botw::GuestLocal<gptr<be<bool>>> fallback(botw::abi::call<be<bool>*>(kGetDefaultBool));
+        botw::GuestLocal<ksys::act::ai::GhsPmf> getter(ksys::act::ai::GhsPmf{0, -1, 0x0334876cu});
+        botw::GuestCString name(key_name);
+        botw::GuestLocal<sead::SafeString> key(name.cstr());
+        getDynamicParamImpl<0x03348848u, false>(out, key.ptr(), getter.ptr(), fallback.ptr());
+    };
+    load_bool_dynamic(&mEnableStartAnm_d, "EnableStartAnm");
+    load_bool_dynamic(&mEnableClimbDown_d, "EnableClimbDown");
+    load_bool_dynamic(&mFromParashawl_d, "FromParashawl");
+#else
     getDynamicParam(&mEnableStartAnm_d, "EnableStartAnm");
     getDynamicParam(&mEnableClimbDown_d, "EnableClimbDown");
     getDynamicParam(&mFromParashawl_d, "FromParashawl");
+#endif
 }
 
 BOTW_EXPORT(0x03340bf0, &PlayerActionClimb::construct);
 BOTW_EXPORT(0x033489e0, &PlayerActionClimb::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x03348a9c, &ksys::act::ai::ActionBase::destroyActionDefault);
 BOTW_EXPORT(0x03341004, &PlayerActionClimb::init_);
+BOTW_EXPORT(0x0334149c, &PlayerActionClimb::enter_);
 BOTW_EXPORT(0x033478e0, &PlayerActionClimb::calc_);
 BOTW_EXPORT(0x03347ca0, &PlayerActionClimb::leave_);
 BOTW_EXPORT(0x03347e58, &PlayerActionClimb::loadParams_);

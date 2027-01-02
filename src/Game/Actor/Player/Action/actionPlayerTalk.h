@@ -8,6 +8,7 @@ namespace uking::action {
 class PlayerTalk : public PlayerAction {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
