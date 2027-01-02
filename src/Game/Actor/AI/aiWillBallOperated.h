@@ -11,6 +11,7 @@ class WillBallOperated : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void loadParams_();
     bool handleMessage_(const ksys::Message& message);
 
@@ -27,6 +28,7 @@ class WillBallOperated : public ksys::act::ai::Ai {
     be<u8> mFlag5c{};
     BOTW_PAD(0x5d, 0x43);
     be<s32> mIntA0{};
+    be<s32> mStateA4{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(WillBallOperated, mWarpDist_s, 0x20);
@@ -40,8 +42,9 @@ class WillBallOperated : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(WillBallOperated, mReceiver40, 0x40);
         BOTW_CHECK_OFFSET(WillBallOperated, mFlag5c, 0x5c);
         BOTW_CHECK_OFFSET(WillBallOperated, mIntA0, 0xa0);
+        BOTW_CHECK_OFFSET(WillBallOperated, mStateA4, 0xa4);
     }
 };
-BOTW_CHECK_SIZE(WillBallOperated, 0xa4);
+BOTW_CHECK_SIZE(WillBallOperated, 0xa8);
 
 } // namespace uking::ai
