@@ -55,7 +55,8 @@ class SharcArchiveRes : public ArchiveRes {
 
     u8* getFileImpl_(const SafeString& path, FileInfo* info);
     u8* getFileFastImpl_(s32 entry_id, FileInfo* info);
-    // Returns -1 if there is no such file.
+    // Returns -1 if there is no such file. The original returns the number of files instead if the
+    // search by name reaches the end of the table.
     s32 convertPathToEntryIDImpl_(const SafeString& path);
     // The archive has no directories except for the root.
     bool openDirectoryImpl_(be<u32>* handle, const SafeString& path);
