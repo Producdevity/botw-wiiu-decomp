@@ -8,6 +8,8 @@ namespace uking::ai {
 class AssassinBossRoot : public ksys::act::ai::Ai {
   public:
     static AssassinBossRoot* construct(AssassinBossRoot* self, const InitArg* arg);
+    static void destroy(AssassinBossRoot* self, u32 flags);
+    bool init_(sead::Heap* heap);
     void calc_();
     void loadParams_();
 

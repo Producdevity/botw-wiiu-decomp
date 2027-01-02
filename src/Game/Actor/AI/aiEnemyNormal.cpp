@@ -1,5 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/AI/aiEnemyNormal.h"
+
+#include <bit>
+
 #include "Game/Actor/AI/aiGuest.h"
 #include "Game/Actor/AI/aiSkeleton.h"
 
@@ -12,9 +15,40 @@ struct EnemyNormalActorView {
     be<u32> mFlags364{};
     BOTW_PAD(0x368, 0x24);
     gptr<void> mSub38C{};
+    BOTW_PAD(0x390, 0x0c);
+    gptr<void> mSub39C{};
 };
 BOTW_CHECK_OFFSET(EnemyNormalActorView, mFlags364, 0x364);
 BOTW_CHECK_OFFSET(EnemyNormalActorView, mSub38C, 0x38c);
+BOTW_CHECK_OFFSET(EnemyNormalActorView, mSub39C, 0x39c);
+
+void acquireGuestSpinLock(void* lock_addr) {
+#if BOTW_GUEST_LAYOUT
+    auto* atomic_word = reinterpret_cast<u32*>(lock_addr);
+    constexpr u32 kBeOne = std::endian::native == std::endian::little ? 0x01000000u : 0x00000001u;
+    u32 expected = 0u;
+    while (!__atomic_compare_exchange_n(atomic_word, &expected, kBeOne, false, __ATOMIC_ACQUIRE,
+                                        __ATOMIC_RELAXED)) {
+        expected = 0u;
+    }
+#else
+    (void)lock_addr;
+#endif
+}
+
+void releaseGuestSpinLock(void* lock_addr) {
+#if BOTW_GUEST_LAYOUT
+    auto* atomic_word = reinterpret_cast<u32*>(lock_addr);
+    constexpr u32 kBeOne = std::endian::native == std::endian::little ? 0x01000000u : 0x00000001u;
+    u32 expected = kBeOne;
+    while (!__atomic_compare_exchange_n(atomic_word, &expected, 0u, false, __ATOMIC_RELEASE,
+                                        __ATOMIC_RELAXED)) {
+        expected = kBeOne;
+    }
+#else
+    (void)lock_addr;
+#endif
+}
 
 } // namespace
 
@@ -88,6 +122,109 @@ void EnemyNormal::loadParams_() {
     getAITreeVariable(&mSealNoPlayerAwnRequestCount_a, "SealNoPlayerAwnRequestCount");
 }
 
+bool EnemyNormal::handleMessage_(const ksys::Message& message) {
+    if (msgType(message) == 0x080000bfu) {
+        if (void* data = msgData(message)) {
+            void* lock_addr = &fieldAt<be<u32>>(data, 0x0cu);
+            acquireGuestSpinLock(lock_addr);
+            botw::abi::call<void>(0x0378dc60u, &fieldAt<u8>(this, 0x230u), data);
+            botw::abi::call<void>(0x04005140u);
+            releaseGuestSpinLock(lock_addr);
+
+            fieldAt<u8>(this, 0x228u) = 1u;
+            const void* sender = msgSender(message);
+            for (u32 i = 0u; i < 4u; ++i)
+                fieldAt<be<u32>>(this, 0x218u + i * 4u) = fieldAt<be<u32>>(sender, i * 4u);
+
+            if (void* sub_comp = botw::abi::call<void*>(0x0294f338u, rawPtr(mActor)))
+                botw::abi::call<void>(0x02498cccu, sub_comp, &fieldAt<u8>(this, 0x230u), 64u);
+
+            fieldAt<u8>(this, 0x228u) = 0u;
+            botw::abi::call<void>(0x0378da14u, &fieldAt<u8>(this, 0x20cu));
+            virtualCall<void>(&fieldAt<u8>(this, 0x20cu), 0x20u, 2u);
+            return true;
+        }
+    }
+
+    if (fieldAt<u8>(this, 0x10cu) != 0u)
+        return false;
+    if (vcallSelf<u32, 0x24cu>(this) != 0u)
+        return false;
+
+    if (botw::abi::call<u32>(0x02b33a1cu, &fieldAt<u8>(this, 0xf0u), &message) != 0u) {
+        botw::GuestLocal<LocalStorage<0x10u>> pos_out;
+        vcallSelf<void, 0x184u>(this, pos_out.ptr());
+        if (vcallSelf<u32, 0x16cu>(this, &fieldAt<u8>(this, 0x134u), &fieldAt<u8>(this, 0x114u),
+                                   0u) != 0u) {
+            fieldAt<u8>(this, 0x10cu) = 0u;
+            botw::abi::call<void>(0x0378da14u, &fieldAt<u8>(this, 0xf0u));
+            virtualCall<void>(&fieldAt<u8>(this, 0xf0u), 0x20u, 2u);
+            return false;
+        }
+
+        if (void* mgr = rawPtr(botw::global_at<gptr<void>, 0x10463578u>())) {
+            if (botw::abi::call<u32>(0x029fc3b4u, mgr, &fieldAt<u8>(this, 0x134u), 1u) != 0u)
+                return false;
+        }
+
+        mFlag1D4 = 0u;
+        botw::abi::call<void>(0x0378da14u, mSub1B8);
+        virtualCall<void>(mSub1B8, 0x20u, 2u);
+        if (fieldAt<u8>(this, 0x164u) == 0u) {
+            const f32 r = randomF32(globalRandom());
+            mFloat250 = std::fma(r, 12.0f, 8.0f);
+            botw::abi::call<void>(0x025c239cu, this, 0u);
+        }
+        return ((fieldAt<u8>(this, 0x140u) >> 1) & 1u) == 0u;
+    }
+
+    if (fieldAt<u8>(this, 0x164u) == 0u &&
+        botw::abi::call<u32>(0x02b36164u, &fieldAt<u8>(this, 0x148u), &message) != 0u) {
+        if (fieldAt<u8>(this, 0x10cu) == 0u) {
+            const f32 r = randomF32(globalRandom());
+            mFlag1D4 = 0u;
+            mFloat250 = std::fma(r, 12.0f, 8.0f);
+            botw::abi::call<void>(0x0378da14u, mSub1B8);
+            virtualCall<void>(mSub1B8, 0x20u, 2u);
+            botw::abi::call<void>(0x025c239cu, this, 0u);
+        }
+        return true;
+    }
+
+    auto* av = reinterpret_cast<EnemyNormalActorView*>(rawPtr(mActor));
+    void* sub78 = rawPtr(fieldAt<gptr<void>>(rawPtr(av->mSub39C), 0x78u));
+    auto& buf = fieldAt<sead::Buffer<gptr<void>>>(sub78, 0x240u);
+    void* entry2 = rawPtr(buf[2u]);
+    if (fieldAt<u8>(entry2, 0x120u) == 0u)
+        return false;
+    if (mFlag1D4 != 0u)
+        return false;
+    if (msgType(message) != 0x080000b3u)
+        return false;
+
+    void* data = msgData(message);
+    if (data == nullptr)
+        return false;
+
+    void* lock_addr = &fieldAt<be<u32>>(data, 0x0cu);
+    acquireGuestSpinLock(lock_addr);
+    botw::abi::call<void>(0x0378dc60u, &fieldAt<u8>(this, 0x1dcu), data);
+    botw::abi::call<void>(0x04005140u);
+    releaseGuestSpinLock(lock_addr);
+
+    mFlag1D4 = 1u;
+    const void* sender = msgSender(message);
+    for (u32 i = 0u; i < 4u; ++i)
+        fieldAt<be<u32>>(this, 0x1c4u + i * 4u) = fieldAt<be<u32>>(sender, i * 4u);
+
+    if (fieldAt<u8>(this, 0x10cu) == 0u && fieldAt<u8>(this, 0x164u) == 0u) {
+        const f32 r = randomF32(globalRandom());
+        mFloat250 = std::fma(r, 22.0f, 18.0f);
+        botw::abi::call<void>(0x025c239cu, this, 0u);
+    }
+    return true;
+}
+
 bool EnemyNormal::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const {
     return sead::RuntimeTypeInfo::checkChain<
         sead::RuntimeTypeInfo::TypeNode<0x1048b490u, 0x1048b494u, 0x100ed560u>,
@@ -97,7 +234,7 @@ bool EnemyNormal::checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Inter
 
 BOTW_EXPORT(0x025c2408, &EnemyNormal::enter_);
 BOTW_EXPORT(0x025c6c6c, &EnemyNormal::loadParams_);
-
+BOTW_EXPORT(0x025c6f80, &EnemyNormal::handleMessage_);
 BOTW_EXPORT(0x025cb960, &EnemyNormal::checkDerivedRuntimeTypeInfo);
 
 } // namespace uking::ai

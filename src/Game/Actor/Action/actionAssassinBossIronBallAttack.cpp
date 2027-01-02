@@ -1,12 +1,42 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAssassinBossIronBallAttack.h"
 
+#include <bit>
+
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
 namespace uking::action {
 
 namespace {
+
+void acquireGuestSpinLock(void* lock_addr) {
+#if BOTW_GUEST_LAYOUT
+    auto* atomic_word = reinterpret_cast<u32*>(lock_addr);
+    constexpr u32 kBeOne = std::endian::native == std::endian::little ? 0x01000000u : 0x00000001u;
+    u32 expected = 0u;
+    while (!__atomic_compare_exchange_n(atomic_word, &expected, kBeOne, false, __ATOMIC_ACQUIRE,
+                                        __ATOMIC_RELAXED)) {
+        expected = 0u;
+    }
+#else
+    (void)lock_addr;
+#endif
+}
+
+void releaseGuestSpinLock(void* lock_addr) {
+#if BOTW_GUEST_LAYOUT
+    auto* atomic_word = reinterpret_cast<u32*>(lock_addr);
+    constexpr u32 kBeOne = std::endian::native == std::endian::little ? 0x01000000u : 0x00000001u;
+    u32 expected = kBeOne;
+    while (!__atomic_compare_exchange_n(atomic_word, &expected, 0u, false, __ATOMIC_RELEASE,
+                                        __ATOMIC_RELAXED)) {
+        expected = kBeOne;
+    }
+#else
+    (void)lock_addr;
+#endif
+}
 
 struct FixedString32 {
     be<u32> string_top;
@@ -305,11 +335,8 @@ void AssassinBossIronBallAttack::calc_() {
     const u32 attack_type = detail::readField<u32>(detail::ptrOf(mAttackType_s), 0x0);
 
     IronBallSlot& slot = mIronBalls[static_cast<u32>(best_idx)];
-    while (detail::readField<u32>(&slot, 0x58) == 1u) {
-    }
-    while (detail::readField<u32>(&slot, 0x58) != 0u) {
-    }
-    detail::writeField<u32>(&slot, 0x58, 1u);
+    void* const lock_addr = detail::fieldPtr(&slot, 0x58);
+    acquireGuestSpinLock(lock_addr);
 
     botw::abi::call<void>(0x0378dce8u, detail::fieldPtr(&slot, 0x10), base_actor, 0u);
     botw::abi::call<void>(0x0378dc60u, detail::fieldPtr(&slot, 0x1c),
@@ -325,10 +352,7 @@ void AssassinBossIronBallAttack::calc_() {
     detail::writeField<u32>(&slot, 0x54, 0u);
 
     botw::abi::call<void>(0x02022594u);
-
-    while (detail::readField<u32>(&slot, 0x58) != 1u) {
-    }
-    detail::writeField<u32>(&slot, 0x58, 0u);
+    releaseGuestSpinLock(lock_addr);
 
     IronBallSlot& slot_after = mIronBalls[static_cast<u32>(best_idx)];
     botw::abi::call<u32>(0x02b38a6cu, &slot_after, link_target, 1u);
@@ -338,6 +362,8 @@ void AssassinBossIronBallAttack::calc_() {
 BOTW_EXPORT(0x020ef940, &AssassinBossIronBallAttack::construct);
 BOTW_EXPORT(0x020efa3c, &AssassinBossIronBallAttack::destroy);
 BOTW_EXPORT(0x020efc48, &AssassinBossIronBallAttack::init_);
+BOTW_EXPORT(0x020f0014, &AssassinBossIronBallAttack::enterImpl_);
+BOTW_EXPORT(0x020f0054, &AssassinBossIronBallAttack::calc_);
 BOTW_EXPORT(0x024f1cb0, &AssassinBossIronBallAttack::enter_);
 BOTW_EXPORT(0x020f0540, &AssassinBossIronBallAttack::loadParams_);
 BOTW_EXPORT(0x020f0ad8, &AssassinBossIronBallAttack::checkDerivedRuntimeTypeInfo);

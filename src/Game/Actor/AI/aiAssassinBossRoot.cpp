@@ -19,6 +19,14 @@ struct AssassinAsCheckArg {
 };
 BOTW_CHECK_SIZE(AssassinAsCheckArg, 0x08);
 
+struct AssassinFixedString32 {
+    gptr<char> mStringTop{};
+    be<u32> mVtable{};
+    be<s32> mBufferSize{};
+    char mBuffer[32]{};
+};
+BOTW_CHECK_SIZE(AssassinFixedString32, 0x2c);
+
 s32 truncF32ToS32(f32 v) {
     if (v >= 2147483648.0f)
         return 0x7fffffff;
@@ -36,6 +44,68 @@ void initCallback20(void* base, u32 offset, u32 vtable) {
     fieldAt<be<u32>>(base, offset + 0x10u) = vtable;
 }
 #endif
+
+bool isAssassinBossActor(void* actor) {
+#if BOTW_GUEST_LAYOUT
+    if (botw::global_at<be<u32>, 0x104867bcu>() == 0u) {
+        botw::global_at<be<u32>, 0x104867bcu>() = 1u;
+        botw::global_at<be<u32>, 0x104867b8u>() = 0x100ced08u;
+    }
+    if (actor == nullptr)
+        return false;
+    return virtualCall<u32>(actor, 0xe8u, 0u, ptrFromGuest<void>(0x104867b8u)) != 0u;
+#else
+    return actor != nullptr;
+#endif
+}
+
+void initAssassinFixedString32(AssassinFixedString32* str) {
+    str->mStringTop = str->mBuffer;
+#if BOTW_GUEST_LAYOUT
+    str->mVtable = 0x10263950u;
+#endif
+    str->mBufferSize = 32;
+    botw::abi::call<void>(0x030b0fbcu, str);
+#if BOTW_GUEST_LAYOUT
+    *rawPtr(str->mStringTop) = botw::global_at<char, 0x10263a00u>();
+    str->mVtable = 0x100cebd0u;
+#else
+    *rawPtr(str->mStringTop) = '\0';
+#endif
+}
+
+void releaseLinkedActor(void* link) {
+    botw::GuestLocal<LocalStorage<0x0cu>> actor_ref;
+    fieldAt<u8>(actor_ref.ptr(), 0x8u) = 0u;
+    fieldAt<be<u32>>(actor_ref.ptr(), 0x4u) = 0u;
+    fieldAt<u8>(actor_ref.ptr(), 0x0u) = 0u;
+
+    const s32 link_id = static_cast<s32>(fieldAt<be<s32>>(link, 0x4u));
+    if (link_id == -1) {
+        botw::abi::call<void>(0x031f9dc0u, actor_ref.ptr(), nullptr);
+    } else {
+        void* handle = botw::abi::call<void*>(0x0378d87cu, rawPtr(fieldAt<gptr<void>>(link, 0x0u)));
+        void* target = botw::abi::call<void*>(0x0378d8dcu, rawPtr(fieldAt<gptr<void>>(link, 0x0u)),
+                                              static_cast<s32>(fieldAt<be<s32>>(link, 0x4u)),
+                                              fieldAt<u8>(link, 0x8u));
+        if (target != nullptr) {
+#if BOTW_GUEST_LAYOUT
+            if (botw::global_at<be<u32>, 0x10485cd8u>() == 0u) {
+                botw::global_at<be<u32>, 0x10485cd8u>() = 1u;
+                botw::global_at<be<u32>, 0x10485cdcu>() = 0x100cec28u;
+            }
+            if (virtualCall<u32>(target, 0xe8u, 0u, ptrFromGuest<void>(0x10485cdcu)) == 0u)
+                target = nullptr;
+#endif
+            botw::abi::call<void>(0x031f9dc0u, actor_ref.ptr(), target);
+        }
+        if (handle != nullptr)
+            botw::abi::call<void>(0x030bb69cu, handle);
+    }
+
+    botw::abi::call<void>(0x030e0984u, actor_ref.ptr(), 0u);
+    botw::abi::call<void>(0x031f9d70u, actor_ref.ptr(), 2u);
+}
 
 } // namespace
 
@@ -94,6 +164,74 @@ AssassinBossRoot* AssassinBossRoot::construct(AssassinBossRoot* self, const Init
     (void)arg;
     return self;
 #endif
+}
+
+void AssassinBossRoot::destroy(AssassinBossRoot* self, u32 flags) {
+    if (self == nullptr)
+        return;
+
+    const bool has_iron_ball_num = rawPtr(self->mIronBallNum_s) != nullptr;
+#if BOTW_GUEST_LAYOUT
+    self->mVtable = gptr<const void>::from_raw(0x100cee38u);
+#endif
+
+    if (has_iron_ball_num) {
+        void* actor = rawPtr(self->mActor);
+        if (isAssassinBossActor(actor)) {
+            botw::GuestLocal<AssassinFixedString32> name;
+            initAssassinFixedString32(name.ptr());
+            for (s32 i = 0; i < static_cast<s32>(*self->mIronBallNum_s); ++i) {
+                botw::abi::call<void>(0x030b0e10u, name.ptr(), rodataStr<0x100ced2cu>("IronBall%d"),
+                                      i);
+                void* link =
+                    botw::abi::call<void*>(0x031271f0u, &fieldAt<u8>(actor, 0xbf0u), name.ptr());
+                if (botw::abi::call<u32>(0x0378da88u, link) != 0u)
+                    releaseLinkedActor(link);
+                botw::abi::call<void>(0x03126cb0u, &fieldAt<u8>(actor, 0xbf0u), name.ptr());
+            }
+
+            botw::GuestLocal<sead::SafeString> spare_name(rodataStr<0x100ced38u>("SpareBall0"));
+            void* spare_link =
+                botw::abi::call<void*>(0x031271f0u, &fieldAt<u8>(actor, 0xbf0u), spare_name.ptr());
+            if (botw::abi::call<u32>(0x0378da88u, spare_link) != 0u)
+                releaseLinkedActor(spare_link);
+            botw::GuestLocal<sead::SafeString> spare_name2(rodataStr<0x100ced38u>("SpareBall0"));
+            botw::abi::call<void>(0x03126cb0u, &fieldAt<u8>(actor, 0xbf0u), spare_name2.ptr());
+        }
+    }
+
+    botw::abi::call<void>(0x0378da14u, &fieldAt<u8>(self, 0x254u));
+    botw::abi::call<void>(0x0378da14u, &fieldAt<u8>(self, 0x248u));
+    botw::abi::call<void>(0x0378da14u, &fieldAt<u8>(self, 0x228u));
+
+    for (u32 off : {0x204u, 0x1ecu, 0x1d4u, 0x1bcu}) {
+        void* cb_target = rawPtr(fieldAt<gptr<void>>(self, off + 0x08u));
+#if BOTW_GUEST_LAYOUT
+        fieldAt<be<u32>>(self, off + 0x10u) = 0x100cec50u;
+#endif
+        if (cb_target != nullptr)
+            virtualCall<void>(cb_target, 0x1cu, 11u, &fieldAt<u8>(self, off));
+    }
+
+    botw::abi::call<void>(0x024f5db4u, self, 0u);
+    if ((flags & 1u) != 0u)
+        botw::abi::call<void>(kOperatorDelete, self);
+}
+
+bool AssassinBossRoot::init_(sead::Heap* heap) {
+    if (!botw::abi::call<bool>(0x024f5ed4u, this, heap))
+        return false;
+
+    for (s32 i = 0; i < static_cast<s32>(*mIronBallNum_s); ++i) {
+        botw::GuestLocal<sead::SafeString> parts_name(rodataStr<0x100ced50u>("IronBall"));
+        botw::GuestLocal<sead::SafeString> actor_name(rodataStr<0x100ced5cu>("AssassinRockBall"));
+        botw::abi::call<void>(0x024f6bccu, this, parts_name.ptr(), actor_name.ptr(), i, heap);
+    }
+
+    botw::GuestLocal<sead::SafeString> spare_parts(rodataStr<0x100ced44u>("SpareBall"));
+    botw::GuestLocal<sead::SafeString> spare_actor(rodataStr<0x100ced70u>("AssassinIronBall"));
+    botw::abi::call<void>(0x024f6bccu, this, spare_parts.ptr(), spare_actor.ptr(), 0, heap);
+    return true;
 }
 
 void AssassinBossRoot::calc_() {
@@ -171,6 +309,8 @@ void AssassinBossRoot::loadParams_() {
 }
 
 BOTW_EXPORT(0x024f2f68, &AssassinBossRoot::construct);
+BOTW_EXPORT(0x024f32e4, &AssassinBossRoot::destroy);
+BOTW_EXPORT(0x024f3738, &AssassinBossRoot::init_);
 BOTW_EXPORT(0x024f3aec, &AssassinBossRoot::calc_);
 BOTW_EXPORT(0x024f3ef0, &AssassinBossRoot::loadParams_);
 
