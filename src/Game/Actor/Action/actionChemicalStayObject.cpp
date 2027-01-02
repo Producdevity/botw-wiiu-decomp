@@ -1,27 +1,109 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionChemicalStayObject.h"
 
-#include <bit>
+#include <algorithm>
+#include <array>
 #include <cmath>
+#include <limits>
 
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
-#include "Game/Actor/Action/actionMath.h"
-#include "random/seadRandom.h"
+#include "Game/Actor/Action/actionVector.h"
 
 namespace uking::action {
 
 namespace {
 
-struct ChemicalStayMtx33 {
-    be<f32> m[3][3];
-};
-BOTW_CHECK_SIZE(ChemicalStayMtx33, 0x24);
+constexpr actor::RuntimeType kActorType{0x10485cd8u, 0x10485cdcu, 0x1002bb68u};
 
-struct ChemicalStayMtx34 {
-    be<f32> m[3][4];
+/// Parameters of a chemical object.
+struct ChemicalStayParams {
+    enum Flag : u32 {
+        Flag_Burnable = 0x1,
+        Flag_Conductive = 0x8,
+        Flag_Electric = 0x100,
+        Flag_Icy = 0x8000,
+    };
+
+    BOTW_PAD(0x00, 0x19c);
+    be<u32> mFlags;
 };
-BOTW_CHECK_SIZE(ChemicalStayMtx34, 0x30);
+BOTW_CHECK_OFFSET(ChemicalStayParams, mFlags, 0x19c);
+
+/// Chemical object of an actor.
+struct ChemicalStayChemical {
+    static constexpr u8 kStateFlag_NotBurnable = 1;
+    static constexpr u8 kStateFlag_NotElectric = 4;
+    static constexpr u8 kBurnState_Burning = 2;
+
+    bool hasFlag(ChemicalStayParams::Flag flag) const {
+        return (detail::ptrOf(mParams)->mFlags & flag) != 0;
+    }
+    bool canBurn() const {
+        return hasFlag(ChemicalStayParams::Flag_Burnable) &&
+               (mStateFlags & kStateFlag_NotBurnable) == 0;
+    }
+    bool isElectric() const {
+        return (hasFlag(ChemicalStayParams::Flag_Electric) &&
+                hasFlag(ChemicalStayParams::Flag_Conductive) &&
+                (mStateFlags & kStateFlag_NotElectric) == 0) ||
+               mElectricTime > 0.0f;
+    }
+
+    BOTW_PAD(0x00, 0x14);
+    gptr<const ChemicalStayParams> mParams;
+    BOTW_PAD(0x18, 0x6e);
+    u8 mStateFlags;
+    BOTW_PAD(0x87, 0x01);
+    u8 mBurnState;
+    BOTW_PAD(0x89, 0xf7);
+    be<f32> mElectricTime;
+};
+BOTW_CHECK_OFFSET(ChemicalStayChemical, mParams, 0x14);
+BOTW_CHECK_OFFSET(ChemicalStayChemical, mStateFlags, 0x86);
+BOTW_CHECK_OFFSET(ChemicalStayChemical, mBurnState, 0x88);
+BOTW_CHECK_OFFSET(ChemicalStayChemical, mElectricTime, 0x180);
+
+constexpr u32 kIsLinked = 0x0378da88u;
+constexpr u32 kResetLink = 0x0378da14u;
+constexpr u32 kClearParent = 0x0378b1f0u;
+constexpr u32 kSetChemicalEnabled = 0x031983c8u;
+constexpr u32 kSetChemicalNotBurnable = 0x03197e04u;
+
+ChemicalStayChemical* getChemical(const gptr<ksys::act::Actor>& owner) {
+    constexpr s32 kGetChemical = 0x30c;
+    return detail::vcallAt<ChemicalStayChemical*>(detail::ptrOf(owner),
+                                                  actor::ActorView::kVtableOffset, kGetChemical);
+}
+
+actor::ActorView* getParent(const gptr<ksys::act::Actor>& owner) {
+    constexpr u32 kGetParent = 0x0378af6cu;
+    return actor::dynamicCast<actor::ActorView, kActorType>(
+        botw::abi::call<void*>(kGetParent, detail::ptrOf(owner)));
+}
+
+/// Asks the actor of a link to delete itself.
+void deleteActor(const actor::ProcLink& link) {
+    constexpr u32 kHasActor = 0x030e1054u;
+    constexpr u32 kDeleteActor = 0x030e0984u;
+
+    actor::ActorAccess access;
+    access.acquire<kActorType>(link);
+    if (botw::abi::call<u32>(kHasActor, access.ptr()) == 0u)
+        botw::abi::call<void>(kDeleteActor, access.ptr(), 0u);
+}
+
+/// Random number between -range and range.
+f32 getRandomOffset(f32 range) {
+    const f32 random = actor::globalRandom()->getF32();
+    return std::fmaf(random, range - -range, -range);
+}
+
+void scaleVector(sead::Vector3f& vector, f32 factor) {
+    vector.x = vector.x * factor;
+    vector.y = vector.y * factor;
+    vector.z = vector.z * factor;
+}
 
 } // namespace
 
@@ -43,104 +125,68 @@ ChemicalStayObject* ChemicalStayObject::construct(ChemicalStayObject* self, cons
     for (s32 off = 0x40; off < 0x50; off += 4)
         detail::writeField<u32>(self, off, 0u);
 
-    const u32 f_b98 = detail::readGlobal<u32>(0x1002bb98u);
-    const u32 f_b44 = detail::readGlobal<u32>(0x1002bb44u);
-    detail::writeField<u32>(self, 0x50, f_b98);
-    detail::writeField<u32>(self, 0x54, f_b44);
-    detail::writeField<u8>(self, 0x58, 0u);
-    detail::writeField<u32>(self, 0x5c, f_b98);
-    detail::writeField<u32>(self, 0x60, f_b98);
-    detail::writeField<u32>(self, 0x64, f_b98);
-    detail::writeField<u32>(self, 0x68, 0u);
+    self->mScaleStep = 0.0f;
+    self->mTargetScale = 1.0f;
+    self->mIsBound = 0;
+    self->mVelocityRate = 0.0f;
+    self->mCurveAngle = 0.0f;
+    detail::writeField<f32>(self, 0x64, 0.0f);
+    self->mCreatedNum = 0;
     detail::writeField<u32>(self, 0x6c, 0u);
-    detail::writeField<u8>(self, 0x70, 0u);
+    self->mIsFirstCreate = 0;
+    self->mDeleteTimer.start(0.0f, 0.0f);
+    self->mSwayTimer.start(0.0f, 0.0f);
+    self->mCreateTimer.start(0.0f, 0.0f);
 
-    for (s32 off = 0x80; off <= 0x98; off += 12) {
-        detail::writeField<u32>(self, off, f_b98);
-        detail::writeField<u32>(self, off + 4, f_b98);
-        detail::writeField<u32>(self, off + 8, f_b98);
-    }
-
-    botw::abi::call<void>(0x0312534cu, detail::addOffset(self, 0xa4));
-    botw::abi::call<void>(0x0378dca0u, detail::addOffset(self, 0x114));
-    detail::writeField<u32>(self, 0x120, 0u);
-    detail::writeField<u32>(self, 0x124, 0u);
+    botw::abi::call<void>(0x0312534cu, &self->mAttachment);
+    botw::abi::call<void>(0x0378dca0u, &self->mParentLink);
+    self->mCreatedLinks.mSize = 0;
+    self->mCreatedLinks.mBuffer = nullptr;
     return self;
 }
 
 void ChemicalStayObject::destroy(ChemicalStayObject* self, u32 flags) {
-    if (!self)
+    constexpr u32 kVtable = 0x1002bd04u;
+    constexpr u32 kDestroyBoneKey = 0x039883bcu;
+    constexpr u32 kDestroyParams = 0x030eb73cu;
+    constexpr u32 kDestroyMembers = 2;
+    constexpr u32 kFreeMemory = 1;
+    if (self == nullptr)
         return;
 
-    detail::writeGuestPtr(self, 0x0c, 0x1002bd04u);
-    u32 buf_ea = detail::readField<u32>(self, 0x124);
-    if (buf_ea != 0u) {
-        s32 count = detail::readField<s32>(self, 0x120);
-        for (s32 i = 0; i < count; ++i) {
-            const u32 idx = static_cast<u32>(i);
-            const u32 elem_ea = buf_ea + (idx < static_cast<u32>(count) ? idx * 0xcu : 0u);
-            if (botw::abi::call<u32>(0x0378da88u, detail::globalPtr(elem_ea)) != 0u) {
-                botw::GuestLocal<detail::LocalStorage<0xc>> acc{};
-                const u32 cur_buf = detail::readField<u32>(self, 0x124);
-                const u32 cur_cnt = detail::readField<u32>(self, 0x120);
-                const u32 cur_elem = cur_buf + (idx < cur_cnt ? idx * 0xcu : 0u);
-                const s32 actor_id = detail::readGuest<s32>(cur_elem + 4u);
-                u32 acc_res = 0u;
-                if (actor_id == -1) {
-                    botw::abi::call<void>(0x031f9dc0u, acc.ptr(), static_cast<void*>(nullptr));
-                    acc_res = botw::abi::call<u32>(0x030e1054u, acc.ptr());
-                } else {
-                    const u32 holder = detail::readGuest<u32>(cur_elem);
-                    const u8 flag_byte = detail::readGuest<u8>(cur_elem + 8u);
-                    void* lock_obj = botw::abi::call<void*>(0x0378d87cu, holder);
-                    void* raw_actor =
-                        botw::abi::call<void*>(0x0378d8dcu, holder, actor_id, flag_byte);
-                    if (raw_actor != nullptr) {
-                        if (detail::readGlobal<u32>(0x10485cd8u) == 0u) {
-                            detail::writeGlobal<u32>(0x10485cd8u, 1u);
-                            detail::writeGlobal<u32>(0x10485cdcu, 0x1002bb68u);
-                        }
-                        if (detail::vcallAt<u32>(raw_actor, 0xe8, 0xc,
-                                                 detail::globalPtr(0x10485cdcu)) == 0u) {
-                            raw_actor = nullptr;
-                        }
-                        botw::abi::call<void>(0x031f9dc0u, acc.ptr(), raw_actor);
-                    }
-                    if (lock_obj != nullptr)
-                        botw::abi::call<void>(0x030bb69cu, lock_obj);
-                    acc_res = botw::abi::call<u32>(0x030e1054u, acc.ptr());
-                }
-                if (acc_res == 0u)
-                    botw::abi::call<void>(0x030e0984u, acc.ptr(), 0u);
-                botw::abi::call<void>(0x031f9d70u, acc.ptr(), 2u);
-            }
-            count = detail::readField<s32>(self, 0x120);
-            buf_ea = detail::readField<u32>(self, 0x124);
-        }
-
-        if (buf_ea != 0u) {
-            for (s32 i = 0; i < count; ++i) {
-                const u32 elem_ea = buf_ea + static_cast<u32>(i) * 0xcu;
-                if (elem_ea != 0u) {
-                    botw::abi::call<void>(0x0378da14u, detail::globalPtr(elem_ea));
-                    count = detail::readField<s32>(self, 0x120);
-                    buf_ea = detail::readField<u32>(self, 0x124);
-                }
-            }
-            void* heap_mgr = botw::abi::call<void*>(
-                0x030a9eb8u, detail::readGlobal<u32>(0x1046c8b0u), detail::readPtr(self, 0x124));
-            detail::vcallAt<void>(heap_mgr, 0xc, 0x3c, detail::readPtr(self, 0x124));
-            detail::writeField<u32>(self, 0x120, 0u);
-            detail::writeField<u32>(self, 0x124, 0u);
-        }
-    }
-
-    botw::abi::call<void>(0x0378da14u, detail::fieldPtr(self, 0x114));
-    botw::abi::call<void>(0x039883bcu, detail::fieldPtr(self, 0xc0), 2u);
-    botw::abi::call<void>(0x0378da14u, detail::fieldPtr(self, 0xa4));
-    botw::abi::call<void>(0x030eb73cu, &self->mParams, 2u);
-    if ((flags & 1u) != 0u)
+    detail::writeGuestPtr(self, 0x0c, kVtable);
+    self->destroyCreatedLinks();
+    botw::abi::call<void>(kResetLink, &self->mParentLink);
+    botw::abi::call<void>(kDestroyBoneKey, &self->mAttachment.mBoneKey, kDestroyMembers);
+    botw::abi::call<void>(kResetLink, &self->mAttachment.mLink);
+    botw::abi::call<void>(kDestroyParams, &self->mParams, kDestroyMembers);
+    if ((flags & kFreeMemory) != 0)
         detail::freeObject(self);
+}
+
+/// Deletes the actors that this action created, and frees the links to them.
+void ChemicalStayObject::destroyCreatedLinks() {
+    constexpr u32 kHeapMgr = 0x1046c8b0u;
+    constexpr u32 kFindContainHeap = 0x030a9eb8u;
+    constexpr s32 kHeapVtableOffset = 0x0c;
+    constexpr s32 kFree = 0x3c;
+    if (detail::ptrOf(mCreatedLinks.mBuffer) == nullptr)
+        return;
+
+    for (s32 i = 0; i < mCreatedLinks.size(); ++i) {
+        if (botw::abi::call<u32>(kIsLinked, &mCreatedLinks[static_cast<u32>(i)]) != 0u)
+            deleteActor(mCreatedLinks[static_cast<u32>(i)]);
+    }
+    if (detail::ptrOf(mCreatedLinks.mBuffer) == nullptr)
+        return;
+
+    for (s32 i = 0; i < mCreatedLinks.size(); ++i)
+        botw::abi::call<void>(kResetLink, detail::ptrOf(mCreatedLinks.mBuffer) + i);
+    auto* heap = botw::abi::call<void*>(kFindContainHeap, detail::readGlobalPtr(kHeapMgr),
+                                        detail::ptrOf(mCreatedLinks.mBuffer));
+    detail::vcallAt<void>(heap, kHeapVtableOffset, kFree, detail::ptrOf(mCreatedLinks.mBuffer));
+    mCreatedLinks.mSize = 0;
+    mCreatedLinks.mBuffer = nullptr;
 }
 
 bool ChemicalStayObject::checkDerivedRuntimeTypeInfo(
@@ -169,249 +215,255 @@ void ChemicalStayObject::loadParams_() {
     getMapUnitParam(&mScaleTime_m, "ScaleTime");
 }
 
+void ChemicalStayObject::enter_(ksys::act::ai::InlineParamPack* params) {
+    constexpr f32 kMaxSwayPhase = 1.5707964f;
+    constexpr f32 kSwayRate = 0.07853982f;
+    constexpr f32 kCreateInterval = 5.0f;
+    constexpr u32 kActorFlag_Bound = 0x2000;
+    (void)params;
+
+    startGrowing();
+    startAttack(resetChemical());
+
+    mIsBound = 0;
+    mDeleteTimer.start(*detail::ptrOf(mDeleteTime_s), -1.0f);
+    const f32 phase = actor::globalRandom()->getF32() * kMaxSwayPhase;
+    mSwayTimer.start(phase, kSwayRate * std::fmaf(actor::globalRandom()->getF32(), 0.55f, 0.95f));
+    if (detail::readBool(*detail::ptrOf(mIsBindToGeneratedActor_s))) {
+        auto* owner = actor::actorView(mActor);
+        owner->mFlags = owner->mFlags | kActorFlag_Bound;
+    }
+
+    const f32 velocity_offset = getRandomOffset(*detail::ptrOf(mReduceVelRandomRange_s));
+    mVelocityRate = std::clamp(*detail::ptrOf(mReduceVelRate_s) + velocity_offset, 0.1f, 0.99f);
+    f32 curve_angle = 0.0f;
+    if (std::fabs(*detail::ptrOf(mCurveAng_s)) > std::numeric_limits<f32>::epsilon()) {
+        const f32 angle_offset = getRandomOffset(*detail::ptrOf(mCurveAngRandomRange_s));
+        curve_angle = *detail::ptrOf(mCurveAng_s) + angle_offset;
+    }
+    mCurveAngle = curve_angle;
+
+    mCreatedNum = 0;
+    mIsFirstCreate = 1;
+    mLastCreatePos = actor::actorView(mActor)->getPosition();
+    mCreateTimer.start(kCreateInterval, -1.0f);
+}
+
+/// Starts to grow from a part of the scale that the actor was created with.
+void ChemicalStayObject::startGrowing() {
+    auto* owner = actor::actorView(mActor);
+    mTargetScale = owner->mScale.x;
+    const auto scale_time = static_cast<f32>(static_cast<s32>(*detail::ptrOf(mScaleTime_m)));
+    if (!(scale_time > 1.0f)) {
+        mScaleStep = 0.0f;
+        return;
+    }
+    const f32 step = owner->mScale.x / scale_time;
+    mScaleStep = step;
+    owner->mScale = sead::Vector3f::ones();
+    scaleVector(owner->mScale, step);
+}
+
+/// Resets the chemical object of the actor, and returns the attributes for the attack.
+u32 ChemicalStayObject::resetChemical() {
+    constexpr u32 kResetChemical = 0x03195b04u;
+    constexpr u32 kIgnite = 0x031979fcu;
+    constexpr u32 kAttribute_Default = 0x18;
+    constexpr u32 kAttribute_Fire = 0x200;
+    constexpr u32 kAttribute_Ice = 0x400;
+    constexpr u32 kAttribute_Electric = 0x800;
+
+    // Shifting by more than 31 gives 0 on the console.
+    const u32 shift = static_cast<u32>(static_cast<s32>(*detail::ptrOf(mAtAttr_s))) & 0x3fu;
+    const u32 attributes = static_cast<u32>(u64{1} << shift) | kAttribute_Default;
+    auto* chemical = getChemical(mActor);
+    if (chemical == nullptr)
+        return attributes;
+
+    botw::abi::call<void>(kResetChemical, chemical);
+    botw::abi::call<void>(kSetChemicalNotBurnable, chemical, 0);
+    botw::abi::call<void>(kSetChemicalEnabled, chemical, 1);
+    if (chemical->canBurn())
+        botw::abi::call<void>(kIgnite, chemical, 0, 2, 0, 1, 0);
+
+    if (*detail::ptrOf(mAtAttr_s) != 0)
+        return attributes;
+    if (chemical->mBurnState == ChemicalStayChemical::kBurnState_Burning)
+        return kAttribute_Fire | kAttribute_Default;
+    if (chemical->hasFlag(ChemicalStayParams::Flag_Icy))
+        return kAttribute_Ice | kAttribute_Default;
+    if (chemical->isElectric())
+        return kAttribute_Electric | kAttribute_Default;
+    return attributes;
+}
+
+void ChemicalStayObject::startAttack(u32 attributes) {
+    constexpr u32 kGetSensorGroupName = 0x02c1960cu;
+    constexpr u32 kFindRigidBody = 0x037a7f44u;
+    constexpr u32 kSetTransform = 0x03486cd4u;
+    constexpr u32 kResetSensor = 0x02c199ecu;
+    constexpr u32 kRegisterSensor = 0x02c19d74u;
+    constexpr u32 kGetAttackMgr = 0x02c199c0u;
+    constexpr u32 kStartAttack = 0x02c14f90u;
+    constexpr u32 kAttackType_Default = 0x10;
+    constexpr u32 kAttackType_Chemical = 0x800;
+
+    const u32 type = detail::readBool(*detail::ptrOf(mIsChemicalAttack_s)) ? kAttackType_Chemical
+                                                                           : kAttackType_Default;
+    auto* owner = actor::actorView(mActor);
+    const auto* group = botw::abi::call<const sead::SafeString*>(kGetSensorGroupName);
+    group->callAssureTermination();
+    auto* body = botw::abi::call<void*>(kFindRigidBody, owner, group->cstr(),
+                                        botw::guest_rodata_cstr("AtkBody"));
+    if (body == nullptr)
+        return;
+
+    botw::abi::call<void>(kSetTransform, body, &owner->mMtx, 1);
+    botw::abi::call<void>(kResetSensor, body, 0);
+    botw::abi::call<void>(kRegisterSensor, body, owner, 0);
+    auto* attack_mgr = botw::abi::call<void*>(kGetAttackMgr, owner);
+    botw::abi::call<void>(kStartAttack, attack_mgr, type, attributes,
+                          static_cast<s32>(*detail::ptrOf(mAttackPower_m)), 0, 0, 1, -1, 0,
+                          static_cast<s32>(*detail::ptrOf(mAtMinDamage_m)), -1, 0.0f);
+}
+
 void ChemicalStayObject::calc_() {
-    const f32 bbec = detail::readGlobal<f32>(0x1002bbecu);
-    const f32 zero = detail::readGlobal<f32>(0x1002bb98u);
+    constexpr u32 kUpdateCreation = 0x02141a18u;
+
     if (!detail::readBool(*detail::ptrOf(mIsBindToGeneratedActor_s))) {
-        if (void* body = detail::readPtr(detail::ptrOf(mActor), 0xf4)) {
-            botw::GuestLocal<sead::Vector3f> vel;
-            botw::abi::call<void>(0x03488b40u, vel.ptr(), body);
-            const f32 vx = static_cast<f32>(vel->x);
-            const f32 vy = static_cast<f32>(vel->y);
-            const f32 vz = static_cast<f32>(vel->z);
-            f32 speed = std::fmaf(vz, vz, std::fmaf(vx, vx, vy * vy));
-            if (speed > zero) {
-                const f32 inv = detail::invSqrt(speed);
-                vel->x = vx * inv;
-                vel->y = vy * inv;
-                vel->z = vz * inv;
-                speed *= inv;
-            }
-
-            const f32 curve_ang = detail::readField<f32>(this, 0x60);
-            const f32 scaled_speed = speed * detail::readField<f32>(this, 0x5c);
-            const f32 bbe8 = detail::readGlobal<f32>(0x1002bbe8u);
-            if (bbe8 > curve_ang || curve_ang > bbec) {
-                botw::GuestLocal<ChemicalStayMtx33> rot_mtx;
-                botw::abi::call<void>(0x0203d528u, rot_mtx.ptr(), detail::globalPtr(0x10549de8u),
-                                      curve_ang);
-                const f32 ux = static_cast<f32>(vel->x);
-                const f32 uy = static_cast<f32>(vel->y);
-                const f32 uz = static_cast<f32>(vel->z);
-                const f32 m00 = static_cast<f32>(rot_mtx->m[0][0]);
-                const f32 m01 = static_cast<f32>(rot_mtx->m[0][1]);
-                const f32 m02 = static_cast<f32>(rot_mtx->m[0][2]);
-                const f32 m10 = static_cast<f32>(rot_mtx->m[1][0]);
-                const f32 m11 = static_cast<f32>(rot_mtx->m[1][1]);
-                const f32 m12 = static_cast<f32>(rot_mtx->m[1][2]);
-                const f32 m20 = static_cast<f32>(rot_mtx->m[2][0]);
-                const f32 m21 = static_cast<f32>(rot_mtx->m[2][1]);
-                const f32 m22 = static_cast<f32>(rot_mtx->m[2][2]);
-
-                vel->x = std::fmaf(m02, uz, std::fmaf(m00, ux, m01 * uy));
-                vel->y = std::fmaf(m12, uz, std::fmaf(m10, ux, m11 * uy));
-                vel->z = std::fmaf(m22, uz, std::fmaf(m20, ux, m21 * uy));
-            }
-            vel->x = static_cast<f32>(vel->x) * scaled_speed;
-            vel->y = static_cast<f32>(vel->y) * scaled_speed;
-            vel->z = static_cast<f32>(vel->z) * scaled_speed;
-
-            const f32 side_amp = static_cast<f32>(*detail::ptrOf(mSideAmplitude_s));
-            if (bbe8 > side_amp || side_amp > bbec) {
-                void* actor = detail::ptrOf(mActor);
-                f32 fx = detail::readField<f32>(actor, 0x200);
-                f32 fy = detail::readField<f32>(actor, 0x210);
-                f32 fz = detail::readField<f32>(actor, 0x220);
-                const f32 fsq = std::fmaf(fz, fz, std::fmaf(fx, fx, fy * fy));
-                if (fsq > zero) {
-                    const f32 inv_f = detail::invSqrt(fsq);
-                    fx *= inv_f;
-                    fy *= inv_f;
-                    fz *= inv_f;
-                }
-                botw::GuestLocal<sead::Vector3f> fwd;
-                fwd->x = fx;
-                fwd->y = fy;
-                fwd->z = fz;
-                botw::GuestLocal<sead::Vector3f> cross;
-                botw::abi::call<void>(0x03c6fc8cu, fwd.ptr(), detail::globalPtr(0x10549de8u),
-                                      cross.ptr());
-
-                f32 cx = static_cast<f32>(cross->x);
-                f32 cy = static_cast<f32>(cross->y);
-                f32 cz = static_cast<f32>(cross->z);
-                const f32 csq = std::fmaf(cz, cz, std::fmaf(cx, cx, cy * cy));
-                if (csq > zero) {
-                    const f32 inv_c = detail::invSqrt(csq);
-                    cx *= inv_c;
-                    cy *= inv_c;
-                    cz *= inv_c;
-                }
-                const f32 sin_val =
-                    botw::abi::call<f32>(0x02034470u, detail::readField<f32>(this, 0x8c));
-                botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x8c));
-                const f32 amp = static_cast<f32>(*detail::ptrOf(mSideAmplitude_s));
-                const f32 sx = (cx * sin_val) * amp;
-                const f32 sy = (cy * sin_val) * amp;
-                const f32 sz = (cz * sin_val) * amp;
-                vel->x = static_cast<f32>(vel->x) + sx;
-                vel->y = static_cast<f32>(vel->y) + sy;
-                vel->z = static_cast<f32>(vel->z) + sz;
-            }
-            botw::abi::call<void>(0x03489708u, body, vel.ptr(), bbec);
-        }
-    } else if (detail::readField<u8>(this, 0x58) != 0u) {
-        if (botw::abi::call<s32>(0x0378da88u, detail::fieldPtr(this, 0x114)) == 0)
-            setFinished();
-    } else {
-        void* target = botw::abi::call<void*>(0x0378af6cu, detail::ptrOf(mActor));
-        if (detail::readGlobal<u32>(0x10485cd8u) == 0u) {
-            detail::writeGlobal<u32>(0x10485cd8u, 1u);
-            detail::writeGlobal<u32>(0x10485cdcu, 0x1002bb68u);
-        }
-        if (target != nullptr &&
-            detail::vcallAt<u32>(target, 0xe8, 0x0c, detail::globalPtr(0x10485cdcu)) == 0u) {
-            target = nullptr;
-        }
-        if (target != nullptr) {
-            if (botw::abi::call<s32>(0x0378da88u, detail::fieldPtr(this, 0x114)) == 0)
-                botw::abi::call<void>(0x0378dce8u, detail::fieldPtr(this, 0x114), target, 0u);
-            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0u);
-        }
-        if (botw::abi::call<s32>(0x0378da88u, detail::fieldPtr(this, 0x114)) != 0) {
-            botw::abi::call<void>(0x0378dc60u, detail::fieldPtr(this, 0xa4),
-                                  detail::fieldPtr(this, 0x114));
-            detail::vcallAt<void>(detail::fieldPtr(this, 0xa4), 0x14, 0x54,
-                                  detail::fieldPtr(this, 0xa4));
-            if (static_cast<u8>(*mBindNodeName_s.cstr()) != detail::readGlobal<u8>(0x10263a00u)) {
-                mBindNodeName_s.callAssureTermination();
-                detail::writeField<u32>(this, 0xbc, detail::readField<u32>(&mBindNodeName_s, 0));
-                detail::writeField<u16>(this, 0xc2, 0xffffu);
-                detail::writeField<u16>(this, 0xc0, 0xffffu);
-            }
-            const void* offset = detail::ptrOf(mBindOffset_s);
-            botw::GuestLocal<ChemicalStayMtx34> bind_mtx;
-            for (s32 r = 0; r < 3; ++r) {
-                for (s32 c = 0; c < 3; ++c) {
-                    const u32 src_addr = 0x10549810u + static_cast<u32>((r * 3 + c) * 4);
-                    detail::writeField<u32>(bind_mtx.ptr(), (r * 4 + c) * 4,
-                                            detail::readGlobal<u32>(src_addr));
-                }
-                detail::writeField<u32>(bind_mtx.ptr(), (r * 4 + 3) * 4,
-                                        detail::readField<u32>(offset, r * 4));
-            }
-            botw::abi::call<void>(0x03c6fe5cu, bind_mtx.ptr(), detail::fieldPtr(this, 0xe0));
-            botw::abi::call<void>(0x03798804u, detail::ptrOf(mActor), detail::fieldPtr(this, 0xa4));
-            detail::writeField<u8>(this, 0x58, 1u);
-        }
+        if (auto* body = detail::ptrOf(actor::actorView(mActor)->mMainBody))
+            fly(body);
+    } else if (mIsBound == 0) {
+        bindToParent();
+    } else if (botw::abi::call<s32>(kIsLinked, &mParentLink) == 0) {
+        setFinished();
     }
 
-    botw::abi::call<void>(0x02141a18u, this);
-    void* actor = detail::ptrOf(mActor);
-    f32 new_scale = detail::readField<f32>(actor, 0x274) + detail::readField<f32>(this, 0x50);
-    const f32 max_scale = detail::readField<f32>(this, 0x54);
-    if (new_scale > max_scale)
-        new_scale = max_scale;
-    detail::writeField<f32>(actor, 0x274, detail::readGlobal<f32>(0x10549e00u) * new_scale);
-    detail::writeField<f32>(actor, 0x278, detail::readGlobal<f32>(0x10549e04u) * new_scale);
-    detail::writeField<f32>(actor, 0x27c, detail::readGlobal<f32>(0x10549e08u) * new_scale);
+    botw::abi::call<void>(kUpdateCreation, this);
+    grow();
 
-    if (static_cast<f32>(*detail::ptrOf(mDeleteTime_s)) > zero) {
-        botw::abi::call<void>(0x037924b4u, detail::fieldPtr(this, 0x80));
-        if (!(detail::readField<f32>(this, 0x80) > bbec)) {
-            botw::GuestLocal<sead::SafeString> msg1(detail::globalPtr<const char>(0x1002bc04u));
-            botw::abi::call<void>(0x02c19c50u, detail::ptrOf(mActor), msg1.ptr());
-            botw::GuestLocal<sead::SafeString> msg2(detail::globalPtr<const char>(0x1002bc0cu));
-            botw::abi::call<void>(0x02c19c50u, detail::ptrOf(mActor), msg2.ptr());
+    if (!(*detail::ptrOf(mDeleteTime_s) > 0.0f))
+        return;
+    mDeleteTimer.update();
+    if (!mDeleteTimer.isRunning())
+        finish();
+}
 
-            if (void* chem_obj = detail::vcallAt<void*>(actor, 0xe8, 0x30c)) {
-                botw::abi::call<void>(0x031983c8u, chem_obj, 0u);
-                if ((detail::readField<u32>(detail::readPtr(chem_obj, 0x14), 0x19c) & 1u) != 0u &&
-                    (detail::readField<u8>(chem_obj, 0x86) & 1u) == 0u) {
-                    botw::abi::call<void>(0x03197e04u, chem_obj, 1u);
-                }
-            }
-            setFinished();
-        }
+/// Slows the object down while it moves in a curve and sways from side to side.
+void ChemicalStayObject::fly(void* body) {
+    constexpr u32 kGetVelocity = 0x03488b40u;
+    constexpr u32 kSetVelocity = 0x03489708u;
+    constexpr u32 kMakeRotation = 0x0203d528u;
+    constexpr u32 kCross = 0x03c6fc8cu;
+    constexpr u32 kSin = 0x02034470u;
+    constexpr u32 kUp = 0x10549de8u;
+    constexpr f32 kEpsilon = std::numeric_limits<f32>::epsilon();
+    const auto* up = &botw::global_at<sead::Vector3f, kUp>();
+
+    botw::GuestLocal<sead::Vector3f> velocity{};
+    botw::abi::call<void>(kGetVelocity, velocity.ptr(), body);
+    const f32 speed = detail::normalize(*velocity) * mVelocityRate;
+
+    const f32 angle = mCurveAngle;
+    if (std::fabs(angle) > kEpsilon) {
+        botw::GuestLocal<std::array<std::array<be<f32>, 3>, 3>> rotation{};
+        botw::abi::call<void>(kMakeRotation, rotation.ptr(), up, angle);
+        const auto rotate = [&](const std::array<be<f32>, 3>& row) {
+            return std::fmaf(row[2], velocity->z,
+                             std::fmaf(row[0], velocity->x, row[1] * velocity->y));
+        };
+        *velocity = {rotate((*rotation)[0]), rotate((*rotation)[1]), rotate((*rotation)[2])};
     }
+    scaleVector(*velocity, speed);
+
+    if (std::fabs(*detail::ptrOf(mSideAmplitude_s)) > kEpsilon) {
+        const auto* owner = actor::actorView(mActor);
+        botw::GuestLocal<sead::Vector3f> front(
+            sead::Vector3f{owner->mMtx[0][2], owner->mMtx[1][2], owner->mMtx[2][2]});
+        detail::normalize(*front);
+        botw::GuestLocal<sead::Vector3f> side{};
+        botw::abi::call<void>(kCross, front.ptr(), up, side.ptr());
+        detail::normalize(*side);
+
+        scaleVector(*side, botw::abi::call<f32>(kSin, static_cast<f32>(mSwayTimer.mValue)));
+        mSwayTimer.update();
+        scaleVector(*side, *detail::ptrOf(mSideAmplitude_s));
+        velocity->x = velocity->x + side->x;
+        velocity->y = velocity->y + side->y;
+        velocity->z = velocity->z + side->z;
+    }
+    botw::abi::call<void>(kSetVelocity, body, velocity.ptr(), kEpsilon);
+}
+
+/// Takes over the parent of the actor, and then follows its bone.
+void ChemicalStayObject::bindToParent() {
+    constexpr u32 kAcquireLink = 0x0378dce8u;
+    constexpr u32 kCopyLink = 0x0378dc60u;
+    constexpr u32 kCopyMtx = 0x03c6fe5cu;
+    constexpr u32 kAttach = 0x03798804u;
+    constexpr s32 kResetBoneKey = 0x54;
+
+    auto* parent = getParent(mActor);
+    if (parent != nullptr) {
+        if (botw::abi::call<s32>(kIsLinked, &mParentLink) == 0)
+            botw::abi::call<void>(kAcquireLink, &mParentLink, parent, 0);
+        botw::abi::call<void>(kClearParent, detail::ptrOf(mActor), 0);
+    }
+    if (botw::abi::call<s32>(kIsLinked, &mParentLink) == 0)
+        return;
+
+    botw::abi::call<void>(kCopyLink, &mAttachment.mLink, &mParentLink);
+    detail::vcallAt<void>(&mAttachment, Attachment::kVtableOffset, kResetBoneKey,
+                          &mAttachment.mLink);
+    if (*mBindNodeName_s.cstr() != '\0') {
+        mBindNodeName_s.callAssureTermination();
+        mAttachment.mBoneName = mBindNodeName_s.mStringTop;
+        mAttachment.mBoneKey.mBoneIndex = -1;
+        mAttachment.mBoneKey.mModelUnitIndex = -1;
+    }
+    botw::GuestLocal<actor::Mtx34> offset(actor::makeTranslation(*detail::ptrOf(mBindOffset_s)));
+    botw::abi::call<void>(kCopyMtx, offset.ptr(), &mAttachment.mOffset);
+    botw::abi::call<void>(kAttach, detail::ptrOf(mActor), &mAttachment);
+    mIsBound = 1;
+}
+
+void ChemicalStayObject::grow() {
+    auto* owner = actor::actorView(mActor);
+    f32 scale = owner->mScale.x + mScaleStep;
+    if (scale > mTargetScale)
+        scale = mTargetScale;
+    owner->mScale = sead::Vector3f::ones();
+    scaleVector(owner->mScale, scale);
+}
+
+/// Ends the attack and the action.
+void ChemicalStayObject::finish() {
+    constexpr u32 kRemoveSensor = 0x02c19c50u;
+    botw::GuestLocal<sead::SafeString> body_name(botw::guest_rodata_cstr("AtkBody"));
+    botw::abi::call<void>(kRemoveSensor, detail::ptrOf(mActor), body_name.ptr());
+    botw::GuestLocal<sead::SafeString> chemical_name(botw::guest_rodata_cstr("AtkChemical"));
+    botw::abi::call<void>(kRemoveSensor, detail::ptrOf(mActor), chemical_name.ptr());
+
+    if (auto* chemical = getChemical(mActor)) {
+        botw::abi::call<void>(kSetChemicalEnabled, chemical, 0);
+        if (chemical->canBurn())
+            botw::abi::call<void>(kSetChemicalNotBurnable, chemical, 1);
+    }
+    setFinished();
 }
 
 void ChemicalStayObject::leave_() {
-    u8 val_1 = detail::readField<u8>(detail::ptrOf(mIsBindToGeneratedActor_s), 0x0);
-    if (val_1 == 0) {
-        u32 res_2 = botw::abi::call<u32>(0x0378af6cu, detail::ptrOf(mActor));
-        auto* gval_3 = detail::readGlobalPtr(0x10485cd8u);
-        if (gval_3 != nullptr) {
-            if (res_2 == 0) {
-                return;
-            }
-            u32 res_4 = detail::vcallAt<u32>(detail::globalPtr(res_2), 0xe8, 0xc,
-                                             detail::globalPtr(0x10485cdcu));
-            if (res_4 == 0) {
-                return;
-            }
-            if (res_2 == 0) {
-                return;
-            }
-            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
-            return;
-        } else {
-            detail::writeGlobal<u32>(0x10485cd8u, static_cast<u32>(1u));
-            detail::writeGlobal<u32>(0x10485cdcu, static_cast<u32>(0x1002bb68u));
-            if (res_2 == 0) {
-                return;
-            }
-            u32 res_5 = detail::vcallAt<u32>(detail::globalPtr(res_2), 0xe8, 0xc,
-                                             detail::globalPtr(0x10485cdcu));
-            if (res_5 == 0) {
-                return;
-            }
-            if (res_2 == 0) {
-                return;
-            }
-            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
-            return;
-        }
-    } else {
-        botw::abi::call<void>(0x0379884cu, detail::ptrOf(mActor));
-        u32 res_6 = botw::abi::call<u32>(0x0378af6cu, detail::ptrOf(mActor));
-        auto* gval_7 = detail::readGlobalPtr(0x10485cd8u);
-        if (gval_7 != nullptr) {
-            if (res_6 == 0) {
-                return;
-            }
-            u32 res_8 = detail::vcallAt<u32>(detail::globalPtr(res_6), 0xe8, 0xc,
-                                             detail::globalPtr(0x10485cdcu));
-            if (res_8 == 0) {
-                return;
-            }
-            if (res_6 == 0) {
-                return;
-            }
-            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
-            return;
-        } else {
-            detail::writeGlobal<u32>(0x10485cd8u, static_cast<u32>(1u));
-            detail::writeGlobal<u32>(0x10485cdcu, static_cast<u32>(0x1002bb68u));
-            if (res_6 == 0) {
-                return;
-            }
-            u32 res_9 = detail::vcallAt<u32>(detail::globalPtr(res_6), 0xe8, 0xc,
-                                             detail::globalPtr(0x10485cdcu));
-            if (res_9 == 0) {
-                return;
-            }
-            if (res_6 == 0) {
-                return;
-            }
-            botw::abi::call<void>(0x0378b1f0u, detail::ptrOf(mActor), 0x0u);
-            return;
-        }
-    }
+    constexpr u32 kDetach = 0x0379884cu;
+
+    if (detail::readBool(*detail::ptrOf(mIsBindToGeneratedActor_s)))
+        botw::abi::call<void>(kDetach, detail::ptrOf(mActor), &mAttachment);
+    if (getParent(mActor) != nullptr)
+        botw::abi::call<void>(kClearParent, detail::ptrOf(mActor), 0);
 }
 
 BOTW_EXPORT(0x02140d7c, &ChemicalStayObject::construct);
 BOTW_EXPORT(0x02140f90, &ChemicalStayObject::destroy);
+BOTW_EXPORT(0x02141460, &ChemicalStayObject::enter_);
 BOTW_EXPORT(0x02141ce0, &ChemicalStayObject::calc_);
 BOTW_EXPORT(0x0214237c, &ChemicalStayObject::leave_);
 BOTW_EXPORT(0x02142760, &ChemicalStayObject::checkDerivedRuntimeTypeInfo);
