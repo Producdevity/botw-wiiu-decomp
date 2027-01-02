@@ -247,7 +247,11 @@ template <typename... Args> [[maybe_unused]] inline void callVoid(u32 target, Ar
             callVoid(0x03f76650u, toHostPtr(0x105baf54u), world + vecOffset, 8u);
             count = readU32(world + vecOffset + 0x04u);
         }
+#if BOTW_GUEST_LAYOUT
+        u8* dst = toHostPtr(readU32(world + vecOffset) + count * 8u);
+#else
         u8* dst = readPtr(world + vecOffset) + count * 8u;
+#endif
         if (dst != nullptr) {
             writeU32(dst + 0x00u, readU32(pair + 0x00u));
             writeU32(dst + 0x04u, readU32(pair + 0x04u));

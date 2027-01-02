@@ -5,6 +5,7 @@
 #include "basis/seadTypes.h"
 #include "botw/types.h"
 #include "container/seadBuffer.h"
+#include "prim/seadBitFlag.h"
 #include "prim/seadSafeString.h"
 
 namespace ksys::gdt {
@@ -34,6 +35,7 @@ struct TriggerParam {
     bool shouldSkipRevivingShopItem(bool* is_shop_item, u32 name_hash, bool check_area,
                                     const sead::Buffer<be<s32>>& sold_out_counts, s32 min_x,
                                     s32 min_z, s32 max_x, s32 max_z) const;
+    s32 resetFlagsAccordingToPolicy(const sead::BitFlag32& policy, s32 skip);
 
     BOTW_PAD(0x000, 0x1a8);
     sead::Buffer<ResetEntry> mResetEntries;

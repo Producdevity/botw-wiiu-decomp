@@ -216,6 +216,8 @@ class UMii : public agl::utl::IParameterIO {
         Glass glass;
     };
 
+    static UMii* construct(UMii* self);
+
     void reset();
     bool isFemale() const;
     s32 getHeightWeightIndex() const;

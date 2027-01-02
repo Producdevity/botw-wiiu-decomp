@@ -29,6 +29,25 @@ struct ResourceHeader {
 };
 BOTW_CHECK_SIZE(ResourceHeader, 0x48);
 
+struct ResUserHeader {
+    be<u32> isSetup;
+    be<u32> numLocalProperty;
+    be<u32> numCallTable;
+    be<u32> numAsset;
+    be<u32> numRandomContainer;
+    be<u32> numActionSlot;
+    be<u32> numAction;
+    be<u32> numActionTrigger;
+    be<u32> numProperty;
+    be<u32> numPropertyTrigger;
+    be<u32> numAlwaysTrigger;
+    be<u32> triggerTablePos;
+};
+BOTW_CHECK_SIZE(ResUserHeader, 0x30);
+BOTW_CHECK_OFFSET(ResUserHeader, numCallTable, 0x08);
+BOTW_CHECK_OFFSET(ResUserHeader, numProperty, 0x20);
+BOTW_CHECK_OFFSET(ResUserHeader, triggerTablePos, 0x2c);
+
 struct CommonResourceParam {
     BOTW_PAD(0x00, 0x54);
     gptr<const be<u32>> userDataHashTable;
@@ -55,6 +74,9 @@ class ResourceParamCreator {
                                  const BinAccessor* bin_accessor,
                                  const ParamDefineTable* param_define, void* heap,
                                  u32 dump_user_flag, void* out_buf);
+    static void solveUserBinAboutGlobalProperty_(const ResUserHeader* user_bin,
+                                                 const ParamDefineTable* param_define,
+                                                 void* system);
 };
 
 } // namespace xlink2

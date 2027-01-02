@@ -165,24 +165,39 @@ class EnvMgr {
         agl::utl::IParameterObj obj;
     };
 
+    struct TransitionU32 {
+        be<u32> prev;
+        be<u32> current;
+        be<f32> progress;
+    };
+
+    struct TransitionS32 {
+        be<s32> prev;
+        be<s32> current;
+        be<f32> progress;
+    };
+
+    static EnvMgr* construct(EnvMgr* self);
+
     void initEnvAttribute(s32 idx);
     void initEnvPalette(s32 idx);
     void initWeatherInfluence(s32 idx);
     void initRemains(s32 idx);
     void initIndoorPalette();
     void initEnvPaletteStatic();
+    void initDungeonFog();
 
+#if BOTW_GUEST_LAYOUT
+    BOTW_PAD(0x00000, 0x00008);
+    gptr<const void> mVtable08;
+    gptr<const void> mVtable0c;
+#else
     BOTW_PAD(0x00000, 0x00010);
+#endif
     EnvPaletteStatic mEnvPaletteStatic;
-    be<u32> mPrevSkyEnvTimeDivision;
-    be<u32> mSkyEnvTimeDivision;
-    be<f32> mEnvTimeTransition;
-    be<u32> mBloodMoonEndState;
-    be<u32> mBloodMoonStartState;
-    be<f32> mBloodMoonProgress;
-    be<s32> mPreviousPaletteSet;
-    be<s32> mActivePaletteSet;
-    be<f32> mPaletteSetTransition;
+    TransitionU32 mSkyEnvTimeDivision;
+    TransitionU32 mBloodMoonState;
+    TransitionS32 mPaletteSet;
     EnvPalette mEnvPalettes[NumEnvPalettes];
     CdanAddFog mCdanAddFog[NumCdanAddFog];
     EnvPaletteStatic mEnvPaletteStaticUnused;
@@ -190,6 +205,12 @@ class EnvMgr {
     WeatherInfluence mWeatherInfluences[NumWeatherInfluences];
     Remains mRemains[NumRemains];
     IndoorPalette mIndoorPalette;
+    sead::Color4f mUnkColors[6];
+    BOTW_PAD(0x3ce54, 0x00068);
+    be<f32> mUnk3cebc;
+    BOTW_PAD(0x3cec0, 0x00050);
+    u8 mDungeonSizeType;
+    BOTW_PAD(0x3cf11, 0x0000f);
 };
 
 BOTW_CHECK_SIZE(EnvMgr::EnvPaletteStatic, 0x168);
@@ -199,13 +220,23 @@ BOTW_CHECK_SIZE(EnvMgr::EnvAttribute, 0xcc);
 BOTW_CHECK_SIZE(EnvMgr::WeatherInfluence, 0xc4);
 BOTW_CHECK_SIZE(EnvMgr::Remains, 0x104);
 BOTW_CHECK_SIZE(EnvMgr::IndoorPalette, 0xb8);
+BOTW_CHECK_SIZE(EnvMgr::TransitionU32, 0x0c);
+BOTW_CHECK_SIZE(EnvMgr::TransitionS32, 0x0c);
+BOTW_CHECK_SIZE(EnvMgr, 0x3cf20);
 
 BOTW_CHECK_OFFSET(EnvMgr, mEnvPaletteStatic, 0x00010);
+BOTW_CHECK_OFFSET(EnvMgr, mSkyEnvTimeDivision, 0x00178);
+BOTW_CHECK_OFFSET(EnvMgr, mBloodMoonState, 0x00184);
+BOTW_CHECK_OFFSET(EnvMgr, mPaletteSet, 0x00190);
 BOTW_CHECK_OFFSET(EnvMgr, mEnvPalettes, 0x0019c);
 BOTW_CHECK_OFFSET(EnvMgr, mCdanAddFog, 0x391b4);
+BOTW_CHECK_OFFSET(EnvMgr, mEnvPaletteStaticUnused, 0x392a4);
 BOTW_CHECK_OFFSET(EnvMgr, mEnvAttributes, 0x3940c);
 BOTW_CHECK_OFFSET(EnvMgr, mWeatherInfluences, 0x3c310);
 BOTW_CHECK_OFFSET(EnvMgr, mRemains, 0x3c620);
 BOTW_CHECK_OFFSET(EnvMgr, mIndoorPalette, 0x3cd3c);
+BOTW_CHECK_OFFSET(EnvMgr, mUnkColors, 0x3cdf4);
+BOTW_CHECK_OFFSET(EnvMgr, mUnk3cebc, 0x3cebc);
+BOTW_CHECK_OFFSET(EnvMgr, mDungeonSizeType, 0x3cf10);
 
 } // namespace ksys::world

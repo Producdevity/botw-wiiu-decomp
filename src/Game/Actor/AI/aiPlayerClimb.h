@@ -7,6 +7,9 @@ namespace uking::ai {
 
 class PlayerClimb : public ksys::act::ai::Ai {
   public:
+    void calc_();
+    bool tryContextAction();
+    bool tryGrabLadder();
     bool isChangeable() const;
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 

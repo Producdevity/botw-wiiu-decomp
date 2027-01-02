@@ -1,8 +1,10 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Player/AI/aiPlayerLadder.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiPlayerTraversal.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
 
+#include <array>
 #include <bit>
 #include <cmath>
 
@@ -162,6 +164,104 @@ void PlayerLadder::enter_(ksys::act::ai::InlineParamPack* params) {
     botw::abi::call<void>(0x02d85874u, p5);
 }
 
+bool PlayerLadder::tryJump() {
+    botw::GuestLocal<std::array<be<u32>, 2>> animation;
+    (*animation)[0] = botw::global_at<be<u32>, 0x101df810u>();
+    (*animation)[1] = botw::global_at<be<u32>, 0x101df814u>();
+    if (botw::abi::call<u32>(0x0370f4fcu, rawPtr(actor::actorView(mActor)->mASList), 22u, 0u,
+                             animation.ptr(), 1u) != 0u ||
+        detail::vcallAt<u32>(rawPtr(mActor), 0xe8, 0x994) != 0u ||
+        botw::abi::call<u32>(0x02de42bcu, traversal::input(rawPtr(mActor)), 2u) == 0u)
+        return false;
+
+    const f32 height = botw::global_at<be<f32>, 0x101e5f90u>();
+    const f32 radius = botw::global_at<be<f32>, 0x101e5fa0u>();
+    auto start = traversal::position(rawPtr(mActor), height);
+    auto end = start;
+    end.y = std::fma(radius, 3.0f, static_cast<f32>(start.y));
+    traversal::Ray ray(0u);
+    botw::abi::call<void>(0x02e3817cu, ray.query());
+    if (ray.cast(start, end))
+        return false;
+
+    void* player = rawPtr(mActor);
+    const f32 jump_height =
+        std::fma(radius, static_cast<f32>(botw::global_at<be<f32>, 0x101df8dcu>()),
+                 static_cast<f32>(botw::global_at<be<f32>, 0x101df8e0u>()));
+    start = traversal::position(player, jump_height);
+    end = traversal::offset(start, traversal::forward(player),
+                            botw::global_at<be<f32>, 0x101df8e8u>());
+    botw::abi::call<void>(0x034c9a48u, ray.query());
+    botw::abi::call<void>(0x02e37fa4u, ray.query());
+    if (ray.cast(start, end) && ray.material() != 4u)
+        return false;
+    ladderChangeChild(this, 0x101df8ecu);
+    return true;
+}
+
+bool PlayerLadder::tryAdvance() {
+    if (tryJump())
+        return true;
+    void* player = rawPtr(mActor);
+    if (!(fieldAt<be<f32>>(player, 0x1ac4u) > botw::global_at<be<f32>, 0x101df8e0u>()) ||
+        fieldAt<u8>(player, 0x90cu) > 1u)
+        return false;
+
+    f32 clearance = botw::global_at<be<f32>, 0x101df900u>();
+    if (fieldAt<u8>(player, 0x90cu) == 0u) {
+        const f32 height = botw::global_at<be<f32>, 0x101e5f90u>();
+        const auto start = traversal::position(player, height);
+        auto end = start;
+        end.y += height;
+        traversal::Ray overhead(0u);
+        botw::abi::call<void>(0x02e3817cu, overhead.query());
+        if (overhead.cast(start, end)) {
+            botw::GuestLocal<sead::Vector3f> point;
+            botw::abi::call<void>(0x02e382a0u, overhead.query(), point.ptr());
+            clearance = point->y - fieldAt<be<f32>>(rawPtr(mActor), 0x123cu);
+            if (clearance < height + 0.5f)
+                return false;
+        }
+    }
+
+    player = rawPtr(mActor);
+    auto start = fieldAt<sead::Vector3f>(player, 0x1238u);
+    const f32 radius = botw::global_at<be<f32>, 0x101e5fa0u>();
+    if (fieldAt<u8>(player, 0x90cu) == 0u)
+        start.y = (start.y + botw::global_at<be<f32>, 0x101e5f90u>()) + radius;
+    else
+        start.y = (start.y - radius) - botw::global_at<be<f32>, 0x101df904u>();
+
+    const auto end = traversal::offset(start, traversal::forward(player),
+                                       botw::global_at<be<f32>, 0x101df8e8u>());
+    traversal::Ray ray(15u);
+    botw::abi::call<void>(0x02e37fa4u, ray.query());
+    const bool hit = ray.cast(start, end);
+    if (hit && ray.material() == 4u) {
+        ladderChangeChild(this, 0x101df908u);
+    } else if (fieldAt<u8>(rawPtr(mActor), 0x90cu) != 0u) {
+        ladderChangeChild(this, 0x101df920u);
+    } else {
+        const f32 height = botw::global_at<be<f32>, 0x101e5f90u>();
+        if (hit || !(clearance > height + height))
+            return false;
+        botw::abi::call<void>(0x02d07398u, this, 0.0f);
+        ladderChangeChild(this, 0x101df910u);
+    }
+    return true;
+}
+
+bool PlayerLadder::hasClimbableSurface() const {
+    const auto direction = traversal::forward(rawPtr(mActor));
+    const auto start = traversal::position(rawPtr(mActor), botw::global_at<be<f32>, 0x101df930u>());
+    const f32 reach = botw::global_at<be<f32>, 0x101e5f94u>();
+    const auto end = traversal::offset(start, direction, reach + reach);
+    traversal::Ray ray(15u);
+    botw::abi::call<void>(0x034c9a98u, ray.query());
+    botw::abi::call<void>(0x02e37fa4u, ray.query());
+    return ray.cast(start, end) && (ray.material() == 3u || ray.material() == 4u);
+}
+
 void PlayerLadder::calc_() {
     if (botw::abi::call<u32>(0x037b84ecu, this) != 0u)
         return;
@@ -217,7 +317,7 @@ void PlayerLadder::calc_() {
                 if (!ladderSafeStringsEqual(lhs, rhs))
                     check_stop = true;
             }
-            if (check_stop && botw::abi::call<u32>(0x02d06fd4u, this) != 0u)
+            if (check_stop && tryJump())
                 return;
             if (detail::readField<u8>(detail::ptrOf(mActor), 0x90c) == 1u &&
                 botw::abi::call<u32>(0x02d8951cu, detail::ptrOf(mActor)) != 0u) {
@@ -325,7 +425,7 @@ void PlayerLadder::calc_() {
             detail::writeField<u32>(param_a.ptr(), 0x4, detail::readGlobal<u32>(0x101df80cu));
             if (botw::abi::call<u32>(0x0370f324u, detail::readPtr(detail::ptrOf(mActor), 0x394),
                                      45u, 0u, 0u, 0u, param_a.ptr(), 1u) != 0u &&
-                botw::abi::call<u32>(0x02d06fd4u, this) != 0u) {
+                tryJump()) {
                 ladderDestroyRayQuery(ray_query.ptr());
                 return;
             }
@@ -335,13 +435,13 @@ void PlayerLadder::calc_() {
             detail::writeField<u32>(param_b.ptr(), 0x4, detail::readGlobal<u32>(0x101df80cu));
             if (botw::abi::call<u32>(0x0370f324u, detail::readPtr(detail::ptrOf(mActor), 0x394), 2u,
                                      0u, 0u, 0u, param_b.ptr(), 1u) != 0u &&
-                botw::abi::call<u32>(0x02d07588u, this) != 0u) {
+                tryAdvance()) {
                 ladderDestroyRayQuery(ray_query.ptr());
                 return;
             }
             ladderDestroyRayQuery(ray_query.ptr());
         } else if (ladderIsCurrentChild(this, 0x101df9c0u)) {
-            if (botw::abi::call<u32>(0x02d07588u, this) != 0u)
+            if (tryAdvance())
                 return;
             if (botw::abi::call<u32>(0x02de42bcu, detail::readPtr(detail::ptrOf(mActor), 0x1298),
                                      14u) != 0u) {
@@ -370,7 +470,7 @@ void PlayerLadder::calc_() {
             return;
         }
         if (ladderIsCurrentChild(this, 0x101df93cu) || ladderIsCurrentChild(this, 0x101df990u)) {
-            if (botw::abi::call<u32>(0x02d07588u, this) != 0u)
+            if (tryAdvance())
                 return;
         } else if (ladderIsCurrentChild(this, 0x101df96cu)) {
             ladderChangeChild(this, 0x101df984u);
@@ -382,7 +482,7 @@ void PlayerLadder::calc_() {
         !ladderIsCurrentChild(this, 0x101df95cu) && !ladderIsCurrentChild(this, 0x101df94cu) &&
         !ladderIsCurrentChild(this, 0x101df9d0u) && !ladderIsCurrentChild(this, 0x101df9c0u) &&
         !ladderIsCurrentChild(this, 0x101df990u);
-    if (should_check_finish && botw::abi::call<u32>(0x02d07ae8u, this) == 0u)
+    if (should_check_finish && !hasClimbableSurface())
         ladderChangeChild(this, 0x101df944u);
 }
 
@@ -398,6 +498,9 @@ bool PlayerLadder::init_(sead::Heap* heap) { return true; }
 void PlayerLadder::loadParams_() { getStaticParam(&mLadderToClimbTime_s, "LadderToClimbTime"); }
 
 BOTW_EXPORT(0x02d06c80, &PlayerLadder::enter_);
+BOTW_EXPORT(0x02d06fd4, &PlayerLadder::tryJump);
+BOTW_EXPORT(0x02d07588, &PlayerLadder::tryAdvance);
+BOTW_EXPORT(0x02d07ae8, &PlayerLadder::hasClimbableSurface);
 BOTW_EXPORT(0x02d07ce8, &PlayerLadder::calc_);
 BOTW_EXPORT(0x02d08db4, &PlayerLadder::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02d08e70, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);

@@ -119,7 +119,7 @@ void PlayerRemainsBlow::enter_(ksys::act::ai::InlineParamPack* params) {
                           botw::global_ptr_at<const char, 0x101d637cu>(), 1u,
                           detail::readGlobal<f32>(0x101d6378u));
     botw::GuestLocal<be<u32>> one(1u);
-    botw::abi::call<void>(0x02daa580u, detail::readGlobalPtr(0x10463fe8u), one.ptr());
+    botw::abi::call<void>(0x02daa580u, detail::readGlobalPtr(0x10463fe8u), one.ptr(), 1u);
 
     actor = detail::ptrOf(mActor);
     detail::writeField<u32>(actor, 0x8ec, detail::readField<u32>(actor, 0x8ec) & 0xfffffffeu);

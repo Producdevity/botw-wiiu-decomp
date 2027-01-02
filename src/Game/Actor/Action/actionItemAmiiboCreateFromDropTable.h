@@ -11,6 +11,7 @@ class ItemAmiiboCreateFromDropTable : public ksys::act::ai::Action {
                                                     const InitArg* arg);
 
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;

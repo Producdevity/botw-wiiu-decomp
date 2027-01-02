@@ -10,6 +10,7 @@ class PlayerNormal : public ksys::act::ai::Ai {
     static PlayerNormal* construct(PlayerNormal* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
     bool handleMessage_(const ksys::Message* message);

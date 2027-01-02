@@ -227,7 +227,7 @@ void PlayerWait::calc_() {
     const u8 prev_turn = player->mState12aa;
     botw::GuestLocal<std::array<be<u32>, 2>> out_vec{};
     const f32 val_1a =
-        botw::abi::call<f32>(0x03712f44u, detail::ptrOf(player->mSub394), 0x1au, out_vec.ptr());
+        botw::abi::call<f32>(0x03712f44u, detail::ptrOf(player->mSub394), 0x1au, out_vec.ptr(), 0u);
     const f32 zero = detail::readGlobal<f32>(0x101dc380u);
 
     if (prev_turn != 0u) {
@@ -353,6 +353,7 @@ bool PlayerWait::isChangeable() const {
 }
 
 BOTW_EXPORT(0x02cefbe0, &PlayerWait::enter_);
+BOTW_EXPORT(0x02cf006c, &PlayerWait::calc_);
 BOTW_EXPORT(0x02cf0610, &PlayerWait::leave_);
 BOTW_EXPORT(0x02cf0c8c, &PlayerWait::isChangeable);
 BOTW_EXPORT(0x02cf0af8, &PlayerWait::checkDerivedRuntimeTypeInfo);

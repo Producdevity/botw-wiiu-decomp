@@ -1,14 +1,15 @@
 // Adapted from zeldaret/botw (see CREDITS.md) for dual-mode Wii U / native layout.
 #pragma once
 
-#include "KingSystem/ActorSystem/actAiActionBase.h"
+#include "Game/Actor/AI/aiEnemyRangeKeepMove.h"
 
 namespace uking::ai {
 
-class GuardianMiniRollingAttackMove : public ksys::act::ai::Ai {
+class GuardianMiniRollingAttackMove : public EnemyRangeKeepMove {
   public:
     static GuardianMiniRollingAttackMove* construct(GuardianMiniRollingAttackMove* self,
                                                     const InitArg* arg);
+    void calc_();
     void leave_();
     void loadParams_();
     bool handleMessage_(const ksys::Message& msg);
@@ -16,7 +17,6 @@ class GuardianMiniRollingAttackMove : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
-    u8 mStatePad[0x84]{};
     sead::SafeString mRootNodeName_s{};
     sead::SafeString mAttackNodeName_s{};
     sead::SafeString mAttackASName_s{};
@@ -40,15 +40,34 @@ class GuardianMiniRollingAttackMove : public ksys::act::ai::Ai {
     gptr<const be<bool>> mIsValidChanceTime_s{};
     gptr<const be<s32>> mCrashDamage_s{};
     gptr<const be<s32>> mBreakPillarTime_s{};
-    BOTW_PAD(0x10c, 0x24);
+    be<f32> mWaitTimerCur{};
+    be<f32> mWaitTimerPrev{};
+    be<f32> mWaitTimerStep{};
+    be<f32> mBackWalkMinTimerCur{};
+    be<f32> mBackWalkMinTimerPrev{};
+    be<f32> mBackWalkMinTimerStep{};
+    be<f32> mBackWalkRollStartTimerCur{};
+    be<f32> mBackWalkRollStartTimerPrev{};
+    be<f32> mBackWalkRollStartTimerStep{};
     be<f32> mRollTimerCur{};
     be<f32> mRollTimerPrev{};
     be<f32> mRollTimerStep{};
-    BOTW_PAD(0x13c, 0x18);
+    be<f32> mWeaponCheckTimerCur{};
+    be<f32> mWeaponCheckTimerPrev{};
+    be<f32> mWeaponCheckTimerStep{};
+    be<f32> mRushTimerCur{};
+    be<f32> mRushTimerPrev{};
+    be<f32> mRushTimerStep{};
     u8 mRollCount{};
     u8 mRollTarget{};
     u8 mHasRollingChance{};
-    BOTW_PAD(0x157, 0x29);
+    u8 mPad157{};
+    sead::Vector3f mBackWalkStartPos{};
+    sead::Vector3f mRushTargetPos{};
+    be<f32> mBackWalkRotSpeedRatioCur{};
+    be<f32> mBackWalkRotSpeedRatioAccel{};
+    be<f32> mRushRotSpeedRatioCur{};
+    gptr<void> mRotatorMsg{};
     u8 mSub180[0x1c]{};
     u8 mFlag19C{};
     BOTW_PAD(0x19d, 0x03);
@@ -56,9 +75,15 @@ class GuardianMiniRollingAttackMove : public ksys::act::ai::Ai {
     BOTW_PAD(0x1a4, 0x10);
     u8 mFlag1B4{};
     BOTW_PAD(0x1b5, 0x07);
-    u8 mSub1BC[0x14]{};
-    u8 mSub1D0[0x4]{};
-    BOTW_PAD(0x1d4, 0x48);
+    u8 mSub1BC[0x10]{};
+    u8 mFlag1CC{};
+    u8 mFlag1CD{};
+    BOTW_PAD(0x1ce, 0x02);
+    u8 mSub1D0[0x18]{};
+    u8 mSub1E8[0x18]{};
+    u8 mSub200[0x18]{};
+    u8 mFlag218{};
+    BOTW_PAD(0x219, 0x03);
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mRootNodeName_s, 0xa4);
@@ -84,8 +109,25 @@ class GuardianMiniRollingAttackMove : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mIsValidChanceTime_s, 0x100);
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mCrashDamage_s, 0x104);
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mBreakPillarTime_s, 0x108);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mWaitTimerCur, 0x10c);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mBackWalkMinTimerCur, 0x118);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mBackWalkRollStartTimerCur, 0x124);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mRollTimerCur, 0x130);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mWeaponCheckTimerCur, 0x13c);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mRushTimerCur, 0x148);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mRollCount, 0x154);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mBackWalkStartPos, 0x158);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mRushTargetPos, 0x164);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mBackWalkRotSpeedRatioCur, 0x170);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mBackWalkRotSpeedRatioAccel, 0x174);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mRushRotSpeedRatioCur, 0x178);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mRotatorMsg, 0x17c);
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mSub1BC, 0x1bc);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mFlag1CC, 0x1cc);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mFlag1CD, 0x1cd);
         BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mSub1D0, 0x1d0);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mSub200, 0x200);
+        BOTW_CHECK_OFFSET(GuardianMiniRollingAttackMove, mFlag218, 0x218);
     }
 };
 BOTW_CHECK_SIZE(GuardianMiniRollingAttackMove, 0x21c);

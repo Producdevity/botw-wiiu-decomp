@@ -1,7 +1,11 @@
 // Verified against Wii U v208.
 #include "basis/seadTypes.h"
 #include "botw/abi.h"
+#include "hkMemory.h"
+#include <algorithm>
 #include <array>
+#include <memory>
+#include <new>
 
 namespace {
 
@@ -918,70 +922,23 @@ namespace {
     return m7;
 }
 
-[[maybe_unused]] u32 fwdHelper5_03fecfc0(u32 a0, u32 a1, u32 a2, u32 a3) {
-    [[maybe_unused]] u32 v0 = readGuestU32((a0 + 8u));
-    [[maybe_unused]] u32 v1 = readGuestU32((a0 + 4u));
-    [[maybe_unused]] u32 v2 = (v0 & 0x3fffffffu);
-    [[maybe_unused]] u32 m5 = a0;
-    [[maybe_unused]] u32 m6 = v1;
-    if (v1 == v2) {
+template <u32 Words> void appendRecord(hk::HkArrayBase* self, const be<u32>* record) {
+    constexpr u32 stride = Words * sizeof(u32);
+    const u32 size = self->mSize;
+    if (size == (self->mCapacityAndFlags & 0x3fffffffu))
+        hk::reserveMore(hk::arrayAllocator(), self, static_cast<s32>(stride));
 #if BOTW_GUEST_LAYOUT
-        [[maybe_unused]] const u32 c3 =
-            botw::abi::call<u32>(0x03f76650u, 0x105baf54u, a0, 0x00000004u, a3, v0);
+    const u32 offset = static_cast<u32>(self->mSize) * stride;
+    auto* out = botw::guest_to_host<be<u32>>(self->mData.raw() + offset);
 #else
-        [[maybe_unused]] const u32 c3 = 0u;
+    auto* data = static_cast<be<u32>*>(self->mData);
+    auto* out = data ? data + static_cast<std::size_t>(self->mSize) * Words : nullptr;
 #endif
-        [[maybe_unused]] u32 v4 = readGuestU32((a0 + 4u));
-        m5 = c3;
-        m6 = v4;
+    if (out) {
+        for (u32 i = 0; i < Words; ++i)
+            out[i] = record[i];
     }
-    [[maybe_unused]] u32 v7 = readGuestU32(a0);
-    [[maybe_unused]] u32 v8 = (m6 << 2);
-    [[maybe_unused]] u32 v9 = (v7 + v8);
-    [[maybe_unused]] u32 m12 = m6;
-    if (static_cast<s32>(v9) != static_cast<s32>(0u)) {
-        [[maybe_unused]] u32 v10 = readGuestU32(a1);
-        writeGuestU32(v9, v10);
-        [[maybe_unused]] u32 v11 = readGuestU32((a0 + 4u));
-        m12 = v11;
-    }
-    [[maybe_unused]] u32 v13 = static_cast<u32>(m12 + 1u);
-    writeGuestU32((a0 + 4u), v13);
-    return m5;
-}
-
-[[maybe_unused]] u32 fwdHelper5_03fed2d0(u32 a0, u32 a1, u32 a2, u32 a3) {
-    [[maybe_unused]] u32 v0 = readGuestU32((a0 + 8u));
-    [[maybe_unused]] u32 v1 = readGuestU32((a0 + 4u));
-    [[maybe_unused]] u32 v2 = (v0 & 0x3fffffffu);
-    [[maybe_unused]] u32 m5 = a0;
-    [[maybe_unused]] u32 m6 = v1;
-    if (v1 == v2) {
-#if BOTW_GUEST_LAYOUT
-        [[maybe_unused]] const u32 c3 =
-            botw::abi::call<u32>(0x03f76650u, 0x105baf54u, a0, 0x00000008u, a3, v0);
-#else
-        [[maybe_unused]] const u32 c3 = 0u;
-#endif
-        [[maybe_unused]] u32 v4 = readGuestU32((a0 + 4u));
-        m5 = c3;
-        m6 = v4;
-    }
-    [[maybe_unused]] u32 v7 = readGuestU32(a0);
-    [[maybe_unused]] u32 v8 = (m6 << 3);
-    [[maybe_unused]] u32 v9 = (v7 + v8);
-    [[maybe_unused]] u32 m13 = m6;
-    if (static_cast<s32>(v9) != static_cast<s32>(0u)) {
-        [[maybe_unused]] u32 v10 = readGuestU32(a1);
-        writeGuestU32(v9, v10);
-        [[maybe_unused]] u32 v11 = readGuestU32((a1 + 4u));
-        writeGuestU32((v9 + 4u), v11);
-        [[maybe_unused]] u32 v12 = readGuestU32((a0 + 4u));
-        m13 = v12;
-    }
-    [[maybe_unused]] u32 v14 = static_cast<u32>(m13 + 1u);
-    writeGuestU32((a0 + 4u), v14);
-    return m5;
+    self->mSize = static_cast<s32>(static_cast<u32>(self->mSize) + 1u);
 }
 
 [[maybe_unused]] void fwdHelper5_03ff5ee0(u32 a0) {
@@ -2909,54 +2866,23 @@ namespace {
     return m9;
 }
 
-[[maybe_unused]] u32 fwdHelper5_042c6bd4(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4) {
-    botw::GuestLocal<std::array<u8, 64>> stackBuf;
-    [[maybe_unused]] u32 v0 = readGuestU32((a0 + 8u));
-    [[maybe_unused]] u32 v1 = static_cast<u32>(v0 + 0xffffffffu);
-    [[maybe_unused]] u32 v2 = readGuestU32((a0 + 12u));
-    writeU16(stackBuf.ptr()->data() + 10u, static_cast<u16>(0x00000000u));
-    [[maybe_unused]] u32 v3 = (v2 & 0x3fffffffu);
-    writeU16(stackBuf.ptr()->data() + 12u, static_cast<u16>(0x00000000u));
-    writeU16(stackBuf.ptr()->data() + 14u, static_cast<u16>(0x00000000u));
-    writeGuestU32((a0 + 8u), 0x00000000u);
-    writeU16(stackBuf.ptr()->data() + 8u, static_cast<u16>(a1));
-    [[maybe_unused]] u32 m7 = 0x00000000u;
-    [[maybe_unused]] u32 m8 = a0;
-    if (static_cast<s32>(v3) == static_cast<s32>(0u)) {
-        [[maybe_unused]] u32 v4 = static_cast<u32>(a0 + 4u);
-#if BOTW_GUEST_LAYOUT
-        [[maybe_unused]] const u32 c5 = botw::abi::call<u32>(
-            0x03f76650u, 0x105baf54u, v4, 0x00000008u, a3, a4, v2, v0, 0x00000000u);
-#else
-        [[maybe_unused]] const u32 c5 = 0u;
-#endif
-        [[maybe_unused]] u32 v6 = readGuestU32((a0 + 8u));
-        m7 = v6;
-        m8 = c5;
-    }
-    [[maybe_unused]] u32 v9 = readGuestU32((a0 + 4u));
-    [[maybe_unused]] u32 v10 = (m7 << 3);
-    [[maybe_unused]] u32 v11 = (v9 + v10);
-    [[maybe_unused]] u32 m17 = v10;
-    [[maybe_unused]] u32 m18 = v9;
-    [[maybe_unused]] u32 m19 = m7;
-    if (static_cast<s32>(v11) != static_cast<s32>(0u)) {
-        [[maybe_unused]] u32 v12 = readU16(stackBuf.ptr()->data() + 8u);
-        writeGuestU16(v11, static_cast<u16>(v12));
-        [[maybe_unused]] u32 v13 = readU16(stackBuf.ptr()->data() + 10u);
-        writeGuestU16((v11 + 2u), static_cast<u16>(v13));
-        [[maybe_unused]] u32 v14 = readU16(stackBuf.ptr()->data() + 12u);
-        writeGuestU16((v11 + 4u), static_cast<u16>(v14));
-        [[maybe_unused]] u32 v15 = readU16(stackBuf.ptr()->data() + 14u);
-        writeGuestU16((v11 + 6u), static_cast<u16>(v15));
-        [[maybe_unused]] u32 v16 = readGuestU32((a0 + 8u));
-        m17 = v14;
-        m18 = v15;
-        m19 = v16;
-    }
-    [[maybe_unused]] u32 v20 = static_cast<u32>(m19 + 1u);
-    writeGuestU32((a0 + 8u), v20);
-    return m8;
+struct HkVectorList {
+    BOTW_PAD(0x0, 4);
+    hk::HkArrayBase vectors;
+};
+BOTW_CHECK_SIZE(HkVectorList, 0x10);
+BOTW_CHECK_OFFSET(HkVectorList, vectors, 0x04);
+
+[[maybe_unused]] void setSingleVector(HkVectorList* self, u16 value) {
+    using Vector = std::array<be<u16>, 4>;
+    auto& vectors = self->vectors;
+    vectors.mSize = 0;
+    if ((vectors.mCapacityAndFlags & 0x3fffffffu) == 0u)
+        hk::reserveMore(hk::arrayAllocator(), &vectors, static_cast<s32>(sizeof(Vector)));
+    auto* data = static_cast<Vector*>(static_cast<void*>(vectors.mData));
+    if (data)
+        data[vectors.mSize] = {value, 0, 0, 0};
+    ++vectors.mSize;
 }
 
 [[maybe_unused]] u32 fwdHelper5_042db8c8(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6) {
@@ -3147,8 +3073,8 @@ BOTW_EXPORT(0x03fb0664, &fwdHelper5_03fb0664);
 BOTW_EXPORT(0x03fb0750, &fwdHelper5_03fb0750);
 BOTW_EXPORT(0x03fb07c8, &fwdHelper5_03fb07c8);
 BOTW_EXPORT(0x03fd1df8, &fwdHelper5_03fd1df8);
-BOTW_EXPORT(0x03fecfc0, &fwdHelper5_03fecfc0);
-BOTW_EXPORT(0x03fed2d0, &fwdHelper5_03fed2d0);
+BOTW_EXPORT(0x03fecfc0, &appendRecord<1>);
+BOTW_EXPORT(0x03fed2d0, &appendRecord<2>);
 BOTW_EXPORT(0x03ff5ee0, &fwdHelper5_03ff5ee0);
 BOTW_EXPORT(0x0401dfd4, &fwdHelper5_0401dfd4);
 BOTW_EXPORT(0x04080d08, &fwdHelper5_04080d08);
@@ -3191,7 +3117,7 @@ BOTW_EXPORT(0x042aa8c4, &fwdHelper5_042aa8c4);
 BOTW_EXPORT(0x042aa99c, &fwdHelper5_042aa99c);
 BOTW_EXPORT(0x042aaa68, &fwdHelper5_042aaa68);
 BOTW_EXPORT(0x042ab718, &fwdHelper5_042ab718);
-BOTW_EXPORT(0x042c6bd4, &fwdHelper5_042c6bd4);
+BOTW_EXPORT(0x042c6bd4, &setSingleVector);
 BOTW_EXPORT(0x042db8c8, &fwdHelper5_042db8c8);
 BOTW_EXPORT(0x042e6af8, &fwdHelper5_042e6af8);
 BOTW_EXPORT(0x042e7200, &fwdHelper5_042e7200);

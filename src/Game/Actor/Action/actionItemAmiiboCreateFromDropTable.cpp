@@ -1,6 +1,8 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionItemAmiiboCreateFromDropTable.h"
 
+#include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstring>
 
@@ -49,6 +51,14 @@ s32 calcBoundedLength(const char* str) {
     return len;
 }
 
+void assureBufferedTermination(sead::BufferedSafeString& str) {
+#if BOTW_GUEST_LAYOUT
+    botw::abi::call<void>(0x030b0fbcu, &str);
+#else
+    str.assureTerminationImpl_();
+#endif
+}
+
 void initFixedString64(sead::FixedSafeString<0x40>& str, u32 vtable) {
     str.mStringTop = str.mBuffer;
     str.mBufferSize = 0x40;
@@ -57,7 +67,18 @@ void initFixedString64(sead::FixedSafeString<0x40>& str, u32 vtable) {
 #else
     (void)vtable;
 #endif
-    str.assureTerminationImpl_();
+    assureBufferedTermination(str);
+}
+
+void initFixedString48(sead::FixedSafeString<0x30>& str, u32 vtable) {
+    str.mStringTop = str.mBuffer;
+    str.mBufferSize = 0x30;
+#if BOTW_GUEST_LAYOUT
+    str.mVtable = gptr<const void>::from_raw(vtable);
+#else
+    (void)vtable;
+#endif
+    assureBufferedTermination(str);
 }
 
 void setStringVtable(sead::SafeString& str, u32 vtable) {
@@ -99,7 +120,7 @@ void copySafeString(sead::BufferedSafeString& dst, const sead::SafeString& src) 
 
 void appendGuestString(sead::BufferedSafeString& dst, u32 rodata_addr) {
     botw::GuestLocal<sead::SafeString> src(sead::SafeString::fromGuestAddr(rodata_addr));
-    dst.assureTerminationImpl_();
+    assureBufferedTermination(dst);
     const s32 dst_len = calcBoundedLength(dst.mStringTop);
     const s32 write_pos = dst_len < 0 ? 0 : dst_len;
     src->callAssureTermination();
@@ -131,6 +152,41 @@ f32 u8ToF32(u8 value, f64 bias) {
 
 s32 readDropEntryCount(const void* self, u32 idx) {
     return detail::readField<s32>(self, 0x98 + static_cast<s32>(idx * 0x0cu) + 0x08);
+}
+
+void writeDropEntryCount(void* self, u32 idx, s32 count) {
+    detail::writeField<s32>(self, 0x98 + static_cast<s32>(idx * 0x0cu) + 0x08, count);
+}
+
+u32 rollPercent() {
+    void* const rng = detail::readGlobalPtr(0x1046c948u);
+    const u32 raw = botw::abi::call<u32>(0x030c499cu, rng);
+    return static_cast<u32>((static_cast<u64>(raw) * 100ull) >> 32);
+}
+
+s32 floatToIntTrunc(f32 value) {
+    if (std::isnan(value))
+        return static_cast<s32>(0x80000000u);
+    if (value >= 2147483648.0f)
+        return static_cast<s32>(0x7fffffffu);
+    if (value <= -2147483648.0f)
+        return static_cast<s32>(0x80000000u);
+    return static_cast<s32>(value);
+}
+
+void adjustMainDropCounts(void* self, u32 first_idx, u32 second_idx) {
+    const u32 sum = static_cast<u32>(readDropEntryCount(self, first_idx)) +
+                    static_cast<u32>(readDropEntryCount(self, second_idx));
+    if (readDropEntryCount(self, 1u) == 0) {
+        const u32 updated = static_cast<u32>(readDropEntryCount(self, 0u)) - sum;
+        writeDropEntryCount(self, 0u, static_cast<s32>(updated));
+        return;
+    }
+    const u32 half = sum >> 1;
+    const u32 updated_0 = static_cast<u32>(readDropEntryCount(self, 0u)) + (half - sum);
+    const u32 updated_1 = static_cast<u32>(readDropEntryCount(self, 1u)) - half;
+    writeDropEntryCount(self, 0u, static_cast<s32>(updated_0));
+    writeDropEntryCount(self, 1u, static_cast<s32>(updated_1));
 }
 
 u32 lookupRegionKey(u32 lang_idx) {
@@ -309,6 +365,194 @@ bool ItemAmiiboCreateFromDropTable::init_(sead::Heap* heap) {
     return handle != 0u;
 }
 
+void ItemAmiiboCreateFromDropTable::enter_(ksys::act::ai::InlineParamPack* params) {
+    (void)params;
+    detail::writeField<u32>(this, 0x100, 0u);
+    detail::writeField<u8>(this, 0x8b0, 0u);
+    detail::writeField<u8>(this, 0x8b1, 0u);
+
+    botw::GuestLocal<AmiiboDropInfo> info{};
+    for (auto& word : info->words)
+        word = 0u;
+    initFixedString48(info->name, 0x10263950u);
+    const u8 nul = detail::readGlobal<u8>(0x10263a00u);
+    info->name.mBuffer[0] = static_cast<char>(nul);
+    setStringVtable(info->name, 0x10072da0u);
+
+    void* const amiibo_mgr = detail::readGlobalPtr(0x104634acu);
+    detail::copyWords(info->words, detail::addOffset(amiibo_mgr, 0xe0), 0x39u);
+    copySafeString(info->name, *detail::fieldPtr<const sead::SafeString>(amiibo_mgr, 0x1c4));
+
+    const u32 history_count =
+        botw::abi::call<u32>(0x029e92f4u, detail::readGlobalPtr(0x104634acu), info.ptr(), 0u);
+    detail::writeField<u32>(this, 0x104, history_count);
+
+    const u32 total_count =
+        botw::abi::call<u32>(0x029e9390u, detail::readGlobalPtr(0x104634acu), info.ptr(), 0u);
+    detail::writeField<u32>(this, 0x108, total_count);
+
+    detail::writeField<u32>(this, 0x10c, 0u);
+    if (botw::abi::call<u32>(0x02e193f4u, 0u) != 0u)
+        detail::writeField<u32>(this, 0x10c, 1u);
+    if (botw::abi::call<u32>(0x02e18d74u, 0u) != 0u)
+        detail::writeField<u32>(this, 0x10c, 2u);
+
+    const f32 k_zero = detail::readGlobal<f32>(0x10072e20u);
+    const f32 k_one = detail::readGlobal<f32>(0x10072e10u);
+    const f32 k_hundred = detail::readGlobal<f32>(0x10072e50u);
+
+    const u32 adjust_start = detail::readField<u32>(detail::readPtr(this, 0x18), 0);
+    const u32 adjust_end = detail::readField<u32>(detail::readPtr(this, 0x1c), 0);
+    s32 span_i = static_cast<s32>(adjust_end - adjust_start);
+    f32 span_f = static_cast<f32>(span_i);
+    if (span_f == k_zero) {
+        span_i = 1;
+        span_f = static_cast<f32>(span_i);
+    }
+    const u32 cur_total = detail::readField<u32>(this, 0x108);
+    const s32 numer_i = static_cast<s32>(static_cast<u32>(span_i) + cur_total - adjust_end);
+    const f32 rate_t = std::clamp(static_cast<f32>(numer_i) / span_f, k_zero, k_one);
+
+    const u32 hist_for_big = detail::readField<u32>(this, 0x104);
+    f32 big_rate = k_zero;
+    if (hist_for_big < 2u) {
+        big_rate = detail::readField<f32>(detail::readPtr(this, 0x30), 0);
+        if (big_rate > k_zero)
+            big_rate = std::fmaf(k_hundred - big_rate, rate_t, big_rate);
+    } else if (hist_for_big == 2u) {
+        big_rate = detail::readField<f32>(detail::readPtr(this, 0x34), 0);
+        if (big_rate > k_zero)
+            big_rate = std::fmaf(k_hundred - big_rate, rate_t, big_rate);
+    } else if (hist_for_big == 3u) {
+        big_rate = detail::readField<f32>(detail::readPtr(this, 0x38), 0);
+        if (big_rate > k_zero)
+            big_rate = std::fmaf(k_hundred - big_rate, rate_t, big_rate);
+    }
+
+    u8 big_hit = 1u;
+    if (!(static_cast<f32>(static_cast<s32>(rollPercent())) < big_rate)) {
+        if (botw::abi::call<u32>(0x029ef010u, detail::readGlobalPtr(0x104634acu)) == 0u)
+            big_hit = 0u;
+    }
+    detail::writeField<u8>(this, 0x112, big_hit);
+    if (big_hit != 0u) {
+        botw::GuestLocal<sead::SafeString> flag_name(sead::SafeString::fromGuestAddr(0x10072e54u));
+        botw::abi::call<void>(0x029ea630u, detail::readGlobalPtr(0x104634acu), info.ptr(),
+                              flag_name.ptr(), 0u);
+    }
+
+    if (detail::readField<u8>(this, 0x112) == 0u) {
+        const u32 hist_for_great = detail::readField<u32>(this, 0x104);
+        const f32 great_rate = hist_for_great < 4u ? std::fmaf(k_zero, rate_t, k_hundred) : k_zero;
+        u8 great_hit = 1u;
+        if (!(static_cast<f32>(static_cast<s32>(rollPercent())) < great_rate)) {
+            if (botw::abi::call<u32>(0x029ef008u, detail::readGlobalPtr(0x104634acu)) == 0u)
+                great_hit = 0u;
+        }
+        detail::writeField<u8>(this, 0x111, great_hit);
+    }
+
+    const u32 hist_for_small = detail::readField<u32>(this, 0x104);
+    f32 small_rate = k_zero;
+    if (hist_for_small < 2u)
+        small_rate = detail::readField<f32>(detail::readPtr(this, 0x48), 0);
+    else if (hist_for_small == 2u)
+        small_rate = detail::readField<f32>(detail::readPtr(this, 0x4c), 0);
+    else if (hist_for_small == 3u)
+        small_rate = detail::readField<f32>(detail::readPtr(this, 0x50), 0);
+
+    const u8 small_hit = static_cast<f32>(static_cast<s32>(rollPercent())) < small_rate ? 1u : 0u;
+    detail::writeField<u8>(this, 0x110, small_hit);
+
+    void* const table_mgr = detail::readPtr(detail::readPtr(detail::ptrOf(mActor), 0x39c), 0xac);
+    const u32 hist_for_drop = detail::readField<u32>(this, 0x104);
+    f32 drop_rate = k_zero;
+    if (hist_for_drop < 2u)
+        drop_rate = detail::readField<f32>(detail::readPtr(this, 0x3c), 0);
+    else if (hist_for_drop == 2u)
+        drop_rate = detail::readField<f32>(detail::readPtr(this, 0x40), 0);
+    else if (hist_for_drop == 3u)
+        drop_rate = detail::readField<f32>(detail::readPtr(this, 0x44), 0);
+
+    for (u32 i = 0; i < 8u; ++i) {
+        auto* const entry_str =
+            detail::fieldPtr<sead::SafeString>(this, 0x98 + static_cast<s32>(i * 0x0cu));
+        const void* const global_str = detail::globalPtr(0x104b3840u + i * 8u);
+        botw::abi::call<void>(0x030b0cb8u, entry_str, global_str);
+
+        botw::GuestLocal<sead::FixedSafeString<0x40>> table_name(
+            sead::FixedSafeString<0x40>::NoInitTag{});
+        initFixedString64(*table_name, 0x10263950u);
+        setStringVtable(*table_name, 0x10072c40u);
+        copySafeString(*table_name, *entry_str);
+        setStringVtable(*table_name, 0x10072c70u);
+
+        if (i >= 4u) {
+            const u32 mode = detail::readField<u32>(this, 0x10c);
+            if (mode == 0u)
+                appendGuestString(*table_name, 0x10072e6cu);
+            else if (mode == 1u)
+                appendGuestString(*table_name, 0x10072e78u);
+            else if (mode == 2u)
+                appendGuestString(*table_name, 0x10072e84u);
+        }
+
+        const s32 table_idx = botw::abi::call<s32>(0x035e777cu, table_mgr, table_name.ptr());
+        if (table_idx < 0) {
+            writeDropEntryCount(this, i, 0);
+        } else {
+            const s32 raw_count = botw::abi::call<s32>(0x035e7744u, table_mgr, table_name.ptr());
+            s32 scaled = floatToIntTrunc((static_cast<f32>(raw_count) * drop_rate) / k_hundred);
+            if (scaled < 1)
+                scaled = 1;
+            writeDropEntryCount(this, i, scaled);
+        }
+    }
+
+    if (detail::readField<u8>(this, 0x112) != 0u) {
+        writeDropEntryCount(this, 4u, 0);
+        writeDropEntryCount(this, 5u, 0);
+        adjustMainDropCounts(this, 6u, 7u);
+    } else if (detail::readField<u8>(this, 0x111) != 0u) {
+        writeDropEntryCount(this, 6u, 0);
+        writeDropEntryCount(this, 7u, 0);
+        adjustMainDropCounts(this, 4u, 5u);
+    } else {
+        writeDropEntryCount(this, 6u, 0);
+        writeDropEntryCount(this, 7u, 0);
+        writeDropEntryCount(this, 4u, 0);
+        writeDropEntryCount(this, 5u, 0);
+    }
+
+    if (detail::readField<u8>(this, 0x110) == 0u) {
+        writeDropEntryCount(this, 2u, 0);
+        writeDropEntryCount(this, 3u, 0);
+    }
+
+    for (u32 i = 0; i < 8u; ++i) {
+        if (readDropEntryCount(this, i) < 0)
+            writeDropEntryCount(this, i, 0);
+    }
+
+    detail::writeField<f32>(this, 0x8b8, k_zero);
+    detail::writeField<u8>(this, 0x8bc, 0u);
+    detail::writeField<u8>(this, 0x8bd, 0u);
+    detail::writeField<u8>(this, 0x8be, 1u);
+    detail::writeField<u32>(this, 0x0f8, 0u);
+    detail::writeField<u32>(this, 0x0fc, 0u);
+
+    botw::GuestLocal<sead::Vector3f> spawn_offset{};
+    detail::copyWords(spawn_offset.ptr(), detail::globalPtr(0x10549dd0u), 3u);
+    botw::abi::call<void>(0x022ae534u, this, spawn_offset.ptr());
+
+    const void* const actor = detail::ptrOf(mActor);
+    botw::GuestLocal<sead::Vector3f> spawn_pos{};
+    spawn_pos->x = detail::readField<f32>(actor, 0x204) + static_cast<f32>(spawn_offset->x);
+    spawn_pos->y = detail::readField<f32>(actor, 0x214) + static_cast<f32>(spawn_offset->y);
+    spawn_pos->z = detail::readField<f32>(actor, 0x224) + static_cast<f32>(spawn_offset->z);
+    botw::abi::call<void>(0x022ae80cu, this, spawn_pos.ptr());
+}
+
 void ItemAmiiboCreateFromDropTable::calc_() {
     const f32 k_one = detail::readGlobal<f32>(0x10072e10u);
     if (detail::readGlobal<u8>(0x10463088u) != 0u) {
@@ -372,7 +616,17 @@ void ItemAmiiboCreateFromDropTable::calc_() {
 
     const u32 table_mgr =
         detail::readField<u32>(detail::readPtr(detail::ptrOf(mActor), 0x39c), 0xac);
-    const u32 interval = detail::readField<u32>(detail::readPtr(this, 0x10), 0);
+    const void* const interval_ptr = detail::readPtr(this, 0x10);
+#if BOTW_GUEST_LAYOUT
+    const u32 interval_raw = *static_cast<const volatile u32*>(interval_ptr);
+    const u32 interval =
+        (std::endian::native == std::endian::little)
+            ? (((interval_raw & 0x000000ffu) << 24) | ((interval_raw & 0x0000ff00u) << 8) |
+               ((interval_raw & 0x00ff0000u) >> 8) | (interval_raw >> 24))
+            : interval_raw;
+#else
+    const u32 interval = detail::readField<u32>(interval_ptr, 0);
+#endif
     const u32 table_idx = detail::readField<u32>(this, 0x0f8);
     const u32 item_idx = detail::readField<u32>(this, 0x0fc);
     const u32 entry_idx = table_idx < 8u ? table_idx : 0u;
@@ -521,6 +775,7 @@ void ItemAmiiboCreateFromDropTable::leave_() {
 
 BOTW_EXPORT(0x022adf20, &ItemAmiiboCreateFromDropTable::construct);
 BOTW_EXPORT(0x022ae2c8, &ItemAmiiboCreateFromDropTable::init_);
+BOTW_EXPORT(0x022ae9e0, &ItemAmiiboCreateFromDropTable::enter_);
 BOTW_EXPORT(0x022b2744, &ItemAmiiboCreateFromDropTable::calc_);
 BOTW_EXPORT(0x022b3704, &ItemAmiiboCreateFromDropTable::leave_);
 BOTW_EXPORT(0x022b5370, &ItemAmiiboCreateFromDropTable::checkDerivedRuntimeTypeInfo);

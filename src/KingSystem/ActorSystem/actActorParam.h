@@ -7,6 +7,7 @@
 namespace ksys::res {
 class AIProgram;
 class GParamList;
+class Lod;
 } // namespace ksys::res
 
 namespace ksys::act {
@@ -17,8 +18,11 @@ class ActorParam {
         BOTW_PAD(0x00, 0x0c);
         gptr<res::AIProgram> mAIProgram;
         gptr<res::GParamList> mGParamList;
+        BOTW_PAD(0x14, 0x3c);
+        gptr<res::Lod> mLod;
     };
     BOTW_CHECK_OFFSET(Resources, mAIProgram, 0x0c);
+    BOTW_CHECK_OFFSET(Resources, mLod, 0x50);
 
     const Resources& getRes() const { return mRes; }
 

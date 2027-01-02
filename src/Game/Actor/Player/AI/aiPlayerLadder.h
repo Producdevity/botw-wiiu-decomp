@@ -10,6 +10,9 @@ class PlayerLadder : public ksys::act::ai::Ai {
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    bool tryJump();
+    bool tryAdvance();
+    bool hasClimbableSurface() const;
     void calc_();
     void loadParams_();
 

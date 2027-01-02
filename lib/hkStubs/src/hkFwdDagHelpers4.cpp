@@ -378,48 +378,6 @@ namespace {
     return v7;
 }
 
-[[maybe_unused]] u32 fwdHelper4_040d8b34(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6) {
-    [[maybe_unused]] u32 v0 = readGuestU32((a0 + 4u));
-    [[maybe_unused]] u32 v1 = readGuestU32((a0 + 8u));
-    [[maybe_unused]] u32 v2 = static_cast<u32>(v0 + 1u);
-    [[maybe_unused]] u32 v3 = (v1 & 0x3fffffffu);
-    [[maybe_unused]] u32 v4 = (v0 - a1);
-    [[maybe_unused]] u32 m9 = a0;
-    if (static_cast<s32>(v2) > static_cast<s32>(v3)) {
-        [[maybe_unused]] u32 m8 = a0;
-        if (static_cast<s32>(v3) < static_cast<s32>(v2)) {
-            [[maybe_unused]] u32 v5 = (v3 << 1);
-            [[maybe_unused]] u32 m6 = v5;
-            if (static_cast<s32>(v2) > static_cast<s32>(v5)) {
-                m6 = v2;
-            }
-#if BOTW_GUEST_LAYOUT
-            [[maybe_unused]] const u32 c7 =
-                botw::abi::call<u32>(0x03f7657cu, 0x105baf54u, a0, m6, 0x00000004u, a4, a5, a6, v0);
-#else
-            [[maybe_unused]] const u32 c7 = 0u;
-#endif
-            m8 = c7;
-        }
-        m9 = m8;
-    }
-    [[maybe_unused]] u32 v10 = readGuestU32(a0);
-    [[maybe_unused]] u32 v11 = (a1 << 2);
-    [[maybe_unused]] u32 v12 = (v10 + v11);
-    [[maybe_unused]] u32 v13 = (v4 << 2);
-    [[maybe_unused]] u32 v14 = static_cast<u32>(v12 + 4u);
-#if BOTW_GUEST_LAYOUT
-    [[maybe_unused]] const u32 c15 = botw::abi::call<u32>(0x03f91d48u, v14, v12, v13);
-#else
-    [[maybe_unused]] const u32 c15 = 0u;
-#endif
-    [[maybe_unused]] u32 v16 = readGuestU32(a2);
-    [[maybe_unused]] u32 v17 = readGuestU32(a0);
-    writeGuestU32(v17 + v11, v16);
-    writeGuestU32((a0 + 4u), v2);
-    return c15;
-}
-
 [[maybe_unused]] u32 fwdHelper4_041c8318(u32 a0, u32 a1) {
     botw::GuestLocal<std::array<u8, 64>> stackBuf;
     [[maybe_unused]] u32 m9 = a0;
@@ -2147,7 +2105,6 @@ BOTW_EXPORT(0x03fedce0, &fwdHelper4_03fedce0);
 BOTW_EXPORT(0x040468a4, &fwdHelper4_040468a4);
 BOTW_EXPORT(0x0406f8d8, &fwdHelper4_0406f8d8);
 BOTW_EXPORT(0x0406fa0c, &fwdHelper4_0406fa0c);
-BOTW_EXPORT(0x040d8b34, &fwdHelper4_040d8b34);
 BOTW_EXPORT(0x041c8318, &fwdHelper4_041c8318);
 BOTW_EXPORT(0x041ca370, &fwdHelper4_041ca370);
 BOTW_EXPORT(0x041fbc50, &fwdHelper4_041fbc50);

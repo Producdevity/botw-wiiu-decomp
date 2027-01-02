@@ -5,6 +5,7 @@
 
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/AI/aiGuest.h"
+#include "Game/Actor/AI/aiPlayerTraversal.h"
 
 namespace uking::ai {
 
@@ -152,6 +153,43 @@ void PlayerSwim::enter_(ksys::act::ai::InlineParamPack* params) {
     mSwimStateFlag = 0u;
 }
 
+bool PlayerSwim::tryGrabLadder() {
+    void* player = rawPtr(mActor);
+    const auto front = traversal::forward(player);
+    const auto start = traversal::position(player, 0.5f);
+    const f32 reach =
+        botw::global_at<be<f32>, 0x101e5f94u>() + botw::global_at<be<f32>, 0x101e20c8u>();
+    const auto end = traversal::offset(start, front, reach);
+    traversal::Ray ray(11u);
+    if (!traversal::findLadder(*this, ray, start, end))
+        return false;
+    const bool clear = botw::abi::call<u32>(0x02d81eecu, rawPtr(mActor)) != 0u;
+    player = rawPtr(mActor);
+    if (clear) {
+        const f32 top = fieldAt<be<f32>>(player, 0x1b28u);
+        const f32 height = botw::global_at<be<f32>, 0x101e5fa0u>();
+        const f32 margin = botw::global_at<be<f32>, 0x101e216cu>();
+        const f32 surface = botw::global_at<be<f32>, 0x101e5f9cu>();
+        if (fieldAt<be<f32>>(player, 0x1afcu) < -std::fma(height, margin, -top) + surface) {
+            changeSwimChild(this, 0x101e2170u);
+            return true;
+        }
+    }
+    fieldAt<u8>(player, 0x16e8u) = 1u;
+    return false;
+}
+
+bool PlayerSwim::tryContextAction() {
+    if (botw::abi::call<u32>(0x02d6b8f4u) == 0x0180000au) {
+        actor::ActorAccess target;
+        if (botw::abi::call<u32>(0x03172cc0u, traversal::actionManager(), target.ptr()) != 0u)
+            fieldAt<be<s32>>(rawPtr(mActor), 0x16dcu) = 21;
+    } else {
+        botw::abi::call<void>(0x02d6b990u, rawPtr(mActor));
+    }
+    return traversal::tryContextAction<0x101e1e38u, true>(*this);
+}
+
 void PlayerSwim::calc_() {
     botw::abi::call<void>(0x02d85874u, detail::ptrOf(mActor));
     if (botw::abi::call<u32>(0x037b84ecu, this) != 0u)
@@ -196,12 +234,11 @@ void PlayerSwim::calc_() {
         void* player = detail::ptrOf(mActor);
         if (detail::readField<f32>(player, 0x1ac4) > swim_depth_thresh &&
             isSwimTurnBlocked(player, angle_mask)) {
-            if (botw::abi::call<u32>(0x02d2c86cu, this) != 0u ||
-                botw::abi::call<u32>(0x02d2d774u, this) != 0u) {
+            if (botw::abi::call<u32>(0x02d2c86cu, this) != 0u || tryGrabLadder()) {
                 return;
             }
         }
-        botw::abi::call<void>(0x02d2dbecu, this);
+        tryContextAction();
         mSwimStateFlag = 1u;
         return;
     }
@@ -237,8 +274,7 @@ void PlayerSwim::calc_() {
     }
 
     if (isSwimChild(this, 0x101e21f0u) || isSwimChild(this, 0x101e2194u)) {
-        if (botw::abi::call<u32>(0x02d2c86cu, this) != 0u ||
-            botw::abi::call<u32>(0x02d2d774u, this) != 0u) {
+        if (botw::abi::call<u32>(0x02d2c86cu, this) != 0u || tryGrabLadder()) {
             return;
         }
     }
@@ -267,8 +303,7 @@ void PlayerSwim::calc_() {
             }
             if (detail::readField<f32>(player, 0x1ac4) > swim_depth_thresh &&
                 isSwimTurnBlocked(player, angle_mask)) {
-                if (botw::abi::call<u32>(0x02d2c86cu, this) != 0u ||
-                    botw::abi::call<u32>(0x02d2d774u, this) != 0u) {
+                if (botw::abi::call<u32>(0x02d2c86cu, this) != 0u || tryGrabLadder()) {
                     return;
                 }
             }
@@ -314,7 +349,7 @@ void PlayerSwim::calc_() {
                         changeSwimChild(this, 0x101e21acu);
                 }
             }
-            if (botw::abi::call<u32>(0x02d2d774u, this) != 0u)
+            if (tryGrabLadder())
                 return;
             if (botw::abi::call<u32>(0x02d82148u, detail::ptrOf(mActor)) != 0u) {
                 changeSwimChild(this, 0x101e2180u);
@@ -329,13 +364,13 @@ void PlayerSwim::calc_() {
         if (isSwimChild(this, 0x101e21e0u)) {
             if (((detail::readField<u32>(detail::ptrOf(mActor), 0x8ec) >> 5) & 1u) == 0u) {
                 changeSwimChild(this, 0x101e2204u);
-                botw::abi::call<void>(0x02d2dbecu, this);
+                tryContextAction();
                 return;
             }
         } else if (isSwimChild(this, 0x101e2204u) || isSwimChild(this, 0x101e2228u) ||
                    isSwimChild(this, 0x101e223cu)) {
             changeSwimChild(this, 0x101e21e0u);
-            botw::abi::call<void>(0x02d2dbecu, this);
+            tryContextAction();
             return;
         } else if (isSwimChild(this, 0x101e21f0u) || isSwimChild(this, 0x101e2194u)) {
             if (detail::readField<f32>(detail::ptrOf(mActor), 0x1ac4) > swim_depth_thresh)
@@ -352,7 +387,7 @@ void PlayerSwim::calc_() {
         }
     }
 
-    botw::abi::call<void>(0x02d2dbecu, this);
+    tryContextAction();
     mSwimStateFlag = 1u;
 }
 
@@ -448,6 +483,8 @@ BOTW_EXPORT(0x02d2f7d8, &PlayerSwim::checkDerivedRuntimeTypeInfo);
 BOTW_EXPORT(0x02d2f894, &ksys::act::ai::ActionBase::destroyBaseDefault<0x037b7d90u>);
 BOTW_EXPORT(0x02d2f8e8, &PlayerSwim::init_);
 BOTW_EXPORT(0x02d2c6a4, &PlayerSwim::enter_);
+BOTW_EXPORT(0x02d2d774, &PlayerSwim::tryGrabLadder);
+BOTW_EXPORT(0x02d2dbec, &PlayerSwim::tryContextAction);
 BOTW_EXPORT(0x02d2de5c, &PlayerSwim::calc_);
 BOTW_EXPORT(0x02d2e9fc, &PlayerSwim::leave_);
 BOTW_EXPORT(0x02d2ecb0, &PlayerSwim::loadParams_);

@@ -2,6 +2,7 @@
 
 from trace_io import TraceCallMock, TraceCase
 
+from verification_cases import lod_state
 from verification_cases.resource_callers import (
     ACTOR,
     BUFFER,
@@ -20,6 +21,8 @@ from verification_cases.resource_callers import (
 
 
 def cases():
+    yield from lod_state.cases()
+
     # The cached heap aliases the embedded disposer during factory construction.
     factory, thread, tls = 0x88001000, 0x88002100, 0x88002200
     manager, empty = 0x88002300, 0x88002400

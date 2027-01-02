@@ -90,9 +90,9 @@ void copySafeStringBounded(void* dst_str, const sead::SafeString* src_str) {
     }
     const s32 capacity = detail::readField<s32>(dst_str, 0x08);
     if (len >= capacity)
-        len = capacity - 1;
+        len = static_cast<s32>(static_cast<u32>(capacity) - 1u);
     botw::abi::call<void>(0x04004fd0u, dst_cstr, src_cstr, static_cast<u32>(len), 0u);
-    dst_cstr[len] = static_cast<char>(nul);
+    detail::writeField<u8>(dst_cstr, len, nul);
 }
 
 struct ThrowEventPayload {
@@ -220,7 +220,7 @@ void PlayerWeaponThrow::calc_() {
             throw_dir->x = dir_x;
             throw_dir->y = dir_y;
             throw_dir->z = dir_z;
-            if (botw::abi::call<u32>(0x0249ff68u, target, throw_dir.ptr()) != 0u) {
+            if (botw::abi::call<u32>(0x0249ff68u, target) != 0u) {
                 botw::abi::call<void>(0x02da3758u, detail::ptrOf(mActor), throw_dir.ptr());
                 actor = detail::ptrOf(mActor);
                 const u32 throw_arg = botw::abi::call<u32>(0x02da588cu, actor);
@@ -268,11 +268,11 @@ void PlayerWeaponThrow::calc_() {
             payload->end.z =
                 detail::readField<f32>(actor, 0x1c68) + detail::readField<f32>(actor, 0x1cb0);
 
-            const bool use_default =
-                botw::abi::call<u32>(0x02d71fe8u, actor) != 0u ||
+            const bool use_custom_radius =
+                botw::abi::call<u32>(0x02d71fe8u, actor) != 0u &&
                 botw::abi::call<u32>(0x03292a28u,
                                      detail::fieldPtr(detail::ptrOf(mActor), 0x1d94)) != 0u;
-            if (!use_default) {
+            if (use_custom_radius) {
                 actor = detail::ptrOf(mActor);
                 void* sub39c = detail::readPtr(actor, 0x39c);
                 void* sub78 = detail::readPtr(sub39c, 0x78);

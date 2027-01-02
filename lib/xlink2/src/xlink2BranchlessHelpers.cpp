@@ -151,7 +151,7 @@ namespace {
     return 0x00000001u;
 }
 
-[[maybe_unused]] u32 branchlessFn_03ba7030(u8* a0, u32 a1, u32 a2) {
+[[maybe_unused]] void branchlessFn_03ba7030(u8* a0, u32 a1, u32 a2) {
 #if BOTW_GUEST_LAYOUT
     [[maybe_unused]] const u32 c0 = botw::abi::call<u32>(0x03ba6af4u, a0, a2);
 #else
@@ -159,11 +159,8 @@ namespace {
 #endif
     [[maybe_unused]] const u32 v1 = readU32(a0 + 88u);
 #if BOTW_GUEST_LAYOUT
-    [[maybe_unused]] const u32 c2 = botw::abi::call<u32>(0x03ba6bacu, v1, a1, a2);
-#else
-    [[maybe_unused]] const u32 c2 = 0u;
+    botw::abi::call<void>(0x03ba6bacu, v1, a1, a2);
 #endif
-    return c2;
 }
 
 [[maybe_unused]] void branchlessFn_03ba7f90(u32 a0) {

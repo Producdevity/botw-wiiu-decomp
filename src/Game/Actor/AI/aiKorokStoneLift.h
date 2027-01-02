@@ -10,6 +10,7 @@ namespace uking::ai {
 class KorokStoneLift : public ksys::act::ai::Ai {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
   protected:
@@ -17,7 +18,9 @@ class KorokStoneLift : public ksys::act::ai::Ai {
     sead::Vector3f mOffsetPos{};
     std::array<sead::Vector3f, 3> mAxes{};
     std::array<sead::Vector3f, 4> mSavedVecs{};
-    BOTW_PAD(0xe0, 0x0c);
+    be<u32> mPrimaryAxisIdx{};
+    be<f32> mRotAngle{};
+    be<f32> mRotSpeed{};
     be<f32> mFieldEc{};
     u8 mFieldF0{};
     BOTW_PAD(0xf1, 0x03);
@@ -31,6 +34,9 @@ class KorokStoneLift : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(KorokStoneLift, mOffsetPos, 0x80);
         BOTW_CHECK_OFFSET(KorokStoneLift, mAxes, 0x8c);
         BOTW_CHECK_OFFSET(KorokStoneLift, mSavedVecs, 0xb0);
+        BOTW_CHECK_OFFSET(KorokStoneLift, mPrimaryAxisIdx, 0xe0);
+        BOTW_CHECK_OFFSET(KorokStoneLift, mRotAngle, 0xe4);
+        BOTW_CHECK_OFFSET(KorokStoneLift, mRotSpeed, 0xe8);
         BOTW_CHECK_OFFSET(KorokStoneLift, mFieldEc, 0xec);
         BOTW_CHECK_OFFSET(KorokStoneLift, mFieldF0, 0xf0);
         BOTW_CHECK_OFFSET(KorokStoneLift, mFieldF4, 0xf4);

@@ -97,6 +97,198 @@ void initColorParamAddr(agl::utl::Parameter<sead::Color4f>& param, f32 r, f32 g,
     initParamAddr(param, color, name, guest_addr, obj);
 }
 
+#if BOTW_GUEST_LAYOUT
+constexpr u32 kWorldSubsystemBaseCtor = 0x03670ef0u;
+constexpr u32 kVecCtor = 0x0420cbd8u;
+constexpr u32 kInitBloodMoonDefaults = 0x0363d0b8u;
+constexpr u32 kEnvMgrReset = 0x0363d104u;
+constexpr u32 kDestroyTrivialObject = 0x0364cb2cu;
+constexpr u32 kConstructSafeString = 0x0364cb68u;
+constexpr u32 kSafeArrayAtCloud = 0x0364e12cu;
+constexpr u32 kSafeArrayAtBacklight = 0x0364e140u;
+
+constexpr u32 kEnvMgrVtable08 = 0x1030079cu;
+constexpr u32 kEnvMgrVtable0c = 0x10300804u;
+constexpr u32 kParamF32Vtable = 0x102ff544u;
+constexpr u32 kParamU32Vtable = 0x102ff4b4u;
+constexpr u32 kParamColorVtable = 0x102ff5d4u;
+constexpr u32 kParamObjVtable = 0x102ff664u;
+
+constexpr u32 kParamU32ArrayElemCtor = 0x0364cfd8u;
+constexpr u32 kParamColorArrayElemCtor = 0x0364d04cu;
+constexpr u32 kEnvPaletteElemCtor = 0x0364d380u;
+constexpr u32 kCdanAddFogElemCtor = 0x0364d9acu;
+constexpr u32 kEnvAttributeElemCtor = 0x0364da60u;
+constexpr u32 kWeatherInfluenceElemCtor = 0x0364dc68u;
+constexpr u32 kRemainsElemCtor = 0x0364de78u;
+
+template <typename T> T* guestAddressOf(T& field) {
+    return botw::guest_to_host<T>(botw::host_to_guest(&field));
+}
+
+template <typename T> T* allocateIfNull(T* self) {
+    return self ? self : botw::abi::call<T*>(agl::utl::kOperatorNew, static_cast<u32>(sizeof(T)));
+}
+
+void constructDefaultColor4f(sead::Color4f& field) {
+    auto* const self = allocateIfNull(guestAddressOf(field));
+    if (!self)
+        return;
+    self->r = 0.0f;
+    self->g = 0.0f;
+    self->b = 0.0f;
+    self->a = 1.0f;
+}
+
+template <typename T> void constructParamScalar(agl::utl::Parameter<T>& field, u32 vtable) {
+    auto* const self = allocateIfNull(guestAddressOf(field));
+    if (!self)
+        return;
+    botw::abi::call<void>(agl::utl::kParameterBaseCtor, self);
+    self->mVtable = gptr<const void>::from_raw(vtable);
+}
+
+void constructParamColor(agl::utl::Parameter<sead::Color4f>& field) {
+    auto* const self = allocateIfNull(guestAddressOf(field));
+    if (!self)
+        return;
+    botw::abi::call<void>(agl::utl::kParameterBaseCtor, self);
+    self->mVtable = gptr<const void>::from_raw(kParamColorVtable);
+    constructDefaultColor4f(self->mValue);
+}
+
+template <typename T> void constructTransition(T& field) {
+    auto* const self = allocateIfNull(guestAddressOf(field));
+    if (!self)
+        return;
+    self->progress = 0.0f;
+    self->current = 0;
+    self->prev = 0;
+}
+
+void constructEnvPaletteStatic(EnvMgr::EnvPaletteStatic& field) {
+    auto* const self = allocateIfNull(guestAddressOf(field));
+    if (!self)
+        return;
+    constructParamScalar(self->rayleigh_baseHeigh, kParamF32Vtable);
+    constructParamScalar(self->mie_baseHeight, kParamF32Vtable);
+    constructParamScalar(self->mie_scatteringCoeff, kParamF32Vtable);
+    constructParamScalar(self->mie_symmetricalPropert, kParamF32Vtable);
+    constructParamScalar(self->YFogEnd, kParamF32Vtable);
+    constructParamScalar(self->SfParam_far, kParamF32Vtable);
+    constructParamScalar(self->SfParam_density, kParamF32Vtable);
+    botw::abi::call<void>(kVecCtor, guestAddressOf(self->BloomComposeColorNoUse_8_8), 4u, 0x10u,
+                          kParamU32ArrayElemCtor);
+    botw::abi::call<void>(kVecCtor, guestAddressOf(self->BloomLayerColor_8_8), 4u, 0x1cu,
+                          kParamColorArrayElemCtor);
+    constructParamScalar(self->_200, kParamU32Vtable);
+    constructParamColor(self->BloomComposeColor);
+    auto* const obj = guestAddressOf(self->obj);
+    botw::abi::call<void>(agl::utl::kIParameterObjCtor, obj);
+    obj->mVtable = gptr<const void>::from_raw(kParamObjVtable);
+}
+
+void constructIndoorPalette(EnvMgr::IndoorPalette& field) {
+    auto* const self = allocateIfNull(guestAddressOf(field));
+    if (!self)
+        return;
+    constructParamColor(self->FeatureColor);
+    constructParamScalar(self->CalcVolumeMaskIntencity, kParamF32Vtable);
+    constructParamScalar(self->BloomClampedLuminance, kParamF32Vtable);
+    constructParamScalar(self->BloomThreshhold, kParamF32Vtable);
+    constructParamScalar(self->BloomIntencity, kParamF32Vtable);
+    constructParamScalar(self->IndoorFogRatio, kParamF32Vtable);
+    constructParamScalar(self->IndoorFogStart, kParamF32Vtable);
+    constructParamScalar(self->IndoorFogEnd, kParamF32Vtable);
+    constructParamScalar(self->attenuationForGrd, kParamF32Vtable);
+    auto* const obj = guestAddressOf(self->obj);
+    botw::abi::call<void>(agl::utl::kIParameterObjCtor, obj);
+    obj->mVtable = gptr<const void>::from_raw(kParamObjVtable);
+}
+
+template <typename T>
+void initPaletteScalar(agl::utl::Parameter<T>* param, T value, const char* name,
+                       agl::utl::IParameterObj* obj, sead::SafeString& ss_name,
+                       sead::SafeString& ss_label, bool construct_strings = true) {
+    botw::GuestLocal<be<T>> val_local(value);
+    sead::SafeString* name_ptr = &ss_name;
+    sead::SafeString* label_ptr = &ss_label;
+    if (construct_strings) {
+        name_ptr = botw::abi::call<sead::SafeString*>(kConstructSafeString, &ss_name,
+                                                      botw::guest_rodata_cstr(name), 0u);
+        label_ptr = botw::abi::call<sead::SafeString*>(kConstructSafeString, &ss_label,
+                                                       botw::guest_rodata_cstr(""), 0u);
+    } else {
+        ss_name = sead::SafeString(botw::guest_rodata_cstr(name));
+        ss_label = sead::SafeString(botw::guest_rodata_cstr(""));
+    }
+    paramInitScalar<T>(param, val_local.ptr(), name_ptr, label_ptr, obj);
+    botw::abi::call<void>(kDestroyTrivialObject, &ss_label, 2u);
+    botw::abi::call<void>(kDestroyTrivialObject, &ss_name, 2u);
+}
+
+void initPaletteColor(agl::utl::Parameter<sead::Color4f>* param, f32 r, f32 g, f32 b, f32 a,
+                      const char* name, agl::utl::IParameterObj* obj, sead::SafeString& ss_name,
+                      sead::SafeString& ss_label) {
+    botw::GuestLocal<sead::Color4f> color;
+    auto* color_ptr = color4fCtor(color.ptr(), r, g, b, a);
+    auto* name_ptr = botw::abi::call<sead::SafeString*>(kConstructSafeString, &ss_name,
+                                                        botw::guest_rodata_cstr(name), 0u);
+    auto* label_ptr = botw::abi::call<sead::SafeString*>(kConstructSafeString, &ss_label,
+                                                         botw::guest_rodata_cstr(""), 0u);
+    paramInitColor(param, color_ptr, name_ptr, label_ptr, obj);
+    botw::abi::call<void>(kDestroyTrivialObject, &ss_label, 2u);
+    botw::abi::call<void>(kDestroyTrivialObject, &ss_name, 2u);
+}
+
+void initCloudColor(EnvMgr::EnvPalette& pal, s32 cloud_idx, u32 field_offset, f32 r, f32 g, f32 b,
+                    f32 a, const char* name, agl::utl::IParameterObj* obj,
+                    sead::SafeString& ss_name, sead::SafeString& ss_label) {
+    botw::GuestLocal<sead::Color4f> color;
+    auto* color_ptr = color4fCtor(color.ptr(), r, g, b, a);
+    auto* name_ptr = botw::abi::call<sead::SafeString*>(kConstructSafeString, &ss_name,
+                                                        botw::guest_rodata_cstr(name), 0u);
+    auto* label_ptr = botw::abi::call<sead::SafeString*>(kConstructSafeString, &ss_label,
+                                                         botw::guest_rodata_cstr(""), 0u);
+    auto* elem = botw::abi::call<u8*>(kSafeArrayAtCloud, &pal.cloud, cloud_idx);
+    auto* param = reinterpret_cast<agl::utl::Parameter<sead::Color4f>*>(elem + field_offset);
+    paramInitColor(param, color_ptr, name_ptr, label_ptr, obj);
+    botw::abi::call<void>(kDestroyTrivialObject, &ss_label, 2u);
+    botw::abi::call<void>(kDestroyTrivialObject, &ss_name, 2u);
+}
+
+void initCloudScalar(EnvMgr::EnvPalette& pal, s32 cloud_idx, u32 field_offset, f32 value,
+                     const char* name, agl::utl::IParameterObj* obj, sead::SafeString& ss_name,
+                     sead::SafeString& ss_label) {
+    botw::GuestLocal<be<f32>> val_local(value);
+    auto* name_ptr = botw::abi::call<sead::SafeString*>(kConstructSafeString, &ss_name,
+                                                        botw::guest_rodata_cstr(name), 0u);
+    auto* label_ptr = botw::abi::call<sead::SafeString*>(kConstructSafeString, &ss_label,
+                                                         botw::guest_rodata_cstr(""), 0u);
+    auto* elem = botw::abi::call<u8*>(kSafeArrayAtCloud, &pal.cloud, cloud_idx);
+    auto* param = reinterpret_cast<agl::utl::Parameter<f32>*>(elem + field_offset);
+    paramInitScalar<f32>(param, val_local.ptr(), name_ptr, label_ptr, obj);
+    botw::abi::call<void>(kDestroyTrivialObject, &ss_label, 2u);
+    botw::abi::call<void>(kDestroyTrivialObject, &ss_name, 2u);
+}
+
+void initBacklightPower(EnvMgr::EnvPalette& pal, s32 cloud_idx, f32 value, const char* name,
+                        agl::utl::IParameterObj* obj) {
+    botw::GuestLocal<be<f32>> val_local(value);
+    botw::GuestLocal<sead::SafeString> ss_name(sead::SafeString::NoInitTag{});
+    botw::GuestLocal<sead::SafeString> ss_label(sead::SafeString::NoInitTag{});
+    auto* name_ptr = botw::abi::call<sead::SafeString*>(kConstructSafeString, ss_name.ptr(),
+                                                        botw::guest_rodata_cstr(name), 0u);
+    auto* label_ptr = botw::abi::call<sead::SafeString*>(kConstructSafeString, ss_label.ptr(),
+                                                         botw::guest_rodata_cstr(""), 0u);
+    auto* param = botw::abi::call<agl::utl::Parameter<f32>*>(kSafeArrayAtBacklight,
+                                                             &pal.Cloud0_BacklightPower, cloud_idx);
+    paramInitScalar<f32>(param, val_local.ptr(), name_ptr, label_ptr, obj);
+    botw::abi::call<void>(kDestroyTrivialObject, ss_label.ptr(), 2u);
+    botw::abi::call<void>(kDestroyTrivialObject, ss_name.ptr(), 2u);
+}
+#endif
+
 } // namespace
 
 void EnvMgr::initEnvAttribute(s32 idx) {
@@ -125,6 +317,10 @@ void EnvMgr::initEnvPalette(s32 idx) {
                                                                                  : mEnvPalettes[0];
     if (worldInfoHasBeenLoaded())
         return;
+#if BOTW_GUEST_LAYOUT
+    if (botw::host_to_guest(&pal) == 0u)
+        return;
+#endif
 
     auto* obj = &pal.obj;
     initColorParam(pal.BgDifColor, 1.0f, 0.894f, 0.68f, 0.0f, "BgDifColor", obj);
@@ -161,6 +357,51 @@ void EnvMgr::initEnvPalette(s32 idx) {
     const u32 i = static_cast<u32>(idx - 8);
     initParam(pal.Cloud0_BacklightPower, i < 8u ? 1.2f : 1.6f, "Cloud0_BacklightPower", obj);
     initColorParam(pal.cloud.Cloud1_ColorBase, 1.0f, 1.0f, 1.0f, 1.0f, "Cloud1_ColorBase", obj);
+#if BOTW_GUEST_LAYOUT
+    botw::GuestLocal<sead::SafeString> ss_name(sead::SafeString::NoInitTag{});
+    botw::GuestLocal<sead::SafeString> ss_label(sead::SafeString::NoInitTag{});
+    initPaletteScalar(&pal.cloud.Cloud1_IntencityBase, 0.0f, "Cloud1_IntencityBase", obj, *ss_name,
+                      *ss_label, false);
+    initCloudColor(pal, 1, 0x2cu, 1.0f, 1.0f, 1.0f, 1.0f, "Cloud1_ColorHilight", obj, *ss_name,
+                   *ss_label);
+    initCloudScalar(pal, 1, 0x48u, 0.0f, "Cloud1_IntencityHilight", obj, *ss_name, *ss_label);
+    initCloudColor(pal, 1, 0x58u, 1.0f, 1.0f, 1.0f, 1.0f, "Cloud1_ColorShadow", obj, *ss_name,
+                   *ss_label);
+    initCloudScalar(pal, 1, 0x74u, 0.0f, "Cloud1_IntencityShadow", obj, *ss_name, *ss_label);
+    initCloudColor(pal, 1, 0x84u, 1.0f, 1.0f, 1.0f, 1.0f, "Cloud1_ColorBackLight", obj, *ss_name,
+                   *ss_label);
+    initBacklightPower(pal, 1, i < 8u ? 1.2f : 1.6f, "Cloud1_BacklightPower", obj);
+    initCloudColor(pal, 2, 0x00u, 1.0f, 0.91f, 0.72f, 1.0f, "Cloud2_ColorBase", obj, *ss_name,
+                   *ss_label);
+    initCloudScalar(pal, 2, 0x1cu, 1.0f, "Cloud2_IntencityBase", obj, *ss_name, *ss_label);
+    initCloudColor(pal, 2, 0x2cu, 1.0f, 0.91f, 0.72f, 1.0f, "Cloud2_ColorHilight", obj, *ss_name,
+                   *ss_label);
+    initCloudScalar(pal, 2, 0x48u, 48.0f, "Cloud2_IntencityHilight", obj, *ss_name, *ss_label);
+    initCloudColor(pal, 2, 0x58u, 0.0f, 0.541f, 0.437f, 0.994f, "Cloud2_ColorShadow", obj, *ss_name,
+                   *ss_label);
+    initCloudScalar(pal, 2, 0x74u, 2.0f, "Cloud2_IntencityShadow", obj, *ss_name, *ss_label);
+    initCloudColor(pal, 2, 0x84u, 0.0f, 0.0f, 0.0f, 0.0f, "Cloud2_ColorBackLight", obj, *ss_name,
+                   *ss_label);
+    initBacklightPower(pal, 2, i < 8u ? 1.2f : 1.6f, "Cloud2_BacklightPower", obj);
+    initPaletteScalar(&pal.Cloud2NoUse, 1u, "Cloud2NoUse", obj, *ss_name, *ss_label);
+    initPaletteScalar(&pal.CloudShadowOnOff, true, "CloudShadowOnOff", obj, *ss_name, *ss_label);
+    initPaletteScalar(&pal.BloomOffsetStart, 19999.0f, "BloomOffsetStart", obj, *ss_name,
+                      *ss_label);
+    initPaletteScalar(&pal.BloomOffsetEnd, 20000.0f, "BloomOffsetEnd", obj, *ss_name, *ss_label);
+    initPaletteScalar(&pal.BloomOffset, 2.0f, "BloomOffset", obj, *ss_name, *ss_label);
+    initPaletteScalar(&pal.BloomClampedLuminance, 64.0f, "BloomClampedLuminance", obj, *ss_name,
+                      *ss_label);
+    initPaletteScalar(&pal.BloomThreshhold, 2.0f, "BloomThreshhold", obj, *ss_name, *ss_label);
+    initPaletteScalar(&pal.BloomIntencity, 0.1f, "BloomIntencity", obj, *ss_name, *ss_label);
+    initPaletteScalar(&pal.VolumeMaskColorNoUse, 1u, "VolumeMaskColorNoUse", obj, *ss_name,
+                      *ss_label);
+    initPaletteColor(&pal.VolumeMaskColor, 1.0f, 1.0f, 1.0f, 1.0f, "VolumeMaskColor", obj, *ss_name,
+                     *ss_label);
+    initPaletteScalar(&pal.VolumeMaskIntencity, 1.0f, "VolumeMaskIntencity", obj, *ss_name,
+                      *ss_label);
+    initPaletteScalar(&pal.AmbientIntencity, 1.0f, "AmbientIntencity", obj, *ss_name, *ss_label);
+    initPaletteScalar(&pal.Exposure, 0.0f, "Exposure", obj, *ss_name, *ss_label);
+#else
     initParam(pal.cloud.Cloud1_IntencityBase, 0.0f, "Cloud1_IntencityBase", obj);
     initColorParam(pal.cloud.Cloud1_ColorHilight, 1.0f, 1.0f, 1.0f, 1.0f, "Cloud1_ColorHilight",
                    obj);
@@ -194,6 +435,7 @@ void EnvMgr::initEnvPalette(s32 idx) {
     initParam(pal.VolumeMaskIntencity, 1.0f, "VolumeMaskIntencity", obj);
     initParam(pal.AmbientIntencity, 1.0f, "AmbientIntencity", obj);
     initParam(pal.Exposure, 0.0f, "Exposure", obj);
+#endif
 }
 
 void EnvMgr::initWeatherInfluence(s32 idx) {
@@ -289,12 +531,122 @@ void EnvMgr::initEnvPaletteStatic() {
                        "BloomComposeColor", 0x103000c0u, obj);
 }
 
+void EnvMgr::initDungeonFog() {
+    if (worldInfoHasBeenLoaded())
+        return;
+
+    for (s32 i = 0; i < NumCdanAddFog; ++i) {
+        CdanAddFog& entry = mCdanAddFog[i];
+        auto* obj = &entry.obj;
+#if BOTW_GUEST_LAYOUT
+        {
+            botw::GuestLocal<sead::SafeString> ss_name(
+                sead::SafeString::fromGuestAddr(0x10300184u));
+            botw::GuestLocal<sead::SafeString> ss_label(
+                sead::SafeString::fromGuestAddr(0x10300180u));
+            botw::GuestLocal<sead::SafeString> ss_meta(
+                sead::SafeString::fromGuestAddr(0x102ff1d3u));
+            entry.DungeonFogFogEnd.initializeListNodeImpl(ss_name.ptr(), ss_label.ptr(),
+                                                          ss_meta.ptr(), obj);
+            entry.DungeonFogFogEnd.mValue = 300.0f;
+        }
+        {
+            botw::GuestLocal<sead::SafeString> ss_name(
+                sead::SafeString::fromGuestAddr(0x10300198u));
+            botw::GuestLocal<sead::SafeString> ss_label(
+                sead::SafeString::fromGuestAddr(0x10300180u));
+            botw::GuestLocal<sead::SafeString> ss_meta(
+                sead::SafeString::fromGuestAddr(0x102ff1d3u));
+            entry.DungeonFogVolA.initializeListNodeImpl(ss_name.ptr(), ss_label.ptr(),
+                                                        ss_meta.ptr(), obj);
+            entry.DungeonFogVolA.mValue = 10.0f;
+        }
+#else
+        initParam(entry.DungeonFogFogEnd, 300.0f, "DungeonFogFogEnd", obj);
+        initParam(entry.DungeonFogVolA, 10.0f, "DungeonFogVolA", obj);
+#endif
+    }
+}
+
+EnvMgr* EnvMgr::construct(EnvMgr* self) {
+#if BOTW_GUEST_LAYOUT
+    self = allocateIfNull(self);
+    if (!self)
+        return nullptr;
+
+    botw::abi::call<void>(kWorldSubsystemBaseCtor, self);
+    *guestAddressOf(self->mVtable08) = gptr<const void>::from_raw(kEnvMgrVtable08);
+    *guestAddressOf(self->mVtable0c) = gptr<const void>::from_raw(kEnvMgrVtable0c);
+
+    constructEnvPaletteStatic(self->mEnvPaletteStatic);
+    constructTransition(self->mSkyEnvTimeDivision);
+    constructTransition(self->mBloodMoonState);
+    constructTransition(self->mPaletteSet);
+
+    botw::abi::call<void>(kVecCtor, guestAddressOf(self->mEnvPalettes[0]),
+                          static_cast<u32>(NumEnvPalettes), static_cast<u32>(sizeof(EnvPalette)),
+                          kEnvPaletteElemCtor);
+    botw::abi::call<void>(kVecCtor, guestAddressOf(self->mCdanAddFog[0]),
+                          static_cast<u32>(NumCdanAddFog), static_cast<u32>(sizeof(CdanAddFog)),
+                          kCdanAddFogElemCtor);
+    constructEnvPaletteStatic(self->mEnvPaletteStaticUnused);
+    botw::abi::call<void>(kVecCtor, guestAddressOf(self->mEnvAttributes[0]),
+                          static_cast<u32>(NumEnvAttributes),
+                          static_cast<u32>(sizeof(EnvAttribute)), kEnvAttributeElemCtor);
+    botw::abi::call<void>(kVecCtor, guestAddressOf(self->mWeatherInfluences[0]),
+                          static_cast<u32>(NumWeatherInfluences),
+                          static_cast<u32>(sizeof(WeatherInfluence)), kWeatherInfluenceElemCtor);
+    botw::abi::call<void>(kVecCtor, guestAddressOf(self->mRemains[0]), static_cast<u32>(NumRemains),
+                          static_cast<u32>(sizeof(Remains)), kRemainsElemCtor);
+    constructIndoorPalette(self->mIndoorPalette);
+
+    for (auto& color : self->mUnkColors)
+        constructDefaultColor4f(color);
+
+    auto* const reset_self = botw::abi::call<EnvMgr*>(kInitBloodMoonDefaults, self);
+    botw::abi::call<void>(kEnvMgrReset, reset_self);
+
+    for (s32 i = 0; i < NumEnvAttributes; ++i)
+        self->initEnvAttribute(i);
+    for (s32 i = 0; i < NumEnvPalettes; ++i)
+        self->initEnvPalette(i);
+    for (s32 i = 0; i < NumWeatherInfluences; ++i)
+        self->initWeatherInfluence(i);
+    for (s32 i = 0; i < NumRemains; ++i)
+        self->initRemains(i);
+    self->initIndoorPalette();
+    self->initEnvPaletteStatic();
+    self->initDungeonFog();
+
+    *guestAddressOf(self->mDungeonSizeType) = 1u;
+    *guestAddressOf(self->mUnk3cebc) = 1.0f;
+#else
+    if (!self)
+        return nullptr;
+    for (s32 i = 0; i < NumEnvAttributes; ++i)
+        self->initEnvAttribute(i);
+    for (s32 i = 0; i < NumEnvPalettes; ++i)
+        self->initEnvPalette(i);
+    for (s32 i = 0; i < NumWeatherInfluences; ++i)
+        self->initWeatherInfluence(i);
+    for (s32 i = 0; i < NumRemains; ++i)
+        self->initRemains(i);
+    self->initIndoorPalette();
+    self->initEnvPaletteStatic();
+    self->initDungeonFog();
+    self->mDungeonSizeType = 1u;
+    self->mUnk3cebc = 1.0f;
+#endif
+    return self;
+}
+
 BOTW_EXPORT(0x0363d3f4, &EnvMgr::initEnvAttribute);
 BOTW_EXPORT(0x0363d76c, &EnvMgr::initEnvPalette);
 BOTW_EXPORT(0x0363ef20, &EnvMgr::initWeatherInfluence);
 BOTW_EXPORT(0x0363f270, &EnvMgr::initRemains);
 BOTW_EXPORT(0x0363f6b4, &EnvMgr::initIndoorPalette);
 BOTW_EXPORT(0x0363f9dc, &EnvMgr::initEnvPaletteStatic);
+BOTW_EXPORT(0x0363ff58, &EnvMgr::construct);
 BOTW_EXPORT(0x0364cbb8, &color4fCtor);
 BOTW_EXPORT(0x0364cc6c, &paramInitScalar<bool>);
 BOTW_EXPORT(0x0364cd58, &paramInitScalar<u32>);

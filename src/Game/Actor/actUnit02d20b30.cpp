@@ -471,7 +471,7 @@ u32 updatePlayerStanceOrMode_02d11d2c(u8* state) {
                             u8* const curPlayer = readPtr(state, 0x00u);
                             writeU32(curPlayer, 0x840u, readU32(curPlayer, 0x840u) & ~0x400u);
                         }
-                    } else if (((readU32(player, 0x83cu) >> 3u) & 1u) != 0u &&
+                    } else if (((readU32(player, 0x83cu) >> 3u) & 1u) == 0u &&
                                canTriggerActionInput(player) &&
                                !matchesAsSlotName(readPtr(state, 0x00u), 2u, 0u, kAsStr05b0Addr) &&
                                !matchesAsSlotName(readPtr(state, 0x00u), 2u, 0u, kAsStr05c0Addr)) {
