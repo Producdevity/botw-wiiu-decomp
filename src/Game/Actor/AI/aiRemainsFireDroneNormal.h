@@ -11,6 +11,7 @@ class RemainsFireDroneNormal : public ksys::act::ai::Ai {
 
     bool init_(sead::Heap* heap);
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     void leave_();
     void loadParams_();
     bool handleAck_(const ksys::MessageAck& ack);
