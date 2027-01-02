@@ -146,7 +146,7 @@ void HorseRiddenAI::calc_() {
     auto* const actor = reinterpret_cast<HorseActorView*>(rawPtr(mActor));
     auto* const ctrl = virtualCall<HorseCtrlView*>(actor, 0xe8u, 130u);
     if (ctrl == nullptr || (static_cast<u32>(ctrl->mSub100) & 0xffu) == 0u) {
-        setFailed();
+        aiSetFailed(this);
         return;
     }
 
@@ -159,26 +159,35 @@ void HorseRiddenAI::calc_() {
         }
     }
 
-    if (aiIsCurrentChildRaw(this, rodataStr<0x102aa55cu>(""))) {
+    if (aiIsCurrentChildRaw(this,
+                            rodataStr<0x102aa55cu>(
+                                "\xe8\x90\xbd\xe9\xa6\xac\xe3\x81\x95\xe3\x81\x9b\xe3\x82\x8b"))) {
         auto* const cur_actor = reinterpret_cast<HorseActorView*>(rawPtr(mActor));
         const bool bit3 = (static_cast<u32>(ctrl->mFlags108) & 0x8u) != 0u;
         const bool bit3_or_5 = (static_cast<u32>(ctrl->mFlags108) & 0x28u) != 0u;
-        const auto* const p4fc = rawPtr(cur_actor->mPtr4FC);
-        const bool flag4fc = p4fc != nullptr && ((static_cast<u32>(*p4fc) >> 17) & 1u) != 0u;
-        if (static_cast<u32>(cur_actor->mFieldFC) != 0u || flag4fc || bit3 || bit3_or_5) {
-            botw::abi::call<void>(0x0330beacu, cur_actor, (mFlags & 1u) == 0u ? 1u : 0u);
+        const auto flag4fc = [&]() {
+            const auto* const p4fc = rawPtr(cur_actor->mPtr4FC);
+            return p4fc != nullptr && ((static_cast<u32>(*p4fc) >> 17) & 1u) != 0u;
+        };
+        if (static_cast<u32>(cur_actor->mFieldFC) != 0u || flag4fc() || bit3 || bit3_or_5) {
+            botw::abi::call<void>(0x0330beacu, cur_actor, (mFlags & 1u) == 0u ? 1u : 0u,
+                                  bit3 ? 1u : 0u, bit3_or_5 ? 1u : 0u);
             mFlags = static_cast<u8>(mFlags | 1u);
             return;
         }
         if ((mFlags & 1u) != 0u)
-            aiChangeChildRaw(this, rodataStr<0x102aa55cu>(""));
+            aiChangeChildRaw(this,
+                             rodataStr<0x102aa55cu>(
+                                 "\xe8\x90\xbd\xe9\xa6\xac\xe3\x81\x95\xe3\x81\x9b\xe3\x82\x8b"));
         mFlags = static_cast<u8>(mFlags & ~1u);
     }
 
     const auto* const child = vcallGetCurrentChild();
     if (aiIsChildFinished(child)) {
-        botw::GuestLocal<sead::SafeString> child_name(child->getName());
-        if (isSafeStringEqual(*child_name, rodataStr<0x102aa56cu>(""))) {
+        botw::GuestLocal<sead::SafeString> child_name(
+            botw::abi::call<const char*>(0x030ea5e4u, child));
+        if (isSafeStringEqual(*child_name,
+                              rodataStr<0x102aa56cu>("\xe6\x9a\xb4\xe3\x82\x8c\xe3\x82\x8b"))) {
             virtualCall<void>(ctrl, 0xfcu, 23u);
             ctrl->mSub100 = static_cast<u32>(ctrl->mSub100) & ~0x400u;
             if ((static_cast<u32>(ctrl->mFlags00) & 0x800u) != 0u)
@@ -189,41 +198,53 @@ void HorseRiddenAI::calc_() {
             if (void* const reg = botw::global_at<gptr<void>, 0x1046d780u>(); reg != nullptr)
                 botw::abi::call<void>(0x03317400u, reg, rawPtr(mActor));
             mFlags = static_cast<u8>(mFlags | 2u);
-            aiChangeChildRaw(this, rodataStr<0x102aa554u>(""));
-        } else if (isSafeStringEqual(*child_name, rodataStr<0x102aa55cu>(""))) {
+            aiChangeChildRaw(this, rodataStr<0x102aa554u>("\xe5\xbe\x93\xe3\x81\x86"));
+        } else if (isSafeStringEqual(
+                       *child_name,
+                       rodataStr<0x102aa55cu>(
+                           "\xe8\x90\xbd\xe9\xa6\xac\xe3\x81\x95\xe3\x81\x9b\xe3\x82\x8b"))) {
             botw::GuestLocal<be<u32>> zero(0u);
             virtualCall<void>(ctrl, 0xfcu, 21u, zero.ptr());
-            setFinished();
+            aiSetFinished(this);
         } else {
-            botw::abi::call<void>(kAiChangeChildByName, this, child->getName(), nullptr);
+            botw::abi::call<void>(kAiChangeChildByName, this,
+                                  botw::abi::call<const char*>(0x030ea5e4u, child), nullptr);
         }
         return;
     }
 
     if (aiIsChildFailed(child)) {
-        botw::GuestLocal<sead::SafeString> child_name(child->getName());
-        if (isSafeStringEqual(*child_name, rodataStr<0x102aa56cu>(""))) {
+        botw::GuestLocal<sead::SafeString> child_name(
+            botw::abi::call<const char*>(0x030ea5e4u, child));
+        if (isSafeStringEqual(*child_name,
+                              rodataStr<0x102aa56cu>("\xe6\x9a\xb4\xe3\x82\x8c\xe3\x82\x8b"))) {
             if ((mFlags & 2u) == 0u)
                 finishHorseSubState(ctrl);
-        } else if (isSafeStringEqual(*child_name, rodataStr<0x102aa554u>(""))) {
+        } else if (isSafeStringEqual(*child_name,
+                                     rodataStr<0x102aa554u>("\xe5\xbe\x93\xe3\x81\x86"))) {
             if ((static_cast<u32>(ctrl->mSub100) & 0x400u) != 0u) {
-                aiChangeChildRaw(this, rodataStr<0x102aa56cu>(""));
+                aiChangeChildRaw(this,
+                                 rodataStr<0x102aa56cu>("\xe6\x9a\xb4\xe3\x82\x8c\xe3\x82\x8b"));
                 return;
             }
         } else {
             botw::GuestLocal<be<u32>> zero(0u);
             virtualCall<void>(ctrl, 0xfcu, 21u, zero.ptr());
-            setFinished();
+            aiSetFinished(this);
             return;
         }
-        aiChangeChildRaw(this, rodataStr<0x102aa55cu>(""));
+        aiChangeChildRaw(this, rodataStr<0x102aa55cu>(
+                                   "\xe8\x90\xbd\xe9\xa6\xac\xe3\x81\x95\xe3\x81\x9b\xe3\x82\x8b"));
         return;
     }
 
     if (aiIsChildChangeable(child) && (static_cast<u32>(ctrl->mFlags108) & 1u) != 0u) {
-        if (aiIsCurrentChildRaw(this, rodataStr<0x102aa56cu>("")) && (mFlags & 2u) == 0u)
+        if (aiIsCurrentChildRaw(this,
+                                rodataStr<0x102aa56cu>("\xe6\x9a\xb4\xe3\x82\x8c\xe3\x82\x8b")) &&
+            (mFlags & 2u) == 0u)
             finishHorseSubState(ctrl);
-        aiChangeChildRaw(this, rodataStr<0x102aa55cu>(""));
+        aiChangeChildRaw(this, rodataStr<0x102aa55cu>(
+                                   "\xe8\x90\xbd\xe9\xa6\xac\xe3\x81\x95\xe3\x81\x9b\xe3\x82\x8b"));
     }
 }
 
@@ -275,6 +296,7 @@ bool HorseRiddenAI::checkDerivedRuntimeTypeInfo(
 }
 
 BOTW_EXPORT(0x032d9714, &HorseRiddenAI::enter_);
+BOTW_EXPORT(0x032d9ab4, &HorseRiddenAI::calc_);
 BOTW_EXPORT(0x032da18c, &HorseRiddenAI::leave_);
 BOTW_EXPORT(0x032da434, &aiHandlePendingChildChange);
 BOTW_EXPORT(0x032da470, &aiPostLeave);

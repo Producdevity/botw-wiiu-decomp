@@ -38,9 +38,25 @@ void* resolveHeap(sead::Heap* heap) {
     return botw::abi::call<void*>(0x030aa1acu, detail::readGlobalPtr(0x1046c8b0u));
 }
 
+struct Vec3Bits {
+    u32 x;
+    u32 y;
+    u32 z;
+};
+
+// Bits of sead::Vector3f::zero.
+Vec3Bits readZeroVec3() {
+    return {detail::readGlobal<u32>(0x10549dd0u), detail::readGlobal<u32>(0x10549dd4u),
+            detail::readGlobal<u32>(0x10549dd8u)};
+}
+
+// The attack type and the velocity are functions, because the charge and the shot do not read them
+// at the same time.
+template <typename GetAttackType, typename GetVelocity>
 void dispatchIronBall(AssassinBossIronMagicChargeShot* self,
                       const sead::Buffer<AssassinBossIronMagicChargeShot::IronBallSlot>& iron_balls,
-                      void* actor, FixedString32* name, u32 index, u32 attack_type, u32 is_level2) {
+                      void* actor, FixedString32* name, u32 index, GetAttackType get_attack_type,
+                      GetVelocity get_velocity, u32 is_level2) {
     detail::vcallAt<void>(detail::fieldPtr(self, 0x1c), 0x4, 0x1c);
     botw::abi::call<void>(0x030b0e10u, name, detail::globalPtr(0x1001e3e8u),
                           detail::readPtr(self, 0x1c), index);
@@ -53,6 +69,7 @@ void dispatchIronBall(AssassinBossIronMagicChargeShot* self,
     const u32 pos_x = detail::readField<u32>(base_actor, 0x204);
     const u32 pos_y = detail::readField<u32>(base_actor, 0x214);
     const u32 pos_z = detail::readField<u32>(base_actor, 0x224);
+    const u32 attack_type = get_attack_type();
 
     while (detail::readField<u32>(elem, 0x58) == 1u) {
     }
@@ -64,14 +81,15 @@ void dispatchIronBall(AssassinBossIronMagicChargeShot* self,
     botw::abi::call<void>(0x0378dc60u, detail::fieldPtr(elem, 0x1c),
                           detail::fieldPtr(actor, 0x844));
 
+    const Vec3Bits velocity = get_velocity();
     detail::writeField<u32>(elem, 0x4c, 0u);
     detail::writeField<u32>(elem, 0x28, pos_x);
     detail::writeField<u32>(elem, 0x2c, pos_y);
     detail::writeField<u32>(elem, 0x30, pos_z);
     detail::writeField<u32>(elem, 0x50, attack_type);
-    detail::writeField<u32>(elem, 0x34, detail::readGlobal<u32>(0x10549dd0u));
-    detail::writeField<u32>(elem, 0x38, detail::readGlobal<u32>(0x10549dd4u));
-    detail::writeField<u32>(elem, 0x3c, detail::readGlobal<u32>(0x10549dd8u));
+    detail::writeField<u32>(elem, 0x34, velocity.x);
+    detail::writeField<u32>(elem, 0x38, velocity.y);
+    detail::writeField<u32>(elem, 0x3c, velocity.z);
     detail::writeField<u32>(elem, 0x40, pos_x);
     detail::writeField<u32>(elem, 0x44, pos_y);
     detail::writeField<u32>(elem, 0x54, is_level2);
@@ -210,37 +228,37 @@ bool AssassinBossIronMagicChargeShot::init_(sead::Heap* heap) {
 
 void AssassinBossIronMagicChargeShot::calc_() {
     void* actor = detail::ptrOf(mActor);
-    const auto* cur_life_ptr = detail::vcallAt<const be<u32>*>(actor, 0xe8, 0x2bc);
-    const u32 cur_life = cur_life_ptr != nullptr ? static_cast<u32>(*cur_life_ptr) : 1u;
+    const auto* cur_life_ptr = detail::vcallAt<const be<s32>*>(actor, 0xe8, 0x2bc);
+    const s32 cur_life = cur_life_ptr != nullptr ? static_cast<s32>(*cur_life_ptr) : 1;
     const f32 cur_life_f = static_cast<f32>(static_cast<f64>(cur_life));
 
-    const u32 max_life = detail::vcallAt<u32>(detail::ptrOf(mActor), 0xe8, 0xf4);
+    const s32 max_life = detail::vcallAt<s32>(detail::ptrOf(mActor), 0xe8, 0xf4);
     const f32 max_life_f = static_cast<f32>(static_cast<f64>(max_life));
     const f32 ratio = detail::readField<f32>(detail::ptrOf(mLevel2AttackLifeRatio_s), 0x0);
     const u32 is_level2 = !(cur_life_f > max_life_f * ratio) ? 1u : 0u;
 
     void* as_ctrl = detail::readPtr(detail::ptrOf(mActor), 0x394);
 
-    botw::GuestLocal<sead::SafeString> key_charge;
-    detail::writeField<u32>(&*key_charge, 0x0, detail::readGlobal<u32>(0x1001e2c0u));
-    detail::writeField<u32>(&*key_charge, 0x4, detail::readGlobal<u32>(0x1001e2c4u));
-    if (botw::abi::call<u32>(0x0370f324u, as_ctrl, 0x37u, 0u, 0u, 0u, key_charge.ptr(), 1u) != 0u) {
+    const auto& is_event_active = botw::global_at<ksys::act::ai::GhsPmf, 0x1001e2c0u>();
+    botw::GuestLocal<ksys::act::ai::GhsPmf> charge_check(is_event_active);
+    if (botw::abi::call<u32>(0x0370f324u, as_ctrl, 0x37u, 0u, 0u, 0u, charge_check.ptr(), 1u) !=
+        0u) {
         void* boss = detail::ptrOf(mActor);
         if (isAssassinBossActor(boss)) {
             botw::GuestLocal<FixedString32> name;
             initFixedString32(&*name);
 
+            const Vec3Bits zero = readZeroVec3();
             for (s32 i = 0; i < detail::readField<s32>(detail::ptrOf(mIronBallNum_s), 0x0); ++i) {
-                dispatchIronBall(this, mIronBalls, boss, &*name, static_cast<u32>(i), 8u,
-                                 is_level2);
+                dispatchIronBall(
+                    this, mIronBalls, boss, &*name, static_cast<u32>(i), [] { return 8u; },
+                    [&] { return zero; }, is_level2);
             }
         }
     }
 
-    botw::GuestLocal<sead::SafeString> key_shot;
-    detail::writeField<u32>(&*key_shot, 0x0, detail::readGlobal<u32>(0x1001e2c0u));
-    detail::writeField<u32>(&*key_shot, 0x4, detail::readGlobal<u32>(0x1001e2c4u));
-    if (botw::abi::call<u32>(0x0370f324u, as_ctrl, 0x47u, 0u, 0u, 0u, key_shot.ptr(), 1u) != 0u) {
+    botw::GuestLocal<ksys::act::ai::GhsPmf> shot_check(is_event_active);
+    if (botw::abi::call<u32>(0x0370f324u, as_ctrl, 0x47u, 0u, 0u, 0u, shot_check.ptr(), 1u) != 0u) {
         void* boss = detail::ptrOf(mActor);
         if (isAssassinBossActor(boss)) {
             botw::GuestLocal<FixedString32> name;
@@ -248,10 +266,10 @@ void AssassinBossIronMagicChargeShot::calc_() {
 
             for (s32 i = 0; i < detail::readField<s32>(detail::ptrOf(mIronBallNum_s), 0x0); ++i) {
                 if (static_cast<u8>(mSpawnedFlags[static_cast<u32>(i)]) == 0u) {
-                    const u32 attack_type =
-                        detail::readField<u32>(detail::ptrOf(mAttackType_s), 0x0);
-                    dispatchIronBall(this, mIronBalls, boss, &*name, static_cast<u32>(i),
-                                     attack_type, is_level2);
+                    dispatchIronBall(
+                        this, mIronBalls, boss, &*name, static_cast<u32>(i),
+                        [&] { return detail::readField<u32>(detail::ptrOf(mAttackType_s), 0x0); },
+                        readZeroVec3, is_level2);
                     mSpawnedFlags[static_cast<u32>(i)] = 1u;
                     return;
                 }
@@ -279,6 +297,7 @@ bool AssassinBossIronMagicChargeShot::checkDerivedRuntimeTypeInfo(
 
 BOTW_EXPORT(0x020f0cd4, &AssassinBossIronMagicChargeShot::destroy);
 BOTW_EXPORT(0x020f0ee0, &AssassinBossIronMagicChargeShot::init_);
+BOTW_EXPORT(0x020f12ec, &AssassinBossIronMagicChargeShot::calc_);
 BOTW_EXPORT(0x020f1950, &AssassinBossIronMagicChargeShot::loadParams_);
 
 BOTW_EXPORT(0x020f194c, &AssassinBossIronMagicChargeShot::leave_);

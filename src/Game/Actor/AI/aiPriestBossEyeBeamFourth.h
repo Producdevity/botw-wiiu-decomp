@@ -10,6 +10,7 @@ class PriestBossEyeBeamFourth : public ksys::act::ai::Ai {
     void loadParams_();
 
     bool init_(sead::Heap* heap);
+    void calc_();
     void leave_();
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
@@ -28,6 +29,9 @@ class PriestBossEyeBeamFourth : public ksys::act::ai::Ai {
     gptr<sead::Vector3f> mDestinationPos_a{};
     gptr<sead::Vector3f> mFacePos_a{};
     gptr<void> mPriestBossMetaAIUnit_a{};
+    u8 mFlagA0{};
+    u8 mFlagA1{};
+    u8 mPadA2[2]{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(PriestBossEyeBeamFourth, mAtDirType_s, 0x6c);
@@ -43,8 +47,10 @@ class PriestBossEyeBeamFourth : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(PriestBossEyeBeamFourth, mDestinationPos_a, 0x94);
         BOTW_CHECK_OFFSET(PriestBossEyeBeamFourth, mFacePos_a, 0x98);
         BOTW_CHECK_OFFSET(PriestBossEyeBeamFourth, mPriestBossMetaAIUnit_a, 0x9c);
+        BOTW_CHECK_OFFSET(PriestBossEyeBeamFourth, mFlagA0, 0xa0);
+        BOTW_CHECK_OFFSET(PriestBossEyeBeamFourth, mFlagA1, 0xa1);
     }
 };
-BOTW_CHECK_SIZE(PriestBossEyeBeamFourth, 0xa0);
+BOTW_CHECK_SIZE(PriestBossEyeBeamFourth, 0xa4);
 
 } // namespace uking::ai
