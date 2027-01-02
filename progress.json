@@ -2,34 +2,34 @@
   "text_bytes": 36994060,
   "catalog_functions": 201784,
   "catalog_bytes": 36246484,
-  "decompiled_functions": 149644,
-  "decompiled_functions_percent": 74.1605,
-  "decompiled_bytes": 15696568,
-  "decompiled_percent": 42.43,
+  "decompiled_functions": 149718,
+  "decompiled_functions_percent": 74.1972,
+  "decompiled_bytes": 15729844,
+  "decompiled_percent": 42.5199,
   "subsystems": {
     "Game": {
       "functions": 44792,
       "bytes": 9280820
     },
     "KingSystem": {
-      "functions": 86034,
-      "bytes": 4212464
+      "functions": 86073,
+      "bytes": 4222772
     },
     "sead": {
-      "functions": 14549,
-      "bytes": 1378460
+      "functions": 14571,
+      "bytes": 1382776
     },
     "hkStubs": {
-      "functions": 2449,
-      "bytes": 505272
+      "functions": 2456,
+      "bytes": 523260
     },
     "gsys": {
-      "functions": 548,
-      "bytes": 114820
+      "functions": 551,
+      "bytes": 115100
     },
     "agl": {
-      "functions": 737,
-      "bytes": 109832
+      "functions": 740,
+      "bytes": 110216
     },
     "xlink2": {
       "functions": 535,
@@ -38,33 +38,33 @@
   },
   "size_buckets": {
     "<=64 B": {
-      "done_functions": 100957,
+      "done_functions": 100971,
       "total_functions": 117665,
-      "done_bytes": 1211272,
+      "done_bytes": 1211768,
       "total_bytes": 1655840
     },
     "65-255 B": {
-      "done_functions": 34541,
+      "done_functions": 34575,
       "total_functions": 53404,
-      "done_bytes": 4858008,
+      "done_bytes": 4862680,
       "total_bytes": 7456988
     },
     "256-1023 B": {
-      "done_functions": 12196,
+      "done_functions": 12216,
       "total_functions": 24113,
-      "done_bytes": 5291688,
+      "done_bytes": 5299964,
       "total_bytes": 11513016
     },
     "1-4 KB": {
-      "done_functions": 1810,
+      "done_functions": 1814,
       "total_functions": 5869,
-      "done_bytes": 3375528,
+      "done_bytes": 3386140,
       "total_bytes": 10779628
     },
     ">=4 KB": {
-      "done_functions": 140,
+      "done_functions": 142,
       "total_functions": 733,
-      "done_bytes": 960072,
+      "done_bytes": 969292,
       "total_bytes": 4841012
     }
   },
