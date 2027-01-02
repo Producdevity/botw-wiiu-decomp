@@ -8,6 +8,7 @@ namespace uking::action {
 class PlayerSquatWait : public PlayerAction {
   public:
     void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
     bool isChangeable() const;
     void leave_();
     void loadParams_();

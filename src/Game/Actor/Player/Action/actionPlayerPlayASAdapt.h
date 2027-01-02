@@ -10,6 +10,7 @@ class PlayerPlayASAdapt : public ksys::act::ai::Action {
     static PlayerPlayASAdapt* construct(PlayerPlayASAdapt* self, const InitArg* arg);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
     bool isChangeable() const;
+    void calc_();
     void leave_();
     void loadParams_();
 
