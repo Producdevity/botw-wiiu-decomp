@@ -8,7 +8,9 @@ namespace uking::ai {
 class GanonThrowMultiActorRoot : public ksys::act::ai::Ai {
   public:
     static GanonThrowMultiActorRoot* construct(GanonThrowMultiActorRoot* self, const InitArg* arg);
+    static void destroy(GanonThrowMultiActorRoot* self, u32 flags);
 
+    bool init_(sead::Heap* heap);
     void loadParams_();
 
     void leave_();
