@@ -862,7 +862,7 @@ def _ganon_throw_multi_destroy_cases(linked=True):
         set_nonzero=False,
     ):
         patches = [
-            _words(0x104867BC, 1, 0x100FF410),
+            _words(0x104867B8, 0x100FF410, 1),
             _words(0x10485CD8, 1, 0x100FF3E0),
             _words(self_addr, actor_ptr),
             _words(self_addr + 0x44, 0x10263A00, SS_VTABLE),
@@ -966,7 +966,7 @@ def _ganon_throw_multi_init_cases(linked=True):
         base_skip=0,
     ):
         patches = [
-            _words(0x104867BC, 1, 0x100FF410),
+            _words(0x104867B8, 0x100FF410, 1),
             _words(self_addr, actor_ptr),
             _words(self_addr + 0x44, 0x10263A00, SS_VTABLE),
             _words(actor + 0xE8, actor_vt),

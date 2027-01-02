@@ -1,42 +1,16 @@
 // Adapted from zeldaret/botw (see CREDITS.md) and verified against Wii U v208.
 #include "Game/Actor/Action/actionAssassinBossIronBallAttack.h"
 
-#include <bit>
-
 #include "Game/Actor/Action/actionCommon.h"
 #include "Game/Actor/Action/actionGuestHelpers.h"
+#include "Game/Actor/actorHelpers.h"
 
 namespace uking::action {
 
 namespace {
 
-void acquireGuestSpinLock(void* lock_addr) {
-#if BOTW_GUEST_LAYOUT
-    auto* atomic_word = reinterpret_cast<u32*>(lock_addr);
-    constexpr u32 kBeOne = std::endian::native == std::endian::little ? 0x01000000u : 0x00000001u;
-    u32 expected = 0u;
-    while (!__atomic_compare_exchange_n(atomic_word, &expected, kBeOne, false, __ATOMIC_ACQUIRE,
-                                        __ATOMIC_RELAXED)) {
-        expected = 0u;
-    }
-#else
-    (void)lock_addr;
-#endif
-}
-
-void releaseGuestSpinLock(void* lock_addr) {
-#if BOTW_GUEST_LAYOUT
-    auto* atomic_word = reinterpret_cast<u32*>(lock_addr);
-    constexpr u32 kBeOne = std::endian::native == std::endian::little ? 0x01000000u : 0x00000001u;
-    u32 expected = kBeOne;
-    while (!__atomic_compare_exchange_n(atomic_word, &expected, 0u, false, __ATOMIC_RELEASE,
-                                        __ATOMIC_RELAXED)) {
-        expected = kBeOne;
-    }
-#else
-    (void)lock_addr;
-#endif
-}
+using uking::actor::acquireGuestSpinLock;
+using uking::actor::releaseGuestSpinLock;
 
 struct FixedString32 {
     be<u32> string_top;

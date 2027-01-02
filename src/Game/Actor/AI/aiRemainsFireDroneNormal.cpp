@@ -574,24 +574,9 @@ void RemainsFireDroneNormal::leave_() {
     botw::abi::call<void>(0x025117b8u, this);
     botw::abi::call<void>(0x0379884cu, rawPtr(mActor), rawPtr(mCallback200));
 
-    auto fadeHandle = [](XLinkHandle& handle, const char* fmt) {
-        if (void* ev = rawPtr(handle.mEvent);
-            ev != nullptr && fieldAt<be<u32>>(ev, 0x0cu) == handle.mCreateId) {
-            void* user = rawPtr(fieldAt<gptr<void>>(ev, 0x10u));
-            void* info = rawPtr(fieldAt<gptr<void>>(ev, 0x14u));
-            botw::abi::call<void>(0x03b9f470u, user, fmt,
-                                  static_cast<u32>(fieldAt<be<u32>>(info, 0x0u)));
-            void* ev2 = rawPtr(handle.mEvent);
-            void* info2 = rawPtr(fieldAt<gptr<void>>(ev2, 0x14u));
-            botw::abi::call<void>(0x03ba12a8u, user, ev2, fmt,
-                                  static_cast<u32>(fieldAt<be<u32>>(info2, 0x0u)));
-            botw::abi::call<void>(0x03b95ad8u, rawPtr(handle.mEvent), -1);
-        }
-    };
-
-    fadeHandle(mELinkHandle, rodataStr<0x1014851cu>("HandleELink::fade(%s)"));
-    fadeHandle(mSLinkHandle1, rodataStr<0x10148534u>("HandleSLink::fade(%s)"));
-    fadeHandle(mSLinkHandle2, rodataStr<0x10148534u>("HandleSLink::fade(%s)"));
+    fadeAllDroneXLinkHandles(reinterpret_cast<u8*>(this),
+                             rodataStr<0x1014851cu>("HandleELink::fade(%s)"),
+                             rodataStr<0x10148534u>("HandleSLink::fade(%s)"));
 
     botw::abi::call<void>(0x02c19cc4u, rawPtr(mActor));
 }

@@ -990,10 +990,130 @@ def _banana_mode_calc_cases(linked: bool) -> list[TraceCase]:
     ]
 
 
+def _banana_mode_enter_case(
+    *,
+    link_valid: int = 1,
+    link_idx: int = 0,
+    resolve_ret: int = 1,
+    rtti_pass: int = 1,
+    owner_nonnull: int = 1,
+    sender_ok: int = 1,
+    time_up: float = 60.0,
+    linked: bool = True,
+) -> TraceCase:
+    self_addr = 0x88040000
+    owner_addr = 0x88041000
+    resolved_addr = 0x88042000
+    resolved_vt = 0x88042200
+    lock_addr = 0x88042400
+    mtx_addr = 0x88042600
+    sender_id_addr = 0x88042800
+    time_up_addr = 0x88042A00
+    fn_rtti = 0x02000810
+
+    patches = [
+        TraceMemPatch(0x10485CD8, _be32(1)),
+        TraceMemPatch(0x10485CDC, _be32(0x1013BBC8)),
+        TraceMemPatch(0x1013BC18, _bef32(0.0)),
+        TraceMemPatch(self_addr + 0x0B, b"\x00"),
+        TraceMemPatch(self_addr + 0x38, _be32(0)),
+        TraceMemPatch(self_addr + 0x3C, _be32(0)),
+        TraceMemPatch(self_addr + 0x54, _be32(time_up_addr)),
+        TraceMemPatch(time_up_addr, _bef32(time_up)),
+        TraceMemPatch(owner_addr + 0x18, _be32(0x88041100)),
+        TraceMemPatch(owner_addr + 0x1C, _be32(link_idx)),
+        TraceMemPatch(resolved_addr + 0xE8, _be32(resolved_vt)),
+        TraceMemPatch(resolved_vt + 0x0C, _be32(fn_rtti)),
+        TraceMemPatch(
+            mtx_addr,
+            struct.pack(">12f", 1.0, 0.0, 0.0, 1.5, 0.0, 1.0, 0.0, 2.5, 0.0, 0.0, 1.0, 3.5),
+        ),
+        TraceMemPatch(sender_id_addr, struct.pack(">4I", 11, 22, 33, 44)),
+    ]
+
+    calls: list[TraceCallMock] = [
+        TraceCallMock(target=0x027FE888, ret_r3=owner_addr),
+        TraceCallMock(target=0x0378DA88, ret_r3=link_valid),
+    ]
+    if link_valid:
+        calls.append(TraceCallMock(target=0x027FE888, ret_r3=owner_addr))
+        if link_idx == -1:
+            calls.append(TraceCallMock(target=0x031F9DC0))
+        else:
+            calls.append(TraceCallMock(target=0x0378D87C, ret_r3=lock_addr))
+            calls.append(TraceCallMock(target=0x0378D8DC, ret_r3=resolved_addr if resolve_ret else 0))
+            if resolve_ret:
+                calls.append(TraceCallMock(target=fn_rtti, ret_r3=rtti_pass))
+                calls.append(TraceCallMock(target=0x031F9DC0))
+            calls.append(TraceCallMock(target=0x030BB69C))
+        calls.append(TraceCallMock(target=0x030E3A9C, ret_r3=mtx_addr))
+        calls.append(TraceCallMock(target=0x031F9D20 if linked else 0x031F9D70))
+
+    if not linked:
+        calls.append(TraceCallMock(target=0x0420CBD8))
+    calls.append(TraceCallMock(target=0x030EC7DC))
+    calls.append(TraceCallMock(target=0x027FE888, ret_r3=owner_addr))
+    calls.append(TraceCallMock(target=0x030EC8D0))
+    calls.append(TraceCallMock(target=0x037B8284))
+
+    calls.append(TraceCallMock(target=0x027FE888, ret_r3=owner_addr if owner_nonnull else 0))
+    if owner_nonnull:
+        calls.append(TraceCallMock(target=0x027FE888, ret_r3=owner_addr))
+        calls.append(TraceCallMock(target=0x02B480A8, ret_r3=sender_ok))
+        if sender_ok:
+            calls.append(TraceCallMock(target=0x030E0414, ret_r3=sender_id_addr))
+
+    calls.append(TraceCallMock(target=0x04005140))
+    calls.append(TraceCallMock(target=0x031F9D20 if linked else 0x031F9D70))
+    if linked:
+        calls.extend([TraceCallMock(target=0x0378DA14)] * 32)
+    else:
+        calls.append(TraceCallMock(target=0x0420CD64))
+
+    return TraceCase(entry_addr=0x0280D1AC, gpr=[self_addr, 0], mem_patches=patches, calls=calls)
+
+
+def _banana_mode_enter_cases(linked: bool) -> list[TraceCase]:
+    def c(**kw: object) -> TraceCase:
+        return _banana_mode_enter_case(linked=linked, **kw)  # type: ignore[arg-type]
+
+    return [
+        c(link_valid=0, owner_nonnull=0, time_up=0.0),
+        c(link_valid=1, link_idx=-1, owner_nonnull=1, sender_ok=0, time_up=60.0),
+        c(link_valid=1, link_idx=0, resolve_ret=0, owner_nonnull=1, sender_ok=1, time_up=30.0),
+        c(link_valid=1, link_idx=0, resolve_ret=1, rtti_pass=0, owner_nonnull=1, sender_ok=1),
+        c(link_valid=1, link_idx=0, resolve_ret=1, rtti_pass=1, owner_nonnull=1, sender_ok=1),
+    ]
+
+
+def _banana_mode_leave_cases(linked: bool) -> list[TraceCase]:
+    self_addr = 0x88040000
+    ret_flag_addr = 0x88040400
+    patches = [
+        TraceMemPatch(self_addr + 0x38, _be32(2)),
+        TraceMemPatch(self_addr + 0x3C, _be32(0)),
+        TraceMemPatch(self_addr + 0x58, _be32(ret_flag_addr)),
+        TraceMemPatch(ret_flag_addr, b"\x00"),
+    ]
+    calls: list[TraceCallMock] = []
+    if not linked:
+        calls.append(TraceCallMock(target=0x027FEA38))
+    calls.extend(
+        [
+            TraceCallMock(target=0x04005140),
+            TraceCallMock(target=0x02B38984),
+            TraceCallMock(target=0x0280D4C4),
+        ]
+    )
+    return [TraceCase(entry_addr=0x0280DFD8, gpr=[self_addr], mem_patches=patches, calls=calls)]
+
+
 def cases(linked: bool = True) -> list[TraceCase]:
     return [
         *_enter_cases(linked),
         *_calc_cases(linked),
         *_item_amiibo_root_enter_cases(linked),
+        *_banana_mode_enter_cases(linked),
         *_banana_mode_calc_cases(linked),
+        *_banana_mode_leave_cases(linked),
     ]

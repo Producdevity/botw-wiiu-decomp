@@ -171,22 +171,7 @@ void setChildTargetPos(ksys::act::ai::ActionBase* child, sead::Vector3f* target_
     setter.index = -1;
     setter.fn_or_vptr_off = 0x0294a3d0u;
 
-    ksys::act::ai::ActionBase* cur = child;
-    do {
-        if (cur->mFlags.isOn(ksys::act::ai::ActionBase::Flag_80)) {
-            const s32 count = cur->vcallGetNumChildren();
-            for (s32 i = 0; i < count; ++i) {
-                ksys::act::ai::ActionBase* sub = cur->vcallGetChild(i);
-                botw::GuestLocal<ksys::act::ai::GhsPmf> pmf_copy(setter);
-                botw::abi::call<bool>(0x0294a720u, sub, target_pos, key.ptr(), pmf_copy.ptr());
-            }
-            break;
-        }
-        botw::abi::call<bool>(0x0294a3d0u, &cur->mParams, target_pos, key.ptr());
-        if (cur->mFlags.isOff(ksys::act::ai::ActionBase::Flag_DynamicParamChild))
-            break;
-        cur = cur->vcallGetCurrentChild();
-    } while (cur != nullptr);
+    child->setDynamicParamImpl<0x0294a720u>(target_pos, key.ptr(), &setter);
 }
 
 } // namespace

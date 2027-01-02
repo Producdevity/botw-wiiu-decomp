@@ -132,6 +132,7 @@ EPSILON = 1.1920928955078125e-07
 PARAM_INT = 1
 PARAM_VEC3 = 3
 PARAM_BOOL = 4
+PARAM_BASE_PROC_LINK = 8
 
 
 def _param_pack(nodes: int, types: list[int]) -> list[TraceMemPatch]:
@@ -483,7 +484,10 @@ def _npc_terror_case(
     params = HEAP + 0x2800
 
     patches = [
-        *_param_pack(params, [PARAM_VEC3, PARAM_BOOL, PARAM_INT, PARAM_VEC3, PARAM_BOOL, PARAM_INT]),
+        *_param_pack(
+            params,
+            [PARAM_VEC3, PARAM_BOOL, PARAM_INT, PARAM_VEC3, PARAM_BOOL, PARAM_BASE_PROC_LINK, PARAM_INT],
+        ),
         TraceMemPatch(self_addr + 0x00, _be32(actor_addr)),
         TraceMemPatch(self_addr + 0x0B, bytes([0])),
         TraceMemPatch(self_addr + 0x0C, _be32(vtbl_self)),
@@ -526,8 +530,8 @@ def _npc_terror_case(
         (FN_NPC_SET_DYN_INT, FN_NPC_SET_VAR_INT, 0x1002),
         (FN_NPC_SET_DYN_VEC3, FN_NPC_SET_VAR_VEC3, 0x1003),
         (FN_NPC_SET_DYN_BOOL, FN_NPC_SET_VAR_BOOL, 0x1004),
-        (FN_NPC_SET_DYN_ACTOR, FN_PARAM_SET_ACTOR, 0),
-        (FN_NPC_SET_DYN_INT, FN_NPC_SET_VAR_INT, 0x1005),
+        (FN_NPC_SET_DYN_ACTOR, FN_PARAM_SET_ACTOR, 0x1005),
+        (FN_NPC_SET_DYN_INT, FN_NPC_SET_VAR_INT, 0x1006),
     ]
     for recurse_fn, setter_fn, param_hash in dyn_entries:
         calls.append(TraceCallMock(target=VFN_GET_CHILD, ret_r3=child_addr))
@@ -537,11 +541,15 @@ def _npc_terror_case(
                 calls.append(TraceCallMock(target=VFN_GET_CHILD_IDX, ret_r3=child2_addr))
                 if linked:
                     calls.append(TraceCallMock(target=FN_CALC_STRING_HASH, ret_r3=param_hash))
+                    if setter_fn == FN_PARAM_SET_ACTOR:
+                        calls.append(TraceCallMock(target=0x0378DC60))
                 else:
                     calls.append(TraceCallMock(target=recurse_fn))
         else:
             if linked:
                 calls.append(TraceCallMock(target=FN_CALC_STRING_HASH, ret_r3=param_hash))
+                if setter_fn == FN_PARAM_SET_ACTOR:
+                    calls.append(TraceCallMock(target=0x0378DC60))
             else:
                 calls.append(TraceCallMock(target=setter_fn))
             if child_flags & 0x10:
@@ -549,6 +557,8 @@ def _npc_terror_case(
                 if chain_child:
                     if linked:
                         calls.append(TraceCallMock(target=FN_CALC_STRING_HASH, ret_r3=param_hash))
+                        if setter_fn == FN_PARAM_SET_ACTOR:
+                            calls.append(TraceCallMock(target=0x0378DC60))
                     else:
                         calls.append(TraceCallMock(target=setter_fn))
 

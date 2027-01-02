@@ -782,6 +782,8 @@ def _player_play_as_adapt_cases(linked=True):
         (0, 0, 0, 0, False),
         (1, 0, 0, 0, True),
         (0, 1, 1, 0, True),
+        (0, 1, 0, 1, False),
+        (0, 0, 0, 1, False),
     ]:
         mem = list(leave_base)
         new_actor = []
@@ -813,31 +815,32 @@ def _player_play_as_adapt_cases(linked=True):
                 calls.append(TraceCallMock(0x02D4B3D4))
         calls.append(TraceCallMock(0x03712D8C, layer_ret))
         calls.append(TraceCallMock(0x03712D8C, 0))
-        calls.append(TraceCallMock(fn_self_11c, cur_name_ss))
-        assure_mock(calls, 1)
-        calls.append(TraceCallMock(0x0370E458, active_as_ss))
-        assure_mock(calls, 3)
-        if layer_ret == 1:
-            calls.append(TraceCallMock(0x0370D7D8, found_d7d8))
+        if not is_keep:
+            calls.append(TraceCallMock(fn_self_11c, cur_name_ss))
             assure_mock(calls, 1)
-            calls.append(TraceCallMock(0x02359518, ret_f1=0.25))
-            calls.append(TraceCallMock(0x02D4B14C))
-            if found_d7d8:
+            calls.append(TraceCallMock(0x0370E458, active_as_ss))
+            assure_mock(calls, 3)
+            if layer_ret == 1:
+                calls.append(TraceCallMock(0x0370D7D8, found_d7d8))
                 assure_mock(calls, 1)
-                if linked:
-                    calls.append(TraceCallMock(0x0370DBDC))
-                    calls.append(TraceCallMock(0x03712D8C, 1))
-                else:
-                    calls.append(TraceCallMock(0x02D4B8BC))
-        else:
-            assure_mock(calls, 1)
-            calls.append(TraceCallMock(0x0370D7D8, found_d7d8))
-            assure_mock(calls, 1)
-            calls.append(TraceCallMock(0x02359518, ret_f1=0.25))
-            if found_d7d8:
-                calls.append(TraceCallMock(0x0370E148, 2))
+                calls.append(TraceCallMock(0x02359518, ret_f1=0.25))
+                calls.append(TraceCallMock(0x02D4B14C))
+                if found_d7d8:
+                    assure_mock(calls, 1)
+                    if linked:
+                        calls.append(TraceCallMock(0x0370DBDC))
+                        calls.append(TraceCallMock(0x03712D8C, 1))
+                    else:
+                        calls.append(TraceCallMock(0x02D4B8BC))
             else:
-                calls.append(TraceCallMock(0x02D4AD40))
+                assure_mock(calls, 1)
+                calls.append(TraceCallMock(0x0370D7D8, found_d7d8))
+                assure_mock(calls, 1)
+                calls.append(TraceCallMock(0x02359518, ret_f1=0.25))
+                if found_d7d8:
+                    calls.append(TraceCallMock(0x0370E148, 2))
+                else:
+                    calls.append(TraceCallMock(0x02D4AD40))
         yield TraceCase(0x02CBBACC, [self_addr], mem_patches=mem, calls=calls)
 
 
