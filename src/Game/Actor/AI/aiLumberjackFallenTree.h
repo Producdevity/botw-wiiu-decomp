@@ -11,6 +11,7 @@ class LumberjackFallenTree : public ksys::act::ai::Ai {
 
     bool init_(sead::Heap* heap);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
+    void calc_();
     void loadParams_();
 
     bool hasUpdateForPreDeleteCb();
@@ -29,6 +30,20 @@ class LumberjackFallenTree : public ksys::act::ai::Ai {
     gptr<be<s32>> mLumberjackType_a{};
     gptr<sead::Vector3f> mForceSetDropPos_a{};
     gptr<sead::Vector3f> mMoveDirection_a{};
+    gptr<void> mTerrorHelper{};
+    BOTW_PAD(0x84, 0x110);
+    be<f32> mTreeHeight{};
+    sead::Vector3f mDropPos{};
+    sead::Vector3f mBaseUp{};
+    be<f32> mCheckHeight{};
+    be<f32> mTerrorTimer{};
+    u8 mHasLanded{};
+    u8 mIsTerrorRegistered{};
+    u8 mHasBonePair{};
+    u8 mPad1bb{};
+    gptr<void> mBonePairPtr{};
+    be<u32> mBonePairToken{};
+    be<s32> mStopCount{};
 
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(LumberjackFallenTree, mToLogAngVel_s, 0x50);
@@ -43,8 +58,20 @@ class LumberjackFallenTree : public ksys::act::ai::Ai {
         BOTW_CHECK_OFFSET(LumberjackFallenTree, mLumberjackType_a, 0x74);
         BOTW_CHECK_OFFSET(LumberjackFallenTree, mForceSetDropPos_a, 0x78);
         BOTW_CHECK_OFFSET(LumberjackFallenTree, mMoveDirection_a, 0x7c);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mTerrorHelper, 0x80);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mTreeHeight, 0x194);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mDropPos, 0x198);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mBaseUp, 0x1a4);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mCheckHeight, 0x1b0);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mTerrorTimer, 0x1b4);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mHasLanded, 0x1b8);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mIsTerrorRegistered, 0x1b9);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mHasBonePair, 0x1ba);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mBonePairPtr, 0x1bc);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mBonePairToken, 0x1c0);
+        BOTW_CHECK_OFFSET(LumberjackFallenTree, mStopCount, 0x1c4);
     }
 };
-BOTW_CHECK_SIZE(LumberjackFallenTree, 0x80);
+BOTW_CHECK_SIZE(LumberjackFallenTree, 0x1c8);
 
 } // namespace uking::ai

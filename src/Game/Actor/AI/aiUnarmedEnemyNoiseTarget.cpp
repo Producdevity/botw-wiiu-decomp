@@ -67,7 +67,50 @@ void UnarmedEnemyNoiseTarget::loadParams_() {
     getStaticParam(&mFarDist_s, "FarDist");
     getStaticParam(&mRepathTime_s, "RepathTime");
     getStaticParam(&mSearchWeaponTargetDist_s, "SearchWeaponTargetDist");
+#if BOTW_GUEST_LAYOUT
+    struct TargetPosParamCtx {
+        gptr<sead::Vector3f> mDefaultPtr{};
+        ksys::act::ai::GhsPmf mGetter{};
+    };
+    botw::GuestLocal<sead::SafeString> key(rodataStr<0x1016cbe4u>("TargetPos"));
+    auto* default_vec = botw::abi::call<sead::Vector3f*>(kGetDefaultVec3);
+    botw::GuestLocal<TargetPosParamCtx> ctx{};
+    ctx->mDefaultPtr = default_vec;
+    ctx->mGetter.delta = 0;
+    ctx->mGetter.index = -1;
+    ctx->mGetter.fn_or_vptr_off = 0x0294a38cu;
+
+    const ksys::act::ai::ActionBase* action = this;
+    bool found = false;
+    while (action != nullptr) {
+        if (action->mFlags.isOn(Flag_80)) {
+            const s32 count = action->vcallGetNumChildren();
+            for (s32 i = 0; i < count; ++i) {
+                auto* child = action->vcallGetChild(i);
+                botw::GuestLocal<ksys::act::ai::GhsPmf> pmf_copy(ctx->mGetter);
+                if (botw::abi::call<bool>(0x0294a590u, child, &mTargetPos_d, key.ptr(),
+                                          pmf_copy.ptr(), &ctx->mDefaultPtr)) {
+                    found = true;
+                    break;
+                }
+            }
+            break;
+        }
+        if (botw::abi::call<bool>(0x0294a38cu, &action->mParams, &mTargetPos_d, key.ptr())) {
+            found = true;
+            break;
+        }
+        if (action->mFlags.isOff(Flag_DynamicParamChild))
+            break;
+        action = action->vcallGetCurrentChild();
+    }
+    if (!found) {
+        logMissingParam(*key);
+        mTargetPos_d = ctx->mDefaultPtr;
+    }
+#else
     getDynamicParam(&mTargetPos_d, "TargetPos");
+#endif
 }
 
 void UnarmedEnemyNoiseTarget::leave_() {
@@ -81,10 +124,199 @@ void UnarmedEnemyNoiseTarget::leave_() {
         const s32 idx = static_cast<s32>(*rawPtr(mWeaponIdx_s));
         void* slot = botw::abi::call<void*>(0x0294d734u, enemy, idx);
         botw::abi::call<void>(0x020196d0u, enemy, slot);
-        botw::abi::call<void>(0x0201975cu, enemy, mSub74);
+        botw::abi::call<void>(0x0201975cu, enemy, &mSub74);
     }
 
     clearTargets_();
+}
+
+namespace {
+
+struct UnarmedActorConstDataAccess {
+    u8 mValid{};
+    u8 mPad1[3]{};
+    gptr<void> mActor{};
+    u8 mFlag8{};
+    u8 mPad9[3]{};
+};
+BOTW_CHECK_SIZE(UnarmedActorConstDataAccess, 0x0c);
+
+using UnarmedActorTypeNode = sead::RuntimeTypeInfo::TypeNode<0x10485cd8u, 0x10485cdcu, 0x1016cac8u>;
+
+void acquireNoiseActorAccess(UnarmedActorConstDataAccess* access, const void* link_ptr) {
+    const s32 id = static_cast<s32>(fieldAt<be<s32>>(link_ptr, 0x04u));
+    if (id != -1) {
+        void* const mgr = rawPtr(fieldAt<gptr<void>>(link_ptr, 0x00u));
+        void* const lock = botw::abi::call<void*>(0x0378d87cu, mgr);
+        const u32 flag = static_cast<u32>(fieldAt<u8>(link_ptr, 0x08u));
+        void* const proc =
+            botw::abi::call<void*>(0x0378d8dcu, rawPtr(fieldAt<gptr<void>>(link_ptr, 0x00u)),
+                                   static_cast<u32>(fieldAt<be<s32>>(link_ptr, 0x04u)), flag);
+        if (proc != nullptr) {
+            const auto* type = UnarmedActorTypeNode::get();
+            void* const actor = virtualCall<bool>(proc, 0xe8u, 0u, type) ? proc : nullptr;
+            botw::abi::call<void>(0x031f9dc0u, access, actor);
+        }
+        if (lock != nullptr)
+            botw::abi::call<void>(0x030bb69cu, lock);
+    } else {
+        botw::abi::call<void>(0x031f9dc0u, access, nullptr);
+    }
+}
+
+void setChildTargetPos(ksys::act::ai::ActionBase* child, sead::Vector3f* target_pos) {
+    botw::GuestLocal<sead::SafeString> key(rodataStr<0x1016cba8u>("TargetPos"));
+    ksys::act::ai::GhsPmf setter{};
+    setter.delta = 0;
+    setter.index = -1;
+    setter.fn_or_vptr_off = 0x0294a3d0u;
+
+    ksys::act::ai::ActionBase* cur = child;
+    do {
+        if (cur->mFlags.isOn(ksys::act::ai::ActionBase::Flag_80)) {
+            const s32 count = cur->vcallGetNumChildren();
+            for (s32 i = 0; i < count; ++i) {
+                ksys::act::ai::ActionBase* sub = cur->vcallGetChild(i);
+                botw::GuestLocal<ksys::act::ai::GhsPmf> pmf_copy(setter);
+                botw::abi::call<bool>(0x0294a720u, sub, target_pos, key.ptr(), pmf_copy.ptr());
+            }
+            break;
+        }
+        botw::abi::call<bool>(0x0294a3d0u, &cur->mParams, target_pos, key.ptr());
+        if (cur->mFlags.isOff(ksys::act::ai::ActionBase::Flag_DynamicParamChild))
+            break;
+        cur = cur->vcallGetCurrentChild();
+    } while (cur != nullptr);
+}
+
+} // namespace
+
+void UnarmedEnemyNoiseTarget::calc_() {
+    if (botw::abi::call<bool>(0x029468a4u, this)) {
+        botw::abi::call<void>(0x0379241cu, &mLostTimer, -1.0f);
+    } else {
+        mLostTimer = static_cast<f32>(static_cast<s32>(*rawPtr(mLostTime_s)));
+        const auto* noise_pos = botw::abi::call<const sead::Vector3f*>(0x0294e940u, rawPtr(mActor));
+        mNoisePos.x = noise_pos->x;
+        mNoisePos.y = noise_pos->y;
+        mNoisePos.z = noise_pos->z;
+    }
+
+    botw::abi::call<void>(0x0277e9d4u, this);
+    if (botw::abi::call<bool>(0x0277f32cu, this)) {
+        botw::GuestLocal<UnarmedActorConstDataAccess> access;
+        access->mValid = 0u;
+        access->mActor = nullptr;
+        access->mFlag8 = 0u;
+
+        botw::GuestLocal<sead::Vector3f> pos;
+        if (botw::abi::call<bool>(0x0378da88u, &mSub74)) {
+            acquireNoiseActorAccess(access.ptr(), &mSub74);
+            const void* mtx = botw::abi::call<const void*>(0x030e3a9cu, access.ptr());
+            pos->x = fieldAt<be<f32>>(mtx, 0x0cu);
+            pos->y = fieldAt<be<f32>>(mtx, 0x1cu);
+            pos->z = fieldAt<be<f32>>(mtx, 0x2cu);
+        } else {
+            const auto* noise_pos =
+                botw::abi::call<const sead::Vector3f*>(0x0294e940u, rawPtr(mActor));
+            pos->x = noise_pos->x;
+            pos->y = noise_pos->y;
+            pos->z = noise_pos->z;
+        }
+        botw::abi::call<void>(0x029505e4u, rawPtr(mActor), pos.ptr());
+        botw::abi::call<void>(0x031f9d70u, access.ptr(), 2u);
+    } else {
+        botw::abi::call<void>(0x02950880u, rawPtr(mActor));
+    }
+
+    ksys::act::ai::ActionBase* child = vcallGetCurrentChild();
+    const bool is_finished = aiIsChildFinished(child);
+    if (is_finished || aiIsChildFailed(child)) {
+        if (!(static_cast<f32>(mLostTimer) > 0.0f)) {
+            aiSetFailed(this);
+            return;
+        }
+        if (aiIsCurrentChildRaw(this, rodataStr<0x1016cb80u>("後退"))) {
+            botw::abi::call<void>(0x02946940u, this);
+            return;
+        }
+        if (aiIsCurrentChildRaw(this, rodataStr<0x1016cb88u>("探す")) ||
+            aiIsCurrentChildRaw(this, rodataStr<0x1016cb90u>("怒り"))) {
+            if (botw::abi::call<bool>(0x02947274u, this))
+                return;
+            if (botw::abi::call<bool>(0x02947de0u, this)) {
+                botw::abi::call<void>(0x02947ed8u, this);
+                return;
+            }
+            botw::abi::call<void>(0x02946940u, this);
+            return;
+        }
+        if (aiIsCurrentChildRaw(this, rodataStr<0x1016cbb4u>("武器発見"))) {
+            if (aiIsChildFinished(child)) {
+                aiChangeChildRaw(this, rodataStr<0x1016cb98u>("待機"), nullptr);
+                return;
+            }
+            botw::abi::call<void>(0x02947f80u, this);
+            return;
+        }
+        if (botw::abi::call<bool>(0x0277f32cu, this))
+            return;
+        ksys::act::ai::ActionBase* cur = vcallGetCurrentChild();
+        if (!aiIsChildFinished(cur)) {
+            aiSetFailed(this);
+            return;
+        }
+        if (botw::abi::call<bool>(0x02947274u, this))
+            return;
+        botw::abi::call<void>(0x02948214u, this);
+        return;
+    }
+
+    if (!aiIsChildChangeable(child))
+        return;
+
+    if (aiIsCurrentChildRaw(this, rodataStr<0x1016cb88u>("探す"))) {
+        botw::abi::call<void>(0x02947274u, this);
+        ksys::act::ai::ActionBase* cur = vcallGetCurrentChild();
+        setChildTargetPos(cur, rawPtr(mTargetPos_d));
+        return;
+    }
+    if (aiIsCurrentChildRaw(this, rodataStr<0x1016cba0u>("騒ぐ"))) {
+        if (!botw::abi::call<bool>(0x02947274u, this)) {
+            if (!(static_cast<f32>(mLostTimer) > 0.0f)) {
+                aiSetFailed(this);
+            } else if (botw::abi::call<bool>(0x02947de0u, this)) {
+                botw::abi::call<void>(0x02947ed8u, this);
+            }
+        }
+        ksys::act::ai::ActionBase* cur = vcallGetCurrentChild();
+        setChildTargetPos(cur, rawPtr(mTargetPos_d));
+        return;
+    }
+    if (aiIsCurrentChildRaw(this, rodataStr<0x1016cb80u>("後退"))) {
+        if (!botw::abi::call<bool>(0x02947274u, this)) {
+            if (!(static_cast<f32>(mLostTimer) > 0.0f))
+                aiSetFailed(this);
+        }
+        return;
+    }
+    if (aiIsCurrentChildRaw(this, rodataStr<0x1016cb90u>("怒り"))) {
+        if (!botw::abi::call<bool>(0x0378da88u, &mSub8c))
+            return;
+        botw::GuestLocal<UnarmedActorConstDataAccess> access;
+        access->mValid = 0u;
+        access->mActor = nullptr;
+        access->mFlag8 = 0u;
+        acquireNoiseActorAccess(access.ptr(), &mSub8c);
+        const void* mtx = botw::abi::call<const void*>(0x030e3a9cu, access.ptr());
+        botw::GuestLocal<sead::Vector3f> pos;
+        pos->x = fieldAt<be<f32>>(mtx, 0x0cu);
+        pos->y = fieldAt<be<f32>>(mtx, 0x1cu);
+        pos->z = fieldAt<be<f32>>(mtx, 0x2cu);
+        ksys::act::ai::ActionBase* cur = vcallGetCurrentChild();
+        setChildTargetPos(cur, pos.ptr());
+        botw::abi::call<void>(0x031f9d70u, access.ptr(), 2u);
+    }
 }
 
 void UnarmedEnemyNoiseTarget::clearTargets_() {
@@ -122,6 +354,7 @@ void UnarmedEnemyNoiseTarget::enter_(ksys::act::ai::InlineParamPack* params) {
 }
 
 BOTW_EXPORT(0x029465a8, &UnarmedEnemyNoiseTarget::construct);
+BOTW_EXPORT(0x02948224, &UnarmedEnemyNoiseTarget::calc_);
 BOTW_EXPORT(0x02948d98, &UnarmedEnemyNoiseTarget::leave_);
 BOTW_EXPORT(0x02948ebc, &UnarmedEnemyNoiseTarget::loadParams_);
 

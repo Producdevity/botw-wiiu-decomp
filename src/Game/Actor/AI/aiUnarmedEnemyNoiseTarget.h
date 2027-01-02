@@ -12,6 +12,7 @@ class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
     void enter_(ksys::act::ai::InlineParamPack* params);
     void leave_();
     void loadParams_();
+    void calc_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
 
@@ -29,6 +30,14 @@ class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
     };
     BOTW_CHECK_SIZE(NodePool, 0x10);
 
+    struct ProcLink {
+        gptr<void> mProcMgr{};
+        be<s32> mId{};
+        u8 mFlag{};
+        u8 mPad[3]{};
+    };
+    BOTW_CHECK_SIZE(ProcLink, 0x0c);
+
     u8 mStatePad[0x1c]{};
     gptr<const be<s32>> mLostTime_s{};
     gptr<const be<s32>> mWeaponIdx_s{};
@@ -44,9 +53,9 @@ class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
     gptr<sead::Vector3f> mTargetPos_d{};
     be<f32> mLostTimer{};
     u8 mPad70[0x4]{};
-    u8 mSub74[0x0c]{};
+    ProcLink mSub74{};
     sead::Vector3f mNoisePos{};
-    u8 mPad8c[0xc]{};
+    ProcLink mSub8c{};
     NodePool mPool98{};
     BOTW_PAD(0xa8, 0x554);
 
@@ -55,6 +64,7 @@ class UnarmedEnemyNoiseTarget : public ksys::act::ai::Ai {
     static void checkOffsets_() {
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mSub74, 0x74);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mNoisePos, 0x80);
+        BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mSub8c, 0x8c);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mLostTimer, 0x6c);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mLostTime_s, 0x3c);
         BOTW_CHECK_OFFSET(UnarmedEnemyNoiseTarget, mWeaponIdx_s, 0x40);
