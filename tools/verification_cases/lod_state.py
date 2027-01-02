@@ -28,6 +28,8 @@ CYLINDER = 0x88008000
 NAME = 0x88009000
 PROFILE = 0x88009100
 
+OCCLUSION_QUERY_FLAG = 1 << 25  # flag 57 of the actor
+
 ONE_HIT_CHALLENGE = b"\x00\x00\x01\x00"
 FINAL_TRIAL = b"\x80\x00\x00\x00"
 ELSEWHERE = b"\x7f\xff\x00\x00"
@@ -172,7 +174,7 @@ class Walk:
         if s.map_object:
             self.answer(ret_f1=123.5)
         platform = self.exported(s.name in AIR_OCTA_PLATFORMS)
-        wanted = self.answer(s.flagged)
+        wanted = self.exported(s.flagged)
         if wanted:
             self.answer(PROFILE)
             wanted = not s.profile.startswith("Guardian")
@@ -235,6 +237,7 @@ def replay(scenario, linked):
     patches = [
         words(FLAGS, s.flags),
         words(ACTOR + 0x4, NAME + 8, STRING_VTABLE),
+        words(ACTOR + 0x370, OCCLUSION_QUERY_FLAG if s.flagged else 0),
         words(ACTOR + 0x39C, PARAM),
         words(ACTOR + 0x4FC, MAP_OBJECT if s.map_object else 0),
         words(PARAM + 0xB8, LOD if s.lod else 0),

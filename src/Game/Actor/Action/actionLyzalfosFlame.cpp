@@ -183,7 +183,7 @@ void LyzalfosFlame::enter_(ksys::act::ai::InlineParamPack* params) {
         botw::abi::call<void>(kSetMatrixRotPosAddr, mLocalBindMtx, detail::ptrOf(mOffsetRot_s),
                               detail::globalPtr(kVec3ZeroAddr));
         mBindMode = 3u;
-        botw::abi::call<void>(kAttachNodeBindAddr, actor, mNodeLink);
+        botw::abi::call<void>(kAttachNodeBindAddr, detail::ptrOf(mActor), mNodeLink);
     }
 
     mLength = 0.0f;
