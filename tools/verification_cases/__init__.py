@@ -10,6 +10,7 @@ from trace_io import save_trace
 from . import (
     actor_param,
     amiibo,
+    archive,
     array_runtime,
     broad_phase,
     byml,
@@ -52,6 +53,7 @@ def write_cases(path: Path, addresses: list[str], *, linked: bool = True) -> boo
             resource_callers.cases(),
             actor_param.cases(),
             amiibo.cases(linked),
+            archive.cases(),
             array_runtime.cases(),
             byml.cases(),
             byml_callers.cases(),

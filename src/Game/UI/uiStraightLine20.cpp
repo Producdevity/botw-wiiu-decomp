@@ -629,21 +629,6 @@ void selectTabOption_02f82668(u8* screen, u8* item) {
     callVoid(0x02f80958u, screen, readGuestU32(entryAddr + 0x14u), 1u);
 }
 
-u32 readArchiveStream_0309637c(u8* stream, u8* outBytesRead, u32 entryKey, u8* dstBuf, u32 size) {
-    u8* entry = callPtr(0x03096278u, stream, entryKey);
-    const u32 pos = readU32(entry + 0x0cu);
-    const u32 len = readU32(entry + 0x08u);
-    if (len < size + pos) {
-        size = len - pos;
-    }
-    callVoid(kCafeOsBlockMoveAddr, dstBuf, guestPtr(readU32(entry + 0x00u) + pos), size, 0u);
-    writeU32(entry + 0x0cu, readU32(entry + 0x0cu) + size);
-    if (outBytesRead != nullptr) {
-        writeU32(outBytesRead, size);
-    }
-    return 1u;
-}
-
 void pushTrackedListNode_030a9a48(u8* listMgr, u8* node) {
     callVoid(0x030bb668u, guestPtr(0x10549740u));
     u8* lock = nullptr;
@@ -986,7 +971,6 @@ BOTW_EXPORT(0x02de35dc, &uking::ui::updateBitFlagEntry_02de35dc);
 BOTW_EXPORT(0x02e45f58, &uking::ui::runAsyncTaskA_02e45f58);
 BOTW_EXPORT(0x02e4929c, &uking::ui::runAsyncTaskC_02e4929c);
 BOTW_EXPORT(0x02f82668, &uking::ui::selectTabOption_02f82668);
-BOTW_EXPORT(0x0309637c, &uking::ui::readArchiveStream_0309637c);
 BOTW_EXPORT(0x030a9a48, &uking::ui::pushTrackedListNode_030a9a48);
 BOTW_EXPORT(0x030cb1b4, &uking::ui::calcCalendarDayOfWeek_030cb1b4);
 BOTW_EXPORT(0x030f2e34, &uking::ui::destroyLayoutResUnit_030f2e34);

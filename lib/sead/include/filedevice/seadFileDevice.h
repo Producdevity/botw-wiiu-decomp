@@ -33,8 +33,25 @@ class FileDevice {
     BOTW_CHECK_SIZE(LoadArg, 0x30);
     BOTW_CHECK_OFFSET(LoadArg, read_size, 0x24);
 
+    enum class SeekOrigin : u32 {
+        Begin = 0,
+        Current = 1,
+        End = 2,
+    };
+
+    // The buffer keeps the state of the device that opened the handle.
+    struct HandleBase {
+        gptr<FileDevice> mDevice;
+        gptr<FileDevice> mOriginalDevice;
+        u8 mHandleBuffer[32];
+    };
+    BOTW_CHECK_SIZE(HandleBase, 0x28);
+    BOTW_CHECK_OFFSET(HandleBase, mHandleBuffer, 0x08);
+
     // Returns null if the file cannot be loaded.
     u8* tryLoad(LoadArg& arg) { return botw::abi::call<u8*>(kTryLoad, this, &arg); }
+
+    u8* getHandleBaseHandleBuffer_(HandleBase* handle) const { return handle->mHandleBuffer; }
 };
 
 class FileDeviceMgr {
