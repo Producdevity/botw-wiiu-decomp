@@ -7,8 +7,10 @@ namespace ksys::snd {
 
 namespace {
 
+#if BOTW_GUEST_LAYOUT
 constexpr u32 kHeapMgrInstanceAddr = 0x1046c8b0u;
 constexpr u32 kEventBgmStrAddr = 0x105560c0u;
+#endif
 constexpr u32 kNullCharAddr = 0x10263a00u;
 
 constexpr u32 kEmptyStrAddr = 0x102db514u;
@@ -31,10 +33,12 @@ constexpr u32 kParamBoolVtable = 0x102db1a0u;
 constexpr u32 kParamU32Vtable = 0x102db230u;
 constexpr u32 kParamF32Vtable = 0x102db2c0u;
 constexpr u32 kParamStrVtable = 0x102db350u;
+#if BOTW_GUEST_LAYOUT
 constexpr u32 kParamObjVtable = 0x102db3e0u;
 
 constexpr u32 kHeapMgrGetCurrentHeap = 0x030aa1acu;
 constexpr u32 kSafeStringAssign = 0x030b0cb8u;
+#endif
 constexpr u32 kFormatFixedStr32Ctor = 0x0353b010u;
 constexpr u32 kSearchResListIndex = 0x03adf278u;
 

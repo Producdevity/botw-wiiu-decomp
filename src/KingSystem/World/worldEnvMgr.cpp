@@ -623,6 +623,14 @@ EnvMgr* EnvMgr::construct(EnvMgr* self) {
 #else
     if (!self)
         return nullptr;
+    auto initTransition = [](auto& field) {
+        field.prev = 0;
+        field.current = 0;
+        field.progress = 0.0f;
+    };
+    initTransition(self->mSkyEnvTimeDivision);
+    initTransition(self->mBloodMoonState);
+    initTransition(self->mPaletteSet);
     for (s32 i = 0; i < NumEnvAttributes; ++i)
         self->initEnvAttribute(i);
     for (s32 i = 0; i < NumEnvPalettes; ++i)
