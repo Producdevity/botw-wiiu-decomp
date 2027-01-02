@@ -8,6 +8,7 @@ namespace uking::ai {
 class NPCTerrorAI : public ksys::act::ai::Ai {
   public:
     void enter_();
+    void calc_();
     void loadParams_();
 
   protected:

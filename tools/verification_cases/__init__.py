@@ -9,6 +9,7 @@ from trace_io import save_trace
 
 from . import (
     actor_param,
+    ai_enemy_misc,
     amiibo,
     archive,
     array_runtime,
@@ -43,6 +44,7 @@ def write_cases(path: Path, addresses: list[str], *, linked: bool = True) -> boo
         case
         for case in chain(
             heap.cases(),
+            ai_enemy_misc.cases(linked),
             flags.cases(linked),
             player.cases(linked),
             query_check_actor_action.cases(linked),

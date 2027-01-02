@@ -9,6 +9,8 @@ class PriestBossShadowCloneThrow : public ksys::act::ai::Ai {
   public:
     static PriestBossShadowCloneThrow* construct(PriestBossShadowCloneThrow* self,
                                                  const InitArg* arg);
+    void calc_();
+    void leave_();
     void loadParams_();
 
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
