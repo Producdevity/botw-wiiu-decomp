@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import struct
 
-from trace_io import TraceCallMock, TraceCase, TraceMemPatch
+from trace_io import TraceCallMock, TraceCase, TraceMemPatch, TraceOutWrite
 
 HEAP = 0x88000000
 VTBL_STR_NOOP = 0x030B0C38  # SafeString::assureTerminationImpl_ (no-op)
@@ -571,5 +571,429 @@ def _calc_cases(linked: bool = True) -> list[TraceCase]:
     ]
 
 
+def _item_amiibo_root_enter_case(
+    *,
+    region_idx: int = 0,
+    series_id: int = 0,
+    src_str: bytes = b"Link_Amiibo\0",
+    cold_region: bool = False,
+    cold_subtype: bool = False,
+    cold_series: bool = False,
+    unknown_subtype: bool = False,
+    moved_str: bytes | None = None,
+    linked: bool = True,
+) -> TraceCase:
+    self_addr = HEAP + 0x0000
+    mgr_addr = HEAP + 0x1000
+    str_buf = HEAP + 0x2000
+    vtbl_str = HEAP + 0x2100
+
+    region_vals = [
+        0x00FFFFFF, 0x00010000, 0x00010001, 0x00010100, 0x00010101,
+        0x00010201, 0x00010300, 0x00010500, 0x00010800, 0x00010700,
+        0x00010600, 0x00014000, 0x00014100,
+    ]
+    if unknown_subtype:
+        region_vals[0] = 0x00099900
+    subtype_vals = [65535, 256, 257, 258, 259, 261, 264, 263, 262, 320, 321]
+    series_vals = [
+        99999, 4, 22, 14, 23, 27, 591, 851, 852, 854, 856, 859,
+        858, 857, 853, 860, 843, 844, 845, 846, 847, 848, 850,
+    ]
+
+    patches = [
+        TraceMemPatch(0x104634AC, _be32(mgr_addr)),
+        TraceMemPatch(mgr_addr + 0xE0, _be32(region_idx) + _be32(series_id)),
+        TraceMemPatch(mgr_addr + 0x1C4, _be32(str_buf) + _be32(vtbl_str)),
+        TraceMemPatch(vtbl_str + 0x1C, _be32(VTBL_STR_NOOP)),
+        TraceMemPatch(str_buf, src_str),
+        # Pre-mark static mutex helper initialized so follow=all skips internal init calls.
+        TraceMemPatch(0x1049240C, _be32(1)),
+    ]
+    if not cold_region:
+        tbl_addr = HEAP + 0x4000 if region_idx == len(region_vals) else 0x104896F8
+        patches.extend([
+            TraceMemPatch(0x10486860, _be32(1)),
+            TraceMemPatch(0x1048685C, _be32(1)),
+            TraceMemPatch(0x104896E0, _be32(len(region_vals))),
+            TraceMemPatch(0x104896E4, _be32(tbl_addr)),
+            TraceMemPatch(tbl_addr, b"".join(_be32(v) for v in region_vals) + _be32(0x00010300)),
+        ])
+    if not cold_subtype:
+        patches.extend([
+            TraceMemPatch(0x10486858, _be32(1)),
+            TraceMemPatch(0x10486854, _be32(1)),
+            TraceMemPatch(0x10489790, _be32(len(subtype_vals))),
+            TraceMemPatch(0x10489794, _be32(0x10489798)),
+            TraceMemPatch(0x10489798, b"".join(_be32(v) for v in subtype_vals)),
+        ])
+    if not cold_series:
+        patches.extend([
+            TraceMemPatch(0x10486868, _be32(1)),
+            TraceMemPatch(0x10486864, _be32(1)),
+            TraceMemPatch(0x1048972C, _be32(len(series_vals))),
+            TraceMemPatch(0x10489730, _be32(0x10489734)),
+            TraceMemPatch(0x10489734, b"".join(_be32(v) for v in series_vals)),
+        ])
+
+    r_key = region_vals[region_idx] if region_idx < len(region_vals) else region_vals[0]
+    sub_key = (r_key >> 8) & 0xFFFF
+    sub_val = sub_key if sub_key in subtype_vals else subtype_vals[0]
+
+    calls: list[TraceCallMock] = []
+    if not linked:
+        calls.append(TraceCallMock(target=0x030B0FBC))
+    if moved_str is not None:
+        # The second termination check moves the string: the length comes from the new buffer,
+        # the characters from the buffer that was read first.
+        fn_assure = 0x037924F0
+        patches.extend([
+            TraceMemPatch(vtbl_str + 0x1C, _be32(fn_assure)),
+            TraceMemPatch(str_buf + 0x80, moved_str),
+        ])
+        moved = TraceOutWrite(mode=0, arg_idx=0, offset=0, data=_be32(str_buf + 0x80))
+        calls.extend([
+            TraceCallMock(target=fn_assure),
+            TraceCallMock(target=fn_assure, out_writes=[moved]),
+        ])
+    elif not linked:
+        calls.extend([TraceCallMock(target=VTBL_STR_NOOP)] * 2)
+    calls.append(TraceCallMock(target=0x04004FD0))
+    if cold_region:
+        if not linked:
+            calls.append(TraceCallMock(target=0x030AC77C, ret_r3=HEAP + 0x3000))
+        calls.extend([TraceCallMock(target=0x030BB668), TraceCallMock(target=0x030BB69C)])
+    if cold_subtype:
+        if not linked:
+            calls.append(TraceCallMock(target=0x030AC77C, ret_r3=HEAP + 0x3000))
+        calls.extend([TraceCallMock(target=0x030BB668), TraceCallMock(target=0x030BB69C)])
+    if sub_val == 259:
+        calls.append(TraceCallMock(target=0x037B8284))
+    else:
+        if sub_val == 256:
+            if cold_series:
+                if not linked:
+                    calls.append(TraceCallMock(target=0x030AC77C, ret_r3=HEAP + 0x3000))
+                calls.extend([TraceCallMock(target=0x030BB668), TraceCallMock(target=0x030BB69C)])
+            if not linked:
+                idx = series_id if series_id < len(series_vals) else 0
+                calls.append(TraceCallMock(target=0x026D9F98, ret_r3=0x10489734 + idx * 4))
+        calls.append(TraceCallMock(target=0x037B8284))
+        if not linked:
+            calls.append(TraceCallMock(target=0x026DA048))
+
+    return TraceCase(
+        entry_addr=0x026D8EBC,
+        gpr=[self_addr, 0],
+        mem_patches=patches,
+        calls=calls,
+    )
+
+
+def _item_amiibo_root_enter_cases(linked: bool) -> list[TraceCase]:
+    def c(**kw: object) -> TraceCase:
+        return _item_amiibo_root_enter_case(linked=linked, **kw)  # type: ignore[arg-type]
+
+    return [
+        # All 3 tables cold + series -> Epona A (4)
+        c(region_idx=1, series_id=1, cold_region=True, cold_subtype=True, cold_series=True),
+        # Series -> Epona B (845), empty string
+        c(region_idx=1, series_id=18, src_str=b"\0"),
+        # Series -> DropTable (22), long string (> 48 chars truncation)
+        c(region_idx=1, series_id=2, src_str=b"A" * 60 + b"\0"),
+        # Series -> out of range (99 -> 99999)
+        c(region_idx=1, series_id=99),
+        # Wolf Link (region_idx=6 -> 0x010300 -> 259)
+        c(region_idx=6, src_str=b"WolfLink\0"),
+        # Non-series, non-wolf (region_idx=0 -> 65535)
+        c(region_idx=0),
+        # Region index == count boundary (kills < -> <= mutation using sentinel at index 13)
+        c(region_idx=13),
+        # Region index out of range -> fallback 0
+        c(region_idx=40),
+        # Unknown subtype key -> search miss fallback 0
+        c(region_idx=0, unknown_subtype=True),
+        # Subtype hit at last entry (region_idx=12 -> 0x014100 -> 321)
+        c(region_idx=12),
+        # String buffer replaced between the two reads of its pointer
+        c(region_idx=0, moved_str=b"Moved\0"),
+    ]
+
+
+def _banana_mode_calc_case(
+    *,
+    child_finished: int = 0,
+    child_failed: int = 0,
+    is_banana_child: int = 1,
+    flags74: int = 0,
+    time_up: float = 0.0,
+    timer_after_tick: float = 10.0,
+    owner_flags64: int = 0,
+    as_event_ret: int = 0,
+    held_actor_ret: int = 1,
+    link_idx: int = 0,
+    resolve_ret: int = 0,
+    rtti_pass: int = 1,
+    is_valid_ret: int = 1,
+    target_y: float = 10.0,
+    actor_y: float = 10.0,
+    fan_out_children: bool = False,
+    walk_second_child: bool = False,
+    init_rtti: bool = False,
+    null_link_ptr: bool = False,
+    linked: bool = True,
+) -> TraceCase:
+    self_addr = HEAP + 0x0000
+    actor_addr = HEAP + 0x0400
+    as_list_addr = HEAP + 0x0600
+    owner_addr = HEAP + 0x0800
+    vtbl_self = HEAP + 0x1000
+    child_addr = HEAP + 0x1200
+    vtbl_child = HEAP + 0x1400
+    sub_child_addr = HEAP + 0x1600
+    vtbl_sub_child = HEAP + 0x1800
+    p_time_up = HEAP + 0x1A00
+    found_actor = HEAP + 0x2000
+    vtbl_found = HEAP + 0x2C00
+    proc_ref = HEAP + 0x2400
+    mtx_addr = found_actor + 0x1F8
+    param_node = HEAP + 0x2800
+
+    # Dummy link node inside param_pack for ActionBase::setDynamicParamImpl when unlinked.
+    # For linked=True, mParams = nullptr so setAITreeVariableEntry returns cleanly.
+    patches = [
+        TraceMemPatch(self_addr + 0x00, _be32(actor_addr)),
+        TraceMemPatch(self_addr + 0x0C, _be32(vtbl_self)),
+        TraceMemPatch(self_addr + 0x34, bytes([1])),
+        TraceMemPatch(self_addr + 0x38, _be32(0)),
+        TraceMemPatch(self_addr + 0x3C, _be32(0)),
+        TraceMemPatch(self_addr + 0x54, _be32(p_time_up)),
+        TraceMemPatch(self_addr + 0x5C, _bef32(timer_after_tick)),
+        TraceMemPatch(self_addr + 0x74, struct.pack(">H", flags74 & 0xFFFF)),
+        TraceMemPatch(p_time_up, _bef32(time_up)),
+        TraceMemPatch(actor_addr + 0x214, _bef32(actor_y)),
+        TraceMemPatch(actor_addr + 0x394, _be32(as_list_addr)),
+        TraceMemPatch(owner_addr + 0x18, _be32(HEAP + 0x3000) + _bes32(link_idx) + bytes([0])),
+        TraceMemPatch(owner_addr + 0x64, _be32(owner_flags64)),
+        # vtbl_self: getCurrentChild (offset 0xD4 = slot 25)
+        TraceMemPatch(vtbl_self + 0xD4, _be32(0x029EDCD0 if False else 0x027FE888)),
+        # Use child_addr via simple stub returning r3=child_addr? No, mock indirect calls via vtbl.
+        TraceMemPatch(vtbl_child + 0x24, _be32(FN_RET_1 if child_failed else FN_RET_0)),
+        TraceMemPatch(vtbl_child + 0x2C, _be32(FN_RET_1 if child_finished else FN_RET_0)),
+        TraceMemPatch(child_addr + 0x04, _be32(0)),
+        TraceMemPatch(child_addr + 0x0B, bytes([0x80 if fan_out_children else (0x10 if walk_second_child else 0x00)])),
+        TraceMemPatch(child_addr + 0x0C, _be32(vtbl_child)),
+        TraceMemPatch(vtbl_child + 0xC4, _be32(FN_RET_1)),  # getNumChildren = 1
+        TraceMemPatch(vtbl_child + 0xF4, _be32(0x030E0414)),  # placeholder overridden by mock
+        TraceMemPatch(vtbl_child + 0xD4, _be32(0x029EDCDC)),  # getCurrentChild = 0
+        TraceMemPatch(sub_child_addr + 0x04, _be32(0)),
+        TraceMemPatch(sub_child_addr + 0x0B, bytes([0x00])),
+        TraceMemPatch(sub_child_addr + 0x0C, _be32(vtbl_sub_child)),
+        TraceMemPatch(found_actor + 0xE8, _be32(vtbl_found)),
+        TraceMemPatch(vtbl_found + 0x0C, _be32(FN_RET_1 if rtti_pass else FN_RET_0)),
+        TraceMemPatch(mtx_addr + 0x0C, _bef32(1.0)),
+        TraceMemPatch(mtx_addr + 0x1C, _bef32(target_y)),
+        TraceMemPatch(mtx_addr + 0x2C, _bef32(3.0)),
+        TraceMemPatch(0x10485CD8, _be32(0 if init_rtti else 1)),
+        TraceMemPatch(0x10485CDC, _be32(0 if init_rtti else 0x1013BBC8)),
+    ]
+
+    # Point vtbl_self + 0xD4 to an un-exported sentinel so mock returns child_addr deterministically.
+    FN_GET_CHILD_SENTINEL = 0x037924F0
+    FN_GET_CHILD_IDX_SENTINEL = 0x03792500
+    FN_GET_SUB_SENTINEL = 0x03792510
+    patches.append(TraceMemPatch(vtbl_self + 0xD4, _be32(FN_GET_CHILD_SENTINEL)))
+    patches.append(TraceMemPatch(vtbl_child + 0xF4, _be32(FN_GET_CHILD_IDX_SENTINEL)))
+    if walk_second_child:
+        patches.append(TraceMemPatch(vtbl_child + 0xD4, _be32(FN_GET_SUB_SENTINEL)))
+
+    # Set actor_link.ptr_at_4 via out_write on kActorRefConstructAddr (0x031F9DC0).
+    calls: list[TraceCallMock] = [
+        TraceCallMock(target=FN_GET_CHILD_SENTINEL, ret_r3=child_addr),
+    ]
+    if not linked:
+        calls.append(TraceCallMock(target=FN_RET_1 if child_finished else FN_RET_0, ret_r3=child_finished))
+        if not child_finished:
+            calls.append(TraceCallMock(target=FN_RET_1 if child_failed else FN_RET_0, ret_r3=child_failed))
+
+    done = bool(child_finished or child_failed)
+    if done:
+        calls.append(TraceCallMock(target=0x037B82E8, ret_r3=is_banana_child))
+        if is_banana_child and (flags74 & 2) == 0:
+            calls.append(TraceCallMock(target=0x037B8284))
+        elif not linked:
+            calls.append(TraceCallMock(target=0x030EA2CC))
+        return TraceCase(entry_addr=0x0280D63C, gpr=[self_addr], mem_patches=patches, calls=calls)
+
+    calls.append(TraceCallMock(target=0x037B82E8, ret_r3=is_banana_child))
+    if not is_banana_child:
+        if (flags74 & 8) == 0:
+            calls.append(TraceCallMock(target=0x04005140))
+            calls.append(TraceCallMock(target=0x02B38984))
+        return TraceCase(entry_addr=0x0280D63C, gpr=[self_addr], mem_patches=patches, calls=calls)
+
+    if time_up > 0.0:
+        calls.append(TraceCallMock(target=0x037924B4))
+        if timer_after_tick <= 1.1920928955078125e-07 and (flags74 & 1) == 0:
+            calls.append(TraceCallMock(target=0x037B8284))
+
+    if (flags74 & 2) == 0 and (flags74 & 4) != 0:
+        calls.append(TraceCallMock(target=0x027FE888, ret_r3=owner_addr))
+        if (owner_flags64 & 0x100) == 0:
+            calls.append(TraceCallMock(target=0x0280D4C4))
+            calls.append(TraceCallMock(target=0x037B8284))
+            return TraceCase(entry_addr=0x0280D63C, gpr=[self_addr], mem_patches=patches, calls=calls)
+
+    calls.append(TraceCallMock(target=0x027FE888, ret_r3=owner_addr))
+    if (owner_flags64 & 0x80) == 0:
+        if (flags74 & 2) == 0 and (flags74 & 1) == 0:
+            calls.append(TraceCallMock(target=0x037B8284))
+        else:
+            calls.append(TraceCallMock(target=0x0370F324, ret_r3=as_event_ret))
+            if as_event_ret:
+                calls.append(TraceCallMock(target=0x04005140))
+                calls.append(TraceCallMock(target=0x02B38984))
+                calls.append(TraceCallMock(target=0x0280D584))
+    else:
+        calls.append(TraceCallMock(target=0x0370F324, ret_r3=as_event_ret))
+        if as_event_ret:
+            calls.append(TraceCallMock(target=0x04005140))
+            calls.append(TraceCallMock(target=0x02B38984))
+        elif (flags74 & 1) != 0 and (flags74 & 2) == 0:
+            calls.append(TraceCallMock(target=0x0378AF4C, ret_r3=held_actor_ret))
+            if not held_actor_ret:
+                calls.append(TraceCallMock(target=0x037B8284))
+                return TraceCase(entry_addr=0x0280D63C, gpr=[self_addr], mem_patches=patches, calls=calls)
+
+    calls.append(TraceCallMock(target=0x027FE888, ret_r3=owner_addr))
+    if link_idx == -1:
+        calls.append(TraceCallMock(target=0x031F9DC0, ret_r3=0))
+        if not linked:
+            calls.append(TraceCallMock(target=0x031F9D70))
+        return TraceCase(entry_addr=0x0280D63C, gpr=[self_addr], mem_patches=patches, calls=calls)
+
+    calls.append(TraceCallMock(target=0x0378D87C, ret_r3=proc_ref))
+    calls.append(TraceCallMock(target=0x0378D8DC, ret_r3=found_actor if resolve_ret else 0))
+    resolved_ok = False
+    if resolve_ret:
+        if not linked:
+            calls.append(TraceCallMock(target=FN_RET_1 if rtti_pass else FN_RET_0, ret_r3=rtti_pass))
+        if rtti_pass:
+            resolved_ok = True
+            ptr_val = 0 if null_link_ptr else found_actor
+            calls.append(
+                TraceCallMock(
+                    target=0x031F9DC0,
+                    ret_r3=found_actor,
+                    out_writes=[TraceOutWrite(mode=0, arg_idx=0, offset=4, data=_be32(ptr_val))],
+                )
+            )
+        else:
+            calls.append(TraceCallMock(target=0x031F9DC0, ret_r3=0))
+    calls.append(TraceCallMock(target=0x030BB69C))
+    if not resolved_ok or null_link_ptr:
+        if not linked:
+            calls.append(TraceCallMock(target=0x031F9D70))
+        return TraceCase(entry_addr=0x0280D63C, gpr=[self_addr], mem_patches=patches, calls=calls)
+
+    if not linked:
+        # The linked 0x030E3A9C makes no mocked call and returns the matrix in the actor.
+        calls.append(TraceCallMock(target=0x030E3A9C, ret_r3=mtx_addr))
+    calls.append(TraceCallMock(target=0x030E46B0, ret_r3=is_valid_ret))
+    if is_valid_ret or abs(target_y - actor_y) > 2.5:
+        calls.append(TraceCallMock(target=0x037B8284))
+        if not linked:
+            calls.append(TraceCallMock(target=0x031F9D70))
+        return TraceCase(entry_addr=0x0280D63C, gpr=[self_addr], mem_patches=patches, calls=calls)
+
+    # TargetPos
+    calls.append(TraceCallMock(target=FN_GET_CHILD_SENTINEL, ret_r3=child_addr))
+    if fan_out_children:
+        if not linked:
+            calls.append(TraceCallMock(target=FN_RET_1, ret_r3=1))
+        calls.append(TraceCallMock(target=FN_GET_CHILD_IDX_SENTINEL, ret_r3=sub_child_addr))
+        if not linked:
+            calls.append(TraceCallMock(target=0x0280E3A0))
+        else:
+            calls.append(TraceCallMock(target=0x030E9720, ret_r3=0))
+    else:
+        pos_target = 0x030E9720 if linked else 0x0280E1E8
+        calls.append(TraceCallMock(target=pos_target, ret_r3=0))
+        if walk_second_child:
+            calls.append(TraceCallMock(target=FN_GET_SUB_SENTINEL, ret_r3=sub_child_addr))
+            calls.append(TraceCallMock(target=pos_target, ret_r3=0))
+
+    # TargetActor
+    calls.append(TraceCallMock(target=FN_GET_CHILD_SENTINEL, ret_r3=child_addr))
+    calls.append(TraceCallMock(target=0x027FE888, ret_r3=owner_addr))
+    if fan_out_children:
+        if not linked:
+            calls.append(TraceCallMock(target=FN_RET_1, ret_r3=1))
+        calls.append(TraceCallMock(target=FN_GET_CHILD_IDX_SENTINEL, ret_r3=sub_child_addr))
+        if not linked:
+            calls.append(TraceCallMock(target=0x0280E4EC))
+        else:
+            calls.append(TraceCallMock(target=0x030EC3D8))
+    else:
+        calls.append(TraceCallMock(target=0x030EC3D8))
+        if walk_second_child:
+            calls.append(TraceCallMock(target=FN_GET_SUB_SENTINEL, ret_r3=sub_child_addr))
+            calls.append(TraceCallMock(target=0x030EC3D8))
+
+    if not linked:
+        calls.append(TraceCallMock(target=0x031F9D70))
+
+    return TraceCase(entry_addr=0x0280D63C, gpr=[self_addr], mem_patches=patches, calls=calls)
+
+
+def _banana_mode_calc_cases(linked: bool) -> list[TraceCase]:
+    def c(**kw: object) -> TraceCase:
+        return _banana_mode_calc_case(linked=linked, **kw)  # type: ignore[arg-type]
+
+    return [
+        # Finished, banana child, not yet released -> change to release
+        c(child_finished=1, is_banana_child=1, flags74=0),
+        # Finished, banana child, already released -> setFinished
+        c(child_finished=1, is_banana_child=1, flags74=2),
+        # Failed, not banana child -> setFinished
+        c(child_failed=1, is_banana_child=0, flags74=0),
+        # Running, not banana child, notify done (bit 3 clear)
+        c(is_banana_child=0, flags74=0),
+        # Running, not banana child, already notified (bit 3 set)
+        c(is_banana_child=0, flags74=8),
+        # Timer expires with bit 0 clear -> change to release, plus link_idx=-1
+        c(time_up=60.0, timer_after_tick=0.0, flags74=0, link_idx=-1),
+        # Timer active > eps, ack received & owner 0x100 flag clear -> release & return
+        c(time_up=60.0, timer_after_tick=30.0, flags74=4, owner_flags64=0),
+        # owner 0x80 clear, bit 1 clear, bit 0 clear -> change to release, resolve fail
+        c(owner_flags64=0, flags74=0, resolve_ret=0),
+        # owner 0x80 clear, bit 1 set, AS event 67 returns 1 -> heal & notify, RTTI fail
+        c(owner_flags64=0, flags74=2, as_event_ret=1, resolve_ret=1, rtti_pass=0),
+        # owner 0x80 clear, bit 1 set, AS event 67 returns 0, is_valid=0, height diff > 2.5 -> release
+        c(owner_flags64=0, flags74=2, as_event_ret=0, resolve_ret=1, rtti_pass=1, is_valid_ret=0, target_y=20.0, actor_y=10.0),
+        # owner 0x80 set, AS event 69 returns 1 -> set bit 0, full normal dynamic params (is_valid=0, |dy|<=2.5)
+        c(owner_flags64=0x80, as_event_ret=1, resolve_ret=1, rtti_pass=1, is_valid_ret=0, target_y=11.0, actor_y=10.0),
+        # owner 0x80 set, AS event 69 returns 0, bit 0 set, held == 0 -> release & return
+        c(owner_flags64=0x80, as_event_ret=0, flags74=1, held_actor_ret=0),
+        # owner 0x80 set, AS event 69 returns 0, bit 0 set, held != 0, fan-out children!
+        c(owner_flags64=0x80, as_event_ret=0, flags74=1, held_actor_ret=1, resolve_ret=1, rtti_pass=1, is_valid_ret=0, fan_out_children=True),
+        # Timer active, ack received & owner 0x100 set (does NOT cancel) -> eat path
+        c(time_up=60.0, timer_after_tick=30.0, flags74=4, owner_flags64=0x180, as_event_ret=0, resolve_ret=0),
+        # owner 0x80 clear, bit 1 clear, bit 0 set (already eating -> AS event 67)
+        c(owner_flags64=0, flags74=1, as_event_ret=1, resolve_ret=1, rtti_pass=1, init_rtti=True, null_link_ptr=True),
+        # Timer expires with bit 0 set (skip timer release), walk second child in setDynamicParamImpl
+        c(time_up=60.0, timer_after_tick=0.0, flags74=1, owner_flags64=0x80, as_event_ret=0, held_actor_ret=1, resolve_ret=1, rtti_pass=1, is_valid_ret=0, target_y=11.0, actor_y=10.0, walk_second_child=True),
+        # is_valid=1 with small |dy| -> still releases!
+        c(owner_flags64=0x80, as_event_ret=0, resolve_ret=1, rtti_pass=1, is_valid_ret=1, target_y=10.0, actor_y=10.0),
+        # Finished, not banana child -> setFinished
+        c(child_finished=1, is_banana_child=0, flags74=0),
+    ]
+
+
 def cases(linked: bool = True) -> list[TraceCase]:
-    return [*_enter_cases(linked), *_calc_cases(linked)]
+    return [
+        *_enter_cases(linked),
+        *_calc_cases(linked),
+        *_item_amiibo_root_enter_cases(linked),
+        *_banana_mode_calc_cases(linked),
+    ]

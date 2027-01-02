@@ -10,6 +10,9 @@ class PriestBossBananaMode : public ksys::act::ai::Ai {
     static PriestBossBananaMode* construct(PriestBossBananaMode* self, const InitArg* arg);
 
     bool init_(sead::Heap* heap);
+    void enter_(ksys::act::ai::InlineParamPack* params);
+    void calc_();
+    void leave_();
     void loadParams_();
     bool handleAck_(const ksys::MessageAck& ack);
     bool checkDerivedRuntimeTypeInfo(const sead::RuntimeTypeInfo::Interface* type) const;
