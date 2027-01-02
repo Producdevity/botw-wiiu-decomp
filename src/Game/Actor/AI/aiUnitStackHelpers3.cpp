@@ -544,9 +544,10 @@ void helperStack_MoriblinSpearNearBattle_0276dd08(void* self) {
 }
 
 void helperStack_MotorcycleRoot_027700c0(void* self, void* param_b, void* param_c) {
-    botw::GuestLocal<LocalStorage<0x690u>> local_buf;
+    botw::GuestLocal<LocalStorage<0x694u>> local_buf;
     botw::abi::call<void>(0x0420cbd8u, (reinterpret_cast<u8*>(local_buf.ptr()) + 0x10u), 0x20u,
                           0x34u, 0x2772990u);
+    fieldAt<be<u32>>(local_buf.ptr(), 0x690u) = 0x0u;
     fieldAt<be<u32>>(local_buf.ptr(), 0xcu) = 0x10263910u;
     fieldAt<be<u32>>(local_buf.ptr(), 0x8u) = 0x10129d3cu;
     virtualCall<void>(param_c, 0x4u, 2u);
@@ -561,16 +562,13 @@ void helperStack_MotorcycleRoot_027700c0(void* self, void* param_b, void* param_
     fieldAt<be<u32>>(self, 0x3cu) = 0x0u;
     fieldAt<u8>(self, 0x45u) = static_cast<u8>((fieldAt<u8>(self, 0x45u) | 0x8u));
     fieldAt<be<u32>>(local_buf.ptr(), 0x0u) = 0x3u;
-    if (!(static_cast<u32>(botw::global_at<be<u32>, 0x104637c0u>()) == 0)) {
-        const u32 res = botw::abi::call<u32>(
-            0x02a33ebcu, static_cast<u32>(botw::global_at<be<u32>, 0x104637c0u>()),
-            static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
-        if (res != 0) {
-            if (!(static_cast<s32>(fieldAt<u8>(self, 0x44u)) == 1)) {
-                fieldAt<u8>(rawPtr(botw::global_at<gptr<void>, 0x104637c0u>()), 0xfeu) =
-                    static_cast<u8>(0x0u);
-            }
-        }
+    // The manager is read once; the query below may replace the global.
+    void* mgr = rawPtr(botw::global_at<gptr<void>, 0x104637c0u>());
+    if (mgr != nullptr) {
+        const u32 res =
+            botw::abi::call<u32>(0x02a33ebcu, mgr, static_cast<u32>(fieldAt<be<u32>>(self, 0x0u)));
+        if (res != 0 && fieldAt<u8>(self, 0x44u) != 1u)
+            fieldAt<u8>(mgr, 0xfeu) = static_cast<u8>(0x0u);
     }
     fieldAt<be<u32>>(local_buf.ptr(), 0x4u) = 0x5u;
     fieldAt<u8>(self, 0x45u) = static_cast<u8>((fieldAt<u8>(self, 0x45u) | 0x20u));
